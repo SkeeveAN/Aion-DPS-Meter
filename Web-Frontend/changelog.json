@@ -1,5 +1,18 @@
 [
  {
+  "version": "2.4.9",
+  "date": "2026-11-28",
+  "items": [
+   {
+    "text": "Boss casts: Run – Acid Rain and Stack – Ring Wave are shown without the word that says what to do, as Acid Rain and Ring Wave",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-28"
+   }
+  ]
+ },
+ {
   "version": "2.4.8",
   "date": "2026-11-28",
   "items": [

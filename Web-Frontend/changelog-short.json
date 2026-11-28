@@ -530,5 +530,9 @@
  "Overlay designer: the eye and the gear are smaller, stand above the overlay outside its frame, the gear is a real cog and the eye a whole eye": {
   "en": "Overlay designer: smaller eye and gear above the overlay",
   "de": "Overlay-Designer: kleineres Auge und Zahnrad über dem Overlay"
+ },
+ "Boss casts: Run – Acid Rain and Stack – Ring Wave are shown without the word that says what to do, as Acid Rain and Ring Wave": {
+  "en": "Boss casts: Acid Rain and Ring Wave without Run/Stack",
+  "de": "Boss-Casts: Säure-Regen und Ringwelle ohne Renn/Stack"
  }
 }
