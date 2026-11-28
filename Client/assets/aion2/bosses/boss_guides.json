@@ -4,7 +4,7 @@
   "bosses": [
     {
       "id": "Ludra",
-      "npcIds": [2301014, 2301038],
+      "npcIds": [2090719, 2300290, 2301014, 2301038, 2920747, 2920748, 2921505, 2921506],
       "mechanics": [
         { "id": "tail", "codes": [1803080], "severity": "dodge" },
         { "id": "breath", "codes": [1803120], "severity": "dodge" },

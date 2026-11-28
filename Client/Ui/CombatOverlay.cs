@@ -124,14 +124,18 @@ public static class CombatOverlayData
             }
 
             bool atYou = local >= 0 && cast.Target == local;
+            // a boss with a guide (Eternal Ludra): its mechanics are for the whole group even when the game aims them at one player (the tank, a marked player), so they pass the filters and are announced like an area attack
+            bool guided = settings.CombatLudraGuide && BossGuides.For(dir.NpcIdOf(cast.Actor)) is { } guideOfBoss && BossGuides.MechanicOf(guideOfBoss, cast.SkillId) is not null;
+            // and so is a boss's skill with a name of its own ("Run – Acid Rain", "Stack – Ring Wave"): the game aims it at some player or at nobody, and without knowing the area yet it would be neither "on you" nor "area"
+            guided |= boss && !Aion2SkillNames.IsGeneric(cast.SkillId);
             long expected = view.MaxOnYou > 0 ? view.MaxOnYou : view.MaxAny;
             bool lethal = hp > 0 && expected >= hp && (atYou || view.IsArea);
-            if (!all && settings.CombatCastFilter == "you" && !atYou)
+            if (!all && !guided && settings.CombatCastFilter == "you" && !atYou)
             {
                 continue;
             }
 
-            if (!all && settings.CombatCastFilter == "area" && !atYou && !view.IsArea)
+            if (!all && !guided && settings.CombatCastFilter == "area" && !atYou && !view.IsArea)
             {
                 continue;
             }
@@ -153,8 +157,8 @@ public static class CombatOverlayData
             }
 
             var row = new CastRowData(skill, caster, target, atYou, view.IsArea, lethal, (now - cast.Start).TotalMilliseconds, cast.DurationMs, view.LandMs, Aion2SkillIcons.PathFor(cast.SkillId) ?? (dir.BossNpcIdOf(cast.Actor) is int bossNpc ? Aion2Artwork.BossThumbPath(bossNpc) : null), generic,
-                $"{cast.Actor}:{cast.SkillId}:{cast.Start.Ticks}", !atYou && (view.IsArea || cast.Target <= 0 || cast.Target == cast.Actor));
-            double score = (atYou ? 200 : 0) + (lethal ? 100 : 0) + (view.IsArea ? 50 : 0) + (boss ? 40 : 0);
+                $"{cast.Actor}:{cast.SkillId}:{cast.Start.Ticks}", !atYou && (guided || view.IsArea || cast.Target <= 0 || cast.Target == cast.Actor));
+            double score = (atYou ? 200 : 0) + (lethal ? 100 : 0) + (view.IsArea || guided ? 50 : 0) + (boss ? 40 : 0);
             scored.Add((score, cast.End, row));
         }
 
