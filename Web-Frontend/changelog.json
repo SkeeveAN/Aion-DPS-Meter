@@ -1,5 +1,18 @@
 [
  {
+  "version": "2.4.7",
+  "date": "2026-11-28",
+  "items": [
+   {
+    "text": "Boss casts: the casts of a boss with a name of its own and the mechanics of Eternal Ludra's guide are announced and shown for the whole group, not only when aimed at you; the guide knows all eight Eternal Ludra ids",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-28"
+   }
+  ]
+ },
+ {
   "version": "2.4.6",
   "date": "2026-11-28",
   "items": [

@@ -522,5 +522,9 @@
  "in the chips overlay the damage and DPS stand at the right edge when no boss is fought": {
   "en": "Chips overlay: damage and DPS at the right edge without a boss",
   "de": "Chip-Ansicht: Schaden und DPS rechts, wenn kein Boss"
+ },
+ "Boss casts: the casts of a boss with a name of its own and the mechanics of Eternal Ludra's guide are announced and shown for the whole group, not only when aimed at you; the guide knows all eight Eternal Ludra ids": {
+  "en": "Boss casts and Ludra guide announced for the whole group",
+  "de": "Boss-Casts und Ludra-Führer für die ganze Gruppe angesagt"
  }
 }
