@@ -265,10 +265,24 @@ public static class Aion2SkillNames
         if (LoadLocalized().TryGetValue(skillId, out var names)
             && (names.TryGetValue(Language, out string? name) || names.TryGetValue("en", out name)) && !string.IsNullOrWhiteSpace(name))
         {
-            return name;
+            return WithoutInstruction(skillId, name);
         }
 
         return Display(NameOf(skillId));
+    }
+
+    /// <summary>Boss mechanics whose text starts with what to do ("Run – Acid Rain", "Stack – Ring Wave"): shown without that word, only the mechanic's name.</summary>
+    private static readonly HashSet<int> NamedWithInstruction = new() { 1802820, 1802840 };
+
+    private static string WithoutInstruction(int skillId, string name)
+    {
+        if (!NamedWithInstruction.Contains(skillId))
+        {
+            return name;
+        }
+
+        int dash = name.IndexOf(" – ", StringComparison.Ordinal);
+        return dash >= 0 && dash + 3 < name.Length ? name[(dash + 3)..] : name;
     }
 
     // English name -> the lowest skill id under that name that has localized names.
