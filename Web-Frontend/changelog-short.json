@@ -526,5 +526,9 @@
  "Boss casts: the casts of a boss with a name of its own and the mechanics of Eternal Ludra's guide are announced and shown for the whole group, not only when aimed at you; the guide knows all eight Eternal Ludra ids": {
   "en": "Boss casts and Ludra guide announced for the whole group",
   "de": "Boss-Casts und Ludra-Führer für die ganze Gruppe angesagt"
+ },
+ "Overlay designer: the eye and the gear are smaller, stand above the overlay outside its frame, the gear is a real cog and the eye a whole eye": {
+  "en": "Overlay designer: smaller eye and gear above the overlay",
+  "de": "Overlay-Designer: kleineres Auge und Zahnrad über dem Overlay"
  }
 }

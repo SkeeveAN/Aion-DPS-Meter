@@ -1,5 +1,18 @@
 [
  {
+  "version": "2.4.8",
+  "date": "2026-11-28",
+  "items": [
+   {
+    "text": "Overlay designer: the eye and the gear are smaller, stand above the overlay outside its frame, the gear is a real cog and the eye a whole eye",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-28"
+   }
+  ]
+ },
+ {
   "version": "2.4.7",
   "date": "2026-11-28",
   "items": [
