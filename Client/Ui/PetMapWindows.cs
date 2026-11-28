@@ -28,6 +28,24 @@ public abstract class MovableOverlay : Window
     private readonly Border _gear;
     private readonly Border _eye;
     private readonly Border _tools;
+    private readonly Border _toolsHost;
+    private const double ToolsHeight = 32;
+
+    /// <summary>How far the window is taller than the overlay while the designer's buttons stand above it.</summary>
+    private double ToolsOffset => _toolsHost.Visibility == Visibility.Visible ? ToolsHeight : 0;
+
+    /// <summary>Shows or hides the eye and the gear above the overlay; the window grows upward by the strip, so the overlay itself stays where it is.</summary>
+    private void SetTools(bool visible)
+    {
+        _gear.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        _eye.Visibility = _gear.Visibility;
+        _tools.Visibility = _gear.Visibility;
+        if ((_toolsHost.Visibility == Visibility.Visible) != visible)
+        {
+            _toolsHost.Visibility = _gear.Visibility;
+            Top += visible ? -ToolsHeight : ToolsHeight;
+        }
+    }
     private static readonly SolidColorBrush ToolGold = new(Color.FromRgb(0xFF, 0xBA, 0x42));
     private static readonly SolidColorBrush ToolInk = new(Color.FromRgb(0x1A, 0x12, 0x05));
     private readonly TextBlock _eyeGlyph;
@@ -70,10 +88,10 @@ public abstract class MovableOverlay : Window
         // the overlay designer's gear: a click opens the panel (opacity, colour, reset, hide), the same as the right-click
         _gear = new Border
         {
-            Width = 30, Height = 30, CornerRadius = new CornerRadius(15), Margin = new Thickness(2), Cursor = Cursors.Hand,
+            Width = 19, Height = 19, CornerRadius = new CornerRadius(9.5), Margin = new Thickness(1), Cursor = Cursors.Hand,
             Background = ToolGold, BorderBrush = ToolInk, BorderThickness = new Thickness(1.5),
             ToolTip = LocalizationManager.Instance["Designer.Settings"],
-            Child = new TextBlock { Text = "\u2699", FontSize = 21, FontWeight = FontWeights.Bold, Foreground = ToolInk, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -3, 0, 0) },
+            Child = new TextBlock { Text = "\uE713", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 11, Foreground = ToolInk, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
         };
         _gear.MouseLeftButtonDown += (_, e) => e.Handled = true; // not a drag of the overlay
         _gear.MouseLeftButtonUp += (_, e) =>
@@ -82,10 +100,10 @@ public abstract class MovableOverlay : Window
             e.Handled = true;
         };
         // the eye: whether the overlay is drawn over the game at all; closed, it keeps its place (to be shown by something else, like the map for a hidden cube)
-        _eyeGlyph = new TextBlock { FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 18, Foreground = ToolInk, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        _eyeGlyph = new TextBlock { FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 11, Foreground = ToolInk, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         _eye = new Border
         {
-            Width = 30, Height = 30, CornerRadius = new CornerRadius(15), Margin = new Thickness(2), Cursor = Cursors.Hand,
+            Width = 19, Height = 19, CornerRadius = new CornerRadius(9.5), Margin = new Thickness(1), Cursor = Cursors.Hand,
             Background = ToolGold, BorderBrush = ToolInk, BorderThickness = new Thickness(1.5),
             ToolTip = LocalizationManager.Instance["Designer.EyeTip"], Child = _eyeGlyph,
         };
@@ -110,12 +128,13 @@ public abstract class MovableOverlay : Window
         toolRow.Children.Add(_gear);
         _tools = new Border
         {
-            Child = toolRow, CornerRadius = new CornerRadius(19), Padding = new Thickness(3), Margin = new Thickness(0, 3, 3, 0), Visibility = Visibility.Collapsed,
-            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
+            Child = toolRow, CornerRadius = new CornerRadius(14), Padding = new Thickness(2), Margin = new Thickness(0, 0, 0, 2),
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center,
             Background = new SolidColorBrush(Color.FromArgb(0xEE, 0x0E, 0x18, 0x20)), BorderBrush = ToolGold, BorderThickness = new Thickness(1.5),
             Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 8, ShadowDepth = 1, Opacity = 0.8 },
         };
-        layer.Children.Add(_tools);
+        // the pill stands above the overlay, outside its frame, so it never covers the content; it is a strip of the window that exists only in the designer
+        _toolsHost = new Border { Child = _tools, Height = ToolsHeight, Visibility = Visibility.Collapsed };
         _frame = new Border { Child = layer, LayoutTransform = _scale, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(2), Background = Brushes.Transparent };
         _frame.MouseLeftButtonDown += (_, e) =>
         {
@@ -135,7 +154,11 @@ public abstract class MovableOverlay : Window
         }
 
         _edges = new OverlayEdgeResize(this, _frame, () => _scale.ScaleX, () => { }, SavePlace, SetScale, edgeMode, (x, y) => { _shift.X = x; _shift.Y = y; });
-        Content = _edges.Wrap(_frame);
+        var whole = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(_toolsHost, Dock.Top);
+        whole.Children.Add(_toolsHost);
+        whole.Children.Add(_edges.Wrap(_frame));
+        Content = whole;
         Left = saved.Left ?? defaultLeft;
         Top = saved.Top ?? defaultTop;
         ApplyLocked(true);
@@ -263,7 +286,7 @@ public abstract class MovableOverlay : Window
         _shift.X = MeterSettings.Load().OverlayShifts.TryGetValue(Title, out double[]? shifted) && shifted.Length == 2 ? shifted[0] : 0;
         _shift.Y = shifted is { Length: 2 } ? shifted[1] : 0;
         Left = saved.Left ?? _defaultLeft;
-        Top = saved.Top ?? _defaultTop;
+        Top = (saved.Top ?? _defaultTop) - ToolsOffset;
         ApplyLocked(_locked);
     }
 
@@ -338,9 +361,7 @@ public abstract class MovableOverlay : Window
         }
         else
         {
-            _gear.Visibility = !locked && OverlayDesigner.Active ? Visibility.Visible : Visibility.Collapsed; // the designer may have come on with the overlay unlocked already
-            _eye.Visibility = _gear.Visibility;
-            _tools.Visibility = _gear.Visibility;
+            SetTools(!locked && OverlayDesigner.Active); // the designer may have come on with the overlay unlocked already
             ShowEyeState();
         }
     }
@@ -354,7 +375,7 @@ public abstract class MovableOverlay : Window
 
     private void SavePlace()
     {
-        _save(Left, Top, _scale.ScaleX);
+        _save(Left, Top + ToolsOffset, _scale.ScaleX);
         double? height = !double.IsNaN(_frame.Height) ? _frame.Height : !double.IsInfinity(_frame.MaxHeight) ? _frame.MaxHeight : null;
         _saveSize(double.IsNaN(_frame.Width) ? null : _frame.Width, height);
         if (_shift.X != 0 || _shift.Y != 0)
@@ -383,9 +404,7 @@ public abstract class MovableOverlay : Window
         }
 
         _edges.Show(!locked);
-        _gear.Visibility = !locked && OverlayDesigner.Active ? Visibility.Visible : Visibility.Collapsed;
-        _eye.Visibility = _gear.Visibility;
-        _tools.Visibility = _gear.Visibility;
+        SetTools(!locked && OverlayDesigner.Active);
         ShowEyeState();
         _frame.Cursor = locked ? Cursors.Arrow : Cursors.SizeAll;
         _frame.BorderBrush = locked ? Brushes.Transparent : new SolidColorBrush(Color.FromRgb(0xFF, 0xBA, 0x42));
@@ -413,9 +432,10 @@ public abstract class MovableOverlay : Window
     /// <summary>For the pictures of the overlay designer: the window's content with the designer's eye and gear showing, taken out of the (never shown) window.</summary>
     internal FrameworkElement PictureContent()
     {
-        _tools.Visibility = Visibility.Visible;
         _gear.Visibility = Visibility.Visible;
         _eye.Visibility = Visibility.Visible;
+        _tools.Visibility = Visibility.Visible;
+        _toolsHost.Visibility = Visibility.Visible;
         _frame.BorderBrush = new SolidColorBrush(Color.FromRgb(0xFF, 0xBA, 0x42));
         _frame.Background = new SolidColorBrush(Color.FromArgb(0x30, 0, 0, 0));
         ShowEyeState();
@@ -427,7 +447,7 @@ public abstract class MovableOverlay : Window
     private void ShowEyeState()
     {
         bool off = EyeOff;
-        _eyeGlyph.Text = off ? "\uED1A" : "\uE7B3"; // closed / open eye
+        _eyeGlyph.Text = off ? "\uED1A" : "\uE890"; // closed / open eye
         // closed: the button is dark with a gold eye (it looks switched off), open: gold with a dark eye
         _eye.Background = off ? new SolidColorBrush(Color.FromRgb(0x2A, 0x33, 0x3C)) : ToolGold;
         _eye.BorderBrush = off ? ToolGold : ToolInk;

@@ -2149,17 +2149,20 @@ internal static class Program
 
         Ui.ThemeManager.Apply(app, settings);
         Ui.MainWindow.Headless = true;
-        bool edit = mode == "edit";
+        bool designer = mode == "designer"; // each part on its own, as the overlay designer shows it: frame, handles, and the eye and the gear above
+        bool edit = mode == "edit" || designer;
         var windows = new[] { new Ui.CombatOverlayWindow(Ui.CombatOverlayWindow.Part.Cast), new Ui.CombatOverlayWindow(Ui.CombatOverlayWindow.Part.Target), new Ui.CombatOverlayWindow(Ui.CombatOverlayWindow.Part.Hp) };
         foreach (var window in windows)
         {
             window.ApplyLocked(!edit);
             window.SetEditing(edit);
+            window.SampleWhenIdle = designer; // the designer shows sample entries in the cast bar and the target block
+            window.Preview = designer;
         }
 
         string bossName = Aion2.Protocol.Aion2Npcs.NameOf(2300708, Ui.LocalizationManager.Instance.Language) ?? "Ruthilis of Pain";
         string? bossPicture = Aion2.Protocol.Aion2Artwork.BossThumbPath(2300708);
-        var frame = edit
+        var frame = mode == "edit"
             ? new Ui.CombatFrame(Array.Empty<Ui.CastRowData>(), null)
             : new Ui.CombatFrame(
                 new[]
@@ -2181,12 +2184,49 @@ internal static class Program
         foreach (var window in windows)
         {
             window.Render(frame, settings);
-            var part = (System.Windows.UIElement)window.Content;
+            var part = designer ? window.PictureContent() : (System.Windows.UIElement)window.Content;
             part.Measure(new System.Windows.Size(700, 500));
             int pw = (int)Math.Ceiling(part.DesiredSize.Width), ph = (int)Math.Ceiling(part.DesiredSize.Height);
             part.Arrange(new System.Windows.Rect(0, 0, pw, ph));
             part.UpdateLayout();
             contents.Add((part, pw, ph));
+        }
+
+        if (designer)
+        {
+            string[] names = { "cast", "target", "hp" };
+            for (int i = 0; i < contents.Count; i++)
+            {
+                var (content, cw, ch) = contents[i];
+                int pad = 28;
+                var ground = new System.Windows.Controls.Border
+                {
+                    Width = cw + 2 * pad, Height = ch + 2 * pad,
+                    Background = new System.Windows.Media.LinearGradientBrush(System.Windows.Media.Color.FromRgb(0x3a, 0x4a, 0x52), System.Windows.Media.Color.FromRgb(0x1c, 0x26, 0x2e), 60),
+                };
+                ground.Measure(new System.Windows.Size(ground.Width, ground.Height));
+                ground.Arrange(new System.Windows.Rect(0, 0, ground.Width, ground.Height));
+                var shot = new System.Windows.Media.Imaging.RenderTargetBitmap((int)ground.Width * scale, (int)ground.Height * scale, 96 * scale, 96 * scale, System.Windows.Media.PixelFormats.Pbgra32);
+                shot.Render(ground);
+                var drawing = new System.Windows.Media.DrawingVisual();
+                using (var dc = drawing.RenderOpen())
+                {
+                    dc.DrawRectangle(new System.Windows.Media.VisualBrush(content), null, new System.Windows.Rect(pad, pad, cw, ch));
+                }
+
+                shot.Render(drawing);
+                var png = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(shot));
+                string file = Path.Combine(Path.GetDirectoryName(path) ?? "", Path.GetFileNameWithoutExtension(path) + "_" + names[i] + ".png");
+                using (var stream = File.Create(file))
+                {
+                    png.Save(stream);
+                }
+
+                Console.WriteLine("render-combatoverlay: wrote " + file);
+            }
+
+            Environment.Exit(0);
         }
 
         int w = contents.Max(c => c.Width), h = contents.Sum(c => c.Height) + 8 * (contents.Count - 1);
