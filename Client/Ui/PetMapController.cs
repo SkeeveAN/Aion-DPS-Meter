@@ -25,6 +25,7 @@ public sealed class PetMapController : IDisposable
     private string _pointsKey = "";
     private List<(string Kind, float X, float Y)> _gather = new();
     private DateTime _lastDetect = DateTime.MinValue;
+    private int _lastZone = -1;
     private int _ticks;
     private MeterSettings _settings = MeterSettings.Load();
     private DateTime _settingsAt = DateTime.UtcNow;
@@ -397,6 +398,15 @@ public sealed class PetMapController : IDisposable
             _lastDetect = DateTime.UtcNow;
             // the zone frame names the map (and the airship above it) outright; the monsters only vote where it does not
             var found = Aion2Maps.OfZone(directory.ZoneId) ?? (inInstance ? null : Aion2Maps.Detect(directory.RecentMobPositions()));
+            // a zone that is none of the known maps (teleported to another place): the map of the place left must not stay, even where no pet monster is in sight to vote
+            if (found is null && directory.ZoneId != _lastZone && _current is not null)
+            {
+                _current = null;
+                _haveView = false;
+                _pointsKey = "";
+            }
+
+            _lastZone = directory.ZoneId;
             if (found is null && inInstance && _current is not null)
             {
                 // an instance without a map of its own: the overworld one must not stay behind it

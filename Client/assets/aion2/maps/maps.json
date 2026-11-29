@@ -48,7 +48,10 @@
     "pt": "Abismo Inferior",
     "ja": "下層アビス",
     "ko": "하층 어비스"
-   }
+   },
+   "openZones": [
+    20
+   ]
   },
   "abyss_outer": {
    "title": "Outer Abyss",
@@ -70,7 +73,10 @@
     "pt": "Abismo Exterior",
     "ja": "外郭アビス",
     "ko": "표층 어비스"
-   }
+   },
+   "openZones": [
+    23
+   ]
   }
  }
 }
