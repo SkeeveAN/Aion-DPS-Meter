@@ -586,5 +586,9 @@
  "Farm map: a pet that stands more densely together on another map or in a dungeon gets a line \"Better place: name (spawns)\" in the list of the pictures, the overlay and the widget": {
   "en": "Farm map: hint to a better place for a pet",
   "de": "Farm-Karte: Hinweis auf einen besseren Ort für ein Pet"
+ },
+ "Farm map: at most 10 spots instead of 16 (the ones with the most different pets first), and the hint for a better place also looks at other places of the same map and shows only clearly better ones": {
+  "en": "Farm map: 10 spots at most, better hints",
+  "de": "Farm-Karte: höchstens 10 Plätze, bessere Hinweise"
  }
 }

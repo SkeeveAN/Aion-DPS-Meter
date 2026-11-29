@@ -23,6 +23,13 @@
      "Client"
     ],
     "date": "2026-11-29"
+   },
+   {
+    "text": "Farm map: at most 10 spots instead of 16 (the ones with the most different pets first), and the hint for a better place also looks at other places of the same map and shows only clearly better ones",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
    }
   ]
  },
