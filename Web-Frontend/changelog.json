@@ -16,6 +16,13 @@
      "Client"
     ],
     "date": "2026-11-29"
+   },
+   {
+    "text": "Farm map: a pet that stands more densely together on another map or in a dungeon gets a line \"Better place: name (spawns)\" in the list of the pictures, the overlay and the widget",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
    }
   ]
  },

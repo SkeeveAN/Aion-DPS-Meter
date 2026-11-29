@@ -582,5 +582,9 @@
  "Farm map pictures: the yellow roads of the game are drawn over the map": {
   "en": "Farm map pictures show the yellow roads",
   "de": "Farm-Karten-Bilder zeigen die gelben Wege"
+ },
+ "Farm map: a pet that stands more densely together on another map or in a dungeon gets a line \"Better place: name (spawns)\" in the list of the pictures, the overlay and the widget": {
+  "en": "Farm map: hint to a better place for a pet",
+  "de": "Farm-Karte: Hinweis auf einen besseren Ort für ein Pet"
  }
 }
