@@ -48,7 +48,8 @@ public static class CombatOverlayData
     {
         IReadOnlyList<CastRowData> casts = settings.CombatShowBossCast ? Casts(dir, settings, now, language) : Array.Empty<CastRowData>();
         TargetOfTargetData? tot = settings.CombatShowTargetOfTarget ? TargetOfTarget(dir, settings, now, language) : null;
-        IReadOnlyList<ForecastRowData> forecast = settings.CombatShowBossCast && settings.CombatLudraGuide ? BossForecast.Build(dir, now) : Array.Empty<ForecastRowData>();
+        // what comes next is no longer on the cast bar: it has its own widget and overlay (the Ludra guide, LudraGuideView)
+        IReadOnlyList<ForecastRowData> forecast = Array.Empty<ForecastRowData>();
         return new CombatFrame(casts, tot, settings.ShowBossHp ? BossHp(dir, now) : null, forecast);
     }
 
