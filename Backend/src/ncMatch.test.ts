@@ -52,6 +52,9 @@ test("nothing is guessed: no hit, a hit of the other faction, or a lone hit of a
   assert.equal(decide([hit({ name: "Aahz", classId: 8 })], subject({ className: "Gladiator", classFromFight: false })).status, "verified", "a class from his profile only narrows, it does not veto");
   assert.equal(decide([hit({ name: "Aahz", classId: 8 })], subject({ className: "Cleric", classFromFight: true, profileClassName: "Chanter" })).status, "verified", "the client's profile class agrees with the one hit: the fight's class does not veto it");
   assert.equal(decide([hit({ name: "Aahz", classId: 8 })], subject({ className: "Cleric", classFromFight: true, profileClassName: "Gladiator" })).status, "none", "profile and fight both disagree with the hit: somebody else");
+  assert.equal(decide([hit({ name: "Aahz", classId: 8 })], subject({ className: "Gladiator", classFromFight: true, classRows: 2, serverKnown: true })).status, "verified", "a weak fight class on a server his fights allow does not veto the one hit");
+  assert.equal(decide([hit({ name: "Aahz", classId: 8 })], subject({ className: "Gladiator", classFromFight: true, classRows: 2 })).status, "none", "without a known server the class still vetoes");
+  assert.equal(decide([hit({ name: "Aahz", classId: 8 })], subject({ className: "Gladiator", classFromFight: true, classRows: 9, classFirm: true, serverKnown: true })).status, "none", "a firm class still vetoes");
 });
 
 test("a search answer is read defensively", () => {

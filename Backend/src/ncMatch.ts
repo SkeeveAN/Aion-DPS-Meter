@@ -107,6 +107,10 @@ export type Subject = {
   className: string;
   /** How firmly the fights back the class: false for a single fight or a class that fewer than 60 % of them show (one misread row in a crowd must not outvote a character NC knows). */
   classFirm?: boolean;
+  /** How many fight rows the class vote rests on. */
+  classRows?: number;
+  /** True when his world boss fights narrowed the possible servers, so every hit is already on a server he can be on (names are unique per server). */
+  serverKnown?: boolean;
   /** True when the class was read off his skills in a fight (reliable), false when it only comes from his profile. */
   classFromFight: boolean;
   /** The class of a profile the client read (not NC's own): when it agrees with the one hit, a different class read off a fight does not veto it - the fight's guess (Cleric for a Chanter) is the weaker. */
@@ -151,7 +155,9 @@ export function decide(hits: Hit[], s: Subject): Decision {
   }
   if (c.length === 1) {
     // A lone character of another class is somebody else with the same name (our player was renamed or deleted).
-    if (s.classFromFight && s.className && c[0].classId !== null && AION2_CLASS_BY_ID[c[0].classId] !== s.className && AION2_CLASS_BY_ID[c[0].classId] !== s.profileClassName) {
+    // Not when the class is weak (one misread row in a crowd) and the hit sits on a server his fights allow: then the name, faction, server and level say it is him.
+    const weakClass = s.serverKnown === true && (s.classFirm === false || (s.classRows ?? Infinity) <= 3) && (!s.level || c[0].level >= s.level);
+    if (!weakClass && s.classFromFight && s.className && c[0].classId !== null && AION2_CLASS_BY_ID[c[0].classId] !== s.className && AION2_CLASS_BY_ID[c[0].classId] !== s.profileClassName) {
       return { status: "none", hit: null, via: null, candidates: 1 };
     }
     return { status: "verified", hit: c[0], via: "name", candidates: 1 };
@@ -321,6 +327,7 @@ function subjectOf(player: PlayerRow): Subject {
     className: fight?.className ?? profileClass ?? classHints.get(player.id) ?? "",
     classFromFight: !!fight,
     classFirm: !!fight && fight.n >= 2 && fight.n / total >= 0.6,
+    classRows: total,
     profileClassName: profile && profile.source !== "nc" ? profileClass : undefined,
     level: Math.max(profile?.level ?? 0, levelHints.get(player.id) ?? 0) || null,
     legionServers: legionServersOf(player),
@@ -520,6 +527,7 @@ export async function processMatch(playerId: number, fetchFn: FetchFn = ncFetch,
   let decision: Decision;
   // The world boss fights he took part in say which servers he can be on (crowdRule.ts): a hit on any other server is a namesake, never him.
   const plausible = plausibleServersOf(playerId);
+  subject.serverKnown = plausible !== null;
   const plausibleOnly = (list: Hit[]) => (plausible === null ? list : list.filter((h) => plausible.has(h.serverId)));
   // A common name has far more hits than the three pages read ("Pixie": 175 on five pages, 3 of them on the two servers he can be on): when his fights leave only a few servers, NC is
   // asked for those servers one by one, and the answer is exact.
