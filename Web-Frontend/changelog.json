@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-11-29",
+  "items": [
+   {
+    "text": "Farm map: instance names in the pictures and in the saved file names follow the language of the client (the client's own zone names) instead of English",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
+   }
+  ]
+ },
+ {
   "version": "2.4.13",
   "date": "2026-11-29",
   "items": [
