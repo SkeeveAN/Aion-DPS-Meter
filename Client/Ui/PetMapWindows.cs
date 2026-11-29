@@ -343,6 +343,7 @@ public abstract class MovableOverlay : Window
         UIElement? body = _shiftHost.Child;
         _shiftHost.Child = null;
         _detached = body;
+        OverlayDocking.Ignore(this); // a copy for a tool window carries the real overlay's title: it must not stand in for it among the docking windows
         return body;
     }
 

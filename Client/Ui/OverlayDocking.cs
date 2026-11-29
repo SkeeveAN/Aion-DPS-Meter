@@ -50,6 +50,32 @@ public static class OverlayDocking
 
     private sealed record Entry(Window Window, Action Save);
 
+    /// <summary>The entry a later window of the same title pushed aside (see <see cref="Ignore"/>).</summary>
+    private static readonly Dictionary<string, Entry> Previous = new();
+
+    /// <summary>A window that is never shown (the copies a tool window draws live, which carry the title of the real overlay) or was closed takes no part:
+    /// the real overlay with the same title is the one that docks. Without this a copy made later replaced the overlay in the list, and docking found only a window that is never visible.</summary>
+    public static void Ignore(Window window)
+    {
+        string title = window.Title;
+        if (Previous.TryGetValue(title, out Entry? kept) && kept.Window == window)
+        {
+            Previous.Remove(title);
+        }
+
+        if (Windows.TryGetValue(title, out Entry? current) && current.Window == window)
+        {
+            if (Previous.Remove(title, out Entry? back) && back.Window != window)
+            {
+                Windows[title] = back;
+            }
+            else
+            {
+                Windows.Remove(title);
+            }
+        }
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     private struct Rect { public int Left, Top, Right, Bottom; }
 
@@ -81,8 +107,13 @@ public static class OverlayDocking
     public static void Attach(Window window, Action save)
     {
         string title = window.Title;
+        if (Windows.TryGetValue(title, out Entry? before) && before.Window != window)
+        {
+            Previous[title] = before;
+        }
+
         Windows[title] = new Entry(window, save);
-        window.Closed += (_, _) => Windows.Remove(title);
+        window.Closed += (_, _) => Ignore(window);
         window.LocationChanged += (_, _) => Follow(title, false);
         window.SizeChanged += (_, _) => Follow(title, true);
 
