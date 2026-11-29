@@ -1496,6 +1496,9 @@ public sealed class Aion2FrameDecoder
         _entities.Combat.ForgetEntity(unchecked((int)entityId));
     }
 
+    /// <summary>The floor tile of Ludra's Bingo that is safe: its 35 neighbours are monster 2920772, this one 2920771 (all six Bingos of the recording of 2026-11-29).</summary>
+    private const int BingoSafeTileNpc = 2920771;
+
     private void DecodeNpcSpawn(ReadOnlySpan<byte> frame, DateTime timestamp)
     {
         int p = 2;
@@ -1540,6 +1543,11 @@ public sealed class Aion2FrameDecoder
             if (float.IsFinite(mx) && float.IsFinite(my) && Math.Abs(mx) < 1_000_000 && Math.Abs(my) < 1_000_000)
             {
                 _entities.NoteMobPosition(unchecked((int)entityId), npcId, mx, my);
+                if (npcId == BingoSafeTileNpc)
+                {
+                    _entities.NoteBingoSafeTile(mx, my, timestamp); // Ludra's Bingo: the one floor tile with this monster id is the safe one
+                }
+
                 // where it appeared is the first point of its track: a monster that never moves still has a place on the replay map
                 _entities.Combat.NotePosition(timestamp, unchecked((int)entityId), mx, my);
             }

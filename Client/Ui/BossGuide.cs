@@ -121,6 +121,16 @@ public static class BossForecast
         }
 
         Happened? going = Recent.LastOrDefault(r => r.Start <= now && now <= r.End + TimeSpan.FromMilliseconds(600));
+        // Ludra's Bingo lasts about 17 s although its cast is short: while it runs (and its safe tile was announced) it stays the line going on, with the floor drawn
+        BingoTile? tile = null;
+        Happened? bingo = Recent.LastOrDefault(r => r.Mechanic == "bingo" && r.Start <= now && now - r.Start < BingoLength);
+        if (bingo is not null && dir.BingoSafeTile is { } safe && safe.At >= bingo.Start - TimeSpan.FromSeconds(2) && safe.At <= bingo.Start + TimeSpan.FromSeconds(6)
+            && BingoTileAt(safe.X, safe.Y) is { } found)
+        {
+            tile = found;
+            going = bingo;
+        }
+
         Happened? before = Recent.LastOrDefault(r => r != going && r.End <= now);
         ForecastRowData Row(Happened h) => new(BossGuides.Title(h.Guide, h.Mechanic), BossGuides.Action(h.Guide, h.Mechanic), "", null, Severity(h.Guide, h.Mechanic));
         if (before is not null)
@@ -130,7 +140,7 @@ public static class BossForecast
 
         if (going is not null)
         {
-            result.Add(new GuideEntry(Row(going), GuideKind.Now));
+            result.Add(new GuideEntry(Row(going), GuideKind.Now, going == bingo ? tile : null));
         }
 
         foreach (ForecastRowData next in coming.Take(3))
@@ -139,6 +149,16 @@ public static class BossForecast
         }
 
         return result;
+    }
+
+    private static readonly TimeSpan BingoLength = TimeSpan.FromSeconds(17);
+
+    /// <summary>The Bingo floor is 6 x 6 tiles of 6 m, the first tile's centre at (-1499, -21950) in world centimetres (north is -y); the same in all six Bingos recorded on 2026-11-29.</summary>
+    public static BingoTile? BingoTileAt(double x, double y)
+    {
+        int col = (int)Math.Round((x + 1499) / 600), row = (int)Math.Round((y + 21950) / 600);
+        bool onTile = Math.Abs(x + 1499 - col * 600) < 150 && Math.Abs(y + 21950 - row * 600) < 150;
+        return onTile && col is >= 0 and <= 5 && row is >= 0 and <= 5 ? new BingoTile(col, row) : null;
     }
 
     /// <summary>What comes next for the boss that was seen casting (empty: no boss with a guide in this fight).</summary>

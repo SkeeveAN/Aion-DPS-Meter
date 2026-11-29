@@ -1002,6 +1002,31 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
+    private (float X, float Y, DateTime At)? _bingoSafeTile;
+
+    /// <summary>
+    /// Ludra's Bingo: right after the attack the server announces its 36 floor tiles as monsters, and the one safe tile is the single one with a different monster id
+    /// (see <see cref="Protocol.Aion2FrameDecoder"/>); this keeps where it stands and when it was announced.
+    /// </summary>
+    public void NoteBingoSafeTile(float x, float y, DateTime at)
+    {
+        lock (_gate)
+        {
+            _bingoSafeTile = (x, y, at);
+        }
+    }
+
+    public (float X, float Y, DateTime At)? BingoSafeTile
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _bingoSafeTile;
+            }
+        }
+    }
+
     /// <summary>The monsters announced most recently with their place (the last 60), to tell which map the player is on.</summary>
     public void NoteMobPosition(int entityId, int npcId, float x, float y)
     {

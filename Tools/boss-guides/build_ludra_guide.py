@@ -70,6 +70,7 @@ X = {
   "Na Ludra Eterna, a barra nomeia cada ataque e diz o que fazer. O que vem a seguir (o ataque anterior, o atual e os três seguintes) está no guia da Ludra: um widget e um overlay próprios.",
   "永遠のルドラでは、バーが各攻撃の名前と対処法を表示します。次に来るもの（直前の攻撃、現在の攻撃、続く3つ）は、専用のウィジェットとオーバーレイであるルドラガイドに表示されます。",
   "영원한 루드라에서는 막대가 각 공격의 이름과 대처법을 알려 줍니다. 다음에 올 것(직전 공격, 현재 공격, 이어지는 세 개)은 별도의 위젯과 오버레이인 루드라 가이드에 표시됩니다."]),
+"Combat.Forecast.BingoSafe": (["Safe tile: {0}", "Sicheres Feld: {0}", "Case sûre : {0}", "Casilla segura: {0}", "Безопасная клетка: {0}", "安全格：{0}", "安全格：{0}", "Quadrado seguro: {0}", "安全マス：{0}", "안전한 칸: {0}"]),
 "Combat.Forecast.Next": (["Next", "Als Nächstes", "Ensuite", "Siguiente", "Далее", "接下来", "接下來", "A seguir", "次", "다음"]),
 "Combat.Forecast.AtHp": (["at {0} % HP", "bei {0} % LP", "à {0} % PV", "a {0} % de vida", "при {0} % ЗДР", "{0} % 生命时", "{0} % 生命時", "com {0} % de vida", "HP {0} %で", "체력 {0} %에서"]),
 }

@@ -1,12 +1,16 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace AionDPS.Ui;
 
 /// <summary>Where a line of the guide stands in the fight: just done, going on now, still to come.</summary>
 public enum GuideKind { Past, Now, Next }
 
-public sealed record GuideEntry(ForecastRowData Row, GuideKind Kind);
+/// <summary>A tile of the 6 x 6 floor of Ludra's Bingo: column 0-5 from west to east, row 0-5 from north to south.</summary>
+public sealed record BingoTile(int Col, int Row);
+
+public sealed record GuideEntry(ForecastRowData Row, GuideKind Kind, BingoTile? Tile = null);
 
 /// <summary>
 /// The Ludra guide as a widget and an overlay of its own: the lines of what comes next in the boss fight (the same forecast the boss cast bar shows under its casts: the
@@ -70,9 +74,27 @@ public static class LudraGuideView
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(name);
         text.Children.Add(action);
+        if (now && entry.Tile is { } tile)
+        {
+            action.TextTrimming = TextTrimming.None;
+            action.TextWrapping = TextWrapping.Wrap;
+            var safe = OverlayPictures.Scaled(new() { FontWeight = FontWeights.Bold, Foreground = OverlayPictures.Green, Margin = new Thickness(0, 4, 0, 0) }, 15);
+            safe.Text = string.Format(loc["Combat.Forecast.BingoSafe"], "ABCDEF"[tile.Col].ToString() + (tile.Row + 1));
+            text.Children.Add(safe);
+        }
+
         var line = new DockPanel();
         DockPanel.SetDock(when, Dock.Right);
         line.Children.Add(when);
+        if (now && entry.Tile is { } floorTile)
+        {
+            var floor = BingoFloor(floorTile);
+            floor.Margin = new Thickness(8, 4, 0, 0);
+            floor.VerticalAlignment = VerticalAlignment.Top;
+            DockPanel.SetDock(floor, Dock.Right);
+            line.Children.Add(floor);
+        }
+
         line.Children.Add(text);
         return new Border
         {
@@ -80,5 +102,35 @@ public static class LudraGuideView
             Background = OverlayPictures.Panel, BorderThickness = new Thickness(now ? 2 : 1), BorderBrush = now ? OverlayPictures.Amber : row.Wipe && !past ? OverlayPictures.Red : OverlayPictures.PanelBorder,
             Opacity = past ? 0.55 : 0.95,
         };
+    }
+
+    private static readonly Brush TileFill = OverlayPictures.Brush(0x2C, 0x3A, 0x4B), TileBorder = OverlayPictures.Brush(0x3C, 0x4E, 0x64);
+
+    /// <summary>Ludra's Bingo floor: 6 x 6 tiles, north up, Ludra in the middle as a gold dot, the safe tile green.</summary>
+    private static FrameworkElement BingoFloor(BingoTile safe)
+    {
+        const double size = 15;
+        var canvas = new Canvas { Width = size * 6, Height = size * 6 };
+        for (int row = 0; row < 6; row++)
+        {
+            for (int col = 0; col < 6; col++)
+            {
+                bool isSafe = col == safe.Col && row == safe.Row;
+                var cell = new Border
+                {
+                    Width = size - 1, Height = size - 1, Background = isSafe ? OverlayPictures.Green : TileFill,
+                    BorderBrush = isSafe ? OverlayPictures.Green : TileBorder, BorderThickness = new Thickness(1),
+                };
+                Canvas.SetLeft(cell, col * size);
+                Canvas.SetTop(cell, row * size);
+                canvas.Children.Add(cell);
+            }
+        }
+
+        var boss = new System.Windows.Shapes.Ellipse { Width = 6, Height = 6, Fill = OverlayPictures.Amber };
+        Canvas.SetLeft(boss, size * 3 - 3);
+        Canvas.SetTop(boss, size * 3 - 3);
+        canvas.Children.Add(boss);
+        return canvas;
     }
 }
