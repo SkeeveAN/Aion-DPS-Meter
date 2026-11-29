@@ -17,6 +17,13 @@
      "Backend"
     ],
     "date": "2026-11-29"
+   },
+   {
+    "text": "Boss cast bar: the \"Next\" lines of the Ludra guide are gone from the bar (what comes next is in the Ludra guide widget and overlay); the bar still names the attacks and says what to do",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
    }
   ]
  },

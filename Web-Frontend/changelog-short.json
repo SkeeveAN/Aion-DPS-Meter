@@ -630,5 +630,9 @@
  "Skill names: the 29 Ludra skills of the guide (Breath, Jump, Orbs, Attack 1 to 5 and the rest) are in the normal boss skill list in all eight languages, so the skill bars, the speech and the lists name them without the guide": {
   "en": "Ludra skills are in the normal skill list",
   "de": "Ludra-Skills stehen in der normalen Skill-Liste"
+ },
+ "Boss cast bar: the \"Next\" lines of the Ludra guide are gone from the bar (what comes next is in the Ludra guide widget and overlay); the bar still names the attacks and says what to do": {
+  "en": "Cast bar without the Next lines (they are in the Ludra guide)",
+  "de": "Zauberleiste ohne Als-Nächstes-Zeilen (stehen im Ludra-Führer)"
  }
 }
