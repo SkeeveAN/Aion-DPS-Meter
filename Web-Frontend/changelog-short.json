@@ -546,5 +546,9 @@
  "the map follows a teleport to the Abyss, players' classes and the own name are told apart more safely": {
   "en": "Release 2.4.10: Abyss map, classes, own name",
   "de": "Release 2.4.10: Abyss-Karte, Klassen, eigener Name"
+ },
+ "Ludra guide: Acid Rain has its own title and what to do (keep moving), in all ten languages; the voice says only the title": {
+  "en": "Ludra guide: Acid Rain with title and advice",
+  "de": "Ludra-Führer: Säure-Regen mit Titel und Hinweis"
  }
 }
