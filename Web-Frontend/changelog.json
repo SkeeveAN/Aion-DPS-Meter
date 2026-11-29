@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-11-29",
+  "items": [
+   {
+    "text": "NC check: a lone hit on the server a player's client named is no namesake because of a class his fights show only weakly (a few rows or no clear majority), so a player misread as another class in crowd fights is verified again",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-11-29"
+   }
+  ]
+ },
+ {
   "version": "2.4.10",
   "date": "2026-11-29",
   "items": [
