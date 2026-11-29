@@ -3147,8 +3147,16 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             .GroupBy(n => _partyClasses[n])
             .Where(g => g.Count() == 1)
             .ToList();
+        string? ownClass = _character is { } own ? Aion2SkillNames.ClassFromCode(own.ClassCode) : null;
         foreach (var member in unnamedMembers)
         {
+            // The player's own object has no name yet either while the meter does not know which object is his: a member of the same class would be
+            // matched to it (a Gladiator among Gladiators was called by another one's name for a while). Then the member waits for the nickname frame.
+            if (local is null && ownClass is not null && member.Key == ownClass)
+            {
+                continue;
+            }
+
             // A spirit summoned before the meter started has no known owner and casts its class's
             // skills too, but few different ones (MinSkillsOfAPlayer). Then one candidate, or one
             // clearly ahead (three times the next one's casts), the same rule as InferLocalPlayer.
@@ -3396,11 +3404,23 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         return own is not null && _ids.TryGetValue(own, out int owner) && owner != id;
     }
 
-    /// <summary>The class an object has most often been seen casting, or null.</summary>
+    /// <summary>The class of an object: for a member of the player's party the class the game's own group window gives (the roster's class code, exact), else the class code
+    /// of the frame that announced the player, else the one he has most often been seen casting; null when none is known. The skill votes alone put a Chanter among the Rangers when a hit of another player was counted for him.</summary>
     public string? ClassOf(int id)
     {
         lock (_gate)
         {
+            if (_names.TryGetValue(id, out string? name) && _partyClasses.TryGetValue(name, out string? rosterClass))
+            {
+                return rosterClass;
+            }
+
+            // a player the game announced ("player appeared" frame) came with his class code, exact too
+            if (_seen.TryGetValue(id, out Aion2SeenProfile? seen) && seen.ClassId is int seenClass && Aion2SkillNames.ClassFromCode(seenClass * 4 + 1) is string announced)
+            {
+                return announced;
+            }
+
             return _classVotes.TryGetValue(id, out var votes) ? votes.MaxBy(v => v.Value).Key : null;
         }
     }

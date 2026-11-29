@@ -3917,6 +3917,8 @@ internal static class Program
             };
         }
         int segments = 0;
+        string lastWho = "";
+        var whoWatch = Environment.GetEnvironmentVariable("AIONDPS_REPLAY_WHOAMI") == "1" ? source.Entities as Aion2.Aion2EntityDirectory : null;
         string? petLog = null;
         {
             // A replay never writes to the real pet-farm.log: its lines go to a throw-away file.
@@ -3939,6 +3941,18 @@ internal static class Program
             segments++;
             source.Ingest(segment with { FromServer = fromServer });
             Combat.Sources.CombatBatch polled = source.Poll(false);
+            if (whoWatch is not null && segments % 20 == 0)
+            {
+                // AIONDPS_REPLAY_WHOAMI=1: who the meter takes the local player for, whenever that changes (id, name and class)
+                int localNow = whoWatch.LocalPlayerId;
+                string whoNow = $"{localNow} {whoWatch.NameFor(localNow)} {whoWatch.ClassOf(localNow)}";
+                if (whoNow != lastWho)
+                {
+                    Console.WriteLine($"aion2-replay: {segment.Timestamp:HH:mm:ss} the local player is taken for: {whoNow}");
+                    lastWho = whoNow;
+                }
+            }
+
             events.AddRange(polled.Damage);
             stays.Feed(polled);
             if (source.Entities is Aion2.Aion2EntityDirectory ownersIn)
