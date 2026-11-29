@@ -574,5 +574,13 @@
  "in the farm map settings the switches stand in front of the map names, and the pet map and list hide themselves where they have nothing to show": {
   "en": "Farm map: switches before the names; empty pet map hides",
   "de": "Farm-Karte: Schalter vor den Namen; leere Pet-Karte blendet sich aus"
+ },
+ "Docking: overlays dock to each other again, the never shown copies a tool window draws no longer take the real overlay's place in the docking list, so the pet list and map follow each other": {
+  "en": "Docking works again (pet list and map)",
+  "de": "Andocken funktioniert wieder (Pet-Liste und Karte)"
+ },
+ "Farm map pictures: the yellow roads of the game are drawn over the map": {
+  "en": "Farm map pictures show the yellow roads",
+  "de": "Farm-Karten-Bilder zeigen die gelben Wege"
  }
 }

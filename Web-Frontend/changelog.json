@@ -1,5 +1,25 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-11-29",
+  "items": [
+   {
+    "text": "Docking: overlays dock to each other again, the never shown copies a tool window draws no longer take the real overlay's place in the docking list, so the pet list and map follow each other",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
+   },
+   {
+    "text": "Farm map pictures: the yellow roads of the game are drawn over the map",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
+   }
+  ]
+ },
+ {
   "version": "2.4.12",
   "date": "2026-11-29",
   "items": [
