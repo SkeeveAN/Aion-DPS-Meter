@@ -557,7 +557,9 @@ export async function processMatch(playerId: number, fetchFn: FetchFn = ncFetch,
     if (disproved) {
       hits = hits.filter((h) => decodeCharacterId(h.characterId) !== disproved);
     }
-    decision = decide(hits, subject);
+    // The hits are on the server his own client named (names are unique per server): a class his fights show only weakly (a few rows, no clear majority - bystander rows of crowd fights)
+    // does not turn a lone hit there into a namesake, the same as on a server his world boss fights allow.
+    decision = decide(hits, clientServer !== null ? { ...subject, serverKnown: true } : subject);
     // The server his client named is wrong for some players (the party roster prints two ids per member and clients before 1.1.10 read the wrong one): NC knows nobody of that
     // name there. Exactly one character of his faction AND class elsewhere is him - the class must be known and fit, so a namesake of another class never moves anyone.
     if (clientServer !== null && decision.status === "none" && decision.candidates === 0 && subject.className) {

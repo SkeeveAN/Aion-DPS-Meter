@@ -707,3 +707,25 @@ test("the same name in Taiwan and in Korea stays ambiguous", async () => {
   const fetchFn = (async (input: unknown) => new Response(JSON.stringify({ list: [raw({ name: "Doppelgast", race: 2, serverId: new URL(String(input)).hostname === "tw.ncsoft.com" ? 2006 : 2010 })], pagination: { endPage: 1 } }), { status: 200 })) as unknown as typeof fetch;
   assert.equal(await processMatch(id, fetchFn, 1_000_000), "ambiguous");
 });
+
+test("a class that his fights show only weakly does not make the one hit on his client's server a namesake, a firm class still does", async () => {
+  const { bosses, encounterParticipants, encounters, instances } = await import("./db/schema.js");
+  const inst = db.insert(instances).values({ name: "Turm", nameEn: "Turm", game: "aion2", slug: "turm-nc" }).returning().get();
+  const boss = db.insert(bosses).values({ instanceId: inst.id, name: "Wacht", nameEn: "Wacht", slug: "wacht-nc" }).returning().get();
+  const e = db.insert(encounters).values({ serverId: kaisinel, bossId: boss.id, startedAt: "2026-11-29T10:00:00.000Z", endedAt: "2026-11-29T10:01:00.000Z", durationSeconds: 60, groupIDps: 1, rosterFingerprint: "weak" }).returning().get();
+  const rows = (playerId: number, className: string, count: number, totalDamage: number) => {
+    for (let i = 0; i < count; i++) {
+      db.insert(encounterParticipants).values({ encounterId: e.id, playerId, className, faction: "Elyos", totalDamage, dps: 1, idps: 1, critRatePercent: 0 }).run();
+    }
+  };
+  // pcId 22 is a Spiritmaster; two Sorcerer rows and two Cleric rows are misreads of a bystander, no class has a clear majority
+  const weak = player("Schwachklasse", kaisinel, { faction: "Elyos" });
+  rows(weak, "Sorcerer", 2, 380);
+  rows(weak, "Cleric", 2, 0);
+  noteClientServer(weak, 1304, 1_000_000);
+  assert.equal(await processMatch(weak, ncAnswer([raw({ name: "Schwachklasse", serverId: 1304, pcId: 22 })]), 2_000_000), "verified");
+  const firm = player("Festklasse", kaisinel, { faction: "Elyos" });
+  rows(firm, "Sorcerer", 6, 380);
+  noteClientServer(firm, 1304, 1_000_000);
+  assert.equal(await processMatch(firm, ncAnswer([raw({ name: "Festklasse", serverId: 1304, pcId: 22 })]), 2_000_000), "unmatched");
+});
