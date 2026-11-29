@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-11-29",
+  "items": [
+   {
+    "text": "Update page of the dashboard: a found update shows the list of changes since the installed version, as the update question does",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
+   }
+  ]
+ },
+ {
   "version": "2.4.14",
   "date": "2026-11-29",
   "items": [
