@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.4.12",
   "date": "2026-11-29",
   "items": [
    {
@@ -12,6 +12,13 @@
    },
    {
     "text": "Farm map settings: the switches stand in front of the map names; pet map and list hide themselves where they have nothing to show",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
+   },
+   {
+    "text": "in the farm map settings the switches stand in front of the map names, and the pet map and list hide themselves where they have nothing to show",
     "areas": [
      "Client"
     ],

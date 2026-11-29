@@ -570,5 +570,9 @@
  "Farm map settings: the switches stand in front of the map names; pet map and list hide themselves where they have nothing to show": {
   "en": "Farm map switches before the names; empty pet map hides",
   "de": "Farm-Karte: Schalter vor den Namen; leere Pet-Karte blendet sich aus"
+ },
+ "in the farm map settings the switches stand in front of the map names, and the pet map and list hide themselves where they have nothing to show": {
+  "en": "Farm map: switches before the names; empty pet map hides",
+  "de": "Farm-Karte: Schalter vor den Namen; leere Pet-Karte blendet sich aus"
  }
 }
