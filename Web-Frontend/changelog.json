@@ -9,6 +9,13 @@
      "Client"
     ],
     "date": "2026-11-29"
+   },
+   {
+    "text": "Upload check: a fight that goes on for long after the last damage to the boss is turned away as no kill, an attempt at 94 % of the boss that a client kept open for 54 minutes had passed as a kill",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-11-29"
    }
   ]
  },
