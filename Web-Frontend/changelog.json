@@ -1,7 +1,7 @@
 [
  {
   "version": "Unreleased",
-  "date": "2026-11-29",
+  "date": "2026-11-30",
   "items": [
    {
     "text": "Farm map: the nearest Kibelisk of each spot is named in the list with its distance and drawn on the map as a blue diamond with its name, the picture grows to hold it",
@@ -16,6 +16,13 @@
      "Backend"
     ],
     "date": "2026-11-29"
+   },
+   {
+    "text": "Ranking lists: the class icon column now grows with the biggest group, so ten or eleven icons no longer cover the player names",
+    "areas": [
+     "Website"
+    ],
+    "date": "2026-11-30"
    }
   ]
  },
