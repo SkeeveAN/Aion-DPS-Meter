@@ -674,5 +674,9 @@
  "Ludra guide: Bingo shows its 6 x 6 floor with the safe tile in green and names it (for example C4), found from the one floor tile the server announces with a different monster id": {
   "en": "Ludra guide: Bingo safe tile shown",
   "de": "Ludra-Führer: sicheres Bingo-Feld wird gezeigt"
+ },
+ "Ludra's Bingo shows its floor with the safe tile in green and names it, the farm map names the nearest Kibelisk of each spot, and the class icon column of the ranking lists grows with the biggest group": {
+  "en": "Bingo safe tile, nearest Kibelisk, ranking icon column",
+  "de": "Bingo: sicheres Feld, nächster Kibelisk, Ranglisten-Symbolspalte"
  }
 }

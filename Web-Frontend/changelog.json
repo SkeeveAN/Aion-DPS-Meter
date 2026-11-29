@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.4.19",
   "date": "2026-11-30",
   "items": [
    {
@@ -26,6 +26,13 @@
    },
    {
     "text": "Ludra guide: Bingo shows its 6 x 6 floor with the safe tile in green and names it (for example C4), found from the one floor tile the server announces with a different monster id",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-30"
+   },
+   {
+    "text": "Ludra's Bingo shows its floor with the safe tile in green and names it, the farm map names the nearest Kibelisk of each spot, and the class icon column of the ranking lists grows with the biggest group",
     "areas": [
      "Client"
     ],
