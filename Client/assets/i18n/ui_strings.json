@@ -20196,6 +20196,30 @@
     "ja": "全員の足元に範囲、2回当たる：散開して両方避ける",
     "ko": "모든 플레이어 발밑에 범위, 두 번 맞습니다: 흩어져서 둘 다 피하세요"
   },
+  "Guide.Ludra.acid-rain.T": {
+    "en": "Acid Rain",
+    "de": "Säure-Regen",
+    "fr": "Pluie d'acide",
+    "es": "Lluvia ácida",
+    "ru": "Кислотный дождь",
+    "zh": "酸雨",
+    "zh-TW": "酸雨",
+    "pt": "Chuva ácida",
+    "ja": "酸の雨",
+    "ko": "산성비"
+  },
+  "Guide.Ludra.acid-rain.A": {
+    "en": "Keep moving: get out of the acid rain",
+    "de": "In Bewegung bleiben: dem Säure-Regen ausweichen",
+    "fr": "Continuez de bouger : évitez la pluie d'acide",
+    "es": "Sigue moviéndote: esquiva la lluvia ácida",
+    "ru": "Не стойте на месте: уходите из кислотного дождя",
+    "zh": "保持移动，躲开酸雨",
+    "zh-TW": "保持移動，躲開酸雨",
+    "pt": "Continue se movendo: desvie da chuva ácida",
+    "ja": "動き続けて酸の雨を避ける",
+    "ko": "계속 움직여 산성비를 피하세요"
+  },
   "Settings.Combat.LudraGuide": {
     "en": "Ludra guide",
     "de": "Ludra-Führer",

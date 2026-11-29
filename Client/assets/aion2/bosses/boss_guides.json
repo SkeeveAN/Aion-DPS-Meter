@@ -26,7 +26,8 @@
         { "id": "leap", "codes": [1803220], "severity": "dodge" },
         { "id": "double-jump", "codes": [1803310], "severity": "dodge" },
         { "id": "sweep", "codes": [1803280, 1803290], "severity": "wipe" },
-        { "id": "feet", "codes": [1803380], "severity": "dodge" }
+        { "id": "feet", "codes": [1803380], "severity": "dodge" },
+        { "id": "acid-rain", "codes": [1802840], "severity": "dodge" }
       ],
       "hpGates": [
         { "hpPercent": 90, "mechanic": "orbs" },
