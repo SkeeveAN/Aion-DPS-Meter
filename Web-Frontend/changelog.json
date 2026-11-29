@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-11-29",
+  "items": [
+   {
+    "text": "Farm map: the nearest Kibelisk of each spot is named in the list with its distance and drawn on the map as a blue diamond with its name, the picture grows to hold it",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
+   }
+  ]
+ },
+ {
   "version": "2.4.18",
   "date": "2026-11-29",
   "items": [

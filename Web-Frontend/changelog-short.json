@@ -662,5 +662,9 @@
  "the purple extra line of worn pieces (for example weapon damage boost or critical hit) is read and uploaded, so such pieces no longer look one line short in the profile": {
   "en": "Purple extra line of gear is read",
   "de": "Lila Zusatzzeile der Ausrüstung wird gelesen"
+ },
+ "Farm map: the nearest Kibelisk of each spot is named in the list with its distance and drawn on the map as a blue diamond with its name, the picture grows to hold it": {
+  "en": "Farm map: nearest Kibelisk shown",
+  "de": "Farm-Karte: nächster Kibelisk wird gezeigt"
  }
 }
