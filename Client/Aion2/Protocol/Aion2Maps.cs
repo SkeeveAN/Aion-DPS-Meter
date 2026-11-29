@@ -10,7 +10,27 @@ public sealed record Aion2MapInfo(string Key, string Title, string Table, int Ti
     IReadOnlyList<string>? Tables = null, IReadOnlyList<int>? Zones = null, IReadOnlyDictionary<string, string>? Names = null, IReadOnlyList<int>? OpenZones = null)
 {
     /// <summary>The map's name in a language (maps.json "names"), else its English title.</summary>
-    public string NameIn(string language) => Names is not null && Names.TryGetValue(language, out string? n) && n.Length > 0 ? n : Title;
+    public string NameIn(string language)
+    {
+        if (Names is not null && Names.TryGetValue(language, out string? n) && n.Length > 0)
+        {
+            return n;
+        }
+
+        // an instance: the client's own name of its zone in the language (the file holds only an English title)
+        if (Zones is { Count: > 0 })
+        {
+            foreach (int zone in Zones)
+            {
+                if (Aion2Zones.NameOf(zone, language) is { Length: > 0 } zoneName)
+                {
+                    return zoneName;
+                }
+            }
+        }
+
+        return Title;
+    }
 
     /// <summary>An instance (dungeon) map: it belongs to the zone ids of its entrance and not to the open world.</summary>
     public bool Instance => Zones is { Count: > 0 };
