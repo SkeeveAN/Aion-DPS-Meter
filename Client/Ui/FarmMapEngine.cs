@@ -34,6 +34,7 @@ public static class FarmMapEngine
     public static FarmPlan Plan(Aion2MapInfo map, IReadOnlyDictionary<int, Aion2PetState> states, string? faction, string language, Func<float, float, bool>? isLand)
     {
         // the missing pets' spawn points, with the monster each belongs to
+        var worldBosses = Aion2FieldBosses.Maps.SelectMany(m => m.Bosses).Select(x => x.Npc).ToHashSet();
         var points = new List<(int Pet, int Npc, float X, float Y)>();
         var seen = new HashSet<(int, float, float)>();
         foreach (string tableName in map.Tables is { Count: > 0 } ? map.Tables : new[] { map.Table })
@@ -45,6 +46,11 @@ public static class FarmMapEngine
 
             foreach ((int npc, float[] xy) in table)
             {
+                if (worldBosses.Contains(npc))
+                {
+                    continue; // a world boss is no place to farm: it is not listed
+                }
+
                 foreach (int pet in Aion2Pets.PetsOfNpc(npc))
                 {
                     if (states.TryGetValue(pet, out var state) && state.Level >= Aion2Pets.TopLevel)
@@ -212,7 +218,7 @@ public static class FarmMapEngine
             var seenXy = new HashSet<(float, float)>();
             foreach (var (npc, coords) in table)
             {
-                if (Aion2Pets.PetsOfNpc(npc).FirstOrDefault() != pet)
+                if (Aion2Pets.PetsOfNpc(npc).FirstOrDefault() != pet || Aion2FieldBosses.Maps.Any(m => m.Bosses.Any(x => x.Npc == npc)))
                 {
                     continue;
                 }
