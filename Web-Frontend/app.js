@@ -4731,11 +4731,11 @@ function stoneSlotState(skill, index) {
   return index === 2 && skill.level < 20 ? "locked" : "empty";
 }
 
-function stoneRow(skill, name) {
-  const row = el("div", { className: "pf-stones" });
+function stoneRow(skill, name, mini = false) {
+  const row = el("div", { className: mini ? "pf-stones mini" : "pf-stones" });
   for (let i = 0; i < 3; i++) {
     const state = stoneSlotState(skill, i);
-    const slot = el("span", { className: `pf-stone ${state}` }, state === "stone" ? [stoneImg(skill.stones[i], 17)] : []);
+    const slot = el("span", { className: `pf-stone ${state}` }, state === "stone" ? [stoneImg(skill.stones[i], mini ? 14 : 17)] : []);
     if (state === "stone") {
       attachTooltip(slot, () => stoneTip(skill, name, i));
     }
@@ -4861,11 +4861,17 @@ function rowIcon(skill, extra = {}) {
   const icon = iconTile("skill", skill.icon, name, { color: "#f0a030", badge: skill.level > 0 ? `${t("profile.levelShort")} ${skill.level}` : "" });
   icon.classList.add("pr-ico");
   const full = { passive: false, stigma: false, stones: null, ...skill, ...extra };
-  attachTooltip(icon, () => skillTip(full, name));
+  // the wide tooltip with the stone texts (stigma effects), as on the skill cards
+  attachTooltip(icon, () => skillTip(full, name), () => Promise.resolve(skillSpecTexts(full) && (full.stigma || full.stones) ? skillTip(full, name) : null));
+  if (!full.passive && !full.stigma && full.stones) {
+    icon.append(stoneRow(full, name, true));
+  }
   return icon;
 }
 
-function actionBarGrid(page) {
+function actionBarGrid(page, skills) {
+  // the bar entries carry no stones: take them from the preset's skill list
+  const stonesOf = new Map((skills ?? []).filter((k) => k.stones).map((k) => [k.id, k.stones]));
   const slots = new Map((page?.slots ?? []).map((k) => [k.slot, k]));
   const cells = [];
   for (let row = BAR_ROWS - 1; row >= 0; row--) {
@@ -4873,11 +4879,12 @@ function actionBarGrid(page) {
       const entry = slots.get(slot);
       const skill = entry ? [entry.skill, ...entry.fallbacks][row] : null;
       // an empty slot shows as an empty place in the bottom row; above a shorter stack there is nothing to draw
-      cells.push(skill ? rowIcon(skill) : el("span", { className: `pr-ico pr-empty${row === 0 ? "" : " pr-hidden"}` }));
+      cells.push(skill ? rowIcon(skill, stonesOf.has(skill.id) ? { stones: stonesOf.get(skill.id) } : {}) : el("span", { className: `pr-ico pr-empty${row === 0 ? "" : " pr-hidden"}` }));
     }
-    cells.push(el("span", { className: "pr-rown", textContent: String(row) }));
+    // the hint sits on the row number only: on the whole bar its browser tooltip covered the skill tooltips
+    cells.push(el("span", { className: "pr-rown", textContent: String(row), title: t("profile.actionBarHint") }));
   }
-  return el("div", { className: "pr-bar", title: t("profile.actionBarHint") }, cells);
+  return el("div", { className: "pr-bar" }, cells);
 }
 
 // The ability macro of a preset (the game's "Fäh.-Makros" window): the skills on the quick slots it presses, in order, with the delay before the next step.
@@ -4885,11 +4892,11 @@ function macroList(page) {
   const steps = (page?.macro ?? []).map((m, i) => {
     const icon = m.skill ? rowIcon(m.skill) : el("span", { className: "pr-ico pr-empty" });
     return el("div", { className: "pr-macro-step" }, [
-      el("span", { className: "pr-macro-n", textContent: String(i + 1) }),
+      el("span", { className: "pr-macro-n", textContent: String(i + 1), title: t("profile.macroHint") }),
       el("div", { className: "pr-macro-ico" }, [icon, el("span", { className: "pr-macro-delay", textContent: `${m.delayMs} ms` })]),
     ]);
   });
-  return el("div", { className: "pr-macro", title: t("profile.macroHint") }, steps);
+  return el("div", { className: "pr-macro" }, steps);
 }
 
 function skillColumn(list, cls) {
@@ -4906,7 +4913,7 @@ function presetRow(profile, preset, page, skills) {
   const block = (title, cls, count, body, extra = "") =>
     el("div", { className: `pf-card pr-block${extra ? ` ${extra}` : ""}` }, [el("h4", {}, [el("span", { className: `pf-dot ${cls}` }), `${title}${count == null ? "" : ` · ${count}`}`]), body]);
   const blocks = [
-    page ? block(t("profile.actionBar"), "bar", null, actionBarGrid(page)) : null,
+    page ? block(t("profile.actionBar"), "bar", null, actionBarGrid(page, skills)) : null,
     page?.macro?.length > 0 ? block(t("profile.macro"), "macro", null, macroList(page), "pr-macro-block") : null,
     block(t("profile.skillsActive"), "active", v.active.length, skillColumn(v.active, "active")),
     block(t("profile.skillsPassive"), "passive", v.passive.length, skillColumn(v.passive, "passive")),

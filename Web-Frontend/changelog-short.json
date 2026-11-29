@@ -550,5 +550,9 @@
  "Ludra guide: Acid Rain has its own title and what to do (keep moving), in all ten languages; the voice says only the title": {
   "en": "Ludra guide: Acid Rain with title and advice",
   "de": "Ludra-Führer: Säure-Regen mit Titel und Hinweis"
+ },
+ "Player page, skills tab: the specialisation stones are now shown on the skills of the quickslot bar and the skill lists, and the skill tooltip lists the stones with their descriptions; the long browser tooltip on the quickslot bar no longer covers the skill tooltips": {
+  "en": "Skills tab: stones on the bar, with descriptions",
+  "de": "Reiter Skills: Steine an der Leiste, mit Beschreibung"
  }
 }

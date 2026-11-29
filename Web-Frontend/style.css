@@ -2476,6 +2476,31 @@ header .wordmark {
   gap: 4px;
   margin-top: 5px;
 }
+.pr-ico {
+  position: relative;
+}
+.pf-stones.mini {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  gap: 1px;
+  justify-content: center;
+  pointer-events: none;
+}
+.pf-stones.mini .pf-stone {
+  pointer-events: auto;
+}
+.pf-stones.mini .pf-stone,
+.pf-stones.mini .pf-stone.empty,
+.pf-stones.mini .pf-stone.locked {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.55);
+}
 .pf-stone {
   width: 17px;
   height: 17px;

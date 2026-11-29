@@ -16,6 +16,13 @@
      "Client"
     ],
     "date": "2026-11-29"
+   },
+   {
+    "text": "Player page, skills tab: the specialisation stones are now shown on the skills of the quickslot bar and the skill lists, and the skill tooltip lists the stones with their descriptions; the long browser tooltip on the quickslot bar no longer covers the skill tooltips",
+    "areas": [
+     "Website"
+    ],
+    "date": "2026-11-29"
    }
   ]
  },
