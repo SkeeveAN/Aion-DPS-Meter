@@ -185,6 +185,11 @@ public static class FarmMapView
                 }
             }
 
+            if (spot.Kibelisk is not null)
+            {
+                lines.Children.Add(new TextBlock { Text = "◆ " + spot.Kibelisk, FontSize = 11, Foreground = new SolidColorBrush(Color.FromRgb(0x3F, 0xA7, 0xFF)), TextWrapping = TextWrapping.Wrap });
+            }
+
             if (spot.Unsafe)
             {
                 lines.Children.Add(new TextBlock { Text = loc["Settings.FarmMap.Img.Unsafe"], FontSize = 11, Foreground = red, TextWrapping = TextWrapping.Wrap });

@@ -8,7 +8,7 @@ namespace AionDPS.Ui;
 public sealed record FarmLegendLine(string Mob, string Pet, int Count, string Status, bool Missing, string? Better = null);
 
 /// <summary>One numbered spot of the list.</summary>
-public sealed record FarmLegendSpot(int Number, bool Unsafe, List<FarmLegendLine> Lines);
+public sealed record FarmLegendSpot(int Number, bool Unsafe, List<FarmLegendLine> Lines, string? Kibelisk = null);
 
 /// <summary>What the picture of a map says, as text: the overlay and the widget of the list show it as text, not as a picture.</summary>
 public sealed record FarmLegend(string Subtitle, bool GuardsKnown, List<FarmLegendSpot> Spots);
@@ -112,7 +112,8 @@ public static class FarmMapStore
         var spots = plan.Spots.Select(sp => new FarmLegendSpot(sp.Number, sp.Unsafe, sp.Lines.Select(l => new FarmLegendLine(
             l.Mob, l.Pet, l.Count,
             l.Missing ? loc["PetShop.Missing"] : string.Format(loc["PetFarm.Level"], l.Level) + $" · {l.Progress}/{Aion2Pets.ProgressNeeded(l.Level)}", l.Missing,
-            l.BetterPlace is null ? null : string.Format(loc["Settings.FarmMap.Img.Better"], l.BetterPlace, l.BetterCount))).ToList())).ToList();
+            l.BetterPlace is null ? null : string.Format(loc["Settings.FarmMap.Img.Better"], l.BetterPlace, l.BetterCount))).ToList(),
+            FarmMapRenderer.NearestKibeliskLine(plan.Map, sp.X, sp.Y))).ToList();
         return new FarmLegend(subtitle, plan.Guards.Count > 0, spots);
     }
 }

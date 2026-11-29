@@ -28,6 +28,37 @@ public static class FarmMapRenderer
         return key is not null ? loc[key] : map.NameIn(loc.Language);
     }
 
+    /// <summary>The Kibelisk (the game's teleport artifact) nearest to a place of a world map, as its text for the list: "Nearest Kibelisk: name · 340 m"; null on a map without Kibelisks (instances, the outer Abyss).</summary>
+    public static string? NearestKibeliskLine(Aion2MapInfo map, double x, double y)
+    {
+        var near = Nearest(map, x, y);
+        if (near is null)
+        {
+            return null;
+        }
+
+        double metres = Math.Round(near.Value.Metres / 10.0) * 10.0;
+        string distance = metres >= 1000 ? (metres / 1000.0).ToString("0.0", CultureInfo.CurrentCulture) + " km" : metres.ToString("0", CultureInfo.CurrentCulture) + " m";
+        var loc = LocalizationManager.Instance;
+        return $"{loc["Settings.PetRare.NearestKibelisk"]}: {near.Value.K.NameIn(loc.Language)} · {distance}";
+    }
+
+    // world units are centimetres (the zone of a guard is ZoneMetres * 100 of them)
+    private static (Aion2Kibelisk K, double Metres)? Nearest(Aion2MapInfo map, double x, double y)
+    {
+        (Aion2Kibelisk K, double Metres)? best = null;
+        foreach (var k in Aion2Kibelisks.Of(map.Key))
+        {
+            double d = Math.Sqrt((k.X - x) * (k.X - x) + (k.Y - y) * (k.Y - y)) / 100.0;
+            if (best is null || d < best.Value.Metres)
+            {
+                best = (k, d);
+            }
+        }
+
+        return best;
+    }
+
     /// <summary>Tells whether a world place lies on drawn land: the game's map has dark holes where its picture shows nothing, and a spawn point there is no place to go to.</summary>
     public static Func<float, float, bool> LandTest(Aion2MapInfo map)
     {
@@ -115,6 +146,11 @@ public static class FarmMapRenderer
         foreach (var spot in plan.Spots)
         {
             native.Add(Aion2Maps.ToNative(map, spot.X, spot.Y));
+            // the nearest Kibelisk is part of the picture (when it is not too far), so its place is seen and not only named
+            if (Nearest(map, spot.X, spot.Y) is { Metres: <= 500 } near)
+            {
+                native.Add(Aion2Maps.ToNative(map, near.K.X, near.K.Y));
+            }
         }
 
         double margin = 160 + (plan.Spots.Count == 0 ? 0 : plan.Spots.Max(sp => sp.Radius) * s);
@@ -176,7 +212,7 @@ public static class FarmMapRenderer
         double legendY = 118;
         foreach (var sp in plan.Spots)
         {
-            legendY += sp.Lines.Count * LineH + sp.Lines.Count(l => l.BetterPlace is not null) * (LineH - 3) + RowGap + (sp.Unsafe ? LineH - 6 : 0);
+            legendY += sp.Lines.Count * LineH + sp.Lines.Count(l => l.BetterPlace is not null) * (LineH - 3) + RowGap + (sp.Unsafe ? LineH - 6 : 0) + (NearestKibeliskLine(map, sp.X, sp.Y) is null ? 0 : LineH - 3);
         }
 
         legendY += 120;
@@ -254,6 +290,37 @@ public static class FarmMapRenderer
                 dc.DrawEllipse(dot, dotPen, At(p.X, p.Y), 3.2, 3.2);
             }
 
+            // the Kibelisks (teleport artifacts) in view: blue diamonds; the one nearest to a spot is named, so the player finds the place from where to walk
+            var blue = new SolidColorBrush(Color.FromRgb(0x3F, 0xA7, 0xFF));
+            var diamondPen = new Pen(Brushes.Black, 2);
+            var named = new HashSet<Aion2Kibelisk>();
+            foreach (var sp in plan.Spots)
+            {
+                if (Nearest(map, sp.X, sp.Y) is { } n)
+                {
+                    named.Add(n.K);
+                }
+            }
+
+            foreach (var k in Aion2Kibelisks.Of(map.Key))
+            {
+                var kp = At(k.X, k.Y);
+                if (kp.X < -20 || kp.Y < -20 || kp.X > mapW + 20 || kp.Y > mapH + 20)
+                {
+                    continue;
+                }
+
+                double ds = withLegend ? 11 : 17;
+                dc.DrawGeometry(blue, diamondPen, Geometry.Parse(string.Create(CultureInfo.InvariantCulture, $"M {kp.X - ds},{kp.Y} L {kp.X},{kp.Y - ds} L {kp.X + ds},{kp.Y} L {kp.X},{kp.Y + ds} Z")));
+                if (named.Contains(k) && withLegend)
+                {
+                    var label = Text(k.NameIn(loc.Language), 17, Brushes.White, faceBold);
+                    var box = new Rect(kp.X + ds + 4, kp.Y - label.Height / 2 - 1, label.Width + 10, label.Height + 2);
+                    dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(190, 0x10, 0x16, 0x1E)), null, box, 4, 4);
+                    dc.DrawText(label, new Point(box.X + 5, box.Y + 1));
+                }
+            }
+
             // the spots
             var goldBrush = new SolidColorBrush(Gold);
             for (int i = 0; i < plan.Spots.Count; i++)
@@ -303,6 +370,12 @@ public static class FarmMapRenderer
                             dc.DrawText(Text(string.Format(loc["Settings.FarmMap.Img.Better"], line.BetterPlace, line.BetterCount), 16, goldBrush, face, LegendWidth - 56 - 44), new Point(lx + 44, ty - 3));
                             ty += LineH - 3;
                         }
+                    }
+
+                    if (NearestKibeliskLine(map, sp.X, sp.Y) is { } kibLine)
+                    {
+                        dc.DrawText(Text("◆ " + kibLine, 16, blue, face, LegendWidth - 56 - 44), new Point(lx + 44, ty - 3));
+                        ty += LineH - 3;
                     }
 
                     if (sp.Unsafe)
