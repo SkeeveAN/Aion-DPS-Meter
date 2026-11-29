@@ -638,5 +638,9 @@
  "the Ludra guide recognises the boss by its skills after a restart in the middle of the fight, the Ludra skills are in the normal skill list, and the boss cast bar no longer shows the Next lines (they are in the Ludra guide overlay)": {
   "en": "Ludra guide after a restart; Ludra skills in the skill list; cast bar without Next lines",
   "de": "Ludra-Führer nach Neustart; Ludra-Skills in der Skill-Liste; Zauberleiste ohne Als-Nächstes-Zeilen"
+ },
+ "Ludra guide: the side attack is called Stomp (Stampfen) as the client names it, in the guide, the cast bar and the skill list": {
+  "en": "Ludra: side attack is called Stomp",
+  "de": "Ludra: Seitenangriff heißt Stampfen"
  }
 }

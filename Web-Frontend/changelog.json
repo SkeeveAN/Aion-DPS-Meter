@@ -1,5 +1,19 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-11-29",
+  "items": [
+   {
+    "text": "Ludra guide: the side attack is called Stomp (Stampfen) as the client names it, in the guide, the cast bar and the skill list",
+    "areas": [
+     "Client",
+     "Backend"
+    ],
+    "date": "2026-11-29"
+   }
+  ]
+ },
+ {
   "version": "2.4.16",
   "date": "2026-11-29",
   "items": [
