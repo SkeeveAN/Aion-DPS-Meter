@@ -1255,23 +1255,23 @@
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0" Margin="0,0,10,0">
                                         <TextBlock Text="{local:Loc Settings.FarmMap.Elyos}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,0,4"/>
-                                        <CheckBox x:Name="FarmVerteronBox" Content="{local:Loc Settings.FarmMap.Verteron}" Margin="0,2,0,0"/>
-                                        <CheckBox x:Name="FarmEltnenBox" Content="{local:Loc Settings.FarmMap.Eltnen}" IsEnabled="False" IsChecked="False" Margin="0,2,0,0"/>
+                                        <CheckBox x:Name="FarmVerteronBox" Style="{StaticResource SwitchFirst}" Content="{local:Loc Settings.FarmMap.Verteron}" Margin="0,2,0,0"/>
+                                        <CheckBox x:Name="FarmEltnenBox" Style="{StaticResource SwitchFirst}" Content="{local:Loc Settings.FarmMap.Eltnen}" IsEnabled="False" IsChecked="False" Margin="0,2,0,0"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Margin="0,0,10,0">
                                         <TextBlock Text="{local:Loc Settings.FarmMap.Asmodians}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,0,4"/>
-                                        <CheckBox x:Name="FarmAltgardBox" Content="{local:Loc Settings.FarmMap.Altgard}" Margin="0,2,0,0"/>
-                                        <CheckBox x:Name="FarmMorheimBox" Content="{local:Loc Settings.FarmMap.Morheim}" IsEnabled="False" IsChecked="False" Margin="0,2,0,0"/>
+                                        <CheckBox x:Name="FarmAltgardBox" Style="{StaticResource SwitchFirst}" Content="{local:Loc Settings.FarmMap.Altgard}" Margin="0,2,0,0"/>
+                                        <CheckBox x:Name="FarmMorheimBox" Style="{StaticResource SwitchFirst}" Content="{local:Loc Settings.FarmMap.Morheim}" IsEnabled="False" IsChecked="False" Margin="0,2,0,0"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Margin="0,0,10,0">
                                         <TextBlock Text="{local:Loc Settings.FarmMap.Abyss}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,0,4"/>
-                                        <CheckBox x:Name="FarmAbyssLowerBox" Content="{local:Loc Settings.FarmMap.AbyssLower}" Margin="0,2,0,0"/>
-                                        <CheckBox x:Name="FarmAbyssOuterBox" Content="{local:Loc Settings.FarmMap.AbyssOuter}" Margin="0,2,0,0"/>
-                                        <CheckBox x:Name="FarmAbyssThirdBox" Content="{local:Loc Settings.FarmMap.AbyssThird}" IsEnabled="False" IsChecked="False" Margin="0,2,0,0"/>
+                                        <CheckBox x:Name="FarmAbyssLowerBox" Style="{StaticResource SwitchFirst}" Content="{local:Loc Settings.FarmMap.AbyssLower}" Margin="0,2,0,0"/>
+                                        <CheckBox x:Name="FarmAbyssOuterBox" Style="{StaticResource SwitchFirst}" Content="{local:Loc Settings.FarmMap.AbyssOuter}" Margin="0,2,0,0"/>
+                                        <CheckBox x:Name="FarmAbyssThirdBox" Style="{StaticResource SwitchFirst}" Content="{local:Loc Settings.FarmMap.AbyssThird}" IsEnabled="False" IsChecked="False" Margin="0,2,0,0"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="3">
                                         <TextBlock Text="{local:Loc Settings.FarmMap.Instances}" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,0,4"/>
-                                        <CheckBox x:Name="FarmInstancesBox" Content="{local:Loc Settings.FarmMap.Instances}" Margin="0,2,0,0"/>
+                                        <CheckBox x:Name="FarmInstancesBox" Style="{StaticResource SwitchFirst}" Content="{local:Loc Settings.FarmMap.Instances}" Margin="0,2,0,0"/>
                                     </StackPanel>
                                 </Grid>
                                 <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border}" Margin="0,10,0,0" Padding="0,10,0,0">

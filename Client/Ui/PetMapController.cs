@@ -558,7 +558,8 @@ public sealed class PetMapController : IDisposable
                 view.CubeHeights = cubeHeights;
                 view.Render(_current, _x, _y, Math.Clamp(settings.PetMapRadius, 50, 500), Math.Clamp(settings.PetMapOpacity, 0.0, 1.0), _pointsShown, live, colors, _gather, known, settings.ShowPetArrows, settings.ShowGatherArrows, guards);
             }
-            ShowMap(true);
+            // a map with no pet, collectible or cube to place (the lower Abyss once everything chosen is found) has nothing to say: it steps aside
+            ShowMap(_pointsShown.Count > 0 || live.Count > 0 || _gather.Count > 0 || !mapLocked); // unlocked: stays so it can be placed
         }
         else
         {
@@ -574,8 +575,8 @@ public sealed class PetMapController : IDisposable
             // a game menu is open: the list stays only for the shop's pets (no chosen pets, no collectibles), the map steps aside
             var rows = InMenu ? shopRows : shopRows.Concat(Rows(petsHere, colors, tx, ty, states, live, known, gatherKinds)).ToList();
             RenderList(rows.Take(_list.RowCapacity).ToList()); // only what fits in the frame (plus a reserve)
-            // in an instance with no pet or collectible to place (no distance in any row) and no shop prices the list has nothing to say: it stays hidden
-            _listUseless = inInstance && !InMenu && rows.All(r => string.IsNullOrEmpty(r.Item4));
+            // with nothing chosen to list, or in an instance with no pet or collectible to place (no distance in any row) and no shop prices the list has nothing to say: it stays hidden
+            _listUseless = !InMenu && (rows.Count == 0 || (inInstance && rows.All(r => string.IsNullOrEmpty(r.Item4))));
         }
 
         ShowList((!InMenu || shopRows.Count > 0) && !_listUseless);
