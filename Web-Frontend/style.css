@@ -2883,7 +2883,7 @@ body:has(.dl-page) .nav-download-link:hover,
 .lb-card:hover, .lb-row:hover { border-color: var(--color-primary); }
 .lb-card:has(.lb-open), .lb-row:has(.lb-open) { cursor: pointer; }
 .lb-chip, .lb-names a { position: relative; z-index: 1; }
-.lb-row { display: grid; grid-template-columns: 44px 150px minmax(0, 1fr) 190px 130px; gap: 14px; align-items: center; padding: 10px 16px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.lb-row { display: grid; grid-template-columns: 44px calc(var(--strip-n, 5) * 30px - 4px) minmax(0, 1fr) 190px 130px; gap: 14px; align-items: center; padding: 10px 16px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .lb-rank-small { font-size: 1.1rem; font-weight: 700; color: var(--color-text-muted); }
 .lb-strip { display: flex; gap: 4px; align-items: center; }
 .lb-names { font-size: 0.85rem; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

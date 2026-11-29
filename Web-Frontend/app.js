@@ -3250,7 +3250,7 @@ function renderGroupBoard(groups) {
     holder.replaceChildren(
       el("div", { className: "lb-bar" }, [el("span", { className: "lb-bar-label", textContent: t("leaderboard.sortBy") }), seg]),
       el("section", { className: "lb-podium" }, list.slice(0, 3).map(card)),
-      ...(list.length > 3 ? [el("section", { className: "lb-rest" }, list.slice(3).map(row))] : []),
+      ...(list.length > 3 ? [el("section", { className: "lb-rest", style: `--strip-n: ${Math.max(5, ...list.slice(3).map((g) => (g.roster ?? []).length))}` }, list.slice(3).map(row))] : []),
     );
   };
 
