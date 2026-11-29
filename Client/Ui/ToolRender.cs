@@ -172,6 +172,25 @@ public static class ToolRender
                 break;
             }
 
+            case "ludraguide-fight":
+            {
+                // the guide in the middle of a fight, the boss at 48 % (made-up timings, the real texts)
+                ForecastRowData R(string m, double? secs, string badge, bool wipe) => new(loc[$"Guide.Ludra.{m}.T"], loc[$"Guide.Ludra.{m}.A"], badge, secs, wipe);
+                var entries = new[]
+                {
+                    new GuideEntry(R("eye", null, "", false), GuideKind.Past),
+                    new GuideEntry(R("sides", null, "", false), GuideKind.Now),
+                    new GuideEntry(R("breath", 5, "", false), GuideKind.Next),
+                    new GuideEntry(R("double-jump", 11, "", false), GuideKind.Next),
+                    new GuideEntry(R("zikel", null, string.Format(loc["Combat.Forecast.AtHp"], 45), true), GuideKind.Next),
+                };
+                var panel = new Border { Padding = new Thickness(4), Width = 380, Child = LudraGuideView.Body(entries, loc, false) };
+                shown = new Border { Padding = new Thickness(16), Background = new LinearGradientBrush(Color.FromRgb(0x3a, 0x4a, 0x3a), Color.FromRgb(0x24, 0x30, 0x40), 45), Child = panel };
+                width = 0;
+                height = 0;
+                break;
+            }
+
             case "ludraguide":
             {
                 // the Ludra guide as the overlay draws it in the designer (two sample lines), on a game-like ground
