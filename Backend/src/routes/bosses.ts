@@ -313,15 +313,15 @@ function withSkillArt(classes: ReturnType<typeof classSkills>) {
   }));
 }
 
-/** How many fights of this boss in this scope have a known gear score (all of them: what the filter can work with). */
-export function gearCoverage(bossId: number, serverId: number | null, mode: string | null = null, metric: Metric = "score") {
+/** How many fights of this boss in this scope have a known gear score (all of them: what the filter can work with). `values` = the gearValues already read, so the caller does not read them twice. */
+export function gearCoverage(bossId: number, serverId: number | null, mode: string | null = null, metric: Metric = "score", values?: number[]) {
   const scope = encounterScope(bossId, serverId, mode);
   const row = db
     .select({ runs: count(encounters.id), known: sql<number>`sum(case when ${knownGearCondition(metric)} then 1 else 0 end)` })
     .from(encounters)
     .where(scope)
     .get();
-  return { runs: row?.runs ?? 0, known: row?.known ?? 0, edges: gearEdges(gearValues(bossId, serverId, mode, metric), metric) };
+  return { runs: row?.runs ?? 0, known: row?.known ?? 0, edges: gearEdges(values ?? gearValues(bossId, serverId, mode, metric), metric) };
 }
 
 /** Every known value of the metric of the players of this boss's fights in this scope, a player once per fight (for the edges of the filter). */

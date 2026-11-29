@@ -28,8 +28,30 @@ export interface InstanceStatistics {
   level: { runs: number; known: number; edges: number[]; selected: GearRange | null };
 }
 
-/** The statistics page of a dungeon: per boss the runs, best group iDPS, average kill time and the class medians, and the class share of the whole dungeon. */
+const STATS_TTL_MS = 600_000;
+const STATS_MAX_ENTRIES = 300;
+const statsCache = new Map<string, { at: number; value: InstanceStatistics }>();
+
+/**
+ * The statistics of a dungeon, kept ten minutes: the numbers move slowly and one calculation reads every fight of the dungeon (seconds, and the
+ * server does nothing else meanwhile), so a page asked again every minute must not recalculate each time.
+ */
 export function instanceStatistics(instanceId: number, serverId: number | null, mode: string | null, gear: GearRange | null = null): InstanceStatistics {
+  const key = `${instanceId}|${serverId}|${mode}|${gear ? JSON.stringify(gear) : ""}`;
+  const hit = statsCache.get(key);
+  if (hit && Date.now() - hit.at < STATS_TTL_MS) {
+    return hit.value;
+  }
+  const value = computeInstanceStatistics(instanceId, serverId, mode, gear);
+  if (statsCache.size >= STATS_MAX_ENTRIES) {
+    statsCache.delete(statsCache.keys().next().value as string);
+  }
+  statsCache.set(key, { at: Date.now(), value });
+  return value;
+}
+
+/** The statistics page of a dungeon: per boss the runs, best group iDPS, average kill time and the class medians, and the class share of the whole dungeon. */
+function computeInstanceStatistics(instanceId: number, serverId: number | null, mode: string | null, gear: GearRange | null = null): InstanceStatistics {
   const rows = db
     .select({ id: bosses.id, slug: bosses.slug, name: bosses.name, nameEn: bosses.nameEn })
     .from(bosses)
@@ -43,14 +65,18 @@ export function instanceStatistics(instanceId: number, serverId: number | null, 
   const values: Record<Metric, number[]> = { score: [], power: [], level: [] };
   const result: InstanceBossStats[] = [];
   for (const boss of rows) {
-    const bossCoverage = gearCoverage(boss.id, serverId, mode);
+    // The values are read once per metric and handed to the coverage, which would otherwise read them a second time for its edges.
+    const own = { score: gearValues(boss.id, serverId, mode, "score"), power: gearValues(boss.id, serverId, mode, "power"), level: gearValues(boss.id, serverId, mode, "level") };
+    const bossCoverage = gearCoverage(boss.id, serverId, mode, "score", own.score);
     coverage = { runs: coverage.runs + bossCoverage.runs, known: coverage.known + bossCoverage.known };
-    const bossPower = gearCoverage(boss.id, serverId, mode, "power");
+    const bossPower = gearCoverage(boss.id, serverId, mode, "power", own.power);
     powerCoverage = { runs: powerCoverage.runs + bossPower.runs, known: powerCoverage.known + bossPower.known };
-    const bossLevel = gearCoverage(boss.id, serverId, mode, "level");
+    const bossLevel = gearCoverage(boss.id, serverId, mode, "level", own.level);
     levelCoverage = { runs: levelCoverage.runs + bossLevel.runs, known: levelCoverage.known + bossLevel.known };
     for (const metric of ["score", "power", "level"] as const) {
-      values[metric].push(...gearValues(boss.id, serverId, mode, metric));
+      for (const v of own[metric]) {
+        values[metric].push(v);
+      }
     }
     const stats = statsForBossIds([boss.id], serverId, mode, gear);
     const boxes = classBoxes(boss.id, serverId, mode, gear);
