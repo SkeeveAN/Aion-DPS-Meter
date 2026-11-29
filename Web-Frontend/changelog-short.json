@@ -622,5 +622,9 @@
  "the update page of the dashboard shows the changes of a found update, the Ludra guide is a widget and an overlay of its own with five lines, and unnamed Ludra attacks show as Attack 1 to 5": {
   "en": "Update page with changes; Ludra guide overlay; Attack 1 to 5",
   "de": "Update-Seite mit Änderungen; Ludra-Führer-Overlay; Angriff 1 bis 5"
+ },
+ "Ludra guide: a boss whose monster id the meter does not know (it started after the boss appeared, as after a restart in the middle of the fight) is recognised by its skills, so the cast bar, the speech and the guide work from the first attempt": {
+  "en": "Ludra guide works after a restart in the middle of the fight",
+  "de": "Ludra-Führer funktioniert nach einem Neustart mitten im Kampf"
  }
 }

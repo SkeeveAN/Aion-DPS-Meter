@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-11-29",
+  "items": [
+   {
+    "text": "Ludra guide: a boss whose monster id the meter does not know (it started after the boss appeared, as after a restart in the middle of the fight) is recognised by its skills, so the cast bar, the speech and the guide work from the first attempt",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
+   }
+  ]
+ },
+ {
   "version": "2.4.15",
   "date": "2026-11-29",
   "items": [
