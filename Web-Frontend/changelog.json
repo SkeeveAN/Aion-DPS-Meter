@@ -16,6 +16,13 @@
      "Client"
     ],
     "date": "2026-11-29"
+   },
+   {
+    "text": "Ludra guide: the five attacks without a name yet show as Attack 1 to 5 (with the skill id) on the cast bar, in the guide overlay and in the speech, until their names are known",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
    }
   ]
  },

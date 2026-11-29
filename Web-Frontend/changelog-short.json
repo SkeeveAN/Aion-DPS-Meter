@@ -614,5 +614,9 @@
  "Ludra guide as a widget and an overlay of its own: five lines (the attack before, the one going on now, the next three), hidden outside the fight": {
   "en": "Ludra guide as its own widget and overlay",
   "de": "Ludra-Führer als eigenes Widget und Overlay"
+ },
+ "Ludra guide: the five attacks without a name yet show as Attack 1 to 5 (with the skill id) on the cast bar, in the guide overlay and in the speech, until their names are known": {
+  "en": "Ludra guide: unnamed attacks as Attack 1 to 5",
+  "de": "Ludra-Führer: unbenannte Angriffe als Angriff 1 bis 5"
  }
 }
