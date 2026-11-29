@@ -626,5 +626,9 @@
  "Ludra guide: a boss whose monster id the meter does not know (it started after the boss appeared, as after a restart in the middle of the fight) is recognised by its skills, so the cast bar, the speech and the guide work from the first attempt": {
   "en": "Ludra guide works after a restart in the middle of the fight",
   "de": "Ludra-Führer funktioniert nach einem Neustart mitten im Kampf"
+ },
+ "Skill names: the 29 Ludra skills of the guide (Breath, Jump, Orbs, Attack 1 to 5 and the rest) are in the normal boss skill list in all eight languages, so the skill bars, the speech and the lists name them without the guide": {
+  "en": "Ludra skills are in the normal skill list",
+  "de": "Ludra-Skills stehen in der normalen Skill-Liste"
  }
 }

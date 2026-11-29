@@ -9,6 +9,14 @@
      "Client"
     ],
     "date": "2026-11-29"
+   },
+   {
+    "text": "Skill names: the 29 Ludra skills of the guide (Breath, Jump, Orbs, Attack 1 to 5 and the rest) are in the normal boss skill list in all eight languages, so the skill bars, the speech and the lists name them without the guide",
+    "areas": [
+     "Client",
+     "Backend"
+    ],
+    "date": "2026-11-29"
    }
   ]
  },
