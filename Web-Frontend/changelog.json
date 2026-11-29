@@ -23,6 +23,13 @@
      "Website"
     ],
     "date": "2026-11-30"
+   },
+   {
+    "text": "Ludra guide: Bingo shows its 6 x 6 floor with the safe tile in green and names it (for example C4), found from the one floor tile the server announces with a different monster id",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-30"
    }
   ]
  },

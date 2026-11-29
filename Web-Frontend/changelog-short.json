@@ -670,5 +670,9 @@
  "Upload check: a fight that goes on for long after the last damage to the boss is turned away as no kill, an attempt at 94 % of the boss that a client kept open for 54 minutes had passed as a kill": {
   "en": "Open attempts no longer pass as kills",
   "de": "Offene Versuche gelten nicht mehr als Kill"
+ },
+ "Ludra guide: Bingo shows its 6 x 6 floor with the safe tile in green and names it (for example C4), found from the one floor tile the server announces with a different monster id": {
+  "en": "Ludra guide: Bingo safe tile shown",
+  "de": "Ludra-Führer: sicheres Bingo-Feld wird gezeigt"
  }
 }
