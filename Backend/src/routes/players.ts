@@ -1,4 +1,4 @@
-import { listGuilds } from "../guilds.js";
+import { guildSlugOf } from "../guilds.js";
 import { factionOfServerName, withServerFaction } from "../factions.js";
 import { and, desc, eq, inArray, isNull, like, max } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
@@ -209,7 +209,7 @@ export async function playerRoutes(app: FastifyInstance) {
     }
 
     const guildSlug = player.guild && player.serverId !== null
-      ? (listGuilds().find((g) => g.serverId === player.serverId && g.name.toLowerCase() === player.guild?.trim().toLowerCase())?.slug ?? null)
+      ? guildSlugOf(player.serverId, player.guild)
       : null;
     // The faction the client sent wins; the server (the uploader's, matched worlds mix factions) is only the fallback.
     const profile = buildProfileView(playerId);

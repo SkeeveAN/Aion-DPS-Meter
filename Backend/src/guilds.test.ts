@@ -129,3 +129,12 @@ test("a player whose character is deleted is in no legion's list or count", () =
   assert.equal(legions().find((g) => g.name === "Loeschtest")!.memberCount, 1);
   assert.deepEqual(findGuild("loeschtest-europe-kaisinel")!.members.map((m) => m.name), ["Gerolf"]);
 });
+
+test("an unknown link finds nothing and a new legion without a link is found at once", () => {
+  assert.equal(findGuild("gibt-es-nicht-europe-kaisinel"), null);
+  assert.equal(guildsModule.guildSlugOf(kaisinel, "gibt es nicht"), null);
+  player("Neuling", kaisinel, "Frischling");
+  syncGuilds();
+  assert.deepEqual(findGuild("frischling-europe-kaisinel")!.members.map((m) => m.name), ["Neuling"]);
+  assert.equal(guildsModule.guildSlugOf(kaisinel, " FRISCHLING "), "frischling-europe-kaisinel");
+});

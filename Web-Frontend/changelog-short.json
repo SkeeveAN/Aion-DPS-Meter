@@ -554,5 +554,9 @@
  "Player page, skills tab: the specialisation stones are now shown on the skills of the quickslot bar and the skill lists, and the skill tooltip lists the stones with their descriptions; the long browser tooltip on the quickslot bar no longer covers the skill tooltips": {
   "en": "Skills tab: stones on the bar, with descriptions",
   "de": "Reiter Skills: Steine an der Leiste, mit Beschreibung"
+ },
+ "Legion pages: a scraper wave over hundreds of addresses no longer blocks the backend (a legion is found directly instead of reading every player, unknown ones answer at once, legion pages are cached ten minutes and share one request budget)": {
+  "en": "Legion pages: no more stalls from scrapers",
+  "de": "Legionsseiten: keine Ausfälle mehr durch Scraper"
  }
 }

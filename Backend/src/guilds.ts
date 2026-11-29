@@ -229,11 +229,42 @@ export function listGuilds(options: { stats?: boolean } = {}): GuildInfo[] {
     });
 }
 
+/** The legion row of a link (indexed), without reading every player: a scraper walking thousands of links must not cost a full scan each. */
+function guildBySlug(slug: string): { gid: number; slug: string; name: string; serverId: number; serverName: string } | null {
+  const lookup = () =>
+    db
+      .select({ gid: guilds.id, slug: guilds.slug, name: guilds.name, serverId: guilds.serverId, serverName: servers.displayName })
+      .from(guilds)
+      .innerJoin(servers, eq(guilds.serverId, servers.id))
+      .where(and(eq(guilds.slug, slug), like(servers.fingerprint, "aion2:%")))
+      .get();
+  let row = lookup();
+  if (!row && db.select({ id: guilds.id }).from(guilds).where(isNull(guilds.slug)).limit(1).get()) {
+    // A legion that was just created has no link yet: give it one, then look again.
+    assignGuildSlugs();
+    row = lookup();
+  }
+  return row ? { gid: row.gid, slug: row.slug ?? slug, name: row.name, serverId: row.serverId, serverName: row.serverName ?? "" } : null;
+}
+
+/** The link of a legion by server and name (indexed), for the player page. */
+export function guildSlugOf(serverId: number, name: string): string | null {
+  const norm = normalizeGuild(name);
+  const find = () => db.select({ slug: guilds.slug }).from(guilds).where(and(eq(guilds.serverId, serverId), eq(guilds.nameNormalized, norm))).get();
+  let row = find();
+  if (row && row.slug === null) {
+    assignGuildSlugs();
+    row = find();
+  }
+  return row?.slug ?? null;
+}
+
 export function findGuild(slug: string): { guild: GuildInfo; members: GuildMember[] } | null {
-  const guild = listGuilds().find((g) => g.slug === slug);
-  if (!guild) {
+  const hit = guildBySlug(slug);
+  if (!hit) {
     return null;
   }
+  const guild: GuildInfo = { slug: hit.slug, name: hit.name, serverId: hit.serverId, serverName: hit.serverName, memberCount: 0, faction: factionOfServerName(hit.serverName) };
   const rows = db
     .select({
       id: players.id,
@@ -270,5 +301,9 @@ export function findGuild(slug: string): { guild: GuildInfo; members: GuildMembe
       ...profileBadge(r.profileSource, r.ncCharacterId, r.ncAttributes),
     }))
     .sort((a, b) => (b.level ?? 0) - (a.level ?? 0) || a.name.localeCompare(b.name));
+  if (members.length === 0) {
+    return null;
+  }
+  guild.memberCount = members.length;
   return { guild, members };
 }
