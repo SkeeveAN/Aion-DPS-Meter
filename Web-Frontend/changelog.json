@@ -1,5 +1,25 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-11-29",
+  "items": [
+   {
+    "text": "Worn pieces: the purple extra line of the tooltip (for example weapon damage boost or critical hit) is read and uploaded, it was dropped before so such pieces looked one line short in the profile",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
+   },
+   {
+    "text": "Render tool: a picture of the Ludra guide in the middle of a fight (boss at 48 %) for checking its layout",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
+   }
+  ]
+ },
+ {
   "version": "2.4.17",
   "date": "2026-11-29",
   "items": [
