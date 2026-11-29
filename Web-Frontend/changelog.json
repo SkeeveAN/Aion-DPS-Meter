@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.4.11",
   "date": "2026-11-29",
   "items": [
    {
@@ -18,16 +18,24 @@
     "date": "2026-11-29"
    },
    {
-    "text": "Legion pages: a scraper wave over hundreds of addresses no longer blocks the backend (a legion is found directly instead of reading every player, unknown ones answer at once, legion pages are cached ten minutes and share one request budget)",
+    "text": "Player page: stones on the quickslot bar and skill lists, skill tooltip lists the stones with descriptions, bar hint no longer covers the tooltips",
     "areas": [
+     "Website"
+    ],
+    "date": "2026-11-29"
+   },
+   {
+    "text": "Legion pages: a legion is found by its link directly instead of reading every player, so a scraper wave over hundreds of addresses no longer blocks the backend; the player page finds its legion link the same way",
+    "areas": [
+     "Website",
      "Backend"
     ],
     "date": "2026-11-29"
    },
    {
-    "text": "Player page, skills tab: the specialisation stones are now shown on the skills of the quickslot bar and the skill lists, and the skill tooltip lists the stones with their descriptions; the long browser tooltip on the quickslot bar no longer covers the skill tooltips",
+    "text": "the meter no longer closes when the graphics driver resets, as it does on the way back from an instance server; crash.log notes it in one line",
     "areas": [
-     "Website"
+     "Client"
     ],
     "date": "2026-11-29"
    }

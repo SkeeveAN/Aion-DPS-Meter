@@ -558,5 +558,9 @@
  "Legion pages: a scraper wave over hundreds of addresses no longer blocks the backend (a legion is found directly instead of reading every player, unknown ones answer at once, legion pages are cached ten minutes and share one request budget)": {
   "en": "Legion pages: no more stalls from scrapers",
   "de": "Legionsseiten: keine Ausfälle mehr durch Scraper"
+ },
+ "the meter no longer closes when the graphics driver resets, as it does on the way back from an instance server; crash.log notes it in one line": {
+  "en": "No more closing after an instance server (graphics driver reset)",
+  "de": "Kein Schließen mehr nach dem Instanz-Server (Grafiktreiber-Reset)"
  }
 }
