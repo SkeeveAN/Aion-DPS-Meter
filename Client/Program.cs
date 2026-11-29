@@ -761,6 +761,12 @@ internal static class Program
             // the accessibility tree reports, so it is skipped instead of ending the meter.
             app.DispatcherUnhandledException += (_, e) =>
             {
+                if (CrashLog.IsRenderThreadFailure(e.Exception))
+                {
+                    e.Handled = true; // a graphics driver reset (see CrashLog): not worth ending the meter for
+                    return;
+                }
+
                 if (e.Exception is NullReferenceException && e.Exception.StackTrace?.Contains("AutomationPeer", StringComparison.Ordinal) == true)
                 {
                     e.Handled = true;

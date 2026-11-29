@@ -26,10 +26,25 @@ internal static class CrashLog
         }
     }
 
+    /// <summary>
+    /// WPF's render thread lost its connection to the graphics driver (UCEERR_RENDERTHREADFAILURE, 0x88980406): a driver reset or a display
+    /// change, typically when the game switches mode on a loading screen. Thrown from inside a window message, so the meter used to end
+    /// with it (28 times in one player's crash.log). It is skipped instead; WPF sets the render channel up again on the next frame.
+    /// </summary>
+    public static bool IsRenderThreadFailure(Exception? ex) =>
+        ex is System.Runtime.InteropServices.COMException { HResult: unchecked((int)0x88980406) };
+
     public static void Write(string what, Exception? ex)
     {
         try
         {
+            if (IsRenderThreadFailure(ex))
+            {
+                // One line, not a stack trace: it is expected now, and the log only needs to show how often it happens.
+                what = "graphics driver reset (render thread failure), skipped - the meter keeps running";
+                ex = null;
+            }
+
             // The accessibility error that is skipped on purpose (see Program.Main) is no crash.
             if (ex is NullReferenceException && ex.StackTrace?.Contains("AutomationPeer", StringComparison.Ordinal) == true)
             {
@@ -42,7 +57,7 @@ internal static class CrashLog
                 var entry = new StringBuilder()
                     .Append("=== ").Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")).Append("  Aion DPS ").Append(Update.AppVersion.Text)
                     .Append("  ").AppendLine(what)
-                    .AppendLine(ex?.ToString() ?? "(no exception object)")
+                    .AppendLine(ex?.ToString() ?? "")
                     .AppendLine();
                 string existing = File.Exists(Path) ? File.ReadAllText(Path) : "";
                 if (existing.Length > MaxBytes)
