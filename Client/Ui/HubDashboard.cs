@@ -819,15 +819,29 @@ public static class HubDashboard
         var check = new Button { Content = loc["Hub.Dash.CheckNow"], Padding = new Thickness(14, 4, 14, 4), Margin = new Thickness(0, 0, 8, 6), IsEnabled = UpdateService.CanUpdate };
         var install = new Button { Content = loc["Hub.Dash.InstallRestart"], Padding = new Thickness(14, 4, 14, 4), Margin = new Thickness(0, 0, 8, 6), Visibility = Visibility.Collapsed };
         Velopack.UpdateInfo? found = null;
+        var changesHost = new StackPanel { Margin = new Thickness(0, 8, 0, 0) }; // what the offered version changes (the same list the update question shows)
         check.Click += async (_, _) =>
         {
             check.IsEnabled = false;
             status.Text = loc["Hub.Dash.Checking"];
+            changesHost.Children.Clear();
             try
             {
                 found = await UpdateService.CheckAsync();
                 status.Text = found is null ? loc["Hub.Dash.UpToDate"] : string.Format(loc["Hub.Dash.Available"], found.TargetFullRelease.Version);
                 install.Visibility = found is null ? Visibility.Collapsed : Visibility.Visible;
+                if (found is not null)
+                {
+                    var changes = await ChangelogClient.GetAsync(src.Version, found.TargetFullRelease.Version.ToString(), loc.Language);
+                    if (changes.Count > 0)
+                    {
+                        var heading = Text(string.Format(loc["Main.Update.WhatsNew"], src.Version), false, "Brush.Text");
+                        heading.FontWeight = FontWeights.SemiBold;
+                        heading.Margin = new Thickness(0, 0, 0, 6);
+                        changesHost.Children.Add(heading);
+                        changesHost.Children.Add(UpdateWindow.BuildList(changes));
+                    }
+                }
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
@@ -861,6 +875,7 @@ public static class HubDashboard
         changelog.Click += (_, _) => OpenUrl("https://aiondps.com/changelog");
         buttons.Children.Add(changelog);
         stack.Children.Add(buttons);
+        stack.Children.Add(changesHost);
         return stack;
     }
 

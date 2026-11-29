@@ -102,7 +102,7 @@ public static class UpdateWindow
     }
 
     /// <summary>One block per release (version, date, the changes as bullet lines) in a scrolling panel; older releases than <see cref="OpenReleases"/> start folded up.</summary>
-    private static UIElement BuildList(IReadOnlyList<ChangelogVersion> changes)
+    internal static UIElement BuildList(IReadOnlyList<ChangelogVersion> changes)
     {
         var stack = new StackPanel();
         CultureInfo culture = CultureOf(LocalizationManager.Instance.Language);
