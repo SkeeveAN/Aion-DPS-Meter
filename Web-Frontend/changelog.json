@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.4.13",
   "date": "2026-11-29",
   "items": [
    {
@@ -33,6 +33,13 @@
    },
    {
     "text": "Farm map: world bosses are no longer listed as places to farm",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
+   },
+   {
+    "text": "overlays dock to each other again, the farm map pictures show the yellow roads, at most ten spots, a hint to a better place and no world bosses",
     "areas": [
      "Client"
     ],

@@ -594,5 +594,9 @@
  "Farm map: world bosses are no longer listed as places to farm": {
   "en": "Farm map: no more world bosses",
   "de": "Farm-Karte: keine Weltbosse mehr"
+ },
+ "overlays dock to each other again, the farm map pictures show the yellow roads, at most ten spots, a hint to a better place and no world bosses": {
+  "en": "Docking works again; farm map: roads, 10 spots, better-place hint",
+  "de": "Andocken geht wieder; Farm-Karte: Wege, 10 Plätze, Hinweis auf besseren Ort"
  }
 }
