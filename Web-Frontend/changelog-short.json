@@ -658,5 +658,9 @@
  "Render tool: a picture of the Ludra guide in the middle of a fight (boss at 48 %) for checking its layout": {
   "en": "Render tool: Ludra guide mid-fight picture",
   "de": "Render-Werkzeug: Bild des Ludra-Führers im Kampf"
+ },
+ "the purple extra line of worn pieces (for example weapon damage boost or critical hit) is read and uploaded, so such pieces no longer look one line short in the profile": {
+  "en": "Purple extra line of gear is read",
+  "de": "Lila Zusatzzeile der Ausrüstung wird gelesen"
  }
 }
