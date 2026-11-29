@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.4.17",
   "date": "2026-11-29",
   "items": [
    {
@@ -13,6 +13,13 @@
    },
    {
     "text": "Ludra guide: Stomp is described as it is, two purple circles that spread out (dodge them), instead of a side attack to run through",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
+   },
+   {
+    "text": "the Ludra attack on both sides is called Stomp (Stampfen) as the client names it and is described as two purple circles that spread out",
     "areas": [
      "Client"
     ],

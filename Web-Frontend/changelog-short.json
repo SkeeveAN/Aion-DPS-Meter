@@ -646,5 +646,9 @@
  "Ludra guide: Stomp is described as it is, two purple circles that spread out (dodge them), instead of a side attack to run through": {
   "en": "Ludra: Stomp described correctly",
   "de": "Ludra: Stampfen richtig beschrieben"
+ },
+ "the Ludra attack on both sides is called Stomp (Stampfen) as the client names it and is described as two purple circles that spread out": {
+  "en": "Ludra: Stomp (two purple circles)",
+  "de": "Ludra: Stampfen (zwei lila Kreise)"
  }
 }
