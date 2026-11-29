@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.4.16",
   "date": "2026-11-29",
   "items": [
    {
@@ -20,6 +20,13 @@
    },
    {
     "text": "Boss cast bar: the \"Next\" lines of the Ludra guide are gone from the bar (what comes next is in the Ludra guide widget and overlay); the bar still names the attacks and says what to do",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
+   },
+   {
+    "text": "the Ludra guide recognises the boss by its skills after a restart in the middle of the fight, the Ludra skills are in the normal skill list, and the boss cast bar no longer shows the Next lines (they are in the Ludra guide overlay)",
     "areas": [
      "Client"
     ],

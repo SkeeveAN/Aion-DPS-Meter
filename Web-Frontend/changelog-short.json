@@ -634,5 +634,9 @@
  "Boss cast bar: the \"Next\" lines of the Ludra guide are gone from the bar (what comes next is in the Ludra guide widget and overlay); the bar still names the attacks and says what to do": {
   "en": "Cast bar without the Next lines (they are in the Ludra guide)",
   "de": "Zauberleiste ohne Als-Nächstes-Zeilen (stehen im Ludra-Führer)"
+ },
+ "the Ludra guide recognises the boss by its skills after a restart in the middle of the fight, the Ludra skills are in the normal skill list, and the boss cast bar no longer shows the Next lines (they are in the Ludra guide overlay)": {
+  "en": "Ludra guide after a restart; Ludra skills in the skill list; cast bar without Next lines",
+  "de": "Ludra-Führer nach Neustart; Ludra-Skills in der Skill-Liste; Zauberleiste ohne Als-Nächstes-Zeilen"
  }
 }
