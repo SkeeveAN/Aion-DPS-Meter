@@ -24,7 +24,7 @@ public sealed record FarmPlan(Aion2MapInfo Map, IReadOnlyList<FarmSpot> Spots, I
 public static class FarmMapEngine
 {
     private const double SpotRadius = 3000, SingleRadius = 7000, DangerDistance = 3500, Separation = 9000;
-    private const int MaxSpots = 16, MinPets = 2, MinSpawns = 4;
+    private const int MaxSpots = 10, MinPets = 2, MinSpawns = 4;
 
     private static Dictionary<string, (List<(float, float)> Guards, List<(float, float)> Elites)>? _danger;
 
@@ -168,7 +168,7 @@ public static class FarmMapEngine
                     string pn = Aion2Pets.PetName(pet, language) ?? $"#{pet}";
                     string mob = Aion2Npcs.NameOf(g.Key.Npc, language) ?? pn;
                     int here = inside.Count(b => points[b].Pet == pet);
-                    var (betterCount, betterPlace) = BetterPlaceOf(pet, map, here, language);
+                    var (betterCount, betterPlace) = BetterPlaceOf(pet, map, here, language, cx, cy, radius);
                     return new FarmLine(mob, pn, g.Count(), state?.Level ?? 0, state?.Progress ?? 0, state is null, betterCount, betterPlace);
                 })
                 .GroupBy(l => (l.Mob, l.Pet)).Select(g => g.First() with { Count = g.Sum(l => l.Count) })
@@ -189,15 +189,14 @@ public static class FarmMapEngine
     /// A place of this pet on ANOTHER map (any map or dungeon the spawn files hold) where more of its monsters stand together (within a spot's radius) than
     /// <paramref name="here"/>: its name and the number. (0, null) when this spot is the best there is.
     /// </summary>
-    private static (int Count, string? Place) BetterPlaceOf(int pet, Aion2MapInfo current, int here, string language)
+    private static (int Count, string? Place) BetterPlaceOf(int pet, Aion2MapInfo current, int here, string language, double spotX, double spotY, double radius)
     {
-        var own = (current.Tables is { Count: > 0 } ? current.Tables : new[] { current.Table }).ToHashSet();
         var maps = Aion2Maps.All.Concat(Aion2Maps.Instances).ToList();
         int bestCount = here;
         string? bestPlace = null;
         foreach (var (tableName, table) in Aion2Maps.SpawnTables)
         {
-            if (own.Contains(tableName) || tableName.Contains("InstanceLayer", StringComparison.Ordinal) || tableName.StartsWith("Test", StringComparison.Ordinal))
+            if (tableName.Contains("InstanceLayer", StringComparison.Ordinal) || tableName.StartsWith("Test", StringComparison.Ordinal))
             {
                 continue;
             }
@@ -210,6 +209,7 @@ public static class FarmMapEngine
             }
 
             var xy = new List<(float X, float Y)>();
+            var seenXy = new HashSet<(float, float)>();
             foreach (var (npc, coords) in table)
             {
                 if (Aion2Pets.PetsOfNpc(npc).FirstOrDefault() != pet)
@@ -219,7 +219,10 @@ public static class FarmMapEngine
 
                 for (int i = 0; i + 1 < coords.Length; i += 2)
                 {
-                    xy.Add((coords[i], coords[i + 1]));
+                    if (seenXy.Add((coords[i], coords[i + 1])))
+                    {
+                        xy.Add((coords[i], coords[i + 1]));
+                    }
                 }
             }
 
@@ -229,12 +232,18 @@ public static class FarmMapEngine
             }
 
             int best = 0;
+            bool sameMap = named is not null && named.Key == current.Key;
             foreach (var a in xy)
             {
+                if (sameMap && Dist(a.X, a.Y, spotX, spotY) <= radius)
+                {
+                    continue; // on this map only another place counts, not the spot itself
+                }
+
                 int c = 0;
                 foreach (var b in xy)
                 {
-                    if (Dist(a.X, a.Y, b.X, b.Y) <= SpotRadius)
+                    if (Dist(a.X, a.Y, b.X, b.Y) <= radius)
                     {
                         c++;
                     }
@@ -250,7 +259,8 @@ public static class FarmMapEngine
             }
         }
 
-        return bestPlace is null ? (0, null) : (bestCount, bestPlace);
+        // only a clearly better place is worth the walk: at least a half more, and three more
+        return bestPlace is null || bestCount < here + 3 || bestCount < here * 1.5 ? (0, null) : (bestCount, bestPlace);
     }
 
     private static double Dist(double ax, double ay, double bx, double by) => Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
