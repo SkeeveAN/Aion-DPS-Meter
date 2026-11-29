@@ -534,5 +534,17 @@
  "Boss casts: Run – Acid Rain and Stack – Ring Wave are shown without the word that says what to do, as Acid Rain and Ring Wave": {
   "en": "Boss casts: Acid Rain and Ring Wave without Run/Stack",
   "de": "Boss-Casts: Säure-Regen und Ringwelle ohne Renn/Stack"
+ },
+ "Pet map: the Lower Abyss and the Outer Abyss are named by their zone, and a map of a place left no longer stays when the new zone has none, so the Verteron map does not stay after a teleport to the Abyss": {
+  "en": "Pet map follows a teleport to the Abyss",
+  "de": "Pet-Karte folgt dem Teleport in die Abyss"
+ },
+ "Players' classes: a party member's class comes from the group window and any other player's from the frame that announced him, before the count of the skills he used; an unnamed party member of the player's own class is not matched to a name while the own object is unknown (a Gladiator was called by another Gladiator's name after a restart in an instance)": {
+  "en": "Classes and own name told apart more safely",
+  "de": "Klassen und eigener Name sicherer erkannt"
+ },
+ "the map follows a teleport to the Abyss, players' classes and the own name are told apart more safely": {
+  "en": "Release 2.4.10: Abyss map, classes, own name",
+  "de": "Release 2.4.10: Abyss-Karte, Klassen, eigener Name"
  }
 }

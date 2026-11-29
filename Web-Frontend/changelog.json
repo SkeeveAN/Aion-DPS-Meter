@@ -1,5 +1,33 @@
 [
  {
+  "version": "2.4.10",
+  "date": "2026-11-29",
+  "items": [
+   {
+    "text": "Pet map: the Lower Abyss and the Outer Abyss are named by their zone, and a map of a place left no longer stays when the new zone has none, so the Verteron map does not stay after a teleport to the Abyss",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
+   },
+   {
+    "text": "Players' classes: a party member's class comes from the group window and any other player's from the frame that announced him, before the count of the skills he used; an unnamed party member of the player's own class is not matched to a name while the own object is unknown (a Gladiator was called by another Gladiator's name after a restart in an instance)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-29"
+   },
+   {
+    "text": "the map follows a teleport to the Abyss, players' classes and the own name are told apart more safely",
+    "areas": [
+     "Client",
+     "Backend"
+    ],
+    "date": "2026-11-29"
+   }
+  ]
+ },
+ {
   "version": "2.4.9",
   "date": "2026-11-28",
   "items": [
