@@ -6,8 +6,8 @@ using AionDPS.Update;
 
 namespace AionDPS.Ui;
 
-/// <summary>One line of a farm spot: a monster (with the pet it drops) standing there, how many of them, and where the pet stands for the player.</summary>
-public sealed record FarmLine(string Mob, string Pet, int Count, int Level, int Progress, bool Missing);
+/// <summary>One line of a farm spot: a monster (with the pet it drops) standing there, how many of them, and where the pet stands for the player. <see cref="BetterPlace"/>: another map where more of them stand together (with how many).</summary>
+public sealed record FarmLine(string Mob, string Pet, int Count, int Level, int Progress, bool Missing, int BetterCount = 0, string? BetterPlace = null);
 
 /// <summary>A place on a map to farm: the middle, the radius it covers (world units) and what stands there. <see cref="Unsafe"/> = a danger (guard, elite) is near and no better place was there.</summary>
 public sealed record FarmSpot(int Number, double X, double Y, double Radius, IReadOnlyList<FarmLine> Lines, bool Unsafe);
@@ -167,7 +167,9 @@ public static class FarmMapEngine
                     states.TryGetValue(pet, out var state);
                     string pn = Aion2Pets.PetName(pet, language) ?? $"#{pet}";
                     string mob = Aion2Npcs.NameOf(g.Key.Npc, language) ?? pn;
-                    return new FarmLine(mob, pn, g.Count(), state?.Level ?? 0, state?.Progress ?? 0, state is null);
+                    int here = inside.Count(b => points[b].Pet == pet);
+                    var (betterCount, betterPlace) = BetterPlaceOf(pet, map, here, language);
+                    return new FarmLine(mob, pn, g.Count(), state?.Level ?? 0, state?.Progress ?? 0, state is null, betterCount, betterPlace);
                 })
                 .GroupBy(l => (l.Mob, l.Pet)).Select(g => g.First() with { Count = g.Sum(l => l.Count) })
                 .OrderByDescending(l => l.Count).ToList();
@@ -181,6 +183,74 @@ public static class FarmMapEngine
         }
 
         return new FarmPlan(map, spots, points.Select(p => (p.X, p.Y)).ToList(), guards, elites, points.Select(p => p.Pet).Distinct().Count());
+    }
+
+    /// <summary>
+    /// A place of this pet on ANOTHER map (any map or dungeon the spawn files hold) where more of its monsters stand together (within a spot's radius) than
+    /// <paramref name="here"/>: its name and the number. (0, null) when this spot is the best there is.
+    /// </summary>
+    private static (int Count, string? Place) BetterPlaceOf(int pet, Aion2MapInfo current, int here, string language)
+    {
+        var own = (current.Tables is { Count: > 0 } ? current.Tables : new[] { current.Table }).ToHashSet();
+        var maps = Aion2Maps.All.Concat(Aion2Maps.Instances).ToList();
+        int bestCount = here;
+        string? bestPlace = null;
+        foreach (var (tableName, table) in Aion2Maps.SpawnTables)
+        {
+            if (own.Contains(tableName) || tableName.Contains("InstanceLayer", StringComparison.Ordinal) || tableName.StartsWith("Test", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            // only places the player can find by name: a map or dungeon of the tool, or one of the world maps without a picture yet (World_L_B)
+            var named = maps.FirstOrDefault(m => m.Table == tableName || (m.Tables?.Contains(tableName) ?? false));
+            if (named is null && !tableName.StartsWith("World/", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var xy = new List<(float X, float Y)>();
+            foreach (var (npc, coords) in table)
+            {
+                if (Aion2Pets.PetsOfNpc(npc).FirstOrDefault() != pet)
+                {
+                    continue;
+                }
+
+                for (int i = 0; i + 1 < coords.Length; i += 2)
+                {
+                    xy.Add((coords[i], coords[i + 1]));
+                }
+            }
+
+            if (xy.Count <= bestCount)
+            {
+                continue;
+            }
+
+            int best = 0;
+            foreach (var a in xy)
+            {
+                int c = 0;
+                foreach (var b in xy)
+                {
+                    if (Dist(a.X, a.Y, b.X, b.Y) <= SpotRadius)
+                    {
+                        c++;
+                    }
+                }
+
+                best = Math.Max(best, c);
+            }
+
+            if (best > bestCount)
+            {
+                bestCount = best;
+                bestPlace = named?.NameIn(language) ?? tableName[(tableName.LastIndexOf('/') + 1)..];
+            }
+        }
+
+        return bestPlace is null ? (0, null) : (bestCount, bestPlace);
     }
 
     private static double Dist(double ax, double ay, double bx, double by) => Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));

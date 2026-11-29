@@ -5,7 +5,7 @@ using AionDPS.Aion2.Protocol;
 namespace AionDPS.Ui;
 
 /// <summary>One line of the list of a spot: a monster (with its pet), how many stand there and what the player has of the pet.</summary>
-public sealed record FarmLegendLine(string Mob, string Pet, int Count, string Status, bool Missing);
+public sealed record FarmLegendLine(string Mob, string Pet, int Count, string Status, bool Missing, string? Better = null);
 
 /// <summary>One numbered spot of the list.</summary>
 public sealed record FarmLegendSpot(int Number, bool Unsafe, List<FarmLegendLine> Lines);
@@ -111,7 +111,8 @@ public static class FarmMapStore
         var loc = LocalizationManager.Instance;
         var spots = plan.Spots.Select(sp => new FarmLegendSpot(sp.Number, sp.Unsafe, sp.Lines.Select(l => new FarmLegendLine(
             l.Mob, l.Pet, l.Count,
-            l.Missing ? loc["PetShop.Missing"] : string.Format(loc["PetFarm.Level"], l.Level) + $" · {l.Progress}/{Aion2Pets.ProgressNeeded(l.Level)}", l.Missing)).ToList())).ToList();
+            l.Missing ? loc["PetShop.Missing"] : string.Format(loc["PetFarm.Level"], l.Level) + $" · {l.Progress}/{Aion2Pets.ProgressNeeded(l.Level)}", l.Missing,
+            l.BetterPlace is null ? null : string.Format(loc["Settings.FarmMap.Img.Better"], l.BetterPlace, l.BetterCount))).ToList())).ToList();
         return new FarmLegend(subtitle, plan.Guards.Count > 0, spots);
     }
 }

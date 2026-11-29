@@ -179,6 +179,10 @@ public static class FarmMapView
                 one.Children.Add(left);
                 one.Children.Add(right);
                 lines.Children.Add(one);
+                if (line.Better is not null)
+                {
+                    lines.Children.Add(new TextBlock { Text = line.Better, FontSize = 11, Foreground = gold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 2) });
+                }
             }
 
             if (spot.Unsafe)

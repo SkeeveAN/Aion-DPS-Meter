@@ -176,7 +176,7 @@ public static class FarmMapRenderer
         double legendY = 118;
         foreach (var sp in plan.Spots)
         {
-            legendY += sp.Lines.Count * LineH + RowGap + (sp.Unsafe ? LineH - 6 : 0);
+            legendY += sp.Lines.Count * LineH + sp.Lines.Count(l => l.BetterPlace is not null) * (LineH - 3) + RowGap + (sp.Unsafe ? LineH - 6 : 0);
         }
 
         legendY += 120;
@@ -298,6 +298,11 @@ public static class FarmMapRenderer
                         dc.DrawText(Text(string.Equals(line.Mob, line.Pet, StringComparison.OrdinalIgnoreCase) ? $"{line.Mob}  ×{line.Count}" : $"{line.Mob}  ({line.Pet})  ×{line.Count}", 19, white, faceBold, LegendWidth - 56 - 44 - right.Width - 12), new Point(lx + 44, ty));
                         dc.DrawText(right, new Point(panelX + LegendWidth - 28 - right.Width, ty + 2));
                         ty += LineH;
+                        if (line.BetterPlace is not null)
+                        {
+                            dc.DrawText(Text(string.Format(loc["Settings.FarmMap.Img.Better"], line.BetterPlace, line.BetterCount), 16, goldBrush, face, LegendWidth - 56 - 44), new Point(lx + 44, ty - 3));
+                            ty += LineH - 3;
+                        }
                     }
 
                     if (sp.Unsafe)

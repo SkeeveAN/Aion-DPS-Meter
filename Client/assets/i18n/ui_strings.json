@@ -18012,6 +18012,18 @@
     "ja": "近くに危険あり、ここに他の場所なし",
     "ko": "근처에 위험 있음, 더 나은 곳 없음"
   },
+  "Settings.FarmMap.Img.Better": {
+    "en": "★ Better place: {0} ({1} spawns)",
+    "de": "★ Besserer Ort: {0} ({1} Spawns)",
+    "fr": "★ Meilleur endroit : {0} ({1} apparitions)",
+    "es": "★ Mejor sitio: {0} ({1} apariciones)",
+    "ru": "★ Место лучше: {0} ({1} точек)",
+    "zh": "★ 更好的地点：{0}（{1} 个刷新点）",
+    "zh-TW": "★ 更好的地點：{0}（{1} 個刷新點）",
+    "pt": "★ Local melhor: {0} ({1} spawns)",
+    "ja": "★ より良い場所：{0}（{1}か所）",
+    "ko": "★ 더 좋은 곳: {0} ({1}곳)"
+  },
   "Settings.FarmMap.Img.Pets": {
     "en": "Where a missing pet stands",
     "de": "Hier steht ein fehlendes Pet",
