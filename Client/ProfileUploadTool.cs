@@ -93,6 +93,13 @@ internal static class ProfileUploadTool
         {
             Console.WriteLine($"  {(p.IsSelf ? "SELF " : "other")} {p.Name,-14} class {p.ClassName,-12} faction '{p.Faction}' server {p.ServerId?.ToString() ?? "?"} guild '{p.Guild}' charId {p.CharacterId?.ToString() ?? "?"} " +
                 $"source {p.Profile.Source} level {p.Profile.Level} gear {p.Profile.Gear.Count} skills {p.Profile.Skills.Count} gearscore {p.Profile.GearScore?.ToString() ?? "-"}");
+            if (args.Contains("--gear"))
+            {
+                foreach (var g in p.Profile.Gear)
+                {
+                    Console.WriteLine($"      slot {g.Slot,2} item {g.ItemId} +{g.Enchant}: " + string.Join(", ", (g.Stats ?? Array.Empty<Upload.ProfileStatUpload>()).Select(x => $"{x.Stat}={x.Value}")));
+                }
+            }
         }
 
         foreach (string name in wanted.Where(n => picked.All(p => p.Name != n)))

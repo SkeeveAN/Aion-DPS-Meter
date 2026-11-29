@@ -3445,6 +3445,19 @@ public sealed class Aion2FrameDecoder
                     }
 
                     bonuses = skills;
+
+                    // Behind the skill bonuses and their copy (count u8, id u32 + level u8 each) comes one more stat list: the purple
+                    // extra line of the tooltip (weapon: Amplification (Weapon Damage) 9.1 %, earring: Critical Hit 36). It was dropped
+                    // until 2.4.18, so every piece with such a line looked one line short in the profile. Same shape as the rolled stats.
+                    int extraAt = at + 1 + skills.Count * 5;
+                    if (extraAt < frame.Length && frame[extraAt] <= 8 && extraAt + 1 + frame[extraAt] * 5 <= frame.Length)
+                    {
+                        extraAt += 1 + frame[extraAt] * 5;
+                        if (TryReadStatList(frame, ref extraAt, out var extra) && extra.Count is >= 1 and <= 2 && extra.All(e => e.StatId is > 0 and < 700 && e.Value is > 0 and < 1_000_000))
+                        {
+                            rolled = stats.Concat(extra).ToList();
+                        }
+                    }
                 }
             }
 
