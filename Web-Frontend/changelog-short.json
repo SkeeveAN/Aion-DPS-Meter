@@ -618,5 +618,9 @@
  "Ludra guide: the five attacks without a name yet show as Attack 1 to 5 (with the skill id) on the cast bar, in the guide overlay and in the speech, until their names are known": {
   "en": "Ludra guide: unnamed attacks as Attack 1 to 5",
   "de": "Ludra-Führer: unbenannte Angriffe als Angriff 1 bis 5"
+ },
+ "the update page of the dashboard shows the changes of a found update, the Ludra guide is a widget and an overlay of its own with five lines, and unnamed Ludra attacks show as Attack 1 to 5": {
+  "en": "Update page with changes; Ludra guide overlay; Attack 1 to 5",
+  "de": "Update-Seite mit Änderungen; Ludra-Führer-Overlay; Angriff 1 bis 5"
  }
 }
