@@ -37,6 +37,13 @@ export interface ReviewReference {
 
 export const EMPTY_REFERENCE: ReviewReference = { runs: 0, knownHps: [], clusterRuns: 0, fastestSeconds: null, classDps: {}, bossKnown: false };
 
+/** After this long (and this share of the fight) without damage to the boss, a fight did not end with a kill. A real kill ends within seconds of the last skill (never more than the width of a bucket on the payloads on file). */
+const IDLE_TAIL_SECONDS = 90;
+const IDLE_TAIL_SHARE = 0.25;
+/** The damage series of a participant holds 720 buckets of 5 seconds at most (uploadSchema.ts); a full one is cut and says nothing about the end of a long fight. */
+const DAMAGE_BUCKET_LIMIT = 720;
+const DAMAGE_BUCKET_SECONDS = 5;
+
 export function durationSeconds(payload: Pick<UploadPayload, "startedAt" | "endedAt">): number {
   return (Date.parse(payload.endedAt) - Date.parse(payload.startedAt)) / 1000;
 }
@@ -72,7 +79,44 @@ export function structuralProblems(payload: UploadPayload, now: number): ReviewF
     problems.push({ code: "in_the_future", detail: payload.startedAt });
   }
 
+  // A kill ends with the boss's death, within seconds of the last damage to it. A fight that goes on for long after the last skill is one the boss
+  // survived (a wipe the client left open until the next pull): 29.11.2026 an attempt at 94 % of the boss's health, kept open for 54 minutes, passed the damage
+  // share and stood in the list as a kill beside the real one.
+  const tail = idleTailSeconds(payload);
+  if (tail !== null && tail > IDLE_TAIL_SECONDS && tail > IDLE_TAIL_SHARE * Math.max(seconds, 0)) {
+    problems.push({ code: "no_kill_at_end", detail: `${Math.round(tail)} s without damage at the end of a ${Math.round(seconds)} s fight` });
+  }
+
   return problems;
+}
+
+/**
+ * The part of the fight behind the last damage to the boss (null when no participant sent his damage per 5-second bucket, or a series is full and cut, which says nothing about the end of a long fight).
+ * The skill times do not tell it: the players go on using skills after a fight, the damage to the boss stops.
+ */
+export function idleTailSeconds(payload: UploadPayload): number | null {
+  let lastBucket = -1;
+  let seen = false;
+  for (const p of payload.participants) {
+    const damage = p.timeline?.analysis?.damage;
+    if (!damage || damage.length === 0) {
+      continue;
+    }
+
+    if (damage.length >= DAMAGE_BUCKET_LIMIT) {
+      return null;
+    }
+
+    seen = true;
+    for (let i = damage.length - 1; i > lastBucket; i--) {
+      if (damage[i]! > 0) {
+        lastBucket = i;
+        break;
+      }
+    }
+  }
+
+  return !seen || lastBucket < 0 ? null : durationSeconds(payload) - (lastBucket + 1) * DAMAGE_BUCKET_SECONDS;
 }
 
 /**

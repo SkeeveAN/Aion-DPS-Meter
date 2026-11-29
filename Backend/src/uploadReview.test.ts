@@ -47,6 +47,21 @@ test("dates that cannot be a fight are turned away", () => {
   assert.equal(structuralProblems(payload({ startedAt: "yesterday" }), now)[0]!.code, "bad_dates");
 });
 
+test("a fight that goes on for long after the last damage is no kill (29.11.2026: an attempt at 94 % kept open for 54 minutes)", () => {
+  const now = Date.parse("2026-01-02T00:00:00.000Z");
+  // damage per 5-second bucket: `active` buckets with damage, then `idle` empty ones
+  const withDamage = (active: number, idle: number) => {
+    const base = payload({ endedAt: "2026-01-01T20:54:00.000Z" }); // 54 minutes
+    const damage = [...Array(active).fill(1000), ...Array(idle).fill(0)];
+    return { ...base, participants: base.participants.map((p) => ({ ...p, timeline: { skills: [{ id: 1, name: "Cleave" }], times: [0], index: [0], deaths: [], analysis: { damage, addDamage: 0, dead: [], taken: [] } } })) } as Payload;
+  };
+  assert.equal(structuralProblems(withDamage(120, 531), now)[0]!.code, "no_kill_at_end"); // damage for 10 minutes, the fight 54 minutes
+  assert.deepEqual(structuralProblems(withDamage(648, 0), now), []); // damage to the end: a kill
+  assert.deepEqual(structuralProblems(withDamage(640, 8), now), []); // a few buckets of quiet at the end: still a kill
+  assert.deepEqual(structuralProblems(payload({ endedAt: "2026-01-01T20:54:00.000Z" }), now), []); // no series (older clients): nothing to judge by
+  assert.deepEqual(structuralProblems(withDamage(100, 620), now), []); // a full series is cut and says nothing
+});
+
 test("a normal kill is not flagged, with or without a reference", () => {
   assert.deepEqual(assessKill(payload(), known), []);
   const reference = { ...known, runs: 5, knownHps: [1_000_000, 2_400_000], clusterRuns: 5, fastestSeconds: 150, classDps: { Gladiator: Array(10).fill(3000) } };
