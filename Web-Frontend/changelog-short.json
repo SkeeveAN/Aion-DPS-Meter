@@ -566,5 +566,9 @@
  "Statistics pages: a dungeon's statistics are kept ten minutes and the gear values are read once, so the world boss statistics no longer block the backend for seconds": {
   "en": "Statistics pages: kept ten minutes, faster",
   "de": "Statistikseiten: zehn Minuten vorgehalten, schneller"
+ },
+ "Farm map settings: the switches stand in front of the map names; pet map and list hide themselves where they have nothing to show": {
+  "en": "Farm map switches before the names; empty pet map hides",
+  "de": "Farm-Karte: Schalter vor den Namen; leere Pet-Karte blendet sich aus"
  }
 }
