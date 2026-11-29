@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-11-29",
+  "items": [
+   {
+    "text": "Statistics pages: a dungeon's statistics are kept ten minutes and the gear values are read once, so the world boss statistics no longer block the backend for seconds",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-11-29"
+   }
+  ]
+ },
+ {
   "version": "2.4.11",
   "date": "2026-11-29",
   "items": [

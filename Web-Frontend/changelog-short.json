@@ -562,5 +562,9 @@
  "the meter no longer closes when the graphics driver resets, as it does on the way back from an instance server; crash.log notes it in one line": {
   "en": "No more closing after an instance server (graphics driver reset)",
   "de": "Kein Schließen mehr nach dem Instanz-Server (Grafiktreiber-Reset)"
+ },
+ "Statistics pages: a dungeon's statistics are kept ten minutes and the gear values are read once, so the world boss statistics no longer block the backend for seconds": {
+  "en": "Statistics pages: kept ten minutes, faster",
+  "de": "Statistikseiten: zehn Minuten vorgehalten, schneller"
  }
 }
