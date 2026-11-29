@@ -17424,6 +17424,30 @@
     "ja": "オーブ",
     "ko": "구슬"
   },
+  "Hub.Dash.LudraGuideNow": {
+    "en": "NOW",
+    "de": "JETZT",
+    "fr": "MAINTENANT",
+    "es": "AHORA",
+    "ru": "СЕЙЧАС",
+    "zh": "现在",
+    "zh-TW": "現在",
+    "pt": "AGORA",
+    "ja": "今",
+    "ko": "지금"
+  },
+  "Hub.Dash.LudraGuideIdle": {
+    "en": "Fills in the fight against Eternal Ludra: what comes next, what to do and when.",
+    "de": "Füllt sich im Kampf gegen die Ewige Ludra: was als Nächstes kommt, was zu tun ist und wann.",
+    "fr": "Se remplit pendant le combat contre Ludra l'Éternelle : ce qui vient, quoi faire et quand.",
+    "es": "Se rellena en el combate contra Ludra la Eterna: qué viene, qué hacer y cuándo.",
+    "ru": "Заполняется в бою с Вечной Лудрой: что будет дальше, что делать и когда.",
+    "zh": "在对抗永恒鲁德拉的战斗中显示：接下来是什么、该做什么、何时做。",
+    "zh-TW": "在對抗永恆魯德拉的戰鬥中顯示：接下來是什麼、該做什麼、何時做。",
+    "pt": "Preenche-se no combate contra a Ludra Eterna: o que vem a seguir, o que fazer e quando.",
+    "ja": "永遠のルドラ戦で表示：次に何が来るか、何をすべきか、いつか。",
+    "ko": "영원한 루드라 전투에서 채워집니다: 다음에 올 것, 할 일, 시점."
+  },
   "Hub.Dash.TargetPower": {
     "en": "Target combat power",
     "de": "Kampfkraft des Ziels",

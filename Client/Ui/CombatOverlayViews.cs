@@ -129,25 +129,31 @@ public sealed class BossCastView : Border
         var loc = LocalizationManager.Instance;
         foreach (ForecastRowData row in rows)
         {
-            var name = OverlayPictures.Scaled(new() { FontWeight = FontWeights.Bold, Foreground = OverlayPictures.Text, TextTrimming = TextTrimming.CharacterEllipsis }, 12);
-            name.Text = loc["Combat.Forecast.Next"] + ": " + row.Title;
-            var action = OverlayPictures.Scaled(new() { Foreground = OverlayPictures.Muted, TextTrimming = TextTrimming.CharacterEllipsis }, 10);
-            action.Text = row.Action;
-            var when = OverlayPictures.Scaled(new() { FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), Foreground = row.Wipe ? OverlayPictures.Red : OverlayPictures.Amber }, 12);
-            when.Text = row.SecondsLeft is double secs ? secs.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) : row.Badge;
-            var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            text.Children.Add(name);
-            text.Children.Add(action);
-            var line = new DockPanel();
-            DockPanel.SetDock(when, Dock.Right);
-            line.Children.Add(when);
-            line.Children.Add(text);
-            _forecast.Children.Add(new Border
-            {
-                Child = line, Margin = new Thickness(0, 0, 0, 3), Padding = new Thickness(6, 3, 6, 3), CornerRadius = new CornerRadius(5),
-                Background = OverlayPictures.Panel, BorderThickness = new Thickness(1), BorderBrush = row.Wipe ? OverlayPictures.Red : OverlayPictures.PanelBorder, Opacity = 0.9,
-            });
+            _forecast.Children.Add(ForecastLine(row, loc, false));
         }
+    }
+
+    /// <summary>One line of the forecast: the attack, what to do, and a countdown (<paramref name="wholeSeconds"/>: without the tenth, for a view that is drawn once a second) or the hit points it is tied to.</summary>
+    internal static Border ForecastLine(ForecastRowData row, LocalizationManager loc, bool wholeSeconds)
+    {
+        var name = OverlayPictures.Scaled(new() { FontWeight = FontWeights.Bold, Foreground = OverlayPictures.Text, TextTrimming = TextTrimming.CharacterEllipsis }, 12);
+        name.Text = loc["Combat.Forecast.Next"] + ": " + row.Title;
+        var action = OverlayPictures.Scaled(new() { Foreground = OverlayPictures.Muted, TextTrimming = TextTrimming.CharacterEllipsis }, 10);
+        action.Text = row.Action;
+        var when = OverlayPictures.Scaled(new() { FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), Foreground = row.Wipe ? OverlayPictures.Red : OverlayPictures.Amber }, 12);
+        when.Text = row.SecondsLeft is double secs ? secs.ToString(wholeSeconds ? "0" : "0.0", System.Globalization.CultureInfo.CurrentCulture) : row.Badge;
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        text.Children.Add(name);
+        text.Children.Add(action);
+        var line = new DockPanel();
+        DockPanel.SetDock(when, Dock.Right);
+        line.Children.Add(when);
+        line.Children.Add(text);
+        return new Border
+        {
+            Child = line, Margin = new Thickness(0, 0, 0, 3), Padding = new Thickness(6, 3, 6, 3), CornerRadius = new CornerRadius(5),
+            Background = OverlayPictures.Panel, BorderThickness = new Thickness(1), BorderBrush = row.Wipe ? OverlayPictures.Red : OverlayPictures.PanelBorder, Opacity = 0.9,
+        };
     }
 
     public void Show(IReadOnlyList<CastRowData> rows)

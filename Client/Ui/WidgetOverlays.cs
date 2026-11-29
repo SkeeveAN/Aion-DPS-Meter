@@ -315,7 +315,7 @@ public sealed class WidgetOverlayController : IDisposable
 
             window.ApplyLockedIfChanged(locked);
             // an empty live meter is not drawn over the game (only while the overlays are unlocked, to place it)
-            bool empty = locked && ((id == "meter" && WidgetKind.MeterHasRows?.Invoke() == false) || (id == "targetpower" && TargetPowerView.Provider?.Invoke() is null));
+            bool empty = locked && ((id == "meter" && WidgetKind.MeterHasRows?.Invoke() == false) || (id == "targetpower" && TargetPowerView.Provider?.Invoke() is null) || (id == LudraGuideView.Id && (LudraGuideView.Provider?.Invoke().Count ?? 0) == 0));
             window.ShowOverlay((!locked || gameInFront) && (!WidgetKind.OverlaysHidden || OverlayDesigner.Active) && !empty);
         }
 

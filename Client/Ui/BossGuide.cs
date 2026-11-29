@@ -87,14 +87,54 @@ public static class BossForecast
     private static readonly TimeSpan Late = TimeSpan.FromSeconds(3);
     private const int MostRows = 3;
 
+    /// <summary>A mechanic the boss was seen to cast (what the guide names), for the lines "just done" and "going on now" of the guide overlay.</summary>
+    private sealed record Happened(string Mechanic, BossGuide Guide, DateTime Start, DateTime End);
+
+    private static readonly List<Happened> Recent = new();
+
+    /// <summary>
+    /// The guide overlay's lines: the mechanic done before, the one going on now and the next three (the coming ones of the boss's pattern, the hit-point one last).
+    /// Empty outside a fight with a guided boss.
+    /// </summary>
+    public static IReadOnlyList<GuideEntry> BuildGuide(Aion2EntityDirectory dir, DateTime now)
+    {
+        var coming = Build(dir, now, 4);
+        var result = new List<GuideEntry>();
+        if (coming.Count == 0 && Recent.Count == 0)
+        {
+            return result;
+        }
+
+        Happened? going = Recent.LastOrDefault(r => r.Start <= now && now <= r.End + TimeSpan.FromMilliseconds(600));
+        Happened? before = Recent.LastOrDefault(r => r != going && r.End <= now);
+        ForecastRowData Row(Happened h) => new(BossGuides.Title(h.Guide, h.Mechanic), BossGuides.Action(h.Guide, h.Mechanic), "", null, Severity(h.Guide, h.Mechanic));
+        if (before is not null)
+        {
+            result.Add(new GuideEntry(Row(before), GuideKind.Past));
+        }
+
+        if (going is not null)
+        {
+            result.Add(new GuideEntry(Row(going), GuideKind.Now));
+        }
+
+        foreach (ForecastRowData next in coming.Take(3))
+        {
+            result.Add(new GuideEntry(next, GuideKind.Next));
+        }
+
+        return result;
+    }
+
     /// <summary>What comes next for the boss that was seen casting (empty: no boss with a guide in this fight).</summary>
-    public static IReadOnlyList<ForecastRowData> Build(Aion2EntityDirectory dir, DateTime now)
+    public static IReadOnlyList<ForecastRowData> Build(Aion2EntityDirectory dir, DateTime now, int mostRows = MostRows)
     {
         if (dir.ZoneEpoch != _epoch)
         {
             _epoch = dir.ZoneEpoch;
             Open.Clear();
             Seen.Clear();
+            Recent.Clear();
             _boss = -1;
         }
 
@@ -115,6 +155,12 @@ public static class BossForecast
             int? hp = HpPercent(dir, cast.Actor);
             if (BossGuides.MechanicOf(guide, cast.SkillId) is { } happened)
             {
+                Recent.Add(new Happened(happened.Id, guide, cast.Start, cast.End));
+                if (Recent.Count > 20)
+                {
+                    Recent.RemoveAt(0);
+                }
+
                 Pending? first = Open.Where(p => p.Mechanic == happened.Id).OrderBy(p => p.Due).FirstOrDefault();
                 if (first is not null)
                 {
@@ -150,10 +196,11 @@ public static class BossForecast
         if (current is null || (_boss >= 0 && dir.HitPoints.Latest(_boss)?.Hp <= 0))
         {
             Open.Clear();
+            Recent.Clear();
             return rows;
         }
 
-        foreach (Pending p in Open.Where(p => p.Due > now).OrderBy(p => p.Due).Take(MostRows - 1))
+        foreach (Pending p in Open.Where(p => p.Due > now).OrderBy(p => p.Due).Take(mostRows - 1))
         {
             rows.Add(new ForecastRowData(BossGuides.Title(current, p.Mechanic), BossGuides.Action(current, p.Mechanic), "", (p.Due - now).TotalSeconds, Severity(current, p.Mechanic)));
         }

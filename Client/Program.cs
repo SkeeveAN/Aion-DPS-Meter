@@ -3925,6 +3925,9 @@ internal static class Program
         int segments = 0;
         string lastWho = "";
         var whoWatch = Environment.GetEnvironmentVariable("AIONDPS_REPLAY_WHOAMI") == "1" ? source.Entities as Aion2.Aion2EntityDirectory : null;
+        var castWatch = Environment.GetEnvironmentVariable("AIONDPS_REPLAY_CASTS") == "1" ? source.Entities as Aion2.Aion2EntityDirectory : null;
+        var castsSeen = new HashSet<string>();
+        string lastGuide = "";
         string? petLog = null;
         {
             // A replay never writes to the real pet-farm.log: its lines go to a throw-away file.
@@ -3956,6 +3959,32 @@ internal static class Program
                 {
                     Console.WriteLine($"aion2-replay: {segment.Timestamp:HH:mm:ss} the local player is taken for: {whoNow}");
                     lastWho = whoNow;
+                }
+            }
+
+            if (castWatch is not null && segments % 2 == 0)
+            {
+                // AIONDPS_REPLAY_CASTS=1: every cast of a boss with a guide, once (when the meter first sees it, with the time it began and how long it runs)
+                foreach (var view in castWatch.Combat.Casts(segment.Timestamp, TimeSpan.FromSeconds(30)))
+                {
+                    var n = view.Notice;
+                    if (castWatch.IsKnownPlayer(n.Actor) || castWatch.NpcIdOf(n.Actor) is not int npc || Ui.BossGuides.For(npc) is not { } guide || !castsSeen.Add($"{n.Actor}:{n.SkillId}:{n.Start.Ticks}"))
+                    {
+                        continue;
+                    }
+
+                    var mech = Ui.BossGuides.MechanicOf(guide, n.SkillId)?.Id ?? "-";
+                    Console.WriteLine($"aion2-replay: cast seen {segment.Timestamp:HH:mm:ss.fff} start {n.Start:HH:mm:ss.fff} end {n.End:HH:mm:ss.fff} npc {npc} skill {n.SkillId} mechanic {mech} target {n.Target} generic {Aion2.Protocol.Aion2SkillNames.IsGeneric(n.SkillId)}");
+                }
+            }
+
+            if (castWatch is not null && segments % 2 == 0)
+            {
+                string guideNow = string.Join(" | ", Ui.BossForecast.BuildGuide(castWatch, segment.Timestamp).Select(g => $"{g.Kind}:{g.Row.Title}{(g.Row.SecondsLeft is double sl ? $" {sl:0}s" : g.Row.Badge.Length > 0 ? " " + g.Row.Badge : "")}"));
+                if (guideNow != lastGuide)
+                {
+                    lastGuide = guideNow;
+                    Console.WriteLine($"aion2-replay: guide {segment.Timestamp:HH:mm:ss} {guideNow}");
                 }
             }
 

@@ -86,6 +86,7 @@ public static class HubDashboard
         new("announcements", "Hub.Dash.Announcements", null, 420, 170, true),
         new("drops", "Hub.Dash.Drops", null, 420, 170, true),
         new("targetpower", "Hub.Dash.TargetPower", null, 380, 64, false),
+        new("ludraguide", "Settings.Combat.LudraGuide", null, 380, 150, false),
         new("farmmap", "Settings.FarmMap.Title", null, 560, 460, false),
         new("farmlegend", "Settings.FarmMap.LegendTitle", null, 380, 460, false),
     };
@@ -98,6 +99,7 @@ public static class HubDashboard
         {
             case "meter": return src.MeterView?.Invoke() ?? new TextBlock { Text = "–" };
             case "targetpower": return TargetPowerView.Body(TargetPowerView.Provider?.Invoke(), loc);
+            case "ludraguide": return LudraGuideView.Body(LudraGuideView.Provider?.Invoke() ?? Array.Empty<GuideEntry>(), loc, FarmMapView.ForOverlay && (OverlayDesigner.Active || !MeterSettings.Load().WidgetOverlaysLocked));
             case "farmmap": return FarmMapView.Body();
             case "farmlegend": return FarmMapView.LegendBody();
             case "connection": return Connection(src.Status(), loc);

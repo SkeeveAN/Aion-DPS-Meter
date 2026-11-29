@@ -6440,6 +6440,7 @@ public partial class MainWindow : Window
         WidgetKind.MeterMode = () => (int)_mode;
         WidgetKind.SetMeterMode = mode => SetMode((MeterMode)mode);
         WidgetKind.MeterHasRows = () => _rows.Count > 0;
+        LudraGuideView.Provider = () => _liveSource?.Entities is Aion2.Aion2EntityDirectory guideDirectory ? BossForecast.BuildGuide(guideDirectory, DateTime.Now) : Array.Empty<GuideEntry>();
         TargetPowerView.Provider = () => _liveSource?.Entities is Aion2.Aion2EntityDirectory directory ? TargetPowerView.Build(directory) : null;
         _widgetOverlays ??= new WidgetOverlayController(() => _hubWindow?.OverlaySources());
     }
