@@ -19777,16 +19777,16 @@
     "ko": "보스 앞 부채꼴에서 벗어나세요"
   },
   "Guide.Ludra.sides.T": {
-    "en": "Side AoE",
-    "de": "Flächenschaden an den Seiten",
-    "fr": "Zone sur les côtés",
-    "es": "Área a los lados",
-    "ru": "Урон по бокам",
+    "en": "Stomp",
+    "de": "Stampfen",
+    "fr": "Piétinement",
+    "es": "Patada",
+    "ru": "Топот",
     "zh": "两侧范围攻击",
     "zh-TW": "兩側範圍攻擊",
-    "pt": "Área nos lados",
-    "ja": "両側の範囲攻撃",
-    "ko": "양옆 범위 공격"
+    "pt": "Pisada",
+    "ja": "地団駄",
+    "ko": "발구르기"
   },
   "Guide.Ludra.sides.A": {
     "en": "AoE on both sides: move from left to right",

@@ -7,7 +7,7 @@ M = {
          ["Tank: block the tail", "Tank: den Schwanz blocken", "Tank : bloquer la queue", "Tanque: bloquea la cola", "Танк: заблокируйте хвост", "坦克：格挡尾巴", "坦克：格擋尾巴", "Tanque: bloqueie a cauda", "タンク：尻尾をブロック", "탱커: 꼬리를 막으세요"]),
 "breath": (["Breath", "Atem", "Souffle", "Aliento", "Дыхание", "吐息", "吐息", "Sopro", "ブレス", "브레스"],
          ["Get out of the cone in front of the boss", "Raus aus dem Kegel vor dem Boss", "Sortez du cône devant le boss", "Sal del cono frente al jefe", "Выйдите из конуса перед боссом", "离开首领前方的扇形区域", "離開首領前方的扇形區域", "Saia do cone na frente do chefe", "ボスの前方の扇形から出る", "보스 앞 부채꼴에서 벗어나세요"]),
-"sides": (["Side AoE", "Flächenschaden an den Seiten", "Zone sur les côtés", "Área a los lados", "Урон по бокам", "两侧范围攻击", "兩側範圍攻擊", "Área nos lados", "両側の範囲攻撃", "양옆 범위 공격"],
+"sides": (["Stomp", "Stampfen", "Piétinement", "Patada", "Топот", "两侧范围攻击", "兩側範圍攻擊", "Pisada", "地団駄", "발구르기"],
          ["AoE on both sides: move from left to right", "Schaden auf beiden Seiten: von links nach rechts laufen", "Zone des deux côtés : passez de la gauche vers la droite", "Área a ambos lados: muévete de izquierda a derecha", "Урон с обеих сторон: перебегите слева направо", "两侧都有范围伤害：从左向右移动", "兩側都有範圍傷害：從左向右移動", "Área nos dois lados: mova-se da esquerda para a direita", "両側に範囲攻撃：左から右へ移動", "양쪽 범위 공격: 왼쪽에서 오른쪽으로 이동하세요"]),
 "double-hit": (["Double hit", "Doppelschlag", "Double coup", "Golpe doble", "Двойной удар", "双重打击", "雙重打擊", "Golpe duplo", "二連撃", "이중 타격"],
          ["Dodge or block", "Ausweichen oder blocken", "Esquivez ou bloquez", "Esquiva o bloquea", "Уклонитесь или заблокируйте", "闪避或格挡", "閃避或格擋", "Desvie ou bloqueie", "回避またはブロック", "회피하거나 막으세요"]),
