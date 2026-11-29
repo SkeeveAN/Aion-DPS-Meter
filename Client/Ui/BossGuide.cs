@@ -30,6 +30,20 @@ public static class BossGuides
 
     public static BossGuide? For(int? npcId) => npcId is int id ? All.FirstOrDefault(g => g.NpcIds.Contains(id)) : null;
 
+    /// <summary>
+    /// The guide of the boss that made a cast: by its monster id, and when the meter does not know that id (it started after the boss appeared, as after a restart in the middle of
+    /// the fight) by the skill itself, because a guided boss's skill ids belong to it alone. A player's cast never counts.
+    /// </summary>
+    public static BossGuide? ForCast(Aion2EntityDirectory dir, int actor, int skillId)
+    {
+        if (dir.IsKnownPlayer(actor))
+        {
+            return null;
+        }
+
+        return For(dir.NpcIdOf(actor)) ?? All.FirstOrDefault(g => g.Mechanics.Any(m => m.Codes.Contains(skillId)));
+    }
+
     public static GuideMechanic? MechanicOf(BossGuide guide, int skillId) => guide.Mechanics.FirstOrDefault(m => m.Codes.Contains(skillId));
 
     public static string Title(BossGuide g, string mechanic) => LocalizationManager.Instance[$"Guide.{g.Id}.{mechanic}.T"];
@@ -84,6 +98,7 @@ public static class BossForecast
     private static readonly HashSet<string> Seen = new();
     private static int _epoch = -1;
     private static int _boss = -1;
+    private static BossGuide? _bossGuide;
     private static readonly TimeSpan Late = TimeSpan.FromSeconds(3);
     private const int MostRows = 3;
 
@@ -141,12 +156,13 @@ public static class BossForecast
         foreach (CastView view in dir.Combat.Casts(now, TimeSpan.FromSeconds(2)))
         {
             CastNotice cast = view.Notice;
-            if (dir.IsKnownPlayer(cast.Actor) || BossGuides.For(dir.NpcIdOf(cast.Actor)) is not { } guide)
+            if (BossGuides.ForCast(dir, cast.Actor, cast.SkillId) is not { } guide)
             {
                 continue;
             }
 
             _boss = cast.Actor;
+            _bossGuide = guide;
             if (!Seen.Add($"{cast.Actor}:{cast.SkillId}:{cast.Start.Ticks}"))
             {
                 continue;
@@ -192,7 +208,7 @@ public static class BossForecast
         }
 
         var rows = new List<ForecastRowData>();
-        BossGuide? current = _boss >= 0 ? BossGuides.For(dir.NpcIdOf(_boss)) : null;
+        BossGuide? current = _boss >= 0 ? BossGuides.For(dir.NpcIdOf(_boss)) ?? _bossGuide : null;
         if (current is null || (_boss >= 0 && dir.HitPoints.Latest(_boss)?.Hp <= 0))
         {
             Open.Clear();

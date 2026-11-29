@@ -117,7 +117,8 @@ public static class CombatOverlayData
                 continue; // a player's windup is no boss attack
             }
 
-            bool boss = IsBoss(dir, cast.Actor);
+            BossGuide? castGuide = BossGuides.ForCast(dir, cast.Actor, cast.SkillId);
+            bool boss = IsBoss(dir, cast.Actor) || (castGuide is not null && BossGuides.MechanicOf(castGuide, cast.SkillId) is not null);
             if (!boss && !settings.CombatCastsOfAllMonsters)
             {
                 continue;
@@ -125,7 +126,7 @@ public static class CombatOverlayData
 
             bool atYou = local >= 0 && cast.Target == local;
             // a boss with a guide (Eternal Ludra): its mechanics are for the whole group even when the game aims them at one player (the tank, a marked player), so they pass the filters and are announced like an area attack
-            bool guided = settings.CombatLudraGuide && BossGuides.For(dir.NpcIdOf(cast.Actor)) is { } guideOfBoss && BossGuides.MechanicOf(guideOfBoss, cast.SkillId) is not null;
+            bool guided = settings.CombatLudraGuide && castGuide is { } guideOfBoss && BossGuides.MechanicOf(guideOfBoss, cast.SkillId) is not null;
             // and so is a boss's skill with a name of its own ("Run – Acid Rain", "Stack – Ring Wave"): the game aims it at some player or at nobody, and without knowing the area yet it would be neither "on you" nor "area"
             guided |= boss && !Aion2SkillNames.IsGeneric(cast.SkillId);
             long expected = view.MaxOnYou > 0 ? view.MaxOnYou : view.MaxAny;
@@ -149,7 +150,7 @@ public static class CombatOverlayData
                 : generic && Aion2SkillShapes.KindOf(cast.SkillId) is { } shape ? loc["Combat.Shape." + shape] : Aion2SkillNames.DisplayOf(cast.SkillId);
             string caster = Name(dir, cast.Actor, language);
             // a boss with a guide (Eternal Ludra): the attack gets its mechanic's name and what to do instead of "Attack" and the boss's name
-            if (settings.CombatLudraGuide && !dir.IsKnownPlayer(cast.Actor) && BossGuides.For(dir.NpcIdOf(cast.Actor)) is { } guide && BossGuides.MechanicOf(guide, cast.SkillId) is { } known)
+            if (settings.CombatLudraGuide && castGuide is { } guide && BossGuides.MechanicOf(guide, cast.SkillId) is { } known)
             {
                 skill = BossGuides.Title(guide, known.Id);
                 caster = BossGuides.Action(guide, known.Id);
