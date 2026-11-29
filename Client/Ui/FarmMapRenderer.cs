@@ -207,6 +207,19 @@ public static class FarmMapRenderer
                 }
             }
 
+            // the yellow roads of the game over the ground (the road layer of each tile, as the interactive map lays it), under the dangers and spots
+            for (int col = c0; col <= c1; col++)
+            {
+                for (int row = r0; row <= r1; row++)
+                {
+                    string road = Path.Combine(Aion2Maps.TileFolder(map), $"{col}_{row}_p.png");
+                    if (File.Exists(road) && File.Exists(Path.Combine(Aion2Maps.TileFolder(map), $"{col}_{row}.jpg")))
+                    {
+                        dc.DrawImage(Decode(road, (int)Math.Round(map.Tile * f)), new Rect((col * map.Tile - x0) * f, (row * map.Tile - y0) * f, map.Tile * f + 0.5, map.Tile * f + 0.5));
+                    }
+                }
+            }
+
             // the dangers: the zone of a guard, the guards, the elite and hero monsters
             var red = new SolidColorBrush(Color.FromRgb(0xFF, 0x4A, 0x4A));
             var orange = new SolidColorBrush(Color.FromRgb(0xFF, 0x9A, 0x2E));
