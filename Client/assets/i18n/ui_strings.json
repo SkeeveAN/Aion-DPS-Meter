@@ -19789,16 +19789,16 @@
     "ko": "발구르기"
   },
   "Guide.Ludra.sides.A": {
-    "en": "AoE on both sides: move from left to right",
-    "de": "Schaden auf beiden Seiten: von links nach rechts laufen",
-    "fr": "Zone des deux côtés : passez de la gauche vers la droite",
-    "es": "Área a ambos lados: muévete de izquierda a derecha",
-    "ru": "Урон с обеих сторон: перебегите слева направо",
-    "zh": "两侧都有范围伤害：从左向右移动",
-    "zh-TW": "兩側都有範圍傷害：從左向右移動",
-    "pt": "Área nos dois lados: mova-se da esquerda para a direita",
-    "ja": "両側に範囲攻撃：左から右へ移動",
-    "ko": "양쪽 범위 공격: 왼쪽에서 오른쪽으로 이동하세요"
+    "en": "Two purple circles spread out: dodge them",
+    "de": "Zwei lila Kreise breiten sich aus: ausweichen",
+    "fr": "Deux cercles violets s'étendent : esquivez-les",
+    "es": "Dos círculos morados se expanden: esquívalos",
+    "ru": "Расходятся два фиолетовых круга: уклонитесь от них",
+    "zh": "两个紫色圆圈向外扩散：躲开它们",
+    "zh-TW": "兩個紫色圓圈向外擴散：躲開它們",
+    "pt": "Dois círculos roxos se expandem: desvie deles",
+    "ja": "紫の円が2つ広がる：避ける",
+    "ko": "보라색 원 두 개가 퍼집니다: 피하세요"
   },
   "Guide.Ludra.double-hit.T": {
     "en": "Double hit",
