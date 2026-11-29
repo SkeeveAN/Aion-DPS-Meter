@@ -590,5 +590,9 @@
  "Farm map: at most 10 spots instead of 16 (the ones with the most different pets first), and the hint for a better place also looks at other places of the same map and shows only clearly better ones": {
   "en": "Farm map: 10 spots at most, better hints",
   "de": "Farm-Karte: höchstens 10 Plätze, bessere Hinweise"
+ },
+ "Farm map: world bosses are no longer listed as places to farm": {
+  "en": "Farm map: no more world bosses",
+  "de": "Farm-Karte: keine Weltbosse mehr"
  }
 }
