@@ -1,12 +1,26 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.4.23",
   "date": "2026-11-30",
   "items": [
    {
     "text": "Home banner: the boss picture no longer runs over the text, its windows are sized to the new pictures (the boss fight overlay was a different shape since the features update)",
     "areas": [
      "Website"
+    ],
+    "date": "2026-11-30"
+   },
+   {
+    "text": "Character window: the stat values and the owned counts are kept with the character file, every character the tool saw is kept in its own file and can be opened without the game (chips at the top), the missing Idris item pictures are added, item tooltips list rolled stats, skill bonuses, stones and god stone, the skills tab shows the specialisation stones and switches between the skill presets",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-30"
+   },
+   {
+    "text": "after a restart the character window still shows the stat values, every saved character can be looked at without the game, and the equipment and skills show the missing pictures, item tooltips, skill stones and the skill presets",
+    "areas": [
+     "Client"
     ],
     "date": "2026-11-30"
    }

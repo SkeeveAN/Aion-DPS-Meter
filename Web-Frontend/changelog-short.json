@@ -694,5 +694,9 @@
  "Pet list, Region tab: the Instances group lists every instance the farm map knows (a pet's monster stands in it), not only eight fixed ones": {
   "en": "Pet list: Region tab names every instance",
   "de": "Pet-Liste: Region nennt jede Instanz"
+ },
+ "Character window: the stat values and the owned counts are kept with the character file, every character the tool saw is kept in its own file and can be opened without the game (chips at the top), the missing Idris item pictures are added, item tooltips list rolled stats, skill bonuses, stones and god stone, the skills tab shows the specialisation stones and switches between the skill presets": {
+  "en": "Character window: stat values kept, saved characters offline, item and skill details",
+  "de": "Charakterfenster: Werte bleiben, gespeicherte Charaktere offline, Item- und Skill-Details"
  }
 }
