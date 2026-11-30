@@ -43,11 +43,18 @@ public static class FarmMapRenderer
         return $"{loc["Settings.PetRare.NearestKibelisk"]}: {near.Value.K.NameIn(loc.Language)} · {distance}";
     }
 
+    /// <summary>The Kibelisks the player can use on a map: those of the other faction's homeland are no way home for this side (Elyos in Altgard, Asmodians in Verteron), so none are drawn or named there.</summary>
+    private static IReadOnlyList<Aion2Kibelisk> KibelisksOf(Aion2MapInfo map)
+    {
+        string? own = Aion2Gather.OwnFaction();
+        return (map.Key == "altgard" && own == "Elyos") || (map.Key == "verteron" && own == "Asmodian") ? Array.Empty<Aion2Kibelisk>() : Aion2Kibelisks.Of(map.Key);
+    }
+
     // world units are centimetres (the zone of a guard is ZoneMetres * 100 of them)
     private static (Aion2Kibelisk K, double Metres)? Nearest(Aion2MapInfo map, double x, double y)
     {
         (Aion2Kibelisk K, double Metres)? best = null;
-        foreach (var k in Aion2Kibelisks.Of(map.Key))
+        foreach (var k in KibelisksOf(map))
         {
             double d = Math.Sqrt((k.X - x) * (k.X - x) + (k.Y - y) * (k.Y - y)) / 100.0;
             if (best is null || d < best.Value.Metres)
@@ -302,7 +309,7 @@ public static class FarmMapRenderer
                 }
             }
 
-            foreach (var k in Aion2Kibelisks.Of(map.Key))
+            foreach (var k in KibelisksOf(map))
             {
                 var kp = At(k.X, k.Y);
                 if (kp.X < -20 || kp.Y < -20 || kp.X > mapW + 20 || kp.Y > mapH + 20)

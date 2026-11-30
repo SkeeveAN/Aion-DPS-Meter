@@ -18,13 +18,16 @@ public sealed record FarmPlan(Aion2MapInfo Map, IReadOnlyList<FarmSpot> Spots, I
 
 /// <summary>
 /// The farm map: from what the player still lacks (pets under the top level, or not owned) it works out where on a map he farms most effectively next.
-/// A spot is a place where several of the missing pets stand close together (30 m), kept away from the dangers (guards of the other side, elite and hero monsters,
+/// A spot is a place where several of the missing pets stand close together (50 m), kept away from the dangers (guards of the other side, elite and hero monsters,
 /// 35 m); a missing pet that is in no such place gets the densest place of its own. The dangers come from pets/farm_danger.json (Tools/aion2-dat/build_farm_danger.py).
 /// </summary>
 public static class FarmMapEngine
 {
-    private const double SpotRadius = 3000, SingleRadius = 7000, DangerDistance = 3500, Separation = 9000;
-    private const int MaxSpots = 10, MinPets = 2, MinSpawns = 4;
+    private const double SpotRadius = 5000, SingleRadius = 5000, DangerDistance = 3500, Separation = 10000;
+    private const int MaxSpots = 10, MinScore = 4;
+
+    /// <summary>A pet that needs no more than this much progress for its next level is nearly done: its place is worth a walk even with two spawn points.</summary>
+    private const int NearlyDone = 15, NearlyDoneBonus = 10;
 
     private static Dictionary<string, (List<(float, float)> Guards, List<(float, float)> Elites)>? _danger;
 
@@ -94,26 +97,74 @@ public static class FarmMapEngine
             }
         }
 
-        // 1. places where several missing pets stand together, the best first, each at a distance from the ones before
-        var chosen = new List<(int Center, double Radius, bool Unsafe)>();
-        var ranked = Enumerable.Range(0, n).Where(a => safe[a])
-            .Select(a => (A: a, Pets: near[a].Select(b => points[b].Pet).Distinct().Count(), Count: near[a].Count))
-            .Where(c => c.Pets >= MinPets && c.Count >= MinSpawns)
-            .OrderByDescending(c => c.Pets).ThenByDescending(c => c.Count).ToList();
-        foreach (var c in ranked)
+        // What a place is worth is the spawn points of the missing pets within its radius, whatever pets they belong to (three pets with three each are as good as one
+        // with nine). A pet that is nearly at its next level adds a bonus once - to the first place that has at least two of its spawn points -, so that place counts even
+        // with few spawn points; after that the pet is just another one.
+        var bonus = points.Select(p => p.Pet).Distinct().ToDictionary(pet => pet, pet => states.TryGetValue(pet, out var st) && st.Level is 1 or 2 && Aion2Pets.ProgressNeeded(st.Level) - st.Progress <= NearlyDone ? NearlyDoneBonus : 0);
+        var claimed = new HashSet<int>();
+        var taken0 = new bool[n];
+        (int Score, List<int> Inside) Weigh(int a)
         {
-            if (chosen.Count < MaxSpots && chosen.All(o => Dist(points[o.Center].X, points[o.Center].Y, points[c.A].X, points[c.A].Y) > Separation))
+            var inside = near[a].Where(b => !taken0[b]).ToList();
+            int score = inside.Count;
+            foreach (var g in inside.GroupBy(b => points[b].Pet))
             {
-                chosen.Add((c.A, SpotRadius, false));
+                if (g.Count() >= 2 && !claimed.Contains(g.Key))
+                {
+                    score += bonus[g.Key];
+                }
             }
+
+            return (score, inside);
         }
 
-        // 2. a missing pet that is in no chosen place gets its own densest place (a wider one: it stands alone)
-        foreach (int pet in points.Select(p => p.Pet).Distinct().ToList())
+        // 1. the places worth most, one after the other (what a chosen place covers no longer counts for the next), each at a distance from the ones before
+        var chosen = new List<(int Center, double Radius, bool Unsafe)>();
+        while (chosen.Count < MaxSpots)
         {
-            if (chosen.Count >= MaxSpots)
+            int bestA = -1, bestScore = MinScore - 1;
+            for (int a = 0; a < n; a++)
+            {
+                if (!safe[a] || chosen.Any(o => Dist(points[o.Center].X, points[o.Center].Y, points[a].X, points[a].Y) <= Separation))
+                {
+                    continue;
+                }
+
+                int score = Weigh(a).Score;
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestA = a;
+                }
+            }
+
+            if (bestA < 0)
             {
                 break;
+            }
+
+            var (_, taken) = Weigh(bestA);
+            foreach (var g in taken.GroupBy(b => points[b].Pet).Where(g => g.Count() >= 2))
+            {
+                claimed.Add(g.Key);
+            }
+
+            foreach (int b in near[bestA])
+            {
+                taken0[b] = true;
+            }
+
+            chosen.Add((bestA, SpotRadius, false));
+        }
+
+        // 2. a missing pet that is in no chosen place gets its own densest place (a wider one: it stands alone); the pets that are nearly at their next level come first
+        // and get their place even when the list is full (a few more), as long as two of their spawn points stand together
+        foreach (int pet in points.Select(p => p.Pet).Distinct().OrderByDescending(pt => bonus[pt]).ToList())
+        {
+            bool nearly = bonus[pet] > 0;
+            if (chosen.Count >= (nearly ? MaxSpots + 3 : MaxSpots))
+            {
+                continue;
             }
 
             bool covered = points.Where(p => p.Pet == pet).Any(p => chosen.Any(o => Dist(points[o.Center].X, points[o.Center].Y, p.X, p.Y) <= o.Radius));
@@ -148,7 +199,7 @@ public static class FarmMapEngine
                 }
             }
 
-            if (best >= 0)
+            if (best >= 0 && (!nearly || bestCount >= 2 || chosen.Count < MaxSpots))
             {
                 chosen.Add((best, SingleRadius, !bestSafe));
             }
@@ -156,7 +207,7 @@ public static class FarmMapEngine
 
         // the spots: the ones with several pets first, then by how many spawns; each lists what stands in it
         var spots = new List<FarmSpot>();
-        var raw = new List<(double X, double Y, double R, bool Unsafe, List<FarmLine> Lines, int Pets, int Count)>();
+        var raw = new List<(double X, double Y, double R, bool Unsafe, List<FarmLine> Lines, int Score, int Count)>();
         foreach (var (center, radius, isUnsafe) in chosen)
         {
             var inside = Enumerable.Range(0, n).Where(b => Dist(points[center].X, points[center].Y, points[b].X, points[b].Y) <= radius).ToList();
@@ -179,11 +230,11 @@ public static class FarmMapEngine
                 })
                 .GroupBy(l => (l.Mob, l.Pet)).Select(g => g.First() with { Count = g.Sum(l => l.Count) })
                 .OrderByDescending(l => l.Count).ToList();
-            raw.Add((cx, cy, radius, isUnsafe, lines, lines.Select(l => l.Pet).Distinct().Count(), lines.Sum(l => l.Count)));
+            raw.Add((cx, cy, radius, isUnsafe, lines, 0, lines.Sum(l => l.Count)));
         }
 
         int number = 1;
-        foreach (var r in raw.OrderBy(r => r.Unsafe).ThenByDescending(r => r.Pets).ThenByDescending(r => r.Count))
+        foreach (var r in raw.OrderBy(r => r.Unsafe)) // the order they were chosen in (the best first); the stable sort only moves the unsafe ones back
         {
             spots.Add(new FarmSpot(number++, r.X, r.Y, r.R, r.Lines, r.Unsafe));
         }
@@ -214,6 +265,18 @@ public static class FarmMapEngine
                 continue;
             }
 
+            // Only ANOTHER map is a better place: a better place on this very map has no name to go by, and the spot the plan chose was weighed against all the pets the spot serves
+            if (named is not null && named.Key == current.Key)
+            {
+                continue;
+            }
+
+            string? placeName = named?.NameIn(language) ?? Aion2PetRare.PlaceNameOfTable(tableName, language);
+            if (placeName is null)
+            {
+                continue; // the client names it nowhere: no file name for the player
+            }
+
             var xy = new List<(float X, float Y)>();
             var seenXy = new HashSet<(float, float)>();
             foreach (var (npc, coords) in table)
@@ -238,14 +301,8 @@ public static class FarmMapEngine
             }
 
             int best = 0;
-            bool sameMap = named is not null && named.Key == current.Key;
             foreach (var a in xy)
             {
-                if (sameMap && Dist(a.X, a.Y, spotX, spotY) <= radius)
-                {
-                    continue; // on this map only another place counts, not the spot itself
-                }
-
                 int c = 0;
                 foreach (var b in xy)
                 {
@@ -261,7 +318,7 @@ public static class FarmMapEngine
             if (best > bestCount)
             {
                 bestCount = best;
-                bestPlace = named?.NameIn(language) ?? tableName[(tableName.LastIndexOf('/') + 1)..];
+                bestPlace = placeName;
             }
         }
 

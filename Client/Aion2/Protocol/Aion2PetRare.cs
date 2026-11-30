@@ -257,6 +257,21 @@ public static class Aion2PetRare
     // The client names the Krao Cave "Kraohöhle (Eroberung)"; the pet list only needs the place, so the word in brackets is left off (in every language).
     private static readonly Regex ConquestSuffix = new(@"\s*[(（](Eroberung|Conquest|Conquête|Conquista|Завоевание|征服|정복)[)）]$", RegexOptions.Compiled);
 
+    private static Dictionary<string, Dictionary<string, string>>? _tableNames;
+
+    /// <summary>The client's name of a map or dungeon table ("World/World_D/World_D_B" is Morheim) in a language, else English; null when the client names it nowhere
+    /// (a table that has no name must not reach the player as its file name).</summary>
+    public static string? PlaceNameOfTable(string table, string language)
+    {
+        _tableNames ??= LoadInstanceNames();
+        if (_tableNames.TryGetValue(table, out var names) && names.Count > 0)
+        {
+            return names.TryGetValue(language, out string? own) && own.Length > 0 ? own : names.GetValueOrDefault("en");
+        }
+
+        return null;
+    }
+
     private static Dictionary<string, Dictionary<string, string>> LoadInstanceNames()
     {
         var result = new Dictionary<string, Dictionary<string, string>>();
