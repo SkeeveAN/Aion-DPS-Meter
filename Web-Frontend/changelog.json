@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-11-30",
+  "items": [
+   {
+    "text": "Test mode aion2-boss-check: plays a recording and lays a world boss's hit points next to the exact and the estimated damage on it, and shares the loss out again in 5 s slices",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-30"
+   }
+  ]
+ },
+ {
   "version": "2.4.24",
   "date": "2026-11-30",
   "items": [
