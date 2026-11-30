@@ -309,8 +309,8 @@ const GITHUB_REPO = "SkeeveAN/Aion-DPS-Meter";
  * players/recent activity columns only draw from whichever games actually have real rows.
  */
 const BANNER_WIN_SIZE = {
-  meter: [1040, 840], "map-crop": [878, 570], "overlay-chips": [640, 320], bossfight: [956, 700], analyzer: [1760, 820],
-  craft: [1960, 1280], "craft-overlay": [544, 284], "character-gear": [2360, 1800], "character-skills": [2360, 1280], "timetable-hero": [545, 500],
+  meter: [1760, 1128], "map-crop": [878, 570], "overlay-chips": [780, 410], bossfight: [956, 326], analyzer: [2000, 1012],
+  craft: [1500, 1152], "craft-overlay": [544, 284], "character-gear": [1760, 1375], "character-skills": [1760, 852], "timetable-hero": [545, 500],
 };
 // The pictures of the banner slider: background, the client windows (name, height in px, how it looks) and where "More about this" leads.
 // "dark" puts a dark fill behind windows with see-through areas, so that the gold frame gradient does not shine through them;
@@ -318,7 +318,7 @@ const BANNER_WIN_SIZE = {
 const HOME_SLIDES = [
   { key: "suite", bg: "/images/ui/banner-bg-1920.webp", wins: [["meter", 250], ["map-crop", 220]], link: "/features" },
   { key: "stats", bg: "/images/ui/hero/colosseum.webp", pos: "-470px 18%", size: "125% auto", wins: [["meter", 250], ["overlay-chips", 140]], link: "/features#feature-meter" },
-  { key: "boss", bg: "/images/features/scene-bossfight.webp", wins: [["bossfight", 250, "dark"], ["analyzer", 205]], link: "/features#feature-bossfight" },
+  { key: "boss", bg: "/images/features/scene-bossfight.webp", wins: [["bossfight", 130, "dark"], ["analyzer", 225]], link: "/features#feature-bossfight" },
   { key: "craft", bg: "/images/features/scene-craft.webp", wins: [["craft", 210], ["craft-overlay", 175, "dark over"]], link: "/features#feature-craft" },
   { key: "character", bg: "/images/features/scene-character.webp", wins: [["character-gear", 250], ["character-skills", 210]], link: "/features#feature-character" },
   { key: "event", bg: "/images/ui/hero/sundial.webp", pos: "-497px 18%", size: "110% auto", wins: [["timetable-hero", 250, "bare"]], link: "/features#feature-timetable" },
