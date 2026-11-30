@@ -686,5 +686,13 @@
  "Party roster: the character number in front of a member's name goes to the upload (it does not change with a rename or a server transfer), and the privacy text in the client and on the website names it": {
   "en": "Party window: the character number goes to the upload, telling renamed or moved players apart",
   "de": "Gruppenfenster: Charakternummer im Upload, trennt umbenannte und umgezogene Spieler"
+ },
+ "Checklist: a Kinah card under the Enhance Stones shows the character's bound and unbound Kinah in the inventory, the storage and the account storage; the premium line shows only its end date and keeps the rest behind an info sign; the cards of the top row end flush": {
+  "en": "Checklist: Kinah card, premium info sign",
+  "de": "Checkliste: Kinah-Karte, Info-Zeichen bei Premium"
+ },
+ "Pet list, Region tab: the Instances group lists every instance the farm map knows (a pet's monster stands in it), not only eight fixed ones": {
+  "en": "Pet list: Region tab names every instance",
+  "de": "Pet-Liste: Region nennt jede Instanz"
  }
 }

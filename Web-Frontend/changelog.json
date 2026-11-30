@@ -1,5 +1,32 @@
 [
  {
+  "version": "2.4.22",
+  "date": "2026-11-30",
+  "items": [
+   {
+    "text": "Checklist: a Kinah card under the Enhance Stones shows the character's bound and unbound Kinah in the inventory, the storage and the account storage; the premium line shows only its end date and keeps the rest behind an info sign; the cards of the top row end flush",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-30"
+   },
+   {
+    "text": "Pet list, Region tab: the Instances group lists every instance the farm map knows (a pet's monster stands in it), not only eight fixed ones",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-30"
+   },
+   {
+    "text": "the checklist shows the Kinah of a character (bound and unbound, inventory, storage, account storage), the premium line keeps only its end date in view, and the Region tab of the pet list names every instance the farm map generates",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-30"
+   }
+  ]
+ },
+ {
   "version": "2.4.21",
   "date": "2026-11-30",
   "items": [
