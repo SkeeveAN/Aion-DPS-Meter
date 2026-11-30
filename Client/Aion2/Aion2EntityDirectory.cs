@@ -2540,12 +2540,39 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
-    /// <summary>The permanent character id of the player of this name on this server, when a player list named him (0 = not known).</summary>
+    // name -> character number from the party roster (the lower 48 bits of the id in front of a member's name). A party holds one player of a name, so no server is kept with it.
+    private readonly Dictionary<string, int> _rosterNumberOfName = new(StringComparer.Ordinal);
+
+    /// <summary>The character number of a party member as the roster prints it in front of his name (see Aion2FrameDecoder.DecodeRoster).</summary>
+    public void NoteRosterCharacterNumber(string name, int number)
+    {
+        if (number <= 0 || name.Length < 2)
+        {
+            return;
+        }
+
+        lock (_gate)
+        {
+            if (_rosterNumberOfName.Count > 5000)
+            {
+                _rosterNumberOfName.Clear();
+            }
+
+            _rosterNumberOfName[name] = number;
+        }
+    }
+
+    /// <summary>The permanent character id of the player of this name on this server, when a player list named him, else the character number the party roster gave for the name (0 = not known).</summary>
     public int CharacterIdOf(string name, int serverId)
     {
         lock (_gate)
         {
-            return _characterOfName.TryGetValue(name, out var servers) && servers.TryGetValue(serverId, out int characterId) ? characterId : 0;
+            if (_characterOfName.TryGetValue(name, out var servers) && servers.TryGetValue(serverId, out int characterId))
+            {
+                return characterId;
+            }
+
+            return _rosterNumberOfName.TryGetValue(name, out int number) ? number : 0;
         }
     }
 

@@ -4306,6 +4306,20 @@ public sealed class Aion2FrameDecoder
                 NoteServerId(frame[i - 2] | frame[i - 1] << 8, name);
             }
 
+            // The eight bytes in front of the name are the character's permanent id: the character number in the lower 48 bits and, in the upper 16, the server the character was CREATED on
+            // (that is the id the line above reads as a server; a character that moved keeps it, so it names his old server). The number does not change with a rename or a transfer:
+            // the upload carries it so the website can tell who this is whatever name and server came with it (2026-11-30: Thrax, Elioza, Cryboh; three other projects document the same layout).
+            if (i >= 10)
+            {
+                ulong dbid = BinaryPrimitives.ReadUInt64LittleEndian(frame[(i - 8)..]);
+                ulong number = dbid & 0xFFFF_FFFF_FFFFUL;
+                int createdOn = (int)(dbid >> 48);
+                if (number is > 0 and <= int.MaxValue && createdOn is >= 1000 and <= 9999)
+                {
+                    _entities.NoteRosterCharacterNumber(name, (int)number);
+                }
+            }
+
             if (HomeServerBehindName(frame, after) is int homeServer)
             {
                 NoteServerId(homeServer, name);

@@ -42,6 +42,7 @@ public static class SelfCheckAion2
         ok &= RunAion2AccentAndLeftoverSummonScenario();
         ok &= RunAion2RosterHomeServerScenario();
         ok &= RunAion2RosterBogusServerScenario();
+        ok &= RunAion2RosterCharacterNumberScenario();
         ok &= RunAion2ViewedServerScenario();
         ok &= RunAion2SpiritBasicAttackScenario();
         ok &= RunAion2ShieldIsNoSummonScenario();
@@ -994,6 +995,39 @@ public static class SelfCheckAion2
         bool table = Aion2Servers.IsKnown(1304) && Aion2Servers.IsKnown(2315) && !Aion2Servers.IsKnown(2823) && !Aion2Servers.IsKnown(1801);
         Console.WriteLine($"  -> Munina (marker 07) 2315, Raikishi (03) and Jaykuwalen (01) 2313: {bogus}; Ludrana's real second id 2303 wins: {real}; the table knows 1304 and 2315 but not 2823 and 1801: {table}");
         return bogus && real && table;
+    }
+
+    /// <summary>The eight bytes in front of a roster member's name are his permanent character id: the number (lower 48 bits) goes to the upload, the server in the upper 16 bits is the one he was created on and
+    /// is not the server he is on after a transfer (Cryboh of 2026-11-29: created on Nemon 2309, on Israphel 2301 behind the name, number 184116).</summary>
+    private static bool RunAion2RosterCharacterNumberScenario()
+    {
+        Console.WriteLine("[selftest] Aion 2 party roster: the character number in front of the name goes to the upload, the server behind the name still wins:");
+        var body = new List<byte> { 0x02, 0x97, 0x00, 0x00 };
+        byte[] text = System.Text.Encoding.UTF8.GetBytes("Cryboh");
+        ulong dbid = ((ulong)2309 << 48) | 184116UL;
+        body.AddRange(BitConverter.GetBytes(dbid));
+        body.Add((byte)text.Length);
+        body.AddRange(text);
+        body.AddRange(new byte[] { 24, 0, 0, 0, 45, 0, 0, 0, 0x46, 0x0b, 0, 0 });
+        body.AddRange(new byte[] { 0xfd, 0x08, 0xfd, 0x08, 4, 0 }); // 2301 behind the name, repeated
+        var wire = new List<byte>();
+        int length = body.Count + 4;
+        while (length >= 0x80)
+        {
+            wire.Add((byte)(length & 0x7f | 0x80));
+            length >>= 7;
+        }
+
+        wire.Add((byte)length);
+        wire.AddRange(body);
+        using var source = new Aion2PacketCombatSource(Aion2Protocol.Load());
+        var dir = (Aion2EntityDirectory)source.Entities;
+        source.Ingest(Segment(9910, wire.ToArray()));
+        source.Poll(false);
+        bool number = dir.CharacterIdOf("Cryboh", 2301) == 184116 && dir.CharacterIdOf("Cryboh", 2309) == 184116 && dir.CharacterIdOf("Nobody", 2301) == 0;
+        bool server = dir.ServerIdOfName("Cryboh") == 2301;
+        Console.WriteLine($"  -> character number 184116 for Cryboh on either server, none for a stranger: {number}; his server is 2301 (behind the name), not 2309 (where he was created): {server}");
+        return number && server;
     }
 
     /// <summary>
