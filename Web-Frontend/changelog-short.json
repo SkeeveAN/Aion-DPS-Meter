@@ -698,5 +698,13 @@
  "Character window: the stat values and the owned counts are kept with the character file, every character the tool saw is kept in its own file and can be opened without the game (chips at the top), the missing Idris item pictures are added, item tooltips list rolled stats, skill bonuses, stones and god stone, the skills tab shows the specialisation stones and switches between the skill presets": {
   "en": "Character window: stat values kept, saved characters offline, item and skill details",
   "de": "Charakterfenster: Werte bleiben, gespeicherte Charaktere offline, Item- und Skill-Details"
+ },
+ "Pet list stays in view while the Black Cloud shop is open (a position guess from the monsters around no longer counts as walking away from it), and the farm map overlay and widget follow the map you enter again, also with the pet map switched off": {
+  "en": "Pet list stays in the shop, farm map follows the map",
+  "de": "Pet-Liste bleibt im Shop, Farm-Karte wechselt mit der Karte"
+ },
+ "Farm map: a place is chosen by the spawn points of the missing pets within 50 m, whatever pets they are (a pet nearly at its next level counts for more once), the Better place line names only other maps by the client's names, and no Kibelisks are shown in the other side's land": {
+  "en": "Farm map: places by spawn density within 50 m",
+  "de": "Farm-Karte: Plätze nach Spawn-Dichte im Umkreis von 50 m"
  }
 }

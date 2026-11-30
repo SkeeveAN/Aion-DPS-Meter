@@ -1,5 +1,32 @@
 [
  {
+  "version": "2.4.24",
+  "date": "2026-11-30",
+  "items": [
+   {
+    "text": "Pet list stays in view while the Black Cloud shop is open (a position guess from the monsters around no longer counts as walking away from it), and the farm map overlay and widget follow the map you enter again, also with the pet map switched off",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-30"
+   },
+   {
+    "text": "Farm map: a place is chosen by the spawn points of the missing pets within 50 m, whatever pets they are (a pet nearly at its next level counts for more once), the Better place line names only other maps by the client's names, and no Kibelisks are shown in the other side's land",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-30"
+   },
+   {
+    "text": "the pet list stays visible in the shop, the farm map follows the map you enter, and its places are chosen by the density of spawn points within 50 m",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-11-30"
+   }
+  ]
+ },
+ {
   "version": "2.4.23",
   "date": "2026-11-30",
   "items": [
