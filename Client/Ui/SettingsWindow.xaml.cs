@@ -2089,7 +2089,20 @@ public partial class SettingsWindow : Window
     }
 
     /// <summary>For layout checks (render-settings): opens the Region tab.</summary>
-    internal void ShowPetRegionTab() => OnPetTabClick(PetTabRegion, new RoutedEventArgs());
+    internal void ShowPetRegionTab(string? onlyGroup = null)
+    {
+        OnPetTabClick(PetTabRegion, new RoutedEventArgs());
+        if (onlyGroup is { Length: > 0 } && onlyGroup != "1")
+        {
+            // only that group open (e.g. "instances"), the others folded
+            foreach (var g in Aion2PetRegions.Groups.Where(g => g.Id != onlyGroup))
+            {
+                _petRegionClosed.Add(g.Id);
+            }
+
+            BuildPetRegionTree();
+        }
+    }
 
     /// <summary>For layout checks (render-settings): opens the Rare tab, with the first line whose key starts with <paramref name="pick"/> chosen.</summary>
     internal void ShowPetRareTab(string? pick = null)

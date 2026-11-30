@@ -58,16 +58,9 @@ public static class Aion2PetRare
 
     private static Catalog Data => _catalog ??= Build();
 
-    /// <summary>The instances the pet souls drop in (by their English name key): Krao Cave, Urugugu Canyon, Fire Temple, Draupnir, Vakron Sky Island, Ferocious Horn Den, and the two transcendence instances the game has so far (Shattered Arkanis, Deus Research Base).</summary>
-    private static readonly HashSet<string> PetInstances = new()
-    {
-        "Krao Cave (Conquest)", "Urugugu Canyon", "Fire Temple", "Draupnir", "Vakron Sky Island", "Ferocious Horn Den",
-        "Shattered Arkanis", "Deus Research Base",
-    };
-
     /// <summary>
     /// The pet instances (by their name key, the difficulties of a dungeon counted as one) with all pets whose mobs stand in them: the "Instances" group of the Region tab.
-    /// Not limited to rare pets.
+    /// Not limited to rare pets, and every instance the farm map knows (a pet's monster stands in it) is listed, not only the ones the pet souls drop in.
     /// </summary>
     public static IReadOnlyList<PetRegion> InstanceRegions()
     {
@@ -92,7 +85,7 @@ public static class Aion2PetRare
             }
         }
 
-        return pets.Where(kv => PetInstances.Contains(kv.Key)).Select(kv => new PetRegion(kv.Key, data.PlaceNames[kv.Key], kv.Value)).ToList();
+        return pets.Select(kv => new PetRegion(kv.Key, data.PlaceNames[kv.Key], kv.Value)).ToList();
     }
 
     public static IReadOnlyDictionary<string, List<PetRareEntry>> Compute(int rareMax, int instanceMin)

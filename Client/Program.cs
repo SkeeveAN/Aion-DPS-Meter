@@ -2521,9 +2521,9 @@ internal static class Program
             window.ShowFarmResult(farmResult, Environment.GetEnvironmentVariable("AIONDPS_FARM_OVERLAY") == "1", Environment.GetEnvironmentVariable("AIONDPS_FARM_WIDGET") == "1", Environment.GetEnvironmentVariable("AIONDPS_FARM_PATH") ?? ""); // layout check: the result block of the farm map
         }
 
-        if (Environment.GetEnvironmentVariable("AIONDPS_PET_REGION") is { Length: > 0 })
+        if (Environment.GetEnvironmentVariable("AIONDPS_PET_REGION") is { Length: > 0 } regionGroup)
         {
-            window.ShowPetRegionTab(); // layout check: the Region tab of the pet page
+            window.ShowPetRegionTab(regionGroup); // layout check: the Region tab of the pet page
         }
 
         string? rare = Environment.GetEnvironmentVariable("AIONDPS_PET_RARE");
