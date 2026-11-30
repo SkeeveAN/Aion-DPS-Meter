@@ -11918,6 +11918,30 @@
     "zh": "账号仓库",
     "zh-TW": "帳號倉庫"
   },
+  "Checklist.KinahBound": {
+    "en": "Bound",
+    "de": "Gebunden",
+    "fr": "Liés",
+    "es": "Vinculado",
+    "ru": "Привяз.",
+    "pt": "Vinculado",
+    "ja": "刻印",
+    "ko": "각인",
+    "zh": "已绑定",
+    "zh-TW": "已綁定"
+  },
+  "Checklist.KinahUnbound": {
+    "en": "Unbound",
+    "de": "Ungebunden",
+    "fr": "Non liés",
+    "es": "Sin vincular",
+    "ru": "Непривяз.",
+    "pt": "Não vinculado",
+    "ja": "未刻印",
+    "ko": "미각인",
+    "zh": "未绑定",
+    "zh-TW": "未綁定"
+  },
   "Config.Save": {
     "en": "Save",
     "de": "Speichern",

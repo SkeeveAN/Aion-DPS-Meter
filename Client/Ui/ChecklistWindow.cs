@@ -279,7 +279,8 @@ public sealed class ChecklistWindow : Window
         UIElement? subs = BuildSubscriptions(loc["Checklist.Subs"], TimeTickets.Select(id => Aion2Tickets.Find(id)).Where(d => d is not null && (character.Tickets.ContainsKey(d.Id) || Aion2Tickets.IsLocked(character, d.Id))).Select(d => d!), character, language);
         // the Enhance Stones sit under the subscriptions, in the same column (there is room below the list)
         UIElement? stones = StonesCard(character.Name, language);
-        if (subs is not null || stones is not null)
+        UIElement? kinah = KinahCard(character.Name, language);
+        if (subs is not null || stones is not null || kinah is not null)
         {
             var middle = new StackPanel { Margin = new Thickness(0, 0, 6, 0) };
             if (subs is not null)
@@ -292,6 +293,13 @@ public sealed class ChecklistWindow : Window
                 middle.Children.Add(stones);
             }
 
+            if (kinah is not null)
+            {
+                middle.Children.Add(kinah);
+            }
+
+            // the last card of the column ends flush with its neighbours (they have no gap below them)
+            ((FrameworkElement)middle.Children[^1]).Margin = new Thickness(0);
             Grid.SetColumn(middle, 1);
             top.Children.Add(middle);
         }
@@ -389,6 +397,74 @@ public sealed class ChecklistWindow : Window
         grid.Children.Add(title);
         grid.Children.Add(total);
         return Card(grid);
+    }
+
+    /// <summary>The Kinah of the character: the sum and, bound and unbound, where it lies (inventory, character storage, account storage). Null while no login of the character was read.</summary>
+    private static UIElement? KinahCard(string characterName, string language)
+    {
+        if (Aion2Kinah.Get(characterName) is not { } kinah)
+        {
+            return null;
+        }
+
+        LocalizationManager loc = LocalizationManager.Instance;
+        Aion2Kinah.Place account = Aion2Kinah.AccountStorage() ?? kinah.AccountStorage;
+        long bound = kinah.Inventory.Bound + kinah.CharacterStorage.Bound + account.Bound;
+        long unbound = kinah.Inventory.Unbound + kinah.CharacterStorage.Unbound + account.Unbound;
+        var stack = new StackPanel();
+        var head = new Grid();
+        head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        head.Children.Add(Label(Aion2.Protocol.Aion2ItemNames.NameOf(Aion2Kinah.UnboundId, language) ?? "Kinah", "Brush.Text", 15, bold: true));
+        TextBlock total = Label((bound + unbound).ToString("N0", CultureInfo.CurrentCulture), "Brush.Accent", 22, bold: true);
+        Grid.SetColumn(total, 1);
+        head.Children.Add(total);
+        stack.Children.Add(head);
+        // bound and unbound under each other, the three places as columns
+        var table = new Grid { Margin = new Thickness(0, 4, 0, 0) };
+        table.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        for (int i = 0; i < 3; i++)
+        {
+            table.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        }
+
+        for (int r = 0; r < 3; r++)
+        {
+            table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        }
+
+        void Cell(string text, int row, int column, string brush, bool right)
+        {
+            TextBlock cell = Label(text, brush, 12);
+            cell.Margin = new Thickness(column == 0 ? 0 : 14, 1, 0, 1);
+            cell.HorizontalAlignment = right ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+            Grid.SetRow(cell, row);
+            Grid.SetColumn(cell, column);
+            table.Children.Add(cell);
+        }
+
+        string[] places = { loc["Checklist.StonesInventory"], loc["Checklist.StonesStorage"], loc["Checklist.StonesAccount"] };
+        for (int i = 0; i < 3; i++)
+        {
+            Cell(places[i], 0, i + 1, "Brush.TextSubtle", true);
+        }
+
+        var shown = new (string Label, long[] Values)[]
+        {
+            (loc["Checklist.KinahBound"], new[] { kinah.Inventory.Bound, kinah.CharacterStorage.Bound, account.Bound }),
+            (loc["Checklist.KinahUnbound"], new[] { kinah.Inventory.Unbound, kinah.CharacterStorage.Unbound, account.Unbound }),
+        };
+        for (int r = 0; r < shown.Length; r++)
+        {
+            Cell(shown[r].Label, r + 1, 0, "Brush.TextMuted", false);
+            for (int i = 0; i < 3; i++)
+            {
+                Cell(shown[r].Values[i].ToString("N0", CultureInfo.CurrentCulture), r + 1, i + 1, "Brush.TextMuted", true);
+            }
+        }
+
+        stack.Children.Add(table);
+        return Card(stack);
     }
 
     private static UIElement OdyleLine(string label, int value, int cap, RowLook look, bool locked = false)
@@ -751,13 +827,33 @@ public sealed class ChecklistWindow : Window
         grid.Children.Add(label);
         grid.Children.Add(value);
         stack.Children.Add(grid);
-        foreach (string note in notes)
+        if (notes.Length == 0)
         {
-            TextBlock line = Label(note, warnBrush == "Brush.Danger" ? "Brush.Danger" : "Brush.TextSubtle", 11);
-            line.TextWrapping = TextWrapping.Wrap;
+            return;
+        }
+
+        // the first note (the date) stays in view; the rest hides behind a small info sign
+        string noteBrush = warnBrush == "Brush.Danger" ? "Brush.Danger" : "Brush.TextSubtle";
+        TextBlock line = Label(notes[0], noteBrush, 11);
+        line.TextWrapping = TextWrapping.Wrap;
+        if (notes.Length == 1)
+        {
             line.Margin = new Thickness(36, 1, 0, 0);
             stack.Children.Add(line);
+            return;
         }
+
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(36, 1, 0, 0) };
+        row.Children.Add(line);
+        TextBlock info = Label("ⓘ", "Brush.Accent", 12);
+        info.Margin = new Thickness(6, 0, 0, 0);
+        info.Cursor = System.Windows.Input.Cursors.Help;
+        var tip = new TextBlock { Text = string.Join(Environment.NewLine, notes.Skip(1)), TextWrapping = TextWrapping.Wrap, MaxWidth = 340 };
+        info.ToolTip = new ToolTip { Content = tip };
+        ToolTipService.SetInitialShowDelay(info, 100);
+        ToolTipService.SetShowDuration(info, 60000);
+        row.Children.Add(info);
+        stack.Children.Add(row);
     }
 
     /// <summary>Membership, pet auto-loot and the access times: when they run out, and what is gone then.</summary>
@@ -787,7 +883,7 @@ public sealed class ChecklistWindow : Window
             {
                 bool soon = left < SoonLeft;
                 AddSubscriptionRow(stack, "sub:premium", loc["Checklist.Premium"], LeftText(left), soon ? "Brush.Danger" : "Brush.Accent", soon ? "Brush.Danger" : null, false,
-                    string.Format(CultureInfo.CurrentCulture, loc["Checklist.Until"], end.ToString("g", CultureInfo.CurrentCulture)) + "  ·  " + gone);
+                    string.Format(CultureInfo.CurrentCulture, loc["Checklist.Until"], end.ToString("g", CultureInfo.CurrentCulture)), gone);
             }
             else
             {
@@ -805,7 +901,7 @@ public sealed class ChecklistWindow : Window
             {
                 bool soon = left < SoonLeft;
                 AddSubscriptionRow(stack, "sub:autoloot", lootName, LeftText(left), "Brush.Accent", soon ? "Brush.Warning" : null, false,
-                    string.Format(CultureInfo.CurrentCulture, loc["Checklist.Until"], end.ToString("g", CultureInfo.CurrentCulture)) + "  ·  " + loc["Checklist.AutoLootNote"]);
+                    string.Format(CultureInfo.CurrentCulture, loc["Checklist.Until"], end.ToString("g", CultureInfo.CurrentCulture)), loc["Checklist.AutoLootNote"]);
             }
             else
             {
