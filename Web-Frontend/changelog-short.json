@@ -682,5 +682,9 @@
  "a crowded stay keeps all its skill uses and effects (the logs hold up to 2,000,000 entries instead of 200,000), and a saved file says from when on they may be incomplete if the log was full anyway": {
   "en": "Crowded stays keep all skill uses and effects",
   "de": "Volle Sitzungen behalten alle Skill-Nutzungen und Effekte"
+ },
+ "Party roster: the character number in front of a member's name goes to the upload (it does not change with a rename or a server transfer), and the privacy text in the client and on the website names it": {
+  "en": "Party window: the character number goes to the upload, telling renamed or moved players apart",
+  "de": "Gruppenfenster: Charakternummer im Upload, trennt umbenannte und umgezogene Spieler"
  }
 }
