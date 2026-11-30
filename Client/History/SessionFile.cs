@@ -69,7 +69,8 @@ public static class SessionFile
         List<EncounterDto>? Encounters = null,
         BuildSnapshot? BuildStart = null,
         BuildSnapshot? BuildEnd = null,
-        Dictionary<string, Aion2.Aion2SeenProfile>? SeenProfiles = null);
+        Dictionary<string, Aion2.Aion2SeenProfile>? SeenProfiles = null,
+        Dictionary<string, long>? CutAt = null);
 
     private sealed record Payload(
         int Version,
@@ -93,13 +94,32 @@ public static class SessionFile
         "ids: damage events, avoids and extras of one player are put under one id when the game changes it during a stay; the permanent id is Players.C / Players.S (character and server)",
         "cooldowns (extras.L): the local player's skills going on cooldown (R false = used) and coming off it (R true), read from the game's cooldown list, which comes about every 0.6 s: every moment is only right to about that, and only the own character's list is sent. The game's own count of the time left is not in seconds, so only the moments are kept. Figures made from it (activations by cooldown, cooldown length, waiting time) are approximate",
         "capture: Capture holds, over the stay, how many cast notices of players and of monsters, effect frames and cooldown lists the decoder read next to the loss counters; a log with hits but none of these was recorded without them (the capture never saw those frames), not from a stay without activity",
+        "cut (Meta.CutAt): present only when the capture's log was full and threw its oldest entries away. skillUses / buffs = the time (ticks) of the newest entry dropped: skill uses / effects up to that time may be missing, later ones are complete. Absent = nothing was dropped",
         "build: BuildStart/BuildEnd are the own character's setup read at the start and end of the stay (TakenAt), ListsAt = when the game last sent one of the lists; they differ when the setup was changed during the stay. Other players: SeenProfiles holds what their 'player appeared' frame showed (look, visible gear)",
     };
 
     private static MetaDto MakeMeta(Dictionary<string, int> streams, CaptureCounters? capture, BuildSnapshot? buildStart, BuildSnapshot? buildEnd,
-        List<EncounterDto>? encounters = null, IReadOnlyDictionary<int, Aion2.Aion2SeenProfile>? seen = null) =>
+        List<EncounterDto>? encounters = null, IReadOnlyDictionary<int, Aion2.Aion2SeenProfile>? seen = null, Combat.FightExtras? extras = null) =>
         new(3, Update.AppVersion.Text, "aion2", streams, Notes.ToList(), capture, encounters is { Count: > 0 } ? encounters : null, buildStart, buildEnd,
-            seen is { Count: > 0 } ? seen.ToDictionary(kv => kv.Key.ToString(), kv => kv.Value) : null);
+            seen is { Count: > 0 } ? seen.ToDictionary(kv => kv.Key.ToString(), kv => kv.Value) : null,
+            CutAtOf(extras));
+
+    /// <summary>When the capture's log of skill uses / effects was full and threw its oldest entries away (ticks of the newest one dropped); null when nothing was lost.</summary>
+    private static Dictionary<string, long>? CutAtOf(Combat.FightExtras? extras)
+    {
+        var cut = new Dictionary<string, long>();
+        if (extras?.UsesCutAt is { } uses)
+        {
+            cut["skillUses"] = uses.Ticks;
+        }
+
+        if (extras?.BuffsCutAt is { } buffs)
+        {
+            cut["buffs"] = buffs.Ticks;
+        }
+
+        return cut.Count > 0 ? cut : null;
+    }
 
     private static Dictionary<string, int> StreamCounts(int events, int shields, int avoids, int kills, Combat.FightExtras? extras) => new()
     {
@@ -170,7 +190,7 @@ public static class SessionFile
                 stay.Enrages.Select(m => new RageDto(m.Timestamp.Ticks, m.EntityId, m.EngagedAt.Ticks)).ToList(),
                 extras is { IsEmpty: false } ? Convert.ToBase64String(ExtrasBlob.Pack(extras)) : null),
             ToDto(stay.Players),
-            MakeMeta(StreamCounts(stay.Data.Events.Count, stay.Data.Shields.Count, stay.Avoids.Count, stay.Kills.Count, extras), capture, stay.BuildStart, stay.BuildEnd, encounters, stay.SeenProfiles));
+            MakeMeta(StreamCounts(stay.Data.Events.Count, stay.Data.Shields.Count, stay.Avoids.Count, stay.Kills.Count, extras), capture, stay.BuildStart, stay.BuildEnd, encounters, stay.SeenProfiles, extras));
 
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         using FileStream output = File.Create(path);
@@ -217,7 +237,7 @@ public static class SessionFile
             names.ToDictionary(kv => kv.Key.ToString(), kv => kv.Value),
             directory,
             Players: ToDto(players),
-            Meta: MakeMeta(StreamCounts(events.Count, 0, avoids.Count, kills.Count, extras), meta?.Capture, meta?.Build, meta?.Build));
+            Meta: MakeMeta(StreamCounts(events.Count, 0, avoids.Count, kills.Count, extras), meta?.Capture, meta?.Build, meta?.Build, extras: extras));
 
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         using FileStream output = File.Create(path);

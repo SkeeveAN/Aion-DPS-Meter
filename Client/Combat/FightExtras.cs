@@ -45,7 +45,7 @@ public sealed record HpSeries(int Entity, DateTime Start, int[] T, short[] Permi
 /// <summary>
 /// What the packet stream said during a fight besides damage: the skills used, the effects on everyone, the bosses' stagger and - for the replay - where the group and the
 /// bosses were, the skills the bosses wound up, who died and the bosses' health. Kept with a stored fight (<see cref="History.ExtrasBlob"/>) so the views can show an old fight
-/// too. <see cref="Names"/> names the ids that occur in it.
+/// too. <see cref="UsesCutAt"/> / <see cref="BuffsCutAt"/>: the capture's log was full and threw its oldest entries away up to this time, so uses / effects up to it may be missing (null: none were). <see cref="Names"/> names the ids that occur in it.
 /// </summary>
 public sealed record FightExtras(
     IReadOnlyList<SkillUse> Uses,
@@ -57,7 +57,9 @@ public sealed record FightExtras(
     IReadOnlyList<DeathRecord>? Deaths = null,
     IReadOnlyList<HpSeries>? Hp = null,
     IReadOnlyList<TargetChange>? Targets = null,
-    IReadOnlyList<CooldownMark>? Cooldowns = null)
+    IReadOnlyList<CooldownMark>? Cooldowns = null,
+    DateTime? UsesCutAt = null,
+    DateTime? BuffsCutAt = null)
 {
     public static FightExtras Empty { get; } = new(Array.Empty<SkillUse>(), Array.Empty<BuffEvent>(), Array.Empty<StaggerEvent>(), new Dictionary<int, string>());
 
@@ -86,5 +88,6 @@ public sealed record FightExtras(
         Deaths?.Select(d => d with { Entity = map(d.Entity) }).ToList(),
         Hp?.Select(h => h with { Entity = map(h.Entity) }).ToList(),
         Targets?.Select(t => t with { Actor = map(t.Actor), Target = t.Target == 0 ? 0 : map(t.Target) }).ToList(),
-        Cooldowns?.Select(c => c with { Actor = map(c.Actor) }).ToList());
+        Cooldowns?.Select(c => c with { Actor = map(c.Actor) }).ToList(),
+        UsesCutAt, BuffsCutAt);
 }

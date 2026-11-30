@@ -124,6 +124,15 @@ public sealed class Aion2CombatState
     private readonly Dictionary<int, int> _cooldownLeft = new();
     private const int MaxLog = 200_000;
 
+    /// <summary>
+    /// The skill uses and effects are by far the biggest logs (a crowded stay adds about 26,000 of each a minute), so they hold more: 2,097,152 is the size the list grows to anyway,
+    /// so this costs no extra copy. About 32 bytes an entry, so at most about 130 MB for both together.
+    /// </summary>
+    private const int MaxBigLog = 2_000_000;
+
+    /// <summary>The time of the newest skill use / effect thrown away because its log was full (null: nothing was). A fight after this time has all its entries, one before it may miss some.</summary>
+    private DateTime? _usesCutAt, _buffsCutAt;
+
     /// <summary>Where the learnt skills are kept between sessions; null keeps them in memory only (replays, pictures, tests).</summary>
     public string? FilePath { get; set; }
 
@@ -591,7 +600,7 @@ public sealed class Aion2CombatState
     {
         lock (_gate)
         {
-            Append(_uses, new SkillUse(at, actor, skillId, target, seq, aim));
+            AppendBig(_uses, new SkillUse(at, actor, skillId, target, seq, aim), u => u.At, ref _usesCutAt);
         }
     }
 
@@ -768,6 +777,28 @@ public sealed class Aion2CombatState
         list.Add(item);
     }
 
+    private static void AppendBig<T>(List<T> list, T item, Func<T, DateTime> at, ref DateTime? cutAt)
+    {
+        if (list.Count >= MaxBigLog)
+        {
+            int drop = MaxBigLog / 4;
+            DateTime newest = at(list[0]);
+            for (int i = 1; i < drop; i++)
+            {
+                DateTime t = at(list[i]);
+                if (t > newest)
+                {
+                    newest = t;
+                }
+            }
+
+            cutAt = cutAt is { } was && was > newest ? was : newest;
+            list.RemoveRange(0, drop);
+        }
+
+        list.Add(item);
+    }
+
     /// <summary>What was logged between two moments. Effects are taken from a few minutes earlier, so one put on before the fight began still has its start.</summary>
     public FightExtras Slice(DateTime from, DateTime to, Func<int, string?> nameOf, Func<int, bool>? keep = null, Func<int, DateTime, DateTime, HpSeries?>? hpOf = null)
     {
@@ -829,7 +860,8 @@ public sealed class Aion2CombatState
 
             List<TargetChange> targets = TargetsIn(from, to);
             var cooldowns = _cooldownLog.Where(c => c.At >= from && c.At <= to).ToList();
-            return new FightExtras(uses, buffs, staggers, names, tracks, windups, deaths, hp, targets.Count > 0 ? targets : null, cooldowns.Count > 0 ? cooldowns : null);
+            return new FightExtras(uses, buffs, staggers, names, tracks, windups, deaths, hp, targets.Count > 0 ? targets : null, cooldowns.Count > 0 ? cooldowns : null,
+                _usesCutAt is { } uc && uc >= from ? uc : null, _buffsCutAt is { } bc && bc >= buffFrom ? bc : null);
         }
     }
 
@@ -839,7 +871,7 @@ public sealed class Aion2CombatState
     {
         lock (_gate)
         {
-            Append(_buffLog, new BuffEvent(buff.At, renewed ? BuffKind.Renewed : BuffKind.On, buff.Target, buff.Instance, buff.SkillId, buff.Caster, buff.DurationMs));
+            AppendBig(_buffLog, new BuffEvent(buff.At, renewed ? BuffKind.Renewed : BuffKind.On, buff.Target, buff.Instance, buff.SkillId, buff.Caster, buff.DurationMs), b => b.At, ref _buffsCutAt);
             if (!_buffs.TryGetValue(buff.Target, out var byInstance))
             {
                 if (_buffs.Count >= MaxTargets)
@@ -867,7 +899,7 @@ public sealed class Aion2CombatState
         {
             if (at is DateTime when)
             {
-                Append(_buffLog, new BuffEvent(when, BuffKind.End, target, instance, 0, 0, 0));
+                AppendBig(_buffLog, new BuffEvent(when, BuffKind.End, target, instance, 0, 0, 0), b => b.At, ref _buffsCutAt);
             }
 
             if (_buffs.TryGetValue(target, out var byInstance))

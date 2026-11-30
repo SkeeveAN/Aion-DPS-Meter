@@ -36,7 +36,9 @@ public static class ExtrasBlob
         [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] List<Death>? D = null,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] List<Hp>? H = null,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] List<Tgt>? K = null,
-        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] List<Cool>? L = null);
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] List<Cool>? L = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] long? CU = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] long? CB = null);
 
     public static byte[] Pack(FightExtras extras)
     {
@@ -50,7 +52,8 @@ public static class ExtrasBlob
             extras.Deaths?.Select(d => new Death(d.At.Ticks, d.Entity, d.RevivedAt?.Ticks)).ToList(),
             extras.Hp?.Select(h => new Hp(h.Entity, h.Start.Ticks, h.T, h.Permille)).ToList(),
             extras.Targets?.Select(t => new Tgt(t.At.Ticks, t.Actor, t.Target)).ToList(),
-            extras.Cooldowns is { Count: > 0 } cooldowns ? cooldowns.Select(c => new Cool(c.At.Ticks, c.Actor, c.SkillId, c.Ready)).ToList() : null);
+            extras.Cooldowns is { Count: > 0 } cooldowns ? cooldowns.Select(c => new Cool(c.At.Ticks, c.Actor, c.SkillId, c.Ready)).ToList() : null,
+            extras.UsesCutAt?.Ticks, extras.BuffsCutAt?.Ticks);
         using var output = new MemoryStream();
         using (var gzip = new GZipStream(output, CompressionLevel.Fastest, leaveOpen: true))
         {
@@ -81,6 +84,7 @@ public static class ExtrasBlob
             payload.D?.Select(d => new DeathRecord(At(d.T), d.E, d.R is long revived ? At(revived) : null)).ToList(),
             payload.H?.Select(h => new HpSeries(h.E, At(h.S), h.T, h.P)).ToList(),
             payload.K?.Select(t => new TargetChange(At(t.T), t.A, t.G)).ToList(),
-            payload.L?.Select(c => new CooldownMark(At(c.T), c.A, c.S, c.R)).ToList());
+            payload.L?.Select(c => new CooldownMark(At(c.T), c.A, c.S, c.R)).ToList(),
+            payload.CU is long cu ? At(cu) : null, payload.CB is long cb ? At(cb) : null);
     }
 }
