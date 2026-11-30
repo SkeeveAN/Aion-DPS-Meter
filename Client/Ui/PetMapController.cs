@@ -78,6 +78,8 @@ public sealed class PetMapController : IDisposable
     }
 
     private bool _hideOverlays;
+    private string? _farmKeyFollowed;
+    private int _lastZoneForFarm;
     private bool _lastMenu;
     private DateTime? _shopSeenAt;
     private (float X, float Y)? _shopFrom;
@@ -98,26 +100,38 @@ public sealed class PetMapController : IDisposable
         }
 
         var position = directory.BestPosition;
+        bool exact = directory.PositionIsExact;
         if (at != _shopSeenAt)
         {
             _shopSeenAt = at;
             _shopOpen = true;
             _shopFrom = position is { } p ? (p.X, p.Y) : null;
+            _shopFromExact = exact;
             return;
         }
 
         if (position is { } now)
         {
-            if (_shopFrom is not { } from)
+            if (_shopFrom is not { } from || (exact && !_shopFromExact))
             {
+                // the place where the shop opened was only a guess from the monsters around (10 m off): the first exact report stands in for it
                 _shopFrom = (now.X, now.Y);
+                _shopFromExact = exact;
             }
-            else if (_shopOpen && Math.Sqrt(Math.Pow(now.X - from.X, 2) + Math.Pow(now.Y - from.Y, 2)) > 300)
+            else
             {
-                _shopOpen = false; // walked off (3 m): the shop is closed
+                // An exact report is good to half a metre: 3 m away means the shop is closed. A guess from the monsters around is 10 m off and flips between
+                // two estimates while the player stands still, so only a clearly larger step (30 m) counts - it must not close the shop under him.
+                double limit = exact ? 300 : 3000;
+                if (_shopOpen && Math.Sqrt(Math.Pow(now.X - from.X, 2) + Math.Pow(now.Y - from.Y, 2)) > limit)
+                {
+                    _shopOpen = false;
+                }
             }
         }
     }
+
+    private bool _shopFromExact;
 
     private bool InMenu => MenuWatcher.Hidden || _inShop;
 
@@ -380,15 +394,7 @@ public sealed class PetMapController : IDisposable
         _list.ApplyLockedIfChanged(listLocked);
         bool inGame = GameWindow.ForegroundClientArea(ignoreMenu: true) is not null;
         _hideOverlays = (!inGame && locked) || !(settings.ShowPetMap || _cubeMapOverride); // with the module's switch off only the tool window's views are fed (a cube that came into range shows the map all the same)
-        if (_hideOverlays)
-        {
-            Hide();
-            if (_mapViews.Count == 0)
-            {
-                return; // nothing to show anywhere; with a tool window open the views go on
-            }
-        }
-
+        // the map is detected (and the farm map follows it) even where nothing of the pet map is shown: with the module off the farm map overlay still goes with the zone
         var directory = _directory();
         bool inInstance = directory is not null && Aion2Zones.IsInstance(directory.ZoneId);
 
@@ -407,6 +413,22 @@ public sealed class PetMapController : IDisposable
             }
 
             _lastZone = directory.ZoneId;
+            if (found is not null && found.Key != _farmKeyFollowed)
+            {
+                // the farm map overlay / widget follows the map the player enters (whatever else set the pet map's own map before)
+                _farmKeyFollowed = found.Key;
+                if (settings.FarmMapAutoSwitch)
+                {
+                    FarmMapView.ShowKey(found.Key);
+                }
+            }
+            else if (found is null && directory.ZoneId != _lastZoneForFarm)
+            {
+                _farmKeyFollowed = null; // a place with no map: coming back to the earlier map switches again
+            }
+
+            _lastZoneForFarm = directory.ZoneId;
+
             if (found is null && inInstance && _current is not null)
             {
                 // an instance without a map of its own: the overworld one must not stay behind it
@@ -417,13 +439,18 @@ public sealed class PetMapController : IDisposable
             else if (found is not null && found != _current)
             {
                 _current = found;
-                if (settings.FarmMapAutoSwitch)
-                {
-                    FarmMapView.ShowKey(found.Key); // the farm map overlay / widget follows the map the player enters
-                }
 
                 _haveView = false;
                 _pointsKey = "";
+            }
+        }
+
+        if (_hideOverlays)
+        {
+            Hide();
+            if (_mapViews.Count == 0)
+            {
+                return; // nothing to show anywhere; with a tool window open the views go on
             }
         }
 
