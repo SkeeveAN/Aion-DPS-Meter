@@ -678,5 +678,9 @@
  "Ludra's Bingo shows its floor with the safe tile in green and names it, the farm map names the nearest Kibelisk of each spot, and the class icon column of the ranking lists grows with the biggest group": {
   "en": "Bingo safe tile, nearest Kibelisk, ranking icon column",
   "de": "Bingo: sicheres Feld, nächster Kibelisk, Ranglisten-Symbolspalte"
+ },
+ "a crowded stay keeps all its skill uses and effects (the logs hold up to 2,000,000 entries instead of 200,000), and a saved file says from when on they may be incomplete if the log was full anyway": {
+  "en": "Crowded stays keep all skill uses and effects",
+  "de": "Volle Sitzungen behalten alle Skill-Nutzungen und Effekte"
  }
 }
