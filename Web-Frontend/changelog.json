@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-11-30",
+  "items": [
+   {
+    "text": "NC check: a player NC does not know on the server his client named and who has several namesakes of his class elsewhere is settled by his legion or gear and moved there; an upload that carries a permanent character number is filed under the row NC confirmed for that number, whatever name and server came with it",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-11-30"
+   }
+  ]
+ },
+ {
   "version": "2.4.20",
   "date": "2026-11-30",
   "items": [
