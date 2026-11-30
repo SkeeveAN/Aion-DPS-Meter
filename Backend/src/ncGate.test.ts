@@ -116,3 +116,22 @@ test("a new name that arrives with a game character id another row of the server
   const fresh = db.select().from(players).where(eq(players.name, "Neu1")).get()!;
   assert.equal(fresh.gameCharacterId, 777001);
 });
+
+test("a player the client names on the wrong server but sends his permanent character number for is filed under the row NC confirmed", async () => {
+  // the party roster's id in front of the name is the server a character was created on; the number behind it never changes
+  await post(body(20, ["Echtname", "Ccc"]));
+  const real = db.select().from(players).where(eq(players.name, "Echtname")).get()!;
+  db.update(players).set({ gameCharacterId: 555_001 }).where(eq(players.id, real.id)).run();
+  setStatus("Echtname", "verified");
+  const wrong = body(21, ["Echtname", "Ccc"]);
+  wrong.participants = wrong.participants.map((p) => (p.name === "Echtname" ? { ...p, serverId: 1305, characterId: 555_001 } : p));
+  await post(wrong);
+  const rows = db.select().from(players).where(eq(players.name, "Echtname")).all();
+  assert.equal(rows.length, 1, "no second row on the server the client got wrong");
+  assert.equal(rows[0].id, real.id);
+  const without = body(22, ["Echtname", "Ccc"]);
+  without.participants = without.participants.map((p) => (p.name === "Echtname" ? { ...p, serverId: 1305 } : p));
+  await post(without);
+  assert.equal(db.select().from(players).where(eq(players.name, "Echtname")).all().length, 2, "without the number the wrong server still makes its own row");
+});
+

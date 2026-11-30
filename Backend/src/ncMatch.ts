@@ -563,7 +563,15 @@ export async function processMatch(playerId: number, fetchFn: FetchFn = ncFetch,
     // The server his client named is wrong for some players (the party roster prints two ids per member and clients before 1.1.10 read the wrong one): NC knows nobody of that
     // name there. Exactly one character of his faction AND class elsewhere is him - the class must be known and fit, so a namesake of another class never moves anyone.
     if (clientServer !== null && decision.status === "none" && decision.candidates === 0 && subject.className) {
-      const elsewhere = decide(await search({ race }), subject);
+      let elsewhere = decide(await search({ race }), subject);
+      // Several characters of his faction and class carry the name on other servers (a common name; a character that moved and was seen on his old server through the id in front of the name in the party
+      // roster, which names the server he was created on): his legion's name on NC's character pages, then his gear, tells which one is him. Thrax 2026-11-30: three Elyos Gladiators of that name, one in his legion.
+      if (elsewhere.status === "ambiguous" && elsewhere.remaining) {
+        const settled = (await decideByLegion(fetchFn, elsewhere.remaining, subject, shard)) ?? (await decideByGear(fetchFn, elsewhere.remaining, subject, shard));
+        if (settled) {
+          elsewhere = { status: "verified", hit: settled, via: "legion-name", candidates: elsewhere.candidates };
+        }
+      }
       // A character never loses levels: one below the level we saw him at is a namesake.
       if (elsewhere.status === "verified" && elsewhere.hit && elsewhere.hit.classId !== null && AION2_CLASS_BY_ID[elsewhere.hit.classId] === subject.className && (!subject.level || elsewhere.hit.level >= subject.level)) {
         decision = { ...elsewhere, via: "name-elsewhere" };

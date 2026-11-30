@@ -11,6 +11,7 @@ import {
   encounterSkillUsage,
   encounters,
   instances,
+  playerNcMatch,
   players,
   servers,
 } from "../db/schema.js";
@@ -338,6 +339,29 @@ function noteGameCharacterId(playerId: number, serverId: number, characterId?: n
   }
 }
 
+/** The region of a server row ("europe", "na-east" ...): the game's character numbers belong to one region's database. */
+const regionOfFingerprint = (fingerprint: string): string => fingerprint.replace(/^aion2:/, "").replace(/-[^-]+$/, "");
+
+/**
+ * The one row NC has confirmed that holds this permanent character number (same region and faction), or null. The number does not change with a rename or a server transfer, so a name
+ * and a server the client got wrong (the party roster names the server a character was created on, not the one he moved to) still lead to the right player.
+ */
+function verifiedRowOfCharacterNumber(characterId: number, serverId: number, faction?: string): number | null {
+  const target = sqlite.prepare("select fingerprint from servers where id = ?").get(serverId) as { fingerprint: string } | undefined;
+  if (!target) {
+    return null;
+  }
+  const rows = sqlite
+    .prepare(
+      `select p.id, p.faction, p.server_id serverRow, s.fingerprint from players p join player_nc_match m on m.player_id = p.id join servers s on s.id = p.server_id
+       where p.game_character_id = ? and p.deleted_at is null and m.status = 'verified'`,
+    )
+    .all(characterId) as { id: number; faction: string; serverRow: number; fingerprint: string }[];
+  // on the same server a new name with the number of a row is a rename: that goes its own way (noteGameCharacterId asks NC about the old row)
+  const same = rows.filter((r) => r.serverRow !== serverId && regionOfFingerprint(r.fingerprint) === regionOfFingerprint(target.fingerprint) && (!faction || !r.faction || r.faction === faction));
+  return same.length === 1 ? same[0].id : null;
+}
+
 function upsertPlayerRow(name: string, serverId: number, guild?: string, faction?: string, characterId?: number): number {
   const nameNormalized = normalizeName(name);
   const existing = db
@@ -345,6 +369,15 @@ function upsertPlayerRow(name: string, serverId: number, guild?: string, faction
     .from(players)
     .where(and(eq(players.serverId, serverId), eq(players.nameNormalized, nameNormalized)))
     .get();
+  if (characterId !== undefined) {
+    // He is a character NC has confirmed under another row (renamed, or moved to another server than the one named here), and the row found here is not confirmed: the confirmed one is him.
+    const twin = verifiedRowOfCharacterNumber(characterId, serverId, faction);
+    const mine = existing ? (db.select({ status: playerNcMatch.status }).from(playerNcMatch).where(eq(playerNcMatch.playerId, existing.id)).get()?.status ?? null) : null;
+    if (twin !== null && twin !== existing?.id && mine !== "verified") {
+      db.update(players).set({ lastSeenAt: sql`(current_timestamp)`, ...(guild ? { guild } : {}), ...(faction ? { faction } : {}) }).where(eq(players.id, twin)).run();
+      return twin;
+    }
+  }
   if (existing) {
     db.update(players)
       .set({ name, lastSeenAt: sql`(current_timestamp)`, deletedAt: null, ...(guild ? { guild } : {}), ...(faction ? { faction } : {}) })

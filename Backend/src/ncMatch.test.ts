@@ -397,6 +397,28 @@ test("an ambiguous name is settled by the legion NC's character page names for e
   assert.ok(seen.some((u) => u.includes("charAxyz")) && seen.some((u) => u.includes("charBxyz")), "every candidate was asked");
 });
 
+test("a player NC does not know on the server his client named, with several characters of his class elsewhere, is moved to the one in his legion", async () => {
+  // Thrax 2026-11-30: the party roster's id in front of the name is the server a character was created on; NC lists him on the server he moved to, between namesakes of the same class
+  const id = player("Umgezogen", kaisinel, { guild: "Nocturne" });
+  db.insert(playerProfiles).values({ playerId: id, source: "seen", classId: 1, level: 45 }).run();
+  noteClientServer(id, 1304, 1_000_000);
+  const answer = (async (input: unknown) => {
+    const url = String(input);
+    if (url.includes("/character/info")) {
+      const guild = url.includes("umgA") ? "Andere" : url.includes("umgB") ? "nocturne" : "Dritte";
+      return new Response(JSON.stringify({ profile: { characterName: "Umgezogen", regionName: guild, characterLevel: 45, pcId: 6 } }), { status: 200 });
+    }
+    if (url.includes("serverId=1304")) {
+      return new Response(JSON.stringify({ list: [], pagination: { endPage: 1 } }), { status: 200 });
+    }
+    return new Response(JSON.stringify({ list: [raw({ name: "Umgezogen", serverId: 1306, characterId: "umgAxyz" }), raw({ name: "Umgezogen", serverId: 1305, characterId: "umgBxyz" }), raw({ name: "Umgezogen", serverId: 1307, characterId: "umgCxyz" })], pagination: { endPage: 1 } }), { status: 200 });
+  }) as unknown as typeof fetch;
+  assert.equal(await processMatch(id, answer, 2_000_000), "verified");
+  assert.equal(matchRow(id)?.via, "name-elsewhere");
+  assert.equal(matchRow(id)?.s, 1305);
+  assert.equal(serverOf(id).d, "Europe - Yustiel", "1305 is Yustiel, where the legion matches");
+});
+
 test("candidates in the same legion, or a player without a legion, stay ambiguous", async () => {
   const same = player("Gleichlegion", kaisinel, { guild: "Nocturne" });
   const nolegion = player("Ohnelegion", kaisinel);
