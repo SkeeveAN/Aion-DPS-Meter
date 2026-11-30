@@ -486,6 +486,12 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 2 && args[0] == "aion2-boss-check")
+        {
+            RunAion2BossCheck(args[1], int.Parse(args[2]), args.Length > 3 ? int.Parse(args[3]) : 13328, args.Length > 4 ? args[4] : null);
+            return;
+        }
+
         if (args.Length > 0 && args[0] == "aion2-replay")
         {
             if (args.Length < 2)
@@ -3897,6 +3903,134 @@ internal static class Program
 
             Console.WriteLine();
         }
+    }
+
+    /// <summary>Plays a recording and prints, for every monster of one NPC id, its hit points over time next to the exact and the estimated damage on it (to judge a world boss's numbers).</summary>
+    private static void RunAion2BossCheck(string path, int npcId, int serverPort, string? ownName)
+    {
+        var protocol = Aion2.Protocol.Aion2Protocol.Load();
+        using var source = new Aion2.Aion2PacketCombatSource(protocol);
+        var directory = (Aion2.Aion2EntityDirectory)source.Entities;
+        directory.SetConfiguredLocalName(ownName);
+        var events = new List<Combat.DamageEvent>();
+        foreach (Aion2.Capture.TcpSegment segment in Aion2.Capture.SegmentRecording.Read(path))
+        {
+            bool fromServer = segment.Source.EndsWith(":" + serverPort, StringComparison.Ordinal);
+            if (!fromServer && !segment.Destination.EndsWith(":" + serverPort, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            source.Ingest(segment with { FromServer = fromServer });
+            events.AddRange(source.Poll(false).Damage);
+        }
+
+        if (npcId == 0)
+        {
+            // every monster with hit points and the player's own exact hits on it: the hit points lost against the damage the game reported in full
+            Console.WriteLine("npc      | target | exact hits | exact dmg | hp lost | lost / exact (only monsters that died or lost >50 %, fights with few hitters read best)");
+            foreach (var g in events.Where(e => !e.IsHeal && !e.Estimated).GroupBy(e => e.TargetObjectId).Where(g => g.Count() >= 20))
+            {
+                var hpi = directory.HitPoints;
+                long? high = hpi.HighestSeen(g.Key);
+                var last = hpi.Latest(g.Key);
+                if (high is not > 0 || last is null)
+                {
+                    continue;
+                }
+
+                long lost = high.Value - last.Value.Hp;
+                var others = events.Where(e => !e.IsHeal && e.TargetObjectId == g.Key).Select(e => e.SourceObjectId).Distinct().Count();
+                long exactAll = g.Sum(e => e.Amount);
+                Console.WriteLine($"{directory.BossNpcIdOf(g.Key),8} | {g.Key,6} | {g.Count(),5} | {exactAll,10:N0} | {lost,10:N0} | {(exactAll > 0 ? (double)lost / exactAll : 0),5:0.00} hitters {others}");
+            }
+
+            Environment.Exit(0);
+        }
+
+        var targets = events.Where(e => !e.IsHeal && directory.BossNpcIdOf(e.TargetObjectId) == npcId).Select(e => e.TargetObjectId).Distinct().ToList();
+        Console.WriteLine($"aion2-boss-check: {events.Count} events, targets of npc {npcId}: {string.Join(", ", targets)}");
+        foreach (int target in targets)
+        {
+            var hits = events.Where(e => !e.IsHeal && e.TargetObjectId == target).OrderBy(e => e.Timestamp).ToList();
+            DateTime t0 = hits[0].Timestamp;
+            var hp = directory.HitPoints;
+            Console.WriteLine($"target {target}: hits {hits.Count} {t0:HH:mm:ss}-{hits[^1].Timestamp:HH:mm:ss}; highest seen {hp.HighestSeen(target):N0}, spawn max {hp.SpawnMaxOf(target):N0}, spawn current {hp.SpawnCurrentOf(target):N0}, max {hp.MaxOf(target):N0}");
+            var samples = hp.SamplesAround(target, t0.AddMinutes(-2), hits[^1].Timestamp.AddMinutes(1));
+            Console.WriteLine($"  hp samples {samples.Count}: first {samples.FirstOrDefault().Hp:N0} at {samples.FirstOrDefault().At:HH:mm:ss}, last {samples.LastOrDefault().Hp:N0} at {samples.LastOrDefault().At:HH:mm:ss}");
+            string Name(int id) => directory.NameFor(id) ?? "#" + id;
+            Console.WriteLine("  sec | hp          | lost in bucket | exact dmg   | estimated dmg (scaled)");
+            for (int b = 0; b * 10 <= (hits[^1].Timestamp - t0).TotalSeconds; b++)
+            {
+                DateTime from = t0.AddSeconds(b * 10), to = from.AddSeconds(10);
+                var inB = hits.Where(e => e.Timestamp >= from && e.Timestamp < to).ToList();
+                long? hpAt = samples.LastOrDefault(x => x.At <= to).Hp is long v && v > 0 ? v : null;
+                long? hpBefore = samples.LastOrDefault(x => x.At <= from).Hp is long w && w > 0 ? w : null;
+                Console.WriteLine($"  {b * 10,3} | {hpAt,11:N0} | {(hpBefore is long a && hpAt is long c ? a - c : 0),14:N0} | {inB.Where(e => !e.Estimated).Sum(e => e.Amount),11:N0} | {inB.Where(e => e.Estimated).Sum(e => e.Amount),11:N0}");
+            }
+
+            Console.WriteLine("  per source: name | first | last | exact hits/dmg | estimated hits/dmg");
+            foreach (var g in hits.GroupBy(e => e.SourceObjectId).OrderByDescending(g => g.Sum(e => e.Amount)))
+            {
+                var ex = g.Where(e => !e.Estimated).ToList();
+                var es = g.Where(e => e.Estimated).ToList();
+                Console.WriteLine($"  {Name(g.Key),-16} | {(g.Min(e => e.Timestamp) - t0).TotalSeconds,4:0} | {(g.Max(e => e.Timestamp) - t0).TotalSeconds,4:0} | {ex.Count,5} {ex.Sum(e => e.Amount),12:N0} | {es.Count,5} {es.Sum(e => e.Amount),12:N0}");
+            }
+        }
+
+        // The same damage laid out again with the hit points as the clock: in every 5 s slice the boss's loss (divided by AION2_HPUNIT, the number of hit point
+        // units that make one point of damage; 1 by default) less the damage the game reported in full goes to the players who have estimated hits in it,
+        // in proportion to the table's value of their skills. No factor runs on through the fight, so nobody gains from the time he joined.
+        double unit = double.TryParse(Environment.GetEnvironmentVariable("AION2_HPUNIT"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double u) && u > 0 ? u : 1;
+        foreach (int target in targets)
+        {
+            var hits = events.Where(e => !e.IsHeal && e.TargetObjectId == target).OrderBy(e => e.Timestamp).ToList();
+            var hp = directory.HitPoints;
+            var samples = hp.SamplesAround(target, hits[0].Timestamp.AddMinutes(-2), hits[^1].Timestamp.AddMinutes(1));
+            DateTime t0 = hits[0].Timestamp;
+            double first = hp.HighestSeen(target) ?? 0;
+            var total = new Dictionary<int, double>();
+            double HpAt(DateTime at) => samples.LastOrDefault(x => x.At <= at) is { Hp: > 0 or 0 } s && samples.Any(x => x.At <= at) ? samples.Last(x => x.At <= at).Hp : first;
+            int slices = (int)((hits[^1].Timestamp - t0).TotalSeconds / 5) + 1;
+            double unassigned = 0;
+            foreach (int b in Enumerable.Range(0, slices))
+            {
+                DateTime from = t0.AddSeconds(b * 5), to = from.AddSeconds(5);
+                double lost = Math.Max(0, HpAt(from) - HpAt(to)) / unit;
+                var inB = hits.Where(e => e.Timestamp >= from && e.Timestamp < to).ToList();
+                double exact = inB.Where(e => !e.Estimated).Sum(e => (double)e.Amount);
+                foreach (var g in inB.Where(e => !e.Estimated).GroupBy(e => e.SourceObjectId))
+                {
+                    total[g.Key] = total.GetValueOrDefault(g.Key) + g.Sum(e => (double)e.Amount);
+                }
+
+                var weights = inB.Where(e => e.Estimated).GroupBy(e => e.SourceObjectId)
+                    .ToDictionary(g => g.Key, g => g.Sum(e => (double)(Aion2.Protocol.Aion2HitAverages.AverageOf(e.SkillId) ?? 0)));
+                double sum = weights.Values.Sum();
+                double rest = Math.Max(0, lost - exact);
+                if (sum <= 0)
+                {
+                    unassigned += rest;
+                    continue;
+                }
+
+                foreach (var w in weights)
+                {
+                    total[w.Key] = total.GetValueOrDefault(w.Key) + rest * w.Value / sum;
+                }
+            }
+
+            double seconds = (hits[^1].Timestamp - t0).TotalSeconds;
+            Console.WriteLine($"time-local share with hp unit {unit}: total {total.Values.Sum():N0} (not given to anyone: {unassigned:N0})");
+            foreach (var kv in total.OrderByDescending(x => x.Value))
+            {
+                var mine = hits.Where(e => e.SourceObjectId == kv.Key).ToList();
+                double span = Math.Max(1, (mine.Max(e => e.Timestamp) - mine.Min(e => e.Timestamp)).TotalSeconds);
+                Console.WriteLine($"  {directory.NameFor(kv.Key) ?? "#" + kv.Key,-16} {kv.Value,13:N0}   per second over his own {span:0} s: {kv.Value / span,9:N0}   over the fight: {kv.Value / seconds,9:N0}");
+            }
+        }
+
+        Environment.Exit(0);
     }
 
     private static void RunAion2ReplayMode(string path, int serverPort, string? ownName)
