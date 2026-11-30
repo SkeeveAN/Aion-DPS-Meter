@@ -241,6 +241,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
                 _attributes = null;
                 _stats = null;
+                _owned.Clear();
                 _wing = null;
                 _activePet = null;
                 _stigmas.Clear();
@@ -350,6 +351,15 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 ? smc.ToDictionary(x => x.Page, x => (IReadOnlyList<Aion2MacroStep>)x.Steps.Select(k => new Aion2MacroStep(k.Slot, k.DelayMs)).ToList())
                 : null;
             _attributes = saved.Attributes is { Count: > 0 } ? new Dictionary<int, int>(saved.Attributes) : null;
+            _stats = saved.Stats is { Count: > 0 } ? new Dictionary<int, int>(saved.Stats) : null;
+            _restoredStats = _stats;
+            if (saved.Owned is { Count: > 0 })
+            {
+                foreach (var pair in saved.Owned)
+                {
+                    _owned.TryAdd(pair.Key, pair.Value);
+                }
+            }
             _wing = saved.WingId is int savedWing ? new Aion2Wing(savedWing, saved.WingSkinId ?? 0) : null;
             _activePet = saved.ActivePet;
             _petStates = saved.Pets.Select(p => new Aion2PetState(p.Id, p.Level, p.Progress)).ToList();
@@ -371,6 +381,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         if (owner is null || owner == liveName || _restoredLists is not { } was)
         {
             _restoredLists = null;
+            _restoredStats = null;
             return;
         }
 
@@ -382,6 +393,8 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         if (ReferenceEquals(_titles, was.Titles)) { _titles = null; }
         if (ReferenceEquals(_petStates, was.PetStates)) { _petStates = null; }
         if (ReferenceEquals(_attributes, was.Attributes)) { _attributes = null; }
+        if (_restoredStats is not null && ReferenceEquals(_stats, _restoredStats)) { _stats = null; }
+        _restoredStats = null;
         if (Equals(_wing, was.Wing)) { _wing = null; }
         if (_activePet == was.ActivePet) { _activePet = null; }
         if (ReferenceEquals(_pantheon, was.Pantheon)) { _pantheon = null; }
@@ -425,6 +438,8 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 Macros = _macros is null ? null : _macros.OrderBy(x => x.Key)
                     .Select(x => new Aion2SavedCharacter.SavedMacroPage(x.Key, x.Value.Select(k => new Aion2SavedCharacter.SavedMacroStep(k.Slot, k.DelayMs)).ToList())).ToList(),
                 Attributes = _attributes is null ? null : new Dictionary<int, int>(_attributes),
+                Stats = _stats is null ? null : new Dictionary<int, int>(_stats),
+                Owned = _owned.Count > 0 ? new Dictionary<string, int>(_owned) : null,
                 WingId = _wing?.WingId,
                 WingSkinId = _wing?.SkinId,
                 ActivePet = _activePet,
@@ -1511,7 +1526,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
     /// <summary>Every value of the stat frame (<see cref="OpcodeFamily.Attributes"/>) of the local player by stat id, the base attributes and
     /// Lord values included (the stat window's attack, damage boni and rates: see <see cref="Aion2StatIds"/>); null before it arrived.
-    /// Not stored with the character file: the stat calculator needs the values of this session only.</summary>
+    /// Kept in the character file (the last values seen), so a restart of the tool still shows the stat window.</summary>
     public IReadOnlyDictionary<int, int>? LocalStats
     {
         get
@@ -1528,13 +1543,18 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     {
         lock (_gate)
         {
-            _stats ??= new Dictionary<int, int>();
+            // A table restored from the file is replaced, not edited, so the restored one can still be told from the live one.
+            _stats = _stats is null ? new Dictionary<int, int>() : new Dictionary<int, int>(_stats);
             foreach (var pair in values)
             {
                 _stats[pair.Key] = pair.Value;
             }
         }
+
+        NotifyCharacterChanged();
     }
+
+    private Dictionary<int, int>? _restoredStats;
 
     /// <summary>The wing and wing skin of the local player; null when the login record did not carry them.</summary>
     private readonly Dictionary<string, int> _owned = new();
@@ -1554,6 +1574,8 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         {
             _owned[kind] = count;
         }
+
+        NotifyCharacterChanged();
     }
 
     public Aion2Wing? LocalWing

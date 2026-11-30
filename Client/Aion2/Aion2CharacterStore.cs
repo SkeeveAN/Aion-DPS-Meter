@@ -27,6 +27,10 @@ public sealed class Aion2SavedCharacter
     public List<SavedMacroPage>? Macros { get; set; }
     // Base attributes / Lord values (id 1..17), wing + skin and the summoned pet; null = never seen.
     public Dictionary<int, int>? Attributes { get; set; }
+    // Every value of the stat frame (the stat window: attack, damage boni, rates); null = never seen.
+    public Dictionary<int, int>? Stats { get; set; }
+    // How many titles, wings and teleporters the character owns (keys titles, wings, teleporters); null = never seen.
+    public Dictionary<string, int>? Owned { get; set; }
     public int? WingId { get; set; }
     public int? WingSkinId { get; set; }
     public int? ActivePet { get; set; }
@@ -123,7 +127,59 @@ public static class Aion2CharacterStore
         }
     }
 
+    /// <summary>The folder with one file per character the tool has seen (name and server), so the Character view can show every one of them offline.
+    /// The main file next to it stays the last character played (what the rest of the tool reads).</summary>
+    public static string FolderFor(string characterPath) => Path.Combine(Path.GetDirectoryName(characterPath)!, "characters");
+
+    private static string FileFor(string characterPath, Aion2SavedCharacter c)
+    {
+        string name = string.Concat(c.Name.Select(ch => char.IsLetterOrDigit(ch) ? ch : '_'));
+        return Path.Combine(FolderFor(characterPath), $"{c.ServerId}_{name}.json");
+    }
+
+    /// <summary>Every character kept in the folder, the most recently saved first.</summary>
+    public static List<Aion2SavedCharacter> LoadAll(string characterPath)
+    {
+        var all = new List<Aion2SavedCharacter>();
+        try
+        {
+            if (Directory.Exists(FolderFor(characterPath)))
+            {
+                foreach (string file in Directory.GetFiles(FolderFor(characterPath), "*.json"))
+                {
+                    if (Load(file) is { Name.Length: > 0 } c)
+                    {
+                        all.Add(c);
+                    }
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+
+        return all.OrderByDescending(c => c.SavedAt).ToList();
+    }
+
+    /// <summary>Writes the character into its own file when that is missing (the file of the last character played from before the folder existed).</summary>
+    public static void EnsureCopy(string characterPath, Aion2SavedCharacter character)
+    {
+        if (character.Name.Length > 0 && !File.Exists(FileFor(characterPath, character)))
+        {
+            WriteFile(FileFor(characterPath, character), character);
+        }
+    }
+
     public static void Save(string path, Aion2SavedCharacter character)
+    {
+        WriteFile(path, character);
+        if (character.Name.Length > 0)
+        {
+            WriteFile(FileFor(path, character), character);
+        }
+    }
+
+    private static void WriteFile(string path, Aion2SavedCharacter character)
     {
         try
         {

@@ -37,7 +37,10 @@ public sealed class CharacterWindow : Window
     private static readonly string[] ArmorSlots = { "Helmet", "Shoulder", "Torso", "Gloves", "Pants", "Boots", "Cape", "Belt" };
     private static readonly string[] AccessorySlots = { "Necklace", "Earring", "Ring", "Bracelet", "Amulet", "Brooch", "Pendant" };
 
-    private readonly Aion2EntityDirectory _directory;
+    /// <summary>The directory of what is shown: the live one, or one restored from the file of another character the tool saw (shown offline).</summary>
+    private Aion2EntityDirectory _directory;
+    private readonly Aion2EntityDirectory _live;
+    private readonly Dictionary<string, Aion2EntityDirectory> _savedDirectories = new(StringComparer.Ordinal);
     private readonly ContentControl _host = new();
     private readonly Dictionary<string, BitmapImage?> _images = new();
     private string _tab = "character";
@@ -73,6 +76,7 @@ public sealed class CharacterWindow : Window
     public CharacterWindow(Aion2EntityDirectory directory)
     {
         _directory = directory;
+        _live = directory;
         Title = "Character";
         Width = 1180;
         Height = 760;
@@ -84,8 +88,8 @@ public sealed class CharacterWindow : Window
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _host };
         ThemedChrome.Apply(this);
 
-        _directory.CharacterChanged += OnCharacterChanged;
-        Closed += (_, _) => _directory.CharacterChanged -= OnCharacterChanged;
+        _live.CharacterChanged += OnCharacterChanged;
+        Closed += (_, _) => _live.CharacterChanged -= OnCharacterChanged;
         Render();
         Loaded += (_, _) => FitHeightToContent();
     }
@@ -266,9 +270,46 @@ public sealed class CharacterWindow : Window
 
     // ---------------------------------------------------------------- the page
 
+    /// <summary>The characters the tool saved on this computer (one file each), except the one that is live.</summary>
+    private List<Aion2SavedCharacter> SavedCharacters()
+    {
+        string? live = _live.LocalCharacter?.Name;
+        return MainWindow.Headless && !_pictureMode ? new() : Aion2CharacterStore.LoadAll(Aion2CharacterStore.DefaultPath).Where(c => c.Name != live).ToList();
+    }
+
     private void Render()
     {
+        _directory = _live;
+        if (_viewing is not null && _viewing != _live.LocalCharacter?.Name)
+        {
+            if (!_savedDirectories.TryGetValue(_viewing, out Aion2EntityDirectory? restored))
+            {
+                if (SavedCharacters().FirstOrDefault(c => c.Name == _viewing) is { } file)
+                {
+                    restored = new Aion2EntityDirectory();
+                    restored.RestoreFrom(file);
+                    _savedDirectories[_viewing] = restored;
+                }
+            }
+
+            if (restored is not null)
+            {
+                _directory = restored;
+            }
+        }
+        else if (_live.LocalCharacter is null && _viewing is null && SavedCharacters().FirstOrDefault() is { } latest)
+        {
+            _viewing = latest.Name;
+            Render();
+            return;
+        }
+
         Aion2CharacterInfo? character = _directory.LocalCharacter;
+        if (!ReferenceEquals(_directory, _live))
+        {
+            goto showCharacter;
+        }
+
         // another character of the account: its basics come from the character list, the rest from the server
         if ((_viewing is not null && (character is null || _viewing != character.Name) && AccountCharacterNames().Contains(_viewing))
             || (character is null && AccountCharacterNames().Count > 0 && (_viewing ??= AccountCharacterNames()[0]) is not null))
@@ -278,6 +319,7 @@ public sealed class CharacterWindow : Window
         }
 
         _viewing = null;
+    showCharacter:
         if (character is null)
         {
             Title = "Character";
@@ -326,7 +368,7 @@ public sealed class CharacterWindow : Window
 
         if (skills.Count > 0)
         {
-            tabs.Add(("skills", "Skills", skills.Count, () => BuildSkills(skills)));
+            tabs.Add(("skills", "Skills", skills.Count, () => BuildSkills(skills, _directory.LocalPresets)));
         }
 
         if (boards.Count > 0)
@@ -350,7 +392,7 @@ public sealed class CharacterWindow : Window
         }
 
         var page = new StackPanel { Margin = new Thickness(16, 14, 16, 0) };
-        if (BuildSwitcher(character.Name) is { } switcher)
+        if (BuildSwitcher(_live.LocalCharacter?.Name) is { } switcher)
         {
             page.Children.Add(switcher);
         }
@@ -370,7 +412,7 @@ public sealed class CharacterWindow : Window
             (character.Restored
                 ? $"Saved from your last login ({character.ReceivedAt:yyyy-MM-dd HH:mm}); updated on every relog. "
                 : $"As sent by the game at login / zone change ({character.ReceivedAt:HH:mm:ss}). ")
-            + "Stones, rolled stats and stigma effects are not decoded and not shown.",
+            + (ReferenceEquals(_directory, _live) ? "" : "Kept on this computer; it is shown without the game running."),
             11, brush: Res("Brush.TextMuted"), margin: new Thickness(0, 16, 0, 12), wrap: TextWrapping.Wrap));
         _host.Content = page;
         if (IsLoaded)
@@ -516,7 +558,7 @@ public sealed class CharacterWindow : Window
     /// <summary>The characters of the logged-in character's account that the character list of the login named (all of them, also those the meter never saw log in).</summary>
     private List<string> AccountCharacterNames()
     {
-        string? account = _directory.AccountKeyHash();
+        string? account = _live.AccountKeyHash();
         return Aion2Tickets.Snapshot().Where(c => c.ClassCode > 0 && (account is null || c.Account == account)).Select(c => c.Name).ToList();
     }
 
@@ -524,6 +566,14 @@ public sealed class CharacterWindow : Window
     private UIElement? BuildSwitcher(string? localName)
     {
         List<string> names = AccountCharacterNames();
+        foreach (Aion2SavedCharacter saved in SavedCharacters())
+        {
+            if (!names.Contains(saved.Name))
+            {
+                names.Add(saved.Name);
+            }
+        }
+
         if (localName is not null)
         {
             names.Remove(localName);
@@ -1899,24 +1949,160 @@ public sealed class CharacterWindow : Window
             Background = background,
             Child = grid,
         };
-        string tip = $"{name}{(g.Item.Enchant > 0 ? $" +{(ZenitStage(g.Item.Enchant) > 0 ? 15 : g.Item.Enchant)}" : "")}{(ZenitStage(g.Item.Enchant) > 0 ? $"\nAmplify stage {ZenitStage(g.Item.Enchant)}" : "")}";
+        slot.ToolTip = ItemTooltip(g, name, info);
+        return slot;
+    }
+
+
+    private static string StatValueText(int statId, long value, bool percent)
+    {
+        if (!percent)
+        {
+            return (value > 0 ? "+" : "") + value.ToString("N0", CultureInfo.CurrentCulture);
+        }
+
+        string text = (value / 100.0).ToString("0.#", CultureInfo.CurrentCulture);
+        return (value > 0 ? "+" : "") + text + " %";
+    }
+
+    /// <summary>The tooltip of a worn piece, as on the website: name with enchant, grade, item level, then the rolled stats with the skill bonuses, the stones and the god stone.</summary>
+    private UIElement ItemTooltip(GearRow g, string name, Aion2ItemInfo? info)
+    {
+        string language = LocalizationManager.Instance.Language;
+        var tip = new StackPanel { MaxWidth = 340 };
+        int stage = ZenitStage(g.Item.Enchant);
+        tip.Children.Add(new TextBlock { Text = $"{name}{(g.Item.Enchant > 0 ? $" +{(stage > 0 ? 15 : g.Item.Enchant)}" : "")}", FontWeight = FontWeights.SemiBold, FontSize = 13, TextWrapping = TextWrapping.Wrap });
+        var sub = new List<string>();
+        if (stage > 0)
+        {
+            sub.Add($"Amplify stage {stage}");
+        }
+
         if (info is not null)
         {
-            tip += $"\n{GradeNames[Math.Clamp(info.Grade, 0, GradeNames.Length - 1)]}{(info.Tier > 0 ? $" · Tier {info.Tier}" : "")}  {info.Slot}";
+            sub.Add($"{GradeNames[Math.Clamp(info.Grade, 0, GradeNames.Length - 1)]}{(info.Tier > 0 ? $" \u00B7 Tier {info.Tier}" : "")}  {info.Slot}");
             if (info.ItemLevel > 0)
             {
-                tip += $"\nItem level {info.ItemLevel}";
+                sub.Add($"Item level {info.ItemLevel}");
             }
         }
 
-        slot.ToolTip = tip;
-        return slot;
+        foreach (string line in sub)
+        {
+            tip.Children.Add(new TextBlock { Text = line, Foreground = Res("Brush.TextMuted") });
+        }
+
+        static Grid Row(string left, string right, Brush? leftBrush = null)
+        {
+            var row = new Grid { Margin = new Thickness(0, 1, 0, 0) };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var l = new TextBlock { Text = left, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 14, 0) };
+            if (leftBrush is not null)
+            {
+                l.Foreground = leftBrush;
+            }
+
+            row.Children.Add(l);
+            var r = new TextBlock { Text = right, FontWeight = FontWeights.SemiBold };
+            Grid.SetColumn(r, 1);
+            row.Children.Add(r);
+            return row;
+        }
+
+        Border Section(string title)
+        {
+            tip.Children.Add(new TextBlock { Text = title.ToUpperInvariant(), FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = Res("Brush.TextMuted"), Margin = new Thickness(0, 8, 0, 2) });
+            return new Border();
+        }
+
+        var stats = g.Item.Stats ?? Array.Empty<Aion2RolledStat>();
+        var bonuses = g.Item.SkillBonuses ?? Array.Empty<Aion2SkillBonus>();
+        if (stats.Count > 0 || bonuses.Count > 0)
+        {
+            Section("Rolled stats");
+            foreach (Aion2RolledStat rolled in stats)
+            {
+                (string statName, bool percent) = Aion2Artwork.SpeciesStat(rolled.StatId, language);
+                tip.Children.Add(Row(statName, StatValueText(rolled.StatId, rolled.Value, percent)));
+            }
+
+            foreach (Aion2SkillBonus bonus in bonuses)
+            {
+                tip.Children.Add(Row(Aion2SkillNames.Display(Aion2SkillNames.NameOf(bonus.SkillId)), $"Lv +{bonus.Level}", Solid(Color.FromRgb(0xFF, 0xD6, 0x6B))));
+            }
+        }
+
+        if (g.Item.Stones is { Count: > 0 } stones)
+        {
+            Section("Stones");
+            foreach (Aion2Stone stone in stones)
+            {
+                if (stone.StatId <= 0)
+                {
+                    tip.Children.Add(new TextBlock { Text = "empty", Opacity = 0.5, Margin = new Thickness(0, 1, 0, 0) });
+                    continue;
+                }
+
+                Color tier = stone.Tier switch { 4 => Color.FromRgb(0xF0, 0xB8, 0x40), 3 => Color.FromRgb(0xB5, 0x7B, 0xFF), 2 => Color.FromRgb(0x5B, 0xA8, 0xFF), _ => Color.FromRgb(0xCC, 0xCC, 0xCC) };
+                tip.Children.Add(new TextBlock { Text = Aion2Artwork.SpeciesStat(stone.StatId, language).Name, Foreground = Solid(tier), Margin = new Thickness(0, 1, 0, 0) });
+            }
+        }
+
+        if (g.Item.GodstoneId > 0 && Aion2ItemCatalog.Find(g.Item.GodstoneId) is { } god)
+        {
+            Section("God stone");
+            tip.Children.Add(new TextBlock { Text = god.Name, TextWrapping = TextWrapping.Wrap });
+        }
+
+        return tip;
     }
 
     // ---------------------------------------------------------------- skills
 
-    private UIElement BuildSkills(IReadOnlyList<Aion2SkillEntry> skills)
+    private int _presetShown; // 0 = the active preset
+
+    /// <summary>The preset chips of the skills tab (the game keeps up to three; the others are known from when they were last active).</summary>
+    private UIElement? BuildPresetChips(IReadOnlyList<Aion2PresetInfo> presets, int shown)
     {
+        if (presets.Count < 2)
+        {
+            return null;
+        }
+
+        var wrap = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
+        foreach (Aion2PresetInfo preset in presets.OrderBy(x => x.Index))
+        {
+            bool active = preset.Index == shown;
+            var chip = new Border
+            {
+                Padding = new Thickness(14, 5, 14, 5), Margin = new Thickness(0, 0, 8, 0), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14),
+                Cursor = Cursors.Hand, Background = Res(active ? "Brush.ControlRaised" : "Brush.Control"), BorderBrush = Res(active ? "Brush.Accent" : "Brush.Border"),
+                ToolTip = preset.Active ? "Active in the game" : $"Last seen {preset.SeenAt.ToLocalTime():yyyy-MM-dd HH:mm}",
+                Child = Text($"Preset {preset.Index}{(preset.Active ? " \u2022" : "")}", 12.5, FontWeights.SemiBold, Res(active ? "Brush.Text" : "Brush.TextSubtle")),
+            };
+            int index = preset.Index;
+            chip.MouseLeftButtonDown += (_, _) =>
+            {
+                _presetShown = index;
+                Render();
+            };
+            wrap.Children.Add(chip);
+        }
+
+        return wrap;
+    }
+
+    private UIElement BuildSkills(IReadOnlyList<Aion2SkillEntry> skills, IReadOnlyList<Aion2PresetInfo>? presets = null)
+    {
+        UIElement? chips = null;
+        if (presets is { Count: > 1 })
+        {
+            int shown = presets.Any(x => x.Index == _presetShown) ? _presetShown : presets.First(x => x.Active || presets.All(y => !y.Active)).Index;
+            chips = BuildPresetChips(presets, shown);
+            skills = presets.First(x => x.Index == shown).Skills.Where(k => k.SkillId % 10000 == 0).ToList();
+        }
+
         bool hasBar = skills.Any(s => s.Equipped);
         var active = skills.Where(s => !Aion2Artwork.IsPassive(s.SkillId) && !s.Stigma && (!hasBar || s.Equipped));
         // Ids like 11000000 are the class's weapon-equip entry, not a skill the player trains.
@@ -1947,12 +2133,134 @@ public sealed class CharacterWindow : Window
         }
 
         var page = new StackPanel();
+        if (chips is not null)
+        {
+            page.Children.Add(chips);
+        }
+
         page.Children.Add(grid);
         var legend = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
         legend.Children.Add(Text("Lv = skill level;", 11, brush: Res("Brush.TextMuted")));
         legend.Children.Add(Text("  gold = includes a bonus (Daevanion, gear)", 11, brush: Solid(Color.FromRgb(0xFF, 0xD6, 0x6B))));
         page.Children.Add(legend);
         return page;
+    }
+
+
+    // ---------------------------------------------------------------- skill stones (specialisations)
+
+    private static Dictionary<string, string[]>? _specTexts;
+    private static string? _specLanguage;
+
+    /// <summary>What the specialisation stones of a skill do (the five of an active skill; the four effects of a stigma), in the game's language.</summary>
+    private static string[]? SpecTexts(int skillId)
+    {
+        string lang = Aion2SkillNames.Language;
+        if (_specTexts is null || _specLanguage != lang)
+        {
+            _specLanguage = lang;
+            _specTexts = new();
+            foreach (string l in new[] { lang, "en" })
+            {
+                string file = AssetStore.Path("aion2", "skills", "spec", l + ".json");
+                if (File.Exists(file))
+                {
+                    try
+                    {
+                        _specTexts = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string[]>>(File.ReadAllText(file)) ?? new();
+                        break;
+                    }
+                    catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException)
+                    {
+                    }
+                }
+            }
+        }
+
+        return _specTexts.GetValueOrDefault(skillId.ToString(CultureInfo.InvariantCulture));
+    }
+
+    private BitmapImage? StoneImage(int number)
+    {
+        string? cls = Aion2SkillNames.ClassFromCode(_directory.LocalCharacter?.ClassCode ?? 0)?.ToLowerInvariant().Replace(" ", "");
+        foreach (string dir in new[] { cls ?? "", "" })
+        {
+            string path = dir.Length > 0 ? AssetStore.Path("aion2", "stones", dir, $"stone{number}.png") : AssetStore.Path("aion2", "stones", $"stone{number}.png");
+            if (File.Exists(path))
+            {
+                return Picture(path);
+            }
+        }
+
+        return null;
+    }
+
+    private static bool SlotShut(Aion2SkillEntry skill, int index) => index == 2 && skill.Level < 20 && (skill.Stones is null || skill.Stones.Count <= 2 || skill.Stones[2] == 0);
+
+    /// <summary>The three slots of an active skill as small shields under its icon: a stone, an empty slot or (the third) a shut one.</summary>
+    private UIElement StoneRow(Aion2SkillEntry skill)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 3, 0, 0) };
+        for (int i = 0; i < 3; i++)
+        {
+            int stone = i < skill.Stones!.Count ? skill.Stones[i] : 0;
+            var box = new Border
+            {
+                Width = 16, Height = 16, Margin = new Thickness(1, 0, 1, 0), CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1),
+                BorderBrush = Res("Brush.Border"), Opacity = stone > 0 ? 1 : 0.45,
+            };
+            if (stone > 0 && StoneImage(stone) is { } image)
+            {
+                box.Child = new Image { Source = image, Stretch = Stretch.Uniform };
+            }
+
+            row.Children.Add(box);
+        }
+
+        return row;
+    }
+
+    /// <summary>The tooltip of a skill: name, level (with the bonus) and what its specialisations do - the chosen stones lit, the others dim.</summary>
+    private UIElement SkillTooltip(Aion2SkillEntry skill, string name)
+    {
+        var tip = new StackPanel { MaxWidth = 340 };
+        tip.Children.Add(new TextBlock { Text = name, FontWeight = FontWeights.SemiBold, FontSize = 13 });
+        int bonus = skill.Level - skill.BaseLevel;
+        tip.Children.Add(new TextBlock
+        {
+            Text = $"Skill level {skill.BaseLevel}{(bonus > 0 ? $" (+{bonus})" : "")}",
+            Foreground = bonus > 0 ? Solid(Color.FromRgb(0xFF, 0xD6, 0x6B)) : Res("Brush.TextMuted"),
+            Margin = new Thickness(0, 0, 0, 4),
+        });
+        string[]? texts = SpecTexts(skill.SkillId);
+        if (texts is null)
+        {
+            return tip;
+        }
+
+        if (skill.Stigma)
+        {
+            int[] need = { 5, 10, 15, 20 };
+            for (int i = 0; i < Math.Min(4, texts.Length); i++)
+            {
+                bool on = skill.Level >= need[i];
+                tip.Children.Add(new TextBlock { Text = (on ? "\u2022 " : $"{need[i]} \u00B7 ") + texts[i], TextWrapping = TextWrapping.Wrap, Opacity = on ? 1 : 0.5, Margin = new Thickness(0, 2, 0, 0) });
+            }
+        }
+        else if (skill.Stones is not null && !Aion2Artwork.IsPassive(skill.SkillId))
+        {
+            for (int n = 1; n <= Math.Min(5, texts.Length); n++)
+            {
+                bool on = skill.Stones.Contains(n);
+                var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 0), Opacity = on ? 1 : 0.5 };
+                var image = StoneImage(n);
+                line.Children.Add(new Image { Source = image, Width = 16, Height = 16, Margin = new Thickness(0, 0, 6, 0) });
+                line.Children.Add(new TextBlock { Text = texts[n - 1], TextWrapping = TextWrapping.Wrap, MaxWidth = 300, FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal });
+                tip.Children.Add(line);
+            }
+        }
+
+        return tip;
     }
 
     private UIElement SkillBlock(string title, Color color, IEnumerable<Aion2SkillEntry> skills)
@@ -1983,7 +2291,12 @@ public sealed class CharacterWindow : Window
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 Margin = new Thickness(0, 4, 0, 0),
             });
-            tile.ToolTip = $"{name}\nSkill level {skill.Level}{(skill.Level > skill.BaseLevel ? $" ({skill.BaseLevel} + {skill.Level - skill.BaseLevel})" : "")}";
+            if (skill.Stones is { Count: > 0 } && !skill.Stigma && !Aion2Artwork.IsPassive(skill.SkillId))
+            {
+                tile.Children.Add(StoneRow(skill));
+            }
+
+            tile.ToolTip = SkillTooltip(skill, name);
             tiles.Children.Add(tile);
         }
 
