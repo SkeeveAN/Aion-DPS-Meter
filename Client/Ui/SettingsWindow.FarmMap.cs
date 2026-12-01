@@ -75,7 +75,7 @@ public partial class SettingsWindow
             var maps = Aion2Maps.All.Where(m => keys.Contains(m.Key)).OrderBy(m => keys.IndexOf(m.Key)).ToList();
             if (FarmInstancesBox.IsChecked == true)
             {
-                maps.AddRange(Aion2Maps.Instances);
+                maps.AddRange(Aion2Maps.RankedInstances);
             }
 
             var made = new List<FarmMade>();

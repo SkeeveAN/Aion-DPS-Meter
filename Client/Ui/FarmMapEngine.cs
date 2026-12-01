@@ -249,6 +249,7 @@ public static class FarmMapEngine
     private static (int Count, string? Place) BetterPlaceOf(int pet, Aion2MapInfo current, int here, string language, double spotX, double spotY, double radius)
     {
         var maps = Aion2Maps.All.Concat(Aion2Maps.Instances).ToList();
+        var offered = Aion2Maps.All.Concat(Aion2Maps.RankedInstances).ToList();
         int bestCount = here;
         string? bestPlace = null;
         foreach (var (tableName, table) in Aion2Maps.SpawnTables)
@@ -261,6 +262,12 @@ public static class FarmMapEngine
             // only places the player can find by name: a map or dungeon of the tool, or one of the world maps without a picture yet (World_L_B)
             var named = maps.FirstOrDefault(m => m.Table == tableName || (m.Tables?.Contains(tableName) ?? false));
             if (named is null && !tableName.StartsWith("World/", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            // a dungeon the website does not rank is not offered as a better place either
+            if (named is not null && !offered.Contains(named))
             {
                 continue;
             }

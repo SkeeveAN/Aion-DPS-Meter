@@ -60,6 +60,9 @@ public static class Aion2Maps
     /// <summary>The maps of the instances (maps/instances.json, built by Tools/aion2-maps/build_instance_maps.py); apart from <see cref="All"/>, which stays the open world.</summary>
     public static IReadOnlyList<Aion2MapInfo> Instances => _instances ??= LoadMaps("instances.json");
 
+    /// <summary>The instance maps of the dungeons the website ranks (the farm map and the pet lists offer only these).</summary>
+    public static IEnumerable<Aion2MapInfo> RankedInstances => Instances.Where(m => Aion2PetRare.RankedInstances.Contains(m.Title));
+
     /// <summary>The spawn points of the pet monsters of every map file: {map table: {npc id: x, y, x, y ...}} (instances and event phases included).</summary>
     internal static IReadOnlyDictionary<string, Dictionary<int, float[]>> SpawnTables => Spawns();
 

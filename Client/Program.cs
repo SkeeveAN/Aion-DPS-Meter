@@ -2541,7 +2541,7 @@ internal static class Program
         double width = 620, height = string.IsNullOrEmpty(rare) && tab != "Hotkeys" ? 740 : 1000;
         if (int.TryParse(Environment.GetEnvironmentVariable("AIONDPS_RENDER_HEIGHT"), out int customHeight))
         {
-            height = Math.Clamp(customHeight, 200, 1400);
+            height = Math.Clamp(customHeight, 200, 8000);
         }
 
         var content = (System.Windows.UIElement)window.Content;

@@ -2101,6 +2101,7 @@ public partial class SettingsWindow : Window
             }
 
             BuildPetRegionTree();
+            PetRegionPanel.Height = 7000; // layout check: the whole list without scrolling
         }
     }
 

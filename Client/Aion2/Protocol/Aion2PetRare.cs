@@ -58,9 +58,15 @@ public static class Aion2PetRare
 
     private static Catalog Data => _catalog ??= Build();
 
+    /// <summary>The dungeons of the website's instance ranking (English names as in the client): the instance list of the Region tab is cut down to these.</summary>
+    internal static readonly HashSet<string> RankedInstances = new(StringComparer.Ordinal)
+    {
+        "Deus Research Base", "Draupnir", "Ferocious Horn Den", "Fire Temple", "Krao Cave", "Shattered Arkanis", "Urugugu Canyon", "Vakron Sky Island",
+    };
+
     /// <summary>
     /// The pet instances (by their name key, the difficulties of a dungeon counted as one) with all pets whose mobs stand in them: the "Instances" group of the Region tab.
-    /// Not limited to rare pets, and every instance the farm map knows (a pet's monster stands in it) is listed, not only the ones the pet souls drop in.
+    /// Only the dungeons of the website's ranking.
     /// </summary>
     public static IReadOnlyList<PetRegion> InstanceRegions()
     {
@@ -85,7 +91,7 @@ public static class Aion2PetRare
             }
         }
 
-        return pets.Select(kv => new PetRegion(kv.Key, data.PlaceNames[kv.Key], kv.Value)).ToList();
+        return pets.Where(kv => RankedInstances.Contains(kv.Key)).Select(kv => new PetRegion(kv.Key, data.PlaceNames[kv.Key], kv.Value)).ToList();
     }
 
     public static IReadOnlyDictionary<string, List<PetRareEntry>> Compute(int rareMax, int instanceMin)
