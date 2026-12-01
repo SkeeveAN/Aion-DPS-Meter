@@ -14532,6 +14532,54 @@
     "ja": "オーバーレイをドラッグ · 角 = サイズ · 辺 = 幅/高さ · 右クリック = 不透明度、非表示",
     "ko": "오버레이 드래그 · 모서리 = 크기 · 가장자리 = 너비/높이 · 오른쪽 클릭 = 불투명도, 숨기기"
   },
+  "Designer.PetInfo": {
+    "en": "Show pet info",
+    "de": "Pet Infos anzeigen",
+    "fr": "Afficher les infos du pet",
+    "es": "Mostrar info de mascota",
+    "ru": "Показать данные питомца",
+    "zh": "显示宠物信息",
+    "zh-TW": "顯示寵物資訊",
+    "pt": "Mostrar info do pet",
+    "ja": "ペット情報を表示",
+    "ko": "펫 정보 표시"
+  },
+  "Designer.PlayerInfo": {
+    "en": "Show player info (combat power)",
+    "de": "Spieler Infos anzeigen (Kampfkraft)",
+    "fr": "Afficher les infos du joueur (puissance de combat)",
+    "es": "Mostrar info del jugador (poder de combate)",
+    "ru": "Показать данные игрока (боевая мощь)",
+    "zh": "显示玩家信息（战斗力）",
+    "zh-TW": "顯示玩家資訊（戰鬥力）",
+    "pt": "Mostrar info do jogador (poder de combate)",
+    "ja": "プレイヤー情報を表示（戦闘力）",
+    "ko": "플레이어 정보 표시 (전투력)"
+  },
+  "Designer.MapName": {
+    "en": "Interactive map",
+    "de": "interaktive Karte",
+    "fr": "Carte interactive",
+    "es": "Mapa interactivo",
+    "ru": "Интерактивная карта",
+    "zh": "交互式地图",
+    "zh-TW": "互動式地圖",
+    "pt": "Mapa interativo",
+    "ja": "インタラクティブマップ",
+    "ko": "인터랙티브 지도"
+  },
+  "Designer.PetListName": {
+    "en": "Interactive pet and gathering list",
+    "de": "interaktive Pet- und Sammelliste",
+    "fr": "Liste interactive des pets et des récoltes",
+    "es": "Lista interactiva de mascotas y recolección",
+    "ru": "Интерактивный список питомцев и сбора",
+    "zh": "交互式宠物与采集列表",
+    "zh-TW": "互動式寵物與採集清單",
+    "pt": "Lista interativa de pets e coleta",
+    "ja": "インタラクティブなペット・採集リスト",
+    "ko": "인터랙티브 펫·채집 목록"
+  },
   "Designer.Add": {
     "en": "Add overlay",
     "de": "Overlay hinzufügen",

@@ -41,7 +41,8 @@ public static class OverlayDesigner
     {
         if (WidgetKind.IsOverlayTitle(title))
         {
-            return WidgetKind.TitleOf(WidgetKind.IdOfTitle(title)) ?? title;
+            string widgetId = WidgetKind.IdOfTitle(title);
+            return widgetId == "targetpower" ? LocalizationManager.Instance["Designer.PlayerInfo"] : WidgetKind.TitleOf(widgetId) ?? title;
         }
 
         string? key = title switch
@@ -49,9 +50,9 @@ public static class OverlayDesigner
             OverlayPlaces.BossHp => "Settings.Combat.CardBossHp",
             OverlayPlaces.BossCast => "Settings.Combat.CardBossCast",
             OverlayPlaces.TargetOfTarget => "Combat.Element.TargetOfTarget",
-            OverlayPlaces.PetMap => "Settings.PetMap.CardMap",
-            OverlayPlaces.PetList => "Settings.PetMap.CardList",
-            OverlayPlaces.PetInfo => "Settings.Nav.Pets",
+            OverlayPlaces.PetMap => "Designer.MapName",
+            OverlayPlaces.PetList => "Designer.PetListName",
+            OverlayPlaces.PetInfo => "Designer.PetInfo",
             OverlayPlaces.Loot => "Main.MenuTools.Loot",
             OverlayPlaces.Craft => "Main.MenuTools.Craft",
             OverlayPlaces.Network => "Settings.Nav.Network",
@@ -201,9 +202,9 @@ public static class OverlayDesigner
 
     private static readonly Entry[] Entries =
     {
-        new("Settings.PetMap.CardMap", s => s.PetMapShowMap, s => s.PetMapShowMap = true, OverlayPlaces.PetMap, s => s.PetMapShowMap = false),
-        new("Settings.PetMap.CardList", s => s.PetMapShowList, s => s.PetMapShowList = true, OverlayPlaces.PetList, s => s.PetMapShowList = false),
-        new("Settings.Nav.Pets", s => s.ShowPetFarm, s => s.ShowPetFarm = true, OverlayPlaces.PetInfo, s => s.ShowPetFarm = false),
+        new("Designer.MapName", s => s.PetMapShowMap, s => s.PetMapShowMap = true, OverlayPlaces.PetMap, s => s.PetMapShowMap = false),
+        new("Designer.PetListName", s => s.PetMapShowList, s => s.PetMapShowList = true, OverlayPlaces.PetList, s => s.PetMapShowList = false),
+        new("Designer.PetInfo", s => s.ShowPetFarm, s => s.ShowPetFarm = true, OverlayPlaces.PetInfo, s => s.ShowPetFarm = false),
         new("Settings.Combat.CardBossHp", s => s.ShowBossHp, s => s.ShowBossHp = true, OverlayPlaces.BossHp, s => s.ShowBossHp = false),
         new("Settings.Combat.CardBossCast", s => s.CombatShowBossCast, s => s.CombatShowBossCast = true, OverlayPlaces.BossCast, s => s.CombatShowBossCast = false),
         new("Combat.Element.TargetOfTarget", s => s.CombatShowTargetOfTarget, s => s.CombatShowTargetOfTarget = true, OverlayPlaces.TargetOfTarget, s => s.CombatShowTargetOfTarget = false),
@@ -220,7 +221,7 @@ public static class OverlayDesigner
     /// <summary>The tools that are switched off do not appear in the "+" (their overlays cannot be on).</summary>
     private static readonly Dictionary<string, string> ToolOfName = new()
     {
-        ["Settings.PetMap.CardMap"] = "petmap", ["Settings.PetMap.CardList"] = "petmap", ["Settings.Nav.Pets"] = "petmap",
+        ["Designer.MapName"] = "petmap", ["Designer.PetListName"] = "petmap", ["Designer.PetInfo"] = "petmap",
         ["Settings.Combat.CardBossHp"] = "combat", ["Settings.Combat.CardBossCast"] = "combat", ["Combat.Element.TargetOfTarget"] = "combat",
         ["Main.MenuTools.Loot"] = "loot", ["Main.MenuTools.Craft"] = "craft", ["Settings.Nav.Network"] = "network", ["Main.MenuTools.Assist"] = "assist",
         ["Main.MenuTools.DummyTest"] = "dummy", ["Settings.Nav.Timetable"] = "timetable", ["Settings.Nav.Boss"] = "boss",
@@ -306,22 +307,32 @@ public static class OverlayDesigner
             }, group, null));
         }
 
-        // the dashboard's own widgets first, then the pages (not the settings pages of the tools: those tools have their overlay above)
+                // only these widgets are offered, as overlays (the other widgets of the dashboard are not offered over the game)
+        string[] asOverlay = { "meter", "targetpower", "ludraguide", "farmmap", "farmlegend" };
         foreach (HubDashboard.Widget widget in HubDashboard.Widgets)
         {
-            AddWidget(widget.Id, loc[widget.TitleKey], 1);
-        }
-
-        string toolsGroup = loc["Main.MenuTools"];
-        foreach (HubPageInfo page in WidgetKind.Pages?.Invoke() ?? Array.Empty<HubPageInfo>())
-        {
-            if (page.Group != toolsGroup && page.Id != "checklist") // the checklist page is replaced by the small checklist widget ("todo")
+            if (asOverlay.Contains(widget.Id))
             {
-                AddWidget("page:" + page.Id, page.Title, 2);
+                AddWidget(widget.Id, widget.Id == "targetpower" ? loc["Designer.PlayerInfo"] : loc[widget.TitleKey], 0);
             }
         }
 
-        return list;
+        // the pages of the app are not offered any more (only the overlays and the widgets)
+        // the order of the "+" (the rest keeps its place at the end)
+        string[] order =
+        {
+            loc["Hub.LiveMeter"], loc["Designer.PetInfo"], loc["Designer.PlayerInfo"], loc["Designer.MapName"], loc["Designer.PetListName"], loc["Settings.FarmMap.Title"],
+            loc["Settings.FarmMap.LegendTitle"], loc["Settings.Combat.CardBossHp"], loc["Settings.Combat.CardBossCast"], loc["Settings.Combat.LudraGuide"],
+            loc["Combat.Element.TargetOfTarget"], loc["Settings.Nav.Timetable"], loc["Settings.Nav.Boss"], loc["Main.MenuTools.Craft"], loc["Main.MenuTools.Assist"],
+            loc["Main.MenuTools.Loot"], loc["Settings.Nav.Network"], loc["Main.MenuTools.DummyTest"], loc["Settings.Hotkey.HotkeyOverlay"],
+        };
+        int Rank((string Name, Action SwitchOn, int Group, string? Info) item)
+        {
+            int i = Array.IndexOf(order, item.Name);
+            return i < 0 ? order.Length : i;
+        }
+
+        return list.OrderBy(Rank).ToList();
     }
 
     // ───────────────────────────── the opacity of one overlay ─────────────────────────────
