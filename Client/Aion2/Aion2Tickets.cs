@@ -62,7 +62,12 @@ public static class Aion2Tickets
     public static int UnlockLevel(int ticketId) => UnlockLevels.GetValueOrDefault(ticketId);
 
     /// <summary>True when the character's level is known and below what the counter needs (a character seen before levels were saved counts as unlocked).</summary>
-    public static bool IsLocked(TicketCharacter character, int ticketId) => character.Level > 0 && UnlockLevel(ticketId) > character.Level;
+    public static bool IsLocked(TicketCharacter character, int ticketId) =>
+        (character.Level > 0 && UnlockLevel(ticketId) > character.Level)
+        || (character.ItemLevel > 0 && UnlockItemLevel(ticketId) > character.ItemLevel);
+
+    /// <summary>The item level a counter needs besides the character level: the Ascension rite wants 1000 (told by the player; the client's ContentsUnlock table has no value for it). 0 = no known limit.</summary>
+    public static int UnlockItemLevel(int ticketId) => ticketId == 80000001 ? 1000 : 0;
 
     /// <summary>The Quai premium membership as a ticket of our own: the time field holds the end of the membership as milliseconds since 1970 (0 = none). The id is no game id.</summary>
     public const int PremiumId = 99000002;
