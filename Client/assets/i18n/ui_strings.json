@@ -20436,18 +20436,6 @@
     "ja": "次",
     "ko": "다음"
   },
-  "Combat.Forecast.BingoSafe": {
-    "en": "Safe tile: {0}",
-    "de": "Sicheres Feld: {0}",
-    "fr": "Case sûre : {0}",
-    "es": "Casilla segura: {0}",
-    "ru": "Безопасная клетка: {0}",
-    "zh": "安全格：{0}",
-    "zh-TW": "安全格：{0}",
-    "pt": "Quadrado seguro: {0}",
-    "ja": "安全マス：{0}",
-    "ko": "안전한 칸: {0}"
-  },
   "Combat.Forecast.AtHp": {
     "en": "at {0} % HP",
     "de": "bei {0} % LP",

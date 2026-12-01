@@ -107,16 +107,6 @@ public static class BossForecast
 
     private static readonly List<Happened> Recent = new();
 
-    private static bool? _bingoAllowed;
-
-    /// <summary>The safe tile of Ludra's Bingo is shown only to members of the legion Akatsuki on Kaisinel (set from the legion check of the main window; until it ran the
-    /// remembered result of the last run counts). Everybody else sees the mechanic's line without the floor.</summary>
-    public static bool BingoAllowed
-    {
-        get => _bingoAllowed ??= MeterSettings.Load().LoginShareEligible;
-        set => _bingoAllowed = value;
-    }
-
     /// <summary>
     /// The guide overlay's lines: the mechanic done before, the one going on now and the next three (the coming ones of the boss's pattern, the hit-point one last).
     /// Empty outside a fight with a guided boss.
@@ -131,16 +121,8 @@ public static class BossForecast
         }
 
         Happened? going = Recent.LastOrDefault(r => r.Start <= now && now <= r.End + TimeSpan.FromMilliseconds(600));
-        // Ludra's Bingo lasts about 17 s although its cast is short: while it runs (and its safe tile was announced) it stays the line going on, with the floor drawn
-        BingoTile? tile = null;
-        Happened? bingo = Recent.LastOrDefault(r => r.Mechanic == "bingo" && r.Start <= now && now - r.Start < BingoLength);
-        if (BingoAllowed && bingo is not null && dir.BingoSafeTile is { } safe && safe.At >= bingo.Start - TimeSpan.FromSeconds(2) && safe.At <= bingo.Start + TimeSpan.FromSeconds(6)
-            && BingoTileAt(safe.X, safe.Y) is { } found)
-        {
-            tile = found;
-            going = bingo;
-        }
-
+        // Ludra's Bingo: the guide names the mechanic only. It does not read or show the safe floor tile that the server announces. NCsoft's Player Support
+        // answered on 2026-12-01 that showing it would give players hidden information and fall under the rules on unauthorized programs (AION 2 Operation Policies).
         Happened? before = Recent.LastOrDefault(r => r != going && r.End <= now);
         ForecastRowData Row(Happened h) => new(BossGuides.Title(h.Guide, h.Mechanic), BossGuides.Action(h.Guide, h.Mechanic), "", null, Severity(h.Guide, h.Mechanic));
         if (before is not null)
@@ -150,7 +132,7 @@ public static class BossForecast
 
         if (going is not null)
         {
-            result.Add(new GuideEntry(Row(going), GuideKind.Now, going == bingo ? tile : null));
+            result.Add(new GuideEntry(Row(going), GuideKind.Now));
         }
 
         foreach (ForecastRowData next in coming.Take(3))
@@ -159,16 +141,6 @@ public static class BossForecast
         }
 
         return result;
-    }
-
-    private static readonly TimeSpan BingoLength = TimeSpan.FromSeconds(17);
-
-    /// <summary>The Bingo floor is 6 x 6 tiles of 6 m, the first tile's centre at (-1499, -21950) in world centimetres (north is -y); the same in all six Bingos recorded on 2026-11-29.</summary>
-    public static BingoTile? BingoTileAt(double x, double y)
-    {
-        int col = (int)Math.Round((x + 1499) / 600), row = (int)Math.Round((y + 21950) / 600);
-        bool onTile = Math.Abs(x + 1499 - col * 600) < 150 && Math.Abs(y + 21950 - row * 600) < 150;
-        return onTile && col is >= 0 and <= 5 && row is >= 0 and <= 5 ? new BingoTile(col, row) : null;
     }
 
     /// <summary>What comes next for the boss that was seen casting (empty: no boss with a guide in this fight).</summary>

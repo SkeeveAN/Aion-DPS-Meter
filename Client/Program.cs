@@ -4062,7 +4062,6 @@ internal static class Program
         var castWatch = Environment.GetEnvironmentVariable("AIONDPS_REPLAY_CASTS") == "1" ? source.Entities as Aion2.Aion2EntityDirectory : null;
         var castsSeen = new HashSet<string>();
         string lastGuide = "", lastBar = "";
-        DateTime lastBingoTile = default;
         var castSettings = Ui.MeterSettings.Load();
         string? petLog = null;
         {
@@ -4129,13 +4128,7 @@ internal static class Program
                     Console.WriteLine($"aion2-replay: castbar {segment.Timestamp:HH:mm:ss} {barNow}");
                 }
 
-                if (castWatch.BingoSafeTile is { } tileNow && tileNow.At != lastBingoTile)
-                {
-                    lastBingoTile = tileNow.At;
-                    Console.WriteLine($"aion2-replay: bingo safe tile announced {tileNow.At:HH:mm:ss.fff} at ({tileNow.X:0}, {tileNow.Y:0}) = {Ui.BossForecast.BingoTileAt(tileNow.X, tileNow.Y)}");
-                }
-
-                string guideNow = string.Join(" | ", Ui.BossForecast.BuildGuide(castWatch, segment.Timestamp).Select(g => $"{g.Kind}:{g.Row.Title}{(g.Row.SecondsLeft is double sl ? $" {sl:0}s" : g.Row.Badge.Length > 0 ? " " + g.Row.Badge : "")}{(g.Tile is { } bt ? $" [safe tile {"ABCDEF"[bt.Col]}{bt.Row + 1}]" : "")}"));
+                string guideNow = string.Join(" | ", Ui.BossForecast.BuildGuide(castWatch, segment.Timestamp).Select(g => $"{g.Kind}:{g.Row.Title}{(g.Row.SecondsLeft is double sl ? $" {sl:0}s" : g.Row.Badge.Length > 0 ? " " + g.Row.Badge : "")}"));
                 if (guideNow != lastGuide)
                 {
                     lastGuide = guideNow;
