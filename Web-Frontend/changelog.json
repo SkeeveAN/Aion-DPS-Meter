@@ -9,6 +9,13 @@
      "Client"
     ],
     "date": "2026-12-01"
+   },
+   {
+    "text": "Overlays: the farm map list and other pages inside a movable overlay no longer take the click, so the overlay can be dragged by them; the overlay designer offers each widget name only once",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-01"
    }
   ]
  },
