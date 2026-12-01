@@ -715,6 +715,7 @@ public partial class MainWindow : Window
             {
                 RefreshUploadAvailability();
                 ScheduleOwnProfileUpload();
+                NoteOdyleChanged(); // the stock of a login belongs to the character the record names, which comes after the stock
             }));
             // A change of the own Pantheon goes online at once (a few seconds later, so several changes travel together).
             entities.PantheonChanged += () => Dispatcher.BeginInvoke(new Action(() => ScheduleOwnProfileUpload(2)));
@@ -7404,6 +7405,14 @@ public partial class MainWindow : Window
     private void NoteOdyleChanged()
     {
         if (_source?.Entities is not Aion2.Aion2EntityDirectory { LocalCharacter: { } own })
+        {
+            return;
+        }
+
+        // The login frame with the inventory comes a few seconds BEFORE the record that names the character (measured: 5 s, 2026-12-01): until that record is
+        // there the character is still the one logged in before, and what the stock holds belongs to the next one. It is written down under no name then, and
+        // again when the record arrives (CharacterChanged). A stock that stays newer than the record for 20 s means the record came first.
+        if (Aion2.Aion2Stock.SnapshotAt is DateTime snapshotAt && snapshotAt > own.ReceivedAt && DateTime.Now - snapshotAt < TimeSpan.FromSeconds(20))
         {
             return;
         }
