@@ -107,6 +107,16 @@ public static class BossForecast
 
     private static readonly List<Happened> Recent = new();
 
+    private static bool? _bingoAllowed;
+
+    /// <summary>The safe tile of Ludra's Bingo is shown only to members of the legion Akatsuki on Kaisinel (set from the legion check of the main window; until it ran the
+    /// remembered result of the last run counts). Everybody else sees the mechanic's line without the floor.</summary>
+    public static bool BingoAllowed
+    {
+        get => _bingoAllowed ??= MeterSettings.Load().LoginShareEligible;
+        set => _bingoAllowed = value;
+    }
+
     /// <summary>
     /// The guide overlay's lines: the mechanic done before, the one going on now and the next three (the coming ones of the boss's pattern, the hit-point one last).
     /// Empty outside a fight with a guided boss.
@@ -124,7 +134,7 @@ public static class BossForecast
         // Ludra's Bingo lasts about 17 s although its cast is short: while it runs (and its safe tile was announced) it stays the line going on, with the floor drawn
         BingoTile? tile = null;
         Happened? bingo = Recent.LastOrDefault(r => r.Mechanic == "bingo" && r.Start <= now && now - r.Start < BingoLength);
-        if (bingo is not null && dir.BingoSafeTile is { } safe && safe.At >= bingo.Start - TimeSpan.FromSeconds(2) && safe.At <= bingo.Start + TimeSpan.FromSeconds(6)
+        if (BingoAllowed && bingo is not null && dir.BingoSafeTile is { } safe && safe.At >= bingo.Start - TimeSpan.FromSeconds(2) && safe.At <= bingo.Start + TimeSpan.FromSeconds(6)
             && BingoTileAt(safe.X, safe.Y) is { } found)
         {
             tile = found;

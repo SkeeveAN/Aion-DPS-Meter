@@ -3744,6 +3744,7 @@ public partial class MainWindow : Window
         }
 
         bool eligible = IsLoginShareEligible();
+        BossForecast.BingoAllowed = eligible; // the Bingo floor of the Ludra guide is for the same legion
         var settings = MeterSettings.Load();
         if (settings.LoginShareEligible != eligible)
         {
