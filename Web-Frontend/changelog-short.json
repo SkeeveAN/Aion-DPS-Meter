@@ -706,5 +706,9 @@
  "Farm map: a place is chosen by the spawn points of the missing pets within 50 m, whatever pets they are (a pet nearly at its next level counts for more once), the Better place line names only other maps by the client's names, and no Kibelisks are shown in the other side's land": {
   "en": "Farm map: places by spawn density within 50 m",
   "de": "Farm-Karte: Plätze nach Spawn-Dichte im Umkreis von 50 m"
+ },
+ "Kinah, Enhance Stones and the Odyle upload of a character are no longer taken from the character logged in before (the login brings the inventory about 5 s before the record that names the character, so the numbers of one character wandered on to the next)": {
+  "en": "Kinah and Enhance Stones belong to their own character again",
+  "de": "Kinah und Verstärkungssteine gehören wieder zum eigenen Charakter"
  }
 }
