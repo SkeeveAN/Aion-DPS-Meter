@@ -710,5 +710,9 @@
  "Kinah, Enhance Stones and the Odyle upload of a character are no longer taken from the character logged in before (the login brings the inventory about 5 s before the record that names the character, so the numbers of one character wandered on to the next)": {
   "en": "Kinah and Enhance Stones belong to their own character again",
   "de": "Kinah und Verstärkungssteine gehören wieder zum eigenen Charakter"
+ },
+ "Ludra guide: the Bingo floor display was reworked": {
+  "en": "Ludra guide: Bingo floor display reworked",
+  "de": "Ludra-Guide: Bingo-Boden-Anzeige überarbeitet"
  }
 }
