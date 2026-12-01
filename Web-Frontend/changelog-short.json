@@ -722,5 +722,9 @@
  "Ludra guide: the Bingo safe tile is no longer read or shown (NCsoft Player Support answered on 2026-12-01 that showing it would give players hidden information and fall under the rules on unauthorized programs), the guide names the Bingo mechanic only": {
   "en": "Ludra guide: Bingo safe tile no longer shown (NC Player Support)",
   "de": "Ludra-Guide: sicheres Bingo-Feld nicht mehr angezeigt (NC Player Support)"
+ },
+ "overlays can be dragged by their pages again, the overlay designer's plus lists only overlays": {
+  "en": "Overlays draggable by their pages again; the designer's plus lists only overlays",
+  "de": "Overlays wieder an ihren Seiten ziehbar; das Plus im Designer listet nur Overlays"
  }
 }

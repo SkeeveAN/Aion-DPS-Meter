@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.4.29",
   "date": "2026-12-01",
   "items": [
    {
@@ -19,6 +19,13 @@
    },
    {
     "text": "Overlay designer: the plus offers only overlays (the pages and most widgets are gone, the live meter, player info, Ludra guide and farm map widgets count as overlays), in a fixed order, with the names Show pet info, Show player info (combat power), interactive map and interactive pet and gathering list",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-01"
+   },
+   {
+    "text": "overlays can be dragged by their pages again, the overlay designer's plus lists only overlays",
     "areas": [
      "Client"
     ],
