@@ -204,6 +204,12 @@ public static class FarmMapView
         var signs = new TextBlock { Text = (current.Legend.GuardsKnown ? loc["Settings.FarmMap.Img.Guards"] : loc["Settings.FarmMap.Img.NoGuards"]) + "  ·  " + loc["Settings.FarmMap.Img.Elite"], FontSize = 10, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) };
         signs.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextSubtle");
         stack.Children.Add(signs);
+        if (ForOverlay)
+        {
+            // over the game the list has no scroll viewer: it would take the click, so the overlay could not be dragged by it (and the list would jump back to the top every second)
+            return new Border { ClipToBounds = true, VerticalAlignment = VerticalAlignment.Top, Child = stack };
+        }
+
         return new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = stack };
     }
 

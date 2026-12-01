@@ -282,7 +282,9 @@ public static class OverlayDesigner
         void AddWidget(string id, string name, int group)
         {
             // "Now and soon" is the timetable (the same list of events): the "+" offers it once, as the timetable
-            if (id == "soon" || WidgetOverlayWindow.IsOn(s, id) || !names.Add(name))
+            // the name is taken first, even when this one is already on: a later group (the pages) must not offer the same name again; the overlay wins over the widget, the widget over the page
+            bool fresh = names.Add(name);
+            if (id == "soon" || WidgetOverlayWindow.IsOn(s, id) || !fresh)
             {
                 return;
             }

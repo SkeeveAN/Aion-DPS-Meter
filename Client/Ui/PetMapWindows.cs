@@ -144,6 +144,16 @@ public abstract class MovableOverlay : Window
                 SavePlace();
             }
         };
+        // a page or list inside the overlay (a scroll viewer, a tab row) takes the click before it bubbles up to the frame: the drag listens in the tunnel, and leaves alone what is meant to be clicked
+        _frame.PreviewMouseLeftButtonDown += (_, e) =>
+        {
+            if (!_locked && e.ButtonState == MouseButtonState.Pressed && !IsClickTarget(e.OriginalSource as DependencyObject))
+            {
+                e.Handled = true;
+                DragMove();
+                SavePlace();
+            }
+        };
         var size = loadSize();
         if (size.Width is > 0) { _frame.Width = size.Width.Value; }
         if (size.Height is > 0) { _frame.Height = size.Height.Value; }
@@ -179,6 +189,26 @@ public abstract class MovableOverlay : Window
                 e.Handled = true;
             }
         };
+    }
+
+    /// <summary>Whether a click lands on something that is clicked, not dragged: a button, a scroll bar, a field, a list, a slider, or anything with the hand cursor (the arrows of the farm map).</summary>
+    private static bool IsClickTarget(DependencyObject? source)
+    {
+        for (DependencyObject? node = source; node is not null; node = node is Visual or System.Windows.Media.Media3D.Visual3D ? System.Windows.Media.VisualTreeHelper.GetParent(node) : LogicalTreeHelper.GetParent(node))
+        {
+            if (node is System.Windows.Controls.Primitives.ScrollBar or System.Windows.Controls.Primitives.ButtonBase or System.Windows.Controls.Primitives.TextBoxBase
+                or System.Windows.Controls.Primitives.Selector or System.Windows.Controls.Primitives.Thumb or Slider or PasswordBox)
+            {
+                return true;
+            }
+
+            if (node is FrameworkElement { Cursor: { } cursor } && cursor == Cursors.Hand)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private readonly double _defaultLeft, _defaultTop;
