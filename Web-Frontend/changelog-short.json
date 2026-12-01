@@ -714,5 +714,9 @@
  "Ludra guide: the Bingo floor display was reworked": {
   "en": "Ludra guide: Bingo floor display reworked",
   "de": "Ludra-Guide: Bingo-Boden-Anzeige überarbeitet"
+ },
+ "Pet Region list and farm maps: the Instances offer only the eight dungeons of the ranking (Draupnir, Fire Temple, Deus Research Base, Ferocious Horn Den, Krao Cave, Urugugu Canyon, Vakron Sky Island, Shattered Arkanis)": {
+  "en": "Pet instance list and farm maps: only the ranked dungeons",
+  "de": "Pet-Instanzliste und Farm-Karten: nur noch die Dungeons des Rankings"
  }
 }

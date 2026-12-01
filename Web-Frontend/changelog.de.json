@@ -1714,5 +1714,7 @@
   "Kinah, Enhance Stones and the Odyle upload of a character are no longer taken from the character logged in before (the login brings the inventory about 5 s before the record that names the character, so the numbers of one character wandered on to the next)": "Kinah, Verstärkungssteine und der Odenergie-Upload eines Charakters stammen nicht mehr vom zuvor eingeloggten Charakter (beim Login kommt das Inventar etwa 5 s vor der Meldung, die den Charakter benennt, deshalb wanderten die Zahlen eines Charakters zum nächsten weiter)",
   "the Kinah, the Enhance Stones and the Odyle upload of every character belong to that character again": "das Kinah, die Verstärkungssteine und der Odenergie-Upload jedes Charakters gehören wieder zu diesem Charakter",
   "Ludra guide: the Bingo floor display was reworked": "Ludra-Guide: Die Anzeige des Bingo-Bodens wurde überarbeitet",
-  "the Ludra guide's Bingo floor display was reworked": "die Anzeige des Bingo-Bodens im Ludra-Guide wurde überarbeitet"
+  "the Ludra guide's Bingo floor display was reworked": "die Anzeige des Bingo-Bodens im Ludra-Guide wurde überarbeitet",
+  "Pet Region list and farm maps: the Instances offer only the eight dungeons of the ranking (Draupnir, Fire Temple, Deus Research Base, Ferocious Horn Den, Krao Cave, Urugugu Canyon, Vakron Sky Island, Shattered Arkanis)": "Pet-Region-Liste und Farm-Karten: Unter „Instanzen“ werden nur noch die acht Dungeons des Rankings angeboten (Draupnir, Feuertempel, Forschungsbasis Deus, Grimmhornhöhle, Kraohöhle, Uruguguschlucht, Vakrons Luftinsel, Zersplitterter Arkanis)",
+  "the pet Instances list and the farm maps offer only the dungeons of the ranking": "die Instanzen-Liste der Pets und die Farm-Karten bieten nur noch die Dungeons des Rankings an"
 }

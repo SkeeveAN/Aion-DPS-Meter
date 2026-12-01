@@ -1,5 +1,25 @@
 [
  {
+  "version": "2.4.27",
+  "date": "2026-12-01",
+  "items": [
+   {
+    "text": "Pet Region list and farm maps: the Instances offer only the eight dungeons of the ranking (Draupnir, Fire Temple, Deus Research Base, Ferocious Horn Den, Krao Cave, Urugugu Canyon, Vakron Sky Island, Shattered Arkanis)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-01"
+   },
+   {
+    "text": "the pet Instances list and the farm maps offer only the dungeons of the ranking",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-01"
+   }
+  ]
+ },
+ {
   "version": "2.4.26",
   "date": "2026-12-01",
   "items": [
