@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-01",
+  "items": [
+   {
+    "text": "Checklist: the Ascension rite counter is locked below item level 1000 (greyed 0 / 3 like a too low character level), it showed 3 / 3 as open for a character that cannot enter",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-01"
+   }
+  ]
+ },
+ {
   "version": "2.4.28",
   "date": "2026-12-01",
   "items": [
