@@ -1,10 +1,17 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.4.28",
   "date": "2026-12-01",
   "items": [
    {
     "text": "Ludra guide: the Bingo safe tile is no longer read or shown (NCsoft Player Support answered on 2026-12-01 that showing it would give players hidden information and fall under the rules on unauthorized programs), the guide names the Bingo mechanic only",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-01"
+   },
+   {
+    "text": "the Ludra guide no longer shows the Bingo safe tile",
     "areas": [
      "Client"
     ],
