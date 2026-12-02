@@ -205,7 +205,7 @@ public static class SelfCheck
     /// <summary>
     /// The Discord mark on the copy-table button. Its Data string came from an SVG, and SVG packs
     /// arc flags ("0 0 0-4.88") in a way WPF's geometry parser rejects -- a malformed Data attribute
-    /// throws while MainWindow is being constructed, so the app would not start at all. Parsing it
+    /// throws while AppCore is being constructed, so the app would not start at all. Parsing it
     /// here turns that from a crash on launch into a failing check.
     /// </summary>
     private static bool RunToolbarIconScenario()

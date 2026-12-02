@@ -23,11 +23,11 @@ public static class PrivacyRender
         }
 
         ThemeManager.Apply(app, settings);
-        MainWindow.Headless = true;
+        AppCore.Headless = true;
         // the button and radio styles the running meter takes from its main window come from the settings window here (the same look)
         if (kind == "replayicon")
         {
-            // the replay upload button's icon, enlarged: a play triangle in an almost closed circle with an arrowhead (same paths as MainWindow.xaml)
+            // the replay upload button's icon, enlarged: a play triangle in an almost closed circle with an arrowhead (same paths as AppCore.xaml)
             var canvas = (System.Windows.Controls.Canvas)System.Windows.Markup.XamlReader.Parse(
                 "<Canvas xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Width='20' Height='20'>" +
                 "<Path Data='M10,3 A7,7 0 1 0 15.6,5.6 M10,0.6 L10,5.4 L14.2,3 Z' Stroke='#f2f5f7' StrokeThickness='1.6' StrokeLineJoin='Round' StrokeStartLineCap='Round' StrokeEndLineCap='Round'/>" +

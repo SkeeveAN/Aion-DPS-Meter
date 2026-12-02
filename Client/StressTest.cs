@@ -46,7 +46,7 @@ internal static class StressTest
         var app = new System.Windows.Application();
         var settings = Ui.MeterSettings.Load();
         Ui.ThemeManager.Apply(app, settings.Theme, settings.FontSize);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
 
         Say($"aion2-stress: scenario {scenario}, stages {string.Join(", ", stages)} ({(scenario == "raid" ? "minutes of a 24-player raid on one boss" : "duels between random players of a pool")})");
         Say("stage | hits | segments | MB | decode ms | decode hit/s | tick avg ms | tick p95 ms | tick max ms | events | rows | heap MB | core %");
@@ -84,7 +84,7 @@ internal static class StressTest
         var app = new System.Windows.Application();
         var settings = Ui.MeterSettings.Load();
         Ui.ThemeManager.Apply(app, settings.Theme, settings.FontSize);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         Say($"aion2-stress: arena, {minutes} minutes, all fights at once (two players each, one hit about every 0.75 s per player), stages {string.Join(", ", stages)}");
         Say("fights | hits | segments | MB | decode ms | decode hit/s | tick avg ms | tick p95 ms | tick max ms | events | rows | heap MB | core %");
         foreach (int fights in stages)
@@ -195,8 +195,8 @@ internal static class StressTest
     private static bool Measure(int stage, IEnumerable<List<TcpSegment>> chunks, long hits, long segmentCount, long bytes, Action<string> say, Func<(long Hits, long Segments, long Bytes)>? counters = null)
     {
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var type = typeof(Ui.MainWindow);
-        var window = new Ui.MainWindow();
+        var type = typeof(Ui.AppCore);
+        var window = new Ui.AppCore();
         var source = new Aion2PacketCombatSource(Aion2Protocol.Load());
         type.GetField("_source", flags)!.SetValue(window, source);
         type.GetField("_autoReset", flags)!.SetValue(window, false); // keep everything: the point is a long, growing session
@@ -252,7 +252,7 @@ internal static class StressTest
     }
 
     /// <summary>The list the index produced must be the list a full rescan produces, in PvE and in PvP view.</summary>
-    private static void Verify(Ui.MainWindow window, Type type, System.Reflection.BindingFlags flags, System.Collections.IList rows, Action<string> say)
+    private static void Verify(Ui.AppCore window, Type type, System.Reflection.BindingFlags flags, System.Collections.IList rows, Action<string> say)
     {
         var refresh = type.GetMethod("RefreshRows", flags)!;
         var pvp = type.GetField("_pvpOnly", flags)!;

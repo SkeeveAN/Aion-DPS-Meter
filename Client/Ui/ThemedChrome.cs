@@ -9,7 +9,7 @@ namespace AionDPS.Ui;
 
 /// <summary>
 /// The meter's own window frame for secondary windows (details, character): no OS title bar, the
-/// same dark title strip with the app icon, title and minimize/close as MainWindow and
+/// same dark title strip with the app icon, title and minimize/close as AppCore and
 /// SettingsWindow, inside a bordered surface. Applied in code so windows built in code and windows
 /// built in XAML get the identical frame. Call before the window is first shown
 /// (WindowStyle and WindowChrome cannot change afterwards).
@@ -57,16 +57,13 @@ public static class ThemedChrome
         });
 
         // The dark control styles (scroll bar, tooltip, combo box, check box, menu, button) live in
-        // MainWindow's resources; without them a secondary window shows the system's light ones.
+        // AppCore's resources; without them a secondary window shows the system's light ones.
         // A style the window defines itself wins.
-        if (Application.Current.MainWindow?.Resources is { } shared)
+        foreach (Type type in SharedStyleTypes)
         {
-            foreach (Type type in SharedStyleTypes)
+            if (!window.Resources.Contains(type) && ControlStyles.Of(type) is { } style)
             {
-                if (!window.Resources.Contains(type) && shared[type] is Style style)
-                {
-                    window.Resources[type] = style;
-                }
+                window.Resources[type] = style;
             }
         }
 

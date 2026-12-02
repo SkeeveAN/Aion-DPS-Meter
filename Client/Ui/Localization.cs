@@ -102,7 +102,7 @@ public sealed class LocalizationManager : INotifyPropertyChanged
 
     /// <summary>Whatever the OS's own display language is, if this build has a table for it --
     /// otherwise English. Only consulted once, at startup, before MeterSettings.Language (an
-    /// explicit prior choice) has a chance to override it -- see MainWindow's startup wiring.</summary>
+    /// explicit prior choice) has a chance to override it -- see AppCore's startup wiring.</summary>
     private static string DetectSystemLanguage()
     {
         var culture = System.Globalization.CultureInfo.CurrentUICulture;

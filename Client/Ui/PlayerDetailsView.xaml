@@ -192,7 +192,7 @@
                 <DataGridTextColumn Header="Crit %" Binding="{Binding CritRate, StringFormat={}{0:F1}%}" Width="70"/>
                 <!-- Total as text plus a ShareBar underneath (SkillRow.SharePercent = this skill's
                      share of the player's own total damage) - same "number + bar under it" pattern
-                     as MainWindow's Damage/DPS column, so the skill breakdown reads at a glance
+                     as AppCore's Damage/DPS column, so the skill breakdown reads at a glance
                      instead of requiring a column-by-column comparison. -->
                 <DataGridTemplateColumn Header="Total" Width="110" SortMemberPath="Total">
                     <DataGridTemplateColumn.CellTemplate>

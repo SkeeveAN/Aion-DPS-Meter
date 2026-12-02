@@ -89,7 +89,7 @@ public readonly record struct HotkeyBinding(bool Ctrl, bool Alt, bool Shift, boo
 /// whatever window has the focus and sends nothing into the game. Registered on the main window's
 /// handle; <see cref="Apply"/> can be called again after the settings changed.
 /// </summary>
-internal sealed class GlobalHotkeys : IDisposable
+public sealed class GlobalHotkeys : IDisposable
 {
     private const int WM_HOTKEY = 0x0312;
     private const int FirstId = 0xA110;
@@ -108,11 +108,10 @@ internal sealed class GlobalHotkeys : IDisposable
     /// <summary>Fired on the window's thread when a registered hotkey is pressed.</summary>
     public event Action<HotkeyAction>? Pressed;
 
-    public GlobalHotkeys(Window window)
+    public GlobalHotkeys(MessageSink sink)
     {
-        _handle = new WindowInteropHelper(window).Handle;
-        _source = HwndSource.FromHwnd(_handle)
-            ?? throw new InvalidOperationException("GlobalHotkeys needs the window to have a native handle (construct in OnSourceInitialized).");
+        _handle = sink.Handle;
+        _source = sink.Source;
         _source.AddHook(WndProc);
     }
 

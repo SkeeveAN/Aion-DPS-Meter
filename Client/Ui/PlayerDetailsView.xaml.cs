@@ -10,7 +10,7 @@ namespace AionDPS.Ui;
 /// <summary>One skill's contribution for one player, as shown in the details grid.
 /// SharePercent is this skill's share of the player's OWN total damage (0-100), not the raid's -
 /// it drives the ShareBar under the Total column, mirroring PlayerRow.SharePercent in
-/// MainWindow.</summary>
+/// AppCore.</summary>
 /// <summary>One monster the player hit: their damage on it, their DPS over their time on it and
 /// their share of everything dealt to it (SharePercent, 0 when the fight's other damage is not known).</summary>
 public sealed record TargetRow(string Name, long Total, double Dps, double SharePercent)

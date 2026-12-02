@@ -58,7 +58,7 @@ internal static class Program
         return true;
     }
 
-    [STAThread] // required for WPF (Ui/MainWindow) -- Clipboard, drag-move etc. need the STA apartment.
+    [STAThread] // required for WPF (Ui/AppCore) -- Clipboard, drag-move etc. need the STA apartment.
     private static void Main(string[] args)
     {
         // The csproj builds this as WinExe (no automatic console), specifically so the GUI doesn't
@@ -139,6 +139,19 @@ internal static class Program
         {
             // aion2-view-check <recording.jsonl>...: the list's views from a real recording, the meter's way against a full rescan
             ViewCheck.Run(args);
+            return;
+        }
+
+        if (args.Length > 0 && args[0] == "aion2-core-check")
+        {
+            ViewCheck.RunCoreCheck();
+            return;
+        }
+
+        if (args.Length > 0 && args[0] == "aion2-livemeter-picture")
+        {
+            // aion2-livemeter-picture <recording.jsonl> <out.png> [--look Compact|Chips|Own]: the live meter widget with the rows of a real recording
+            ViewCheck.RunLiveMeterPicture(args);
             return;
         }
 
@@ -298,19 +311,6 @@ internal static class Program
             }
 
             RunRenderSettingsMode(args[1], args.Length > 2 ? args[2] : "Interface");
-            return;
-        }
-
-        if (args.Length > 0 && args[0] == "render-overlay")
-        {
-            if (args.Length < 2)
-            {
-                Console.WriteLine("Usage: AionDPS render-overlay <out.png> [compact|chips|window]");
-                Console.WriteLine("  Draws the compact overlay panel, the chips overlay or the normal window with sample rows into a picture; no window is shown.");
-                return;
-            }
-
-            RunRenderOverlayMode(args[1], args.Length > 2 ? args[2] : "compact");
             return;
         }
 
@@ -790,9 +790,13 @@ internal static class Program
                 Ui.MeterSettings startupSettings = Ui.MeterSettings.Load();
                 Ui.AudioOutput.DeviceId = startupSettings.AudioDeviceId;
                 Ui.ThemeManager.Apply(app, startupSettings);
-                var mainWindow = new Ui.MainWindow();
-                SingleInstance.ListenForShow(mainWindow);
-                app.Run(mainWindow);
+                // no window of the program owns the program: the core runs it, the dashboard is opened by the core and is the window the player sees
+                app.ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
+                var core = new Ui.AppCore();
+                app.Exit += (_, _) => core.Stop();
+                SingleInstance.ListenForShow(core.Dispatcher);
+                core.Start();
+                app.Run();
             }
             catch (Exception ex)
             {
@@ -1003,7 +1007,7 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         app.Resources.MergedDictionaries.Add(
             (System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
         if (Aion2.Aion2CharacterStore.Load(Aion2.Aion2CharacterStore.DefaultPath) is not { } saved)
@@ -1136,7 +1140,7 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         app.Resources.MergedDictionaries.Add(
             (System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
 
@@ -1191,7 +1195,7 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         app.Resources.MergedDictionaries.Add(
             (System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
 
@@ -1358,7 +1362,7 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         app.Resources.MergedDictionaries.Add(
             (System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
         var window = CreateSampleDetails(tab, "Ichigo", "Sorcerer");
@@ -1381,223 +1385,6 @@ internal static class Program
         Environment.Exit(0);
     }
 
-    /// <summary>Renders the compact overlay panel with a few sample rows to a PNG, never showing a window.</summary>
-    /// <summary>The open list of the target dropdown drawn under its closed box (a real popup would be a window of its own, and none is shown here).</summary>
-    private static void DrawOpenTargetList(Ui.MainWindow window, System.Windows.FrameworkElement panel, System.Windows.Media.Imaging.RenderTargetBitmap bitmap)
-    {
-        var combo = window.MobBossFilter;
-        foreach (string name in new[] { "Talisra of the Void", "Siliator of Deceit", "Ruthilis of Pain", "Transcendent Bakarma, Keeper of the Lost Gate" })
-        {
-            combo.Items.Add(new System.Windows.Controls.ComboBoxItem { Content = name });
-        }
-
-        combo.ApplyTemplate();
-        System.Windows.Controls.Primitives.Popup? popup = null;
-        var queue = new Queue<System.Windows.DependencyObject>();
-        queue.Enqueue(combo);
-        while (queue.Count > 0 && popup is null)
-        {
-            var node = queue.Dequeue();
-            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(node); i++)
-            {
-                var child = System.Windows.Media.VisualTreeHelper.GetChild(node, i);
-                if (child is System.Windows.Controls.Primitives.Popup found)
-                {
-                    popup = found;
-                    break;
-                }
-
-                queue.Enqueue(child);
-            }
-        }
-
-        if (popup?.Child is not System.Windows.FrameworkElement list)
-        {
-            Console.WriteLine("render-overlay: the dropdown has no popup to draw");
-            return;
-        }
-
-        for (int pass = 0; pass < 4; pass++)
-        {
-            list.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
-            list.Arrange(new System.Windows.Rect(list.DesiredSize));
-            list.UpdateLayout();
-            System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
-        }
-
-        var at = combo.TranslatePoint(new System.Windows.Point(0, combo.ActualHeight), panel);
-        var visual = new System.Windows.Media.DrawingVisual();
-        using (var dc = visual.RenderOpen())
-        {
-            dc.DrawRectangle(new System.Windows.Media.VisualBrush(list), null, new System.Windows.Rect(at.X, at.Y, list.ActualWidth, list.ActualHeight));
-        }
-
-        bitmap.Render(visual);
-        Console.WriteLine($"render-overlay: the open list is {list.ActualWidth:0} px wide, the closed box {combo.ActualWidth:0} px");
-    }
-
-    private static void RunRenderOverlayMode(string path, string kind)
-    {
-        // "chips-all" etc.: the same look in the All in One mode.
-        bool allCompact = kind.EndsWith("-allc", StringComparison.Ordinal);
-        bool all = kind.EndsWith("-all", StringComparison.Ordinal) || allCompact;
-        kind = allCompact ? kind[..^5] : all ? kind[..^4] : kind;
-        var app = new System.Windows.Application();
-        var settings = Ui.MeterSettings.Load();
-        Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
-        app.Resources.MergedDictionaries.Add(
-            (System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
-        if (Environment.GetEnvironmentVariable("AIONDPS_LANG") is { Length: > 0 } pictureLanguage)
-        {
-            Ui.LocalizationManager.Instance.Language = pictureLanguage; // pictures in a chosen language, whatever the system's is
-        }
-
-        var window = new Ui.MainWindow();
-        window.Title = "Aion DPS"; // the pictures carry no version number
-        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public;
-        var type = typeof(Ui.MainWindow);
-        var rows = (System.Collections.ObjectModel.ObservableCollection<Ui.PlayerRow>)type.GetField("_rows", flags)!.GetValue(window)!;
-        (string Name, string Cls, long Dmg, double Dps)[] sample =
-        {
-            ("Jinwoo", "Gladiator", 916_700, 8300), ("Goku", "Ranger", 790_800, 7100), ("Ichigo", "Sorcerer", 757_700, 6800),
-            ("Naruto", "Cleric", 434_200, 3900), ("Tsubasa", "Spiritmaster", 232_800, 2100),
-        };
-        long total = sample.Sum(x => x.Dmg);
-        int rank = 0;
-        foreach (var x in sample)
-        {
-            var row = new Ui.PlayerRow(++rank) { Name = x.Name, ClassName = x.Cls, Damage = x.Dmg, Dps = x.Dps, SharePercent = 100.0 * x.Dmg / total, FillPercent = 100.0 * x.Dmg / sample[0].Dmg,
-                Rank = rank, Faction = rank is 1 or 5 ? "Elyos" : rank is 3 ? "" : "Asmodian" }; // a sample of both factions and one unknown
-            if (Environment.GetEnvironmentVariable("AIONDPS_RENDER_POWER") is { Length: > 0 })
-            {
-                row.ShowCombatPower = true;
-                row.CombatPower = rank == 3 ? null : 172_000 - rank * 9_300; // one player the game told nothing of
-            }
-
-            row.ShareVisible = Environment.GetEnvironmentVariable("AIONDPS_RENDER_NOSHARE") is not { Length: > 0 }; // a picture without a boss fight has no share
-            if (Environment.GetEnvironmentVariable("AIONDPS_RENDER_TEAMS") is { Length: > 0 })
-            {
-                row.TeamSide = rank % 2 == 1 ? "Red" : "Blue"; // the 10 against 10 arena's two teams, for the picture
-            }
-
-            if (all)
-            {
-                row.AllMode = !allCompact;
-                row.AllCompact = allCompact;
-                row.Healing = x.Cls == "Cleric" ? 384_500 : rank * 3_100;
-                row.DamageTaken = 100_000 / rank;
-                row.Absorbed = rank switch { 1 => 41_800, 3 => 12_400, 4 => 18_900, _ => 0 }; // a group shield on three of them
-            }
-
-            rows.Add(row);
-        }
-
-        if (Environment.GetEnvironmentVariable("AIONDPS_RENDER_TEAMS") is { Length: > 0 })
-        {
-            var teamStrings = Ui.LocalizationManager.Instance;
-            window.OverlayTeamRedText.Text = $"\u25A0 {teamStrings["Main.Team.Red"]} {rows.Where(r => r.TeamSide == "Red").Sum(r => r.Damage):N0}";
-            window.OverlayTeamBlueText.Text = $"\u25A0 {teamStrings["Main.Team.Blue"]} {rows.Where(r => r.TeamSide == "Blue").Sum(r => r.Damage):N0}";
-            window.OverlayTeamSums.Visibility = System.Windows.Visibility.Visible;
-        }
-
-        window.OverlayTargetText.Text = "Transcendent Bakarma";
-        window.OverlayTimeText.Text = "1:51";
-        window.OverlayModeText.Text = allCompact ? "ALL+" : all ? "ALL" : "DMG";
-        if (all && !allCompact)
-        {
-            window.OverlayRateHeader.Text = "Damage";
-            window.OverlayShareHeader.Text = "Heal";
-            window.OverlayTotalHeader.Text = "Taken";
-        }
-
-        System.Windows.FrameworkElement panel;
-        if (kind == "chips")
-        {
-            panel = window.OverlayContent;
-            panel.Visibility = System.Windows.Visibility.Visible;
-            panel.Width = 390;
-        }
-        else if (kind == "widget")
-        {
-            // the live meter widget over the game: the list as the compact overlay draws it, on the overlay's dark background
-            if (Environment.GetEnvironmentVariable("AIONDPS_STYLE") is { Length: > 0 } pictureStyle)
-            {
-                var styleSettings = Ui.MeterSettings.Load();
-                styleSettings.OverlayStyle = pictureStyle; // Chips or Compact
-                styleSettings.Save();
-            }
-
-            Ui.OverlayDesigner.ShowAsActiveForPicture(Environment.GetEnvironmentVariable("AIONDPS_DESIGNER") is { Length: > 0 }); // the designer's buttons on the widget
-            var meterView = (System.Windows.UIElement)type.GetMethod("BuildMeterView", flags)!.Invoke(window, new object[] { false })!;
-            panel = new System.Windows.Controls.Border
-            {
-                Width = int.TryParse(Environment.GetEnvironmentVariable("AIONDPS_RENDER_WIDTH"), out int widgetWidth) ? widgetWidth : 390, Padding = new System.Windows.Thickness(6, 4, 6, 4), CornerRadius = new System.Windows.CornerRadius(Environment.GetEnvironmentVariable("AIONDPS_WIDGET_PANEL") is { Length: > 0 } ? 0 : 6),
-                Background = Environment.GetEnvironmentVariable("AIONDPS_WIDGET_PANEL") is { Length: > 0 } && System.Windows.Application.Current?.TryFindResource("Brush.Panel") is System.Windows.Media.Brush panelBrush ? panelBrush : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(0x99, 0, 0, 0)), Child = meterView,
-            };
-        }
-        else if (kind is "window" or "window-open")
-        {
-            // The normal window as it is without Hide UI: its whole content at a typical size.
-            window.OverlayTargetText.Text = "Transcendent Bakarma";
-            if (Environment.GetEnvironmentVariable("AIONDPS_PROTOCOL_BREAK") is { Length: > 0 } brokenFamilies)
-            {
-                // The note of the protocol health monitor, for the picture (families as in ProtocolHealth.Watched: damage,hp,cast...).
-                var loc = Ui.LocalizationManager.Instance;
-                window.ProtocolBreakText.Text = string.Format(loc["Main.ProtocolBreak.Text"], string.Join(", ", brokenFamilies.Split(',').Select(f => loc["Main.ProtocolBreak." + f])));
-                window.ProtocolBreakText.Visibility = System.Windows.Visibility.Visible;
-            }
-
-            panel = (System.Windows.FrameworkElement)window.Content;
-            panel.Measure(new System.Windows.Size(520, 420));
-            panel.Arrange(new System.Windows.Rect(0, 0, 520, 420));
-            panel.UpdateLayout();
-            for (int pass = 0; pass < 3; pass++)
-            {
-                // the grid builds its rows and columns on the dispatcher; let it, then lay out again
-                System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
-                panel.Measure(new System.Windows.Size(520, 420));
-                panel.Arrange(new System.Windows.Rect(0, 0, 520, 420));
-                panel.UpdateLayout();
-            }
-        }
-        else
-        {
-            window.CompactOverlayPanel.Visibility = System.Windows.Visibility.Visible;
-            panel = window.CompactOverlayPanel;
-        }
-
-        if (kind is not ("window" or "window-open"))
-        {
-            panel.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
-            panel.Arrange(new System.Windows.Rect(panel.DesiredSize));
-        }
-
-        panel.UpdateLayout();
-        int w = kind is "window" or "window-open" ? 520 : (int)Math.Ceiling(panel.DesiredSize.Width), h = kind is "window" or "window-open" ? 420 : (int)Math.Ceiling(panel.DesiredSize.Height); // the window is drawn at the size it was arranged at
-        var backdrop = new System.Windows.Controls.Border { Width = w, Height = h, Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x30, 0x40, 0x30)) };
-        int overlayScale = kind == "window-open" ? 1 : int.TryParse(Environment.GetEnvironmentVariable("AIONDPS_RENDER_SCALE"), out int osc) && osc is >= 1 and <= 4 ? osc : 1; // 2 = a sharp picture
-        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(w * overlayScale, h * overlayScale, 96 * overlayScale, 96 * overlayScale, System.Windows.Media.PixelFormats.Pbgra32);
-        backdrop.Measure(new System.Windows.Size(w, h));
-        backdrop.Arrange(new System.Windows.Rect(0, 0, w, h));
-        bitmap.Render(backdrop);
-        bitmap.Render(panel);
-        if (kind == "window-open")
-        {
-            DrawOpenTargetList(window, panel, bitmap);
-        }
-
-        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
-        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
-        using (var file = File.Create(path))
-        {
-            encoder.Save(file);
-        }
-
-        Console.WriteLine("render-overlay: wrote " + path);
-        Environment.Exit(0);
-    }
-
     /// <summary>Renders the Settings window's content (a tab of it) to a PNG without showing a window:
     /// the way to look at a layout change without opening anything on the player's screen.</summary>
     /// <summary>Draws the theme editor into a picture; no window is ever shown.</summary>
@@ -1613,8 +1400,8 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
-        var mainForStyles = new Ui.MainWindow(); // never shown: its resources hold the dark control styles the editor copies, as in the program
+        Ui.AppCore.Headless = true;
+        var mainForStyles = new Ui.AppCore(); // never shown: its resources hold the dark control styles the editor copies, as in the program
         var window = new Ui.ThemeEditorWindow(settings);
         var content = (System.Windows.FrameworkElement)window.Content;
         content.Resources.MergedDictionaries.Add(window.Resources); // the styles of the window go with its content, as on the editor's page
@@ -1677,8 +1464,7 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
-        app.MainWindow = new Ui.MainWindow(); // never shown: the dark control styles of the window frame come from its resources
+        Ui.AppCore.Headless = true;
         var loc = Ui.LocalizationManager.Instance;
         var changes = Update.ChangelogClient.Parse(File.ReadAllText(answerFile));
         string from = Environment.GetEnvironmentVariable("AIONDPS_RENDER_FROM") ?? "1.18.1";
@@ -1721,7 +1507,7 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         Aion2.ChecklistManual.PathOverride = Path.Combine(Path.GetTempPath(), $"render-checklist-{Guid.NewGuid():N}.json"); // never the real file
         Aion2.ChecklistManual.Reset();
         if (Environment.GetEnvironmentVariable("AIONDPS_REAL_TICKETS") == "1")
@@ -1793,7 +1579,7 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         var table = Aion2.Protocol.Aion2SkillNames.Load();
         var now = DateTime.Now;
         var dir = new Aion2.Aion2EntityDirectory { LocalPlayerId = 8956 };
@@ -1896,7 +1682,7 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         Aion2.Aion2FieldBosses.EnablePersistence();
         var now = DateTime.Now;
         string language = Ui.LocalizationManager.Instance.Language;
@@ -1950,7 +1736,7 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         DateTime t = DateTime.Now.AddMinutes(-12);
         Aion2.Aion2Loot.Clear();
         void Pick(uint id, int item, uint count, int seconds)
@@ -2015,7 +1801,7 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         var directory = new Aion2.Aion2EntityDirectory();
         directory.SetLocalAttributes(new Dictionary<int, int>
         {
@@ -2065,7 +1851,7 @@ internal static class Program
         settings.StatCalcSideRate = 62;
         settings.Save();
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         var directory = new Aion2.Aion2EntityDirectory();
         directory.SetLocalStats(new Dictionary<int, int>
         {
@@ -2114,7 +1900,7 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         var sample = new Aion2.Capture.NetworkSnapshot(true, "87.232.75.220:13328", TimeSpan.FromSeconds(642), 1, 0, 7, 16, 6, 49, 4.2, 8.6, 0.2, 26, 31, 0, 0, TimeSpan.FromSeconds(0.4), 0, 0,
             0, 0, null, null, null, new Aion2.Capture.NetworkProbeSnapshot(true, "192.168.2.1", 1, 0, 60, 12, 0, 60));
         var window = new Ui.NetworkOverlayWindow();
@@ -2160,7 +1946,7 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         bool designer = mode == "designer"; // each part on its own, as the overlay designer shows it: frame, handles, and the eye and the gear above
         bool edit = mode == "edit" || designer;
         var windows = new[] { new Ui.CombatOverlayWindow(Ui.CombatOverlayWindow.Part.Cast), new Ui.CombatOverlayWindow(Ui.CombatOverlayWindow.Part.Target), new Ui.CombatOverlayWindow(Ui.CombatOverlayWindow.Part.Hp) };
@@ -2292,7 +2078,7 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         DateTime start = new(2026, 10, 4, 12, 0, 0, DateTimeKind.Local);
         const int boss = 100;
         var random = new Random(11);
@@ -2373,7 +2159,7 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         var loc = Ui.LocalizationManager.Instance;
         var window = Ui.ThemedMessageBox.Build(null, string.Format(loc["Main.HideUiHint"], "Ctrl+Alt+H"), loc["Main.HideUiHint.Title"], System.Windows.MessageBoxButton.OK,
             System.Windows.MessageBoxImage.Information, loc["Main.HideUiHint.DontShow"], null, out _);
@@ -2450,7 +2236,7 @@ internal static class Program
         var settings = Ui.MeterSettings.Load();
         Ui.LocalizationManager.Instance.Language = Environment.GetEnvironmentVariable("AIONDPS_LANG") ?? "de";
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         if (key is not null)
         {
             Ui.FarmMapView.ShowKey(key);
@@ -2499,7 +2285,7 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         Aion2.Aion2FieldBosses.EnablePersistence(); // read-only here: the page shows the last lists the game sent
         var window = new Ui.SettingsWindow(settings);
         if (window.FindName("Nav" + (tab == "Interface" ? "Ui" : tab == "Capture" ? "Install" : tab)) is System.Windows.Controls.RadioButton nav)
@@ -2585,10 +2371,10 @@ internal static class Program
         var app = new System.Windows.Application();
         var settings = Ui.MeterSettings.Load();
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
-        var window = new Ui.MainWindow();
+        Ui.AppCore.Headless = true;
+        var window = new Ui.AppCore();
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var type = typeof(Ui.MainWindow);
+        var type = typeof(Ui.AppCore);
         Console.WriteLine("aion2-ui-live: window created, starting the live source...");
         type.GetMethod("StartCapture", flags)!.Invoke(window, new object?[] { settings });
         Console.WriteLine("aion2-ui-live: source started");
@@ -2669,15 +2455,15 @@ internal static class Program
     {
         var app = new System.Windows.Application();
         Ui.ThemeManager.Apply(app, Ui.MeterSettings.Load());
-        Ui.MainWindow.Headless = true;
-        var window = new Ui.MainWindow();
+        Ui.AppCore.Headless = true;
+        var window = new Ui.AppCore();
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var type = typeof(Ui.MainWindow);
+        var type = typeof(Ui.AppCore);
         var source = new Aion2.Aion2PacketCombatSource(Aion2.Protocol.Aion2Protocol.Load());
         type.GetField("_source", flags)!.SetValue(window, source);
         type.GetField("_liveSource", flags)!.SetValue(window, source);
         var recorder = (History.SessionRecorder)type.GetField("_sessions", flags)!.GetValue(window)!;
-        var extrasFor = type.GetMethod("ExtrasForSession", flags)!;
+        var extrasFor = typeof(Ui.SessionDataService).GetMethod("ExtrasForSession", flags)!;
         var tick = type.GetMethod("OnPollTimerTick", flags)!;
         var atEnd = new Dictionary<int, string>();
         string Describe(Combat.FightExtras? x) => x is null ? "no extras" : $"uses {x.Uses.Count}, effects {x.Buffs.Count}, stagger {x.Staggers.Count}, tracks {x.Tracks?.Count ?? 0}, windups {x.Windups?.Count ?? 0}, deaths {x.Deaths?.Count ?? 0}, cooldown marks {x.Cooldowns?.Count ?? 0}";
@@ -2685,7 +2471,7 @@ internal static class Program
         // the automatic saving as the meter does it when a stay ends, into a folder of this run (the player's settings are not read or changed)
         recorder.Ended += stay =>
         {
-            var x = extrasFor.Invoke(window, new object?[] { stay }) as Combat.FightExtras;
+            var x = extrasFor.Invoke(window.SessionData, new object?[] { stay }) as Combat.FightExtras;
             string text = Describe(x);
             try
             {
@@ -2720,7 +2506,7 @@ internal static class Program
         Console.WriteLine($"aion2-log-check: {segments.Count} segments played, {recorder.Sessions.Count} stays");
         foreach (History.SessionInfo stay in recorder.Sessions)
         {
-            string now = Describe(extrasFor.Invoke(window, new object?[] { stay }) as Combat.FightExtras);
+            string now = Describe(extrasFor.Invoke(window.SessionData, new object?[] { stay }) as Combat.FightExtras);
             Console.WriteLine($"  #{stay.Number} zone {stay.ZoneId} {stay.Kind} {stay.Start:HH:mm:ss}-{stay.End?.ToString("HH:mm:ss") ?? "open"} events {stay.Data.Events.Count} avoids {stay.Avoids.Count}");
             Console.WriteLine($"      when it ended: {(atEnd.TryGetValue(stay.Number, out string? at) ? at : "still open")}");
             Console.WriteLine($"      at the end of the recording: {now}");
@@ -2739,7 +2525,7 @@ internal static class Program
                     Console.WriteLine($"        kill example: victim {stay.Names.GetValueOrDefault(kill.VictimObjectId) ?? "#" + kill.VictimObjectId} by {stay.Names.GetValueOrDefault(kill.KillerObjectId!.Value) ?? "#" + kill.KillerObjectId} with {Aion2.Protocol.Aion2SkillNames.NameOf(kill.SkillId)}");
                 }
             }
-            if (extrasFor.Invoke(window, new object?[] { stay }) is Combat.FightExtras { Cooldowns: { Count: > 0 } marks })
+            if (extrasFor.Invoke(window.SessionData, new object?[] { stay }) is Combat.FightExtras { Cooldowns: { Count: > 0 } marks })
             {
                 var usedSkills = marks.Where(m => !m.Ready).GroupBy(m => Aion2.Protocol.Aion2SkillNames.NameOf(m.SkillId)).OrderByDescending(g => g.Count()).Take(6).Select(g => $"{g.Key} x{g.Count()}");
                 Console.WriteLine($"      cooldown starts: {string.Join(", ", usedSkills)}");
@@ -2760,10 +2546,10 @@ internal static class Program
         var app = new System.Windows.Application();
         var settings = Ui.MeterSettings.Load();
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
-        var window = new Ui.MainWindow();
+        Ui.AppCore.Headless = true;
+        var window = new Ui.AppCore();
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var type = typeof(Ui.MainWindow);
+        var type = typeof(Ui.AppCore);
         var source = new Aion2.Aion2PacketCombatSource(Aion2.Protocol.Aion2Protocol.Load());
         type.GetField("_source", flags)!.SetValue(window, source);
         // A recording that starts after the login has no character record: the stored character of the last session (maybe another one) would be "self".
@@ -2789,9 +2575,9 @@ internal static class Program
             .Select(s => s with { FromServer = s.Source.EndsWith(":" + serverPort, StringComparison.Ordinal) })
             .ToList();
         Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });
-        var entries = (System.Collections.IList)type.GetField("_mobBossEntries", flags)!.GetValue(window)!;
-        var build = type.GetMethod("BuildEncounterUpload", flags, null, new[] { typeof(int), typeof(string), typeof(string) }, null)!;
-        // The same slug the meter files real uploads under (MainWindow.ServerSlug): "Europe - Kaisinel" is
+        var entries = window._mobBossEntries;
+        Func<int, string, string, Upload.EncounterUploadRequest?> build = (id, fp, name) => window.Uploads.BuildEncounterUpload(id, fp, name);
+        // The same slug the meter files real uploads under (UploadCoordinator.ServerSlug): "Europe - Kaisinel" is
         // aion2:europe-kaisinel. A plain space-to-dash replace gave "europe---kaisinel" and a second server row.
         string fingerprint = "aion2:" + System.Text.RegularExpressions.Regex.Replace(serverName.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
 
@@ -2807,10 +2593,10 @@ internal static class Program
             }
 
             tick.Invoke(window, new object?[] { null, EventArgs.Empty });
-            foreach (object entry in entries.Cast<object>().ToList())
+            foreach (var entry in entries.ToList())
             {
-                var (targetId, _) = ((int, string))entry;
-                if (build.Invoke(window, new object?[] { targetId, fingerprint, serverName }) is Upload.EncounterUploadRequest request
+                var (targetId, _, _) = entry;
+                if (build(targetId, fingerprint, serverName) is Upload.EncounterUploadRequest request
                     && (!best.TryGetValue(targetId, out var old) || request.Participants.Sum(p => p.TotalDamage) >= old.Participants.Sum(p => p.TotalDamage)))
                 {
                     best[targetId] = request;
@@ -2853,8 +2639,7 @@ internal static class Program
             }
         }
 
-        var buildProfiles = type.GetMethod("BuildProfilesUpload", flags);
-        if (buildProfiles?.Invoke(window, new object?[] { fingerprint, serverName, false, null }) is Upload.ProfilesUploadRequest profilesRequest)
+        if (window.Uploads.BuildProfilesUpload(fingerprint, serverName, false, null) is Upload.ProfilesUploadRequest profilesRequest)
         {
             if (Environment.GetEnvironmentVariable("AION_DRYRUN_JSON") is { Length: > 0 } jsonPath)
             {
@@ -3012,17 +2797,17 @@ internal static class Program
         var app = new System.Windows.Application();
         var settings = Ui.MeterSettings.Load();
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
-        var window = new Ui.MainWindow();
+        Ui.AppCore.Headless = true;
+        var window = new Ui.AppCore();
         var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-        var type = typeof(Ui.MainWindow);
+        var type = typeof(Ui.AppCore);
         var source = new Aion2.Aion2PacketCombatSource(Aion2.Protocol.Aion2Protocol.Load());
         type.GetField("_source", flags)!.SetValue(window, source);
         type.GetField("_liveSource", flags)!.SetValue(window, source);
         var tick = type.GetMethod("OnPollTimerTick", flags)!;
         var rows = (System.Collections.IList)type.GetField("_rows", flags)!.GetValue(window)!;
         object? Field(string name) => type.GetField(name, flags)?.GetValue(window);
-        string Name(string field) => (Field(field) as System.Windows.Controls.TextBlock)?.Text ?? "";
+        Ui.LiveMeterHeader Header() => (Ui.LiveMeterHeader)Field("MeterHeader")!;
         Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });
         DateTime lastTick = DateTime.MinValue, lastPrint = DateTime.MinValue;
         foreach (var segment in Aion2.Capture.SegmentRecording.Read(path))
@@ -3053,7 +2838,7 @@ internal static class Program
                 string top = string.Join(", ", rows.Cast<Ui.PlayerRow>().Take(3).Select(r => $"{r.Name} {r.Damage:N0}"));
                 var combo = Field("MobBossFilter") as System.Windows.Controls.ComboBox;
                 string entries = combo is null ? "" : string.Join(" | ", combo.Items.OfType<System.Windows.Controls.ComboBoxItem>().Skip(1).Select(i => i.Content?.ToString()));
-                Console.WriteLine($"{at:HH:mm:ss} target='{Name("OverlayTargetText")}' time={Name("OverlayTimeText")} rate={Name("OverlayRateHeader")} rows={rows.Count} [{top}] sel={Field("_selectedTargetId")} list: {entries}");
+                Console.WriteLine($"{at:HH:mm:ss} target='{Header().Target.Text}' time={Header().Time.Text} rate={Header().Rate.Text} rows={rows.Count} [{top}] sel={Field("_selectedTargetId")} list: {entries}");
             }
         }
 
@@ -3080,10 +2865,10 @@ internal static class Program
             var app = new System.Windows.Application();
             var settings = Ui.MeterSettings.Load();
             Ui.ThemeManager.Apply(app, settings);
-            Ui.MainWindow.Headless = true;
-        var window = new Ui.MainWindow();
+            Ui.AppCore.Headless = true;
+        var window = new Ui.AppCore();
             var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-            var type = typeof(Ui.MainWindow);
+            var type = typeof(Ui.AppCore);
 
             // Not Start()ed: no capture, the recording is fed in by hand, one chunk per timer tick.
             var source = new Aion2.Aion2PacketCombatSource(Aion2.Protocol.Aion2Protocol.Load());
@@ -3162,7 +2947,7 @@ internal static class Program
             (System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
         var settings = Ui.MeterSettings.Load();
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         var map = Aion2.Protocol.Aion2Maps.All.Concat(Aion2.Protocol.Aion2Maps.Instances).First(m => m.Key == mapKey);
         var chosen = settings.PetMapPets.Count > 0 ? settings.PetMapPets.ToHashSet() : new HashSet<int> { 1170, 1162, 1171, 1219 };
         var points = Aion2.Protocol.Aion2Maps.PointsOf(map, chosen).ToList();
@@ -3248,7 +3033,7 @@ internal static class Program
         }
 
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         var loc = Ui.LocalizationManager.Instance;
         string[] pets = { "Sylph", "Kibelisk" };
         string[] levels = { string.Format(loc["PetFarm.Level"], 7) + " (12/25)", loc["PetFarm.NotOwned"] };
@@ -3289,7 +3074,7 @@ internal static class Program
             (System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
         var settings = Ui.MeterSettings.Load();
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         // (pet id, tab, price) of the special and pet tabs; (pet id, level, progress) as the login frame reported them
         var offers = new (int, int, long)[] { (1041, 0, 70000), (1161, 0, 80000), (1128, 0, 90000), (1108, 0, 80000), (1118, 0, 70000), (1190, 1, 80000), (1123, 1, 90000), (1096, 1, 70000), (1174, 1, 90000), (1154, 1, 90000), (1160, 1, 70000), (1060, 1, 50000), (1115, 1, 90000), (1102, 1, 70000), (1141, 1, 90000) }
             .Select(o => new Aion2.Protocol.Aion2ShopPet(o.Item1, o.Item2, o.Item3)).ToList();
@@ -3453,13 +3238,12 @@ internal static class Program
         var settings = Ui.MeterSettings.Load();
         Ui.LocalizationManager.Instance.Language = language.Length > 0 ? language : settings.Language.Length > 0 ? settings.Language : "de";
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         // in the running meter the buttons, combo boxes, check boxes and scroll bars take their styles from the main window: it is made (never shown) to take them from there
-        var hostWindow = new Ui.MainWindow();
-        app.MainWindow = hostWindow;
+        var hostWindow = new Ui.AppCore();
         foreach (var type in new[] { typeof(System.Windows.Controls.Button), typeof(System.Windows.Controls.ComboBox), typeof(System.Windows.Controls.ComboBoxItem), typeof(System.Windows.Controls.CheckBox), typeof(System.Windows.Controls.Primitives.ScrollBar), typeof(System.Windows.Controls.ToolTip), typeof(System.Windows.Controls.MenuItem) })
         {
-            if (hostWindow.Resources[type] is System.Windows.Style style)
+            if (Ui.ControlStyles.Of(type) is System.Windows.Style style)
             {
                 app.Resources[type] = style;
             }
@@ -3591,7 +3375,7 @@ internal static class Program
             (System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
         var settings = Ui.MeterSettings.Load();
         Ui.ThemeManager.Apply(app, settings);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
         var window = new Ui.SettingsWindow(settings);
         var snapshot = typeof(Ui.SettingsWindow).GetMethod("Snapshot", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
         string first = (string)snapshot.Invoke(window, null)!;

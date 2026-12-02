@@ -6,7 +6,7 @@ namespace AionDPS.Ui;
 
 /// <summary>
 /// Colors a window's native OS titlebar dark (Windows 10 1809+ / 11) via DWM, for a window that
-/// keeps the normal OS chrome (unlike MainWindow/SettingsWindow, which both draw their own via
+/// keeps the normal OS chrome (unlike AppCore/SettingsWindow, which both draw their own via
 /// WindowStyle="None" now). Without this, a plain WPF Window's titlebar stays the OS's default
 /// light color regardless of the app's own dark theme. Currently unused - SettingsWindow was
 /// this class's original reason to exist, but per the user it later got the full custom titlebar

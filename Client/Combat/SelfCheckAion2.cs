@@ -1690,8 +1690,8 @@ public static class SelfCheckAion2
 
         // the profile upload carries them (own character only, camelCase like every upload field); a piece without them sends none
         var uploadJson = new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase, DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
-        string sent = JsonSerializer.Serialize(AionDPS.Ui.MainWindow.GearUpload(compass!), uploadJson);
-        string plainSent = JsonSerializer.Serialize(AionDPS.Ui.MainWindow.GearUpload(new Aion2EquippedItem(1, 110150026, 3)), uploadJson);
+        string sent = JsonSerializer.Serialize(AionDPS.Ui.UploadCoordinator.GearUpload(compass!), uploadJson);
+        string plainSent = JsonSerializer.Serialize(AionDPS.Ui.UploadCoordinator.GearUpload(new Aion2EquippedItem(1, 110150026, 3)), uploadJson);
         bool upload = sent.Contains("\"arcana\":{\"exp\":600,\"god\":8,\"godValue\":22,\"skillBonuses\":[{\"skill\":11280000,\"level\":1},{\"skill\":11260000,\"level\":2},{\"skill\":11010000,\"level\":1},{\"skill\":11050000,\"level\":2}]}")
             && !plainSent.Contains("arcana");
         Console.WriteLine($"  -> the profile upload carries experience, god stat and skill bonuses of an arcana piece, and nothing for other pieces: {upload}");
@@ -2247,7 +2247,7 @@ public static class SelfCheckAion2
         dir.NoteZone(1010);
         dir.NoteMet("Red", t0.AddMinutes(30));        // seen again at home: the real data of him can go online
         bool cleared = !dir.MetInEqualizedArena("Red") && dir.MetInEqualizedArena("Team");
-        AionDPS.Upload.ProfileUpload plain = AionDPS.Ui.MainWindow.NameOnlyProfile();
+        AionDPS.Upload.ProfileUpload plain = AionDPS.Ui.UploadCoordinator.NameOnlyProfile();
         bool empty = plain.Level is null && plain.ClassId is null && plain.Gear.Count == 0 && plain.Skills.Count == 0 && plain.Daevanion.Count == 0 && plain.GearScore is null;
         Console.WriteLine($"  -> met in the arena marked (before the zone frame and inside), a hub player not: {marked}");
         Console.WriteLine($"  -> seen again outside the arena unmarked: {cleared}");

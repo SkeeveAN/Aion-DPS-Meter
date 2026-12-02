@@ -70,7 +70,7 @@ public sealed record Aion2InspectedPlayer(
     // window because a restart of the meter forgets the stream, and the community server leaves out a player without them.
     string? Faction = null,
     int? ServerId = null,
-    // When this window went to the community server (by itself, see MainWindow.UploadInspectedAsync); null = not yet. Kept with the window so a restart does not send it twice.
+    // When this window went to the community server (by itself, see AppCore.UploadInspectedAsync); null = not yet. Kept with the window so a restart does not send it twice.
     DateTime? UploadedAt = null);
 
 /// <summary>The wing item id (30xxxxxx) and the wing skin id (304xxxxx, 0 = no skin) of the local player.</summary>

@@ -6,7 +6,7 @@ namespace AionDPS.Ui;
 
 /// <summary>
 /// The hotkey overlay: a movable, transparent list of the hotkeys the player picked in the settings (name, then the key combination).
-/// Placed, scaled and locked like the pet map's list (<see cref="MovableOverlay"/>); MainWindow shows it only while the game is in front.
+/// Placed, scaled and locked like the pet map's list (<see cref="MovableOverlay"/>); AppCore shows it only while the game is in front.
 /// </summary>
 public sealed class HotkeyOverlayWindow : MovableOverlay
 {

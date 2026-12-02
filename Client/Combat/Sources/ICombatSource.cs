@@ -3,7 +3,7 @@ namespace AionDPS.Combat.Sources;
 /// <summary>
 /// Where combat data comes from. The meter's math (LiveAggregator, DpsCalculator, FactionResolver,
 /// EngagedTargets) only ever sees <see cref="DamageEvent"/>s and integer object ids; this is the
-/// seam that lets MainWindow drive the same UI from the Aion 2 packet capture (or a replayed
+/// seam that lets AppCore drive the same UI from the Aion 2 packet capture (or a replayed
 /// fight) without knowing which one it is talking to. One instance per session:
 /// constructed for a configured game/install, polled once a second from the UI thread, disposed
 /// when Settings change.

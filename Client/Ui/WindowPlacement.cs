@@ -149,7 +149,7 @@ public static class WindowPlacement
             return;
         }
 
-        if (MainWindow.Headless)
+        if (AppCore.Headless)
         {
             State = PlaceState.Keep;
             return;

@@ -4,7 +4,7 @@
          (see SettingsWindow.xaml's ThemeBox). Repainted to the navy/orange brand palette from
          aiondps.com/Web-Frontend/style.css - per the user, that look should be the DEFAULT theme,
          not just the hard-coded chrome of the App-Menü flyout and Settings sidebar (see
-         AppMenuFlyoutStyle/SettingsNavItem in MainWindow.xaml/SettingsWindow.xaml, which still hard-
+         AppMenuFlyoutStyle/SettingsNavItem in AppCore.xaml/SettingsWindow.xaml, which still hard-
          code these same values directly rather than reading them from here, since they were built
          before this theme repaint and it was simplest not to re-touch them). One Color.* and
          matching Brush.* per token, consumed via {DynamicResource Brush.X} across Ui/*.xaml,

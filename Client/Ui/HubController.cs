@@ -1,0 +1,1146 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using AionDPS.Aion2;
+using AionDPS.Aion2.Protocol;
+using AionDPS.Combat;
+using AionDPS.Combat.Sources;
+using AionDPS.Data;
+using AionDPS.History;
+using AionDPS.Update;
+using AionDPS.Upload;
+using VelopackUpdateInfo = Velopack.UpdateInfo;
+
+namespace AionDPS.Ui;
+
+/// <summary>Moved out of the main window: Hub.</summary>
+internal sealed class HubController
+{
+    private readonly AppCore _h;
+
+    public HubController(AppCore host) => _h = host;
+
+    internal DateTime _streamSettingsAt = DateTime.MinValue;
+
+    /// <summary>Tracked so a second click on "App Settings" while one is already open focuses the
+    /// existing window instead of opening a confusing second editor on the same settings file --
+    /// see OnSettingsClicked. Cleared in the window's Closed handler.</summary>
+    internal SettingsWindow? _settingsWindow;
+
+    internal FeedbackWindow? _feedbackWindow;
+
+    internal ToolsWindow? _toolsWindow;
+
+    internal HubWindow? _hubWindow;
+
+    internal bool _hubLanguageQueued;
+
+    internal SessionInfo? _pendingCompare;
+
+    internal bool _savedSessionsLoaded;
+
+    /// <summary>The window mode is on (the "all overlays" hotkey): the app is up and no overlay stands over the game. The other state is the overlay mode: the app is away and the overlays stand.</summary>
+    internal bool _overlayMode;
+
+    internal void OnFeedbackClicked(object sender, RoutedEventArgs e)
+    {
+        // the form sends what is typed to the community server: only with the privacy policy accepted
+        if (!PrivacyConsent.EnsureForUploadSwitch(_h.OwnerWindow))
+        {
+            return;
+        }
+
+        if (_feedbackWindow is not null)
+        {
+            _feedbackWindow.Activate();
+            return;
+        }
+
+        // the form of the hub: the meter window is hidden then and cannot be its owner
+        _feedbackWindow = new FeedbackWindow(MeterSettings.Load()) { Owner = _h.OwnerWindow };
+        if (_h.OwnerWindow is null)
+        {
+            _feedbackWindow.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        }
+
+        _feedbackWindow.Closed += (_, _) => _feedbackWindow = null;
+        _feedbackWindow.Show();
+    }
+
+    /// <summary>
+    /// Non-modal per the user's request ("Settings bitte als 2. Fenster öffnen") -- Show(), not
+    /// ShowDialog(), so AppCore stays interactive while Settings is open. SettingsWindow no
+    /// longer uses DialogResult for _h reason (see its Saved event remarks); applying the
+    /// settings here happens from that event instead of a ShowDialog() return value.
+    /// </summary>
+    internal void OnSettingsClicked(object sender, RoutedEventArgs e)
+    {
+        if (_settingsWindow is not null)
+        {
+            _settingsWindow.ShowModule(null);
+            _settingsWindow.Activate();
+            return;
+        }
+
+        OpenSettings(null);
+    }
+
+    /// <summary>A tool of the Tools menu: all tools share one window, the tools in the order of the menu on the left, the page of the chosen one on the right.</summary>
+    /// <summary>The overlay designer on or off (hotkey and menu): every overlay can be moved at once, see OverlayDesigner.</summary>
+    internal void ToggleOverlayDesigner()
+    {
+        OverlayDesigner.Toggle(() => ApplySettingsEverywhere(MeterSettings.Load()));
+    }
+
+    /// <summary>The button "Overlay designer" of the hub: the game comes to the front so the overlays can be placed over it, and the "Done" button of the designer brings the hub back. Only _h click moves windows; the hotkey does not.</summary>
+    internal void StartDesignerFromHub()
+    {
+        HubWindow? hub = _hubWindow;
+        if (OverlayDesigner.Active || hub is null)
+        {
+            ToggleOverlayDesigner(); // already on: the click switches it off, nothing moves
+            return;
+        }
+
+        bool wasOnTop = hub.Topmost;
+        ToggleOverlayDesigner();
+        OverlayDesigner.ReturnTo = activate =>
+        {
+            hub = _hubWindow ?? hub; // the interface may have been built again meanwhile (another language)
+            hub.Topmost = wasOnTop;
+            if (activate)
+            {
+                if (hub.WindowState == WindowState.Minimized)
+                {
+                    hub.WindowState = WindowState.Normal;
+                }
+
+                hub.Activate();
+            }
+        };
+        if (wasOnTop)
+        {
+            hub.Topmost = false; // otherwise it would stay in front of the game
+        }
+
+        GameWindow.BringToFront();
+    }
+
+    /// <summary>The close button of the new interface: ask whether to end the program or to put it into the system tray (unless the answer was kept with "do not ask again").</summary>
+    /// <summary>Brings the dashboard to the front (opens it when it is not there).</summary>
+    internal void ShowHub()
+    {
+        if (_hubWindow is { } hub)
+        {
+            hub.Show();
+            hub.WindowState = WindowState.Normal;
+            hub.Activate();
+        }
+        else
+        {
+            OnOpenHubClicked(_h, new RoutedEventArgs());
+        }
+    }
+
+    internal bool HubMayClose()
+    {
+        if (_h._hubForceClose || !_h._hubIsMain || AppCore.Headless || _hubWindow is not { } hub)
+        {
+            return true;
+        }
+
+        var settings = MeterSettings.Load();
+        int action = settings.HubCloseAction;
+        if (action == 0)
+        {
+            var loc = LocalizationManager.Instance;
+            bool remember = false;
+            var box = ThemedMessageBox.Build(hub, loc["Hub.Close.Text"], loc["Hub.Close.Title"], MessageBoxButton.YesNoCancel, MessageBoxImage.Question,
+                loc["Hub.Close.Remember"], on => remember = on, out var answer, (loc["Hub.Close.Tray"], loc["Hub.Close.Exit"], loc["Config.Cancel"]));
+            box.MinWidth = 0;
+            box.ShowDialog();
+            action = answer.Value switch { MessageBoxResult.Yes => 2, MessageBoxResult.No => 1, _ => 0 };
+            if (action == 0)
+            {
+                return false;
+            }
+
+            if (remember)
+            {
+                var fresh = MeterSettings.Load();
+                fresh.HubCloseAction = action;
+                fresh.Save();
+            }
+        }
+
+        if (action == 2 && _h._trayIcon is not null)
+        {
+            hub.Hide();
+            return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// The new interface is built again, in the same place and size, on the same tab and page. Its texts are read once when it is built, so a change of the language (in the settings or in the
+    /// first-start wizard) builds it anew. Closing the old one must not end the program.
+    /// </summary>
+    internal void ReopenHub()
+    {
+        if (_hubWindow is not { } old)
+        {
+            return;
+        }
+
+        Rect bounds = old.WindowState == WindowState.Normal ? new Rect(old.Left, old.Top, old.Width, old.Height) : old.RestoreBounds;
+        WindowState state = old.WindowState;
+        string sectionId = old.SectionId;
+        string? entryId = old.EntryId;
+        bool main = _h._hubIsMain;
+        _h._hubIsMain = false;
+        old.Close();
+        _hubWindow = null;
+        OnOpenHubClicked(_h, new RoutedEventArgs());
+        _h._hubIsMain = main;
+        if (_hubWindow is { } hub)
+        {
+            // the widgets over the game and in windows of their own were made from the sources of the old window: they are made again (the overlays by the controller, the windows in their places)
+            _h._widgetOverlays?.Dispose();
+            _h._widgetOverlays = new WidgetOverlayController(() => _hubWindow?.OverlaySources());
+            WidgetPopoutWindow.ReopenAll(hub.OverlaySources());
+
+            hub.WindowStartupLocation = WindowStartupLocation.Manual;
+            hub.Left = bounds.Left;
+            hub.Top = bounds.Top;
+            hub.Width = bounds.Width;
+            hub.Height = bounds.Height;
+            if (state == WindowState.Maximized)
+            {
+                hub.WindowState = WindowState.Maximized;
+            }
+
+            if (entryId is not null)
+            {
+                hub.SelectForRender(sectionId, entryId);
+            }
+        }
+    }
+
+    /// <summary>The language changed: when the open new interface was built in another one it is built again (a moment later, never inside the event that changed it, and not while the first-start wizard is open).</summary>
+    internal void OnLanguageChangedForHub(bool afterSave = false)
+    {
+        if (_hubWindow is not { } hub || (hub.BuiltLanguage == LocalizationManager.Instance.Language && hub.BuiltTheme == ThemeManager.Version) || _hubLanguageQueued || _h._firstStartWizardOpen)
+        {
+            return;
+        }
+
+        // while the settings of the client are open the page stays as it is (what is typed there is not lost); it is built again when the settings are saved or another page is chosen
+        if (!afterSave && hub.EntryId?.StartsWith("client.", StringComparison.Ordinal) == true)
+        {
+            return;
+        }
+
+        _hubLanguageQueued = true;
+        _h.Dispatcher.BeginInvoke(new Action(() =>
+        {
+            _hubLanguageQueued = false;
+            if (_hubWindow is { } open && (open.BuiltLanguage != LocalizationManager.Instance.Language || open.BuiltTheme != ThemeManager.Version))
+            {
+                ReopenHub();
+            }
+        }), DispatcherPriority.ApplicationIdle);
+    }
+
+    internal void OnOpenHubClicked(object sender, RoutedEventArgs e)
+    {
+        if (_hubWindow is { IsLoaded: true })
+        {
+            _hubWindow.Activate();
+            return;
+        }
+
+        _hubWindow = new HubWindow(
+            id => BuildToolPage(id),
+            tool =>
+            {
+                if (tool == "analyzer")
+                {
+                    _h.SessionData.OpenSessionManager();
+                }
+            },
+            () =>
+            {
+                ShowHub();
+            },
+            () => OpenSettings(null),
+            () =>
+            {
+                if (!_h.GameIsRunning())
+                {
+                    return new HubStatus(false, null, null, null);
+                }
+
+                var directory = _h._source?.Entities as Aion2.Aion2EntityDirectory;
+                var own = directory?.LocalCharacter;
+                string? className = own is null ? null : Aion2.Protocol.Aion2SkillNames.ClassFromCode(own.ClassCode);
+                string? server = own is { ServerId: > 0 } ? Aion2.Protocol.Aion2Servers.NameOf(own.ServerId) : null;
+                if (server is not null && server.StartsWith("Europe - ", StringComparison.Ordinal))
+                {
+                    server = server["Europe - ".Length..] + " (EU)";
+                }
+
+                return new HubStatus(own is not null, own?.Name, className, server);
+            });
+        // before the dashboard is built again with the sources: a widget that finds no list of the meter then would show a dash for good
+        _hubWindow.ConfirmClose = HubMayClose;
+        _hubWindow.MeterView = () => BuildMeterView();
+        _hubWindow.MeterSampleView = () => BuildMeterView(true); // the page of the meter in the hub: a sample while nothing is fought, the widget in front stays as it is
+        _hubWindow.ToggleDesigner = StartDesignerFromHub;
+        FarmMapLinks.OpenDesigner = StartDesignerFromHub;
+        FarmMapLinks.ShowDashboard = () => _hubWindow?.GoTo("dashboard", "overview");
+        _hubWindow.OpenFeedback = () => OnFeedbackClicked(_h, new RoutedEventArgs());
+        _hubWindow.PageChanged = () => OnLanguageChangedForHub();
+        _hubWindow.SetDashboardSources(() => _h._sessions.Sessions, AppVersion.Text);
+        // once: the recordings of earlier runs become the first entries of the history (a child process, in the background)
+        HistoryBuilder.Start(() => _h.Dispatcher.BeginInvoke(new Action(() => _hubWindow?.RefreshHistory())));
+        _h.StartGameLog();
+        _hubWindow.Closed += (_, _) =>
+        {
+            _hubWindow = null;
+            if (_h._hubIsMain)
+            {
+                _h.Exit();
+            }
+        };
+        _hubWindow.Show();
+        // the overlay mode puts the window into the taskbar; bringing it back from there is the window mode
+        _hubWindow.StateChanged += (_, _) =>
+        {
+            if (_overlayMode && _hubWindow is { WindowState: not WindowState.Minimized })
+            {
+                _h.Overlays.ToggleAllOverlays();
+            }
+        };
+        WidgetKind.MeterMode = () => (int)_h._mode;
+        WidgetKind.SetMeterMode = mode => _h.SetMode((AppCore.MeterMode)mode);
+        WidgetKind.MeterHasRows = () => _h._rows.Count > 0;
+        LudraGuideView.Provider = () => _h._liveSource?.Entities is Aion2.Aion2EntityDirectory guideDirectory ? BossForecast.BuildGuide(guideDirectory, DateTime.Now) : Array.Empty<GuideEntry>();
+        TargetPowerView.Provider = () => _h._liveSource?.Entities is Aion2.Aion2EntityDirectory directory ? TargetPowerView.Build(directory) : null;
+        _h._widgetOverlays ??= new WidgetOverlayController(() => _hubWindow?.OverlaySources());
+    }
+
+    /// <summary>The meter's list as the compact overlay draws it (class icon, name, the bar in the class colour, DPS), for the widget of the live meter: the same rows, the same look.</summary>
+    /// <summary>The list of the meter with five made-up players, shown on the meter's page while no fight is running (the real rows replace it as soon as there are any).</summary>
+    internal static System.Collections.ObjectModel.ObservableCollection<PlayerRow> MeterSampleRows()
+    {
+        var rows = new System.Collections.ObjectModel.ObservableCollection<PlayerRow>();
+        (string Name, string Cls, long Dmg, double Dps)[] sample =
+        {
+            ("Jinwoo", "Gladiator", 2_514_236, 8300), ("Goku", "Ranger", 2_168_400, 7100), ("Ichigo", "Sorcerer", 1_904_100, 6800), ("Naruto", "Cleric", 934_200, 3900), ("Tsubasa", "Spiritmaster", 540_800, 2100),
+        };
+        long total = sample.Sum(x => x.Dmg);
+        int rank = 0;
+        foreach (var x in sample)
+        {
+            rows.Add(new PlayerRow(++rank) { Name = x.Name, ClassName = x.Cls, Damage = x.Dmg, Dps = x.Dps, SharePercent = 100.0 * x.Dmg / total, FillPercent = 100.0 * x.Dmg / sample[0].Dmg, Rank = rank,
+                Faction = "Elyos", ShowCombatPower = true, CombatPower = 212_145 - rank * 9_300 });
+        }
+
+        return rows;
+    }
+
+    internal UIElement BuildMeterView(bool sampleWhenEmpty = false)
+    {
+        // the header of the meter overlay as it was: what is fought, how long it ran, the mode; below it the legend of the three numbers (the texts are the overlay's own, kept up to date by UpdateCompactOverlay)
+        TextBlock Bound(TextBlock source, double size, string brush, FontWeight? weight = null, HorizontalAlignment align = HorizontalAlignment.Left)
+        {
+            var text = new TextBlock { FontSize = size, HorizontalAlignment = align, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+            if (weight is { } w)
+            {
+                text.FontWeight = w;
+            }
+
+            text.SetResourceReference(TextBlock.ForegroundProperty, brush);
+            text.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(TextBlock.Text)) { Source = source });
+            return text;
+        }
+
+        DockPanel Head()
+        {
+            var header = new DockPanel { Margin = new Thickness(4, 0, 4, 4) };
+            TextBlock mode = Bound(_h.MeterRows.MeterHeader.Mode, 10, "Brush.OverlayText", FontWeights.Bold);
+            var modeTag = new Border { CornerRadius = new CornerRadius(3), Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(6, 0, 0, 0), Background = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF)), Child = mode };
+            DockPanel.SetDock(modeTag, Dock.Right);
+            header.Children.Add(modeTag);
+            TextBlock time = Bound(_h.MeterRows.MeterHeader.Time, 12, "Brush.Accent");
+            DockPanel.SetDock(time, Dock.Right);
+            header.Children.Add(time);
+            header.Children.Add(Bound(_h.MeterRows.MeterHeader.Target, 13, "Brush.OverlayText", FontWeights.Bold));
+            return header;
+        }
+
+        var legend = new Grid { Margin = new Thickness(4, 0, 4, 1) };
+        legend.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(24) });
+        legend.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        legend.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        legend.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(46) });
+        legend.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) });
+        var player = new TextBlock { Text = LocalizationManager.Instance["Main.Overlay.ColPlayer"], FontSize = 9 };
+        player.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextSubtle");
+        Grid.SetColumn(player, 1);
+        legend.Children.Add(player);
+        TextBlock rate = Bound(_h.MeterRows.MeterHeader.Rate, 9, "Brush.TextSubtle");
+        rate.Margin = new Thickness(6, 0, 0, 0);
+        Grid.SetColumn(rate, 2);
+        legend.Children.Add(rate);
+        TextBlock share = Bound(_h.MeterRows.MeterHeader.Share, 9, "Brush.TextSubtle", align: HorizontalAlignment.Right);
+        Grid.SetColumn(share, 3);
+        legend.Children.Add(share);
+        TextBlock total = Bound(_h.MeterRows.MeterHeader.Total, 9, "Brush.TextSubtle", align: HorizontalAlignment.Right);
+        Grid.SetColumn(total, 4);
+        legend.Children.Add(total);
+
+        System.Collections.ObjectModel.ObservableCollection<PlayerRow>? sampleRows = sampleWhenEmpty ? MeterSampleRows() : null;
+        var list = new QuietItemsControl { ItemsSource = _h._rows, ItemTemplate = MeterRowTemplates.Compact };
+        Grid.SetIsSharedSizeScope(list, true);
+        list.AddHandler(UIElement.MouseLeftButtonUpEvent, new MouseButtonEventHandler((sender, e) => { if ((e.OriginalSource as FrameworkElement)?.DataContext is PlayerRow row) { _h.Copying.ShowPlayerDetails(row); } }), true);
+        var compact = new StackPanel();
+        compact.Children.Add(Head());
+        compact.Children.Add(legend);
+        compact.Children.Add(list);
+        // the other look of the DPS overlay: one chip per player
+        var chipList = new QuietItemsControl { ItemsSource = _h._rows, ItemTemplate = MeterRowTemplates.Chip };
+        var sampleNote = new TextBlock { Text = LocalizationManager.Instance["Hub.Meter.SampleNote"], FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 8, 4, 0), Visibility = Visibility.Collapsed };
+        sampleNote.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
+        void ChooseRows()
+        {
+            // with no real rows the sample stands in (only on the page of the meter, not on the widget over the game)
+            bool useSample = sampleRows is not null && _h._rows.Count == 0;
+            System.Collections.IEnumerable source = useSample ? sampleRows! : _h._rows;
+            list.ItemsSource = source;
+            chipList.ItemsSource = source;
+            sampleNote.Visibility = useSample ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        System.Collections.Specialized.NotifyCollectionChangedEventHandler rowsChanged = (_, _) => ChooseRows();
+        ChooseRows();
+        // the header of the chips: what is fought, how long, the mode, and the legend over the columns the chips share (rank and symbol, name, DPS, total)
+        var chipLegend = new Grid { Margin = new Thickness(8, 0, 8, 1) };
+        chipLegend.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) });
+        chipLegend.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        chipLegend.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, SharedSizeGroup = "ChipDamage" });
+        var chipPlayer = new TextBlock { Text = LocalizationManager.Instance["Main.Overlay.ColPlayer"], FontSize = 9 };
+        chipPlayer.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextSubtle");
+        Grid.SetColumn(chipPlayer, 1);
+        chipLegend.Children.Add(chipPlayer);
+        // the damage and, directly under it, the DPS: both labels stand in the one right column of the chips
+        TextBlock chipTotal = Bound(_h.MeterRows.MeterHeader.Total, 9, "Brush.TextSubtle", align: HorizontalAlignment.Right);
+        TextBlock chipRate = Bound(_h.MeterRows.MeterHeader.Rate, 9, "Brush.TextSubtle", align: HorizontalAlignment.Right);
+        var chipNumbers = new StackPanel { Margin = new Thickness(12, 0, 0, 0) };
+        chipNumbers.Children.Add(chipTotal);
+        chipNumbers.Children.Add(chipRate);
+        Grid.SetColumn(chipNumbers, 2);
+        chipLegend.Children.Add(chipNumbers);
+        var chips = new StackPanel();
+        Grid.SetIsSharedSizeScope(chips, true); // the legend and the chips share their column widths
+        // the chips over the game show their rows only; the header and the legend are for placing the overlay in the designer
+        var chipHeader = new StackPanel { Visibility = OverlayDesigner.Active ? Visibility.Visible : Visibility.Collapsed };
+        chipHeader.Children.Add(Head());
+        chipHeader.Children.Add(chipLegend);
+        chips.Children.Add(chipHeader);
+        chips.Children.Add(chipList);
+
+        var body = new ContentControl();
+        string? shown = null;
+        void ApplyStyle()
+        {
+            string style = MeterSettings.Load().OverlayStyle;
+            if (style == shown)
+            {
+                return;
+            }
+
+            shown = style;
+            bool ownStyle = string.Equals(style, "Own", StringComparison.OrdinalIgnoreCase);
+            chipList.ItemTemplate = ownStyle ? OwnRowView.RowTemplate : _h.MeterRows._chipTemplate ?? MeterRowTemplates.Chip;
+            body.Content = style == "Chips" || ownStyle ? chips : compact;
+        }
+
+        ApplyStyle();
+        var styleTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        styleTimer.Tick += (_, _) => ApplyStyle();
+
+        // the mode and the look are chosen here, in the overlay designer, directly on the widget - not while the game is played
+        var choice = new StackPanel();
+        choice.Children.Add(OpacityPanel.ModeRow(LocalizationManager.Instance, () => (int)_h._mode, m => _h.SetMode((AppCore.MeterMode)m)));
+        choice.Children.Add(OpacityPanel.StyleRow(LocalizationManager.Instance));
+        var modeHost = new Border { Child = choice, Margin = new Thickness(4, 10, 4, 4), Visibility = OverlayDesigner.Active ? Visibility.Visible : Visibility.Collapsed };
+        Action showMode = () =>
+        {
+            modeHost.Visibility = OverlayDesigner.Active ? Visibility.Visible : Visibility.Collapsed;
+            chipHeader.Visibility = modeHost.Visibility;
+        };
+        Action follow = ApplyStyle;
+        var stack = new StackPanel();
+        stack.Loaded += (_, _) =>
+        {
+            OverlayDesigner.ActiveChanged += showMode;
+            WidgetKind.MeterModeChanged += follow;
+            _h._rows.CollectionChanged += rowsChanged;
+            ChooseRows();
+            showMode();
+            ApplyStyle();
+            styleTimer.Start();
+        };
+        stack.Unloaded += (_, _) =>
+        {
+            OverlayDesigner.ActiveChanged -= showMode;
+            WidgetKind.MeterModeChanged -= follow;
+            _h._rows.CollectionChanged -= rowsChanged;
+            styleTimer.Stop();
+        };
+        // the part of a row that is not the damage bar is see-through: the widget's own background (the design editor's colour) shows, not the dark overlay colour that suits the game
+        stack.Resources["Brush.OverlayBg"] = Brushes.Transparent;
+
+        stack.Children.Add(body);
+        stack.Children.Add(sampleNote);
+        stack.Children.Add(modeHost); // below the list, so the data always begins at the same place, with the designer on or off
+        return stack;
+    }
+
+    internal void OpenTool(string id)
+    {
+        if (PrivacyConsent.Restricted && !PrivacyConsent.RestrictedTools.Contains(id))
+        {
+            return;
+        }
+
+        if (_toolsWindow is null)
+        {
+            var loc = LocalizationManager.Instance;
+            var groups = ToolsWindow.Groups();
+            if (PrivacyConsent.Restricted)
+            {
+                groups = groups.Select(g => g.Where(t => PrivacyConsent.RestrictedTools.Contains(t.Id)).ToArray()).Where(g => g.Length > 0).ToArray();
+            }
+
+            _toolsWindow = new ToolsWindow(groups, id => BuildToolPage(id), tool =>
+            {
+                if (tool == "analyzer")
+                {
+                    _h.SessionData.OpenSessionManager();
+                }
+            }) { Owner = _h.OwnerWindow };
+            _toolsWindow.Closed += (_, _) => _toolsWindow = null;
+            _toolsWindow.Show();
+            WindowPlacement.AskIfNeeded(_h.OwnerWindow);
+        }
+
+        _toolsWindow.Select(id);
+        _toolsWindow.Activate();
+    }
+
+    internal void OpenSettingsPage(string module)
+    {
+        // from a page of the new interface the settings are its own tab, not a window
+        if (_hubWindow is { IsLoaded: true } hub)
+        {
+            hub.GoTo("tools", module.Length == 0 ? "client.hotkeys" : "client.general");
+            return;
+        }
+
+        if (_settingsWindow is null)
+        {
+            OpenSettings(null);
+        }
+
+        if (module.Length == 0)
+        {
+            _settingsWindow?.ShowHotkeysPage();
+        }
+        else
+        {
+            _settingsWindow?.ShowModule(module);
+        }
+
+        _settingsWindow?.Activate();
+    }
+
+    /// <summary>The page of one tool for the tools window; null when the tool is not available (headless, no capture yet). A page with an overlay switch also gets the pop-out button.</summary>
+    /// <summary>A panel of the settings window (never shown) as a page of a tool; every change is written a moment later. Null when the panel is not there.</summary>
+    internal UIElement? SettingsPanelTab(string panelName, Action<MeterSettings> applied, out Action cleanup)
+    {
+        cleanup = () => { };
+        var window = new SettingsWindow(MeterSettings.Load());
+        if (window.TakePanel(panelName) is not { } panel)
+        {
+            window.Close();
+            return null;
+        }
+
+        var body = new StackPanel { MinWidth = 560 };
+        body.Resources.MergedDictionaries.Add(window.Resources);
+        body.Children.Add(panel);
+        var save = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        void Save()
+        {
+            save.Stop();
+            var s = MeterSettings.Load();
+            window.ReadPanel(panelName, s);
+            s.Save();
+            applied(s);
+        }
+
+        save.Tick += (_, _) => Save();
+        void Changed(object sender, RoutedEventArgs e)
+        {
+            // ValueChanged also comes from the bars and scroll bars of a page (the live rows of the DPS meter page change theirs with every hit): only a slider is a setting
+            if (e.RoutedEvent == System.Windows.Controls.Primitives.RangeBase.ValueChangedEvent && e.OriginalSource is not Slider)
+            {
+                return;
+            }
+
+            save.Stop();
+            save.Start();
+        }
+
+        foreach (var routed in new[] { System.Windows.Controls.Primitives.ButtonBase.ClickEvent, System.Windows.Controls.Primitives.ToggleButton.CheckedEvent,
+            System.Windows.Controls.Primitives.ToggleButton.UncheckedEvent, System.Windows.Controls.Primitives.RangeBase.ValueChangedEvent,
+            System.Windows.Controls.Primitives.Selector.SelectionChangedEvent })
+        {
+            panel.AddHandler(routed, new RoutedEventHandler(Changed));
+        }
+
+        cleanup = () =>
+        {
+            if (save.IsEnabled)
+            {
+                Save();
+            }
+
+            window.Close();
+        };
+        return body;
+    }
+
+    /// <summary>The sessions that were saved to files (by hand, or the automatic saving) join the list once, newest 40, so old sessions can be looked at again.</summary>
+    internal void LoadSavedSessions()
+    {
+        if (_savedSessionsLoaded)
+        {
+            return;
+        }
+
+        _savedSessionsLoaded = true;
+        try
+        {
+            var files = new[] { SessionFile.DefaultDirectory, SessionFile.DefaultAutoFolder, MeterSettings.Load().SessionAutoSaveFolder }
+                .Where(d => !string.IsNullOrEmpty(d) && Directory.Exists(d)).Distinct()
+                .SelectMany(d => Directory.EnumerateFiles(d, "*" + SessionFile.Extension, SearchOption.TopDirectoryOnly))
+                .OrderByDescending(File.GetLastWriteTime).Take(40).ToList();
+            foreach (string file in files)
+            {
+                try
+                {
+                    SessionManagerWindow.Import(_h._sessions, SessionFile.Load(file));
+                }
+                catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or InvalidDataException or UnauthorizedAccessException)
+                {
+                    // a file that cannot be read stays out
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // no saved sessions
+        }
+    }
+
+    /// <summary>The content of a window that is never shown, as a page: the styles the window defined for its own controls go with it, the buttons keep the shared look (also when disabled).</summary>
+    internal static ToolPage TakeWithStyles(Window window)
+    {
+        UIElement? body = ThemedChrome.TakeContent(window);
+        if (body is FrameworkElement element)
+        {
+            element.Resources.MergedDictionaries.Add(window.Resources);
+            if (ControlStyles.Of(typeof(Button)) is Style shared)
+            {
+                var buttons = new Style(typeof(Button), shared);
+                buttons.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(10, 4, 10, 4)));
+                buttons.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(4, 0, 0, 0)));
+                element.Resources[typeof(Button)] = buttons;
+            }
+        }
+
+        return new ToolPage { Content = body ?? new Grid(), Cleanup = window.Close };
+    }
+
+    internal ToolPage? BuildToolPage(string module, bool inPopOut = false)
+    {
+        ToolPage? page = BuildToolPageContent(module);
+        if (!inPopOut && page?.Content is ModulePage modulePage)
+        {
+            modulePage.PopOut = () => OpenPopOut(module);
+        }
+
+        return page;
+    }
+
+    internal void OpenPopOut(string module, bool restore = false)
+    {
+        string title = ToolsWindow.Groups().SelectMany(g => g).FirstOrDefault(t => t.Id == module)?.Title ?? module;
+        PopOutWindow.Open(module, title, id => BuildToolPage(id, inPopOut: true), restore);
+    }
+
+    /// <summary>The tools that were popped out when the meter closed come back where they were (without taking the focus from the game); a place on a monitor that is gone asks what to do with the saved places.</summary>
+    internal void RestorePopOuts()
+    {
+        foreach (string id in MeterSettings.Load().PopOuts.Where(p => p.Value.Open).Select(p => p.Key).ToList())
+        {
+            if (!PrivacyConsent.Restricted || PrivacyConsent.RestrictedTools.Contains(id))
+            {
+                OpenPopOut(id, restore: true);
+            }
+        }
+    }
+
+    internal ToolPage? BuildToolPageContent(string module)
+    {
+        var loc = LocalizationManager.Instance;
+        Action<MeterSettings> applied = ApplySettingsEverywhere;
+        Action hotkeys = () => OpenSettingsPage("");
+        Action settingsPage = () => OpenSettingsPage(module);
+        // a tool that is a window of its own is shown by its content: the window is never shown and closed when the page goes away
+        ToolPage Hosted(Window window) => new() { Content = ThemedChrome.TakeContent(window) ?? new Grid(), Cleanup = window.Close };
+        if (module == "hub.sessions")
+        {
+            LoadSavedSessions();
+            // the sessions inside the new interface: the content of the session window (never shown); loading, saving and the analysis work as in the window
+            var manager = new SessionManagerWindow(_h._sessions)
+            {
+                ExtrasFor = _h.SessionData.ExtrasForSession,
+                AnalyzerFactory = _h.SessionData.BuildSessionAnalyzer,
+                DeathsFor = _h.SessionData.DeathsForSession,
+                CompareInHost = picked =>
+                {
+                    _pendingCompare = picked;
+                    _hubWindow?.GoTo("combat", "compare");
+                },
+            };
+            return TakeWithStyles(manager);
+        }
+
+        if (module == "hub.compare")
+        {
+            SessionInfo? first = _pendingCompare;
+            _pendingCompare = null;
+            var compare = new CompareWindow(_h._sessions, session => session.Extras ?? _h.SessionData.ExtrasForSession(session), file => SessionManagerWindow.Import(_h._sessions, file),
+                first is { Data.Events.Count: > 0 } ? new[] { first } : null);
+            return TakeWithStyles(compare);
+        }
+
+        if (module == "hub.replay")
+        {
+            if (HubWindow.PendingReplay is not { } replayData)
+            {
+                var none = new TextBlock { Text = loc["Hub.ReplayNone"], Margin = new Thickness(24), TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Left };
+                none.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
+                return new ToolPage { Content = none };
+            }
+
+            return TakeWithStyles(new FightReplayWindow(replayData));
+        }
+
+        if (module == "hub.live")
+        {
+            return LiveMeterPage.Build(_h._rows, () =>
+            {
+                ShowHub();
+            }, () => (int)_h._mode, mode => _h.SetMode((AppCore.MeterMode)mode), () => (_h._source?.Entities as Aion2.Aion2EntityDirectory)?.LocalCharacter is not null, row => _h.Copying.ShowPlayerDetails(row), _h._lastInstance, _h.CopyBossOfLastInstance);
+        }
+
+        if (module.StartsWith("hub.cfg.", StringComparison.Ordinal))
+        {
+            string tool = module["hub.cfg.".Length..];
+            var cleanups = new List<Action>();
+            UIElement? Panel(string name)
+            {
+                UIElement? body = SettingsPanelTab(name, applied, out Action cleanup);
+                cleanups.Add(cleanup);
+                return body;
+            }
+
+            if (tool is "petmap.pets" or "petmap.gather")
+            {
+                return ToolSettingsPage.PanelTab(Panel(tool == "petmap.pets" ? "PanelPets" : "PanelGather"), () =>
+                {
+                    foreach (Action cleanup in cleanups)
+                    {
+                        cleanup();
+                    }
+                });
+            }
+
+            CraftConfigWindow? craft = null;
+            UIElement? CraftBody()
+            {
+                craft = new CraftConfigWindow(() => _h._liveSource?.Entities as Aion2EntityDirectory);
+                return craft.TakeEmbedded();
+            }
+
+            return ToolSettingsPage.Build(tool, applied, Panel, CraftBody, () =>
+            {
+                foreach (Action cleanup in cleanups)
+                {
+                    cleanup();
+                }
+
+                craft?.CloseEmbedded();
+            });
+        }
+
+        if (module == "hub.client.NavHotkeys")
+        {
+            return new ToolPage { Content = ClientHotkeysPage.Build(applied) };
+        }
+
+        if (module == "hub.settings" || module.StartsWith("hub.client.", StringComparison.Ordinal))
+        {
+            // the settings inside the new interface: the content of the settings window (never shown); Save applies, as in the window
+            var settings = MeterSettings.Load();
+            string openedTheme = settings.Theme;
+            var window = new SettingsWindow(settings, null);
+            window.Saved += () =>
+            {
+                var onDisk = MeterSettings.Load();
+                if (settings.Theme == openedTheme)
+                {
+                    settings.Theme = onDisk.Theme;
+                }
+
+                settings.Save();
+                ApplySettingsEverywhere(settings);
+                OnLanguageChangedForHub(afterSave: true);
+            };
+            window.ResetRequested += () =>
+            {
+                MeterSettings.ResetToDefaults();
+                ApplySettingsEverywhere(MeterSettings.Load());
+                ReopenSettings(DateTime.UtcNow.AddSeconds(30));
+            };
+            window.UndoRequested += () =>
+            {
+                if (MeterSettings.UndoReset())
+                {
+                    ApplySettingsEverywhere(MeterSettings.Load());
+                }
+
+                ReopenSettings(null);
+            };
+            window.OpenToolRequested += OpenTool;
+            window.CopyStreamLinkRequested += _h.Stream.CopyStreamLink;
+            window.NewStreamKeyRequested += () =>
+            {
+                var current = MeterSettings.Load();
+                current.StreamOverlayKey = Streaming.StreamOverlayServer.NewKey();
+                current.Save();
+                _streamSettingsAt = DateTime.MinValue;
+                _h.Stream.StreamTick();
+                _h.Stream.CopyStreamLink();
+            };
+            return new ToolPage { Content = (module == "hub.settings" ? window.TakeEmbedded() : window.TakeEmbeddedPage(module["hub.client.".Length..])) ?? new Grid(), Cleanup = window.Close };
+        }
+
+        if (module.StartsWith("hub.char.", StringComparison.Ordinal))
+        {
+            // the pages of the character tabs in the new interface: the character window's own tab, shown without its window
+            if (_h._source?.Entities is not Aion2.Aion2EntityDirectory characterDirectory)
+            {
+                return null;
+            }
+
+            var characterWindow = new CharacterWindow(characterDirectory);
+            characterWindow.ShowTab(module["hub.char.".Length..]);
+            return Hosted(characterWindow);
+        }
+
+        switch (module)
+        {
+            case "checklist":
+                return Hosted(new ChecklistWindow());
+            case "weekpoints":
+                return Hosted(new WeekPointsWindow());
+            case "attributes":
+            {
+                var attributesPage = new AttributesPage(() => _h._liveSource?.Entities as Aion2EntityDirectory);
+                var attributesTool = new ToolPage { Content = attributesPage, Cleanup = attributesPage.Stop, CurrentTab = () => attributesPage.Tab };
+                attributesPage.TabChanged += attributesTool.RaiseTabChanged;
+                return attributesTool;
+            }
+
+            case "statcalc":
+            {
+                var calcPage = new StatCalcPage(() => _h._liveSource?.Entities as Aion2EntityDirectory, () => _h._aggregator.Events);
+                return new ToolPage { Content = calcPage, Cleanup = calcPage.Stop };
+            }
+
+            case "loot":
+            {
+                var lootPage = new LootPage(sampleWhenEmpty: true);
+                var page = new ModulePage(loc["Main.MenuTools.Loot"], lootPage, s => s.ShowLootOverlay, (s, v) => s.ShowLootOverlay = v, s => s.HotkeyLoot, hotkeys, settingsPage, applied);
+                return new ToolPage { Content = page, Cleanup = () => { page.Stop(); lootPage.Stop(); } };
+            }
+
+            case "craft":
+            {
+                var craftPage = new CraftPage(() => _h._liveSource?.Entities as Aion2EntityDirectory);
+                var craftModule = new ModulePage("", craftPage, s => s.ShowCraftOverlay, (s, v) => s.ShowCraftOverlay = v, s => s.HotkeyCraft, hotkeys, null, applied, null, craftPage.ModeBar);
+                return new ToolPage { Content = craftModule, Cleanup = () => { craftModule.Stop(); craftPage.Stop(); } };
+            }
+
+            case "assist":
+                return Hosted(new AssistWindow(() => _h._liveSource?.Entities as Aion2EntityDirectory));
+            case "dummy" when _h._dummy is not null:
+            {
+                var dummyWindow = new DummyTestWindow(_h._dummy, _h.Overlays.ToggleAllOverlays);
+                var dummyTool = new ToolPage { Content = ThemedChrome.TakeContent(dummyWindow) ?? new Grid(), Cleanup = dummyWindow.Close, CurrentTab = () => dummyWindow.Tab };
+                dummyWindow.TabChanged += dummyTool.RaiseTabChanged;
+                return dummyTool;
+            }
+
+            case "theme":
+            {
+                var editor = new ThemeEditorWindow(MeterSettings.Load());
+                editor.Saved += settings =>
+                {
+                    var current = MeterSettings.Load();
+                    current.Theme = settings.Theme;
+                    current.Save();
+                    ApplySettingsEverywhere(current);
+                };
+                return TakeWithStyles(editor); // with the window's styles: the buttons, choices and switches of the editor wear the theme
+            }
+
+            case "network" when _h._network is not null:
+            {
+                var view = _h._network.CreateView();
+                var networkBody = new StackPanel();
+                networkBody.Children.Add(view.DetachBody()!);
+                networkBody.Children.Add(new NetworkReportPanel());
+                var page = new ModulePage(loc["Settings.Nav.Network"], networkBody, s => s.ShowNetworkOverlay, (s, v) => s.ShowNetworkOverlay = v, s => s.HotkeyNetwork, hotkeys, settingsPage, applied);
+                return new ToolPage { Content = page, Cleanup = () => { page.Stop(); _h._network?.RemoveView(view); } };
+            }
+
+            case "boss" when _h._worldBoss is not null:
+            {
+                var view = _h._worldBoss.CreateView();
+                var page = new ModulePage(loc["Settings.Nav.Boss"], view.DetachBody()!, s => s.ShowBossOverlay, (s, v) => s.ShowBossOverlay = v, s => s.HotkeyWorldBoss, hotkeys, settingsPage, applied);
+                return new ToolPage { Content = page, Cleanup = () => { page.Stop(); _h._worldBoss?.RemoveView(view); } };
+            }
+
+            case "timetable":
+            {
+                var view = new TimetableWindow();
+                UIElement body = view.DetachView();
+                view.Refresh();
+                var page = new ModulePage(loc["Settings.Nav.Timetable"], body, s => s.ShowTimetable, (s, v) => s.ShowTimetable = v, s => s.HotkeyTimetable, hotkeys, settingsPage, applied, view.Refresh);
+                return new ToolPage { Content = page, Cleanup = () => { page.Stop(); view.Close(); } };
+            }
+
+            case "combat" when _h._combat is not null:
+            {
+                var views = _h._combat.CreateViews();
+                var stack = new StackPanel { Margin = new Thickness(0, 0, 0, 6) };
+                stack.Children.Add(ModulePage.Hint(loc["Combat.Page.SampleHint"]));
+                foreach (var (titleKey, view) in views)
+                {
+                    // the elements are drawn as they look; showing, hiding and placing them is the overlay designer's job
+                    stack.Children.Add(ModulePage.Caption(loc[titleKey]));
+                    stack.Children.Add(view.DetachBody()!);
+                }
+
+                var page = new ModulePage(loc["Settings.Nav.Combat"], stack, s => s.CombatOverlayAny, (s, v) => s.ShowBossHp = s.CombatShowBossCast = s.CombatShowTargetOfTarget = v, s => s.HotkeyCombatOverlay, hotkeys, settingsPage, applied);
+                return new ToolPage { Content = page, Cleanup = () => { page.Stop(); _h._combat?.RemoveViews(views.Select(v => v.View)); } };
+            }
+
+            case "petmap":
+            {
+                _h._petMapController ??= new PetMapController(() => _h._source?.Entities as Aion2EntityDirectory);
+                var (map, list) = _h._petMapController.CreateViews();
+                var stack = new StackPanel();
+                stack.Children.Add(ModulePage.Caption(loc["Settings.PetMap.CardMap"]));
+                stack.Children.Add(map.DetachBody()!);
+                stack.Children.Add(ModulePage.Caption(loc["Settings.PetMap.CardList"]));
+                stack.Children.Add(list.DetachBody()!);
+                var page = new ModulePage(loc["Settings.Nav.PetMap"], stack, s => s.ShowPetMap, (s, v) => s.PetMapShowMap = s.PetMapShowList = v, s => s.HotkeyPetMap, hotkeys, null, applied);
+                return new ToolPage
+                {
+                    Content = page,
+                    Cleanup = () =>
+                    {
+                        page.Stop();
+                        _h._petMapController?.RemoveViews(map, list);
+                        if (!MeterSettings.Load().ShowPetMap && _h._petMapController is { HasViews: false, CubeMapOverride: false })
+                        {
+                            _h._petMapController.Dispose();
+                            _h._petMapController = null;
+                        }
+                    },
+                };
+            }
+
+            case "petmap.pets":
+            case "petmap.gather":
+            {
+                // the settings of the map's pets / collectibles: the panel of the settings window (never shown) as a page here; every change is kept a moment later
+                UIElement? panelBody = SettingsPanelTab(module == "petmap.pets" ? "PanelPets" : "PanelGather", applied, out Action panelCleanup);
+                if (panelBody is null)
+                {
+                    return null;
+                }
+
+                var page = new ModulePage(module == "petmap.pets" ? loc["Settings.Nav.Pets"] : loc["Settings.Nav.Gather"], panelBody, s => s.ShowPetMap, (s, v) => s.ShowPetMap = v, s => s.HotkeyPetMap, hotkeys, null, applied);
+                return new ToolPage { Content = page, Cleanup = () => { page.Stop(); panelCleanup(); } };
+            }
+
+            case "stream":
+            {
+                var status = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) };
+                status.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
+                var copy = new Button { Content = loc["Settings.Stream.Copy"], HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(10, 2, 10, 2) };
+                copy.Click += (_, _) => _h.Stream.CopyStreamLink();
+                var stack = new StackPanel { Margin = new Thickness(0, 4, 0, 0) };
+                stack.Children.Add(status);
+                stack.Children.Add(copy);
+                void Show()
+                {
+                    status.Text = _h._streamServer is { Running: true } server
+                        ? server.Url + "\n" + string.Format(loc["Stream.Clients"], server.ClientCount)
+                        : loc["Stream.NotRunning"];
+                    copy.IsEnabled = _h._streamServer is { Running: true };
+                }
+
+                Show();
+                var page = new ModulePage(loc["Settings.Nav.Stream"], stack, s => s.StreamOverlayOn, (s, v) => s.StreamOverlayOn = v, null, hotkeys, settingsPage, applied, Show);
+                return new ToolPage { Content = page, Cleanup = page.Stop };
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Opens the settings window; <paramref name="undoUntil"/> adds "Undo reset" to it (after a reset).</summary>
+    internal void OpenSettings(DateTime? undoUntil)
+    {
+        var settings = MeterSettings.Load();
+        string openedTheme = settings.Theme;
+        _settingsWindow = new SettingsWindow(settings, undoUntil) { Owner = _h.OwnerWindow };
+        _settingsWindow.Saved += () =>
+        {
+            // the theme editor may have chosen a theme since _h window opened
+            var onDisk = MeterSettings.Load();
+            if (settings.Theme == openedTheme)
+            {
+                settings.Theme = onDisk.Theme; // not changed in _h window: keep what the theme editor saved meanwhile
+            }
+
+            settings.Save();
+            ApplySettingsEverywhere(settings);
+        };
+        _settingsWindow.ResetRequested += () =>
+        {
+            MeterSettings.ResetToDefaults();
+            ApplySettingsEverywhere(MeterSettings.Load());
+            ReopenSettings(DateTime.UtcNow.AddSeconds(30));
+        };
+        _settingsWindow.UndoRequested += () =>
+        {
+            if (MeterSettings.UndoReset())
+            {
+                ApplySettingsEverywhere(MeterSettings.Load());
+            }
+            ReopenSettings(null);
+        };
+        _settingsWindow.OpenToolRequested += OpenTool;
+        _settingsWindow.CopyStreamLinkRequested += _h.Stream.CopyStreamLink;
+        _settingsWindow.NewStreamKeyRequested += () =>
+        {
+            var current = MeterSettings.Load();
+            current.StreamOverlayKey = Streaming.StreamOverlayServer.NewKey();
+            current.Save();
+            _streamSettingsAt = DateTime.MinValue; // the server restarts with the new key at the next look
+            _h.Stream.StreamTick();
+            _h.Stream.CopyStreamLink();
+        };
+        _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+        _settingsWindow.Show();
+    }
+
+    internal void ReopenSettings(DateTime? undoUntil)
+    {
+        _settingsWindow?.Close();
+        OpenSettings(undoUntil);
+    }
+
+    /// <summary>What has to follow when the settings change: the look, the hotkeys, the overlays and the capture.</summary>
+    internal void ApplySettingsEverywhere(MeterSettings settings)
+    {
+        if (settings.Language.Length > 0)
+        {
+            LocalizationManager.Instance.Language = settings.Language;
+        }
+        else
+        {
+            LocalizationManager.Instance.UseSystemLanguage();
+        }
+
+        Aion2.Capture.DebugRecording.Enabled = settings.DebugRecording;
+        Aion2.Capture.LoginCapture.Enabled = settings.ShareLoginWithLegion;
+        ThemeManager.Apply(Application.Current, settings); // repaints every open window
+        OnLanguageChangedForHub(afterSave: true); // the shell of the new interface paints itself once: built again when the look changed
+        foreach (PlayerRow row in _h._rows)
+        {
+            row.RefreshClassBrush(); // the own bar colour may have changed
+        }
+        ToolSwitch.Enforce(settings);
+        _h.Overlays.ApplyHotkeys(settings); // possibly changed keys
+        _h.Overlays.ApplyTimetable(settings);
+        _h.Overlays.ApplyPetFarm(settings);
+        _h.Overlays.ApplyHotkeyOverlay(settings);
+        _h._widgetOverlays?.Tick();
+        _h.SessionData.ExitHistoryMode(); // a viewed past fight must not survive a source change underneath it
+        if (settings.CaptureAdapterId != _h._captureAdapterInUse)
+        {
+            _h.StartCapture(settings); // only a new network adapter needs a new capture: a restart forgets the map, the position and the pets of the running game
+        }
+        _h.RefreshCharacterSettings(settings); // possibly a new/changed character list or active one
+        _h.RefreshRows();
+    }
+
+    /// <summary>The hotkey and the tray entry that hid the old meter window: they hide the interface (the hub window) or bring it back.</summary>
+    internal void ToggleHubVisible()
+    {
+        if (_hubWindow is { IsVisible: true } hub)
+        {
+            hub.Hide();
+        }
+        else
+        {
+            _h.TrayUpdates.ShowFromTray();
+        }
+    }
+}

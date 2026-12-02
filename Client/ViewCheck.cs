@@ -45,7 +45,7 @@ internal static class ViewCheck
         var app = new System.Windows.Application();
         var settings = Ui.MeterSettings.Load();
         Ui.ThemeManager.Apply(app, settings.Theme, settings.FontSize);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
 
         int failures = 0;
         foreach (string path in files)
@@ -58,6 +58,92 @@ internal static class ViewCheck
         Environment.Exit(failures == 0 ? 0 : 1);
     }
 
+    /// <summary><c>aion2-livemeter-picture &lt;recording.jsonl&gt; &lt;out.png&gt; [--look Compact|Chips|Own] [--tick SECONDS]</c>: plays the recording to the moment with most events and draws the live meter
+    /// widget as the interface and the overlay show it (real rows, never a window, throw-away data folder).</summary>
+    public static void RunLiveMeterPicture(string[] args)
+    {
+        if (args.Length < 3)
+        {
+            Console.WriteLine("Usage: AionDPS aion2-livemeter-picture <recording.jsonl> <out.png> [--look Compact|Chips|Own] [--tick SECONDS]");
+            return;
+        }
+
+        string look = args.SkipWhile(a => a != "--look").Skip(1).FirstOrDefault() ?? "Compact";
+        int tickSeconds = OptionValue(args, "--tick", 2);
+        string dataDir = Path.Combine(Path.GetTempPath(), "aiondps-livemeter-picture");
+        Directory.CreateDirectory(dataDir);
+        Environment.SetEnvironmentVariable("AIONDPS_DATA_DIR", dataDir);
+        Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });
+        Ui.AppCore.Headless = true;
+        var app = new System.Windows.Application();
+        app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+        var settings = Ui.MeterSettings.Load();
+        settings.OverlayStyle = look;
+        settings.Save();
+        Ui.ThemeManager.Apply(app, settings);
+        if (Environment.GetEnvironmentVariable("AIONDPS_LANG") is { Length: > 0 } language)
+        {
+            Ui.LocalizationManager.Instance.Language = language;
+        }
+
+        var scout = Play(args[1], tickSeconds, int.MaxValue, _ => { });
+        scout.Source.Dispose();
+        var played = Play(args[1], tickSeconds, scout.PeakTick, _ => { });
+        var type = typeof(Ui.AppCore);
+        var view = played.Window.Hub.BuildMeterView(false);
+        var panel = new System.Windows.Controls.Border { Width = 440, Padding = new System.Windows.Thickness(14), Child = view };
+        panel.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, "Brush.Panel");
+        var host = new System.Windows.Controls.ContentControl { Content = panel };
+        host.Measure(new System.Windows.Size(440, double.PositiveInfinity));
+        host.Arrange(new System.Windows.Rect(host.DesiredSize));
+        host.UpdateLayout();
+        int w = (int)Math.Ceiling(host.DesiredSize.Width), h = (int)Math.Ceiling(host.DesiredSize.Height);
+        int scale = int.TryParse(Environment.GetEnvironmentVariable("AIONDPS_RENDER_SCALE"), out int sc) && sc is >= 1 and <= 4 ? sc : 2;
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(w * scale, h * scale, 96 * scale, 96 * scale, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(host);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using (var file = File.Create(args[2]))
+        {
+            encoder.Save(file);
+        }
+
+        var rows = (System.Collections.IList)type.GetField("_rows", Flags)!.GetValue(played.Window)!;
+        Console.WriteLine($"aion2-livemeter-picture: {rows.Count} rows, look {look}, wrote {args[2]}");
+        Environment.Exit(0);
+    }
+
+    /// <summary><c>aion2-core-check</c>: the core without a window of the program - the message sink (what hotkeys and the tray symbol hang on) gets a handle, the hotkey listener
+    /// attaches to it, the core is made and stopped. Nothing is registered with Windows, nothing is shown.</summary>
+    public static void RunCoreCheck()
+    {
+        string dataDir = Path.Combine(Path.GetTempPath(), "aiondps-core-check");
+        Directory.CreateDirectory(dataDir);
+        Environment.SetEnvironmentVariable("AIONDPS_DATA_DIR", dataDir);
+        Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });
+        Ui.AppCore.Headless = true;
+        bool ok = true;
+        void Check(string what, bool good)
+        {
+            Console.WriteLine($"  -> {what}: {good}");
+            ok &= good;
+        }
+
+        using (var sink = new Ui.MessageSink())
+        {
+            Check("the message sink has a handle and no window of the program is open", sink.Handle != IntPtr.Zero && (System.Windows.Application.Current?.Windows.Count ?? 0) == 0);
+            using var hotkeys = new Ui.GlobalHotkeys(sink);
+            Check("the hotkey listener attaches to the sink", true);
+        }
+
+        var core = new Ui.AppCore();
+        Check("the core is made without a window and has its dispatcher", core.Dispatcher is not null && core.OwnerWindow is null);
+        core.Stop();
+        Check("the core stops again", true);
+        Console.WriteLine(ok ? "aion2-core-check: ALL CHECKS PASSED" : "aion2-core-check: FAILED");
+        Environment.Exit(ok ? 0 : 1);
+    }
+
     private static int OptionValue(string[] args, string name, int fallback)
     {
         int at = Array.IndexOf(args, name);
@@ -68,10 +154,10 @@ internal static class ViewCheck
 
     /// <summary>A window fed with the recording up to tick <paramref name="stopAtTick"/>; also the tick at which the list of events was longest
     /// (a map change empties it, so the end of a recording is rarely the interesting part).</summary>
-    private static (Ui.MainWindow Window, Aion2PacketCombatSource Source, int PeakTick, int PeakCount, long Segments) Play(string path, int tickSeconds, int stopAtTick, Action<string> say)
+    private static (Ui.AppCore Window, Aion2PacketCombatSource Source, int PeakTick, int PeakCount, long Segments) Play(string path, int tickSeconds, int stopAtTick, Action<string> say)
     {
-        var type = typeof(Ui.MainWindow);
-        var window = new Ui.MainWindow();
+        var type = typeof(Ui.AppCore);
+        var window = new Ui.AppCore();
         // The constructor starts the real capture; this run reads the recording only.
         (type.GetField("_liveSource", Flags)!.GetValue(window) as IDisposable)?.Dispose();
         var source = new Aion2PacketCombatSource(Aion2Protocol.Load());
@@ -128,7 +214,7 @@ internal static class ViewCheck
     private static int CheckRecording(string path, int maxTargets, int tickSeconds, Action<string> say)
     {
         say($"=== {Path.GetFileName(path)} ({new FileInfo(path).Length / 1048576.0:F1} MB)");
-        var type = typeof(Ui.MainWindow);
+        var type = typeof(Ui.AppCore);
         var load = Stopwatch.StartNew();
         var scout = Play(path, tickSeconds, int.MaxValue, say);
         scout.Source.Dispose();

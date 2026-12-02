@@ -33,7 +33,7 @@ public partial class SettingsWindow : Window
         ApplyView();
         ShowUndo(undoUntil);
 
-        // Same saved-size pattern as MainWindow's own RestoreWindowGeometry/SaveWindowGeometry.
+        // Same saved-size pattern as AppCore's own RestoreWindowGeometry/SaveWindowGeometry.
         // Position stays CenterOwner (see the XAML), not restored here.
         if (settings.SettingsWindowWidth is double width && settings.SettingsWindowHeight is double height)
         {
@@ -41,7 +41,7 @@ public partial class SettingsWindow : Window
             Height = height;
         }
 
-        // Same GDI decode as MainWindow's own AppIconImage - see its remarks on why a plain
+        // Same GDI decode as AppCore's own AppIconImage - see its remarks on why a plain
         // pack://siteoforigin Source doesn't render this specific .ico at all.
         try
         {
@@ -207,7 +207,7 @@ public partial class SettingsWindow : Window
     private void PopulateCaptureAdapters(string? saved)
     {
         var adapters = AionDPS.Aion2.Capture.CaptureAdapters.List();
-        string auto = MainWindow.Headless ? "Automatic (Ethernet, 192.168.1.20)" // the pictures of the render modes show a made-up address, not the PC's own
+        string auto = AppCore.Headless ? "Automatic (Ethernet, 192.168.1.20)" // the pictures of the render modes show a made-up address, not the PC's own
             : AionDPS.Aion2.Capture.CaptureAdapters.Recommended(adapters) is { } rec ? $"Automatic ({rec.Name}, {rec.Ipv4})" : "Automatic";
         CaptureAdapterBox.Items.Add(new ComboBoxItem { Content = auto, Tag = "" });
         CaptureAdapterBox.Items.Add(new ComboBoxItem { Content = "All adapters", Tag = AionDPS.Aion2.Capture.CaptureAdapters.AllAdapters });
@@ -996,7 +996,7 @@ public partial class SettingsWindow : Window
         _settings.StreamShowNames = StreamShowNamesBox.IsChecked ?? false;
         _settings.StreamOverlayNetwork = StreamNetworkBox.IsChecked ?? true;
         _settings.StreamOverlayPort = int.TryParse(StreamPortBox.Text, out int streamPort) && streamPort is >= 1024 and <= 65000 ? streamPort : Streaming.StreamOverlayServer.DefaultPort;
-        _settings.StreamOverlayKey = MeterSettings.Load().StreamOverlayKey; // made and renewed by MainWindow, never by this copy
+        _settings.StreamOverlayKey = MeterSettings.Load().StreamOverlayKey; // made and renewed by AppCore, never by this copy
         _settings.CaptureAdapterId = (CaptureAdapterBox.SelectedItem as ComboBoxItem)?.Tag as string is { Length: > 0 } adapterTag ? adapterTag : null;
 
         foreach (var (title, field) in _contentFields)
@@ -1012,7 +1012,7 @@ public partial class SettingsWindow : Window
     /// <summary>
     /// Fired on Save (the window stays open) -- replaces the old ShowDialog()/DialogResult flow, per
     /// the user's request that Settings open as an independent second window instead of a modal
-    /// blocking MainWindow (Show(), not ShowDialog(), from MainWindow.OnSettingsClicked). Setting
+    /// blocking AppCore (Show(), not ShowDialog(), from AppCore.OnSettingsClicked). Setting
     /// DialogResult only works for a window actually shown via ShowDialog() -- doing it here would
     /// throw at runtime the moment Show() is used instead, hence this event instead.
     /// </summary>
@@ -1034,13 +1034,13 @@ public partial class SettingsWindow : Window
     private void OnMinimizeClicked(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
 
     /// <summary>Saves size regardless of Save/Cancel/titlebar-✕/Alt-F4 - all of them end up here,
-    /// same reasoning as MainWindow's own OnClosing/SaveWindowGeometry. Deliberately a FRESH
+    /// same reasoning as AppCore's own OnClosing/SaveWindowGeometry. Deliberately a FRESH
     /// MeterSettings.Load() rather than writing through _settings (this dialog's own working copy,
     /// which Cancel must NOT persist to disk) - only the size field changes, exactly like
-    /// MainWindow's own geometry save stays decoupled from whatever else might be in flight.
+    /// AppCore's own geometry save stays decoupled from whatever else might be in flight.
     /// RestoreBounds (not Width/Height directly) so closing while minimized/maximized doesn't
     /// persist that transient state as if it were the normal size - CanResizeWithGrip allows
-    /// maximizing too, same as MainWindow's own.</summary>
+    /// maximizing too, same as AppCore's own.</summary>
     private string? _baseline;
     private bool _allowClose;
 
@@ -1328,13 +1328,13 @@ public partial class SettingsWindow : Window
 
     private void OnNewStreamKeyClicked(object sender, RoutedEventArgs e) => NewStreamKeyRequested?.Invoke();
 
-    /// <summary>Raised by the button next to the count of boss fights that were not uploaded; MainWindow opens the history with only those.</summary>
+    /// <summary>Raised by the button next to the count of boss fights that were not uploaded; AppCore opens the history with only those.</summary>
 
 
-    /// <summary>Raised when the player confirmed "reset to defaults"; MainWindow does it and opens this window again, with the undo.</summary>
+    /// <summary>Raised when the player confirmed "reset to defaults"; AppCore does it and opens this window again, with the undo.</summary>
     public event Action? ResetRequested;
 
-    /// <summary>Raised by "Undo reset"; MainWindow puts the settings back and opens this window again.</summary>
+    /// <summary>Raised by "Undo reset"; AppCore puts the settings back and opens this window again.</summary>
     public event Action? UndoRequested;
 
     private System.Windows.Threading.DispatcherTimer? _resetTimer;

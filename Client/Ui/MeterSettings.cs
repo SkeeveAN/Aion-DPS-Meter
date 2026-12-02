@@ -57,7 +57,7 @@ public sealed class MeterSettings
     /// CheckForUpdates already gets, so "how I last left it" is what a fresh launch restores.</summary>
     public bool AlwaysOnTopOnStartup { get; set; }
 
-    /// <summary>MainWindow's size/position, saved on close and restored on next launch -- found
+    /// <summary>AppCore's size/position, saved on close and restored on next launch -- found
     /// necessary by the user, who resized the window and had it reset every restart. All four
     /// null (fresh install / older settings file) means "use the XAML default", not "0x0 at the
     /// origin".</summary>
@@ -68,15 +68,15 @@ public sealed class MeterSettings
 
     /// <summary>Settings window's own size, saved on close - per the user, who resized it (the
     /// Characters tab needs real room) and had it reset every time. Position isn't remembered on
-    /// purpose: it always opens CenterOwner'd on MainWindow instead, which stays correct
-    /// regardless of where MainWindow itself currently is; only WindowWidth/Height above (the
+    /// purpose: it always opens CenterOwner'd on AppCore instead, which stays correct
+    /// regardless of where AppCore itself currently is; only WindowWidth/Height above (the
     /// MAIN window) also remember position, since that one has nothing to center against.</summary>
     public double? SettingsWindowWidth { get; set; }
     public double? SettingsWindowHeight { get; set; }
 
 
     /// <summary>Whether the meter asks GitHub for a newer release -- at startup and every five
-    /// minutes while it runs (see MainWindow's update timer). Default on, but a real switch and
+    /// minutes while it runs (see AppCore's update timer). Default on, but a real switch and
     /// not a decorative one: this is the program's only outbound network call, and the README
     /// promises that nothing leaves the machine, so anyone who wants that promise kept literally
     /// can turn it off. The "Check for updates" menu item still works when it is off -- that one
@@ -89,7 +89,7 @@ public sealed class MeterSettings
     public string FeedbackEmail { get; set; } = "";
 
     /// <summary>Whether the own character profile is uploaded by itself a few seconds after a login
-    /// (see MainWindow.ScheduleOwnProfileUpload), so the player can be found on the website. Off by
+    /// (see AppCore.ScheduleOwnProfileUpload), so the player can be found on the website. Off by
     /// default, like the boss upload: without an opt-in no game data leaves the PC. The manual upload
     /// button works either way.</summary>
     public bool AutoUploadProfile { get; set; }
@@ -104,11 +104,11 @@ public sealed class MeterSettings
 
     public string HotkeyClear { get; set; } = "Ctrl+Alt+X";
 
-    /// <summary>Uploads the current boss, like the Upload button (see MainWindow.OnUploadCurrentBossClicked).</summary>
+    /// <summary>Uploads the current boss, like the Upload button (see AppCore.OnUploadCurrentBossClicked).</summary>
     public string HotkeyUploadBoss { get; set; } = "Ctrl+Alt+U";
 
     /// <summary>Whether a boss fight is uploaded by itself a few seconds after the boss died (see
-    /// MainWindow.ScheduleBossUpload). Off by default: unlike the own profile, it sends fight data
+    /// AppCore.ScheduleBossUpload). Off by default: unlike the own profile, it sends fight data
     /// without a click, so the player opts in.</summary>
     public bool AutoUploadBoss { get; set; }
 
@@ -321,7 +321,7 @@ public sealed class MeterSettings
     /// <summary>The overlays step aside while a game menu is open (the game shows the mouse cursor then). Only works in the control mode that hides the cursor while playing; off until switched on.</summary>
     public bool HideDuringMenus { get; set; }
 
-    /// <summary>The table follows the boss being fought: only its damage is shown while it is attacked, for 10 s after its death, then everything again (see MainWindow.FollowBossAutomatically). The whole fight is recorded either way. Off until switched on.</summary>
+    /// <summary>The table follows the boss being fought: only its damage is shown while it is attacked, for 10 s after its death, then everything again (see AppCore.FollowBossAutomatically). The whole fight is recorded either way. Off until switched on.</summary>
     public bool AutoBossView { get; set; }
 
     /// <summary>Seconds the dead boss stays on screen before the table shows everything again (see <see cref="AutoBossView"/>).</summary>
@@ -520,9 +520,6 @@ public sealed class MeterSettings
     /// was never a deliberate choice, and its saved value is dropped.</summary>
     public bool AutoResetEnabled { get; set; }
 
-    /// <summary>Open the new interface (the hub window) when the program starts.</summary>
-    public bool OpenHubAtStart { get; set; } = true;
-
     /// <summary>Seconds without damage after which the next fight starts from zero (1 to 600).</summary>
     public int AutoResetSeconds { get; set; } = 10;
 
@@ -531,7 +528,7 @@ public sealed class MeterSettings
     /// Mode menu.</summary>
     public string ViewScope { get; set; } = "Group";
 
-    /// <summary>Goes round all modes: damage, healing, damage taken, All in One, All in One Compact (see MainWindow.NextMode).</summary>
+    /// <summary>Goes round all modes: damage, healing, damage taken, All in One, All in One Compact (see AppCore.NextMode).</summary>
     public string HotkeyMode { get; set; } = "Ctrl+Alt+M";
 
     /// <summary>The hotkey overlay (see HotkeyOverlayWindow): a movable, transparent list of the hotkeys. Off until switched on; the ids of the

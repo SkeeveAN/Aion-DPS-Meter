@@ -44,10 +44,10 @@ internal static class SessionSim
         var app = new System.Windows.Application();
         var settings = Ui.MeterSettings.Load();
         Ui.ThemeManager.Apply(app, settings.Theme, settings.FontSize);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
 
-        var type = typeof(Ui.MainWindow);
-        var window = new Ui.MainWindow();
+        var type = typeof(Ui.AppCore);
+        var window = new Ui.AppCore();
         (type.GetField("_liveSource", Flags)!.GetValue(window) as IDisposable)?.Dispose();
         var source = new Aion2PacketCombatSource(Aion2Protocol.Load());
         type.GetField("_source", Flags)!.SetValue(window, source);
@@ -58,8 +58,8 @@ internal static class SessionSim
         var pvpField = type.GetField("_pvpOnly", Flags)!;
         var sessions = (History.SessionRecorder)type.GetField("_sessions", Flags)!.GetValue(window)!;
         var rows = (System.Collections.Generic.IEnumerable<Ui.PlayerRow>)type.GetField("_rows", Flags)!.GetValue(window)!;
-        var showLive = type.GetMethod("ShowLiveViewFromMenu", Flags)!;
-        var showPast = type.GetMethod("ShowPastSession", Flags)!;
+        var showLive = typeof(Ui.SessionDataService).GetMethod("ShowLiveViewFromMenu", Flags)!;
+        var showPast = typeof(Ui.SessionDataService).GetMethod("ShowPastSession", Flags)!;
         var viewType = type.GetNestedType("SessionView", System.Reflection.BindingFlags.NonPublic)!;
 
         string Rows() => string.Join("; ", rows.Select(r => $"{r.Name} dmg {r.Damage:N0} dps {r.Dps:N0} taken {r.DamageTaken:N0}")) is { Length: > 0 } s ? s : "(empty)";
@@ -81,11 +81,11 @@ internal static class SessionSim
             Say($"[{when}] session now: {(current is null ? "none" : Ui.SessionLabels.NameOf(current) + " #" + current.Number)}, finished: {sessions.Sessions.Count(s => !s.IsOpen)}");
             foreach (string view in new[] { "Current", "All" })
             {
-                showLive.Invoke(window, new[] { Enum.Parse(viewType, view) });
+                showLive.Invoke(window.SessionData, new[] { Enum.Parse(viewType, view) });
                 Show($"live, view {view}");
             }
 
-            showLive.Invoke(window, new[] { Enum.Parse(viewType, "Current") });
+            showLive.Invoke(window.SessionData, new[] { Enum.Parse(viewType, "Current") });
         }
 
         DateTime bucketStart = DateTime.MinValue;
@@ -138,7 +138,7 @@ internal static class SessionSim
             Say($"  #{session.Number} {Ui.SessionLabels.NameOf(session)} {Ui.SessionLabels.TimeSpanOf(session)}: {session.Data.Events.Count} event(s)");
             try
             {
-                showPast.Invoke(window, new object[] { session });
+                showPast.Invoke(window.SessionData, new object[] { session });
                 Show("past session");
             }
             catch (Exception ex)
@@ -147,7 +147,7 @@ internal static class SessionSim
                 Say("    " + string.Join(" | ", ((ex.InnerException ?? ex).StackTrace ?? "").Split('\n').Take(4).Select(l => l.Trim())));
             }
 
-            showLive.Invoke(window, new[] { Enum.Parse(viewType, "Current") });
+            showLive.Invoke(window.SessionData, new[] { Enum.Parse(viewType, "Current") });
         }
 
         source.Dispose();

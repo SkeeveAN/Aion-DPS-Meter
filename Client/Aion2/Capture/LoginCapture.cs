@@ -7,7 +7,7 @@ namespace AionDPS.Aion2.Capture;
 /// <summary>
 /// The login traffic of the character that just logged in: the game server's segments of the last <see cref="SeedSeconds"/> seconds (the login
 /// starts before the game names the character) and of the <see cref="ExtraSeconds"/> that follow, held in memory. It only ever runs while the
-/// setting "share my login with the legion" is on - a switch only members of Akatsuki on Kaisinel get to see (see MainWindow.IsLoginShareEligible) -
+/// setting "share my login with the legion" is on - a switch only members of Akatsuki on Kaisinel get to see (see AppCore.IsLoginShareEligible) -
 /// and goes nowhere unless the character is still in that legion when it is sent. Only the server's direction is kept, never what the PC sent.
 /// </summary>
 public static class LoginCapture

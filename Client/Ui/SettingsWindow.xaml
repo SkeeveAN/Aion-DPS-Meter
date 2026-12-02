@@ -19,7 +19,7 @@
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <!-- Einstellungen A ("Seitenleiste", vom User gebilligter Prototyp): one row-style shared
              by the 5 sidebar RadioButtons below. Colors hard-coded navy/orange like the App-Menü
-             flyout in MainWindow.xaml - same user decision ("Orange fest verdrahten"), same
+             flyout in AppCore.xaml - same user decision ("Orange fest verdrahten"), same
              reasoning (no current theme has an orange accent). Foreground here becomes each
              RadioButton's own Foreground (muted by default, accent when checked - see the
              Trigger below); the icon Paths inside bind to it explicitly via
@@ -178,7 +178,7 @@
         <Style TargetType="TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource Brush.TextSubtle}"/>
         </Style>
-                <!-- Same dark ComboBox fix as MainWindow (see its Window.Resources comment for why a
+                <!-- Same dark ComboBox fix as AppCore (see its Window.Resources comment for why a
              Background/Foreground setter alone doesn't do it) - ThemeBox/FontSizeBox were
              rendering with WPF's default light-theme chrome and popup otherwise. -->
         <Style TargetType="ComboBoxItem">
@@ -239,12 +239,12 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <!-- Same flat template as MainWindow's own implicit Button style (Ui/MainWindow.xaml) -
+        <!-- Same flat template as AppCore's own implicit Button style (Ui/AppCore.xaml) -
              per the user, whose new titlebar minimize/close glyphs ("─"/"✕") were hard to make out
              here: without this template override, WPF's DEFAULT button chrome (3D bevel, focus
              rectangle) was still in effect - Foreground alone changes the glyph's color, not the
              chunky default chrome it sits inside, which is what actually made it read differently
-             from MainWindow's own flat titlebar buttons. -->
+             from AppCore's own flat titlebar buttons. -->
         <Style TargetType="Button">
             <Setter Property="Background" Value="{DynamicResource Brush.Control}"/>
             <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
@@ -285,7 +285,7 @@
             <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
         </Style>
-        <!-- Same dark ToolTip fix as MainWindow - the class-name tooltips on the icon-only
+        <!-- Same dark ToolTip fix as AppCore - the class-name tooltips on the icon-only
              ComboBoxItems below would otherwise show a bright white box. -->
         <Style TargetType="ToolTip">
             <Setter Property="Background" Value="{DynamicResource Brush.Panel}"/>
@@ -295,8 +295,8 @@
         </Style>
     </Window.Resources>
 
-    <!-- Same Border-carries-the-real-background pattern as MainWindow's own NormalContent - per
-         the user, who spotted a thin white sliver at the top edge that MainWindow doesn't have.
+    <!-- Same Border-carries-the-real-background pattern as AppCore's own NormalContent - per
+         the user, who spotted a thin white sliver at the top edge that AppCore doesn't have.
          WindowStyle="None" + ResizeMode="CanResizeWithGrip" without AllowsTransparency leaves the
          OS drawing its own small non-client resize-border sliver in its default (light) color,
          since only AllowsTransparency hands the ENTIRE window surface to WPF's own content all the
@@ -304,7 +304,7 @@
          that sliver. -->
     <Border Background="{DynamicResource Brush.Window}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
     <DockPanel LastChildFill="True">
-        <!-- Same custom titlebar as MainWindow (App-Icon + title + minimize/close), per the user:
+        <!-- Same custom titlebar as AppCore (App-Icon + title + minimize/close), per the user:
              this dialog previously kept the OS's own chrome (colored dark via DarkTitleBar's DWM
              call, but still not actually part of this app's UI) while the main window draws
              everything itself - the app icon in particular only ever showed here, not there,
@@ -514,7 +514,7 @@
                         </Border>
 <Border Style="{StaticResource SettingsCard}">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource CardTitle}" Text="{local:Loc Settings.Card.MainWindow}"/>
+                                <TextBlock Style="{StaticResource CardTitle}" Text="{local:Loc Settings.Card.AppCore}"/>
                                 <CheckBox x:Name="AlwaysOnTopBox" Content="{local:Loc Settings.AlwaysOnTop}"/>
                                 <TextBlock Text="{local:Loc Settings.CloseAction}" Margin="0,10,0,0"/>
                                 <TextBlock Style="{StaticResource CardHint}" Text="{local:Loc Settings.CloseAction.Hint}"/>

@@ -8,7 +8,7 @@ namespace AionDPS.Ui;
 /// {DynamicResource Brush.X}/Color.X/FontSize.Base rather than literal colors, and those keys live
 /// in one merged dictionary per theme (Ui/Themes/*.xaml) - replacing that dictionary repaints
 /// every open window, including the click-through overlay chips. Program.cs applies the saved
-/// choice before the first window exists; MainWindow re-applies it when Settings are saved.
+/// choice before the first window exists; AppCore re-applies it when Settings are saved.
 /// MeterSettings.Theme/FontSize had a Settings dropdown for a long time without anything reading
 /// them - this is what finally does.
 /// </summary>

@@ -274,7 +274,7 @@ public sealed class CharacterWindow : Window
     private List<Aion2SavedCharacter> SavedCharacters()
     {
         string? live = _live.LocalCharacter?.Name;
-        return MainWindow.Headless && !_pictureMode ? new() : Aion2CharacterStore.LoadAll(Aion2CharacterStore.DefaultPath).Where(c => c.Name != live).ToList();
+        return AppCore.Headless && !_pictureMode ? new() : Aion2CharacterStore.LoadAll(Aion2CharacterStore.DefaultPath).Where(c => c.Name != live).ToList();
     }
 
     private void Render()
@@ -644,7 +644,7 @@ public sealed class CharacterWindow : Window
             remote = _pictureRemote;
             status = remote is null ? Loc("Character.OtherNotFound") : null;
         }
-        else if (MainWindow.Headless)
+        else if (AppCore.Headless)
         {
             status = Loc("Character.OtherNeedUpload");
         }
@@ -1422,7 +1422,7 @@ public sealed class CharacterWindow : Window
     /// <summary>Fetches the portrait once per character and session - (what the website holds for the character can always be read; the restricted mode excepted), never in the headless picture modes. Errors leave the tab without it.</summary>
     private void StartPortraitLoad(string name, int serverId)
     {
-        if (MainWindow.Headless || PrivacyConsent.Restricted || serverId <= 0 || string.IsNullOrEmpty(name))
+        if (AppCore.Headless || PrivacyConsent.Restricted || serverId <= 0 || string.IsNullOrEmpty(name))
         {
             return;
         }

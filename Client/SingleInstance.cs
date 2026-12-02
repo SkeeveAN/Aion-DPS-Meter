@@ -62,7 +62,7 @@ internal static class SingleInstance
     }
 
     /// <summary>Brings the window to the front whenever a second start asks for it.</summary>
-    public static void ListenForShow(Window window)
+    public static void ListenForShow(System.Windows.Threading.Dispatcher dispatcher)
     {
         if (_showEvent is not { } signal)
         {
@@ -73,7 +73,7 @@ internal static class SingleInstance
         {
             while (signal.WaitOne())
             {
-                window.Dispatcher.BeginInvoke(() => BringToFront(window));
+                dispatcher.BeginInvoke(() => BringToFront());
             }
         }) { IsBackground = true, Name = "single-instance" }.Start();
     }
@@ -81,17 +81,11 @@ internal static class SingleInstance
     /// <summary>What a second start asks for: the dashboard (set by the main window). Without it, or while no dashboard can be shown, the small meter window comes to the front.</summary>
     public static Action? ShowRequested { get; set; }
 
-    private static void BringToFront(Window window)
+    private static void BringToFront()
     {
         try
         {
-            if (ShowRequested is { } show)
-            {
-                show();
-                return;
-            }
-
-            BringWindowToFront(window);
+            ShowRequested?.Invoke();
         }
         catch (InvalidOperationException)
         {

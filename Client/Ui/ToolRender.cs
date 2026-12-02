@@ -34,14 +34,13 @@ public static class ToolRender
         }
 
         ThemeManager.Apply(app, settings);
-        MainWindow.Headless = true;
+        AppCore.Headless = true;
         int scale = int.TryParse(Environment.GetEnvironmentVariable("AIONDPS_RENDER_SCALE"), out int sc) && sc is >= 1 and <= 4 ? sc : 1;
         // the styles the running meter takes from its main window (buttons, check boxes, combo boxes) are made to come from there, as the craft picture does
-        var hostWindow = new MainWindow();
-        app.MainWindow = hostWindow;
+        var hostWindow = new AppCore();
         foreach (var type in new[] { typeof(Button), typeof(ComboBox), typeof(ComboBoxItem), typeof(CheckBox) })
         {
-            if (hostWindow.Resources[type] is Style style)
+            if (ControlStyles.Of(type) is Style style)
             {
                 app.Resources[type] = style;
             }
@@ -217,16 +216,16 @@ public static class ToolRender
             case var toolPage when toolPage.StartsWith("page:", StringComparison.Ordinal):
             {
                 // a tool page of the hub as the main window builds it, with no game running: what it shows without data
-                MainWindow.Headless = true;
-                var mainWindow = new MainWindow();
+                AppCore.Headless = true;
+                var mainWindow = new AppCore();
                 const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-                typeof(MainWindow).GetMethod("EnsureRestrictableControllers", flags)!.Invoke(mainWindow, null);
-                if (typeof(MainWindow).GetField("_network", flags) is { } networkField && networkField.GetValue(mainWindow) is null)
+                mainWindow.Overlays.EnsureRestrictableControllers();
+                if (typeof(AppCore).GetField("_network", flags) is { } networkField && networkField.GetValue(mainWindow) is null)
                 {
                     networkField.SetValue(mainWindow, new NetworkOverlayController()); // the main window makes it when the capture starts
                 }
 
-                var built = (ToolPage?)typeof(MainWindow).GetMethod("BuildToolPage", flags)!.Invoke(mainWindow, new object[] { toolPage["page:".Length..], false });
+                var built = mainWindow.Hub.BuildToolPage(toolPage["page:".Length..], false);
                 shown = built?.Content as FrameworkElement ?? new TextBlock { Text = "(no page)", Foreground = Brushes.Gray };
                 width = 1100;
                 height = 760;
@@ -251,6 +250,18 @@ public static class ToolRender
             {
                 // "hub", "hub:character:checklist": the new interface with a tab and a page of it
                 string[] parts = hub.Split(':');
+                if (Environment.GetEnvironmentVariable("AIONDPS_SERVER_STATE") is { Length: > 0 } serverState)
+                {
+                    // the footer's server status with a made-up answer (open, maintenance, unknown); never asks the site
+                    var today = DateTime.Today;
+                    Announcements.ServerStatusClient.PictureAnswer = serverState switch
+                    {
+                        "open" => new(Announcements.ServerStatusClient.LiveState.Open, today.AddHours(10), null),
+                        "maintenance" => new(Announcements.ServerStatusClient.LiveState.Maintenance, today.AddHours(7.5), today.AddHours(10)),
+                        _ => new(Announcements.ServerStatusClient.LiveState.Unknown, null, null),
+                    };
+                }
+
                 if (parts.Length >= 4 && parts[3] == "warm")
                 {
                     // the picture of the statistics with what the website says: ask first, wait for the answer
@@ -262,7 +273,7 @@ public static class ToolRender
                     System.Threading.Thread.Sleep(7000);
                 }
 
-                var hubWindow = new HubWindow(id => id == "petmap" ? new ToolPage { Content = new TextBlock { Text = "(the map as it is shown)", Margin = new Thickness(20), Foreground = Brushes.Gray } } : id == "checklist" ? ChecklistPage() : id == "weekpoints" ? WeekPointsPage() : id == "timetable" ? TimetablePage(loc, none, applied) : id == "stream" ? StreamPage(loc, none, applied) : id == "dummy" ? DummyPage(false, false) : id == "hub.client.NavHotkeys" ? new ToolPage { Content = ClientHotkeysPage.Build(applied) } : id.StartsWith("hub.client.", StringComparison.Ordinal) ? SettingsPage(id["hub.client.".Length..]) : id == "hub.settings" ? SettingsPage(null) : id.StartsWith("hub.cfg.", StringComparison.Ordinal) ? ToolSettingsPage.Build(id["hub.cfg.".Length..], applied, PanelOfSettings, () => null, null) : id == "hub.live" ? LivePage() : id == "hub.sessions" ? SessionsPage() : id == "hub.compare" ? MainWindow.TakeWithStyles(new CompareWindow(new History.SessionRecorder(_ => History.SessionKind.Map), x => null, f => throw new InvalidOperationException(), null)) : FallbackPage(id), _ => { }, none, none,
+                var hubWindow = new HubWindow(id => id == "petmap" ? new ToolPage { Content = new TextBlock { Text = "(the map as it is shown)", Margin = new Thickness(20), Foreground = Brushes.Gray } } : id == "checklist" ? ChecklistPage() : id == "weekpoints" ? WeekPointsPage() : id == "timetable" ? TimetablePage(loc, none, applied) : id == "stream" ? StreamPage(loc, none, applied) : id == "dummy" ? DummyPage(false, false) : id == "hub.client.NavHotkeys" ? new ToolPage { Content = ClientHotkeysPage.Build(applied) } : id.StartsWith("hub.client.", StringComparison.Ordinal) ? SettingsPage(id["hub.client.".Length..]) : id == "hub.settings" ? SettingsPage(null) : id.StartsWith("hub.cfg.", StringComparison.Ordinal) ? ToolSettingsPage.Build(id["hub.cfg.".Length..], applied, PanelOfSettings, () => null, null) : id == "hub.live" ? LivePage() : id == "hub.sessions" ? SessionsPage() : id == "hub.compare" ? HubController.TakeWithStyles(new CompareWindow(new History.SessionRecorder(_ => History.SessionKind.Map), x => null, f => throw new InvalidOperationException(), null)) : FallbackPage(id), _ => { }, none, none,
                     () => new HubStatus(parts.Length < 4 || parts[3] != "off", "Veyra", "Gladiator", "Kaisinel (EU)"));
                 if (Environment.GetEnvironmentVariable("AIONDPS_HUB_SIZE") is { Length: > 0 } size && size.Split('x') is { Length: 2 } wh)
                 {
@@ -279,11 +290,11 @@ public static class ToolRender
                 if (Environment.GetEnvironmentVariable("AIONDPS_REAL_METER") is { Length: > 0 })
                 {
                     // the meter's own view as the main window builds it (empty rows: the sample), for the picture of the Display tab
-                    MainWindow.Headless = true;
-                    var meterWindow = new MainWindow();
-                    var build = typeof(MainWindow).GetMethod("BuildMeterView", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
-                    hubWindow.MeterSampleView = () => (UIElement)build.Invoke(meterWindow, new object[] { true })!;
-                    hubWindow.MeterView = () => (UIElement)build.Invoke(meterWindow, new object[] { true })!; // the dashboard's meter widget shows the same list
+                    AppCore.Headless = true;
+                    var meterWindow = new AppCore();
+                    Func<bool, UIElement> build = sample => meterWindow.Hub.BuildMeterView(sample);
+                    hubWindow.MeterSampleView = () => build(true);
+                    hubWindow.MeterView = () => build(true); // the dashboard's meter widget shows the same list
                 }
 
                 if (parts.Length >= 3)
@@ -379,7 +390,7 @@ public static class ToolRender
     {
         if (Environment.GetEnvironmentVariable("AIONDPS_SESSIONS_DEMO") is not { Length: > 0 })
         {
-            return MainWindow.TakeWithStyles(new SessionManagerWindow(new History.SessionRecorder(_ => History.SessionKind.Map)));
+            return HubController.TakeWithStyles(new SessionManagerWindow(new History.SessionRecorder(_ => History.SessionKind.Map)));
         }
 
         // a day of invented stays with the second instance chosen, for the picture of the combat analyzer
@@ -397,7 +408,7 @@ public static class ToolRender
             players.SelectedIndex = 1; // the Sorcerer: the sample skills are a Sorcerer's
         }
 
-        return MainWindow.TakeWithStyles(window);
+        return HubController.TakeWithStyles(window);
     }
 
     private static ToolPage LivePage()
@@ -480,7 +491,7 @@ public static class ToolRender
         }
     }
 
-    private static MainWindow? _pageHost;
+    private static AppCore? _pageHost;
 
     /// <summary>A page the way the running program builds it (no game running): for the tool pages and the character pages that render-tool has no sample of its own for.</summary>
     private static ToolPage? FallbackPage(string id)
@@ -488,16 +499,16 @@ public static class ToolRender
         const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         if (_pageHost is null)
         {
-            MainWindow.Headless = true;
-            _pageHost = new MainWindow();
-            typeof(MainWindow).GetMethod("EnsureRestrictableControllers", flags)!.Invoke(_pageHost, null);
-            if (typeof(MainWindow).GetField("_network", flags) is { } networkField && networkField.GetValue(_pageHost) is null)
+            AppCore.Headless = true;
+            _pageHost = new AppCore();
+            _pageHost.Overlays.EnsureRestrictableControllers();
+            if (typeof(AppCore).GetField("_network", flags) is { } networkField && networkField.GetValue(_pageHost) is null)
             {
                 networkField.SetValue(_pageHost, new NetworkOverlayController());
             }
         }
 
-        return (ToolPage?)typeof(MainWindow).GetMethod("BuildToolPage", flags)!.Invoke(_pageHost, new object[] { id, false });
+        return _pageHost.Hub.BuildToolPage(id, false);
     }
 
     /// <summary>

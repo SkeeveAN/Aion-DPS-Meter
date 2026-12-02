@@ -36,10 +36,10 @@ internal static class ProfileUploadTool
         var app = new System.Windows.Application();
         var settings = Ui.MeterSettings.Load();
         Ui.ThemeManager.Apply(app, settings.Theme, settings.FontSize);
-        Ui.MainWindow.Headless = true;
+        Ui.AppCore.Headless = true;
 
-        var type = typeof(Ui.MainWindow);
-        var window = new Ui.MainWindow();
+        var type = typeof(Ui.AppCore);
+        var window = new Ui.AppCore();
         (type.GetField("_liveSource", Flags)!.GetValue(window) as IDisposable)?.Dispose();
         var source = new Aion2PacketCombatSource(Aion2Protocol.Load(), null, null, Path.Combine(dataDir, "aion2-character.json"));
         type.GetField("_source", Flags)!.SetValue(window, source);
@@ -79,7 +79,7 @@ internal static class ProfileUploadTool
         var identityType = identity.GetType();
         string fingerprint = (string)identityType.GetField("Item1")!.GetValue(identity)!;
         string? displayName = (string?)identityType.GetField("Item2")!.GetValue(identity);
-        var request = type.GetMethod("BuildProfilesUpload", Flags)!.Invoke(window, new object?[] { fingerprint, displayName, false, null }) as ProfilesUploadRequest;
+        var request = window.Uploads.BuildProfilesUpload(fingerprint, displayName, false, null);
         if (request is null)
         {
             Console.WriteLine("No request could be built.");

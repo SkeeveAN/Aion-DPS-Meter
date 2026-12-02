@@ -13,11 +13,12 @@ namespace AionDPS.Ui;
 internal sealed class TrayIcon : IDisposable
 {
     private readonly NotifyIcon _icon;
-    private readonly Window _window;
+    private readonly Action _hide, _restore;
 
-    public TrayIcon(Window window, string iconPath, string tooltip, IEnumerable<(string? Text, Action? Action)> menuItems, Action? onDoubleClick = null)
+    public TrayIcon(Action hide, Action restore, string iconPath, string tooltip, IEnumerable<(string? Text, Action? Action)> menuItems, Action? onDoubleClick = null)
     {
-        _window = window;
+        _hide = hide;
+        _restore = restore;
         _icon = new NotifyIcon
         {
             Icon = new System.Drawing.Icon(iconPath),
@@ -90,15 +91,10 @@ internal sealed class TrayIcon : IDisposable
     }
 
     /// <summary>Puts the window away; the icon stays.</summary>
-    public void HideWindow() => _window.Hide();
+    public void HideWindow() => _hide();
 
     /// <summary>Brings the window back from the tray or the taskbar.</summary>
-    public void Restore()
-    {
-        _window.Show();
-        _window.WindowState = WindowState.Normal;
-        _window.Activate();
-    }
+    public void Restore() => _restore();
 
     public void Dispose()
     {
