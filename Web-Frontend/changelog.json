@@ -1,5 +1,25 @@
 [
  {
+  "version": "2.6.0",
+  "date": "2026-12-02",
+  "items": [
+   {
+    "text": "Gear Calculator in the Character tab: every slot shows the piece you wear with a note from S+ to F by where it comes from (crafted 102 = S+, Ludra 102 and drops of 86 = S), the best item of your race and class with the chance of every soul binding line from the game's own weights, the craft chain to it and what the community guide wants on that slot; Skills, Arcana, Daevanion Board and Species Knowledge leave the left list and stay as tabs of the profile",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-02"
+   },
+   {
+    "text": "the new Gear Calculator under Profile in the Character tab rates the gear you wear from S+ to F, shows the best item of your race and class with the chance of every soul binding line and the craft chain to it",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-02"
+   }
+  ]
+ },
+ {
   "version": "2.5.2",
   "date": "2026-12-02",
   "items": [

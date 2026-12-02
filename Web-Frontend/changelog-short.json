@@ -770,5 +770,13 @@
  "the new Large Hidden Cubes (five keys) are on the interactive map of Verteron and Altgard and announced live with their own marks and sounds": {
   "en": "Large Hidden Cubes on the Verteron and Altgard map, live with sounds",
   "de": "Große Versteckte Kubus auf der Verteron- und Altgard-Karte, live mit Tönen"
+ },
+ "Gear Calculator in the Character tab: every slot shows the piece you wear with a note from S+ to F by where it comes from (crafted 102 = S+, Ludra 102 and drops of 86 = S), the best item of your race and class with the chance of every soul binding line from the game's own weights, the craft chain to it and what the community guide wants on that slot; Skills, Arcana, Daevanion Board and Species Knowledge leave the left list and stay as tabs of the profile": {
+  "en": "Gear Calculator: rates your gear S+ to F, best items, soul binding chances",
+  "de": "Gear-Rechner: bewertet dein Gear von S+ bis F, beste Items, Seelenbindungs-Chancen"
+ },
+ "the new Gear Calculator under Profile in the Character tab rates the gear you wear from S+ to F, shows the best item of your race and class with the chance of every soul binding line and the craft chain to it": {
+  "en": "Gear Calculator under Profile: your gear rated, best items, soul binding chances",
+  "de": "Gear-Rechner unter Profil: dein Gear bewertet, beste Items, Seelenbindungs-Chancen"
  }
 }
