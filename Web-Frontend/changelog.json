@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.5.2",
   "date": "2026-12-02",
   "items": [
    {
@@ -9,6 +9,27 @@
      "Client",
      "Website",
      "Backend"
+    ],
+    "date": "2026-12-02"
+   },
+   {
+    "text": "Large Hidden Cube (new 2026-12-02, five keys to open): the 410 places of Verteron on the interactive map as purple cubes (switch in the collectibles list, on once for everybody who shows the Hidden Cubes), the live ones announced by the game as a purple mark with the height beside it, the same radar beeps as for the small cubes and the arrival chime twice",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-02"
+   },
+   {
+    "text": "Large Hidden Cube in Altgard: the 390 places of the Asmodian land (groups E_D1_HiddenCube_Big, env id 1301466) on the interactive map as purple cubes, and the live ones announced by the game are recognised like in Verteron",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-02"
+   },
+   {
+    "text": "the new Large Hidden Cubes (five keys) are on the interactive map of Verteron and Altgard and announced live with their own marks and sounds",
+    "areas": [
+     "Client"
     ],
     "date": "2026-12-02"
    }

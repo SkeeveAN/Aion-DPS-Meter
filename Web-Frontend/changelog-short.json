@@ -758,5 +758,17 @@
  "Pets and wings: the pets Sky Whale, Babymeow, Prissypaws, Umbral Shadow Unicorn and Goodnight Teddy Bear and the Sweet Dreamy Cloud Wings (both factions) are in the data now, with their names in eight languages and their pictures": {
   "en": "New pets and the Sweet Dreamy Cloud Wings in the data",
   "de": "Neue Pets und die Süßen Traumwolkenflügel in den Daten"
+ },
+ "Large Hidden Cube (new 2026-12-02, five keys to open): the 410 places of Verteron on the interactive map as purple cubes (switch in the collectibles list, on once for everybody who shows the Hidden Cubes), the live ones announced by the game as a purple mark with the height beside it, the same radar beeps as for the small cubes and the arrival chime twice": {
+  "en": "Large Hidden Cube (five keys): purple on the Verteron map, live marks, sounds",
+  "de": "Großer Versteckter Kubus (5 Schlüssel): lila auf der Verteron-Karte, Live-Marken, Töne"
+ },
+ "Large Hidden Cube in Altgard: the 390 places of the Asmodian land (groups E_D1_HiddenCube_Big, env id 1301466) on the interactive map as purple cubes, and the live ones announced by the game are recognised like in Verteron": {
+  "en": "Large Hidden Cube in Altgard: 390 places on the map, live recognition",
+  "de": "Großer Versteckter Kubus in Altgard: 390 Plätze auf der Karte, Live-Erkennung"
+ },
+ "the new Large Hidden Cubes (five keys) are on the interactive map of Verteron and Altgard and announced live with their own marks and sounds": {
+  "en": "Large Hidden Cubes on the Verteron and Altgard map, live with sounds",
+  "de": "Große Versteckte Kubus auf der Verteron- und Altgard-Karte, live mit Tönen"
  }
 }
