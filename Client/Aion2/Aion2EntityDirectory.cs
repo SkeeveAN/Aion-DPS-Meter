@@ -6,7 +6,9 @@ namespace AionDPS.Aion2;
 
 /// <summary>One equipped item as the character record lists it: its position and its id, the enchant level and,
 /// where the frame carries them, the mana stones set into it and the rolled stats of the piece (null = not read).</summary>
-public sealed record Aion2EquippedItem(int SlotIndex, int ItemId, int Enchant = 0, IReadOnlyList<Aion2Stone>? Stones = null, IReadOnlyList<Aion2RolledStat>? Stats = null, int GodstoneId = 0, IReadOnlyList<Aion2SkillBonus>? SkillBonuses = null, Aion2ArcanaDetails? Arcana = null);
+/// <summary><paramref name="Uid"/>: the 8 byte key the game gives the piece (read at login, 0 = not known); a later frame names the piece by it.
+/// <paramref name="BaseStatCount"/>: how many of the <paramref name="Stats"/> are the rolled lines (the ones behind are the purple extra line of the Philosopher's Stone), -1 = not known.</summary>
+public sealed record Aion2EquippedItem(int SlotIndex, int ItemId, int Enchant = 0, IReadOnlyList<Aion2Stone>? Stones = null, IReadOnlyList<Aion2RolledStat>? Stats = null, int GodstoneId = 0, IReadOnlyList<Aion2SkillBonus>? SkillBonuses = null, Aion2ArcanaDetails? Arcana = null, long Uid = 0, int BaseStatCount = -1);
 
 /// <summary>A mana stone slot of an item: the stat the stone gives (the game's stat id, 0 = empty slot) and its tier
 /// (1 white, 2 green, 3 blue; the amount the stone adds is not in the frame).</summary>
@@ -21,7 +23,7 @@ public sealed record Aion2ArcanaDetails(int EnchantExp, int GodStatId, int GodVa
 public sealed record Aion2SkillBonus(int SkillId, int Level);
 
 /// <summary>What an equipment entry carries behind the enchant level (see Aion2FrameDecoder.TryReadItemDetails).</summary>
-public sealed record Aion2ItemDetails(IReadOnlyList<Aion2Stone> Stones, IReadOnlyList<Aion2RolledStat>? Stats, int GodstoneId, IReadOnlyList<Aion2SkillBonus>? SkillBonuses);
+public sealed record Aion2ItemDetails(IReadOnlyList<Aion2Stone> Stones, IReadOnlyList<Aion2RolledStat>? Stats, int GodstoneId, IReadOnlyList<Aion2SkillBonus>? SkillBonuses, int BaseStatCount = -1);
 
 /// <summary>A stat that was rolled on the item itself (stat id and its value, in the game's own units).</summary>
 public sealed record Aion2RolledStat(int StatId, long Value);
@@ -486,6 +488,38 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 return _skills ?? Array.Empty<Aion2SkillEntry>();
             }
         }
+    }
+
+    /// <summary>
+    /// The rolled lines of a worn piece changed in the game (a re-roll at the soul binding): the piece is named by its key, the new lines replace the rolled ones and the purple
+    /// extra line of the Philosopher's Stone stays. False when no worn piece has that key.
+    /// </summary>
+    public bool UpdateLocalItemStats(long uid, IReadOnlyList<Aion2RolledStat> stats)
+    {
+        lock (_gate)
+        {
+            IReadOnlyList<Aion2EquippedItem>? worn = _fullEquipment;
+            if (uid == 0 || worn is null || !worn.Any(i => i.Uid == uid))
+            {
+                return false;
+            }
+
+            _fullEquipment = worn.Select(i =>
+            {
+                if (i.Uid != uid)
+                {
+                    return i;
+                }
+
+                // behind the rolled lines of the old list sits the extra line (if the piece has one): it is kept
+                IReadOnlyList<Aion2RolledStat> kept = i.BaseStatCount >= 0 && i.Stats is { } old && old.Count > i.BaseStatCount ? old.Skip(i.BaseStatCount).ToList() : Array.Empty<Aion2RolledStat>();
+                return i with { Stats = stats.Concat(kept).ToList(), BaseStatCount = stats.Count };
+            }).ToList();
+            _listsAt = DateTime.UtcNow;
+        }
+
+        NotifyCharacterChanged();
+        return true;
     }
 
     public void SetLocalEquipment(IReadOnlyList<Aion2EquippedItem> equipment)

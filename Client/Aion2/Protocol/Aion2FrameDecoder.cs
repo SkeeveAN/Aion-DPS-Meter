@@ -96,6 +96,9 @@ public sealed class Aion2FrameDecoder
     /// ended before. The stat is no known name; that it is the rage is the reading of the timing (and the user's: the rage comes after about five minutes).</summary>
     private const int StatOpcode = 0x4b36;
 
+    /// <summary>The rolled lines of a piece after a re-roll at the soul binding (checked 2026-12-03 against a cape: LP regeneration 32, critical 22, back defence 200, vitality 11 came as these frames).</summary>
+    private const int ItemStatsOpcode = 0x3056;
+
     private const int RageStatId = 0x00CD;
 
     /// <summary>The stat counts as the rage from this far before the boss's rage time into the combat (the same stat shows up in short fights and in idle, at 500 and 5000).</summary>
@@ -1099,6 +1102,16 @@ public sealed class Aion2FrameDecoder
         if (opcode == StatOpcode)
         {
             DecodeStat(frame, timestamp);
+            return Array.Empty<DamageEvent>();
+        }
+
+        if (opcode == ItemStatsOpcode)
+        {
+            if (TryReadItemStats(frame, out long itemKey, out List<Aion2RolledStat> rolledStats))
+            {
+                _entities.UpdateLocalItemStats(itemKey, rolledStats);
+            }
+
             return Array.Empty<DamageEvent>();
         }
 
@@ -3232,7 +3245,9 @@ public sealed class Aion2FrameDecoder
                 }
             }
 
-            items.Add(ItemWith(slot, itemId, enchant, details) with { Arcana = arcana });
+            // the key the game gives the piece stands in the 8 bytes in front of the item id; a later frame (a re-roll) names the piece by it
+            long uid = p >= 8 ? BinaryPrimitives.ReadInt64LittleEndian(frame[(p - 8)..]) : 0;
+            items.Add(ItemWith(slot, itemId, enchant, details) with { Arcana = arcana, Uid = uid });
         }
 
         if (items.Count > 0)
@@ -3377,7 +3392,25 @@ public sealed class Aion2FrameDecoder
     }
 
     private static Aion2EquippedItem ItemWith(int slot, int itemId, int enchant, Aion2ItemDetails? d) =>
-        d is null ? new Aion2EquippedItem(slot, itemId, enchant) : new Aion2EquippedItem(slot, itemId, enchant, d.Stones, d.Stats, d.GodstoneId, d.SkillBonuses);
+        d is null ? new Aion2EquippedItem(slot, itemId, enchant) : new Aion2EquippedItem(slot, itemId, enchant, d.Stones, d.Stats, d.GodstoneId, d.SkillBonuses, BaseStatCount: d.BaseStatCount);
+
+    /// <summary>
+    /// The frame of a re-roll (0x3056): opcode, 00 00, the piece's key (8 bytes, the same ones that stand in front of its item id in the login list), one flag byte, then the new
+    /// rolled lines (count u8, stat id u16 + value u32 each). False when the frame does not look like that.
+    /// </summary>
+    public static bool TryReadItemStats(ReadOnlySpan<byte> frame, out long key, out List<Aion2RolledStat> stats)
+    {
+        key = 0;
+        stats = new List<Aion2RolledStat>();
+        if (frame.Length < 14 + 6)
+        {
+            return false;
+        }
+
+        key = BinaryPrimitives.ReadInt64LittleEndian(frame[4..]);
+        int at = 13;
+        return key != 0 && TryReadStatList(frame, ref at, out stats) && stats.Count > 0 && stats.All(s => s.StatId is > 0 and < 700);
+    }
 
     /// <summary>
     /// The part of an equipment entry behind the enchant level, shared by the login list and the inspect frame
@@ -3434,9 +3467,11 @@ public sealed class Aion2FrameDecoder
             int at = end + 10 + 13;
             IReadOnlyList<Aion2RolledStat>? rolled = null;
             IReadOnlyList<Aion2SkillBonus>? bonuses = null;
+            int baseCount = -1;
             if (TryReadStatList(frame, ref at, out var stats))
             {
                 rolled = stats;
+                baseCount = stats.Count;
                 // a second list with the same stat ids (all values 0 so far, not used), then the skill level bonuses:
                 // count (u8), per skill id (u32) + bonus levels (u8); a copy of the list with base levels follows
                 if (TryReadStatList(frame, ref at, out _) && at < frame.Length && frame[at] <= 8 && at + 1 + frame[at] * 5 <= frame.Length)
@@ -3465,7 +3500,7 @@ public sealed class Aion2FrameDecoder
                 }
             }
 
-            details = new Aion2ItemDetails(list, rolled, godstone, bonuses);
+            details = new Aion2ItemDetails(list, rolled, godstone, bonuses, baseCount);
             return true;
         }
 
