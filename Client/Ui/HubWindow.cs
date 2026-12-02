@@ -246,10 +246,8 @@ public sealed class HubWindow : Window
         var character = new List<Entry>
         {
             new("profile", loc["Hub.Profile"], "tool", "hub.char.character"),
-            new("skills", loc["Hub.Skills"], "tool", "hub.char.skills"),
-            new("arcana", loc["Hub.Arcana"], "tool", "hub.char.arcana"),
-            new("board", loc["Hub.Board"], "tool", "hub.char.board"),
-            new("species", loc["Hub.Species"], "tool", "hub.char.species"),
+            // the tabs skills, arcana, board and species stay in the profile page (the character window's tabs); the gear calculator sits right under it
+            new("gearcalc", loc["Hub.GearCalc"], "tool", "gearcalc"),
             new("stats", loc["Hub.Stats.Title"], "overview", "stats"),
         };
         return new[]
@@ -947,7 +945,7 @@ public sealed class HubWindow : Window
         // the pages of the other tabs: Dashboard, Combat & Analysis, Character
         ["overview"] = "\u2302", ["fights"] = "\u2694", ["best"] = "\u2605", ["updates"] = "\u2B06", ["news"] = "\u2709",
         ["live"] = "\u26A1", ["sessions"] = "\u25A4", ["compare"] = "\u21C4", ["replay"] = "\u25B6", ["dummy"] = "\u25CE",
-        ["profile"] = "\u263A", ["skills"] = "\u2737", ["arcana"] = "\u2740", ["board"] = "\u2B22", ["species"] = "\u273F", ["stats"] = "\u2211",
+        ["profile"] = "\u263A", ["gearcalc"] = "\u2692", ["skills"] = "\u2737", ["arcana"] = "\u2740", ["board"] = "\u2B22", ["species"] = "\u273F", ["stats"] = "\u2211",
         ["checklist"] = "\u2611", ["weekpoints"] = "\u25D4", ["attributes"] = "\u2630", ["statcalc"] = "\u2295", ["designer"] = "\u25A3",
     };
 

@@ -1,0 +1,1152 @@
+{
+ "block": {
+  "blockType": "soulBinding",
+  "eyebrow": "// Aion 2 · Ausrüstung",
+  "id": "6ad2082cfc80e898788916de",
+  "intro": "Welche Seelenbindungen du pro Ausrüstungsteil anstrebst — im PvE für alle Klassen gleich. Nur die Passiven hängen von deiner Klasse ab.",
+  "newUntil": "2026-10-23T12:00:00.000Z",
+  "notes": [
+   {
+    "id": "6ad2082cfc80e898788916d9",
+    "text": "Nur Ausrüstung ab Basis-Gearscore **86** optimieren und rerollen — darunter droppt noch gut Besseres."
+   },
+   {
+    "id": "6ad2082cfc80e898788916da",
+    "text": "Präzision und Kritischer Treffer nur so lange priorisieren, bis die Caps für Ludra erreicht sind: Präzision ca. **1.400**, Kritischer Treffer ca. **1.500**."
+   },
+   {
+    "id": "6ad2082cfc80e898788916db",
+    "text": "Prio 5 und 6 auf der Rüstung sind das beste und zweitbeste Passiv deiner Klasse — welche das sind, steht im Klassen-Guide."
+   },
+   {
+    "id": "6ad2082cfc80e898788916dc",
+    "text": "Das Armband kommt aus dem Ludra-Raid; die Quest-Versionen lassen sich nicht rerollen."
+   },
+   {
+    "id": "6ad2082cfc80e898788916dd",
+    "text": "Das Buch der Seele erst nutzen, wenn die Seelenbindung gut bis perfekt gerollt ist — die Kosten steigen mit jeder Nutzung."
+   }
+  ],
+  "slots": [
+   {
+    "group": "weapon",
+    "id": "6ad2082cfc80e89878891699",
+    "mustHave": [
+     "combatSpeed"
+    ],
+    "name": "Waffe",
+    "nameEn": "Weapon",
+    "priorities": [
+     {
+      "id": "6ad2082cfc80e89878891694",
+      "options": [
+       "weaponDamageBoost"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e89878891695",
+      "options": [
+       "damageBoost"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e89878891696",
+      "options": [
+       "might"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e89878891697",
+      "options": [
+       "attack"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e89878891698",
+      "options": [
+       "multiHit",
+       "precision",
+       "accuracy",
+       "critical"
+      ]
+     }
+    ]
+   },
+   {
+    "group": "weapon",
+    "id": "6ad2082cfc80e8987889169f",
+    "mustHave": [
+     "combatSpeed"
+    ],
+    "name": "Schützer",
+    "nameEn": "Guard",
+    "priorities": [
+     {
+      "id": "6ad2082cfc80e8987889169a",
+      "options": [
+       "weaponDamageBoost"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e8987889169b",
+      "options": [
+       "damageBoost"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e8987889169c",
+      "options": [
+       "might"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e8987889169d",
+      "options": [
+       "attack"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e8987889169e",
+      "options": [
+       "multiHit",
+       "precision",
+       "accuracy",
+       "critical"
+      ]
+     }
+    ]
+   },
+   {
+    "group": "armor",
+    "id": "6ad2082cfc80e898788916a5",
+    "mustHave": [
+     "doubleChance",
+     "attackIncrease"
+    ],
+    "name": "Helm",
+    "nameEn": "Helm",
+    "priorities": [
+     {
+      "id": "6ad2082cfc80e898788916a0",
+      "options": [
+       "accuracy"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916a1",
+      "options": [
+       "critical"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916a2",
+      "options": [
+       "attack"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916a3",
+      "options": [
+       "passive1"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916a4",
+      "options": [
+       "passive2"
+      ]
+     }
+    ]
+   },
+   {
+    "group": "armor",
+    "id": "6ad2082cfc80e898788916ab",
+    "mustHave": [
+     "doubleChance",
+     "critDamageBoost"
+    ],
+    "name": "Schulterplatten",
+    "nameEn": "Shoulder",
+    "priorities": [
+     {
+      "id": "6ad2082cfc80e898788916a6",
+      "options": [
+       "accuracy"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916a7",
+      "options": [
+       "critical"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916a8",
+      "options": [
+       "attack"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916a9",
+      "options": [
+       "passive1"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916aa",
+      "options": [
+       "passive2"
+      ]
+     }
+    ]
+   },
+   {
+    "group": "armor",
+    "id": "6ad2082cfc80e898788916b1",
+    "mustHave": [
+     "damageBoost",
+     "perfection"
+    ],
+    "name": "Oberteil",
+    "nameEn": "Chest",
+    "priorities": [
+     {
+      "id": "6ad2082cfc80e898788916ac",
+      "options": [
+       "accuracy"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916ad",
+      "options": [
+       "critical"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916ae",
+      "options": [
+       "attack"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916af",
+      "options": [
+       "passive1"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916b0",
+      "options": [
+       "passive2"
+      ]
+     }
+    ]
+   },
+   {
+    "group": "armor",
+    "id": "6ad2082cfc80e898788916b7",
+    "mustHave": [
+     "attackIncrease",
+     "perfection"
+    ],
+    "name": "Hose",
+    "nameEn": "Leg",
+    "priorities": [
+     {
+      "id": "6ad2082cfc80e898788916b2",
+      "options": [
+       "accuracy"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916b3",
+      "options": [
+       "critical"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916b4",
+      "options": [
+       "attack"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916b5",
+      "options": [
+       "passive1"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916b6",
+      "options": [
+       "passive2"
+      ]
+     }
+    ]
+   },
+   {
+    "group": "armor",
+    "id": "6ad2082cfc80e898788916bd",
+    "mustHave": [
+     "combatSpeed",
+     "perfection"
+    ],
+    "name": "Handschuhe",
+    "nameEn": "Glove",
+    "priorities": [
+     {
+      "id": "6ad2082cfc80e898788916b8",
+      "options": [
+       "accuracy"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916b9",
+      "options": [
+       "critical"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916ba",
+      "options": [
+       "attack"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916bb",
+      "options": [
+       "passive1"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916bc",
+      "options": [
+       "passive2"
+      ]
+     }
+    ]
+   },
+   {
+    "group": "armor",
+    "id": "6ad2082cfc80e898788916c3",
+    "mustHave": [
+     "doubleChance",
+     "attackIncrease"
+    ],
+    "name": "Umhang",
+    "nameEn": "Cloak",
+    "priorities": [
+     {
+      "id": "6ad2082cfc80e898788916be",
+      "options": [
+       "accuracy"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916bf",
+      "options": [
+       "critical"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916c0",
+      "options": [
+       "attack"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916c1",
+      "options": [
+       "passive1"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916c2",
+      "options": [
+       "passive2"
+      ]
+     }
+    ]
+   },
+   {
+    "group": "armor",
+    "id": "6ad2082cfc80e898788916c9",
+    "mustHave": [
+     "moveSpeed",
+     "perfection"
+    ],
+    "name": "Stiefel",
+    "nameEn": "Boots",
+    "priorities": [
+     {
+      "id": "6ad2082cfc80e898788916c4",
+      "options": [
+       "accuracy"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916c5",
+      "options": [
+       "critical"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916c6",
+      "options": [
+       "attack"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916c7",
+      "options": [
+       "passive1"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916c8",
+      "options": [
+       "passive2"
+      ]
+     }
+    ]
+   },
+   {
+    "group": "accessory",
+    "id": "6ad2082cfc80e898788916cd",
+    "mustHave": [
+     "moveSpeed",
+     "might"
+    ],
+    "name": "Ohrring",
+    "nameEn": "Earring",
+    "priorities": [
+     {
+      "id": "6ad2082cfc80e898788916ca",
+      "options": [
+       "accuracy",
+       "precision"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916cb",
+      "options": [
+       "critical",
+       "precision"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916cc",
+      "options": [
+       "attack"
+      ]
+     }
+    ]
+   },
+   {
+    "group": "accessory",
+    "id": "6ad2082cfc80e898788916d1",
+    "mustHave": [
+     "combatSpeed",
+     "might"
+    ],
+    "name": "Halskette",
+    "nameEn": "Necklace",
+    "priorities": [
+     {
+      "id": "6ad2082cfc80e898788916ce",
+      "options": [
+       "accuracy",
+       "precision"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916cf",
+      "options": [
+       "critical",
+       "precision"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916d0",
+      "options": [
+       "attack"
+      ]
+     }
+    ]
+   },
+   {
+    "group": "accessory",
+    "id": "6ad2082cfc80e898788916d4",
+    "mustHave": [
+     "skillsLevel20"
+    ],
+    "name": "Ring",
+    "nameEn": "Ring",
+    "priorities": [
+     {
+      "id": "6ad2082cfc80e898788916d2",
+      "options": [
+       "skillsLevel16"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916d3",
+      "options": [
+       "might"
+      ]
+     }
+    ]
+   },
+   {
+    "group": "accessory",
+    "id": "6ad2082cfc80e898788916d8",
+    "mustHave": [
+     "time"
+    ],
+    "name": "Armband",
+    "nameEn": "Bracelet",
+    "priorities": [
+     {
+      "id": "6ad2082cfc80e898788916d5",
+      "options": [
+       "wisdom"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916d6",
+      "options": [
+       "destruction"
+      ]
+     },
+     {
+      "id": "6ad2082cfc80e898788916d7",
+      "options": [
+       "illusion"
+      ]
+     }
+    ]
+   }
+  ],
+  "title": "Seelenbindung",
+  "updated": "2026-10-29"
+ },
+ "classes": [
+  {
+   "key": "gladiator",
+   "name": "Gladiator",
+   "nameEn": "Gladiator",
+   "passives": [
+    {
+     "kind": "passive",
+     "name": "Erfahrener Konterangriff",
+     "nameEn": "Experienced Counterstrike",
+     "rank": 1,
+     "unlockLevel": 21
+    },
+    {
+     "kind": "passive",
+     "name": "Tödliche Eruption",
+     "nameEn": "Murderous Burst",
+     "rank": 2,
+     "unlockLevel": 25
+    },
+    {
+     "kind": "passive",
+     "name": "Angriffsvorbereitung",
+     "nameEn": "Attack Preparation",
+     "rank": 3,
+     "unlockLevel": 13
+    },
+    {
+     "kind": "passive",
+     "name": "Schocktreffer",
+     "nameEn": "Impact Hit",
+     "rank": 4,
+     "unlockLevel": 15
+    },
+    {
+     "kind": "passive",
+     "name": "Schwächenanalyse",
+     "nameEn": "Identify Weakness",
+     "rank": 5,
+     "unlockLevel": 11
+    },
+    {
+     "kind": "passive",
+     "name": "Überlebenshaltung",
+     "nameEn": "Survival Stance",
+     "rank": 6,
+     "unlockLevel": 1
+    },
+    {
+     "kind": "passive",
+     "name": "Überlebenswille",
+     "nameEn": "Survival Willpower",
+     "rank": 7,
+     "unlockLevel": 23
+    },
+    {
+     "kind": "passive",
+     "name": "Zerstörungsdrang",
+     "nameEn": "Destructive Impulse",
+     "rank": 8,
+     "unlockLevel": 17
+    },
+    {
+     "kind": "passive",
+     "name": "Blutabsorption",
+     "nameEn": "Blood Absorption",
+     "rank": 9,
+     "unlockLevel": 9
+    },
+    {
+     "kind": "passive",
+     "name": "Schutzrüstung",
+     "nameEn": "Protection Armor",
+     "rank": 10,
+     "unlockLevel": 6
+    }
+   ]
+  },
+  {
+   "key": "templar",
+   "name": "Templer",
+   "nameEn": "Templar",
+   "passives": [
+    {
+     "kind": "passive",
+     "name": "Kampfrausch",
+     "nameEn": "Fury",
+     "rank": 1,
+     "unlockLevel": 21
+    },
+    {
+     "kind": "passive",
+     "name": "Gebrüll der Verachtung",
+     "nameEn": "Insulting Roar",
+     "rank": 2,
+     "unlockLevel": 17
+    },
+    {
+     "kind": "passive",
+     "name": "Schocktreffer",
+     "nameEn": "Impact Hit",
+     "rank": 3,
+     "unlockLevel": 15
+    },
+    {
+     "kind": "passive",
+     "name": "Überlebenswille",
+     "nameEn": "Survival Willpower",
+     "rank": 4,
+     "unlockLevel": 23
+    },
+    {
+     "kind": "passive",
+     "name": "Eisenwall-Verteidigung",
+     "nameEn": "Ironclad Defense",
+     "rank": 5,
+     "unlockLevel": 11
+    },
+    {
+     "kind": "passive",
+     "name": "Schmerzblockade",
+     "nameEn": "Block Pain",
+     "rank": 6,
+     "unlockLevel": 25
+    },
+    {
+     "kind": "passive",
+     "name": "Gnade der Verdammnis",
+     "nameEn": "Punishing Benediction",
+     "rank": 7,
+     "unlockLevel": 9
+    },
+    {
+     "kind": "passive",
+     "name": "Vitalitätsverstärkung",
+     "nameEn": "Enhance Health",
+     "rank": 8,
+     "unlockLevel": 1
+    },
+    {
+     "kind": "passive",
+     "name": "Schutzsiegel",
+     "nameEn": "Guarding Seal",
+     "rank": 9,
+     "unlockLevel": 13
+    },
+    {
+     "kind": "passive",
+     "name": "Behütungsschild",
+     "nameEn": "Warding Shield",
+     "rank": 10,
+     "unlockLevel": 6
+    }
+   ]
+  },
+  {
+   "key": "assassin",
+   "name": "Assassine",
+   "nameEn": "Assassin",
+   "passives": [
+    {
+     "kind": "passive",
+     "name": "Rückseitenangriff",
+     "nameEn": "Rear Smite",
+     "rank": 1,
+     "unlockLevel": 11
+    },
+    {
+     "kind": "passive",
+     "name": "Sturmhaltung",
+     "nameEn": "Assault Stance",
+     "rank": 2,
+     "unlockLevel": 13
+    },
+    {
+     "kind": "passive",
+     "name": "Schwachstellenfokus",
+     "nameEn": "Exploit Weakness",
+     "rank": 3,
+     "unlockLevel": 6
+    },
+    {
+     "kind": "passive",
+     "name": "Schocktreffer",
+     "nameEn": "Impact Hit",
+     "rank": 4,
+     "unlockLevel": 15
+    },
+    {
+     "kind": "passive",
+     "name": "Lauerhaltung",
+     "nameEn": "Ambush Stance",
+     "rank": 5,
+     "unlockLevel": 17
+    },
+    {
+     "kind": "passive",
+     "name": "Entschlossenheit",
+     "nameEn": "Determination",
+     "rank": 6,
+     "unlockLevel": 25
+    },
+    {
+     "kind": "passive",
+     "name": "Verteidigungsbruch",
+     "nameEn": "Defense Break",
+     "rank": 7,
+     "unlockLevel": 21
+    },
+    {
+     "kind": "passive",
+     "name": "Geschärfte Sinne",
+     "nameEn": "Heightened Sixth Sense",
+     "rank": 8,
+     "unlockLevel": 1
+    },
+    {
+     "kind": "passive",
+     "name": "Pakt der Revitalisierung",
+     "nameEn": "Revitalization Contract",
+     "rank": 9,
+     "unlockLevel": 23
+    },
+    {
+     "kind": "passive",
+     "name": "Klingengift",
+     "nameEn": "Apply Poison",
+     "rank": 10,
+     "unlockLevel": 9
+    }
+   ]
+  },
+  {
+   "key": "ranger",
+   "name": "Jäger",
+   "nameEn": "Ranger",
+   "passives": [
+    {
+     "kind": "passive",
+     "name": "Fokussiertes Auge",
+     "nameEn": "Focused Eye",
+     "rank": 1,
+     "unlockLevel": 11
+    },
+    {
+     "kind": "passive",
+     "name": "Entschlossenheit des Jägers",
+     "nameEn": "Hunter's Resolve",
+     "rank": 2,
+     "unlockLevel": 13
+    },
+    {
+     "kind": "passive",
+     "name": "Jägerseele",
+     "nameEn": "Hunter's Soul",
+     "rank": 3,
+     "unlockLevel": 25
+    },
+    {
+     "kind": "passive",
+     "name": "Fokussiertes Feuer",
+     "nameEn": "Concentrated Fire",
+     "rank": 4,
+     "unlockLevel": 6
+    },
+    {
+     "kind": "passive",
+     "name": "Fesselndes Auge",
+     "nameEn": "Rooting Eye",
+     "rank": 5,
+     "unlockLevel": 17
+    },
+    {
+     "kind": "passive",
+     "name": "Achtsames Auge",
+     "nameEn": "Vigilant Eye",
+     "rank": 6,
+     "unlockLevel": 1
+    },
+    {
+     "kind": "passive",
+     "name": "Nahschuss",
+     "nameEn": "Melee Fire",
+     "rank": 7,
+     "unlockLevel": 21
+    },
+    {
+     "kind": "passive",
+     "name": "Elan des Windes",
+     "nameEn": "Wind Vigor",
+     "rank": 8,
+     "unlockLevel": 9
+    },
+    {
+     "kind": "passive",
+     "name": "Pakt der Revitalisierung",
+     "nameEn": "Revitalization Contract",
+     "rank": 9,
+     "unlockLevel": 23
+    },
+    {
+     "kind": "passive",
+     "name": "Entschlossenheit des Widerstands",
+     "nameEn": "Unyielding Resolve",
+     "rank": 10,
+     "unlockLevel": 15
+    }
+   ]
+  },
+  {
+   "key": "sorcerer",
+   "name": "Zauberer",
+   "nameEn": "Sorcerer",
+   "passives": [
+    {
+     "kind": "passive",
+     "name": "Robe der Flamme",
+     "nameEn": "Robe of Flame",
+     "rank": 1,
+     "unlockLevel": 11
+    },
+    {
+     "kind": "passive",
+     "name": "Robe der Erde",
+     "nameEn": "Robe of Earth",
+     "rank": 2,
+     "unlockLevel": 6
+    },
+    {
+     "kind": "passive",
+     "name": "Feuerzeichen",
+     "nameEn": "Fire Mark",
+     "rank": 3,
+     "unlockLevel": 1
+    },
+    {
+     "kind": "passive",
+     "name": "Gnade der Verstärkung",
+     "nameEn": "Grace of Enhancement",
+     "rank": 4,
+     "unlockLevel": 21
+    },
+    {
+     "kind": "passive",
+     "name": "Entzug der Lebensenergie",
+     "nameEn": "Vitality Evaporation",
+     "rank": 5,
+     "unlockLevel": 25
+    },
+    {
+     "kind": "passive",
+     "name": "Beschwörung der Kälte",
+     "nameEn": "Cold Snap",
+     "rank": 6,
+     "unlockLevel": 9
+    },
+    {
+     "kind": "passive",
+     "name": "Robe der Kälte",
+     "nameEn": "Robe of Cold",
+     "rank": 7,
+     "unlockLevel": 17
+    },
+    {
+     "kind": "passive",
+     "name": "Essenzabsorption",
+     "nameEn": "Absorb Essence",
+     "rank": 8,
+     "unlockLevel": 13
+    },
+    {
+     "kind": "passive",
+     "name": "Pakt der Revitalisierung",
+     "nameEn": "Revitalization Contract",
+     "rank": 9,
+     "unlockLevel": 23
+    },
+    {
+     "kind": "passive",
+     "name": "Gnade des Widerstands",
+     "nameEn": "Grace of Resistance",
+     "rank": 10,
+     "unlockLevel": 15
+    }
+   ]
+  },
+  {
+   "key": "elementalist",
+   "name": "Beschwörer",
+   "nameEn": "Elementalist",
+   "passives": [
+    {
+     "kind": "passive",
+     "name": "Geisterschlag",
+     "nameEn": "Spirit Strike",
+     "rank": 1,
+     "unlockLevel": 1
+    },
+    {
+     "kind": "passive",
+     "name": "Mentale Konzentration",
+     "nameEn": "Mental Focus",
+     "rank": 2,
+     "unlockLevel": 15
+    },
+    {
+     "kind": "passive",
+     "name": "Elementarvereinigung",
+     "nameEn": "Element Unification",
+     "rank": 3,
+     "unlockLevel": 25
+    },
+    {
+     "kind": "passive",
+     "name": "Revitalisierung des Naturgeists",
+     "nameEn": "Spirit Revitalization",
+     "rank": 4,
+     "unlockLevel": 13
+    },
+    {
+     "kind": "passive",
+     "name": "Erosion",
+     "nameEn": "Corrode",
+     "rank": 5,
+     "unlockLevel": 11
+    },
+    {
+     "kind": "passive",
+     "name": "Kontinuierlicher Rückfluss",
+     "nameEn": "Consecutive Countercurrent",
+     "rank": 6,
+     "unlockLevel": 17
+    },
+    {
+     "kind": "passive",
+     "name": "Herabkunft des Naturgeists",
+     "nameEn": "Spirit's Descent",
+     "rank": 7,
+     "unlockLevel": 9
+    },
+    {
+     "kind": "passive",
+     "name": "Naturgeistschutz",
+     "nameEn": "Spirit Protection",
+     "rank": 8,
+     "unlockLevel": 6
+    },
+    {
+     "kind": "passive",
+     "name": "Pakt der Revitalisierung",
+     "nameEn": "Revitalization Contract",
+     "rank": 9,
+     "unlockLevel": 23
+    },
+    {
+     "kind": "passive",
+     "name": "Geisterbindung",
+     "nameEn": "Spirit Communion",
+     "rank": 10,
+     "unlockLevel": 21
+    }
+   ]
+  },
+  {
+   "key": "cleric",
+   "name": "Kleriker",
+   "nameEn": "Cleric",
+   "passives": [
+    {
+     "kind": "passive",
+     "name": "Segen des Gebieters",
+     "nameEn": "Empyrean Lord's Grace",
+     "rank": 1,
+     "unlockLevel": 9
+    },
+    {
+     "kind": "passive",
+     "name": "Segen der Erde",
+     "nameEn": "Earth's Grace",
+     "rank": 2,
+     "unlockLevel": 21
+    },
+    {
+     "kind": "passive",
+     "name": "Heilungsverstärkung",
+     "nameEn": "Healing Enhancement",
+     "rank": 3,
+     "unlockLevel": 11
+    },
+    {
+     "kind": "passive",
+     "name": "Warme Gnade",
+     "nameEn": "Warm Benediction",
+     "rank": 4,
+     "unlockLevel": 1
+    },
+    {
+     "kind": "passive",
+     "name": "Schleier der Unsterblichkeit",
+     "nameEn": "Immortal Veil",
+     "rank": 5,
+     "unlockLevel": 13
+    },
+    {
+     "kind": "passive",
+     "name": "Überlebenswille",
+     "nameEn": "Survival Willpower",
+     "rank": 6,
+     "unlockLevel": 23
+    },
+    {
+     "kind": "passive",
+     "name": "Gebet der Konzentration",
+     "nameEn": "Prayer of Concentration",
+     "rank": 7,
+     "unlockLevel": 17
+    },
+    {
+     "kind": "passive",
+     "name": "Strahlende Gnade",
+     "nameEn": "Radiant Benediction",
+     "rank": 8,
+     "unlockLevel": 25
+    },
+    {
+     "kind": "passive",
+     "name": "Gnade des Gebieters",
+     "nameEn": "Empyrean Lords' Benediction",
+     "rank": 9,
+     "unlockLevel": 6
+    },
+    {
+     "kind": "passive",
+     "name": "Regenerationsblockade",
+     "nameEn": "Heal Block",
+     "rank": 10,
+     "unlockLevel": 15
+    }
+   ]
+  },
+  {
+   "key": "chanter",
+   "name": "Kantor",
+   "nameEn": "Chanter",
+   "passives": [
+    {
+     "kind": "passive",
+     "name": "Angriffsvorbereitung",
+     "nameEn": "Attack Preparation",
+     "rank": 1,
+     "unlockLevel": 13
+    },
+    {
+     "kind": "passive",
+     "name": "Gelübde des Windes",
+     "nameEn": "Wind's Promise",
+     "rank": 2,
+     "unlockLevel": 25
+    },
+    {
+     "kind": "passive",
+     "name": "Schocktreffer",
+     "nameEn": "Impact Hit",
+     "rank": 3,
+     "unlockLevel": 15
+    },
+    {
+     "kind": "passive",
+     "name": "Zauber der Eingebung",
+     "nameEn": "Inspiring Spell",
+     "rank": 4,
+     "unlockLevel": 11
+    },
+    {
+     "kind": "passive",
+     "name": "Gelübde der Erde",
+     "nameEn": "Earth's Promise",
+     "rank": 5,
+     "unlockLevel": 21
+    },
+    {
+     "kind": "passive",
+     "name": "Segen des Lebens",
+     "nameEn": "Blessing of Life",
+     "rank": 6,
+     "unlockLevel": 1
+    },
+    {
+     "kind": "passive",
+     "name": "Schutzformation",
+     "nameEn": "Protection Circle",
+     "rank": 7,
+     "unlockLevel": 9
+    },
+    {
+     "kind": "passive",
+     "name": "Überlebenswille",
+     "nameEn": "Survival Willpower",
+     "rank": 8,
+     "unlockLevel": 23
+    },
+    {
+     "kind": "passive",
+     "name": "Zauber des Furors",
+     "nameEn": "Raging Spell",
+     "rank": 9,
+     "unlockLevel": 17
+    },
+    {
+     "kind": "passive",
+     "name": "Kreuzverteidigung",
+     "nameEn": "Crossguard",
+     "rank": 10,
+     "unlockLevel": 6
+    }
+   ]
+  }
+ ],
+ "source": "https://wakayashi.gg/aion2"
+}

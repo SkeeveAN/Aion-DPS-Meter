@@ -247,6 +247,12 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "render-gearcalc")
+        {
+            RunRenderGearCalcMode(args[1], args.Length > 2 ? args[2] : "", args.Length > 3 ? args[3] : "", args.Length > 4 && args[4] == "saved");
+            return;
+        }
+
         if (args.Length > 1 && args[0] == "render-attributes")
         {
             RunRenderAttributesMode(args[1], args.Length > 2 && args[2] == "stats", args.Length > 3 ? args[3] : "");
@@ -1885,6 +1891,56 @@ internal static class Program
 
         page.Stop();
         Console.WriteLine("render-statcalc: wrote " + path);
+        Environment.Exit(0);
+    }
+
+    /// <summary>The gear calculator drawn into a picture (no window, nothing saved): two pieces of the picture of the draft (Aahz, Gladiator, Elyos) read, the other slots not.</summary>
+    private static void RunRenderGearCalcMode(string path, string language, string slot, bool saved = false)
+    {
+        var app = new System.Windows.Application();
+        app.Resources.MergedDictionaries.Add(
+            (System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+        var settings = Ui.MeterSettings.Load();
+        Ui.LocalizationManager.Instance.Language = language.Length > 0 ? language : settings.Language.Length > 0 ? settings.Language : "en";
+        Ui.ThemeManager.Apply(app, settings);
+        Ui.AppCore.Headless = true;
+        Aion2.GearCalcData? data = Aion2.GearCalcData.Load();
+        int Id(string token) => data!.Stats[token].Id!.Value;
+        var gloves = new Ui.GearPiece(7, 210530053, 15, null,
+            new[] { new Aion2.Aion2RolledStat(Id("Critical"), 29), new Aion2.Aion2RolledStat(Id("WeaponAccuracy"), 37), new Aion2.Aion2RolledStat(Id("Perfect"), 320), new Aion2.Aion2RolledStat(Id("CombatSpeed"), 686) },
+            null);
+        var earring = new Ui.GearPiece(11, 310230040, 15, new[] { new Aion2.Aion2Stone(255, 2), new Aion2.Aion2Stone(193, 2), new Aion2.Aion2Stone(199, 3), new Aion2.Aion2Stone(128, 3) },
+            new[] { new Aion2.Aion2RolledStat(Id("STR"), 16), new Aion2.Aion2RolledStat(Id("WeaponAccuracy"), 47), new Aion2.Aion2RolledStat(Id("WeaponFixingDamage"), 23), new Aion2.Aion2RolledStat(Id("Critical"), 36) },
+            new[] { new Aion2.Aion2SkillBonus(11780000, 1), new Aion2.Aion2SkillBonus(11790000, 1) });
+        var fixture = new[] { new Ui.GearChar("Aahz", "gladiator", "Gladiator", 45, "light", new[] { gloves, earring }) };
+        var page = saved ? new Ui.GearCalcPage(() => null) : new Ui.GearCalcPage(() => null, fixture);
+        if (slot.Length > 0)
+        {
+            page.Select(slot);
+        }
+
+        const int width = 1650, height = 990;
+        var host = new System.Windows.Controls.Border { Width = width, Height = height, Child = page, Background = (System.Windows.Media.Brush)app.Resources["Brush.Window"] ?? System.Windows.Media.Brushes.Black };
+        host.Resources[typeof(System.Windows.Controls.Button)] = System.Windows.Markup.XamlReader.Parse(
+            "<Style xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" TargetType=\"Button\">" +
+            "<Setter Property=\"Background\" Value=\"{DynamicResource Brush.Control}\"/><Setter Property=\"Foreground\" Value=\"{DynamicResource Brush.Text}\"/>" +
+            "<Setter Property=\"BorderBrush\" Value=\"{DynamicResource Brush.Border}\"/><Setter Property=\"BorderThickness\" Value=\"1\"/>" +
+            "<Setter Property=\"Template\"><Setter.Value><ControlTemplate TargetType=\"Button\"><Border x:Name=\"Bd\" CornerRadius=\"14\" Background=\"{TemplateBinding Background}\" BorderBrush=\"{TemplateBinding BorderBrush}\" BorderThickness=\"{TemplateBinding BorderThickness}\" Padding=\"{TemplateBinding Padding}\">" +
+            "<ContentPresenter HorizontalAlignment=\"Center\" VerticalAlignment=\"Center\"/></Border></ControlTemplate></Setter.Value></Setter></Style>");
+        host.Measure(new System.Windows.Size(width, height));
+        host.Arrange(new System.Windows.Rect(0, 0, width, height));
+        host.UpdateLayout();
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(width, height, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(host);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using (var file = File.Create(path))
+        {
+            encoder.Save(file);
+        }
+
+        page.Stop();
+        Console.WriteLine("render-gearcalc: wrote " + path);
         Environment.Exit(0);
     }
 

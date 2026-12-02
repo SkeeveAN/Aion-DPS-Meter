@@ -892,6 +892,12 @@ internal sealed class HubController
                 return attributesTool;
             }
 
+            case "gearcalc":
+            {
+                var gearPage = new GearCalcPage(() => _h._liveSource?.Entities as Aion2EntityDirectory);
+                return new ToolPage { Content = gearPage, Cleanup = gearPage.Stop };
+            }
+
             case "statcalc":
             {
                 var calcPage = new StatCalcPage(() => _h._liveSource?.Entities as Aion2EntityDirectory, () => _h._aggregator.Events);

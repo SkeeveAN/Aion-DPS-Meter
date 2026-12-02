@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Checks Client/assets/aion2/gear/gear_calc.json (run: python3 -I Tools/aion2-dat/test_gear_calc.py). Exit 1 on a failed check."""
+import json
+import os
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+PATH = os.path.join(ROOT, "Client", "assets", "aion2", "gear", "gear_calc.json")
+g = json.load(open(PATH, encoding="utf-8"))
+fails, notes = [], []
+
+
+def check(ok, msg):
+    if not ok:
+        fails.append(msg)
+
+
+size = os.path.getsize(PATH)
+check(size < 1_500_000, f"file too big: {size}")
+items = g["items"]
+check(items["210530053"]["lines"] == 4, "Nuakums gloves must have 4 lines")
+check(items["210530053"]["kind"] == "drop" and items["210530053"]["level"] == 86, "Nuakums gloves: drop, level 86")
+bad = [i for i, e in items.items() if sum(p[1] for p in e["pool"]) != 100000]
+check(not bad, f"pool weights not 100000: {bad[:5]}")
+check(g["best"]["light"]["gladiator"]["gloves"] == 210530040, "best light gladiator gloves = 210530040")
+levels = [s["level"] for s in g["chains"]["light"]["gloves"]]
+check(levels == [62, 70, 78, 86, 94, 102], f"gloves chain levels: {levels}")
+for race in ("light", "dark"):
+    for c, slots in g["best"][race].items():
+        for slot, iid in slots.items():
+            check(str(iid) in items, f"best {race}/{c}/{slot} {iid} not in items")
+            check(items[str(iid)]["slot"] == slot, f"best {race}/{c}/{slot}: item slot is {items[str(iid)]['slot']}")
+slot_tokens = {}
+for e in items.values():
+    slot_tokens.setdefault(e["slot"], set()).update(p[0] for p in e["pool"])
+for slot, pr in g["prios"].items():
+    wanted = list(pr["must"]) + [t for grp in pr["list"] for t in grp]
+    for t in wanted:
+        st = g["stats"].get(t)
+        check(st is not None, f"prio token {t} ({slot}) has no stats entry")
+        if st and not st.get("pseudo") and t not in slot_tokens.get(slot, ()):
+            notes.append(f"prio token {t} of slot {slot} is in no item pool of that slot")
+for sid, tok in g["ids"].items():
+    check(tok in g["stats"], f"id {sid} -> {tok} not in stats")
+for tok, st in g["stats"].items():
+    if not st.get("pseudo"):
+        check(all(st["names"].values()), f"{tok}: a name is missing")
+for c, cl in g["classes"].items():
+    check(len(cl["passives"]) == 10, f"{c}: passive pool size {len(cl['passives'])}")
+    check(len(cl["best"]) in (0, 2), f"{c}: best size")
+print(f"{size} bytes, {len(items)} items, {len(g['stats'])} stats")
+for n in sorted(set(notes)):
+    print("NOTE:", n)
+for f in fails:
+    print("FAIL:", f)
+sys.exit(1 if fails else 0)
