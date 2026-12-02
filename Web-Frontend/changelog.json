@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-02",
+  "items": [
+   {
+    "text": "Altgard map: the land comes from the game's own land mask now, so the grey-blue ruins and gorges in the middle of the continent (and the spawn points and hidden cubes on them) are no longer cut out as sea (94.5 % of the spawn points lie on land, before 77 %)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-02"
+   }
+  ]
+ },
+ {
   "version": "2.5.0",
   "date": "2026-12-02",
   "items": [

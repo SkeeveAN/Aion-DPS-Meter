@@ -746,5 +746,9 @@
  "server status live on the website and in the client (login open or maintenance), the old meter window is gone, Poeta and Ishalgen are no farm places": {
   "en": "Server status live, old meter window gone, Poeta and Ishalgen no farm places",
   "de": "Serverstatus live, altes Meter-Fenster weg, Poeta und Ishalgen keine Farm-Orte"
+ },
+ "Altgard map: the land comes from the game's own land mask now, so the grey-blue ruins and gorges in the middle of the continent (and the spawn points and hidden cubes on them) are no longer cut out as sea (94.5 % of the spawn points lie on land, before 77 %)": {
+  "en": "Altgard map: land from the game's own land mask, no more holes",
+  "de": "Altgard-Karte: Land aus der Land-Maske des Spiels, keine Löcher mehr"
  }
 }
