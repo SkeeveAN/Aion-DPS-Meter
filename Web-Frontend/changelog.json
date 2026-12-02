@@ -1,5 +1,20 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-02",
+  "items": [
+   {
+    "text": "Pets and wings: the pets Sky Whale, Babymeow, Prissypaws, Umbral Shadow Unicorn and Goodnight Teddy Bear and the Sweet Dreamy Cloud Wings (both factions) are in the data now, with their names in eight languages and their pictures",
+    "areas": [
+     "Client",
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-02"
+   }
+  ]
+ },
+ {
   "version": "2.5.1",
   "date": "2026-12-02",
   "items": [
