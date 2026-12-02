@@ -26,6 +26,13 @@ public static class SelfCheckCubesGuards
         directory.ForgetEnv(11, 4);
         left = left && directory.CubeDepartures == 1 && directory.CubeDetails().Count == 1;
 
+        // the Large Hidden Cube (five keys): a cube like the small one for the counts and the sounds, listed apart for its purple mark
+        var big = new Aion2EntityDirectory();
+        big.NoteEnv(1, "Cube", "Hidden Cube", 0, 0);
+        big.NoteEnv(2, "Cube", Aion2EntityDirectory.LargeCubeKey, 500, 0);
+        big.NoteEnv(2, "Cube", Aion2EntityDirectory.LargeCubeKey, 500, 0);
+        bool largeCube = big.CubeArrivals == 2 && big.LargeCubeArrivals == 1 && big.LiveCubes().Count == 1 && big.LiveLargeCubes().Count == 1 && big.LiveCubesWithHeight().Count == 2;
+
         directory.NoteMobPosition(100, 2930819, 1000, 2000);     // a Guard
         directory.NoteMobPosition(101, 1170, 3000, 4000);        // a pet monster
         var guards = directory.LiveGuards();
@@ -40,7 +47,8 @@ public static class SelfCheckCubesGuards
             && !Aion2Guards.IsHostileMap("Intersever/Abyss/Abyss_Reshanta_A", "Elyos") && !Aion2Guards.IsHostileMap("Dungeon/Fire_Temple", "Elyos")
             && !Aion2Guards.IsHostileMap("World/World_D/World_D_A", null);
         Console.WriteLine($"  -> cube arrivals counted once per cube={arrivals}, out of sight remembered={left}, guards among the live monsters={live}/gone again={gone}, the 29 Guard NPC ids={ids}, hostile maps only={hostile}");
-        bool ok = arrivals && left && live && gone && ids && hostile;
+        Console.WriteLine($"  -> Large Hidden Cube counted and listed apart={largeCube}");
+        bool ok = arrivals && left && largeCube && live && gone && ids && hostile;
         Console.WriteLine(ok ? "  -> OK" : "  -> FAILED");
         return ok;
     }

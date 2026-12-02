@@ -181,6 +181,7 @@ public sealed class PetMapController : IDisposable
 
     /// <summary>The pseudo pet id under which the live Hidden Cubes travel with the live monsters.</summary>
     private const int CubePet = -1;
+    private const int LargeCubePet = -2;
 
     private (float X, float Y)? _steady;
     private DateTime _steadyAt;
@@ -241,6 +242,7 @@ public sealed class PetMapController : IDisposable
 
     private DateTime _lastCubeBeep = DateTime.MinValue;
     private int _cubeArrivals = -1;
+    private int _largeCubeArrivals = -1;
     private int _cubeDepartures = -1;
     private double _lastCubeInterval = 2.0;
     private DateTime _lastCubeFixAt = DateTime.MinValue;
@@ -268,7 +270,7 @@ public sealed class PetMapController : IDisposable
             return;
         }
 
-        if (_directory()?.LiveCubes().Count > 0)
+        if (_directory() is { } live && (live.LiveCubes().Count > 0 || live.LiveLargeCubes().Count > 0))
         {
             _cubesGoneAt = null;
         }
@@ -295,12 +297,15 @@ public sealed class PetMapController : IDisposable
             return;
         }
 
+        int largeArrivals = _directory()?.LargeCubeArrivals ?? -1;
         if (_cubeArrivals >= 0 && arrivals > _cubeArrivals)
         {
-            OnCubeArrived(settings);
+            // a Large Hidden Cube (five keys) gets its own sign: the chime twice
+            OnCubeArrived(settings, large: _largeCubeArrivals >= 0 && largeArrivals > _largeCubeArrivals);
         }
 
         _cubeArrivals = arrivals;
+        _largeCubeArrivals = largeArrivals;
 
         // a cube that leaves the range while the player walks away from it: the falling "out of sight" sound (the arrival chime rises), so he hears at once that he goes the wrong way
         int departures = _directory()?.CubeDepartures ?? -1;
@@ -314,15 +319,21 @@ public sealed class PetMapController : IDisposable
     }
 
     /// <summary>A cube has just come into range: the chime (with the cube sound's switch and volume), and the map where the switches say so and the map shows cubes.</summary>
-    internal void OnCubeArrived(MeterSettings settings)
+    internal void OnCubeArrived(MeterSettings settings, bool large = false)
     {
         if (settings.CubeSoundEnabled)
         {
             NotifySounds.PlayCubeArrival(settings.CubeSoundVolume);
+            if (large)
+            {
+                // the Large Hidden Cube: the same rising chime once more a moment later
+                _ = Task.Delay(450).ContinueWith(_ => NotifySounds.PlayCubeArrival(settings.CubeSoundVolume), TaskScheduler.Default);
+            }
+
             _lastCubeBeep = DateTime.UtcNow; // the next radar beep waits its turn after the chime
         }
 
-        if (settings.ShowMapOnCube && settings.PetMapGatherItems.Contains("Hidden Cube"))
+        if (settings.ShowMapOnCube && (settings.PetMapGatherItems.Contains("Hidden Cube") || settings.PetMapGatherItems.Contains(Aion2EntityDirectory.LargeCubeKey)))
         {
             _cubeMapOverride = true;
             _cubesGoneAt = null;
@@ -556,12 +567,24 @@ public sealed class PetMapController : IDisposable
         _pointsShown = known ? _points.Where(p => (p.X - tx) * (double)(p.X - tx) + (p.Y - ty) * (double)(p.Y - ty) >= MobRange * MobRange).ToList() : _points;
         // the Hidden Cubes in range (the game announces them only when the player is near): large gold dots like the live monsters, when the map shows cubes
         List<(float X, float Y, float Dz)> cubeHeights = new();
-        if (gatherKinds.Contains("Hidden Cube") && known)
+        bool smallCubes = gatherKinds.Contains("Hidden Cube"), largeCubes = gatherKinds.Contains(Aion2EntityDirectory.LargeCubeKey);
+        if ((smallCubes || largeCubes) && known)
         {
-            live.AddRange(directory!.LiveCubes().Select(c => (CubePet, c.X, c.Y)));
-            colors[CubePet] = PetMapPalette.OfGather("Cube");
+            if (smallCubes)
+            {
+                live.AddRange(directory!.LiveCubes().Select(c => (CubePet, c.X, c.Y)));
+                colors[CubePet] = PetMapPalette.OfGather("Cube");
+            }
+
+            if (largeCubes)
+            {
+                // the Large Hidden Cubes: a purple cube mark of their own
+                live.AddRange(directory!.LiveLargeCubes().Select(c => (LargeCubePet, c.X, c.Y)));
+                colors[LargeCubePet] = Color.FromRgb(0xB5, 0x65, 0xFF);
+            }
+
             // how much higher (+) or lower (-) each cube is than the player, in world units; only while his height is known
-            if (directory.PlayerHeight is { } own && DateTime.UtcNow - own.At < TimeSpan.FromSeconds(60))
+            if (directory!.PlayerHeight is { } own && DateTime.UtcNow - own.At < TimeSpan.FromSeconds(60))
             {
                 cubeHeights = directory.LiveCubesWithHeight().Select(c => (c.X, c.Y, c.Z - own.Z)).ToList();
             }

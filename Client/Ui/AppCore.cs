@@ -1386,6 +1386,7 @@ public sealed partial class AppCore
             _streamTimer.Tick += (_, _) => Stream.StreamTick();
             _streamTimer.Start();
             MeterSettings.BackupOnStart(); // after the first Load of this start, which restores a damaged file from the last copy
+            OfferLargeCube();
             if (MeterSettings.RecoveredFromBackup)
             {
                 Uploads.ShowUploadStatus(LocalizationManager.Instance["Main.SettingsRecovered"]);
@@ -1396,5 +1397,23 @@ public sealed partial class AppCore
 
         OnWindowLoaded(this, new RoutedEventArgs());
         Started?.Invoke();
+    }
+
+    /// <summary>Whoever shows the Hidden Cubes on the map gets the Large Hidden Cube too, once (the switch in the settings list can take it off again).</summary>
+    private static void OfferLargeCube()
+    {
+        MeterSettings settings = MeterSettings.Load();
+        if (settings.LargeCubeOffered)
+        {
+            return;
+        }
+
+        settings.LargeCubeOffered = true;
+        if (settings.PetMapGatherItems.Contains("Hidden Cube") && !settings.PetMapGatherItems.Contains(Aion2EntityDirectory.LargeCubeKey))
+        {
+            settings.PetMapGatherItems.Add(Aion2EntityDirectory.LargeCubeKey);
+        }
+
+        settings.Save();
     }
 }

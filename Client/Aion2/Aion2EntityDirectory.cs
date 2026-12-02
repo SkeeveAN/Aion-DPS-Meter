@@ -1092,6 +1092,10 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             if (kind == "Cube" && !(_env.TryGetValue(entityId, out var known) && known.State != EnvState.OutOfSight))
             {
                 CubeArrivals++; // new, or back in sight after it was out of sight
+                if (key == LargeCubeKey)
+                {
+                    LargeCubeArrivals++;
+                }
             }
 
             _env[entityId] = new EnvObject { Kind = kind, Key = key, X = x, Y = y, Z = z, CreatedMs = createdMs, At = Now };
@@ -1173,10 +1177,19 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// <summary>The militia guards announced around the player right now (see <see cref="Aion2Guards"/>).</summary>
     public IReadOnlyList<(float X, float Y)> LiveGuards() => LiveMobs().Where(m => Aion2Guards.IsGuard(m.NpcId)).Select(m => (m.X, m.Y)).ToArray();
 
-    /// <summary>The Hidden Cubes in range right now.</summary>
-    public IReadOnlyList<(float X, float Y)> LiveCubes() => LiveEnv().Where(e => e.Kind == "Cube").Select(e => (e.X, e.Y)).ToArray();
+    /// <summary>The item key of the Large Hidden Cube (five keys to open; a cube of kind Cube like the small one, with its own name, picture and colour).</summary>
+    public const string LargeCubeKey = "Large Hidden Cube";
 
-    /// <summary>The Hidden Cubes in range right now with their height (the game announces it with the place).</summary>
+    /// <summary>How many Large Hidden Cubes have come into range so far (they count in <see cref="CubeArrivals"/> too): the map plays its double chime when this number grows.</summary>
+    public int LargeCubeArrivals { get; private set; }
+
+    /// <summary>The (small) Hidden Cubes in range right now.</summary>
+    public IReadOnlyList<(float X, float Y)> LiveCubes() => LiveEnv().Where(e => e.Kind == "Cube" && e.Key != LargeCubeKey).Select(e => (e.X, e.Y)).ToArray();
+
+    /// <summary>The Large Hidden Cubes in range right now.</summary>
+    public IReadOnlyList<(float X, float Y)> LiveLargeCubes() => LiveEnv().Where(e => e.Kind == "Cube" && e.Key == LargeCubeKey).Select(e => (e.X, e.Y)).ToArray();
+
+    /// <summary>The Hidden Cubes of both sizes in range right now with their height (the game announces it with the place).</summary>
     public IReadOnlyList<(float X, float Y, float Z)> LiveCubesWithHeight()
     {
         lock (_gate)

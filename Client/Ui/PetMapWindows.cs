@@ -673,13 +673,19 @@ public sealed class PetMapWindow : MovableOverlay
     /// <summary>The pseudo pet id the live Hidden Cubes travel under (the controller's own number).</summary>
     private const int CubeMarkPet = -1;
 
+    /// <summary>The pseudo pet id of the live Large Hidden Cubes (the controller's LargeCubePet): the same mark in purple.</summary>
+    private const int LargeCubeMarkPet = -2;
+
+    private static readonly System.Windows.Media.Effects.DropShadowEffect LargeCubeGlow = Frozen(new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 9, ShadowDepth = 0, Color = Color.FromRgb(0xB5, 0x65, 0xFF), Opacity = 1 });
+    private readonly List<Grid> _largeCubeMarks = new();
+
     /// <summary>The mark of an announced cube: 44 px, a pulsing ring, a dark disc with a thick gold ring and the cube's picture.</summary>
-    private static Grid NewCubeMark()
+    private static Grid NewCubeMark(bool large = false)
     {
-        // the gold cube itself, bigger than the places, with a glow that pulses (no frame around it)
-        var cube = new Image { Width = 36, Height = 36, Source = AionDPS.Aion2.Protocol.Aion2Gather.Icon("Hidden Cube"), IsHitTestVisible = false };
+        // the gold cube itself (the Large Hidden Cube: the purple one), bigger than the places, with a glow that pulses (no frame around it)
+        var cube = new Image { Width = 36, Height = 36, Source = AionDPS.Aion2.Protocol.Aion2Gather.Icon(large ? AionDPS.Aion2.Aion2EntityDirectory.LargeCubeKey : "Hidden Cube"), IsHitTestVisible = false };
         RenderOptions.SetBitmapScalingMode(cube, BitmapScalingMode.HighQuality);
-        var glow = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 16, ShadowDepth = 0, Color = Color.FromRgb(0xFF, 0xC8, 0x1E), Opacity = 1 };
+        var glow = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 16, ShadowDepth = 0, Color = large ? Color.FromRgb(0xB5, 0x65, 0xFF) : Color.FromRgb(0xFF, 0xC8, 0x1E), Opacity = 1 };
         glow.BeginAnimation(System.Windows.Media.Effects.DropShadowEffect.BlurRadiusProperty, new System.Windows.Media.Animation.DoubleAnimation(8, 24, TimeSpan.FromMilliseconds(800)) { AutoReverse = true, RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever });
         cube.Effect = glow;
         var grid = new Grid { Width = 44, Height = 44, IsHitTestVisible = false, Visibility = Visibility.Collapsed };
@@ -687,7 +693,7 @@ public sealed class PetMapWindow : MovableOverlay
         // a yellow field behind the real cube (the game announced it, it is there now), so it is told from the places at once
         var plate = new Ellipse
         {
-            Width = 40, Height = 40, Fill = new SolidColorBrush(Color.FromArgb(0xE6, 0xFF, 0xD2, 0x1E)), Stroke = new SolidColorBrush(Color.FromRgb(0xFF, 0xF0, 0x8A)), StrokeThickness = 2, IsHitTestVisible = false,
+            Width = 40, Height = 40, Fill = new SolidColorBrush(large ? Color.FromArgb(0xE6, 0x7A, 0x3C, 0xD6) : Color.FromArgb(0xE6, 0xFF, 0xD2, 0x1E)), Stroke = new SolidColorBrush(large ? Color.FromRgb(0xD9, 0xB8, 0xFF) : Color.FromRgb(0xFF, 0xF0, 0x8A)), StrokeThickness = 2, IsHitTestVisible = false,
         };
         grid.Children.Add(plate);
         grid.Children.Add(cube);
@@ -985,7 +991,7 @@ public sealed class PetMapWindow : MovableOverlay
                 var shown = _gatherIcons[iconMark++];
                 shown.Source = icon;
                 // the cube places glow gold (a soft glow round the picture, no frame); the other collectibles keep their dark shadow
-                shown.Effect = kind == "Cube" ? CubeGlow : IconShadow;
+                shown.Effect = kind == "Cube" ? (kindKey.EndsWith("|" + AionDPS.Aion2.Aion2EntityDirectory.LargeCubeKey, StringComparison.Ordinal) ? LargeCubeGlow : CubeGlow) : IconShadow;
                 // the cubes are many and close together: a smaller picture than the other collectibles
                 double side = kind == "Cube" ? 24 : 24;
                 shown.Width = shown.Height = side;
@@ -1020,12 +1026,29 @@ public sealed class PetMapWindow : MovableOverlay
         }
 
         // the monsters really around the player (announced by the game): large, bright, over the general spawn points
-        int liveDot = 0, cubeMark = 0;
+        int liveDot = 0, cubeMark = 0, largeCubeMark = 0;
         foreach ((int pet, float x, float y) in live)
         {
             double px = cx + (x - worldX) * ppu, py = cy + (y - worldY) * ppu;
             if (px < 8 || py < 8 || px > vw - 8 || py > vh - 8)
             {
+                continue;
+            }
+
+            if (pet == LargeCubeMarkPet)
+            {
+                // an announced Large Hidden Cube: the same mark in purple
+                while (largeCubeMark >= _largeCubeMarks.Count)
+                {
+                    var created = NewCubeMark(large: true);
+                    _largeCubeMarks.Add(created);
+                    _canvas.Children.Add(created);
+                }
+
+                var largeVisual = _largeCubeMarks[largeCubeMark++];
+                Canvas.SetLeft(largeVisual, px - 22);
+                Canvas.SetTop(largeVisual, py - 22);
+                largeVisual.Visibility = Visibility.Visible;
                 continue;
             }
 
@@ -1068,6 +1091,11 @@ public sealed class PetMapWindow : MovableOverlay
         for (int i = cubeMark; i < _cubeMarks.Count; i++)
         {
             _cubeMarks[i].Visibility = Visibility.Collapsed;
+        }
+
+        for (int i = largeCubeMark; i < _largeCubeMarks.Count; i++)
+        {
+            _largeCubeMarks[i].Visibility = Visibility.Collapsed;
         }
 
         // the height of each cube in view beside its mark: an arrow up or down and the metres (blue)

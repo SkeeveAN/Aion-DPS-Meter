@@ -1435,6 +1435,10 @@ public sealed class Aion2FrameDecoder
         envId is >= 1200036 and <= 1200041 or 1200667 or 1200707 or >= 1201502 and <= 1201505 or >= 1300081 and <= 1300083 or 1300754
             or 1301199 or 1301200 or >= 1301242 and <= 1301245 or 1100056 or 1100094;
 
+    /// <summary>The env object id of the Large Hidden Cube of Verteron (E_L1_HiddenCube_Big, new on 2026-12-02, five keys to open): the id of all 79 spawn groups of its world map, and
+    /// the one the game announced in the capture of 2026-12-02 10:05 (keys 66 -> 61). The other new Large Hidden Cubes are not known by id yet.</summary>
+    private static bool IsLargeHiddenCube(long envId) => envId == 1201756;
+
     private void DecodeEnvSpawn(ReadOnlySpan<byte> frame)
     {
         int p = 2;
@@ -1444,7 +1448,7 @@ public sealed class Aion2FrameDecoder
         }
 
         long envId = BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 2)..]);
-        (string Kind, string Key)? what = IsHiddenCube(envId) ? ("Cube", "Hidden Cube") : Aion2Gather.Lookup(envId);
+        (string Kind, string Key)? what = IsHiddenCube(envId) ? ("Cube", "Hidden Cube") : IsLargeHiddenCube(envId) ? ("Cube", Aion2EntityDirectory.LargeCubeKey) : Aion2Gather.Lookup(envId);
         if (what is null)
         {
             return;

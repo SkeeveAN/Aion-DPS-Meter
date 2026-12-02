@@ -2981,14 +2981,23 @@ internal static class Program
             points = points.Where(p => Math.Abs(p.X - x) >= 12000 || Math.Abs(p.Y - y) >= 12000 || live.Contains(p)).ToList();
         }
 
+        var gatherNamed = Aion2.Protocol.Aion2Gather.NamedPointsOf(map, Aion2.Protocol.Aion2Gather.Items().Where(i => i.Count > 0).Select(i => i.Key).ToHashSet());
+        var gatherPoints = gatherNamed.Select(g => (g.Item.Kind + "|" + g.Item.Key, g.X, g.Y)).ToList();
+        Console.WriteLine($"render-petmap: collectible places on {map.Title}: {gatherPoints.Count}, of them Large Hidden Cubes: {gatherNamed.Count(g => g.Item.Key == Aion2.Aion2EntityDirectory.LargeCubeKey)}");
         window.Render(map, x, y, settings.PetMapRadius, settings.PetMapOpacity, points.ToList(), live, colors,
-            Aion2.Protocol.Aion2Gather.PointsOf(map, Aion2.Protocol.Aion2Gather.Items().Where(i => i.Count > 0).Select(i => i.Key).ToHashSet()),
+            gatherPoints,
             guards: guards ? new List<(float X, float Y)> { ((float)x + 1500, (float)y + 700), ((float)x - 1200, (float)y - 400), ((float)x - 30000, (float)y + 5000), ((float)x + 9000, (float)y - 21000) } : null);
-        if (sampleCubes.Count > 0)
+        // AIONDPS_LARGE_CUBES="dx,dy,dz;..." (metres from the player): sample Large Hidden Cubes (purple mark), drawn with the small ones
+        var sampleLarge = (Environment.GetEnvironmentVariable("AIONDPS_LARGE_CUBES") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries)
+            .Select(t => t.Split(',').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray()).Where(a => a.Length == 3).ToList();
+        if (sampleCubes.Count > 0 || sampleLarge.Count > 0)
         {
+            sampleCubes = sampleCubes.Concat(sampleLarge).ToList();
             window.CubeHeights = sampleCubes.Select(a => ((float)(x + a[0] * 100), (float)(y + a[1] * 100), (float)(a[2] * 100))).ToList();
             colors[-1] = System.Windows.Media.Colors.Gold;
-            window.Render(map, x, y, settings.PetMapRadius, settings.PetMapOpacity, points.ToList(), sampleCubes.Select(a => (-1, (float)(x + a[0] * 100), (float)(y + a[1] * 100))).ToList(), colors, null);
+            colors[-2] = System.Windows.Media.Color.FromRgb(0xB5, 0x65, 0xFF);
+            int small = sampleCubes.Count - sampleLarge.Count;
+            window.Render(map, x, y, settings.PetMapRadius, settings.PetMapOpacity, points.ToList(), sampleCubes.Select((a, i) => (i < small ? -1 : -2, (float)(x + a[0] * 100), (float)(y + a[1] * 100))).ToList(), colors, null);
         }
 
         var list = new Ui.PetListWindow();

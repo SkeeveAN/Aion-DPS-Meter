@@ -487,6 +487,9 @@ public sealed class MeterSettings
 
     /// <summary>The target power widget was put once on the first dashboard (see DashboardBoard); a widget the user takes off afterwards does not come back.</summary>
     public bool TargetPowerWidgetOffered { get; set; }
+
+    /// <summary>The Large Hidden Cube (new 2026-12-02) was put once into the chosen collectibles of everybody who has the small Hidden Cube chosen; one taken off afterwards stays off.</summary>
+    public bool LargeCubeOffered { get; set; }
     public int DashboardActive { get; set; }
 
     /// <summary>The new interface stays above other windows.</summary>

@@ -217,7 +217,7 @@ internal sealed class OverlayService
         }
 
         MeterSettings settings = MeterSettings.Load();
-        if (settings.ShowPetMap || !settings.ShowMapOnCube || !settings.PetMapGatherItems.Contains("Hidden Cube"))
+        if (settings.ShowPetMap || !settings.ShowMapOnCube || !(settings.PetMapGatherItems.Contains("Hidden Cube") || settings.PetMapGatherItems.Contains(Aion2EntityDirectory.LargeCubeKey)))
         {
             return;
         }
