@@ -1437,7 +1437,7 @@ public sealed class Aion2FrameDecoder
 
     /// <summary>The env object id of the Large Hidden Cube of Verteron (E_L1_HiddenCube_Big, new on 2026-12-02, five keys to open): the id of all 79 spawn groups of its world map, and
     /// the one the game announced in the capture of 2026-12-02 10:05 (keys 66 -> 61). The other new Large Hidden Cubes are not known by id yet.</summary>
-    private static bool IsLargeHiddenCube(long envId) => envId == 1201756;
+    private static bool IsLargeHiddenCube(long envId) => envId == 1201756 || envId == 1301466;
 
     private void DecodeEnvSpawn(ReadOnlySpan<byte> frame)
     {
