@@ -726,5 +726,25 @@
  "overlays can be dragged by their pages again, the overlay designer's plus lists only overlays": {
   "en": "Overlays draggable by their pages again; the designer's plus lists only overlays",
   "de": "Overlays wieder an ihren Seiten ziehbar; das Plus im Designer listet nur Overlays"
+ },
+ "Farm map and pet list: the starter zones Poeta and Ishalgen are no longer offered as farm places, they cannot be visited and their spawns are gone from the pet and gathering data": {
+  "en": "Farm map: starter zones Poeta and Ishalgen are no farm places any more",
+  "de": "Farm-Karte: die Startgebiete Poeta und Ishalgen sind keine Farm-Orte mehr"
+ },
+ "Server status: the status page and a bar on every page show live whether the game login is open or in maintenance, read from NC's own maintenance query every minute (a new small answer for the client too), and the maintenance notice is read in NC's new format again (no year, Central European time, hours and minutes)": {
+  "en": "Server status: live login open or maintenance, on the status page and on every page",
+  "de": "Serverstatus live: Login offen oder Wartung, auf der Statusseite und auf jeder Seite"
+ },
+ "Server status in the client: the left of the footer shows live whether players can log in or the game is in maintenance (with the announced end), a click opens the server status page": {
+  "en": "Server status in the footer: login open or maintenance, live",
+  "de": "Serverstatus in der Fußzeile: Login offen oder Wartung, live"
+ },
+ "Client: the old meter window is gone, the program runs on a core (AppCore) without a window of its own with the dashboard as its window; hotkeys and the tray symbol hang on a message receiver, upload, sessions, overlays, tray, updates, stream, rows, target list and copying are classes of their own, the live meter rows have their own templates and the control styles their own file, and the test modes read the new classes": {
+  "en": "The old meter window is gone, the program runs on a core without a window",
+  "de": "Das alte Meter-Fenster ist weg, das Programm läuft auf einem Kern ohne Fenster"
+ },
+ "server status live on the website and in the client (login open or maintenance), the old meter window is gone, Poeta and Ishalgen are no farm places": {
+  "en": "Server status live, old meter window gone, Poeta and Ishalgen no farm places",
+  "de": "Serverstatus live, altes Meter-Fenster weg, Poeta und Ishalgen keine Farm-Orte"
  }
 }

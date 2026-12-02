@@ -1,5 +1,47 @@
 [
  {
+  "version": "2.5.0",
+  "date": "2026-12-02",
+  "items": [
+   {
+    "text": "Farm map and pet list: the starter zones Poeta and Ishalgen are no longer offered as farm places, they cannot be visited and their spawns are gone from the pet and gathering data",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-02"
+   },
+   {
+    "text": "Server status: the status page and a bar on every page show live whether the game login is open or in maintenance, read from NC's own maintenance query every minute (a new small answer for the client too), and the maintenance notice is read in NC's new format again (no year, Central European time, hours and minutes)",
+    "areas": [
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-02"
+   },
+   {
+    "text": "Server status in the client: the left of the footer shows live whether players can log in or the game is in maintenance (with the announced end), a click opens the server status page",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-02"
+   },
+   {
+    "text": "Client: the old meter window is gone, the program runs on a core (AppCore) without a window of its own with the dashboard as its window; hotkeys and the tray symbol hang on a message receiver, upload, sessions, overlays, tray, updates, stream, rows, target list and copying are classes of their own, the live meter rows have their own templates and the control styles their own file, and the test modes read the new classes",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-02"
+   },
+   {
+    "text": "server status live on the website and in the client (login open or maintenance), the old meter window is gone, Poeta and Ishalgen are no farm places",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-02"
+   }
+  ]
+ },
+ {
   "version": "2.4.29",
   "date": "2026-12-01",
   "items": [
