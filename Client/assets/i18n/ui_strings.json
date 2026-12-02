@@ -20555,5 +20555,65 @@
     "pt": "quando voltar",
     "ja": "出現時",
     "ko": "나타날 때"
+  },
+  "Hub.Dash.ServerOpen": {
+    "en": "Players can log in",
+    "de": "Spieler können sich einloggen",
+    "fr": "Les joueurs peuvent se connecter",
+    "es": "Los jugadores pueden iniciar sesión",
+    "ru": "Игроки могут войти в игру",
+    "zh": "玩家可以登录",
+    "zh-TW": "玩家可以登入",
+    "pt": "Os jogadores podem fazer login",
+    "ja": "ログインできます",
+    "ko": "로그인할 수 있습니다"
+  },
+  "Hub.Dash.ServerMaintenance": {
+    "en": "Maintenance – login closed",
+    "de": "Wartung – Login geschlossen",
+    "fr": "Maintenance : connexion fermée",
+    "es": "Mantenimiento: inicio de sesión cerrado",
+    "ru": "Техработы: вход закрыт",
+    "zh": "维护中：登录已关闭",
+    "zh-TW": "維護中：登入已關閉",
+    "pt": "Manutenção: login fechado",
+    "ja": "メンテナンス中：ログイン停止",
+    "ko": "점검 중: 로그인 닫힘"
+  },
+  "Hub.Dash.ServerUnknown": {
+    "en": "Login status unknown",
+    "de": "Login-Status unbekannt",
+    "fr": "État de la connexion inconnu",
+    "es": "Estado del inicio de sesión desconocido",
+    "ru": "Состояние входа неизвестно",
+    "zh": "登录状态未知",
+    "zh-TW": "登入狀態未知",
+    "pt": "Estado do login desconhecido",
+    "ja": "ログイン状況は不明",
+    "ko": "로그인 상태를 알 수 없음"
+  },
+  "Hub.Dash.ServerSince": {
+    "en": "since {0}",
+    "de": "seit {0}",
+    "fr": "depuis {0}",
+    "es": "desde {0}",
+    "ru": "с {0}",
+    "zh": "自 {0} 起",
+    "zh-TW": "自 {0} 起",
+    "pt": "desde {0}",
+    "ja": "{0} から",
+    "ko": "{0}부터"
+  },
+  "Hub.Dash.ServerEnd": {
+    "en": "announced end {0}",
+    "de": "angekündigtes Ende {0}",
+    "fr": "fin annoncée {0}",
+    "es": "fin anunciado {0}",
+    "ru": "объявленный конец {0}",
+    "zh": "公告结束时间 {0}",
+    "zh-TW": "公告結束時間 {0}",
+    "pt": "fim anunciado {0}",
+    "ja": "告知された終了 {0}",
+    "ko": "공지된 종료 {0}"
   }
 }

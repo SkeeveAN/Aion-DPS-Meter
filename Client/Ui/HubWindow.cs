@@ -41,6 +41,9 @@ public sealed class HubWindow : Window
     private readonly Action _openMeter;
     private readonly Action _openSettings;
     private readonly Func<HubStatus> _status;
+    private readonly StackPanel _serverLive = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 18, 0), Cursor = Cursors.Hand, Visibility = Visibility.Collapsed };
+    private DateTime _liveAskedAt = DateTime.MinValue;
+    private Announcements.ServerStatusClient.Live? _liveAnswer;
     private Func<IReadOnlyList<AionDPS.History.SessionInfo>> _sessions = () => Array.Empty<AionDPS.History.SessionInfo>();
     private string _version = "";
     private readonly Section[] _sections;
@@ -397,7 +400,11 @@ public sealed class HubWindow : Window
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition());
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.Children.Add(_footer);
+        // left: the server status (can players log in?), then the messages of the footer
+        var left = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        left.Children.Add(_serverLive);
+        left.Children.Add(_footer);
+        grid.Children.Add(left);
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         Grid.SetColumn(right, 1);
         right.Children.Add(_info); // who plays: the state of the game as a dot, the character and the server
@@ -622,6 +629,75 @@ public sealed class HubWindow : Window
         }
     }
 
+    /// <summary>Asks aiondps.com once a minute whether players can log in (see ServerStatusClient); an offline meter just shows nothing.</summary>
+    private async void AskServerLive()
+    {
+        if (DateTime.UtcNow - _liveAskedAt < TimeSpan.FromSeconds(60))
+        {
+            return;
+        }
+
+        _liveAskedAt = DateTime.UtcNow;
+        try
+        {
+            _liveAnswer = await Announcements.ServerStatusClient.GetLiveAsync();
+            DrawServerLive(LocalizationManager.Instance);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _liveAnswer = null;
+        }
+    }
+
+    /// <summary>The left of the footer: a dot (green: login open, orange: maintenance, grey: not known) and the words; a click opens the server status page.</summary>
+    private void OpenServerStatusPage(object sender, MouseButtonEventArgs e)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Announcements.ServerStatusClient.PageUrl) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            // no browser: nothing to open
+        }
+    }
+
+    private void DrawServerLive(LocalizationManager loc)
+    {
+        _serverLive.Children.Clear();
+        if (_liveAnswer is not { } live)
+        {
+            _serverLive.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        (string text, Color color) = live.State switch
+        {
+            Announcements.ServerStatusClient.LiveState.Open => (loc["Hub.Dash.ServerOpen"], Color.FromRgb(0x3d, 0xdc, 0x84)),
+            Announcements.ServerStatusClient.LiveState.Maintenance => (loc["Hub.Dash.ServerMaintenance"], Color.FromRgb(0xff, 0xb3, 0x47)),
+            _ => (loc["Hub.Dash.ServerUnknown"], Color.FromRgb(0x8a, 0x95, 0xa5)),
+        };
+        var parts = new List<string> { text };
+        if (live.Since is DateTime since)
+        {
+            parts.Add(string.Format(loc["Hub.Dash.ServerSince"], since.ToString("t")));
+        }
+
+        if (live.MaintenanceEnd is DateTime end)
+        {
+            parts.Add(string.Format(loc["Hub.Dash.ServerEnd"], end.ToString("t")));
+        }
+
+        _serverLive.ToolTip = string.Join(" · ", parts);
+        _serverLive.Children.Add(new Ellipse
+        {
+            Width = 10, Height = 10, Fill = new SolidColorBrush(color), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center,
+            Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = color, BlurRadius = 8, ShadowDepth = 0, Opacity = 0.9 },
+        });
+        _serverLive.Children.Add(new TextBlock { Text = text, FontSize = 12, Foreground = live.State == Announcements.ServerStatusClient.LiveState.Maintenance ? new SolidColorBrush(color) : Light, VerticalAlignment = VerticalAlignment.Center });
+        _serverLive.Visibility = Visibility.Visible;
+    }
+
     private void RefreshStatus()
     {
         LocalizationManager loc = LocalizationManager.Instance;
@@ -636,7 +712,11 @@ public sealed class HubWindow : Window
         }
 
         AskNews();
+        AskServerLive();
+        DrawServerLive(loc);
         _right.Children.Clear();
+        _serverLive.MouseLeftButtonUp -= OpenServerStatusPage;
+        _serverLive.MouseLeftButtonUp += OpenServerStatusPage;
         // the update symbol only while there is an update (in the orange of the theme); the Twitch symbol while drops run or come soon; the announcements always - "New" until clicked
         if (_updateVersion is not null)
         {
