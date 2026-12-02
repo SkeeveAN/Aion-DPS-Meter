@@ -27,3 +27,8 @@ points). Dump the inputs with `Tools/aion2-icons` Extract (`export <out> UI/Map/
 The game lays a road layer over its world maps (`UI/Map/WorldMap/<Map>/Res/<Map>_TransparentMapPath_<col>_<row>`, 2048 px DXT5, the yellow roads in the alpha).
 `build_road_tiles.py <dump dir> <assets/aion2/maps>` (reading with `path_tiles.py`) writes `<key>/<col>_<row>_p.png` for the tiles that have roads (Verteron 2048 px,
 Altgard and Abyss 1024 px like their ground tiles). The ground tiles are untouched: the pet map draws the road layer as a layer of its own, and the setting "Show the roads on the map" turns it off.
+
+## Land mask from the game (2026-12-02)
+The game ships a black-and-white land mask next to every world map (`UI/Map/WorldMap/<Map>/Res/<Map>_Masked_<RR>_<CC>`, 2048 px, white = land). `build_maptiles.py` guessed the land from the colours and
+cut away real land that looks grey-blue (Altgard: 77 % of its 5,221 spawn points lay on "sea"). `build_masked_tiles.py <key> <base dump> <base prefix> <masked dump> <masked prefix> <grid> <out maps dir>`
+writes the client tiles with the game's own mask: Altgard 94.5 % of the spawn points on land. Verteron (96.5 % -> 96.8 %) and Abyss (95.9 % -> 93.8 %) were left as they were.
