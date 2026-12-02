@@ -45,3 +45,17 @@ test("region of a server id: the second digit", () => {
   assert.equal(regionOfServerId(1004), null);
   assert.equal(regionOfServerId(null), null);
 });
+
+test("the notice of December 2026: no year, Pacific and Central European time, duration in hours and minutes", () => {
+  const w = parseWindow("When: Dec 1 22:30 / Dec 2 07:30 CET Updated Duration: 2 hours 30 minutes Affected Services: Game servers", 2026);
+  assert.ok(w);
+  assert.equal(new Date(w.start).toISOString(), "2026-12-02T06:30:00.000Z"); // 07:30 CET
+  assert.equal(new Date(w.end).toISOString(), "2026-12-02T09:00:00.000Z"); // 10:00 CET
+});
+
+test("an extended notice names the end itself", () => {
+  const w = parseWindow("When: 11/24 22:30 (prev. day) ~ 11/25 02:00 / 11/25 07:30~12:30 CET Updated Duration: 5 hours", 2026);
+  assert.ok(w);
+  assert.equal(new Date(w.start).toISOString(), "2026-11-25T06:30:00.000Z");
+  assert.equal(new Date(w.end).toISOString(), "2026-11-25T11:30:00.000Z"); // 12:30 CET
+});

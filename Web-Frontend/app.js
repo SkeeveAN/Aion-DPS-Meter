@@ -241,6 +241,7 @@ function setupLanguageSwitcher() {
     await setLocale(select.value);
     applyStaticTranslations();
     initThemeSwitcher(t);
+    drawSiteMaintenance();
     route();
   });
 }
@@ -1677,6 +1678,17 @@ async function renderStatus() {
         ])
       : null;
 
+    // The live line: can players log in right now? From NC's platform when the server knows it, else from the notice and the reachability.
+    const lv = d.live;
+    const liveBar = lv
+      ? el("div", { className: `status-live ${lv.state}` }, [
+          el("i", { className: `status-dot ${lv.state === "open" ? "up" : lv.state === "maintenance" ? "maintenance" : "unknown"}` }),
+          el("strong", { textContent: lv.state === "open" ? t("status.liveOpen") : lv.state === "maintenance" ? t("status.liveMaint") : t("status.liveUnknown") }),
+          ...(lv.since ? [el("span", { textContent: t("status.liveSince", { time: clock.format(Date.parse(lv.since)) }) })] : []),
+          el("em", { textContent: lv.source === "platform" ? t("status.liveSourcePlatform") : t("status.liveSourceNotice") }),
+        ])
+      : null;
+
     // The four figures.
     const tile = (title, state, big, sub, extra) => el("div", { className: `status-kpi ${state ?? ""}` }, [
       el("small", {}, [...(state ? [el("i", { className: `status-dot ${state}` })] : []), title]),
@@ -1753,6 +1765,7 @@ async function renderStatus() {
 
     app.replaceChildren(
       el("h2", { textContent: t("status.title") }),
+      ...(liveBar ? [liveBar] : []),
       ...(banner ? [banner] : []),
       kpis,
       tabs,
@@ -6314,6 +6327,33 @@ document.getElementById("search-form").addEventListener("submit", (e) => {
     navigate(gp(`/search?q=${encodeURIComponent(query)}`));
   }
 });
+
+// A running maintenance is shown on every page: a bar under the header that leads to the server status page (details there). It asks the same small answer the
+// desktop meter uses (GET /api/server-status/live) once a minute and shows nothing while the login is open or the state is not known.
+let siteMaintLive = null;
+function drawSiteMaintenance() {
+  document.getElementById("site-maint")?.remove();
+  if (siteMaintLive?.state !== "maintenance") {
+    return;
+  }
+  const bar = el("a", { id: "site-maint", className: "site-maint", href: gp("/status") }, [
+    el("i", { className: "status-dot maintenance" }),
+    el("strong", { textContent: t("status.liveMaint") }),
+    el("span", { textContent: t("status.siteMaintLink") }),
+  ]);
+  document.querySelector("header")?.after(bar);
+}
+async function refreshSiteMaintenance() {
+  try {
+    const res = await fetch("/api/server-status/live", { headers: { Accept: "application/json" } });
+    siteMaintLive = res.ok ? await res.json() : null;
+  } catch {
+    siteMaintLive = null;
+  }
+  drawSiteMaintenance();
+}
+setInterval(() => void refreshSiteMaintenance(), 60_000);
+void refreshSiteMaintenance();
 
 window.addEventListener("popstate", route);
 setupLanguageSwitcher();

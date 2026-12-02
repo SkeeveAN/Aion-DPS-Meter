@@ -3,8 +3,17 @@ import { sqlite } from "../db/client.js";
 import { env } from "../env.js";
 import { baseNameOf } from "../content/aion2Servers.js";
 import { maintenanceNotice, refreshMaintenance, type MaintenanceNotice } from "./maintenance.js";
+import { platformSignal, startPlatformProbe } from "./platform.js";
 
 export type Kind = "login" | "game";
+export type LiveState = "open" | "maintenance" | "unknown";
+export interface LiveStatus {
+  state: LiveState;
+  /** "platform": NC's own maintenance query (live, a minute old at most); "notice": only the announced window and the reachability of the servers. */
+  source: "platform" | "notice";
+  since: string | null;
+  checkedAt: string | null;
+}
 export type State = "up" | "down" | "unknown" | "maintenance";
 /** What the server did with an idle connection: kept it open, or reset it right away. */
 export type Behavior = "open" | "reset";
@@ -223,6 +232,7 @@ export function startStatusProbe(): void {
     return;
   }
   started = true;
+  startPlatformProbe();
   const tick = () => {
     void round().catch(() => undefined);
     void refreshMaintenance().catch(() => undefined);
@@ -231,21 +241,38 @@ export function startStatusProbe(): void {
   setInterval(tick, PROBE_INTERVAL_MS).unref();
 }
 
+/** Can players log in right now? The platform's own answer when it is known, else the announced maintenance window and whether any game server answers. */
+export function liveStatus(now = Date.now()): LiveStatus {
+  const p = platformSignal();
+  if (p && p.state !== "unknown") {
+    // a running maintenance began when the notice says it did (more exact than the minute the probe saw it, and it survives a restart)
+    const notice = maintenanceNotice(now);
+    const since = p.state === "maintenance" && notice?.state === "active" ? new Date(notice.start).toISOString() : p.since;
+    return { state: p.state, source: "platform", since, checkedAt: p.checkedAt };
+  }
+  const notice = maintenanceNotice(now);
+  const anyUp = [...history.values()].some((h) => h[h.length - 1]?.up);
+  const state: LiveState = notice?.state === "active" ? "maintenance" : reachableControl && anyUp ? "open" : "unknown";
+  return { state, source: "notice", since: null, checkedAt: lastRound ? new Date(lastRound).toISOString() : null };
+}
+
 export function statusSnapshot(now = Date.now()): {
   checkedAt: string | null;
   intervalSeconds: number;
   loginConfigured: boolean;
   maintenance: MaintenanceNotice | null;
+  live: LiveStatus;
   servers: EndpointStatus[];
 } {
   const maintenance = maintenanceNotice(now);
+  const live = liveStatus(now);
   const dayAgo = Date.now() - 86_400_000;
   const servers = endpoints().map((e): EndpointStatus => {
     const samples = history.get(keyOf(e)) ?? [];
     const last = samples[samples.length - 1];
     const day = samples.filter((s) => s.at >= dayAgo);
-    // During the announced maintenance the servers still accept connections but nobody can log in.
-    const state: State = !last || !reachableControl ? "unknown" : last.up ? (maintenance?.state === "active" ? "maintenance" : "up") : "down";
+    // During a maintenance (platform answer, else the announced window) the servers still accept connections but nobody can log in.
+    const state: State = !last || !reachableControl ? "unknown" : last.up ? (live.state === "maintenance" ? "maintenance" : "up") : "down";
     return {
       kind: e.kind,
       address: keyOf(e),
@@ -267,6 +294,7 @@ export function statusSnapshot(now = Date.now()): {
     intervalSeconds: PROBE_INTERVAL_MS / 1000,
     loginConfigured: loginEndpoints().length > 0,
     maintenance,
+    live,
     servers,
   };
 }

@@ -4714,6 +4714,13 @@ button.cmp-mem { cursor: pointer; }
 /* Server status page: banner, four figures, region tabs, one tile per game address. */
 .status-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 14px 0; padding: 14px 22px; border-radius: var(--radius-card); border: 1px solid var(--color-warning); background: linear-gradient(90deg, color-mix(in srgb, var(--color-warning) 22%, var(--color-surface)), var(--color-surface)); color: var(--color-text); text-decoration: none; }
 .status-banner.scheduled { border-color: var(--color-info); background: linear-gradient(90deg, color-mix(in srgb, var(--color-info) 18%, var(--color-surface)), var(--color-surface)); }
+.site-maint { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; padding: 9px 24px; background: color-mix(in srgb, var(--color-warning) 20%, var(--color-surface)); border-bottom: 1px solid var(--color-warning); color: var(--color-text); text-decoration: none; }
+.site-maint span { color: var(--color-text-muted); text-decoration: underline; font-size: 13px; }
+.status-live { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 14px 0; padding: 12px 22px; border-radius: var(--radius-card); border: 1px solid var(--color-border); background: var(--color-surface); }
+.status-live.open { border-color: var(--color-success); }
+.status-live.maintenance { border-color: var(--color-warning); }
+.status-live strong { font-size: 18px; }
+.status-live em { margin-left: auto; font-style: normal; font-size: 13px; color: var(--color-text-muted); }
 .status-banner strong { font-size: 18px; }
 .status-banner em { margin-left: auto; font-style: normal; font-size: 13px; color: var(--color-text-muted); }
 .status-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--color-text-muted); flex: none; }

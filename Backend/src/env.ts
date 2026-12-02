@@ -24,6 +24,10 @@ export const env = {
   // Login servers to probe on the status page, "host:port,host:port". Found 2026-10-09 by watching the game's own connections: the client talks to 193.202.112.93:13700 (the lobby: login, server list)
   // right before it connects to the world server on port 13328.
   LOGIN_SERVERS: process.env.LOGIN_SERVERS ?? "193.202.112.93:13700",
+  // NC platform maintenance query for the live "can players log in" signal of the status page (status/platform.ts). The app id is the game's public platform id; it stays
+  // out of the repository (set it in the server's .env). Empty = the live check is off and the status page falls back to NC's maintenance notice.
+  NC_APP_ID: process.env.NC_APP_ID ?? "",
+  NC_APP_VERSION: process.env.NC_APP_VERSION ?? "2.0.13",
   // Twitch app (dev.twitch.tv/console, "Confidential"): only used for the public streams list of /twitch-drops; without both the live part stays empty.
   TWITCH_CLIENT_ID: process.env.TWITCH_CLIENT_ID ?? "",
   TWITCH_CLIENT_SECRET: process.env.TWITCH_CLIENT_SECRET ?? "",
