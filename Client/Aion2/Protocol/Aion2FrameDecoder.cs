@@ -99,6 +99,9 @@ public sealed class Aion2FrameDecoder
     /// <summary>The rolled lines of a piece after a re-roll at the soul binding (checked 2026-12-03 against a cape: LP regeneration 32, critical 22, back defence 200, vitality 11 came as these frames).</summary>
     private const int ItemStatsOpcode = 0x3056;
 
+    /// <summary>One rolled line of a piece changed (checked 2026-12-03 on a helmet: critical defence 232 became vitality 18).</summary>
+    private const int ItemLineOpcode = 0x3256;
+
     private const int RageStatId = 0x00CD;
 
     /// <summary>The stat counts as the rage from this far before the boss's rage time into the combat (the same stat shows up in short fights and in idle, at 500 and 5000).</summary>
@@ -1102,6 +1105,16 @@ public sealed class Aion2FrameDecoder
         if (opcode == StatOpcode)
         {
             DecodeStat(frame, timestamp);
+            return Array.Empty<DamageEvent>();
+        }
+
+        if (opcode == ItemLineOpcode)
+        {
+            if (TryReadItemLineChange(frame, out long lineKey, out int oldStat, out Aion2RolledStat newLine))
+            {
+                _entities.ReplaceLocalItemStat(lineKey, oldStat, newLine);
+            }
+
             return Array.Empty<DamageEvent>();
         }
 
@@ -3398,6 +3411,28 @@ public sealed class Aion2FrameDecoder
     /// The frame of a re-roll (0x3056): opcode, 00 00, the piece's key (8 bytes, the same ones that stand in front of its item id in the login list), one flag byte, then the new
     /// rolled lines (count u8, stat id u16 + value u32 each). False when the frame does not look like that.
     /// </summary>
+    /// <summary>
+    /// The frame of a single changed line (0x3256, 30 bytes): opcode, 00 00, the piece's key (8 bytes), the stat id of the line that was replaced (u16), four zero bytes, a 01,
+    /// then the new line (stat id u16, value u32). Layout from one sample (the helmet above); the old id's meaning (it matched the replaced stat) is the guess.
+    /// </summary>
+    public static bool TryReadItemLineChange(ReadOnlySpan<byte> frame, out long key, out int oldStatId, out Aion2RolledStat line)
+    {
+        key = 0;
+        oldStatId = 0;
+        line = new Aion2RolledStat(0, 0);
+        if (frame.Length < 25 || frame[18] != 1)
+        {
+            return false;
+        }
+
+        key = BinaryPrimitives.ReadInt64LittleEndian(frame[4..]);
+        oldStatId = BinaryPrimitives.ReadUInt16LittleEndian(frame[12..]);
+        int newId = BinaryPrimitives.ReadUInt16LittleEndian(frame[19..]);
+        long value = BinaryPrimitives.ReadUInt32LittleEndian(frame[21..]);
+        line = new Aion2RolledStat(newId, value);
+        return key != 0 && oldStatId is > 0 and < 700 && newId is > 0 and < 700 && value > 0;
+    }
+
     public static bool TryReadItemStats(ReadOnlySpan<byte> frame, out long key, out List<Aion2RolledStat> stats)
     {
         key = 0;

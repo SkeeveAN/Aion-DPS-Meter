@@ -522,6 +522,37 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         return true;
     }
 
+    /// <summary>
+    /// One rolled line of a worn piece was changed in the game (the soul binding's "change the chosen effect"): the line with the old stat id is replaced by the new one in its place.
+    /// False when no worn piece has that key or the piece has no line of that stat.
+    /// </summary>
+    public bool ReplaceLocalItemStat(long uid, int oldStatId, Aion2RolledStat replacement)
+    {
+        lock (_gate)
+        {
+            IReadOnlyList<Aion2EquippedItem>? worn = _fullEquipment;
+            Aion2EquippedItem? piece = uid == 0 ? null : worn?.FirstOrDefault(i => i.Uid == uid);
+            if (worn is null || piece?.Stats is null)
+            {
+                return false;
+            }
+
+            int index = piece.Stats.ToList().FindIndex(s => s.StatId == oldStatId);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            var lines = piece.Stats.ToList();
+            lines[index] = replacement;
+            _fullEquipment = worn.Select(i => i.Uid == uid ? i with { Stats = lines } : i).ToList();
+            _listsAt = DateTime.UtcNow;
+        }
+
+        NotifyCharacterChanged();
+        return true;
+    }
+
     public void SetLocalEquipment(IReadOnlyList<Aion2EquippedItem> equipment)
     {
         lock (_gate)

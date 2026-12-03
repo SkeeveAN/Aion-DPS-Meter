@@ -55,7 +55,17 @@ public static class SelfCheckGearCalc
             && !directory.UpdateLocalItemStats(999, rerolled);
         Console.WriteLine($"  -> a re-roll frame is read: {read}; it replaces the rolled lines of that piece only and keeps the extra line: {replaced}");
 
-        ok &= chances && bestGloves && chain && tiers && rolls && rated && wisdom && read && replaced;
+        // one changed line: the frame of 2026-12-03 01:08:15 (a helmet; critical defence 232 -> vitality 18)
+        byte[] lineFrame = Convert.FromHexString("3256000024110D0000330000290000000000010400120000000000000000");
+        bool lineRead = Aion2.Protocol.Aion2FrameDecoder.TryReadItemLineChange(lineFrame, out long helmKey, out int replacedStat, out Aion2RolledStat vitality)
+            && helmKey == 0x00003300000D1124L && replacedStat == 41 && vitality is { StatId: 4, Value: 18 };
+        var helmLines = new[] { new Aion2RolledStat(128, 34), new Aion2RolledStat(425, 208), new Aion2RolledStat(318, 37), new Aion2RolledStat(41, 232) };
+        directory.SetLocalEquipment(new[] { new Aion2EquippedItem(3, 210330053, 15, Stats: helmLines, Uid: helmKey, BaseStatCount: 4) });
+        bool lineApplied = directory.ReplaceLocalItemStat(helmKey, replacedStat, vitality)
+            && directory.LocalEquipment[0].Stats is { Count: 4 } after && after[3] is { StatId: 4, Value: 18 } && after[0].Value == 34 && !directory.ReplaceLocalItemStat(helmKey, 41, vitality);
+        Console.WriteLine($"  -> a single changed line is read: {lineRead}; it takes the place of the old line and nothing else changes: {lineApplied}");
+
+        ok &= chances && bestGloves && chain && tiers && rolls && rated && wisdom && read && replaced && lineRead && lineApplied;
         Console.WriteLine($"  -> {(ok ? "OK" : "FAILED")}");
         return ok;
     }
