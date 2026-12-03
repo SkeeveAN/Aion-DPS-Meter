@@ -1,5 +1,25 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-03",
+  "items": [
+   {
+    "text": "aion2dat: the 24 tables of client 2.0.14 packed as ATBK container (type 4: EnvObjData, NpcData, Item, ...) are read again, 22 of them (the blocks are cut where the chain of LZ4 blocks adds up); Polymer Bargott rage 600 s confirmed from the new NpcData table (no other listed boss changed, the test twin stays 480)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-03"
+   },
+   {
+    "text": "Large Hidden Cubes: the ids of all six are read from the game client's table now (Verteron 1201756 and Altgard 1301466 with five keys, and 1201754, 1201755, 1301464, 1301465 with ten keys), so the live ones announced by the game are recognised for all of them",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-03"
+   }
+  ]
+ },
+ {
   "version": "2.6.1",
   "date": "2026-12-03",
   "items": [
