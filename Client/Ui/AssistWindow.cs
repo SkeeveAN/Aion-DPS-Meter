@@ -207,7 +207,7 @@ public sealed class AssistWindow : Window
 
     private static string NameOf(int key) => Aion2SkillNames.DisplayOf(AssistKeys.SkillOf(key));
 
-    private static Image Icon(int key, double size)
+    private static Image SkillIcon(int key, double size)
     {
         int id = AssistKeys.SkillOf(key);
         string? path = Aion2SkillIcons.PathFor(id) ?? Aion2Artwork.EffectIconPath(id);
@@ -238,7 +238,7 @@ public sealed class AssistWindow : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         Add(grid, 0, Text("⋮⋮", "Brush.TextMuted", 15));
         Add(grid, 1, Text(number.ToString(), "Brush.TextMuted", 12.5));
-        Add(grid, 2, Icon(key, 26));
+        Add(grid, 2, SkillIcon(key, 26));
         var name = Text(NameOf(key), "Brush.Text", 13);
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         Add(grid, 3, name);
@@ -304,7 +304,7 @@ public sealed class AssistWindow : Window
             Rebuild();
         };
         row.Children.Add(box);
-        row.Children.Add(Icon(key, 26));
+        row.Children.Add(SkillIcon(key, 26));
         var name = Text(NameOf(key), on ? "Brush.Text" : "Brush.TextMuted", 13);
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         row.Children.Add(name);
