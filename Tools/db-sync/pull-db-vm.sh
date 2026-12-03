@@ -3,7 +3,13 @@
 # It runs there instead of on the PC, so the server is asked once a day, and the PC takes its copy from the VM (Tools/db-sync/pull-from-vm.sh).
 #
 #   ~/dpsmeter-db/dpsmeter.sqlite                          the current copy of the main file
-#   ~/dpsmeter-db/backups/dpsmeter-YYYY-MM-DD.sqlite.gz    one per day, the newest KEEP_DAYS are kept (the VM has 24 GB: 7 copies fit)
+#   ~/dpsmeter-db/backups/dpsmeter-YYYY-MM-DD.sqlite.gz    only the newest 2 days stay on the VM (24 GB disk), as a quick fallback
+#
+# The long-term copies go to the Unraid share that the VM mounts at /var/www (it has terabytes of space), outside every web root:
+#   /var/www/backups/aiondps/haupt/taeglich/    dpsmeter-YYYY-MM-DD.sqlite.gz     daily, the newest 14 are kept
+#   /var/www/backups/aiondps/haupt/monatlich/   dpsmeter-YYYY-MM.sqlite.gz        the copy of the 1st of each month, the newest 12 are kept
+#   /var/www/backups/aiondps/archiv/            uploads-archive-YYYY-MM-DD.sqlite the raw payload file, the newest 7 are kept
+#   /var/www/backups/aiondps/LIESMICH.txt       what is where
 #   ~/dpsmeter-db/uploads-archive.sqlite                   the second file with the gzipped raw payloads; the one before it as .prev
 #
 # The key ~/.ssh/dpsmeter_pull may only run /usr/local/sbin/dpsmeter-dbpull on the server (forced command, from= the home IP): the request word
@@ -13,7 +19,8 @@
 # crontab of the user skeeve on the VM:
 #   50 3 * * * flock -n /tmp/pull-db.lock $HOME/dpsmeter-db/pull-db.sh >> $HOME/dpsmeter-db/pull-db.log 2>&1
 set -euo pipefail
-KEEP_DAYS="${KEEP_DAYS:-7}"
+KEEP_DAYS="${KEEP_DAYS:-2}"
+NAS=/var/www/backups/aiondps
 MIN_FREE_MB="${MIN_FREE_MB:-5000}"
 cd "$(dirname "$0")"
 mkdir -p backups
@@ -37,6 +44,16 @@ ssh_pull main > "$tmp"
 gzip -c "$tmp" > "backups/dpsmeter-$day.sqlite.gz"
 mv "$tmp" dpsmeter.sqlite
 ls -1t backups/dpsmeter-*.sqlite.gz | tail -n +$((KEEP_DAYS + 1)) | xargs -r rm --
+nas_ok=0
+if mountpoint -q /var/www && mkdir -p "$NAS/haupt/taeglich" "$NAS/haupt/monatlich" "$NAS/archiv" && chmod 700 "$NAS" 2>/dev/null; then nas_ok=1; else echo "$(date -Is) the Unraid share is not available, only the local copy is kept" >&2; fi
+if [ "$nas_ok" = 1 ]; then
+  cp "backups/dpsmeter-$day.sqlite.gz" "$NAS/haupt/taeglich/.new-$day" && mv "$NAS/haupt/taeglich/.new-$day" "$NAS/haupt/taeglich/dpsmeter-$day.sqlite.gz"
+  ls -1t "$NAS"/haupt/taeglich/dpsmeter-*.sqlite.gz | tail -n +15 | xargs -r rm --
+  if [ "$(date +%d)" = "01" ]; then
+    cp "backups/dpsmeter-$day.sqlite.gz" "$NAS/haupt/monatlich/.new-$day" && mv "$NAS/haupt/monatlich/.new-$day" "$NAS/haupt/monatlich/dpsmeter-$(date +%Y-%m).sqlite.gz"
+    ls -1t "$NAS"/haupt/monatlich/dpsmeter-*.sqlite.gz | tail -n +13 | xargs -r rm --
+  fi
+fi
 echo "$(date -Is) main $(du -h dpsmeter.sqlite | cut -f1) pulled, $(ls backups | wc -l) daily copies kept"
 
 # The archive only grows: a copy clearly smaller than the one we have is a cut off transfer and is not taken over.
@@ -50,5 +67,9 @@ if [ "$new_size" -lt $((old_size / 10 * 9)) ]; then
   exit 1
 fi
 [ -f uploads-archive.sqlite ] && mv -f uploads-archive.sqlite uploads-archive.sqlite.prev
+if [ "$nas_ok" = 1 ]; then
+  cp "$tmp_archive" "$NAS/archiv/.new-$day" && mv "$NAS/archiv/.new-$day" "$NAS/archiv/uploads-archive-$day.sqlite"
+  ls -1t "$NAS"/archiv/uploads-archive-*.sqlite | tail -n +8 | xargs -r rm --
+fi
 mv "$tmp_archive" uploads-archive.sqlite
 echo "$(date -Is) archive $(du -h uploads-archive.sqlite | cut -f1) pulled"
