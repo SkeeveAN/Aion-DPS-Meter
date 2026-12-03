@@ -778,5 +778,13 @@
  "the new Gear Calculator under Profile in the Character tab rates the gear you wear from S+ to F, shows the best item of your race and class with the chance of every soul binding line and the craft chain to it": {
   "en": "Gear Calculator under Profile: your gear rated, best items, soul binding chances",
   "de": "Gear-Rechner unter Profil: dein Gear bewertet, beste Items, Seelenbindungs-Chancen"
+ },
+ "Re-rolled soul binding lines are taken over during the session (frame 0x3056 names the piece by its key and carries the new lines); before, the client read the lines only at login and showed the old ones until the next login": {
+  "en": "Re-rolled soul binding lines show up at once, no re-login needed",
+  "de": "Neu gewürfelte Seelenbindungs-Zeilen sofort sichtbar, ohne neuen Login"
+ },
+ "A single changed soul binding line is taken over during the session (frame 0x3256: the piece's key, the stat of the replaced line and the new line)": {
+  "en": "A single changed soul binding line shows up at once, no re-login",
+  "de": "Einzelne geänderte Seelenbindungs-Zeile sofort sichtbar, ohne neuen Login"
  }
 }

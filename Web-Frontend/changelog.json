@@ -1,5 +1,25 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-03",
+  "items": [
+   {
+    "text": "Re-rolled soul binding lines are taken over during the session (frame 0x3056 names the piece by its key and carries the new lines); before, the client read the lines only at login and showed the old ones until the next login",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-03"
+   },
+   {
+    "text": "A single changed soul binding line is taken over during the session (frame 0x3256: the piece's key, the stat of the replaced line and the new line)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-03"
+   }
+  ]
+ },
+ {
   "version": "2.6.0",
   "date": "2026-12-02",
   "items": [
