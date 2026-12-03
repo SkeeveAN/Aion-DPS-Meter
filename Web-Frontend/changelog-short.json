@@ -786,5 +786,13 @@
  "A single changed soul binding line is taken over during the session (frame 0x3256: the piece's key, the stat of the replaced line and the new line)": {
   "en": "A single changed soul binding line shows up at once, no re-login",
   "de": "Einzelne geänderte Seelenbindungs-Zeile sofort sichtbar, ohne neuen Login"
+ },
+ "Polymer Bargott (Corroded Decontamination Facility): the rage timer in the boss HP bar is 10 minutes now (patch of 2026-12-02: 8 to 10), the time turns yellow a minute before and red 20 seconds before, like for the other bosses": {
+  "en": "Polymer Bargott: rage timer in the HP bar is 10 minutes now",
+  "de": "Polymerbargott: Wut-Timer in der HP-Leiste jetzt 10 Minuten"
+ },
+ "Skill Assist window: the picture method is called SkillIcon now, so it no longer hides the window's own Icon property (build warning gone)": {
+  "en": "Skill Assist window: internal cleanup, build warning gone",
+  "de": "Skill-Assist-Fenster: interne Aufräumarbeit, Build-Warnung weg"
  }
 }

@@ -16,6 +16,20 @@
      "Client"
     ],
     "date": "2026-12-03"
+   },
+   {
+    "text": "Polymer Bargott (Corroded Decontamination Facility): the rage timer in the boss HP bar is 10 minutes now (patch of 2026-12-02: 8 to 10), the time turns yellow a minute before and red 20 seconds before, like for the other bosses",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-03"
+   },
+   {
+    "text": "Skill Assist window: the picture method is called SkillIcon now, so it no longer hides the window's own Icon property (build warning gone)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-03"
    }
   ]
  },
