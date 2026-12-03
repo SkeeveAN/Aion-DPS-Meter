@@ -67,8 +67,14 @@ sleep 2
 systemctl status "$SERVICE_NAME" --no-pager -l | head -12
 
 # nginx keeps public pages for 60 s (see the aiondps cache); after a deploy they should show the new state at once.
-if [[ -d /var/cache/nginx/aiondps ]]; then
-  find /var/cache/nginx/aiondps -mindepth 1 -delete
+# The cache key carries a version ($aiondps_cache_ver): a new version = all old entries are never asked for again and expire on their own.
+# (Deleting the cache files made nginx log a [crit] unlink() line for each of them, 300-1800 per deploy.)
+if [[ -d /etc/nginx/conf.d ]]; then
+  {
+    echo "# Rewritten by every deploy (install-backend.sh): a new version means a new cache key, the old entries expire on their own."
+    echo "map \"\" \$aiondps_cache_ver { default \"$(date +%s)\"; }"
+  } > /etc/nginx/conf.d/aiondps_cache_version.conf
+  nginx -t 2>/dev/null && systemctl reload nginx || echo "WARNUNG: nginx-Cache-Version nicht neu geladen"
 fi
 
 echo "==> Fertig."
