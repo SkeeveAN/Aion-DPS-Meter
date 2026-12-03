@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.6.1",
   "date": "2026-12-03",
   "items": [
    {
@@ -26,6 +26,13 @@
    },
    {
     "text": "Skill Assist window: the picture method is called SkillIcon now, so it no longer hides the window's own Icon property (build warning gone)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-03"
+   },
+   {
+    "text": "the Gear Calculator takes over re-rolled and changed soul binding lines at once, and the rage timer of Polymer Bargott is 10 minutes",
     "areas": [
      "Client"
     ],
