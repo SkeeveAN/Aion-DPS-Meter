@@ -1,9 +1,9 @@
 {
- "_note": "Boss rage (berserk) time in seconds after the fight began, per NPC id, from the client table NpcData.BossBerserkInvokeTime (client of 2026-11-11; the Polymer Bargott 2301208 and its test twin 2090720 changed from 480 to 600 by the patch of 2026-12-02: Bargott's rage, timer 8 to 10 minutes). Not listed = 300.",
+ "_note": "Boss rage (berserk) time in seconds after the fight began, per NPC id, from the client table NpcData.BossBerserkInvokeTime (client of 2026-11-11; the Polymer Bargott 2301208 changed from 480 to 600 by the patch of 2026-12-02 (read from the NpcData table of client 2.0.14, Bargott's rage: timer 8 to 10 minutes; no other listed boss changed)). Not listed = 300.",
  "rage": {
   "2090718": 300,
   "2090719": 600,
-  "2090720": 600,
+  "2090720": 480,
   "2300000": 300,
   "2300015": 300,
   "2300030": 300,

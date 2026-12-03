@@ -134,6 +134,112 @@ def lz4_payload(plain: bytes, packed: int, raw: int) -> bytes:
     raise ValueError(f"no payload prefix gives {raw} bytes ({last})")
 
 
+MINLIT = 5
+
+
+def atbk_flatten(body: bytes) -> bytes:
+    """Client 2.0.14 packs 24 of the big tables (the "stream" ones, e.g. EnvObjData, NpcData) as an ATBK container behind the text header: "ATBK", version 1,
+    row count, block count, block size 0x10000, then three u64 (compressed size of the blocks, and two sizes of the index behind them). The blocks are plain LZ4
+    blocks, each holding whole rows (up to 0x10000 bytes raw) and closed by a literal-only sequence; the block sizes are not written, so a block ends where a
+    literal-only sequence (low nibble 0, at least 5 literals) leaves the chain of blocks consistent: exactly `blocks` blocks that end at the end of the compressed
+    data. The old layout, the text header, the row count and the rows one after the other, is rebuilt (the index behind the blocks is only for random access)."""
+    at = body.find(b"ATBK")
+    if at < 0:
+        return body
+    x = body[at:]
+    rows, nblocks, block = struct.unpack_from("<III", x, 8)
+    end = len(x) - struct.unpack_from("<Q", x, 0x24)[0]
+    if struct.unpack_from("<I", x, 4)[0] != 1 or not (0x30 < end <= len(x)):
+        raise ValueError("unknown ATBK layout")
+
+    def ends(start: int) -> list:
+        out, pos, found = bytearray(), start, []
+        try:
+            while pos < end:
+                tok = x[pos]; pos += 1; lit = tok >> 4
+                if lit == 15:
+                    while True:
+                        v = x[pos]; pos += 1; lit += v
+                        if v != 255:
+                            break
+                if pos + lit > end:
+                    break
+                out += x[pos:pos + lit]; pos += lit
+                if len(out) > block:
+                    break
+                if tok & 15 == 0 and lit >= MINLIT:
+                    found.append((pos, len(out)))
+                if pos >= end:
+                    break
+                off = x[pos] | (x[pos + 1] << 8)
+                if off == 0 or off > len(out):
+                    break
+                pos += 2; match = tok & 15
+                if match == 15:
+                    while True:
+                        v = x[pos]; pos += 1; match += v
+                        if v != 255:
+                            break
+                match += 4
+                if len(out) + match > block:
+                    break
+                for _ in range(match):
+                    out.append(out[-off])
+        except IndexError:
+            pass
+        return found
+
+    dead = set()
+
+    def chain(start: int, k: int):
+        if start == end:
+            return [] if k == nblocks else None
+        if k == nblocks or start in dead:
+            return None
+        for stop, raw in reversed(ends(start)):
+            if raw < 256 and stop != end:
+                continue
+            rest = chain(stop, k + 1)
+            if rest is not None:
+                return [(start, stop)] + rest
+        dead.add(start)
+        return None
+
+    import sys
+    sys.setrecursionlimit(max(sys.getrecursionlimit(), nblocks * 4 + 100))
+    spans = chain(0x30, 0)
+    if spans is None:
+        raise ValueError("ATBK blocks do not add up")
+    rows_raw = bytearray()
+    for start, stop in spans:
+        rows_raw += lz4_block_stream(x[start:stop])
+    return body[:at] + struct.pack("<I", rows) + bytes(rows_raw)
+
+
+def lz4_block_stream(src: bytes) -> bytes:
+    """An LZ4 block of unknown raw size, read to its end (the last sequence has literals only)."""
+    out, pos = bytearray(), 0
+    while pos < len(src):
+        tok = src[pos]; pos += 1; lit = tok >> 4
+        if lit == 15:
+            while True:
+                v = src[pos]; pos += 1; lit += v
+                if v != 255:
+                    break
+        out += src[pos:pos + lit]; pos += lit
+        if pos >= len(src):
+            break
+        off = src[pos] | (src[pos + 1] << 8); pos += 2; match = tok & 15
+        if match == 15:
+            while True:
+                v = src[pos]; pos += 1; match += v
+                if v != 255:
+                    break
+        for _ in range(match + 4):
+            out.append(out[-off])
+    return bytes(out)
+
+
 class Reader:
     def __init__(self, data):
         self.d, self.p = data, 0
@@ -269,7 +375,9 @@ class Aion2Dat:
         # big tables: AES-CTR style stream (CUE4Parse DecryptStreamDataTable): header kind 2, size + type 3, payload at 12
         hk2 = self.header_key(seed, 2)
         size, et2 = struct.unpack("<ii", bytes(b ^ hk2[i % len(hk2)] for i, b in enumerate(data[4:12])))
-        if et2 != 3 or size != len(data) - 12:
+        if size in (3, 4) and et2 == len(data) - 12:  # the ATBK tables (type 4) write the type first, then the size
+            size, et2 = et2, size
+        if et2 not in (3, 4) or size != len(data) - 12:
             raise ValueError(f"{name}: unknown container {enc_type} / {et2}")
         import array
         from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -279,4 +387,4 @@ class Aion2Dat:
             ctr.append(n0)
             ctr.append(i)
         ks = Cipher(algorithms.AES(key), modes.ECB()).encryptor().update(ctr.tobytes())[:size]
-        return (int.from_bytes(data[12:], "little") ^ int.from_bytes(ks, "little")).to_bytes(size, "little")
+        return atbk_flatten((int.from_bytes(data[12:], "little") ^ int.from_bytes(ks, "little")).to_bytes(size, "little"))

@@ -114,7 +114,9 @@ for fn in sorted(os.listdir(big)):
     if not res:
         hk2 = hkey(seed, 2)
         sz, et = struct.unpack("<ii", bytes(b ^ hk2[i % 32] for i, b in enumerate(d[4:12])))
-        if et == 3 and sz == len(d) - 12: res = ("stream", None)
+        if sz in (3, 4) and et == len(d) - 12:  # type 4 (ATBK) writes the type first, then the size
+            sz, et = et, sz
+        if et in (3, 4) and sz == len(d) - 12: res = ("stream", None)
     if res: ok += 1; kinds[res[0] + str(res[1])] = kinds.get(res[0] + str(res[1]), 0) + 1
     else: bad += 1; kinds["unklar"] = kinds.get("unklar", 0) + 1
 print("Tabellen erkannt:", ok, "nicht:", bad, kinds)
@@ -140,12 +142,14 @@ for fn in sorted(os.listdir(big)):
         else:
             hk2 = hkey(seed, 2)
             sz, et = struct.unpack("<ii", bytes(b ^ hk2[i % 32] for i, b in enumerate(d[4:12])))
-            assert et == 3 and sz == len(d) - 12, "weder noch"
+            if sz in (3, 4) and et == len(d) - 12:  # type 4 (ATBK) writes the type first, then the size
+                sz, et = et, sz
+            assert et in (3, 4) and sz == len(d) - 12, "weder noch"
             key = keys[seed]; nonce = A.blake3(key + b"nonc")[:8]; n0 = struct.unpack("<Q", nonce)[0]
             ctr = array.array("Q")
             for i in range((sz + 15)//16): ctr.append(n0); ctr.append(i)
             ks = Cipher(algorithms.AES(key), modes.ECB()).encryptor().update(ctr.tobytes())[:sz]
-            body = (int.from_bytes(d[12:], "little") ^ int.from_bytes(ks, "little")).to_bytes(sz, "little")
+            body = A.atbk_flatten((int.from_bytes(d[12:], "little") ^ int.from_bytes(ks, "little")).to_bytes(sz, "little"))
         open(os.path.join(outdir, name + ".bin"), "wb").write(body); good += 1
     except Exception as ex:
         fails.append((name, str(ex)[:60]))
