@@ -71,7 +71,7 @@ for loc in ["de-DE","en-US","es-ES","fr-FR","ja-JP","ko-KR","pt-BR","ru-RU"]:
     for i in range(4): f[perm[i]]=vals[i]
     enc,raw,packed,aligned=f
     pl=A.aes256_ecb_decrypt(data[0x14:0x14+aligned],keys[seed])
-    r=A.Reader(A.lz4_block(pl[0x20:0x20+packed],raw)); r.i32(); r.fstring(); n=r.i32()
+    r=A.Reader(A.lz4_payload(pl,packed,raw)); r.i32(); r.fstring(); n=r.i32()
     d={}
     for _ in range(n):
         k=r.fstring(); d[k]=r.fstring()

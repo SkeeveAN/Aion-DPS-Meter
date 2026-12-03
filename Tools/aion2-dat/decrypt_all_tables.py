@@ -73,7 +73,7 @@ for loc in ["en-US", "de-DE"]:
     if enc != 2 or seed not in keys:
         continue
     pl = A.aes256_ecb_decrypt(data[0x14:0x14 + aligned], keys[seed])
-    body = A.lz4_block(pl[0x20:0x20 + packed], raw)
+    body = A.lz4_payload(pl, packed, raw)
     r = A.Reader(body)
     print(" ver", r.i32(), "ns", repr(r.fstring()), "count", r.i32())
     print(" first entry:", r.fstring(), "=", r.fstring())
@@ -91,7 +91,7 @@ enc, raw, packed, aligned = f
 print("big de-DE", dict(enc=enc, raw=raw, packed=packed, aligned=aligned), "seed ok", seed in keys)
 if enc == 2 and seed in keys:
     pl = A.aes256_ecb_decrypt(data[0x14:0x14 + aligned], keys[seed])
-    r = A.Reader(A.lz4_block(pl[0x20:0x20 + packed], raw)); r.i32(); r.fstring()
+    r = A.Reader(A.lz4_payload(pl, packed, raw)); r.i32(); r.fstring()
     print(" Eintraege:", r.i32(), "|", r.fstring(), "=", r.fstring())
 
 ok = bad = 0
@@ -136,7 +136,7 @@ for fn in sorted(os.listdir(big)):
         e, rw, pk, al = ff
         if e == 2 and 0 < pk <= al - 0x20 and al <= len(d) - 0x14 and rw > 0:
             pl = A.aes256_ecb_decrypt(d[0x14:0x14 + al], keys[seed])
-            body = A.lz4_block(pl[0x20:0x20 + pk], rw)
+            body = A.lz4_payload(pl, pk, rw)
         else:
             hk2 = hkey(seed, 2)
             sz, et = struct.unpack("<ii", bytes(b ^ hk2[i % 32] for i, b in enumerate(d[4:12])))

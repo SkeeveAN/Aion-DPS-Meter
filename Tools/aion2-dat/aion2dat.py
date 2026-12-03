@@ -119,6 +119,21 @@ def lz4_block(src: bytes, raw_size: int) -> bytes:
     return bytes(out)
 
 
+def lz4_payload(plain: bytes, packed: int, raw: int) -> bytes:
+    """The LZ4 block inside a decrypted payload. The block follows a prefix of random bytes: 0x20 long up to client 2.0.13, 0x30 from 2.0.14 on; the length is
+    not written anywhere, so the prefix lengths that fit the aligned size are tried (the one that expands to exactly `raw` bytes is the right one)."""
+    last = None
+    for prefix in range(0x20, max(0x20, len(plain) - packed) + 1, 4):
+        try:
+            body = lz4_block(plain[prefix:prefix + packed], raw)
+        except (IndexError, ValueError) as exc:
+            last = exc
+            continue
+        if len(body) == raw:
+            return body
+    raise ValueError(f"no payload prefix gives {raw} bytes ({last})")
+
+
 class Reader:
     def __init__(self, data):
         self.d, self.p = data, 0
@@ -227,7 +242,7 @@ class Aion2Dat:
         if seed not in self.keys:
             raise ValueError(f"seed {seed:#x} not in the key manifest: {info}")
         plain = aes256_ecb_decrypt(data[0x14:0x14 + aligned], self.keys[seed])
-        body = lz4_block(plain[0x20:0x20 + packed], raw)
+        body = lz4_payload(plain, packed, raw)
         r = Reader(body)
         if r.i32() != 1:
             raise ValueError("unexpected L10N table version")
@@ -250,7 +265,7 @@ class Aion2Dat:
         enc_type, raw, packed, aligned = self._fields(data, 4, seed, 1)
         if enc_type == 2 and 0 < packed <= aligned - 0x20 and aligned <= len(data) - 0x14 and raw > 0:
             plain = aes256_ecb_decrypt(data[0x14:0x14 + aligned], key)
-            return lz4_block(plain[0x20:0x20 + packed], raw)
+            return lz4_payload(plain, packed, raw)
         # big tables: AES-CTR style stream (CUE4Parse DecryptStreamDataTable): header kind 2, size + type 3, payload at 12
         hk2 = self.header_key(seed, 2)
         size, et2 = struct.unpack("<ii", bytes(b ^ hk2[i % len(hk2)] for i, b in enumerate(data[4:12])))
