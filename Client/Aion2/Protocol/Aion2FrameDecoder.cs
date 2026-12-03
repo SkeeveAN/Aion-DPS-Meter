@@ -1461,9 +1461,10 @@ public sealed class Aion2FrameDecoder
         envId is >= 1200036 and <= 1200041 or 1200667 or 1200707 or >= 1201502 and <= 1201505 or >= 1300081 and <= 1300083 or 1300754
             or 1301199 or 1301200 or >= 1301242 and <= 1301245 or 1100056 or 1100094;
 
-    /// <summary>The env object id of the Large Hidden Cube of Verteron (E_L1_HiddenCube_Big, new on 2026-12-02, five keys to open): the id of all 79 spawn groups of its world map, and
-    /// the one the game announced in the capture of 2026-12-02 10:05 (keys 66 -> 61). The other new Large Hidden Cubes are not known by id yet.</summary>
-    private static bool IsLargeHiddenCube(long envId) => envId == 1201756 || envId == 1301466;
+    /// <summary>The env object ids of the Large Hidden Cubes, read from the EnvObjData table of client 2.0.14: E_L1_Global_HiddenCube_Big 1201756 (Verteron, five keys; the id of the 79 spawn groups
+    /// of its world map and the one the game announced in the capture of 2026-12-02 10:05, keys 66 -> 61), E_D1_Global_HiddenCube_Big 1301466 (Altgard, five keys), E_L1_HiddenCube_Big 1201754 and
+    /// E_L2_HiddenCube_Big 1201755 (ten keys, no spawn group in the world maps: the server places them), E_D1_HiddenCube_Big 1301464 and E_D2_HiddenCube_Big 1301465 (ten keys, the same).</summary>
+    private static bool IsLargeHiddenCube(long envId) => envId is 1201754 or 1201755 or 1201756 or 1301464 or 1301465 or 1301466;
 
     private void DecodeEnvSpawn(ReadOnlySpan<byte> frame)
     {

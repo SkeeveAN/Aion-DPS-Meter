@@ -3,10 +3,10 @@ every `EnvObj_<Region>_HiddenCubeBig_*` spawn group of the world map (like build
 
 Usage: build_large_cubes.py <unpacked AION2/Content/Data/Map> <l10n dir> <gather.json>
 
-The env object id of the Verteron ones (E_L1_HiddenCube_Big) is 1201756: all 79 groups of World_L_A name it, and it is the id the game announces
-(seen in the capture of 2026-12-02 10:05: opened with five keys, 66 -> 61). The Altgard ones are named the other way round in World_D_A (`E_D1_HiddenCube_Big_<Region>_HiddenBox_<n>`, not
-`EnvObj_...`) and use id 1301466, the one after E_D1/E_D2_HiddenCube_Big (1301464/65, ten keys, older); 57 groups. E_L2_HiddenCube_Big and E_L1_Global_HiddenCube_Big have no
-spawn group in the world maps (the server places them); their ids are in the client's table, which could not be read yet.
+The env object ids come from the EnvObjData table of client 2.0.14 (Tools/aion2-dat/decrypt_all_tables.py reads it): E_L1_Global_HiddenCube_Big 1201756 (Verteron, five keys; all 79
+spawn groups of World_L_A name it, and it is the id the game announced in the capture of 2026-12-02 10:05, opened with five keys, 66 -> 61), E_D1_Global_HiddenCube_Big 1301466 (Altgard, five keys;
+the groups of World_D_A are named `E_D1_HiddenCube_Big_<Region>_HiddenBox_<n>`, not `EnvObj_...`; 57 groups), and four more with ten keys and no spawn group in the world maps (the server places
+them): E_L1_HiddenCube_Big 1201754, E_L2_HiddenCube_Big 1201755, E_D1_HiddenCube_Big 1301464, E_D2_HiddenCube_Big 1301465.
 """
 import json
 import os
