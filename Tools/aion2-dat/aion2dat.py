@@ -153,7 +153,7 @@ def atbk_flatten(body: bytes) -> bytes:
         raise ValueError("unknown ATBK layout")
 
     def ends(start: int) -> list:
-        out, pos, found = bytearray(), start, []
+        size, pos, found = 0, start, []   # only the length of the output matters for telling where a block can end
         try:
             while pos < end:
                 tok = x[pos]; pos += 1; lit = tok >> 4
@@ -164,15 +164,15 @@ def atbk_flatten(body: bytes) -> bytes:
                             break
                 if pos + lit > end:
                     break
-                out += x[pos:pos + lit]; pos += lit
-                if len(out) > block:
+                size += lit; pos += lit
+                if size > 1 << 40:
                     break
                 if tok & 15 == 0 and lit >= MINLIT:
-                    found.append((pos, len(out)))
+                    found.append((pos, size))
                 if pos >= end:
                     break
                 off = x[pos] | (x[pos + 1] << 8)
-                if off == 0 or off > len(out):
+                if off == 0 or off > size:
                     break
                 pos += 2; match = tok & 15
                 if match == 15:
@@ -181,33 +181,42 @@ def atbk_flatten(body: bytes) -> bytes:
                         if v != 255:
                             break
                 match += 4
-                if len(out) + match > block:
+                if size + match > 1 << 40:
                     break
-                for _ in range(match):
-                    out.append(out[-off])
+                size += match
         except IndexError:
             pass
         return found
 
-    dead = set()
-
-    def chain(start: int, k: int):
-        if start == end:
-            return [] if k == nblocks else None
-        if k == nblocks or start in dead:
-            return None
-        for stop, raw in reversed(ends(start)):
-            if raw < 256 and stop != end:
-                continue
-            rest = chain(stop, k + 1)
-            if rest is not None:
-                return [(start, stop)] + rest
-        dead.add(start)
-        return None
-
-    import sys
-    sys.setrecursionlimit(max(sys.getrecursionlimit(), nblocks * 4 + 100))
-    spans = chain(0x30, 0)
+    # All places where a block could end, from every start that can be reached; then the one way that gives exactly `nblocks` blocks and ends at `end`
+    # (a bitmask per position tells how many blocks can lead to it). The first row of a block that does not fit gets a block of its own, so a block can be
+    # far bigger than 0x10000 bytes (a row of 120 KB or more in ItemGetRoute and Resources), hence no limit on the raw size here.
+    edges, todo = {}, [0x30]
+    while todo:
+        start = todo.pop()
+        if start in edges:
+            continue
+        edges[start] = [stop for stop, raw in ends(start) if raw >= 256 or stop == end]
+        todo.extend(stop for stop in edges[start] if stop not in edges and stop < end)
+    reach = {0x30: 1}
+    for start in sorted(edges):
+        mask = reach.get(start, 0)
+        if mask:
+            for stop in edges[start]:
+                reach[stop] = reach.get(stop, 0) | (mask << 1)
+    spans = None
+    if reach.get(end, 0) >> nblocks & 1:
+        spans, stop, k = [], end, nblocks
+        while stop != 0x30 or k:
+            for start in sorted(edges, reverse=True):
+                if stop in edges[start] and reach.get(start, 0) >> (k - 1) & 1:
+                    spans.append((start, stop)); stop, k = start, k - 1
+                    break
+            else:
+                spans = None
+                break
+        if spans:
+            spans.reverse()
     if spans is None:
         raise ValueError("ATBK blocks do not add up")
     rows_raw = bytearray()
