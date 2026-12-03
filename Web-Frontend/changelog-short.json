@@ -806,5 +806,9 @@
  "Large Hidden Cubes: the ids of all six are read from the game client's table now (Verteron 1201756 and Altgard 1301466 with five keys, and 1201754, 1201755, 1301464, 1301465 with ten keys), so the live ones announced by the game are recognised for all of them": {
   "en": "Large Hidden Cubes: all six ids read from the game client, live recognition",
   "de": "Große Versteckte Kubus: alle sechs IDs aus dem Client, Live-Erkennung"
+ },
+ "Deploy: the page cache gets a new version key instead of being emptied, so nginx no longer logs hundreds of failed file removals after every deploy": {
+  "en": "Deploy: page cache uses a version key, no more log noise",
+  "de": "Deploy: Seiten-Cache mit Versionsschlüssel, kein Log-Rauschen mehr"
  }
 }

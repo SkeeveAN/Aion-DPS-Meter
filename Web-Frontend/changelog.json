@@ -16,6 +16,13 @@
      "Client"
     ],
     "date": "2026-12-03"
+   },
+   {
+    "text": "Deploy: the page cache gets a new version key instead of being emptied, so nginx no longer logs hundreds of failed file removals after every deploy",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-03"
    }
   ]
  },
