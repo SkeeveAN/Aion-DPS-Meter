@@ -240,8 +240,9 @@ public static class HubDashboard
 
             foreach (ChecklistRow r in ChecklistRows.Build(me, seenAt, now, premium, language).Where(r => ChecklistRows.IsPicked(r.Key)))
             {
-                bool open = r.CountsUp ? r.Count < r.Cap : r.Count > 0;
-                string text = (r.Estimated ? "~" : "") + r.Count + (r.Bonus > 0 ? $" (+{r.Bonus})" : "") + " / " + r.Cap;
+                // used / maximum, the extra tickets in brackets behind it (the same reading as in the checklist)
+                bool open = r.State == ChecklistState.Open;
+                string text = (r.Estimated ? "~" : "") + r.Used + " / " + r.Cap + (r.Extra > 0 ? $" (+{r.Extra})" : "");
                 stack.Children.Add(Line(r.Label, text, false, open ? "Brush.Accent" : "Brush.TextMuted"));
                 shown++;
             }

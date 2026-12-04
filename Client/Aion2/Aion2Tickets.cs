@@ -565,6 +565,18 @@ public static class Aion2Tickets
         return cap <= 0 ? 0 : Math.Clamp(count + def.DailyCount - cap, 0, def.DailyCount);
     }
 
+    /// <summary>How many of the free entries of a weekly ticket (Ascension rite, daily dungeon) are lost at the next weekly refill: all that are left, from the local day before the refill
+    /// on (Tuesday for the Wednesday refill) until it happens; 0 on the other days and for tickets that refill daily. The extra tickets are never lost, so they are not part of it.</summary>
+    public static int FreeLostAtWeeklyReset(TicketDef def, int freeLeft, DateTime now)
+    {
+        if (freeLeft <= 0 || def.WeeklyCount <= 0 || def.DailyCount > 0 || NextReset(def, now) is not { } reset)
+        {
+            return 0;
+        }
+
+        return now.Date >= reset.Date.AddDays(-1) ? freeLeft : 0;
+    }
+
     /// <summary>The quest list <c>0x1c8d</c> (right after the login list and again at every hand-in): its head holds how many of the day's five missions are
     /// taken and how many are handed in. Seen in the recordings of 12 to 14 October: 0/0 at the start of the day, the second number counts 1 to 5 with every hand-in.</summary>
     public static bool TryParseMissions(ReadOnlySpan<byte> frame, out TicketReading reading)

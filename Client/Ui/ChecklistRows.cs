@@ -5,7 +5,24 @@ namespace AionDPS.Ui;
 public enum ChecklistGroup { Overview, Daily, Weekly }
 
 /// <summary>One counter of the checklist (entries, daily tasks, weekly counters). The checklist window and the dashboard widget "Checklist" draw the same rows, so the numbers always agree.</summary>
-public sealed record ChecklistRow(string Key, ChecklistGroup Group, string Label, int Count, int Cap, bool Estimated, bool CountsUp, int Bonus = 0, Aion2.TicketDef? Def = null, Aion2.ChecklistManual.Counter? Manual = null);
+public enum ChecklistState { Open, ExtraOnly, Done, Locked }
+
+/// <summary>One counter of the checklist (entries, daily tasks, weekly counters). The checklist window and the dashboard widget "Checklist" draw the same rows, so the numbers always agree.
+/// <c>Count</c> is what the source gives: for <c>CountsUp</c> rows (corridors, daily tasks, scrolls, conversions) what is already done, for the others (the entry tickets) what is left.
+/// Everything that is drawn comes from the three derived values below, so every place reads a row the same way: <see cref="Used"/> / <see cref="Cap"/> and the extra tickets in brackets.</summary>
+public sealed record ChecklistRow(string Key, ChecklistGroup Group, string Label, int Count, int Cap, bool Estimated, bool CountsUp, int Bonus = 0, Aion2.TicketDef? Def = null, Aion2.ChecklistManual.Counter? Manual = null, bool Locked = false)
+{
+    /// <summary>What is used up (done) of the free entries, 0 where the counter is locked.</summary>
+    public int Used => Locked ? 0 : CountsUp ? Count : Math.Max(0, Cap - Count);
+
+    /// <summary>The free entries still there (they do not carry over to the next week).</summary>
+    public int FreeLeft => Locked ? 0 : Math.Max(0, Cap - Used);
+
+    /// <summary>The extra tickets still there (they do carry over).</summary>
+    public int Extra => Locked ? 0 : Bonus;
+
+    public ChecklistState State => Locked ? ChecklistState.Locked : FreeLeft > 0 ? ChecklistState.Open : Extra > 0 ? ChecklistState.ExtraOnly : ChecklistState.Done;
+}
 
 /// <summary>The counters of one character and the choice of the player which elements the widget shows (one small switch in front of each element in the checklist).</summary>
 public static class ChecklistRows
@@ -79,7 +96,7 @@ public static class ChecklistRows
             bool locked = Aion2.Aion2Tickets.IsLocked(character, id); // the level is too low: grey, 0 / cap
             Aion2.TicketValue own = locked || !has ? default : reading;
             int count = locked ? 0 : Aion2.Aion2Tickets.Expected(def, own.Count, readAt, now, premium);
-            rows.Add(new ChecklistRow("ticket:" + id, ChecklistGroup.Overview, def.ShortIn(language), count, Math.Max(CapOf(def), count + own.Bonus), count != own.Count, true, own.Bonus, def));
+            rows.Add(new ChecklistRow("ticket:" + id, ChecklistGroup.Overview, def.ShortIn(language), count, Math.Max(CapOf(def), count), count != own.Count, false, locked ? 0 : own.Bonus, def, null, locked));
         }
 
         // the three Abyss Corridors (from level 45: below it there is no Abyss), one row each (0 / 1 = not entered yet since the Thursday / Saturday 21:30 reset). Entered = the zone frame said so,
@@ -123,7 +140,7 @@ public static class ChecklistRows
         {
             Aion2.TicketValue value = dungeonLocked ? default : dungeonReading;
             int count = dungeonLocked ? 0 : Aion2.Aion2Tickets.Expected(dungeon, value.Count, dungeonAt, now, premium);
-            rows.Add(new ChecklistRow("ticket:" + DailyDungeonTicket, ChecklistGroup.Weekly, dungeon.ShortIn(language), count, Math.Max(dungeon.Max, count), count != value.Count, false, value.Bonus, dungeon));
+            rows.Add(new ChecklistRow("ticket:" + DailyDungeonTicket, ChecklistGroup.Weekly, dungeon.ShortIn(language), count, Math.Max(dungeon.Max, count), count != value.Count, false, value.Bonus, dungeon, null, dungeonLocked));
         }
 
         rows.Add(new ChecklistRow("weekly:verteron", ChecklistGroup.Weekly, ChecklistWindow.ScrollName("verteron", language, loc["Checklist.ScrollVerteron"]), Aion2.ChecklistManual.VerteronCount(shared), Aion2.ChecklistManual.VerteronMax, false, true));

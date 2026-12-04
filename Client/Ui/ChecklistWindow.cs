@@ -260,7 +260,7 @@ public sealed class ChecklistWindow : Window
 
         // the numbers of the left halves (entries, daily) and of the right halves (corridors, weekly) share their column widths, so the slashes stand under each other in both cards
         RowLook left = Look(entries.Concat(daily), bar: true, warnColumn: true);
-        RowLook right = Look(corridors.Concat(weekly), bar: true, warnColumn: false);
+        RowLook right = Look(corridors.Concat(weekly), bar: true, warnColumn: true);
         RowLook plain = Look(odyleRows, bar: false, warnColumn: false, minValue: 46, minCap: 34);
 
         // the top row: Odyle energy, subscriptions and tickets, Daeva passes
@@ -490,19 +490,23 @@ public sealed class ChecklistWindow : Window
     }
 
     /// <summary>How a group of rows is laid out: with a small bar and a column for the warning, and the widths of the two number cells (all rows of a group share them, so the slashes stand under each other).</summary>
-    internal sealed record RowLook(bool Bar, bool WarnColumn, double ValueWidth, double CapWidth);
+    internal sealed record RowLook(bool Bar, bool WarnColumn, double ValueWidth, double CapWidth, double ExtraWidth = 18);
 
     /// <summary>The width of a number cell for a text of that many characters (13 px semibold digits).</summary>
     private static double NumberWidth(int characters) => Math.Max(14, characters * 8.1 + 4);
 
-    private static string ValueText(ChecklistRow r) => (r.Estimated ? "~" : "") + r.Count.ToString("N0", CultureInfo.CurrentCulture) + (r.Bonus > 0 ? $" (+{r.Bonus.ToString("N0", CultureInfo.CurrentCulture)})" : "");
+    /// <summary>The number in front of the slash: what is used up of the free entries (every row reads the same way), "~" where it is calculated from the refills since the last reading.</summary>
+    private static string ValueText(ChecklistRow r) => (r.Estimated ? "~" : "") + r.Used.ToString("N0", CultureInfo.CurrentCulture);
+
+    private static string ExtraText(ChecklistRow r) => "+" + r.Extra.ToString("N0", CultureInfo.CurrentCulture);
 
     private static RowLook Look(IEnumerable<ChecklistRow> rows, bool bar, bool warnColumn, double minValue = 14, double minCap = 14)
     {
         ChecklistRow[] list = rows.ToArray();
         double value = list.Length == 0 ? minValue : Math.Max(minValue, NumberWidth(list.Max(r => ValueText(r).Length)));
         double cap = list.Length == 0 ? minCap : Math.Max(minCap, NumberWidth(list.Max(r => r.Cap.ToString("N0", CultureInfo.CurrentCulture).Length)));
-        return new RowLook(bar, warnColumn, value, cap);
+        double extra = list.Length == 0 ? 18 : Math.Max(18, list.Max(r => r.Extra > 0 ? ExtraText(r).Length * 7.5 + 16 : 0));
+        return new RowLook(bar, warnColumn, value, cap, extra);
     }
 
     /// <summary>The number of a row as three cells so the numbers stand one under the other: the count right-aligned, the slash, the maximum left-aligned.</summary>
@@ -554,7 +558,7 @@ public sealed class ChecklistWindow : Window
     private UIElement Row(ChecklistRow r, TicketCharacter character, RowLook look, bool withTopLine = false)
     {
         LocalizationManager loc = LocalizationManager.Instance;
-        bool open = r.CountsUp ? r.Count < r.Cap : r.Count > 0;
+        bool open = r.State == ChecklistState.Open;
         var grid = new Grid { MinHeight = 27 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(32) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -572,8 +576,10 @@ public sealed class ChecklistWindow : Window
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(76) });
         }
 
-        int numberColumn = col;
+        int numberColumn = col++;
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        int extraColumn = col;
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(look.ExtraWidth + 8) });
 
         CheckBox pick = Pick(r.Key);
         grid.Children.Add(pick);
@@ -585,7 +591,7 @@ public sealed class ChecklistWindow : Window
         grid.Children.Add(name);
         if (barColumn >= 0)
         {
-            var bar = new ProgressBar { Minimum = 0, Maximum = Math.Max(1, r.Cap), Value = Math.Min(r.Count, r.Cap), Height = 5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+            var bar = new ProgressBar { Minimum = 0, Maximum = Math.Max(1, r.Cap), Value = Math.Min(r.Used, r.Cap), Height = 5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
             bar.SetResourceReference(Control.ForegroundProperty, open ? "Brush.Accent" : "Brush.TextSubtle");
             bar.SetResourceReference(Control.BackgroundProperty, "Brush.Control");
             bar.SetResourceReference(Control.BorderBrushProperty, "Brush.Border");
@@ -596,18 +602,19 @@ public sealed class ChecklistWindow : Window
         if (warnColumn >= 0)
         {
             UIElement? extra = null;
-            if (r.Def is { } def && r.Group == ChecklistGroup.Overview)
+            if (r.Def is { } def && r.State != ChecklistState.Locked)
             {
-                // the next daily refill would run over the cap: part of it is lost tomorrow
-                int lost = Aion2Tickets.IsLocked(character, def.Id) ? 0 : Aion2Tickets.LostAtNextRefill(def, r.Count, _premium);
+                // a daily refill that would run over the cap loses part of what it brings tomorrow; a weekly ticket loses its free entries that are left from the day before the refill on
+                // (the extra tickets stay)
+                int lost = Aion2Tickets.LostAtNextRefill(def, r.Count, _premium);
                 if (lost > 0)
                 {
                     extra = WarnBadge(string.Format(CultureInfo.CurrentCulture, loc[lost == 1 ? "Checklist.WarnLostOne" : "Checklist.WarnLostMany"], lost), "Brush.Warning");
                 }
-            }
-            else if (r.Key == "daily:missions" && r.Count >= Aion2Tickets.MissionsPerDay)
-            {
-                extra = Label("\u2713", "Brush.Accent", 15, bold: true);
+                else if (Aion2Tickets.FreeLostAtWeeklyReset(def, r.FreeLeft, DateTime.Now) is > 0 and var weeklyLost)
+                {
+                    extra = WarnBadge(string.Format(CultureInfo.CurrentCulture, loc[weeklyLost == 1 ? "Checklist.WarnLostOne" : "Checklist.WarnLostMany"], weeklyLost), "Brush.Warning");
+                }
             }
 
             if (extra is FrameworkElement shown)
@@ -619,14 +626,24 @@ public sealed class ChecklistWindow : Window
             }
         }
 
-        UIElement numbers = NumberBlock(r.Estimated ? "~" + r.Count.ToString("N0", CultureInfo.CurrentCulture) + (r.Bonus > 0 ? $" (+{r.Bonus.ToString("N0", CultureInfo.CurrentCulture)})" : "") : ValueText(r), r.Cap.ToString("N0", CultureInfo.CurrentCulture), open, look);
+        UIElement numbers = NumberBlock(ValueText(r), r.Cap.ToString("N0", CultureInfo.CurrentCulture), open, look);
         Grid.SetColumn(numbers, numberColumn);
         grid.Children.Add(numbers);
+        UIElement? tail = r.Extra > 0 ? ExtraCapsule(ExtraText(r)) : r.State == ChecklistState.Done && r.Cap > 0 ? Label("\u2713", "Brush.TextSubtle", 13, bold: true) : null;
+        if (tail is FrameworkElement tailElement)
+        {
+            tailElement.HorizontalAlignment = HorizontalAlignment.Left;
+            tailElement.VerticalAlignment = VerticalAlignment.Center;
+            tailElement.Margin = new Thickness(8, 0, 0, 0);
+            Grid.SetColumn(tailElement, extraColumn);
+            grid.Children.Add(tailElement);
+        }
+
         if (r.Manual is { } counter)
         {
             var hit = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = "+1: left click / -1: right click" };
             Grid.SetColumn(hit, 1);
-            Grid.SetColumnSpan(hit, numberColumn);
+            Grid.SetColumnSpan(hit, extraColumn);
             hit.MouseLeftButtonDown += (_, e) => { StepManual(character.Name, counter, 1); e.Handled = true; };
             hit.MouseRightButtonDown += (_, e) => { StepManual(character.Name, counter, -1); e.Handled = true; };
             grid.Children.Add(hit);
@@ -640,6 +657,20 @@ public sealed class ChecklistWindow : Window
         var line = new Border { BorderThickness = new Thickness(0, 1, 0, 0), Child = grid };
         line.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
         return line;
+    }
+
+    /// <summary>The extra tickets still there ("+4"): a small capsule with a dashed gold edge, kept apart from the free entries because they stay for the next week.</summary>
+    private static UIElement ExtraCapsule(string text)
+    {
+        var edge = new System.Windows.Shapes.Rectangle { RadiusX = 9, RadiusY = 9, StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 2, 2 }, Opacity = 0.8 };
+        edge.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Brush.Accent");
+        TextBlock label = Label(text, "Brush.Accent", 11, bold: true);
+        label.Margin = new Thickness(7, 0, 7, 0);
+        label.VerticalAlignment = VerticalAlignment.Center;
+        var capsule = new Grid { Height = 18 };
+        capsule.Children.Add(edge);
+        capsule.Children.Add(label);
+        return capsule;
     }
 
     /// <summary>A card with two equal halves (so what is on the right stands in one line in every such card), each with its own rows and, where given, a heading.</summary>
@@ -702,7 +733,7 @@ public sealed class ChecklistWindow : Window
         pick.Children.Add(pill);
         pick.Children.Add(Label(loc["Checklist.PickHint"], "Brush.TextSubtle", 11));
         leftColumn.Children.Add(pick);
-        foreach (string key in new[] { "Checklist.LegendNumbers", "Checklist.LegendEstimate" })
+        foreach (string key in new[] { "Checklist.LegendUsed", "Checklist.LegendNumbers", "Checklist.LegendEstimate" })
         {
             leftColumn.Children.Add(LegendLine(loc[key]));
         }

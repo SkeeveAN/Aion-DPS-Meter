@@ -220,6 +220,24 @@ public static class SelfCheckTickets
         bool korean = ServerTime.FromLocal(new DateTime(2026, 10, 14, 7, 0, 0, DateTimeKind.Utc)) == new DateTime(2026, 10, 14, 16, 0, 0)
             && ServerTime.ToLocal(new DateTime(2026, 10, 14, 16, 0, 0)).ToUniversalTime() == new DateTime(2026, 10, 14, 7, 0, 0, DateTimeKind.Utc);
         ServerTime.UseDatesAsServerTimes();
+        // the free entries of a weekly ticket are lost at the Wednesday refill (the warning runs from Tuesday on), the extra tickets stay; a daily ticket has no such warning
+        bool weeklyWarn = awaken is not null && nightmare is not null
+            && Aion2Tickets.FreeLostAtWeeklyReset(awaken, 3, new DateTime(2026, 12, 1, 0, 30, 0)) == 3
+            && Aion2Tickets.FreeLostAtWeeklyReset(awaken, 2, new DateTime(2026, 12, 2, 15, 0, 0)) == 2
+            && Aion2Tickets.FreeLostAtWeeklyReset(awaken, 3, new DateTime(2026, 11, 30, 23, 0, 0)) == 0
+            && Aion2Tickets.FreeLostAtWeeklyReset(awaken, 0, new DateTime(2026, 12, 1, 12, 0, 0)) == 0
+            && Aion2Tickets.FreeLostAtWeeklyReset(awaken, 3, new DateTime(2026, 12, 2, 17, 0, 0)) == 0
+            && Aion2Tickets.FreeLostAtWeeklyReset(nightmare, 14, new DateTime(2026, 12, 1, 12, 0, 0)) == 0;
+        // every row reads the same way: used / maximum with the extra tickets apart; tickets give what is left, the other counters what is done
+        Ui.ChecklistRow Ticket(int left, int cap, int extra, bool locked = false) => new("t", Ui.ChecklistGroup.Overview, "t", left, cap, false, false, extra, null, null, locked);
+        Ui.ChecklistRow Done(int done, int cap) => new("d", Ui.ChecklistGroup.Daily, "d", done, cap, false, true);
+        bool rowReading = Ticket(3, 3, 0) is { Used: 0, FreeLeft: 3, Extra: 0, State: Ui.ChecklistState.Open }
+            && Ticket(0, 3, 4) is { Used: 3, FreeLeft: 0, Extra: 4, State: Ui.ChecklistState.ExtraOnly }
+            && Ticket(0, 3, 0) is { Used: 3, State: Ui.ChecklistState.Done }
+            && Ticket(2, 14, 3) is { Used: 12, FreeLeft: 2, State: Ui.ChecklistState.Open }
+            && Ticket(0, 3, 4, locked: true) is { Used: 0, Extra: 0, State: Ui.ChecklistState.Locked }
+            && Done(0, 1) is { Used: 0, FreeLeft: 1, State: Ui.ChecklistState.Open } && Done(1, 1).State == Ui.ChecklistState.Done && Done(3, 5) is { Used: 3, FreeLeft: 2 };
+        Console.WriteLine($"  -> weekly free entries lost from Tuesday on, extras stay={weeklyWarn}, one reading for every row (used / maximum, extras apart)={rowReading}");
         Console.WriteLine($"  -> Shugo +3 / Nightmare +2 daily and Ascension 3 on Wednesdays={rules}, daily dungeon back to 14 every Wednesday 16:00 game time={dungeonRefill}, game time is Korean time (16:00 there = 07:00 UTC)={korean}");
         Console.WriteLine($"  -> refills (daily +2 up to the cap, weekly set on Wednesday 16:00): {refills}; the table has {Aion2Tickets.Catalog.Count} tickets, German name of Odyle energy: {Aion2Tickets.Find(Aion2Tickets.OdyleId)?.NameIn("de")}");
 
@@ -428,7 +446,7 @@ public static class SelfCheckTickets
             && AionDPS.Upload.RemoteCharacterClient.Parse(nothing.RootElement) is null;
         Console.WriteLine($"  -> the server's answer for another character read (equipment with stones and god stone, attributes, wings, pet, titles; a character without a profile; no player)={remoteRead}");
         Aion2Tickets.Reset();
-        bool ok = missionsReset && missionsStale && stamped && firstLogin && sameDay && newcomer && maskBit2 && startedInGame && relogKeeps && remoteRead && listRead && listedEntries && deletedGone && listKept && membership && premiumKnown && plainCaps && ticketFrame && noTicket && ticketAlone && passFrame && passLevels && lostTomorrow && rules && dungeonRefill && korean && locks && convRead && targetSide && goodsRead && missionsRead && ticks && keptUntilReset && dailyCleared && weeklyCleared && resetTimes && cooldownOk && shortKeeps && rateNotYet && rateOk && jumpOk && restartOk && listOk && truncated && gain && used && refill && notYet && bound && changed && refills && Aion2Tickets.Catalog.Count == 70;
+        bool ok = missionsReset && missionsStale && stamped && firstLogin && sameDay && newcomer && maskBit2 && startedInGame && relogKeeps && remoteRead && listRead && listedEntries && deletedGone && listKept && membership && premiumKnown && plainCaps && ticketFrame && noTicket && ticketAlone && passFrame && passLevels && lostTomorrow && rules && weeklyWarn && rowReading && dungeonRefill && korean && locks && convRead && targetSide && goodsRead && missionsRead && ticks && keptUntilReset && dailyCleared && weeklyCleared && resetTimes && cooldownOk && shortKeeps && rateNotYet && rateOk && jumpOk && restartOk && listOk && truncated && gain && used && refill && notYet && bound && changed && refills && Aion2Tickets.Catalog.Count == 70;
         Console.WriteLine(ok ? "  -> OK" : "  -> FAILED");
         ServerTime.Reset();
         return ok;
