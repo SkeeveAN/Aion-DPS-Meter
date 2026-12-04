@@ -3,16 +3,25 @@
 #   Backend/data/dpsmeter.sqlite              the current copy, what the local backend uses
 #   Backend/data/backups/dpsmeter-YYYY-MM-DD.sqlite.gz   one per day, the newest 14 are kept
 #   Backend/data/uploads-archive.sqlite       the second file with the gzipped raw payloads; the one before it as .prev
-# The VM fetches both files from the server once a night (Tools/db-sync/pull-db-vm.sh, cron 3:50), so the server is asked once a day and this only
-# crosses the home network. Nothing is taken when the VM has no newer copy than the one here. Both folders are git-ignored: the dump holds hashed IPs and raw
+# Since 2026-12-04 the VM builds the current files every hour from the Litestream log it fetched from the server (build-aktuell-vm.sh) and the server is not
+# asked for them at all; this only crosses the home network. "--jetzt" first lets the VM fetch the newest log and build again (about 6 minutes), for when
+# the current state is needed at once; without it the newest hourly build is taken. Nothing is taken when the VM has no newer copy than the one here. Both folders are git-ignored: the dump holds hashed IPs and raw
 # upload payloads, and this repository is public.
 set -euo pipefail
+now_flag=0; [ "${1:-}" = "--jetzt" ] && now_flag=1
 cd "$(dirname "$0")/../../Backend/data"
 mkdir -p backups
 day=$(date +%F)
 ssh_vm() { ssh -o RemoteCommand=none -o RequestTTY=no -o BatchMode=yes -o ConnectTimeout=10 debian "$@"; }
 
-remote_time=$(ssh_vm 'stat -c %Y "$HOME/dpsmeter-db/dpsmeter.sqlite"')
+if [ "$now_flag" = 1 ]; then
+  echo "$(date -Is) the VM fetches the newest log and builds the current files (about 6 minutes)..."
+  ssh_vm '$HOME/dpsmeter-db/jetzt.sh' || { echo "$(date -Is) the build on the VM failed" >&2; exit 1; }
+fi
+alarm=$(ssh_vm 'cat "$HOME/dpsmeter-db/status/ALARM" 2>/dev/null' || true)
+[ -n "$alarm" ] && echo "WARNING from the VM: $alarm" >&2
+# -L: the files on the VM are links to the Unraid
+remote_time=$(ssh_vm 'stat -L -c %Y "$HOME/dpsmeter-db/dpsmeter.sqlite"')
 local_time=$(stat -c %Y dpsmeter.sqlite 2>/dev/null || echo 0)
 if [ "$remote_time" -le "$local_time" ]; then
   echo "$(date -Is) the VM has no newer copy than this one"
