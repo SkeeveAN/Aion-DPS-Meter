@@ -145,7 +145,14 @@ public sealed class PetMapController : IDisposable
 
     private void ShowMapCore(bool visible) => _map.ShowOverlay(visible && !_hideOverlays && !InMenu && (_settings.PetMapShowMap || _cubeMapOverride));
 
-    private void ShowList(bool visible) => _list.ShowOverlay(visible && !_hideOverlays && _settings.ShowPetMap && _settings.PetMapShowList);
+    /// <summary>The Black Cloud shop is open and the player wants its pet list (the setting): the list shows then whatever the module's switches and the list's eye say.</summary>
+    private bool _shopForced;
+
+    private void ShowList(bool visible)
+    {
+        _list.IgnoreEyeOff = _shopForced;
+        _list.ShowOverlay(visible && !_hideOverlays && ((_settings.ShowPetMap && _settings.PetMapShowList) || _shopForced));
+    }
 
     /// <summary>Sample rows for the list while it is positioned: a few pets and collectibles of the game, in the settings' size.</summary>
     private static IReadOnlyList<(Color, string, string, string, bool)> SampleRows()
@@ -408,9 +415,15 @@ public sealed class PetMapController : IDisposable
         _map.ApplyLockedIfChanged(mapLocked);
         _list.ApplyLockedIfChanged(listLocked);
         bool inGame = GameWindow.ForegroundClientArea(ignoreMenu: true) is not null;
-        _hideOverlays = (!inGame && locked) || !(settings.ShowPetMap || _cubeMapOverride); // with the module's switch off only the tool window's views are fed (a cube that came into range shows the map all the same)
-        // the map is detected (and the farm map follows it) even where nothing of the pet map is shown: with the module off the farm map overlay still goes with the zone
         var directory = _directory();
+        // the pets the Black Cloud shop offers: shown as a list while the shop is open, whichever pets are chosen for the map and even with the module off
+        var states = directory?.LocalPetStates ?? Array.Empty<Aion2PetState>();
+        UpdateShopOpen(directory);
+        var offeredRows = settings.ShowShopPets ? ShopRows(directory, states) : Array.Empty<(Color, string, string, string, bool)>();
+        _inShop = _shopOpen && offeredRows.Count > 0;
+        _shopForced = _inShop;
+        _hideOverlays = (!inGame && locked) || !(settings.ShowPetMap || _cubeMapOverride || _shopForced); // with the module's switch off only the tool window's views are fed (a cube that came into range shows the map all the same)
+        // the map is detected (and the farm map follows it) even where nothing of the pet map is shown: with the module off the farm map overlay still goes with the zone
         bool inInstance = directory is not null && Aion2Zones.IsInstance(directory.ZoneId);
 
         // Which map? (once a second; the previous one stays when no pet monster is in sight)
@@ -470,15 +483,11 @@ public sealed class PetMapController : IDisposable
         }
 
         // The chosen pets (those at the top level need no farming)
-        var states = directory?.LocalPetStates ?? Array.Empty<Aion2PetState>();
         // before the game's pet list has arrived (the meter started after the login) the levels saved at the last login stand in
         var maxPets = states.Count > 0 ? states.Where(s => s.Level >= Aion2Pets.TopLevel).Select(s => s.PetId).ToHashSet() : _savedMax;
         var chosen = settings.PetMapPets.Where(id => !maxPets.Contains(id)).ToHashSet();
         // only what the player's own faction can use (an earlier pick of the other side's plants no longer counts)
         var gatherKinds = Aion2Gather.Items().Where(i => settings.PetMapGatherItems.Contains(i.Key) && i.IsFor(_faction)).Select(i => i.Key).ToHashSet();
-        UpdateShopOpen(directory);
-        var offeredRows = ShopRows(directory, states);
-        _inShop = _shopOpen && offeredRows.Count > 0;
         // the offers stay in memory for five minutes, but the list shows them only while the shop is open (not after the player left it)
         var shopRows = _inShop ? offeredRows : Array.Empty<(Color, string, string, string, bool)>();
         // over the shop the list sits on the game's own window text: it gets a nearly opaque background for as long as the shop is open

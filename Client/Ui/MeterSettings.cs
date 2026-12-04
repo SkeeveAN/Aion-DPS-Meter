@@ -696,6 +696,9 @@ public sealed class MeterSettings
     /// <summary>The map with the roads the game lays over it (the yellow lines), or the bare ground.</summary>
     public bool PetMapRoads { get; set; } = true;
 
+    /// <summary>The pets the Black Cloud shop offers, with what the player has of them (missing ones first), as a list while the shop is open - whichever pets are chosen for the map, and even with the pet map module off. On by default.</summary>
+    public bool ShowShopPets { get; set; } = true;
+
     /// <summary>The pets whose monsters the pet map shows (pet ids). Empty until the player picks some.</summary>
     public List<int> PetMapPets { get; set; } = new();
 

@@ -1000,7 +1000,7 @@ internal sealed class HubController
                     {
                         page.Stop();
                         _h._petMapController?.RemoveViews(map, list);
-                        if (!MeterSettings.Load().ShowPetMap && _h._petMapController is { HasViews: false, CubeMapOverride: false })
+                        if (MeterSettings.Load() is { ShowPetMap: false, ShowShopPets: false } && _h._petMapController is { HasViews: false, CubeMapOverride: false })
                         {
                             _h._petMapController.Dispose();
                             _h._petMapController = null;

@@ -311,7 +311,7 @@ internal sealed class OverlayService
 
         _h._petMapController?.ClearCubeOverride(); // the settings were applied: a map shown for a cube goes back to what they say
         // the pet map (with its list) has its own switch
-        if (settings.ShowPetMap)
+        if (settings.ShowPetMap || settings.ShowShopPets)
         {
             _h._petMapController ??= new PetMapController(() => _h._source?.Entities as Aion2EntityDirectory);
             _h._petMapController.ApplyLocked(settings.PetFarmLocked);
