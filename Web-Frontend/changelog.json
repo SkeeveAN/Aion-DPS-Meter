@@ -30,6 +30,13 @@
      "Client"
     ],
     "date": "2026-12-04"
+   },
+   {
+    "text": "Checklist: every row reads the same way, the number before the slash is what you have already used (the entry tickets used to show what was left, the corridors and tasks what was done), extra tickets stand apart in a gold capsule that stays for next week, a row with only extras left turns grey, a fully used row gets a tick, the entry rows were highlighted the wrong way round, and from Tuesday the free entries of weekly tickets (Ascension rite, daily dungeon) show the yellow triangle because they are lost at the Wednesday refill; the checklist window and the dashboard widget share one reading",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-04"
    }
   ]
  },

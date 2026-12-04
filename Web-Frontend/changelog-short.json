@@ -814,5 +814,9 @@
  "Hidden Cube sounds: the proximity sound, the arrival chime and the out-of-sight sound play only while the character carries enough Hidden Cube keys in the inventory (one, five or ten for a Large Hidden Cube; the count comes from the inventory frames), with a new switch in the gather settings to hear them without keys (on by default; the sounds play while the inventory is not known yet)": {
   "en": "Cube sounds only with enough keys (switch to hear them without)",
   "de": "Kubus-Töne nur mit genug Schlüsseln (Schalter für immer)"
+ },
+ "Checklist: every row reads the same way, the number before the slash is what you have already used (the entry tickets used to show what was left, the corridors and tasks what was done), extra tickets stand apart in a gold capsule that stays for next week, a row with only extras left turns grey, a fully used row gets a tick, the entry rows were highlighted the wrong way round, and from Tuesday the free entries of weekly tickets (Ascension rite, daily dungeon) show the yellow triangle because they are lost at the Wednesday refill; the checklist window and the dashboard widget share one reading": {
+  "en": "Checklist: one reading everywhere (used / maximum), extras in a gold capsule, Tuesday warning",
+  "de": "Checkliste: überall dieselbe Lesart (verbraucht / Maximum), Zusatz in goldener Kapsel, Dienstag-Warnung"
  }
 }
