@@ -818,5 +818,9 @@
  "Checklist: every row reads the same way, the number before the slash is what you have already used (the entry tickets used to show what was left, the corridors and tasks what was done), extra tickets stand apart in a gold capsule that stays for next week, a row with only extras left turns grey, a fully used row gets a tick, the entry rows were highlighted the wrong way round, and from Tuesday the free entries of weekly tickets (Ascension rite, daily dungeon) show the yellow triangle because they are lost at the Wednesday refill; the checklist window and the dashboard widget share one reading": {
   "en": "Checklist: one reading everywhere (used / maximum), extras in a gold capsule, Tuesday warning",
   "de": "Checkliste: überall dieselbe Lesart (verbraucht / Maximum), Zusatz in goldener Kapsel, Dienstag-Warnung"
+ },
+ "Farm map picture: the part of the map shown is cut to the numbered spots (and a near Kibelisk) instead of every place of a missing pet, so the empty sea and far islands are gone, the map is shown up to twice its own size next to the list, with more margin so the rings at the edge are no longer cut, the list card is as high as its list": {
+  "en": "Farm map picture: cut to the spots, map much bigger beside the list",
+  "de": "Farmkarten-Bild: auf die Plätze zugeschnitten, Karte deutlich größer neben der Liste"
  }
 }
