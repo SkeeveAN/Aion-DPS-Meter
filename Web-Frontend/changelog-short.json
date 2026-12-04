@@ -810,5 +810,9 @@
  "Deploy: the page cache gets a new version key instead of being emptied, so nginx no longer logs hundreds of failed file removals after every deploy": {
   "en": "Deploy: page cache uses a version key, no more log noise",
   "de": "Deploy: Seiten-Cache mit Versionsschlüssel, kein Log-Rauschen mehr"
+ },
+ "Hidden Cube sounds: the proximity sound, the arrival chime and the out-of-sight sound play only while the character carries enough Hidden Cube keys in the inventory (one, five or ten for a Large Hidden Cube; the count comes from the inventory frames), with a new switch in the gather settings to hear them without keys (on by default; the sounds play while the inventory is not known yet)": {
+  "en": "Cube sounds only with enough keys (switch to hear them without)",
+  "de": "Kubus-Töne nur mit genug Schlüsseln (Schalter für immer)"
  }
 }

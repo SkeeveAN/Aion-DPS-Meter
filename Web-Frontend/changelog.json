@@ -1,7 +1,7 @@
 [
  {
   "version": "Unreleased",
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "items": [
    {
     "text": "aion2dat: the 24 tables of client 2.0.14 packed as ATBK container (type 4: EnvObjData, NpcData, Item, ...) are read again, 22 of them (the blocks are cut where the chain of LZ4 blocks adds up); Polymer Bargott rage 600 s confirmed from the new NpcData table (no other listed boss changed, the test twin stays 480)",
@@ -23,6 +23,13 @@
      "Backend"
     ],
     "date": "2026-12-03"
+   },
+   {
+    "text": "Hidden Cube sounds: the proximity sound, the arrival chime and the out-of-sight sound play only while the character carries enough Hidden Cube keys in the inventory (one, five or ten for a Large Hidden Cube; the count comes from the inventory frames), with a new switch in the gather settings to hear them without keys (on by default; the sounds play while the inventory is not known yet)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-04"
    }
   ]
  },
