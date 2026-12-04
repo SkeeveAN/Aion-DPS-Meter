@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.7.0",
   "date": "2026-12-04",
   "items": [
    {
@@ -40,6 +40,13 @@
    },
    {
     "text": "Farm map picture: the part of the map shown is cut to the numbered spots (and a near Kibelisk) instead of every place of a missing pet, so the empty sea and far islands are gone, the map is shown up to twice its own size next to the list, with more margin so the rings at the edge are no longer cut, the list card is as high as its list",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-04"
+   },
+   {
+    "text": "a new switch in the interactive map settings shows the pets of the Black Cloud trade guild shop as a list while the shop is open, whichever pets are chosen for the map and even with the pet map switched off (on by default)",
     "areas": [
      "Client"
     ],

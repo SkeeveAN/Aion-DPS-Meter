@@ -822,5 +822,9 @@
  "Farm map picture: the part of the map shown is cut to the numbered spots (and a near Kibelisk) instead of every place of a missing pet, so the empty sea and far islands are gone, the map is shown up to twice its own size next to the list, with more margin so the rings at the edge are no longer cut, the list card is as high as its list": {
   "en": "Farm map picture: cut to the spots, map much bigger beside the list",
   "de": "Farmkarten-Bild: auf die Plätze zugeschnitten, Karte deutlich größer neben der Liste"
+ },
+ "a new switch in the interactive map settings shows the pets of the Black Cloud trade guild shop as a list while the shop is open, whichever pets are chosen for the map and even with the pet map switched off (on by default)": {
+  "en": "Black Cloud shop: switch to list the missing pets whatever the map shows",
+  "de": "Schwarzwolke-Shop: Schalter für die Liste der fehlenden Pets, egal was die Karte zeigt"
  }
 }
