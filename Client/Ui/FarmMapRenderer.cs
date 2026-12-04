@@ -148,8 +148,19 @@ public static class FarmMapRenderer
         var loc = LocalizationManager.Instance;
         double s = map.Scale;
 
-        // the part of the map that is drawn: the places of the missing pets and the spots, with a margin
-        var native = plan.Points.Select(p => Aion2Maps.ToNative(map, p.X, p.Y)).ToList();
+        // the list of the spots, to know its height (the map beside it is cut to the same height)
+        const double RowGap = 14, LineH = 25;
+        double legendY = 118;
+        foreach (var sp in plan.Spots)
+        {
+            legendY += sp.Lines.Count * LineH + sp.Lines.Count(l => l.BetterPlace is not null) * (LineH - 3) + RowGap + (sp.Unsafe ? LineH - 6 : 0) + (NearestKibeliskLine(map, sp.X, sp.Y) is null ? 0 : LineH - 3);
+        }
+
+        legendY += 120;
+        int panelH = (int)legendY - 20;
+
+        // the part of the map that is drawn: only the numbered spots (and a near Kibelisk) with a margin; the far places of other pets are cut away
+        var native = new List<(double X, double Y)>();
         foreach (var spot in plan.Spots)
         {
             native.Add(Aion2Maps.ToNative(map, spot.X, spot.Y));
@@ -160,10 +171,34 @@ public static class FarmMapRenderer
             }
         }
 
-        double margin = 160 + (plan.Spots.Count == 0 ? 0 : plan.Spots.Max(sp => sp.Radius) * s);
-        double x0 = Math.Max(0, native.Min(p => p.X) - margin), x1 = Math.Min(map.Grid * map.Tile, native.Max(p => p.X) + margin);
-        double y0 = Math.Max(0, native.Min(p => p.Y) - margin), y1 = Math.Min(map.Grid * map.Tile, native.Max(p => p.Y) + margin);
-        double f = Math.Min(1, Math.Min(1900 / Math.Max(1, x1 - x0), 2300 / Math.Max(1, y1 - y0)));
+        if (native.Count == 0)
+        {
+            native.AddRange(plan.Points.Select(p => Aion2Maps.ToNative(map, p.X, p.Y)));
+        }
+
+        if (native.Count == 0)
+        {
+            native.Add((map.Grid * map.Tile / 2, map.Grid * map.Tile / 2));
+        }
+
+        double margin = 210 + (plan.Spots.Count == 0 ? 0 : plan.Spots.Max(sp => sp.Radius) * s);
+        double full = map.Grid * map.Tile;
+        double x0 = Math.Max(0, native.Min(p => p.X) - margin), x1 = Math.Min(full, native.Max(p => p.X) + margin);
+        double y0 = Math.Max(0, native.Min(p => p.Y) - margin), y1 = Math.Min(full, native.Max(p => p.Y) + margin);
+        const double MaxZoom = 2.0; // the game's tiles may be shown bigger than their own size, the map is the main thing of the picture
+        double f = Math.Min(MaxZoom, Math.Min((withLegend ? 1500 : 1900) / Math.Max(1, x1 - x0), (withLegend ? 1250 : 2300) / Math.Max(1, y1 - y0)));
+        if (withLegend)
+        {
+            // when the list is taller than the map, the rest of the height shows more of the surroundings
+            double want = Math.Min(full, (panelH + 48) / f);
+            if (want > y1 - y0)
+            {
+                double mid = (y0 + y1) / 2;
+                y0 = Math.Clamp(mid - want / 2, 0, full - want);
+                y1 = y0 + want;
+            }
+        }
+
         int mapW = (int)Math.Ceiling((x1 - x0) * f), mapH = (int)Math.Ceiling((y1 - y0) * f);
         Point At(double wx, double wy)
         {
@@ -214,17 +249,7 @@ public static class FarmMapRenderer
             return ft;
         }
 
-        // the list of the spots, to know its height
-        const double RowGap = 14, LineH = 25;
-        double legendY = 118;
-        foreach (var sp in plan.Spots)
-        {
-            legendY += sp.Lines.Count * LineH + sp.Lines.Count(l => l.BetterPlace is not null) * (LineH - 3) + RowGap + (sp.Unsafe ? LineH - 6 : 0) + (NearestKibeliskLine(map, sp.X, sp.Y) is null ? 0 : LineH - 3);
-        }
-
-        legendY += 120;
         // the list stands NEXT TO the map (to its right), on a card of its own, so it covers nothing of the map (the list of the overlay and the widget is a part of its own)
-        int panelH = (int)legendY - 20;
         int height = withLegend ? Math.Max(mapH, panelH + 48) : mapH;
         int width = withLegend ? mapW + 24 + LegendWidth + 24 : mapW;
         double panelX = mapW + 24, panelY = 24;
