@@ -740,6 +740,7 @@ public partial class SettingsWindow : Window
         {
             s.ShowGatherArrows = ShowGatherArrowsBox.IsChecked ?? true;
             s.CubeSoundEnabled = CubeSoundBox.IsChecked ?? false;
+            s.CubeSoundOnlyWithKeys = CubeSoundOnlyWithKeysBox.IsChecked ?? true;
             s.CubeSound = (CubeSoundCombo.SelectedItem as ComboBoxItem)?.Tag as string ?? "ping";
             s.CubeSoundVolume = (int)CubeVolumeSlider.Value;
             s.PvpAlertNear = PvpAlertNearBox.IsChecked ?? true;
@@ -952,6 +953,7 @@ public partial class SettingsWindow : Window
         ReadFarmMap(_settings);
         _settings.ShowGatherArrows = ShowGatherArrowsBox.IsChecked ?? true;
         _settings.CubeSoundEnabled = CubeSoundBox.IsChecked ?? false;
+        _settings.CubeSoundOnlyWithKeys = CubeSoundOnlyWithKeysBox.IsChecked ?? true;
         _settings.CubeSound = (CubeSoundCombo.SelectedItem as ComboBoxItem)?.Tag as string ?? "ping";
         _settings.CubeSoundVolume = (int)CubeVolumeSlider.Value;
         _settings.PvpAlertNear = PvpAlertNearBox.IsChecked ?? true;
@@ -1756,6 +1758,7 @@ public partial class SettingsWindow : Window
     {
         var loc = LocalizationManager.Instance;
         CubeSoundBox.IsChecked = settings.CubeSoundEnabled;
+        CubeSoundOnlyWithKeysBox.IsChecked = settings.CubeSoundOnlyWithKeys;
         CubeSoundCombo.Items.Clear();
         foreach (string id in NotifySounds.All)
         {

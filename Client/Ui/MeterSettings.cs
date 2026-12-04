@@ -597,6 +597,8 @@ public sealed class MeterSettings
     public string FarmMapSaveDir { get; set; } = "";
     /// <summary>A sound when a Hidden Cube appears in range (the game announces it only when the player is near): switch, sound id (see <see cref="NotifySounds.All"/>), volume 0 to 100. Off until switched on.</summary>
     public bool CubeSoundEnabled { get; set; }
+    /// <summary>The cube sounds (chime, radar beep, "out of sight") only play while the character carries at least one Hidden Cube key in the inventory; where the key count is not known (no login frame read) they play all the same. On by default; off for whoever wants to hear the cubes without keys.</summary>
+    public bool CubeSoundOnlyWithKeys { get; set; } = true;
     /// <summary>A Hidden Cube coming into range brings the pet map back when it is hidden (the hotkey, the module's switch or the map's own switch), until 10 seconds after the last cube is gone, without saving the switch (Stacy's idea, 17 October 2026). Only where the map shows cubes. Off by default.</summary>
     public bool ShowMapOnCube { get; set; }
     /// <summary>The militia guards ("Wachmann") of the other side's maps as red badges with a skull and a danger zone on the map, and an arrow on its edge for one out of view (Stacy's idea, 17 October 2026). On by default; only the maps of the other side show any.</summary>

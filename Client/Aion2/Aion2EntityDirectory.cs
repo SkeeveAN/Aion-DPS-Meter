@@ -1140,6 +1140,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         public DateTime At;
         public EnvState State;
         public int Actor;
+        public int KeysNeeded = 1;
     }
 
     private readonly Dictionary<int, EnvObject> _env = new();
@@ -1150,7 +1151,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
     /// <summary>A collectible or Hidden Cube was announced by the game (env object spawn frame: it is in range and there). <paramref name="z"/> is the height and
     /// <paramref name="createdMs"/> the Unix time the object came into being (0 when the frame does not carry it).</summary>
-    public void NoteEnv(int entityId, string kind, string key, float x, float y, float z = 0, long createdMs = 0)
+    public void NoteEnv(int entityId, string kind, string key, float x, float y, float z = 0, long createdMs = 0, int keysNeeded = 1)
     {
         lock (_gate)
         {
@@ -1160,10 +1161,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 if (key == LargeCubeKey)
                 {
                     LargeCubeArrivals++;
+                    LastLargeCubeKeysNeeded = keysNeeded;
                 }
             }
 
-            _env[entityId] = new EnvObject { Kind = kind, Key = key, X = x, Y = y, Z = z, CreatedMs = createdMs, At = Now };
+            _env[entityId] = new EnvObject { Kind = kind, Key = key, X = x, Y = y, Z = z, CreatedMs = createdMs, At = Now, KeysNeeded = keysNeeded };
             if (_env.Count > 3000)
             {
                 _env.Clear(); // nothing is ever that close: the table lost its removals
@@ -1244,6 +1246,8 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
     /// <summary>The item key of the Large Hidden Cube (five keys to open; a cube of kind Cube like the small one, with its own name, picture and colour).</summary>
     public const string LargeCubeKey = "Large Hidden Cube";
+    /// <summary>The keys the Large Hidden Cube that came into range last needs to be opened (five or ten, from its env id).</summary>
+    public int LastLargeCubeKeysNeeded { get; private set; } = 5;
 
     /// <summary>How many Large Hidden Cubes have come into range so far (they count in <see cref="CubeArrivals"/> too): the map plays its double chime when this number grows.</summary>
     public int LargeCubeArrivals { get; private set; }
@@ -1255,11 +1259,12 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     public IReadOnlyList<(float X, float Y)> LiveLargeCubes() => LiveEnv().Where(e => e.Kind == "Cube" && e.Key == LargeCubeKey).Select(e => (e.X, e.Y)).ToArray();
 
     /// <summary>The Hidden Cubes of both sizes in range right now with their height (the game announces it with the place).</summary>
-    public IReadOnlyList<(float X, float Y, float Z)> LiveCubesWithHeight()
+    /// <param name="keys">The Hidden Cube keys the character has, when known: a cube counts only when the keys suffice to open it (a Large Hidden Cube needs five or ten).</param>
+    public IReadOnlyList<(float X, float Y, float Z)> LiveCubesWithHeight(long? keys = null)
     {
         lock (_gate)
         {
-            return _env.Values.Where(c => c.Kind == "Cube" && c.State != EnvState.OutOfSight).Select(c => (c.X, c.Y, c.Z)).ToArray();
+            return _env.Values.Where(c => c.Kind == "Cube" && c.State != EnvState.OutOfSight && (keys is null || keys >= c.KeysNeeded)).Select(c => (c.X, c.Y, c.Z)).ToArray();
         }
     }
 

@@ -309,7 +309,7 @@ public sealed class PetMapController : IDisposable
 
         // a cube that leaves the range while the player walks away from it: the falling "out of sight" sound (the arrival chime rises), so he hears at once that he goes the wrong way
         int departures = _directory()?.CubeDepartures ?? -1;
-        if (_cubeDepartures >= 0 && departures > _cubeDepartures && settings.CubeSoundEnabled)
+        if (_cubeDepartures >= 0 && departures > _cubeDepartures && CubeSoundAllowed(settings))
         {
             NotifySounds.PlayCubeLeft(settings.CubeSoundVolume);
             _lastCubeBeep = DateTime.UtcNow;
@@ -318,10 +318,14 @@ public sealed class PetMapController : IDisposable
         _cubeDepartures = departures;
     }
 
+    /// <summary>The cube sounds are on and, if the switch "only with keys" says so, the character has enough Hidden Cube keys: one, for a Large Hidden Cube five or ten (an unknown count lets the sound play).</summary>
+    private bool CubeSoundAllowed(MeterSettings settings, bool large = false) =>
+        settings.CubeSoundEnabled && (!settings.CubeSoundOnlyWithKeys || (Aion2Stock.CubeKeys() ?? long.MaxValue) >= (large ? _directory()?.LastLargeCubeKeysNeeded ?? 5 : 1));
+
     /// <summary>A cube has just come into range: the chime (with the cube sound's switch and volume), and the map where the switches say so and the map shows cubes.</summary>
     internal void OnCubeArrived(MeterSettings settings, bool large = false)
     {
-        if (settings.CubeSoundEnabled)
+        if (CubeSoundAllowed(settings, large))
         {
             NotifySounds.PlayCubeArrival(settings.CubeSoundVolume);
             if (large)
@@ -348,13 +352,13 @@ public sealed class PetMapController : IDisposable
     /// </summary>
     private void AnnounceCubes(MeterSettings settings)
     {
-        if (!settings.CubeSoundEnabled)
+        if (!CubeSoundAllowed(settings))
         {
             return;
         }
 
         var directory = _directory();
-        var cubes = directory?.LiveCubesWithHeight() ?? Array.Empty<(float X, float Y, float Z)>();
+        var cubes = directory?.LiveCubesWithHeight(settings.CubeSoundOnlyWithKeys ? Aion2Stock.CubeKeys() : null) ?? Array.Empty<(float X, float Y, float Z)>();
         if (cubes.Count == 0)
         {
             return;

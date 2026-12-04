@@ -219,6 +219,20 @@ public static class Aion2Stock
         }
     }
 
+    /// <summary>True for the keys that open Hidden Cubes (bound or not, with or without a term): the game's English name starts with "Key: Hidden Cube".</summary>
+    public static bool IsCubeKey(int item) => Aion2ItemNames.NameOf(item, "en") is { } name && name.StartsWith("Key: Hidden Cube", StringComparison.Ordinal);
+
+    /// <summary>How many Hidden Cube keys the character carries in the inventory (a cube is opened with keys from there); null while the login frame is not read yet.</summary>
+    public static long? CubeKeys()
+    {
+        if (!HasData)
+        {
+            return null;
+        }
+
+        return Totals(StockSources.Inventory).Where(kv => IsCubeKey(kv.Key)).Sum(kv => kv.Value);
+    }
+
     /// <summary>One stack of an Odyle energy item: where it lies and when it runs out (UTC ms, 0 = no term seen).</summary>
     public sealed record OdyleStack(int Item, long Quantity, StockSources Place, long ExpiresMs);
 

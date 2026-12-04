@@ -1464,6 +1464,9 @@ public sealed class Aion2FrameDecoder
     /// <summary>The env object ids of the Large Hidden Cubes, read from the EnvObjData table of client 2.0.14: E_L1_Global_HiddenCube_Big 1201756 (Verteron, five keys; the id of the 79 spawn groups
     /// of its world map and the one the game announced in the capture of 2026-12-02 10:05, keys 66 -> 61), E_D1_Global_HiddenCube_Big 1301466 (Altgard, five keys), E_L1_HiddenCube_Big 1201754 and
     /// E_L2_HiddenCube_Big 1201755 (ten keys, no spawn group in the world maps: the server places them), E_D1_HiddenCube_Big 1301464 and E_D2_HiddenCube_Big 1301465 (ten keys, the same).</summary>
+    /// <summary>The keys that open the env object: ten for the four Large Hidden Cubes the server places, five for the two of the world maps, else one.</summary>
+    private static int LargeCubeKeysNeeded(long envId) => envId is 1201754 or 1201755 or 1301464 or 1301465 ? 10 : envId is 1201756 or 1301466 ? 5 : 1;
+
     private static bool IsLargeHiddenCube(long envId) => envId is 1201754 or 1201755 or 1201756 or 1301464 or 1301465 or 1301466;
 
     private void DecodeEnvSpawn(ReadOnlySpan<byte> frame)
@@ -1488,7 +1491,7 @@ public sealed class Aion2FrameDecoder
             // the height follows y; the state byte is at +28 and the Unix time the object came into being (ms) at +29 (a value outside 2020 to 2052 is no time)
             float z = frame.Length >= p + 18 ? BinaryPrimitives.ReadSingleLittleEndian(frame[(p + 14)..]) : 0;
             long created = frame.Length >= p + 37 ? BinaryPrimitives.ReadInt64LittleEndian(frame[(p + 29)..]) : 0;
-            _entities.NoteEnv(unchecked((int)entityId), what.Value.Kind, what.Value.Key, x, y, float.IsFinite(z) ? z : 0, created is < 1_600_000_000_000 or > 2_600_000_000_000 ? 0 : created);
+            _entities.NoteEnv(unchecked((int)entityId), what.Value.Kind, what.Value.Key, x, y, float.IsFinite(z) ? z : 0, created is < 1_600_000_000_000 or > 2_600_000_000_000 ? 0 : created, LargeCubeKeysNeeded(envId));
         }
     }
 

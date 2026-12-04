@@ -1419,7 +1419,8 @@
                                     <TextBlock Style="{StaticResource CardHint}" Text="{local:Loc Settings.Gather.CubeLeft}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                     <Button x:Name="CubeLeftTest" Grid.Column="1" Content="▶" Width="28" Height="26" Padding="0"/>
                                 </Grid>
-                                <CheckBox x:Name="ShowMapOnCubeBox" Margin="0,12,0,0" Content="{local:Loc Settings.Gather.ShowMapOnCube}" ToolTip="{local:Loc Settings.Gather.ShowMapOnCube.Tip}"/>
+                                <CheckBox x:Name="CubeSoundOnlyWithKeysBox" Margin="0,12,0,0" Content="{local:Loc Settings.Gather.CubeSoundOnlyWithKeys}" ToolTip="{local:Loc Settings.Gather.CubeSoundOnlyWithKeys.Tip}"/>
+                                <CheckBox x:Name="ShowMapOnCubeBox" Margin="0,8,0,0" Content="{local:Loc Settings.Gather.ShowMapOnCube}" ToolTip="{local:Loc Settings.Gather.ShowMapOnCube.Tip}"/>
                             </StackPanel>
                         </Border>
 
