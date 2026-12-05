@@ -52,7 +52,7 @@ internal sealed class OverlayService
         _h._worldBoss ??= new WorldBossController();
         _h._assist ??= new AssistController(() => _h._liveSource?.Entities as Aion2.Aion2EntityDirectory);
         _h._dummy ??= new DummyTestController(() => _h._liveSource?.Entities as Aion2.Aion2EntityDirectory);
-        _h._combat ??= new CombatOverlayController(() => _h._source?.Entities as Aion2.Aion2EntityDirectory, _h.MeterRows.BossHpCheck);
+        _h._combat ??= new CombatOverlayController(() => _h._source?.Entities as Aion2.Aion2EntityDirectory, _h.MeterRows.BossHpCheck, () => _h._lastZoneSeen);
     }
 
     /// <summary>Shows or hides what the restricted mode removes, and starts or stops the features that go with it. Called at the start, after the first-start wizard and whenever the answer changes.</summary>

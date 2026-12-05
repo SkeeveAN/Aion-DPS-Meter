@@ -2282,6 +2282,22 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
+    /// <summary>The ids of the party members the roster names (the local player included) that are known by id.</summary>
+    public IReadOnlyList<int> PartyMemberIds()
+    {
+        var party = PartyNames;
+        lock (_gate)
+        {
+            var ids = party.Where(name => _ids.ContainsKey(name)).Select(name => _ids[name]).ToList();
+            if (LocalPlayerId >= 0 && party.Count > 0)
+            {
+                ids.Add(LocalPlayerId);
+            }
+
+            return ids.Distinct().ToList();
+        }
+    }
+
     /// <summary>True for an entity the server announced as a monster that is nobody's summon.</summary>
     public bool IsKnownMonster(int entityId)
     {

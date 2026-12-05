@@ -23,6 +23,9 @@ public static class Aion2BossCatalog
     /// <summary>Forgets the table read so far, so the next lookup reads the file again (after the data delivery took a newer one).</summary>
     public static void Reload() => _cache = null;
 
+    /// <summary>The instances the meter offers (those that have bosses in the table), each once, in the table's order.</summary>
+    public static IReadOnlyList<string> Instances() => Load().Values.Select(b => b.Instance).Where(i => i.Length > 0).Distinct().ToList();
+
     public static BossInfo? Find(int npcId) => Load().GetValueOrDefault(npcId);
 
     private static IReadOnlyDictionary<int, BossInfo> Load()

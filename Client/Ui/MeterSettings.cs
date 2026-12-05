@@ -440,6 +440,8 @@ public sealed class MeterSettings
 
     /// <summary>What is announced: with the skill's name (off = only "Attention"), which casts (at you, at everyone = area, lethal at you, lethal at everyone).</summary>
     public bool SpeechSkillName { get; set; } = true;
+    /// <summary>What the voice says in one place: the key is the instance (English name without the mode) or <see cref="CastSpeech.WorldKey"/> for everywhere else; the value is "off", "you", "lethal" or "all". A place without an entry follows the switches of the voice output.</summary>
+    public Dictionary<string, string> SpeechByPlace { get; set; } = new();
     public bool SpeechOnYou { get; set; } = true;
     public bool SpeechOnAll { get; set; }
     public bool SpeechLethalYou { get; set; } = true;

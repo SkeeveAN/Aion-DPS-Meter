@@ -308,7 +308,7 @@ public static class OverlayDesigner
         }
 
                 // only these widgets are offered, as overlays (the other widgets of the dashboard are not offered over the game)
-        string[] asOverlay = { "meter", "targetpower", "ludraguide", "farmmap", "farmlegend", ClockView.LocalId, ClockView.ServerId };
+        string[] asOverlay = { "meter", "targetpower", "ludraguide", "farmmap", "farmlegend", DebuffSelfView.Id, DebuffSpreadView.Id, KilledByView.Id, ClockView.LocalId, ClockView.ServerId };
         foreach (HubDashboard.Widget widget in HubDashboard.Widgets)
         {
             if (asOverlay.Contains(widget.Id))

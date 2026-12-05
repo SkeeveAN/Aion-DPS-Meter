@@ -3,6 +3,7 @@ using Windows.Media.Core;
 using Windows.Media.Playback;
 using Windows.Media.SpeechSynthesis;
 using AionDPS.Aion2;
+using AionDPS.Aion2.Protocol;
 
 namespace AionDPS.Ui;
 
@@ -38,9 +39,19 @@ public sealed class CastSpeech
     }
 
     /// <summary>The volume (0 to 1) of an announcement: that of the kind that made it count; several kinds at once give the loudest.</summary>
-    public static double Volume(MeterSettings s, bool atYou, bool all, bool lethal)
+    public static double Volume(MeterSettings s, bool atYou, bool all, bool lethal, string mode = "")
     {
         int percent = 0;
+        if (mode.Length > 0)
+        {
+            // a place's own choice: the volume of the kinds it says, whatever their switches are
+            if (atYou) { percent = Math.Max(percent, s.SpeechVolumeOnYou); }
+            if (all) { percent = Math.Max(percent, s.SpeechVolumeOnAll); }
+            if (lethal && atYou) { percent = Math.Max(percent, s.SpeechVolumeLethalYou); }
+            if (lethal && all) { percent = Math.Max(percent, s.SpeechVolumeLethalAll); }
+            return Math.Clamp(percent, 0, 100) / 100.0;
+        }
+
         if (atYou && s.SpeechOnYou)
         {
             percent = Math.Max(percent, s.SpeechVolumeOnYou);
@@ -93,10 +104,17 @@ public sealed class CastSpeech
     }
 
     /// <summary>What is said for one cast (null = nothing): the skill's name (when switched on) with whom it is aimed at, and "lethal" when it is.</summary>
-    public static string? Sentence(MeterSettings s, string skill, bool atYou, bool all, bool lethal, string tableLanguage)
+    public static string? Sentence(MeterSettings s, string skill, bool atYou, bool all, bool lethal, string tableLanguage, string mode = "")
     {
         var loc = LocalizationManager.Instance;
-        bool announce = (atYou && s.SpeechOnYou) || (all && s.SpeechOnAll) || (lethal && atYou && s.SpeechLethalYou) || (lethal && all && s.SpeechLethalAll);
+        bool announce = mode switch
+        {
+            "off" => false,
+            "you" => atYou,
+            "lethal" => lethal,
+            "all" => true,
+            _ => (atYou && s.SpeechOnYou) || (all && s.SpeechOnAll) || (lethal && atYou && s.SpeechLethalYou) || (lethal && all && s.SpeechLethalAll),
+        };
         if (!announce)
         {
             return null;
@@ -122,8 +140,15 @@ public sealed class CastSpeech
     /// <summary>The language the words around the skill's name are spoken in: the chosen voice's.</summary>
     public static string WordsLanguage(MeterSettings s) => TableLanguage(s.SpeechLanguage.Length > 0 ? s.SpeechLanguage : LocalizationManager.Instance.Language);
 
+    /// <summary>The key of everywhere that is not an instance (the open world).</summary>
+    public const string WorldKey = "_world";
+
+    /// <summary>What the voice says in a zone: "" = as the switches say, else "off", "you", "lethal" or "all" (the place's own choice).</summary>
+    public static string ModeFor(MeterSettings s, int zoneId) =>
+        s.SpeechByPlace.GetValueOrDefault(Aion2Zones.InstanceKey(zoneId) ?? WorldKey) ?? "";
+
     /// <summary>Looks at the casts of the moment and speaks the new ones that are meant; called with the tick of the combat overlay.</summary>
-    public void Tick(Aion2EntityDirectory? dir, MeterSettings settings)
+    public void Tick(Aion2EntityDirectory? dir, MeterSettings settings, int zoneId = 0)
     {
         if (!settings.SpeechOn || dir is null)
         {
@@ -142,6 +167,7 @@ public sealed class CastSpeech
 
         DateTime now = DateTime.Now;
         string words = WordsLanguage(settings);
+        string mode = ModeFor(settings, zoneId);
         var fresh = new List<string>();
         double volume = 0;
         var keys = new HashSet<string>();
@@ -155,13 +181,13 @@ public sealed class CastSpeech
             }
 
             // a cast seen only after it ended (the setting was just switched on, or the game window just came forward) is stale
-            if (known || row.ElapsedMs > row.CastMs || Sentence(settings, row.Name, row.AtYou, row.All, row.Lethal, words) is not { } sentence)
+            if (known || row.ElapsedMs > row.CastMs || Sentence(settings, row.Name, row.AtYou, row.All, row.Lethal, words, mode) is not { } sentence)
             {
                 continue;
             }
 
             fresh.Add(sentence);
-            volume = Math.Max(volume, Volume(settings, row.AtYou, row.All, row.Lethal));
+            volume = Math.Max(volume, Volume(settings, row.AtYou, row.All, row.Lethal, mode));
         }
 
         lock (_gate)

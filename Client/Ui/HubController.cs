@@ -339,6 +339,9 @@ internal sealed class HubController
         WidgetKind.SetMeterMode = mode => _h.SetMode((AppCore.MeterMode)mode);
         WidgetKind.MeterHasRows = () => _h._rows.Count > 0;
         LudraGuideView.Provider = () => _h._liveSource?.Entities is Aion2.Aion2EntityDirectory guideDirectory ? BossForecast.BuildGuide(guideDirectory, DateTime.Now) : Array.Empty<GuideEntry>();
+        DebuffSelfView.Provider = () => _h._liveSource?.Entities is Aion2.Aion2EntityDirectory selfDirectory ? DebuffSelfView.Build(selfDirectory, DateTime.Now) : Array.Empty<DebuffSelfRow>();
+        KilledByView.Provider = () => _h._liveSource?.Entities is Aion2.Aion2EntityDirectory killedDirectory ? KilledByView.Build(killedDirectory, _h._aggregator.Events, DateTime.Now) : null;
+        DebuffSpreadView.Provider = () => _h._liveSource?.Entities is Aion2.Aion2EntityDirectory spreadDirectory ? DebuffSpreadView.Build(spreadDirectory, DateTime.Now) : Array.Empty<DebuffSpreadRow>();
         TargetPowerView.Provider = () => _h._liveSource?.Entities is Aion2.Aion2EntityDirectory directory ? TargetPowerView.Build(directory) : null;
         _h._widgetOverlays ??= new WidgetOverlayController(() => _hubWindow?.OverlaySources());
     }

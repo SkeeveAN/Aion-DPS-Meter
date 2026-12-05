@@ -197,6 +197,21 @@ public static class CombatOverlayData
             return effects;
         }
 
+        foreach (Debuff d in Debuffs(dir, id, now))
+        {
+            string time = d.Buff.Ends is { } end ? Math.Max(0, (int)Math.Ceiling((end - now).TotalSeconds)).ToString() : "∞";
+            effects.Add(new EffectData(Aion2SkillNames.Display(d.English), d.Icon, time, true));
+        }
+
+        return effects;
+    }
+
+    /// <summary>One debuff on an entity: the notice, the English name of the effect and its picture (null when there is none).</summary>
+    internal sealed record Debuff(BuffNotice Buff, string English, string? Icon);
+
+    /// <summary>The debuffs on an entity: effects put on by a monster (the boss) or by nobody (the room), without the internal test states and the nameless system states.</summary>
+    internal static IEnumerable<Debuff> Debuffs(Aion2EntityDirectory dir, int id, DateTime now)
+    {
         foreach (BuffNotice buff in dir.Combat.BuffsOn(id, now))
         {
             // only debuffs: put on by a monster (the boss) or by nobody (the room)
@@ -205,7 +220,6 @@ public static class CombatOverlayData
                 continue;
             }
 
-            string time = buff.Ends is { } end ? Math.Max(0, (int)Math.Ceiling((end - now).TotalSeconds)).ToString() : "∞";
             string english = Aion2SkillNames.NameOf(buff.SkillId);
             if (System.Text.RegularExpressions.Regex.IsMatch(english, @"^Test\d*_"))
             {
@@ -218,10 +232,8 @@ public static class CombatOverlayData
                 continue; // a nameless effect from nobody is a system state (rest, speed ...), not something the room does to you
             }
 
-            effects.Add(new EffectData(Aion2SkillNames.Display(english), icon, time, true));
+            yield return new Debuff(buff, english, icon);
         }
-
-        return effects;
     }
 
     /// <summary>The name of an entity: a player's, a monster's (in the chosen language), or its number when nothing is known.</summary>
@@ -703,10 +715,12 @@ public sealed class CombatOverlayController : IDisposable
     private DateTime _savedLessonsAt = DateTime.UtcNow;
     private Aion2EntityDirectory? _lessonsFor;
     private readonly CastSpeech _speech = new();
+    private readonly Func<int>? _zone;
 
-    public CombatOverlayController(Func<Aion2EntityDirectory?> directory, Func<int, HpCheckResult?>? hpCheck = null)
+    public CombatOverlayController(Func<Aion2EntityDirectory?> directory, Func<int, HpCheckResult?>? hpCheck = null, Func<int>? zone = null)
     {
         _directory = directory;
+        _zone = zone;
         _hpCheck = hpCheck;
         _timer.Tick += (_, _) => Tick();
         _timer.Start();
@@ -774,7 +788,7 @@ public sealed class CombatOverlayController : IDisposable
         }
 
         // the voice output does not depend on the overlay: it runs before the overlay's switches can end the tick
-        _speech.Tick(dir, settings);
+        _speech.Tick(dir, settings, _zone?.Invoke() ?? 0);
 
         if (_views.Count > 0)
         {

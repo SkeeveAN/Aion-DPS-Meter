@@ -80,7 +80,8 @@ public static class SessionAnalyzer
 
         foreach (int targetId in SessionRecorder.BossCandidates(session))
         {
-            string name = session.Names.GetValueOrDefault(targetId) ?? $"0x{targetId:X8}";
+            // an enemy the game announced before the capture began has no name (never a bare id for the reader)
+            string name = session.Names.GetValueOrDefault(targetId) ?? AionDPS.Ui.LocalizationManager.Instance["Sessions.Boss.Unknown"];
             session.Hp.TryGetValue(targetId, out TargetHp? hp);
             IReadOnlyList<DateTime> resets = hp?.Resets ?? Array.Empty<DateTime>();
 

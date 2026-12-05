@@ -173,7 +173,7 @@ public static class ToolConfigs
             c.Switch(loc["Settings.Combat.TargetHpBar"], null, s => s.CombatHealerHpBar, (s, v) => s.CombatHealerHpBar = v),
             c.Switch(loc["Settings.Combat.TargetEffects"], null, s => s.CombatHealerEffects, (s, v) => s.CombatHealerEffects = v),
             ConfigControls.Note(loc["Settings.Combat.TargetHint2"]));
-        return Page(cast, target, Speech(c));
+        return Page(cast, target, Speech(c), SpeechInstances(c));
     }
 
     /// <summary>The enemy alert (Abyss): when an enemy comes near or targets you, the volume, and a button for each sound.</summary>
@@ -212,6 +212,108 @@ public static class ToolConfigs
         {
             SampleSpeech.Speak(say, s.SpeechVoiceId, volume, AudioOutput.DeviceId);
         }
+    }
+
+    /// <summary>What the voice says in each place: two blocks, left the places (the open world and the instances the meter offers, a short list that scrolls), right the choice for the place picked on the left.</summary>
+    private static UIElement SpeechInstances(ConfigControls c)
+    {
+        var loc = LocalizationManager.Instance;
+        string[] modes = { "", "off", "you", "lethal", "all" };
+        string ModeText(string m) => loc[m.Length == 0 ? "Settings.Speech.Mode.Default" : "Settings.Speech.Mode." + char.ToUpperInvariant(m[0]) + m[1..]];
+        var places = new List<(string Key, string Text)> { (CastSpeech.WorldKey, loc["Settings.Speech.World"]) };
+        places.AddRange(Aion2.Protocol.Aion2Zones.InstanceChoices(loc.Language));
+
+        var list = new StackPanel();
+        var rows = new Dictionary<string, (Border Row, TextBlock State)>();
+        string selected = places[0].Key;
+        var title = new TextBlock { FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) };
+        title.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
+        var caption = new TextBlock { Text = loc["Settings.Speech.ColSpeech"], Margin = new Thickness(0, 0, 0, 4) };
+        caption.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
+        var combo = new ComboBox { Height = 28, HorizontalAlignment = HorizontalAlignment.Stretch };
+        foreach (string m in modes)
+        {
+            combo.Items.Add(new ComboBoxItem { Content = ModeText(m), Tag = m });
+        }
+
+        bool filling = false;
+        void ShowState(string key)
+        {
+            string m = MeterSettings.Load().SpeechByPlace.GetValueOrDefault(key) ?? "";
+            rows[key].State.Text = m.Length == 0 ? "" : ModeText(m);
+        }
+
+        void Select(string key)
+        {
+            selected = key;
+            foreach (var (k, (row, _)) in rows)
+            {
+                row.SetResourceReference(Border.BackgroundProperty, k == key ? "Brush.ControlHoverStrong" : "Brush.Panel");
+            }
+
+            title.Text = places.First(p => p.Key == key).Text;
+            filling = true;
+            string m = MeterSettings.Load().SpeechByPlace.GetValueOrDefault(key) ?? "";
+            combo.SelectedIndex = Math.Max(0, Array.IndexOf(modes, m));
+            filling = false;
+        }
+
+        foreach (var (key, text) in places)
+        {
+            var name = new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+            name.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
+            var state = new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+            state.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Accent");
+            var line = new DockPanel();
+            DockPanel.SetDock(state, Dock.Right);
+            line.Children.Add(state);
+            line.Children.Add(name);
+            var row = new Border { Child = line, Padding = new Thickness(10, 6, 10, 6), CornerRadius = new CornerRadius(4), Cursor = System.Windows.Input.Cursors.Hand };
+            string k = key;
+            row.MouseLeftButtonDown += (_, _) => Select(k);
+            rows[key] = (row, state);
+            list.Children.Add(row);
+            ShowState(key);
+        }
+
+        combo.SelectionChanged += (_, _) =>
+        {
+            if (filling || combo.SelectedItem is not ComboBoxItem { Tag: string mode })
+            {
+                return;
+            }
+
+            string key = selected;
+            c.Change(s =>
+            {
+                if (mode.Length == 0)
+                {
+                    s.SpeechByPlace.Remove(key);
+                }
+                else
+                {
+                    s.SpeechByPlace[key] = mode;
+                }
+            });
+            ShowState(key);
+        };
+        Select(selected);
+
+        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = list, Height = 300 };
+        var left = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(4), Child = scroll };
+        left.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
+        var right = new StackPanel { Margin = new Thickness(18, 4, 0, 0) };
+        right.Children.Add(title);
+        right.Children.Add(caption);
+        right.Children.Add(combo);
+        right.Children.Add(ConfigControls.Note(loc["Settings.Speech.PerPlaceHint"], 10));
+        var grid = new Grid { Margin = new Thickness(0, 6, 0, 0) };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        Grid.SetColumn(right, 1);
+        grid.Children.Add(left);
+        grid.Children.Add(right);
+        return ConfigControls.Card(loc["Settings.Speech.PerPlaceTitle"], grid);
     }
 
     private static UIElement Speech(ConfigControls c)

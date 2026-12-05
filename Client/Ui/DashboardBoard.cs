@@ -340,7 +340,7 @@ public sealed class DashboardBoard : DockPanel
     private static Dictionary<string, DashboardPlace> EarlierStandard()
     {
         var result = new Dictionary<string, DashboardPlace>();
-        var shown = HubDashboard.Widgets.Where(w => !w.Static && w.Id != "targetpower" && !ClockView.IsClock(w.Id)).ToList(); // the target power and the clocks came later: the earlier standard had none
+        var shown = HubDashboard.Widgets.Where(w => !w.Static && w.Id != "targetpower" && w.Id != DebuffSpreadView.Id && w.Id != DebuffSelfView.Id && w.Id != KilledByView.Id && !ClockView.IsClock(w.Id)).ToList(); // the target power and the clocks came later: the earlier standard had none
         double y = Margin8;
         for (int i = 0; i < shown.Count; i += 2)
         {

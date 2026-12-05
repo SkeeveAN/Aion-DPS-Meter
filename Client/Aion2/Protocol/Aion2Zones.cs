@@ -30,6 +30,31 @@ public static class Aion2Zones
     public static string? NameOf(int zoneId, string language) =>
         Table().TryGetValue(zoneId, out var zone) ? zone.Names.GetValueOrDefault(language) ?? zone.Names.GetValueOrDefault("en") : null;
 
+    /// <summary>An instance's name without the mode ("Fire Temple (Conquest)", "Nightmare Altar (Hard)" and "Fire Temple" are all "Fire Temple").</summary>
+    public static string BaseName(string name) => System.Text.RegularExpressions.Regex.Replace(name, @" \((Conquest|Easy|Hard)[^)]*\)$", "");
+
+    /// <summary>The key (English name without the mode) of the instance a zone id belongs to; null for an open map or an unknown id.</summary>
+    public static string? InstanceKey(int zoneId) =>
+        IsInstance(zoneId) && NameOf(zoneId, "en") is { } name ? BaseName(name) : null;
+
+    /// <summary>The instances the meter offers (those with bosses in its table that the game has a zone for; the open-world bosses are not instances), as (key, name in the language), sorted by the shown name.</summary>
+    public static IReadOnlyList<(string Key, string Text)> InstanceChoices(string language)
+    {
+        var shown = new Dictionary<string, string>();
+        foreach (var (_, zone) in Table().Where(z => z.Value.Instance && z.Value.Names.ContainsKey("en")))
+        {
+            string key = BaseName(zone.Names["en"]);
+            string text = System.Text.RegularExpressions.Regex.Replace(zone.Names.GetValueOrDefault(language) ?? zone.Names["en"], @" \([^)]*\)$", ""); // the mode in the language's own word ("Einfach") goes too
+            shown.TryAdd(key, text);
+        }
+
+        return Aion2BossCatalog.Instances().Select(BaseName).Distinct()
+            .Where(shown.ContainsKey)
+            .Select(k => (Key: k, Text: shown[k]))
+            .OrderBy(x => x.Text, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+    }
+
     private static Dictionary<int, (bool Instance, Dictionary<string, string> Names)> Table() => _zones ??= Load();
 
     private static Dictionary<int, (bool, Dictionary<string, string>)> Load()

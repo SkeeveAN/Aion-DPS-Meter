@@ -285,6 +285,7 @@ public partial class SessionManagerWindow : Window
 
         SessionAnalysis analysis = SessionAnalyzer.Analyze(session);
         FillBosses(session, analysis, loc);
+        FillDeathTable(session, analysis, DeathsFor?.Invoke(session), loc);
         DetailFacts.Text = $"{(session.Kind == SessionKind.Instance ? loc["Sessions.KindInstance"] : loc["Sessions.KindMap"])} \u00B7 "
             + $"{SessionLabels.TimeSpanOf(session)} \u00B7 {FormatLength(session.Duration(DateTime.Now))}";
         List<PlayerRow> players = PlayersOf(session, _mode, DeathsFor?.Invoke(session), _boss?.Attempt);
@@ -360,6 +361,66 @@ public partial class SessionManagerWindow : Window
         BossGrid.Visibility = rows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    /// <summary>Who died how often at which boss of the stay (a dungeon run such as Abyssal Forge: Ludra has several), and in all: every player's deaths, also the
+    /// ones between two bosses. Players with the most deaths first. Hidden while the deaths are not known or no boss was fought.</summary>
+    private void FillDeathTable(SessionInfo session, SessionAnalysis analysis, IReadOnlyList<DeathRecord>? deaths, LocalizationManager loc)
+    {
+        if (deaths is null || analysis.Attempts.Count == 0)
+        {
+            DeathExpander.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        bool IsPlayer(int id) => session.Classes.Count == 0 || session.Classes.ContainsKey(id);
+        var table = new System.Data.DataTable();
+        table.Columns.Add("n", typeof(string));
+        var attempts = analysis.Attempts;
+        for (int i = 0; i < attempts.Count; i++)
+        {
+            table.Columns.Add("b" + i, typeof(string));
+        }
+
+        table.Columns.Add("t", typeof(string));
+        table.Columns.Add("o", typeof(int)); // order: most deaths first
+        var players = session.Classes.Keys.Concat(deaths.Select(d => d.Entity)).Where(IsPlayer).Distinct().ToList();
+        foreach (int id in players)
+        {
+            int total = deaths.Count(d => d.Entity == id);
+            bool took = attempts.Any(a => session.Data.Events.Any(ev => ev.Timestamp >= a.Start && ev.Timestamp <= a.End && (ev.SourceObjectId == id || ev.TargetObjectId == id)));
+            if (total == 0 && !took)
+            {
+                continue;
+            }
+
+            var row = table.NewRow();
+            row["n"] = session.Names.GetValueOrDefault(id) ?? $"0x{id:X8}";
+            for (int i = 0; i < attempts.Count; i++)
+            {
+                int count = deaths.Count(d => d.Entity == id && d.At >= attempts[i].Start && d.At <= attempts[i].End);
+                row["b" + i] = count == 0 ? "·" : count.ToString();
+            }
+
+            row["t"] = total.ToString();
+            row["o"] = -total;
+            table.Rows.Add(row);
+        }
+
+        table.DefaultView.Sort = "o ASC, n ASC";
+        DeathGrid.Columns.Clear();
+        DeathGrid.Columns.Add(new DataGridTextColumn { Header = loc["Main.ColumnName"], Binding = new System.Windows.Data.Binding("n"), Width = new DataGridLength(1, DataGridLengthUnitType.Star), MinWidth = 120 });
+        for (int i = 0; i < attempts.Count; i++)
+        {
+            int sameBoss = attempts.Count(a => a.TargetId == attempts[i].TargetId);
+            string name = sameBoss > 1 ? $"{attempts[i].Name} #{attempts.Take(i + 1).Count(a => a.TargetId == attempts[i].TargetId)}" : attempts[i].Name;
+            DeathGrid.Columns.Add(new DataGridTextColumn { Header = name, Binding = new System.Windows.Data.Binding("b" + i), Width = DataGridLength.Auto });
+        }
+
+        DeathGrid.Columns.Add(new DataGridTextColumn { Header = loc["Sessions.Boss.Total"], Binding = new System.Windows.Data.Binding("t"), Width = DataGridLength.Auto });
+        DeathGrid.ItemsSource = table.DefaultView;
+        DeathExpander.Visibility = table.Rows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        DeathExpander.IsExpanded = attempts.Count > 1;
+    }
+
     /// <summary>A boss (or the whole stay) picked: the player list and the combat analyzer follow it.</summary>
     private void OnBossSelected(object sender, SelectionChangedEventArgs e)
     {
@@ -398,26 +459,41 @@ public partial class SessionManagerWindow : Window
             PlayerMode.Taken => scoped.Where(ev => !ev.IsHeal && IsPlayer(ev.TargetObjectId) && !session.Classes.ContainsKey(ev.SourceObjectId)).GroupBy(ev => ev.TargetObjectId),
             _ => scoped.Where(ev => !ev.IsHeal && IsPlayer(ev.SourceObjectId)).GroupBy(ev => ev.SourceObjectId),
         };
-        return groups
-            .Select(group =>
+        DateTime end = session.End ?? DateTime.Now;
+        // The deaths of the picked boss's try only (the whole stay without one: it also holds the trash before the first boss, as a dungeon run's deaths do).
+        // The window ends where the try ends, so the time dead is cut there too.
+        DateTime from = boss?.Start ?? DateTime.MinValue, to = boss?.End ?? DateTime.MaxValue;
+        PlayerRow Row(int id, List<DamageEvent> hits)
+        {
+            double? dps = hits.Count == 0 ? null : mode == PlayerMode.Damage
+                ? DpsCalculator.AllDpsWallClock(hits, id)
+                : hits.Sum(ev => ev.Amount) / Math.Max(1.0, (hits.Max(ev => ev.Timestamp) - hits.Min(ev => ev.Timestamp)).TotalSeconds);
+            var mine = deaths?.Where(d => d.Entity == id && d.At >= from && d.At <= to).ToList();
+            TimeSpan dead = mine is null ? TimeSpan.Zero : TimeSpan.FromTicks(mine.Sum(d => Math.Max(0, (Min(d.RevivedAt ?? end, to) - d.At).Ticks)));
+            return new PlayerRow(
+                id,
+                session.Names.GetValueOrDefault(id) ?? $"0x{id:X8}",
+                session.Classes.GetValueOrDefault(id) ?? "",
+                hits.Sum(ev => ev.Amount),
+                dps is double value ? value.ToString("N0") : "-",
+                mine?.Count ?? -1,
+                mine is null ? "–" : mine.Count == 0 ? "" : $"{(int)dead.TotalMinutes}:{dead.Seconds:00}");
+        }
+
+        static DateTime Min(DateTime a, DateTime b) => a < b ? a : b;
+        var rows = groups.Select(group => Row(group.Key, group.ToList())).ToList();
+        // A player who died without a single hit of the kind shown (dead before they dealt or took anything) still belongs in the list: every player's deaths count.
+        if (deaths is not null && onlyPlayers)
+        {
+            foreach (int id in deaths.Where(d => d.At >= from && d.At <= to && session.Classes.ContainsKey(d.Entity)).Select(d => d.Entity).Distinct().Except(rows.Select(r => r.Id)).ToList())
             {
-                List<DamageEvent> hits = group.ToList();
-                double? dps = mode == PlayerMode.Damage
-                    ? DpsCalculator.AllDpsWallClock(hits, group.Key)
-                    : hits.Sum(ev => ev.Amount) / Math.Max(1.0, (hits.Max(ev => ev.Timestamp) - hits.Min(ev => ev.Timestamp)).TotalSeconds);
-                DateTime end = session.End ?? DateTime.Now;
-                var mine = deaths?.Where(d => d.Entity == group.Key).ToList();
-                TimeSpan dead = mine is null ? TimeSpan.Zero : TimeSpan.FromTicks(mine.Sum(d => Math.Max(0, ((d.RevivedAt ?? end) - d.At).Ticks)));
-                return new PlayerRow(
-                    group.Key,
-                    session.Names.GetValueOrDefault(group.Key) ?? $"0x{group.Key:X8}",
-                    session.Classes.GetValueOrDefault(group.Key) ?? "",
-                    hits.Sum(ev => ev.Amount),
-                    dps is double value ? value.ToString("N0") : "-",
-                    mine?.Count ?? -1,
-                    mine is null ? "–" : mine.Count == 0 ? "" : $"{(int)dead.TotalMinutes}:{dead.Seconds:00}");
-            })
+                rows.Add(Row(id, new List<DamageEvent>()));
+            }
+        }
+
+        return rows
             .OrderByDescending(row => row.Damage)
+            .ThenByDescending(row => row.Deaths)
             .Take(30)
             .ToList();
     }
