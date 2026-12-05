@@ -37,7 +37,16 @@ public static class Aion2Zones
     public static string? InstanceKey(int zoneId) =>
         IsInstance(zoneId) && NameOf(zoneId, "en") is { } name ? BaseName(name) : null;
 
-    /// <summary>The instances the meter offers (those with bosses in its table that the game has a zone for; the open-world bosses are not instances), as (key, name in the language), sorted by the shown name.</summary>
+    /// <summary>The instances that are played now (the website's list of instances with runs, without the open-world bosses), by key.</summary>
+    private static readonly string[] Offered =
+    {
+        "Krao Cave", "Fire Temple", "Draupnir", "Vakron Sky Island", "Urugugu Canyon", "Ferocious Horn Den",
+        "Shattered Arkanis", "Deus Research Base", "Abyssal Forge: Ludra", "Corroded Decontamination Facility",
+        "Nightmare Altar", "Tyrant's Hideout", "Sanctum of Loathing", "Depository of Fates", "Forgotten Repository", "Chamber of the Dead",
+        "Root Cellar", "Dranactus Underkeep", "Root of the Sacred Tree", "Crypt", "Destruction Archon Underground Fortress", "Blades Hideout", "Impetusium",
+    };
+
+    /// <summary>The instances to choose from (the ones played now), as (key, name in the language), sorted by the shown name.</summary>
     public static IReadOnlyList<(string Key, string Text)> InstanceChoices(string language)
     {
         var shown = new Dictionary<string, string>();
@@ -48,8 +57,7 @@ public static class Aion2Zones
             shown.TryAdd(key, text);
         }
 
-        return Aion2BossCatalog.Instances().Select(BaseName).Distinct()
-            .Where(shown.ContainsKey)
+        return Offered.Where(shown.ContainsKey)
             .Select(k => (Key: k, Text: shown[k]))
             .OrderBy(x => x.Text, StringComparer.CurrentCultureIgnoreCase)
             .ToList();

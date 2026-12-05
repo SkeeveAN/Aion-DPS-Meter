@@ -173,7 +173,16 @@ public static class ToolConfigs
             c.Switch(loc["Settings.Combat.TargetHpBar"], null, s => s.CombatHealerHpBar, (s, v) => s.CombatHealerHpBar = v),
             c.Switch(loc["Settings.Combat.TargetEffects"], null, s => s.CombatHealerEffects, (s, v) => s.CombatHealerEffects = v),
             ConfigControls.Note(loc["Settings.Combat.TargetHint2"]));
-        return Page(cast, target, Speech(c), SpeechInstances(c));
+        var speech = Speech(c);
+        var places = (FrameworkElement)SpeechInstances(c);
+        places.Margin = new Thickness(0, 0, 12, 12);
+        var both = new Grid();
+        both.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        both.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        Grid.SetColumn(speech, 1);
+        both.Children.Add(places);
+        both.Children.Add(speech);
+        return Page(cast, target, both);
     }
 
     /// <summary>The enemy alert (Abyss): when an enemy comes near or targets you, the volume, and a button for each sound.</summary>
@@ -299,7 +308,7 @@ public static class ToolConfigs
         };
         Select(selected);
 
-        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = list, Height = 300 };
+        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = list, Height = 390 };
         var left = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(4), Child = scroll };
         left.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
         var right = new StackPanel { Margin = new Thickness(18, 4, 0, 0) };
