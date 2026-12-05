@@ -17556,6 +17556,30 @@
     "ja": "ターゲットの戦闘力",
     "ko": "대상 전투력"
   },
+  "Hub.Dash.ClockLocal": {
+    "en": "Local time",
+    "de": "Lokale Zeit",
+    "fr": "Heure locale",
+    "es": "Hora local",
+    "ru": "Местное время",
+    "zh": "本地时间",
+    "zh-TW": "本地時間",
+    "pt": "Hora local",
+    "ja": "現地時間",
+    "ko": "현지 시간"
+  },
+  "Hub.Dash.ClockServer": {
+    "en": "Server time",
+    "de": "Serverzeit",
+    "fr": "Heure du serveur",
+    "es": "Hora del servidor",
+    "ru": "Время сервера",
+    "zh": "服务器时间",
+    "zh-TW": "伺服器時間",
+    "pt": "Hora do servidor",
+    "ja": "サーバー時間",
+    "ko": "서버 시간"
+  },
   "TargetPower.Hint": {
     "en": "Mark a player (Tab or click) to see their combat power",
     "de": "Markiere einen Spieler (Tab oder Klick), um seine Kampfkraft zu sehen",

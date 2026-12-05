@@ -826,5 +826,9 @@
  "a new switch in the interactive map settings shows the pets of the Black Cloud trade guild shop as a list while the shop is open, whichever pets are chosen for the map and even with the pet map switched off (on by default)": {
   "en": "Black Cloud shop: switch to list the missing pets whatever the map shows",
   "de": "Schwarzwolke-Shop: Schalter für die Liste der fehlenden Pets, egal was die Karte zeigt"
+ },
+ "two new widgets, Local time and Server time (the server's clock corrected by the offset read from the game, in Central European time), each usable on the dashboard, as an overlay over the game or in a small window, placed and sized freely by every player": {
+  "en": "New widgets: local time and server time as overlays",
+  "de": "Neue Widgets: Lokale Zeit und Serverzeit als Overlays"
  }
 }

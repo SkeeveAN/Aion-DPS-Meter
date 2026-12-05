@@ -89,6 +89,8 @@ public static class HubDashboard
         new("ludraguide", "Settings.Combat.LudraGuide", null, 380, 150, false),
         new("farmmap", "Settings.FarmMap.Title", null, 560, 460, false),
         new("farmlegend", "Settings.FarmMap.LegendTitle", null, 380, 460, false),
+        new(ClockView.LocalId, "Hub.Dash.ClockLocal", null, 200, 90, false),
+        new(ClockView.ServerId, "Hub.Dash.ClockServer", null, 200, 90, false),
     };
 
     /// <summary>The body of one widget, drawn from the live data.</summary>
@@ -100,6 +102,7 @@ public static class HubDashboard
             case "meter": return src.MeterView?.Invoke() ?? new TextBlock { Text = "–" };
             case "targetpower": return TargetPowerView.Body(TargetPowerView.Provider?.Invoke(), loc);
             case "ludraguide": return LudraGuideView.Body(LudraGuideView.Provider?.Invoke() ?? Array.Empty<GuideEntry>(), loc, FarmMapView.ForOverlay && (OverlayDesigner.Active || !MeterSettings.Load().WidgetOverlaysLocked));
+            case ClockView.LocalId or ClockView.ServerId: return ClockView.Body(id, loc);
             case "farmmap": return FarmMapView.Body();
             case "farmlegend": return FarmMapView.LegendBody();
             case "connection": return Connection(src.Status(), loc);
