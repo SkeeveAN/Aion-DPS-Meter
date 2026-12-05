@@ -79,6 +79,39 @@ public static class OverlayDocking
     [StructLayout(LayoutKind.Sequential)]
     private struct Rect { public int Left, Top, Right, Bottom; }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PointI { public int X, Y; }
+
+    [DllImport("user32.dll")]
+    private static extern bool GetCursorPos(out PointI point);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hwnd, out Rect rect);
+
+    private static Rect _dragStartRect;
+    private static PointI _dragStartCursor;
+
+    /// <summary>
+    /// While an overlay is dragged its place is the start place plus the way the mouse went, set here and not left to the system's move loop: the system keeps a
+    /// window from being pulled up past the top of the screen, and an overlay with the designer's strip above it (the eye and the gear) then jumped back down
+    /// as soon as the strip reached the top edge, so the overlay itself could not be put near the top.
+    /// </summary>
+    private static void FollowMouse(IntPtr hwnd, IntPtr lParam)
+    {
+        if (!GetCursorPos(out PointI now))
+        {
+            return;
+        }
+
+        var rect = Marshal.PtrToStructure<Rect>(lParam);
+        int width = rect.Right - rect.Left, height = rect.Bottom - rect.Top;
+        rect.Left = _dragStartRect.Left + now.X - _dragStartCursor.X;
+        rect.Top = _dragStartRect.Top + now.Y - _dragStartCursor.Y;
+        rect.Right = rect.Left + width;
+        rect.Bottom = rect.Top + height;
+        Marshal.StructureToPtr(rect, lParam, false);
+    }
+
     static OverlayDocking()
     {
         SaveTimer.Tick += (_, _) =>
@@ -124,9 +157,12 @@ public static class OverlayDocking
                 if (msg == WM_ENTERSIZEMOVE)
                 {
                     _dragging = true;
+                    GetWindowRect(hwnd, out _dragStartRect);
+                    GetCursorPos(out _dragStartCursor);
                 }
                 else if (msg == WM_MOVING)
                 {
+                    FollowMouse(hwnd, lParam);
                     Snap(window, lParam);
                 }
                 else if (msg == WM_EXITSIZEMOVE)
