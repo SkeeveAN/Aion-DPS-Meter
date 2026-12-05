@@ -101,6 +101,13 @@ public static class Aion2SkillNames
         return _buffBases.Contains(skillId / 10000 * 10000);
     }
 
+    /// <summary>
+    /// A "heal" that is no heal: the break-free skill of each class, "Defiance" (German: Schockaufhebung), heals its caster for a few thousand - but now and then the same event
+    /// arrives with exactly 100,000 on the caster, a placeholder far above the 3,000 - 9,000 it really gives, which swelled the shield and healing sums. Such an amount is dropped.
+    /// Found and measured in StacysView's fork (2026-11-02, two of ten fights; her fix); taken over here.
+    /// </summary>
+    public static bool IsPlaceholderHeal(int skillId, long amount) => amount == 100_000 && NameOf(skillId) == "Defiance";
+
     private static readonly string HealFamiliesPath = AssetStore.Path("aion2", "skills", "heal_skill_families.json");
     private static IReadOnlySet<int>? _healBases;
 
