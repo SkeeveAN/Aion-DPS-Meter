@@ -23,6 +23,34 @@
      "Client"
     ],
     "date": "2026-12-05"
+   },
+   {
+    "text": "Healing and shield sums: the placeholder heal of exactly 100,000 that the break-free skill (Defiance) sometimes shows on its caster is dropped, so it no longer swells the shield and healing totals (found and measured in Stacy's fork, her fix taken over)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-05"
+   },
+   {
+    "text": "Voice announcements per place: in the speech settings the open world and every instance the meter offers can be set on its own (as the switches say, off, only at you, only lethal, or everything), the volume follows the choice of the place",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-05"
+   },
+   {
+    "text": "three new widgets, each usable on the dashboard, as an overlay over the game or in a small window: your own debuffs (large, with a bar that runs down), the debuffs on the group (on how many members each one sits) and who killed you (killer, skill and damage of the killing blow); the overlays stay hidden while there is nothing to show",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-05"
+   },
+   {
+    "text": "Fight window: a death table below the fights shows who died how often at the picked boss (or in the whole stay) and how long they were dead, with deaths and time dead as columns of the player list; an enemy that the game announced before the capture began is named \"unknown\" instead of showing a bare id",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-05"
    }
   ]
  },

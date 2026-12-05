@@ -838,5 +838,21 @@
  "Overlays: an overlay can be dragged up to the top of the screen again, the place is now set from the way the mouse went and no longer held back by the system's move loop, which pushed an overlay with the designer's eye and gear strip above it back down": {
   "en": "Overlays can be dragged to the top of the screen again",
   "de": "Overlays lassen sich wieder ganz nach oben ziehen"
+ },
+ "Healing and shield sums: the placeholder heal of exactly 100,000 that the break-free skill (Defiance) sometimes shows on its caster is dropped, so it no longer swells the shield and healing totals (found and measured in Stacy's fork, her fix taken over)": {
+  "en": "Defiance placeholder heal no longer counted (thanks to Stacy)",
+  "de": "Schockaufhebung: Platzhalter-Heilung zählt nicht mehr (Dank an Stacy)"
+ },
+ "Voice announcements per place: in the speech settings the open world and every instance the meter offers can be set on its own (as the switches say, off, only at you, only lethal, or everything), the volume follows the choice of the place": {
+  "en": "Voice announcements can be set per place (world and each instance)",
+  "de": "Sprachansagen lassen sich je Ort einstellen (Welt und jede Instanz)"
+ },
+ "three new widgets, each usable on the dashboard, as an overlay over the game or in a small window: your own debuffs (large, with a bar that runs down), the debuffs on the group (on how many members each one sits) and who killed you (killer, skill and damage of the killing blow); the overlays stay hidden while there is nothing to show": {
+  "en": "New widgets: own debuffs, group debuffs, killed by",
+  "de": "Neue Widgets: eigene Debuffs, Gruppen-Debuffs, getötet von"
+ },
+ "Fight window: a death table below the fights shows who died how often at the picked boss (or in the whole stay) and how long they were dead, with deaths and time dead as columns of the player list; an enemy that the game announced before the capture began is named \"unknown\" instead of showing a bare id": {
+  "en": "Death table in the fight window, unknown enemies named",
+  "de": "Todestabelle im Kampffenster, unbekannte Gegner benannt"
  }
 }
