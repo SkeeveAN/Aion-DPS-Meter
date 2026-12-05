@@ -830,5 +830,9 @@
  "two new widgets, Local time and Server time (the server's clock corrected by the offset read from the game, in Central European time), each usable on the dashboard, as an overlay over the game or in a small window, placed and sized freely by every player": {
   "en": "New widgets: local time and server time as overlays",
   "de": "Neue Widgets: Lokale Zeit und Serverzeit als Overlays"
+ },
+ "Skill Assist: the lists of the assist window offer all active skills of the own character from the game's skill list, for every class, not only the ones seen running": {
+  "en": "Skill Assist: all own skills of every class to choose from",
+  "de": "Skill-Assist: alle eigenen Skills jeder Klasse zur Auswahl"
  }
 }
