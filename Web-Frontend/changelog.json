@@ -16,6 +16,13 @@
      "Client"
     ],
     "date": "2026-12-05"
+   },
+   {
+    "text": "Overlays: an overlay can be dragged up to the top of the screen again, the place is now set from the way the mouse went and no longer held back by the system's move loop, which pushed an overlay with the designer's eye and gear strip above it back down",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-05"
    }
   ]
  },
