@@ -51,6 +51,13 @@
      "Client"
     ],
     "date": "2026-12-05"
+   },
+   {
+    "text": "Voice per place: the list of places offers the instances that are played now (the ones with runs on the website) instead of every instance of the boss table, and it is taller and sits next to the speech settings",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-05"
    }
   ]
  },

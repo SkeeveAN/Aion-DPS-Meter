@@ -854,5 +854,9 @@
  "Fight window: a death table below the fights shows who died how often at the picked boss (or in the whole stay) and how long they were dead, with deaths and time dead as columns of the player list; an enemy that the game announced before the capture began is named \"unknown\" instead of showing a bare id": {
   "en": "Death table in the fight window, unknown enemies named",
   "de": "Todestabelle im Kampffenster, unbekannte Gegner benannt"
+ },
+ "Voice per place: the list of places offers the instances that are played now (the ones with runs on the website) instead of every instance of the boss table, and it is taller and sits next to the speech settings": {
+  "en": "Voice per place: list shows the instances played now",
+  "de": "Sprachansagen je Ort: Liste zeigt die aktuell gespielten Instanzen"
  }
 }
