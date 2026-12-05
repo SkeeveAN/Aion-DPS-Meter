@@ -122,6 +122,20 @@ public static class ToolRender
                 break;
             }
 
+            case "assist":
+            {
+                // the Skill Assist window with the own skills of a Ranger known (no game running): shows what the lists offer
+                var dir = new Aion2.Aion2EntityDirectory();
+                dir.SetLocalSkills(Enumerable.Range(1, 18).Select(i => new Aion2.Aion2SkillEntry(13000000 + i * 10000, 10, 10)).ToList());
+                var assistWindow = new AssistWindow(() => dir);
+                shown = (FrameworkElement)assistWindow.Content;
+                assistWindow.Content = null;
+                width = (int)assistWindow.Width;
+                height = (int)assistWindow.Height;
+                shown = new Border { Width = width, Height = height, Background = back, Child = shown };
+                break;
+            }
+
             case "designerplus":
             {
                 // the plus of the overlay designer with its list opened (what can still be added: overlays, widgets, pages)

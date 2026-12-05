@@ -164,8 +164,11 @@ public sealed class AssistWindow : Window
         Mark(_horizontalTile, !_settings.AssistVertical);
         Mark(_verticalTile, _settings.AssistVertical);
 
-        // what the lists offer: everything seen so far (or a made-up Gladiator while no character is known)
-        var keys = _settings.AssistKnown.Concat(_items.Select(i => i.Key)).Concat(_settings.AssistKnown.Count == 0 && _items.Count == 0 && !known ? AssistPanel.SampleCatalog() : Array.Empty<int>()).Distinct().ToList();
+        // what the lists offer: the own active skills of the character (the game's skill list), everything seen so far (or a made-up Gladiator while no character is known)
+        var own = (_directory()?.LocalSkills ?? Array.Empty<Aion2SkillEntry>())
+            .Where(k => k.SkillId % 10000 == 0 && k.SkillId >= 10_000_000 && !Aion2Artwork.IsPassive(k.SkillId))
+            .Select(k => AssistKeys.Make(k.SkillId, false));
+        var keys = own.Concat(_settings.AssistKnown).Concat(_items.Select(i => i.Key)).Concat(_settings.AssistKnown.Count == 0 && _items.Count == 0 && !known ? AssistPanel.SampleCatalog() : Array.Empty<int>()).Distinct().ToList();
         _catalog = keys;
         string key = string.Join(',', keys) + "|" + string.Join(',', _settings.AssistOrder) + "|" + string.Join(',', _settings.AssistOverlayHidden);
         if (key == _listsKey)
