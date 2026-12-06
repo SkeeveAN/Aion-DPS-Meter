@@ -24,6 +24,20 @@
      "Client"
     ],
     "date": "2026-12-06"
+   },
+   {
+    "text": "Hidden Cube keys: keys whose term has run out no longer count, the map that opens for a cube also waits for enough keys (switch now reads 'Sound and map only when enough keys are available'), and the checklist shows how many keys the tool recognised",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
+   },
+   {
+    "text": "Debug recordings: a file debug-recording.json in the recording folder sets how many days and megabytes are kept (default stays two days)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
    }
   ]
  },
