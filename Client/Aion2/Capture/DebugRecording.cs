@@ -12,7 +12,8 @@ namespace AionDPS.Aion2.Capture;
 /// character logs in, a new file starts and is seeded with the last <see cref="SeedSeconds"/> seconds, so
 /// the login of the new character is in it from its first packet. A file also ends at
 /// <see cref="MaxFileBytes"/>. Files older than two days are deleted (and the oldest ones beyond
-/// <see cref="KeepBytes"/> in all), so it can stay on without filling the disk.
+/// <see cref="KeepBytes"/> in all), so it can stay on without filling the disk. A file <c>debug-recording.json</c> in the same
+/// folder overrides both limits: <c>{ "KeepDays": 14, "KeepMegabytes": 6000 }</c> (either value may be left out).
 /// </summary>
 public static class DebugRecording
 {
@@ -210,13 +211,46 @@ public static class DebugRecording
         }
     }
 
+    /// <summary>The limits of <c>debug-recording.json</c> in the recording folder, where it exists and holds sane numbers; else the defaults.</summary>
+    private static (TimeSpan Days, long Bytes) Limits()
+    {
+        try
+        {
+            string path = Path.Combine(FolderPath, "debug-recording.json");
+            if (File.Exists(path))
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+                TimeSpan days = KeepFor;
+                long bytes = KeepBytes;
+                if (doc.RootElement.TryGetProperty("KeepDays", out var d) && d.TryGetDouble(out double keepDays) && keepDays >= 1 && keepDays <= 365)
+                {
+                    days = TimeSpan.FromDays(keepDays);
+                }
+
+                if (doc.RootElement.TryGetProperty("KeepMegabytes", out var m) && m.TryGetInt64(out long megabytes) && megabytes >= 100 && megabytes <= 200_000)
+                {
+                    bytes = megabytes * 1024 * 1024;
+                }
+
+                return (days, bytes);
+            }
+        }
+        catch (Exception)
+        {
+            // a broken file: the defaults
+        }
+
+        return (KeepFor, KeepBytes);
+    }
+
     private static void Prune()
     {
+        (TimeSpan keepFor, long keepBytes) = Limits();
         long total = 0;
         foreach (FileInfo file in new DirectoryInfo(FolderPath).GetFiles("aion2-*.jsonl").OrderByDescending(f => f.LastWriteTimeUtc))
         {
             total += file.Length;
-            if (DateTime.UtcNow - file.LastWriteTimeUtc <= KeepFor && total <= KeepBytes)
+            if (DateTime.UtcNow - file.LastWriteTimeUtc <= keepFor && total <= keepBytes)
             {
                 continue;
             }
