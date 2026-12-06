@@ -930,5 +930,9 @@
  "Dummy test widget no longer shows the hint about placing the overlay": {
   "en": "Dummy test widget: no overlay placing hint",
   "de": "Dummy-Test-Widget: ohne Overlay-Platzierungshinweis"
+ },
+ "Boss widgets (boss hit points, boss cast bar, target of the target): the widgets always show everything, every cast and up to three at once, whatever the overlay's cast filter says": {
+  "en": "Boss widgets always show every cast, up to three at once",
+  "de": "Boss-Widgets zeigen immer jeden Zauber, bis zu drei gleichzeitig"
  }
 }

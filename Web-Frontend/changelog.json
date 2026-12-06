@@ -115,6 +115,13 @@
      "Client"
     ],
     "date": "2026-12-06"
+   },
+   {
+    "text": "Boss widgets (boss hit points, boss cast bar, target of the target): the widgets always show everything, every cast and up to three at once, whatever the overlay's cast filter says",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
    }
   ]
  },
