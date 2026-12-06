@@ -862,5 +862,9 @@
  "Enemy alert in the Abyss: an enemy is now a player whose side in the running match differs from yours (read from the game's first-sight frame) instead of one whose faction differs, so the alert also sounds when the matchmaking sets two servers of the same faction against each other (e.g. Ludra against Marchutan, both Asmodian), where it stayed silent before": {
   "en": "Enemy alert also works when two servers of one faction meet in the Abyss",
   "de": "Gegner-Warnung klingt auch, wenn im Abyss zwei Server derselben Fraktion aufeinandertreffen"
+ },
+ "Ludra guide: checked against our own Ludra Easy recording, the boss cast bar now also announces the two lines after Bingo and the Double Jump in the last phase below 45 % hit points, the second Zikel now announces Pizza instead of Orbs, and the forecast is dropped when a wipe makes the server send every cast at once": {
+   "en": "Ludra guide: more attacks announced in the last phase, Zikel fixed",
+   "de": "Ludra-Führer: mehr Angriffe angekündigt in der letzten Phase, Zikel korrigiert"
  }
 }

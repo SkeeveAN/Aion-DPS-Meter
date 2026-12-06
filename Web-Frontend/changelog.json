@@ -65,6 +65,13 @@
      "Client"
     ],
     "date": "2026-12-06"
+   },
+   {
+    "text": "Ludra guide: checked against our own Ludra Easy recording, the boss cast bar now also announces the two lines after Bingo and the Double Jump in the last phase below 45 % hit points, the second Zikel now announces Pizza instead of Orbs, and the forecast is dropped when a wipe makes the server send every cast at once",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
    }
   ]
  },
