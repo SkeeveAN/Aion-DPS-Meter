@@ -65,6 +65,13 @@
      "Client"
     ],
     "date": "2026-12-06"
+   },
+   {
+    "text": "Enemy alert in the Abyss: an enemy is now a player whose side in the running match differs from yours (read from the game's first-sight frame) instead of one whose faction differs, so the alert also sounds when the matchmaking sets two servers of the same faction against each other (e.g. Ludra against Marchutan, both Asmodian), where it stayed silent before",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
    }
   ]
  },

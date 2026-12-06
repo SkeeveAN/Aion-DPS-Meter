@@ -862,5 +862,9 @@
  "Voice per place: the instance list shows the boss each instance is known for and sits next to the speech block; picking an instance there sets which casts the voice announces in it and how loud (at you, at everyone, lethal at you, lethal at everyone), an instance without its own setting follows \"All places\"; the divider between the two blocks can be dragged and is remembered": {
   "en": "Voice per place: own announcements per instance, divider can be dragged",
   "de": "Sprachansagen je Ort: eigene Einstellung je Instanz, Trenner verschiebbar"
+ },
+ "Enemy alert in the Abyss: an enemy is now a player whose side in the running match differs from yours (read from the game's first-sight frame) instead of one whose faction differs, so the alert also sounds when the matchmaking sets two servers of the same faction against each other (e.g. Ludra against Marchutan, both Asmodian), where it stayed silent before": {
+  "en": "Enemy alert also works when two servers of one faction meet in the Abyss",
+  "de": "Gegner-Warnung klingt auch, wenn im Abyss zwei Server derselben Fraktion aufeinandertreffen"
  }
 }
