@@ -1,0 +1,7 @@
+[Unit]
+Description=aiondps.com availability check (alarm mail into the owner's INBOX)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/aiondps-watchdog
+Nice=10

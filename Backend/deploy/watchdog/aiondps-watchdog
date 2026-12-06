@@ -1,0 +1,58 @@
+#!/bin/bash
+# Checks every minute (systemd timer) whether the site and the backend answer. After 2 failed minutes in a row it puts an alarm mail
+# straight into the INBOX of the owner (doveadm save, no mail sending needed); when the site is back it puts a second mail with the duration.
+# Limit: it runs ON the server, so it cannot warn when the whole server (or the mail system) is down.
+set -u
+STATE=/var/lib/aiondps-watchdog
+MAILBOX_USER="skeeve@skeeve.tv"
+LIMIT_S=20          # an answer slower than this counts as failed
+FAILS_FOR_ALARM=2   # failed minutes in a row
+mkdir -p "$STATE"
+
+check() { # name url [resolve]
+  local out code t
+  if [[ -n "${3:-}" ]]; then out=$(curl -s -o /dev/null -m "$LIMIT_S" --resolve "$3" -w "%{http_code} %{time_total}" "$2")
+  else out=$(curl -s -o /dev/null -m "$LIMIT_S" -w "%{http_code} %{time_total}" "$2"); fi
+  code=${out%% *}; t=${out##* }
+  if [[ "$code" != 200 ]]; then echo "$1: HTTP $code after ${t}s"; return 1; fi
+  return 0
+}
+
+problems=""
+p=$(check "Backend (database query)" "http://127.0.0.1:4000/api/stats/summary") || problems+="$p"$'\n'
+p=$(check "Website via nginx (TLS)" "https://aiondps.com/api/servers" "aiondps.com:443:127.0.0.1") || problems+="$p"$'\n'
+[[ "${WATCHDOG_TEST:-}" == fail ]] && problems+="TEST: simulated failure"$'\n'
+
+send() { # subject body
+  {
+    echo "From: AionDPS Watchdog <noreply@aiondps.com>"
+    echo "To: $MAILBOX_USER"
+    echo "Subject: $1"
+    echo "Date: $(date -R)"
+    echo "Message-ID: <watchdog.$(date +%s).$$@aiondps.com>"
+    echo "MIME-Version: 1.0"
+    echo "Content-Type: text/plain; charset=UTF-8"
+    echo "X-Priority: 1"
+    echo
+    printf '%s\n' "$2"
+  } | doveadm save -u "$MAILBOX_USER" -m INBOX
+}
+
+fails=$(cat "$STATE/fails" 2>/dev/null || echo 0)
+if [[ -n "$problems" ]]; then
+  fails=$((fails+1)); echo "$fails" > "$STATE/fails"
+  [[ -f "$STATE/down_since" ]] || { [[ $fails -ge $FAILS_FOR_ALARM ]] && date +%s > "$STATE/down_since" && \
+    send "ALARM: aiondps.com antwortet nicht" "Seit etwa $((fails)) Minuten ($(date '+%H:%M') Uhr Ortszeit) schlaegt der Check fehl:
+
+$problems
+Server: $(hostname), Last: $(cut -d' ' -f1-3 /proc/loadavg)
+Naechster Schritt: journalctl -u aion-dpsmeter-backend, /var/log/nginx/aiondps.com/https_error.log"; }
+else
+  if [[ -f "$STATE/down_since" ]]; then
+    start=$(cat "$STATE/down_since"); mins=$(( ($(date +%s)-start)/60 + 1 ))
+    send "OK: aiondps.com antwortet wieder (Ausfall ca. $mins Min)" "Die Seite antwortet wieder seit $(date '+%H:%M') Uhr Ortszeit. Ausfall seit $(date -d @"$start" '+%d.%m. %H:%M'), ca. $mins Minuten."
+    rm -f "$STATE/down_since"
+  fi
+  echo 0 > "$STATE/fails"
+fi
+exit 0
