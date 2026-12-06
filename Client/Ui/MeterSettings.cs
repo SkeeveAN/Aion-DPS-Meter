@@ -539,11 +539,11 @@ public sealed class MeterSettings
     /// <summary>The same for the live meter widget (its own choice, so the widget may show more than the overlay).</summary>
     public string MeterScopeWidget { get; set; } = "All";
 
-    /// <summary>The look of the live meter widget: "Compact" or "Chips"; empty = it follows <see cref="OverlayStyle"/> until it is chosen once (the widget has no "Own" look: that one reshapes the rows of the whole meter).</summary>
+    /// <summary>The look of the live meter widget: "Compact", "Chips" or "Own"; empty = it follows <see cref="OverlayStyle"/> until it is chosen once.</summary>
     public string WidgetStyle { get; set; } = "";
 
     /// <summary>The look the live meter widget shows now.</summary>
-    public string WidgetStyleNow => WidgetStyle is "Compact" or "Chips" ? WidgetStyle : OverlayStyle == "Own" ? "Chips" : OverlayStyle;
+    public string WidgetStyleNow => WidgetStyle is "Compact" or "Chips" or "Own" ? WidgetStyle : OverlayStyle;
 
     /// <summary>Goes round all modes: damage, healing, damage taken, All in One, All in One Compact (see AppCore.NextMode).</summary>
     public string HotkeyMode { get; set; } = "Ctrl+Alt+M";

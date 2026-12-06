@@ -1009,39 +1009,7 @@ public sealed class DashboardBoard : DockPanel
             list.Children.Add(Entry(SpecOf(widget.Id)!));
         }
 
-        // every window of the app can stand on a dashboard: the pages of the tabs, grouped as the tabs are
-        // the checklist page is not offered: it would bring the whole window and bypass the on/off switches of the checklist widget ("todo")
-        foreach (var group in _src.Pages().Where(p => p.Id != "checklist").GroupBy(p => p.Group))
-        {
-            list.Children.Add(Group(group.Key));
-            foreach (HubPageInfo page in group)
-            {
-                list.Children.Add(Entry(SpecOf("page:" + page.Id)!));
-            }
-        }
-
-        // the tabs of the app as links
-        list.Children.Add(Group(loc["Hub.Dash.GoTo"]));
-        var links = new WrapPanel();
-        foreach (var (id, name) in new[] { ("dashboard", loc["Hub.Tab.Dashboard"]), ("combat", loc["Hub.Tab.Combat"]), ("character", loc["Hub.Tab.Character"]), ("tools", loc["Main.MenuTools"]) })
-        {
-            var text = new StackPanel { Orientation = Orientation.Horizontal };
-            text.Children.Add(Label("\u203A", 12, "Brush.Accent"));
-            var label = Label(name, 12, "Brush.Text");
-            label.Margin = new Thickness(6, 0, 0, 0);
-            text.Children.Add(label);
-            var pill = new Border { Child = text, CornerRadius = new CornerRadius(15), BorderThickness = new Thickness(1), Padding = new Thickness(14, 5, 14, 5), Margin = new Thickness(0, 0, 8, 8), Cursor = Cursors.Hand, Background = Brushes.Transparent };
-            pill.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
-            string tab = id;
-            pill.MouseLeftButtonUp += (_, _) =>
-            {
-                popup.IsOpen = false;
-                _src.OpenTool("tab:" + tab);
-            };
-            links.Children.Add(pill);
-        }
-
-        list.Children.Add(links);
+        // only widgets are offered here (the pages of the app are not; a page that already stands on a dashboard stays)
 
         var scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = Math.Max(300, ActualHeight - 40) };
         var sheet = new Border { Child = scroll, Width = SheetWidth, CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1), Padding = new Thickness(18, 16, 10, 8), Margin = new Thickness(12), Focusable = true, Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 24, ShadowDepth = 6, Opacity = 0.6 } };

@@ -369,6 +369,55 @@ internal sealed class HubController
 
     internal UIElement BuildMeterView(bool sampleWhenEmpty = false)
     {
+        // whose rows this view shows (the overlay and the widget each have their own choice): a view of its own on the shared list, so the two never filter each other
+        bool forOverlay = HubDashboard.MeterForOverlay;
+        string scopeNow = ScopeOfView();
+        string ScopeOfView()
+        {
+            var current = MeterSettings.Load();
+            return forOverlay ? current.MeterScopeOverlay : current.MeterScopeWidget;
+        }
+
+        bool InScope(object item)
+        {
+            // with no live source (a stored fight) nobody can be told apart: everything shows
+            if (item is not PlayerRow row || scopeNow is not ("Self" or "Group") || _h._liveSource?.Entities is not { } entities)
+            {
+                return true;
+            }
+
+            return entities.IsLocalPlayer(row.ObjectId) || (scopeNow == "Group" && _h._groupNames.Contains(row.Name));
+        }
+
+
+        // the little tag in the header of the compact look: the whose-damage choice, a click goes on to the next (you, your group, everybody)
+        var scopeText = new TextBlock { FontSize = 10, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center };
+        scopeText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.OverlayText");
+        string ScopeName(string scope) => LocalizationManager.Instance[scope == "Self" ? "Main.FilterSelf" : scope == "Group" ? "Main.FilterGroup" : "Main.Scope.All"];
+        scopeText.Text = ScopeName(scopeNow);
+        var scopeTag = new Border
+        {
+            CornerRadius = new CornerRadius(3), Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(6, 0, 0, 0), Cursor = Cursors.Hand, Background = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF)),
+            Child = scopeText, ToolTip = LocalizationManager.Instance["Designer.MeterScope"],
+        };
+        scopeTag.MouseLeftButtonUp += (_, e) =>
+        {
+            var current = MeterSettings.Load();
+            string now = forOverlay ? current.MeterScopeOverlay : current.MeterScopeWidget;
+            string next = now == "All" ? "Self" : now == "Self" ? "Group" : "All";
+            if (forOverlay)
+            {
+                current.MeterScopeOverlay = next;
+            }
+            else
+            {
+                current.MeterScopeWidget = next;
+            }
+
+            current.Save();
+            WidgetKind.RaiseMeterScopeChanged();
+            e.Handled = true;
+        };
         // the header of the meter overlay as it was: what is fought, how long it ran, the mode; below it the legend of the three numbers (the texts are the overlay's own, kept up to date by UpdateCompactOverlay)
         TextBlock Bound(TextBlock source, double size, string brush, FontWeight? weight = null, HorizontalAlignment align = HorizontalAlignment.Left)
         {
@@ -390,6 +439,19 @@ internal sealed class HubController
             var modeTag = new Border { CornerRadius = new CornerRadius(3), Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(6, 0, 0, 0), Background = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF)), Child = mode };
             DockPanel.SetDock(modeTag, Dock.Right);
             header.Children.Add(modeTag);
+            if (withInstance)
+            {
+                // the compact look carries the whose-damage tag (the chips show their rows only)
+                if (!forOverlay)
+                {
+                    scopeText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
+                    scopeTag.Background = new SolidColorBrush(Color.FromArgb(0x30, 0x80, 0x80, 0x80));
+                }
+
+                DockPanel.SetDock(scopeTag, Dock.Right);
+                header.Children.Add(scopeTag);
+            }
+
             TextBlock time = Bound(_h.MeterRows.MeterHeader.Time, 12, "Brush.Accent");
             DockPanel.SetDock(time, Dock.Right);
             header.Children.Add(time);
@@ -456,26 +518,6 @@ internal sealed class HubController
         legend.Children.Add(total);
 
         System.Collections.ObjectModel.ObservableCollection<PlayerRow>? sampleRows = sampleWhenEmpty ? MeterSampleRows() : null;
-        // whose rows this view shows (the overlay and the widget each have their own choice): a view of its own on the shared list, so the two never filter each other
-        bool forOverlay = HubDashboard.MeterForOverlay;
-        string scopeNow = ScopeOfView();
-        string ScopeOfView()
-        {
-            var current = MeterSettings.Load();
-            return forOverlay ? current.MeterScopeOverlay : current.MeterScopeWidget;
-        }
-
-        bool InScope(object item)
-        {
-            // with no live source (a stored fight) nobody can be told apart: everything shows
-            if (item is not PlayerRow row || scopeNow is not ("Self" or "Group") || _h._liveSource?.Entities is not { } entities)
-            {
-                return true;
-            }
-
-            return entities.IsLocalPlayer(row.ObjectId) || (scopeNow == "Group" && _h._groupNames.Contains(row.Name));
-        }
-
         var realView = new System.Windows.Data.CollectionViewSource { Source = _h._rows }.View;
         realView.Filter = InScope;
         var list = new QuietItemsControl { ItemsSource = realView, ItemTemplate = MeterRowTemplates.Compact };
@@ -505,6 +547,7 @@ internal sealed class HubController
             if (wanted != scopeNow)
             {
                 scopeNow = wanted;
+                scopeText.Text = ScopeName(wanted);
                 realView.Refresh();
             }
         }

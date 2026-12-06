@@ -446,28 +446,6 @@ public static class ToolConfigs
             ConfigControls.Note(loc["Loot.Settings.Hint"])));
     }
 
-    /// <summary>The lines of the network overlay.</summary>
-    public static UIElement Network(Action<MeterSettings> applied)
-    {
-        var loc = LocalizationManager.Instance;
-        var c = new ConfigControls(applied);
-        var rows = new List<UIElement> { ConfigControls.Note(loc["Settings.Network.Hint"], 0) };
-        foreach (string id in new[] { "server", "ping", "jitter", "traffic", "loss", "stalls", "gateway", "internet", "connection", "load" })
-        {
-            string line = id;
-            rows.Add(c.Switch(loc["Network.Row." + line], null, s => !s.NetworkOverlayHidden.Contains(line), (s, v) =>
-            {
-                s.NetworkOverlayHidden.Remove(line);
-                if (!v)
-                {
-                    s.NetworkOverlayHidden.Add(line);
-                }
-            }));
-        }
-
-        return Page(ConfigControls.Card(loc["Settings.Network.Rows"], rows.ToArray()));
-    }
-
     /// <summary>The stream overlay: what it shows and the port of its page.</summary>
     public static UIElement Stream(Action<MeterSettings> applied)
     {

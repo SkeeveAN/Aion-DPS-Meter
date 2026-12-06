@@ -34,7 +34,7 @@ public static class ToolSettingsPage
             "boss" => ToolConfigs.Boss(applied),
             "combat" => ToolConfigs.Combat(applied),
             "loot" => ToolConfigs.Loot(applied),
-            "network" => ToolConfigs.Network(applied),
+            "network" => null, // which lines show is picked on the page itself, with the switches in front of the names
             "stream" => ToolConfigs.Stream(applied),
             "craft" => craftConfig(),
             "petmap" => ToolConfigs.PetMap(applied), // the pets and the gathering have their own tabs

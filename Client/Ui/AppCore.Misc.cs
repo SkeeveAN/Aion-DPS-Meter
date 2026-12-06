@@ -64,7 +64,8 @@ public partial class AppCore
         _autoBossAfterDeath = TimeSpan.FromSeconds(Math.Clamp(settings.AutoBossSeconds, 0, 600));
         _autoReset = settings.AutoResetEnabled;
         _autoResetIdle = TimeSpan.FromSeconds(Math.Clamp(settings.AutoResetSeconds, 1, 600));
-        _ownLook = string.Equals(settings.OverlayStyle, "Own", StringComparison.OrdinalIgnoreCase);
+        // the look "Own" reshapes the rows of the whole meter, so it is on as soon as the overlay or the widget uses it
+        _ownLook = string.Equals(settings.OverlayStyle, "Own", StringComparison.OrdinalIgnoreCase) || string.Equals(settings.WidgetStyleNow, "Own", StringComparison.OrdinalIgnoreCase);
         _ownClickThrough = settings.OwnClickThrough;
         MeterRows.ApplyOwnLook(settings);
         // Both overlay looks paint their dark backgrounds with this brush (DynamicResource); the

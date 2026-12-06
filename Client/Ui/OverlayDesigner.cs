@@ -1054,8 +1054,8 @@ internal sealed class OpacityPanel : Window
         var host = new StackPanel { Margin = new Thickness(0, 0, 0, 8) };
         host.Children.Add(new TextBlock { Text = loc[forWidget ? "Designer.WidgetView" : "Settings.OverlayStyle"], Foreground = OverlayDesigner.Muted, FontSize = 11, Margin = new Thickness(0, 0, 0, 4) });
         var chips = new WrapPanel();
-        string[] tags = forWidget ? new[] { "Compact", "Chips" } : new[] { "Compact", "Chips", "Own" };
-        string[] names = forWidget ? new[] { loc["Settings.OverlayStyle.Compact"], loc["Settings.OverlayStyle.Chips"] } : new[] { loc["Settings.OverlayStyle.Compact"], loc["Settings.OverlayStyle.Chips"], loc["Settings.OverlayStyle.Own"] };
+        string[] tags = { "Compact", "Chips", "Own" };
+        string[] names = { loc["Settings.OverlayStyle.Compact"], loc["Settings.OverlayStyle.Chips"], loc["Settings.OverlayStyle.Own"] };
         var buttons = new List<Button>();
         void Mark()
         {
