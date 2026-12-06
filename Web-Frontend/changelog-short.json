@@ -918,5 +918,9 @@
  "Network widget gear: every line has two switches, one for the overlay and one for the widget, as on the page of the tool": {
   "en": "Network widget gear: switches for overlay and widget per line",
   "de": "Netzwerk-Widget-Zahnrad: Schalter für Overlay und Widget je Zeile"
+ },
+ "Gears for the loot, crafting calculator and assist widgets: each widget has its own lines, whole session, common items, arrangement and sorting, which follow the overlay until they are chosen at the gear": {
+  "en": "Gears for loot, crafting and assist widgets with own settings",
+  "de": "Zahnräder für Beute-, Crafting- und Assist-Widget mit eigenen Einstellungen"
  }
 }
