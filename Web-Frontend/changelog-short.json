@@ -922,5 +922,9 @@
  "Gears for the loot, crafting calculator and assist widgets: each widget has its own lines, whole session, common items, arrangement and sorting, which follow the overlay until they are chosen at the gear": {
   "en": "Gears for loot, crafting and assist widgets with own settings",
   "de": "Zahnräder für Beute-, Crafting- und Assist-Widget mit eigenen Einstellungen"
+ },
+ "Loot and crafting calculator: the overlay and the widget always show everything (the whole session of loot, every missing material, no line limit), and their switches and gear are gone": {
+  "en": "Loot and crafting overlay and widget always show everything",
+  "de": "Beute und Crafting: Overlay und Widget zeigen immer alles"
  }
 }

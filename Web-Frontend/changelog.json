@@ -101,6 +101,13 @@
      "Client"
     ],
     "date": "2026-12-06"
+   },
+   {
+    "text": "Loot and crafting calculator: the overlay and the widget always show everything (the whole session of loot, every missing material, no line limit), and their switches and gear are gone",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
    }
   ]
  },
