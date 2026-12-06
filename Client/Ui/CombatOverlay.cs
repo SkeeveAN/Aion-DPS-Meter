@@ -688,6 +688,11 @@ public sealed class CombatOverlayController : IDisposable
     private CombatOverlayWindow? _overlay, _castOverlay, _hpOverlay;
     private readonly List<CombatOverlayWindow> _views = new();
 
+    /// <summary>The copies that widgets show: they always show everything (every cast, up to three at once), whatever the overlay's filter says.</summary>
+    private readonly List<CombatOverlayWindow> _widgetViews = new();
+    private MeterSettings? _widgetSettings;
+    private DateTime _widgetSettingsAt;
+
     /// <summary>The three overlays as never shown copies whose content a tool window shows live, with sample values while nothing is going on.</summary>
     public IReadOnlyList<(string TitleKey, CombatOverlayWindow View)> CreateViews()
     {
@@ -712,7 +717,7 @@ public sealed class CombatOverlayController : IDisposable
             _ => CombatOverlayWindow.Part.Target,
         };
         var view = new CombatOverlayWindow(part) { Preview = true };
-        _views.Add(view);
+        _widgetViews.Add(view);
         return view;
     }
 
@@ -721,6 +726,7 @@ public sealed class CombatOverlayController : IDisposable
         foreach (var view in views.ToList())
         {
             _views.Remove(view);
+            _widgetViews.Remove(view);
             view.Close();
         }
     }
@@ -817,6 +823,24 @@ public sealed class CombatOverlayController : IDisposable
                     _ => settings.CombatOverlayLocked,
                 });
                 view.Render(viewFrame, settings);
+            }
+        }
+
+        if (_widgetViews.Count > 0)
+        {
+            if (_widgetSettings is null || (DateTime.UtcNow - _widgetSettingsAt).TotalSeconds >= 1)
+            {
+                _widgetSettings = MeterSettings.Load();
+                _widgetSettings.CombatCastFilter = "all";
+                _widgetSettings.CombatMaxCasts = 3;
+                _widgetSettingsAt = DateTime.UtcNow;
+            }
+
+            CombatFrame widgetFrame = BuildFrame(dir, _widgetSettings);
+            foreach (var view in _widgetViews)
+            {
+                view.SampleWhenIdle = true; // a widget on the dashboard shows how it looks while nothing is fought
+                view.Render(widgetFrame, _widgetSettings);
             }
         }
 
