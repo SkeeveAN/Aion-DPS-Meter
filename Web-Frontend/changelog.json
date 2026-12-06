@@ -80,6 +80,13 @@
      "Client"
     ],
     "date": "2026-12-06"
+   },
+   {
+    "text": "Availability alarm: the operator now gets a message on the phone and by mail when the website does not answer for two minutes in a row (a check from inside the server and one from outside)",
+    "areas": [
+     "Website"
+    ],
+    "date": "2026-12-06"
    }
   ]
  },

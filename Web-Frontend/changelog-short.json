@@ -910,5 +910,9 @@
  "Dashboard widgets for the tools that had only an overlay: boss hit points, boss cast bar, target of the target, network analysis, loot, crafting calculator, assist, dummy test, interactive map and pet list, each a single movable widget with the same content as its overlay; the network widget has a gear with its own lines; the checklist can stand over the game as an overlay, and the over-the-game button of a widget is shown only where an overlay makes sense": {
   "en": "New widgets for boss, network, loot, craft, assist, dummy, map; checklist overlay",
   "de": "Neue Widgets für Boss, Netzwerk, Beute, Crafting, Assist, Dummy, Karte; Checklisten-Overlay"
+ },
+ "Availability alarm: the operator now gets a message on the phone and by mail when the website does not answer for two minutes in a row (a check from inside the server and one from outside)": {
+  "en": "Availability alarm: operator is warned when the website is down for two minutes",
+  "de": "Verfügbarkeits-Alarm: Betreiber wird gewarnt, wenn die Webseite zwei Minuten nicht antwortet"
  }
 }
