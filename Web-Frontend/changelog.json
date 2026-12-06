@@ -32,13 +32,6 @@
     "date": "2026-12-05"
    },
    {
-    "text": "Voice announcements per place: in the speech settings the open world and every instance the meter offers can be set on its own (as the switches say, off, only at you, only lethal, or everything), the volume follows the choice of the place",
-    "areas": [
-     "Client"
-    ],
-    "date": "2026-12-05"
-   },
-   {
     "text": "three new widgets, each usable on the dashboard, as an overlay over the game or in a small window: your own debuffs (large, with a bar that runs down), the debuffs on the group (on how many members each one sits) and who killed you (killer, skill and damage of the killing blow); the overlays stay hidden while there is nothing to show",
     "areas": [
      "Client"
