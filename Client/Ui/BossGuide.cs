@@ -101,6 +101,7 @@ public static class BossForecast
     private static BossGuide? _bossGuide;
     private static readonly TimeSpan Late = TimeSpan.FromSeconds(3);
     private const int MostRows = 3;
+    private const int BurstSize = 4;
 
     /// <summary>A mechanic the boss was seen to cast (what the guide names), for the lines "just done" and "going on now" of the guide overlay.</summary>
     private sealed record Happened(string Mechanic, BossGuide Guide, DateTime Start, DateTime End);
@@ -155,9 +156,25 @@ public static class BossForecast
             _boss = -1;
         }
 
-        foreach (CastView view in dir.Combat.Casts(now, TimeSpan.FromSeconds(2)))
+        var seenCasts = dir.Combat.Casts(now, TimeSpan.FromSeconds(2)).ToList();
+        // When a fight ends in a wipe, the server sends every cast of the boss at one instant (seen on a Ludra Easy recording: six or more with the same start). They are no
+        // real casts: they are dropped, and what was announced is forgotten.
+        var burstStarts = seenCasts.Where(v => BossGuides.ForCast(dir, v.Notice.Actor, v.Notice.SkillId) is not null)
+            .GroupBy(v => v.Notice.Start.Ticks).Where(g => g.Count() >= BurstSize).Select(g => g.Key).ToHashSet();
+        if (burstStarts.Count > 0)
+        {
+            Open.Clear();
+            Recent.Clear();
+        }
+
+        foreach (CastView view in seenCasts)
         {
             CastNotice cast = view.Notice;
+            if (burstStarts.Contains(cast.Start.Ticks))
+            {
+                continue;
+            }
+
             if (BossGuides.ForCast(dir, cast.Actor, cast.SkillId) is not { } guide)
             {
                 continue;

@@ -1,5 +1,5 @@
 {
-  "_comment": "What the boss cast bar knows about a boss fight: which skill id is which mechanic, the fixed chains that follow a skill (offset in ms from the windup of the trigger) and the mechanics tied to hit points. Texts are in ui_strings.json (Guide.<boss>.<mechanic>.T / .A). Ids and offsets are the facts published by the AionFlex meter (data/boss_guides.json, measured there on dev captures, 2026-11); not yet confirmed on a recording of ours.",
+  "_comment": "What the boss cast bar knows about a boss fight: which skill id is which mechanic, the fixed chains that follow a skill (offset in ms from the windup of the trigger) and the mechanics tied to hit points. Texts are in ui_strings.json (Guide.<boss>.<mechanic>.T / .A). Ids and offsets are the facts published by the AionFlex meter (data/boss_guides.json, measured there on dev captures, 2026-11); confirmed on our own Ludra Easy recording of 2026-12-04, which also gave the chains of the late phase (below 45 % hit points), of Bingo and of the second Zikel (below 30 %).",
   "version": 1,
   "bosses": [
     {
@@ -47,7 +47,12 @@
           { "mechanic": "eye", "offsetMs": 21750 }, { "mechanic": "breath", "offsetMs": 27350 }, { "mechanic": "run-out", "offsetMs": 32750 } ] },
         { "trigger": [1803225], "minHpPercent": 60, "steps": [ { "mechanic": "orbs", "offsetMs": 5450 } ] },
         { "trigger": [1803225], "maxHpPercent": 60, "steps": [ { "mechanic": "bingo", "offsetMs": 5450 } ] },
-        { "trigger": [1803390], "steps": [ { "mechanic": "orbs", "offsetMs": 16450 } ] }
+        { "trigger": [1803390], "minHpPercent": 30, "steps": [ { "mechanic": "orbs", "offsetMs": 16450 } ] },
+        { "trigger": [1803390], "maxHpPercent": 30, "steps": [ { "mechanic": "pizza", "offsetMs": 16450 } ] },
+        { "trigger": [1803010], "steps": [ { "mechanic": "line", "offsetMs": 8400 }, { "mechanic": "line", "offsetMs": 17150 } ] },
+        { "trigger": [1803200, 1803360], "maxHpPercent": 45, "steps": [ { "mechanic": "double-jump", "offsetMs": 6050 } ] },
+        { "trigger": [1803270, 1803271, 1803272, 1803273], "maxHpPercent": 45, "steps": [ { "mechanic": "double-jump", "offsetMs": 5200 } ] },
+        { "trigger": [1803040], "maxHpPercent": 45, "steps": [ { "mechanic": "double-jump", "offsetMs": 11000 } ] }
       ]
     }
   ]
