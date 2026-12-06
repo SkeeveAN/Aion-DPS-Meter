@@ -1,7 +1,7 @@
 [
  {
-  "version": "Unreleased",
-  "date": "2026-12-05",
+  "version": "2.8.0",
+  "date": "2026-12-06",
   "items": [
    {
     "text": "two new widgets, Local time and Server time (the server's clock corrected by the offset read from the game, in Central European time), each usable on the dashboard, as an overlay over the game or in a small window, placed and sized freely by every player",
