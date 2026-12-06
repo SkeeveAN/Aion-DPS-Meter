@@ -38,6 +38,20 @@
      "Client"
     ],
     "date": "2026-12-06"
+   },
+   {
+    "text": "Overlay designer: the right-click panel of the live meter now has the reset after the fight and the current boss view as in the settings (switch, seconds field and the same texts), and the dashboard widget 'Game and character' is removed",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
+   },
+   {
+    "text": "Network analysis: every line has two switches in front, one for the overlay and one for the widget (the widget keeps its own list, so it can show more than the overlay)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
    }
   ]
  },

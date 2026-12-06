@@ -886,5 +886,13 @@
  "Debug recordings: a file debug-recording.json in the recording folder sets how many days and megabytes are kept (default stays two days)": {
    "en": "Debug recordings: keep time and size can be set in a file",
    "de": "Debug-Aufnahmen: Aufbewahrung per Datei einstellbar"
+ },
+ "Overlay designer: the right-click panel of the live meter now has the reset after the fight and the current boss view as in the settings (switch, seconds field and the same texts), and the dashboard widget 'Game and character' is removed": {
+  "en": "Designer panel: reset and boss view like settings; widget 'Game and character' removed",
+  "de": "Designer-Fenster: Reset und Boss-Ansicht wie Einstellungen; Widget entfernt"
+ },
+ "Network analysis: every line has two switches in front, one for the overlay and one for the widget (the widget keeps its own list, so it can show more than the overlay)": {
+  "en": "Network analysis: separate switches per line for overlay and widget",
+  "de": "Netzwerk-Analyse: je Zeile eigene Schalter für Overlay und Widget"
  }
 }
