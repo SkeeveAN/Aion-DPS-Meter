@@ -17,6 +17,13 @@
      "Client"
     ],
     "date": "2026-12-06"
+   },
+   {
+    "text": "Live meter widget: the player rows write in the theme's text colour, so names and numbers read on the light themes",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
    }
   ]
  },

@@ -874,5 +874,9 @@
  "Live meter widget: the instance the character is in stands on top, with instance and boss on a band in the theme's accent colour that reads in every theme": {
    "en": "Live meter widget shows the current instance on top, on a highlighted band",
    "de": "Live-Meter-Widget zeigt oben die aktuelle Instanz auf hervorgehobenem Band"
+ },
+ "Live meter widget: the player rows write in the theme's text colour, so names and numbers read on the light themes": {
+   "en": "Live meter widget rows readable on light themes",
+   "de": "Live-Meter-Widget: Zeilen in hellen Themes gut lesbar"
  }
 }
