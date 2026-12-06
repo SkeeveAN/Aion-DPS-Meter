@@ -65,7 +65,7 @@ public static class ToolRender
                 core._craft ??= new CraftOverlayController(() => null);
                 core.Hub.RegisterWidgetBodies();
                 var column = new StackPanel { Margin = new Thickness(16) };
-                foreach (string widgetId in new[] { "bosshp", "bosscast", "targetoftarget", "network", "loot", "craft", "assist", "petlist", "petmap" })
+                foreach (string widgetId in new[] { "dummy", "loot", "craft" })
                 {
                     column.Children.Add(new TextBlock { Text = widgetId, Foreground = Brushes.Gray, Margin = new Thickness(0, 10, 0, 4) });
                     var box = new Border { Background = (Brush)app.Resources["Brush.Panel"], CornerRadius = new CornerRadius(8), Padding = new Thickness(12), Width = 520, HorizontalAlignment = HorizontalAlignment.Left, Child = HubDashboard.WidgetBody(widgetId, null!, DateTime.Now) };

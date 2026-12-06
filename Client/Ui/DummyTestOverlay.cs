@@ -220,7 +220,7 @@ public sealed class DummyTestController : IDisposable
     {
         var view = new DummyTestOverlayWindow();
         _views.Add(view);
-        view.Render(DataFor(DateTime.Now));
+        view.Render(DataFor(DateTime.Now, true));
         return view;
     }
 
@@ -228,7 +228,7 @@ public sealed class DummyTestController : IDisposable
     {
         foreach (var view in _views)
         {
-            view.Render(DataFor(now));
+            view.Render(DataFor(now, true));
         }
 
         bool locked = _settings.DummyOverlayLocked;
@@ -254,7 +254,7 @@ public sealed class DummyTestController : IDisposable
     /// <summary>The countdown as the overlay writes it: minutes, seconds and hundredths.</summary>
     public static string Clock(TimeSpan left) => $"{(int)left.TotalMinutes}:{left.Seconds:00}:{left.Milliseconds / 10:00}";
 
-    private DummyOverlayData DataFor(DateTime now)
+    private DummyOverlayData DataFor(DateTime now, bool forWidget = false)
     {
         LocalizationManager loc = LocalizationManager.Instance;
         string header = loc["Dummy.Title"] + (Model.Current is { } current && Model.State != DummyState.Armed ? $" · {string.Format(loc["Dummy.RunNumber"], current.Number)}" : "");
@@ -267,7 +267,7 @@ public sealed class DummyTestController : IDisposable
             case DummyState.Finished:
                 return new DummyOverlayData(header, loc["Dummy.Finished"], Done, loc["Dummy.FinishedHint"], Stats(Model.Current, now), 0);
             default:
-                return new DummyOverlayData(loc["Dummy.Title"], Clock(TimeSpan.FromSeconds(_settings.DummyTestSeconds)), Calm, loc["Dummy.OverlaySample"], "");
+                return new DummyOverlayData(loc["Dummy.Title"], Clock(TimeSpan.FromSeconds(_settings.DummyTestSeconds)), Calm, forWidget ? "" : loc["Dummy.OverlaySample"], ""); // the hint about placing the overlay is for the overlay only
         }
     }
 
