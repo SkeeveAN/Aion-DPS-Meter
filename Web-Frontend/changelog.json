@@ -1,5 +1,18 @@
 [
  {
+  "version": "2.9.2",
+  "date": "2026-12-06",
+  "items": [
+   {
+    "text": "the pet shop list shows the pets the player owns again, the missing ones first in red, then by level up to the top level in green (2.9.0 had cut the list down to the missing ones, so it stood empty when everything on offer was owned)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
+   }
+  ]
+ },
+ {
   "version": "2.9.1",
   "date": "2026-12-06",
   "items": [
