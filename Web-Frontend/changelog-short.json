@@ -858,5 +858,9 @@
  "Voice per place: the list of places offers the instances that are played now (the ones with runs on the website) instead of every instance of the boss table, and it is taller and sits next to the speech settings": {
   "en": "Voice per place: list shows the instances played now",
   "de": "Sprachansagen je Ort: Liste zeigt die aktuell gespielten Instanzen"
+ },
+ "Voice per place: the instance list shows the boss each instance is known for and sits next to the speech block; picking an instance there sets which casts the voice announces in it and how loud (at you, at everyone, lethal at you, lethal at everyone), an instance without its own setting follows \"All places\"; the divider between the two blocks can be dragged and is remembered": {
+  "en": "Voice per place: own announcements per instance, divider can be dragged",
+  "de": "Sprachansagen je Ort: eigene Einstellung je Instanz, Trenner verschiebbar"
  }
 }

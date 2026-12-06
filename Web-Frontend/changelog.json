@@ -58,6 +58,13 @@
      "Client"
     ],
     "date": "2026-12-05"
+   },
+   {
+    "text": "Voice per place: the instance list shows the boss each instance is known for and sits next to the speech block; picking an instance there sets which casts the voice announces in it and how loud (at you, at everyone, lethal at you, lethal at everyone), an instance without its own setting follows \"All places\"; the divider between the two blocks can be dragged and is remembered",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
    }
   ]
  },
