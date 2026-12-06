@@ -116,8 +116,6 @@ public sealed class CraftOverlayController : IDisposable
     }
 
     private readonly List<CraftOverlayWindow> _views = new();
-    private MeterSettings? _widgetCopy;
-    private DateTime _widgetCopyAt;
 
     /// <summary>A second, never shown copy of the overlay whose content a widget shows live (see <see cref="MovableOverlay.DetachBody"/>); with no recipe marked it shows the sample.</summary>
     public CraftOverlayWindow CreateView()
@@ -135,15 +133,7 @@ public sealed class CraftOverlayController : IDisposable
             return;
         }
 
-        if (_widgetCopy is null || _widgetCopyAt != _settingsAt)
-        {
-            var copy = MeterSettings.Load();
-            copy.CraftOverlayLines = _settings.CraftWidgetLines ?? copy.CraftOverlayLines; // the widget's own number of lines (else the overlay's)
-            _widgetCopy = copy;
-            _widgetCopyAt = _settingsAt;
-        }
-
-        var (caption, lines, more) = OverlayLines(CraftText.Results(_directory(), _settings), _widgetCopy, sample: true);
+        var (caption, lines, more) = OverlayLines(CraftText.Results(_directory(), _settings), _settings, sample: true);
         foreach (var view in _views)
         {
             view.Render(caption, lines, more);
@@ -155,9 +145,9 @@ public sealed class CraftOverlayController : IDisposable
     {
         var loc = LocalizationManager.Instance;
         List<CraftLine> missing = CraftCalc.Total(results).Where(l => l.Missing > 0).ToList();
-        int max = Math.Clamp(settings.CraftOverlayLines, 3, 30);
-        var lines = missing.Take(max).Select(l => (CraftText.ItemName(l.Item), CraftText.GradeColor(l.Item), CraftText.HaveOfNeed(l))).ToList();
-        string? more = missing.Count > max ? string.Format(loc["Craft.More"], missing.Count - max) : null;
+        // everything that is missing, every line (no choice of a number of lines)
+        var lines = missing.Select(l => (CraftText.ItemName(l.Item), CraftText.GradeColor(l.Item), CraftText.HaveOfNeed(l))).ToList();
+        string? more = null;
         if (lines.Count == 0 && sample)
         {
             Color grade = CharacterWindow.GradeColors[2];

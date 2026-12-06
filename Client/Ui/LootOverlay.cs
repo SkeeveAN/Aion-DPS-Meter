@@ -40,7 +40,7 @@ public static class LootText
             .Select(g => new LootItem { ItemId = g.Key, Count = g.Sum(i => i.Count), Picks = g.Sum(i => i.Picks), First = g.Min(i => i.First), Last = g.Max(i => i.Last) })
             .OrderByDescending(i => i.Last).ToList();
 
-    /// <summary>What the overlay lists for the running session: the maps the settings ask for, the lines the player allows, a last line for the rest.</summary>
+    /// <summary>What the overlay and the widget list for the running session: everything picked up in the whole session, every line (no choices to make).</summary>
     public static (string Caption, List<(string Text, Color Color)> Lines) OverlayLines(LootSession? session, int currentZone, MeterSettings settings, bool sample)
     {
         var loc = LocalizationManager.Instance;
@@ -49,20 +49,9 @@ public static class LootText
             return sample ? Sample(settings) : (loc["Main.MenuTools.Loot"], new());
         }
 
-        IEnumerable<LootMap> maps = settings.LootOverlayWholeSession ? session.Maps : session.Maps.Where(m => m.Zone == currentZone);
-        List<LootItem> items = Merge(maps);
-        if (settings.LootOverlayHideCommon)
-        {
-            items = items.Where(i => !IsCommon(i.ItemId)).ToList();
-        }
-
-        string caption = settings.LootOverlayWholeSession ? loc["Loot.Session"] : MapName(currentZone);
-        int max = Math.Clamp(settings.LootOverlayLines, 3, 30);
-        var lines = items.Take(max).Select(i => (i.Count > 1 ? $"{ItemName(i.ItemId)}  ×{i.Count:N0}" : ItemName(i.ItemId), GradeColor(i.ItemId))).ToList();
-        if (items.Count > max)
-        {
-            lines.Add((string.Format(loc["Loot.More"], items.Count - max), Color.FromRgb(0x9D, 0xB3, 0xC2)));
-        }
+        List<LootItem> items = Merge(session.Maps);
+        string caption = loc["Loot.Session"];
+        var lines = items.Select(i => (i.Count > 1 ? $"{ItemName(i.ItemId)}  ×{i.Count:N0}" : ItemName(i.ItemId), GradeColor(i.ItemId))).ToList();
 
         return lines.Count == 0 && sample ? Sample(settings) : (caption, lines);
     }
@@ -77,7 +66,7 @@ public static class LootText
             lines.Add((text, CharacterWindow.GradeColors[grade]));
         }
 
-        return (settings.LootOverlayWholeSession ? loc["Loot.Session"] : loc["Loot.Sample.Map"], lines);
+        return (loc["Loot.Session"], lines);
     }
 }
 
@@ -181,8 +170,6 @@ public sealed class LootOverlayController : IDisposable
     }
 
     private readonly List<LootOverlayWindow> _views = new();
-    private MeterSettings? _widgetCopy;
-    private DateTime _widgetCopyAt;
 
     /// <summary>A second, never shown copy of the overlay whose content a widget shows live (see <see cref="MovableOverlay.DetachBody"/>); with nothing picked up yet it shows the sample.</summary>
     public LootOverlayWindow CreateView()
@@ -200,18 +187,7 @@ public sealed class LootOverlayController : IDisposable
             return;
         }
 
-        // the widget has its own lines, whole session and common items (what is not chosen there follows the overlay)
-        if (_widgetCopy is null || _widgetCopyAt != _settingsAt)
-        {
-            var copy = MeterSettings.Load();
-            copy.LootOverlayLines = _settings.LootWidgetLines ?? copy.LootOverlayLines;
-            copy.LootOverlayWholeSession = _settings.LootWidgetWholeSession ?? copy.LootOverlayWholeSession;
-            copy.LootOverlayHideCommon = _settings.LootWidgetHideCommon ?? copy.LootOverlayHideCommon;
-            _widgetCopy = copy;
-            _widgetCopyAt = _settingsAt;
-        }
-
-        var (caption, lines) = LootText.OverlayLines(Aion2Loot.Current, Aion2Loot.CurrentZone, _widgetCopy, sample: true);
+        var (caption, lines) = LootText.OverlayLines(Aion2Loot.Current, Aion2Loot.CurrentZone, _settings, sample: true);
         foreach (var view in _views)
         {
             view.Render(caption, lines);

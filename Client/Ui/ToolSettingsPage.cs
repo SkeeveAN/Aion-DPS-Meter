@@ -10,7 +10,7 @@ namespace AionDPS.Ui;
 public static class ToolSettingsPage
 {
     /// <summary>Whether the tool has settings of its own to show (the others get no Settings tab: it would only say there is nothing to set).</summary>
-    public static bool HasSettings(string tool) => tool is "timetable" or "boss" or "combat" or "loot" or "network" or "stream" or "craft" or "petmap" or "petmap.pets" or "petmap.gather" or "combat.pvp";
+    public static bool HasSettings(string tool) => tool is "timetable" or "boss" or "combat" or "network" or "stream" or "craft" or "petmap" or "petmap.pets" or "petmap.gather" or "combat.pvp";
 
     public static ToolPage Build(string tool, Action<MeterSettings> applied, Func<string, UIElement?> panelOf, Func<UIElement?> craftConfig, Action? cleanupExtra)
     {
@@ -33,7 +33,6 @@ public static class ToolSettingsPage
             "timetable" => ToolConfigs.Timetable(applied),
             "boss" => ToolConfigs.Boss(applied),
             "combat" => ToolConfigs.Combat(applied),
-            "loot" => ToolConfigs.Loot(applied),
             "network" => null, // which lines show is picked on the page itself, with the switches in front of the names
             "stream" => ToolConfigs.Stream(applied),
             "craft" => craftConfig(),

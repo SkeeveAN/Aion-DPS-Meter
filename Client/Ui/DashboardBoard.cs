@@ -510,25 +510,11 @@ public sealed class DashboardBoard : DockPanel
                 stack.Children.Add(row);
             }
         }
-        else if (id is "loot" or "craft" or "assist")
+        else if (id == "assist")
         {
             var now = MeterSettings.Load();
-            int[] lineChoices = { 3, 5, 8, 10, 15, 20, 30 };
-            if (id == "loot")
-            {
-                stack.Children.Add(WidgetSwitch(loc["Loot.Settings.WholeSession"], now.LootWidgetWholeSession ?? now.LootOverlayWholeSession, v => Edit(s => s.LootWidgetWholeSession = v)));
-                stack.Children.Add(WidgetSwitch(loc["Loot.Settings.HideCommon"], now.LootWidgetHideCommon ?? now.LootOverlayHideCommon, v => Edit(s => s.LootWidgetHideCommon = v)));
-                stack.Children.Add(WidgetChips(loc["Craft.Lines"], lineChoices.Select(l => l.ToString()).ToArray(), Array.IndexOf(lineChoices, now.LootWidgetLines ?? now.LootOverlayLines), i => Edit(s => s.LootWidgetLines = lineChoices[i])));
-            }
-            else if (id == "craft")
-            {
-                stack.Children.Add(WidgetChips(loc["Craft.Lines"], lineChoices.Select(l => l.ToString()).ToArray(), Array.IndexOf(lineChoices, now.CraftWidgetLines ?? now.CraftOverlayLines), i => Edit(s => s.CraftWidgetLines = lineChoices[i])));
-            }
-            else
-            {
-                stack.Children.Add(WidgetChips(loc["Assist.Arrangement"], new[] { loc["Assist.Horizontal"], loc["Assist.Vertical"] }, (now.AssistWidgetVertical ?? now.AssistVertical) ? 1 : 0, i => Edit(s => s.AssistWidgetVertical = i == 1)));
-                stack.Children.Add(WidgetSwitch(loc["Assist.SortByTime"], now.AssistWidgetSortByTime ?? now.AssistSortByTime, v => Edit(s => s.AssistWidgetSortByTime = v)));
-            }
+            stack.Children.Add(WidgetChips(loc["Assist.Arrangement"], new[] { loc["Assist.Horizontal"], loc["Assist.Vertical"] }, (now.AssistWidgetVertical ?? now.AssistVertical) ? 1 : 0, i => Edit(s => s.AssistWidgetVertical = i == 1)));
+            stack.Children.Add(WidgetSwitch(loc["Assist.SortByTime"], now.AssistWidgetSortByTime ?? now.AssistSortByTime, v => Edit(s => s.AssistWidgetSortByTime = v)));
         }
         else
         {
@@ -586,7 +572,7 @@ public sealed class DashboardBoard : DockPanel
             head.Children.Add(asOverlay);
         }
         // the gear: the settings of this widget (its own, apart from the overlay's)
-        if (widget.Id is "meter" or "network" or "loot" or "craft" or "assist")
+        if (widget.Id is "meter" or "network" or "assist")
         {
             var gear = new TextBlock { Text = "\uE713", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), Cursor = Cursors.Hand, FontSize = 14, Margin = new Thickness(8, 0, 0, 0), ToolTip = loc["Hub.Dash.WidgetSettings"], VerticalAlignment = VerticalAlignment.Center };
             gear.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");

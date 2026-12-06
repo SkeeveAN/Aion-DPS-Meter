@@ -433,19 +433,6 @@ public static class ToolConfigs
 
     // ───────────────────────────── loot, network, stream ─────────────────────────────
 
-    /// <summary>What the loot list counts and how many lines it has.</summary>
-    public static UIElement Loot(Action<MeterSettings> applied)
-    {
-        var loc = LocalizationManager.Instance;
-        var c = new ConfigControls(applied);
-        int[] lines = { 3, 5, 8, 10, 15, 20, 30 };
-        return Page(ConfigControls.Card(loc["Loot.Settings.Content"],
-            c.Switch(loc["Loot.Settings.WholeSession"], null, s => s.LootOverlayWholeSession, (s, v) => s.LootOverlayWholeSession = v),
-            c.Switch(loc["Loot.Settings.HideCommon"], null, s => s.LootOverlayHideCommon, (s, v) => s.LootOverlayHideCommon = v),
-            c.Choice(loc["Loot.Settings.Lines"], null, lines.Select(l => (l.ToString(), l.ToString())).ToList(), s => (lines.Contains(s.LootOverlayLines) ? s.LootOverlayLines : 8).ToString(), (s, v) => s.LootOverlayLines = int.Parse(v), 80),
-            ConfigControls.Note(loc["Loot.Settings.Hint"])));
-    }
-
     /// <summary>The stream overlay: what it shows and the port of its page.</summary>
     public static UIElement Stream(Action<MeterSettings> applied)
     {
