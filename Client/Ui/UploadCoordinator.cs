@@ -1617,6 +1617,7 @@ internal sealed class UploadCoordinator
         }
 
         Aion2.Aion2Stones.Capture(own.Name); // the Enhance Stones of _h character, for the checklist
+        Aion2.Aion2CubeKeys.Capture(own.Name); // its Hidden Cube keys
         Aion2.Aion2Kinah.Capture(own.Name); // and its Kinah, bound and unbound, for the checklist
         ProfileOdyleUpload? odyle = BuildOdyleUpload(own.Name);
         string signature = odyle is null ? "" : $"{odyle.Count}/{odyle.Bonus}/{odyle.Complete}/" + string.Join(",", odyle.Stacks.Select(x => $"{x.Item}:{x.Quantity}:{x.Place}:{x.ExpiresMs}"));

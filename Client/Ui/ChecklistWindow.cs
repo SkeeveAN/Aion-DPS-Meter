@@ -280,7 +280,8 @@ public sealed class ChecklistWindow : Window
         // the Enhance Stones sit under the subscriptions, in the same column (there is room below the list)
         UIElement? stones = StonesCard(character.Name, language);
         UIElement? kinah = KinahCard(character.Name, language);
-        if (subs is not null || stones is not null || kinah is not null)
+        UIElement? cubeKeys = CubeKeysCard(character.Name);
+        if (subs is not null || stones is not null || kinah is not null || cubeKeys is not null)
         {
             var middle = new StackPanel { Margin = new Thickness(0, 0, 6, 0) };
             if (subs is not null)
@@ -296,6 +297,11 @@ public sealed class ChecklistWindow : Window
             if (kinah is not null)
             {
                 middle.Children.Add(kinah);
+            }
+
+            if (cubeKeys is not null)
+            {
+                middle.Children.Add(cubeKeys);
             }
 
             // the last card of the column ends flush with its neighbours (they have no gap below them)
@@ -393,6 +399,34 @@ public sealed class ChecklistWindow : Window
         where.Margin = new Thickness(0, 2, 0, 0); // (the line under the title)
         title.Children.Add(where);
         TextBlock total = Label((stones.Inventory + stones.CharacterStorage + account).ToString("N0", CultureInfo.CurrentCulture), "Brush.Accent", 22, bold: true);
+        Grid.SetColumn(total, 1);
+        grid.Children.Add(title);
+        grid.Children.Add(total);
+        return Card(grid);
+    }
+
+    /// <summary>The Hidden Cube keys the tool recognised in the inventory (the usable ones, and the ones whose term has run out). Null while no login of the character was read.</summary>
+    private static UIElement? CubeKeysCard(string characterName)
+    {
+        if (Aion2CubeKeys.Get(characterName) is not { } keys)
+        {
+            return null;
+        }
+
+        LocalizationManager loc = LocalizationManager.Instance;
+        var grid = new Grid();
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var title = new StackPanel();
+        title.Children.Add(Label(loc["Checklist.CubeKeys"], "Brush.Text", 15, bold: true));
+        if (keys.Expired > 0)
+        {
+            TextBlock expired = Label(string.Format(CultureInfo.CurrentCulture, loc["Checklist.CubeKeysExpired"], keys.Expired), "Brush.TextMuted", 12);
+            expired.Margin = new Thickness(0, 2, 0, 0);
+            title.Children.Add(expired);
+        }
+
+        TextBlock total = Label(keys.Valid.ToString("N0", CultureInfo.CurrentCulture), "Brush.Accent", 22, bold: true);
         Grid.SetColumn(total, 1);
         grid.Children.Add(title);
         grid.Children.Add(total);

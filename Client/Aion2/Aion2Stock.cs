@@ -222,15 +222,45 @@ public static class Aion2Stock
     /// <summary>True for the keys that open Hidden Cubes (bound or not, with or without a term): the game's English name starts with "Key: Hidden Cube".</summary>
     public static bool IsCubeKey(int item) => Aion2ItemNames.NameOf(item, "en") is { } name && name.StartsWith("Key: Hidden Cube", StringComparison.Ordinal);
 
-    /// <summary>How many Hidden Cube keys the character carries in the inventory (a cube is opened with keys from there); null while the login frame is not read yet.</summary>
-    public static long? CubeKeys()
+    /// <summary>How many Hidden Cube keys the character carries in the inventory (a cube is opened with keys from there); null while the login frame is not read yet.
+    /// A key with a term (7/10/30 days) that has run out stays in the bag but opens nothing: it does not count.</summary>
+    public static long? CubeKeys() => CubeKeyCounts() is { } c ? c.Valid : null;
+
+    /// <summary>The Hidden Cube keys in the inventory, the usable ones and the ones whose term has run out; null while the login frame is not read yet.</summary>
+    public static (long Valid, long Expired)? CubeKeyCounts()
     {
         if (!HasData)
         {
             return null;
         }
 
-        return Totals(StockSources.Inventory).Where(kv => IsCubeKey(kv.Key)).Sum(kv => kv.Value);
+        long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        long valid = 0, expired = 0;
+        lock (Gate)
+        {
+            if (Containers.TryGetValue(InventoryContainer, out var slots))
+            {
+                foreach ((int slot, (int item, long quantity)) in slots)
+                {
+                    if (!IsCubeKey(item))
+                    {
+                        continue;
+                    }
+
+                    long expires = Expiry.GetValueOrDefault((InventoryContainer, slot));
+                    if (expires <= 0 || expires > now)
+                    {
+                        valid += quantity;
+                    }
+                    else
+                    {
+                        expired += quantity;
+                    }
+                }
+            }
+        }
+
+        return (valid, expired);
     }
 
     /// <summary>One stack of an Odyle energy item: where it lies and when it runs out (UTC ms, 0 = no term seen).</summary>

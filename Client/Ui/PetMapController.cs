@@ -327,7 +327,11 @@ public sealed class PetMapController : IDisposable
 
     /// <summary>The cube sounds are on and, if the switch "only with keys" says so, the character has enough Hidden Cube keys: one, for a Large Hidden Cube five or ten (an unknown count lets the sound play).</summary>
     private bool CubeSoundAllowed(MeterSettings settings, bool large = false) =>
-        settings.CubeSoundEnabled && (!settings.CubeSoundOnlyWithKeys || (Aion2Stock.CubeKeys() ?? long.MaxValue) >= (large ? _directory()?.LastLargeCubeKeysNeeded ?? 5 : 1));
+        settings.CubeSoundEnabled && CubeKeysEnough(settings, large);
+
+    /// <summary>The switch "only with enough keys" is off, or the character has the keys for the cube (one, for a Large Hidden Cube five or ten; an unknown count counts as enough). It holds back the sounds and the map that opens for a cube.</summary>
+    private bool CubeKeysEnough(MeterSettings settings, bool large = false) =>
+        !settings.CubeSoundOnlyWithKeys || (Aion2Stock.CubeKeys() ?? long.MaxValue) >= (large ? _directory()?.LastLargeCubeKeysNeeded ?? 5 : 1);
 
     /// <summary>A cube has just come into range: the chime (with the cube sound's switch and volume), and the map where the switches say so and the map shows cubes.</summary>
     internal void OnCubeArrived(MeterSettings settings, bool large = false)
@@ -344,7 +348,7 @@ public sealed class PetMapController : IDisposable
             _lastCubeBeep = DateTime.UtcNow; // the next radar beep waits its turn after the chime
         }
 
-        if (settings.ShowMapOnCube && (settings.PetMapGatherItems.Contains("Hidden Cube") || settings.PetMapGatherItems.Contains(Aion2EntityDirectory.LargeCubeKey)))
+        if (settings.ShowMapOnCube && CubeKeysEnough(settings, large) && (settings.PetMapGatherItems.Contains("Hidden Cube") || settings.PetMapGatherItems.Contains(Aion2EntityDirectory.LargeCubeKey)))
         {
             _cubeMapOverride = true;
             _cubesGoneAt = null;

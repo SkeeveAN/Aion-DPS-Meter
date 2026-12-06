@@ -21469,28 +21469,28 @@
     "ko": "우선순위: 커뮤니티 가이드(wakayashi.gg) {0} 기준 · 확률과 수치: 클라이언트의 게임 데이터"
   },
   "Settings.Gather.CubeSoundOnlyWithKeys": {
-    "en": "Sound only when enough keys are available",
-    "de": "Ton nur, wenn genug Schlüssel vorhanden sind",
-    "fr": "Son uniquement si assez de clés sont disponibles",
-    "es": "Sonido solo si hay suficientes llaves",
-    "ru": "Звук только при наличии достаточного количества ключей",
-    "zh": "仅在钥匙足够时播放声音",
-    "zh-TW": "僅在鑰匙足夠時播放聲音",
-    "pt": "Som apenas quando houver chaves suficientes",
-    "ja": "鍵が足りているときだけ音を鳴らす",
-    "ko": "열쇠가 충분할 때만 소리 재생"
+    "en": "Sound and map only when enough keys are available",
+    "de": "Ton und Karte nur, wenn genug Schlüssel vorhanden sind",
+    "fr": "Son et carte uniquement si assez de clés sont disponibles",
+    "es": "Sonido y mapa solo si hay suficientes llaves",
+    "ru": "Звук и карта только при наличии достаточного количества ключей",
+    "zh": "仅在钥匙足够时播放声音并显示地图",
+    "zh-TW": "僅在鑰匙足夠時播放聲音並顯示地圖",
+    "pt": "Som e mapa apenas quando houver chaves suficientes",
+    "ja": "鍵が足りているときだけ音を鳴らし、マップを表示する",
+    "ko": "열쇠가 충분할 때만 소리 재생 및 지도 표시"
   },
   "Settings.Gather.CubeSoundOnlyWithKeys.Tip": {
-    "en": "The cube sounds (proximity sound, arrival chime, out-of-sight sound) are silent while the character has no Hidden Cube key in the inventory. Switch it off to hear them without keys. Until the game has sent the inventory (login) the sounds play.",
-    "de": "Die Kubus-Töne (Annäherungston, Ankunftston, Ton beim Verlassen der Reichweite) schweigen, solange der Charakter keinen Schlüssel für Versteckte Kuben im Inventar hat. Ausschalten, um sie auch ohne Schlüssel zu hören. Bevor das Spiel das Inventar gesendet hat (Login), werden die Töne gespielt.",
-    "fr": "Les sons de cube (proximité, arrivée, sortie de portée) restent muets tant que le personnage n'a aucune clé de cube caché dans l'inventaire. Désactivez pour les entendre sans clé. Tant que le jeu n'a pas envoyé l'inventaire (connexion), les sons sont joués.",
-    "es": "Los sonidos de cubo (proximidad, llegada, salida de alcance) callan mientras el personaje no tenga ninguna llave de cubo oculto en el inventario. Desactívalo para oírlos sin llaves. Hasta que el juego envíe el inventario (inicio de sesión) los sonidos se reproducen.",
-    "ru": "Звуки кубов (приближение, появление, выход из зоны) молчат, пока в инвентаре персонажа нет ключа от скрытого куба. Выключите, чтобы слышать их и без ключей. Пока игра не прислала инвентарь (вход в игру), звуки воспроизводятся.",
-    "zh": "角色背包中没有隐藏魔方钥匙时，魔方提示音（接近音、出现音、离开范围音）保持静音。关闭此项即可在没有钥匙时也听到。游戏发送背包数据（登录）之前，声音照常播放。",
-    "zh-TW": "角色背包中沒有隱藏方塊鑰匙時，方塊提示音（接近音、出現音、離開範圍音）保持靜音。關閉此項即可在沒有鑰匙時也聽到。遊戲傳送背包資料（登入）之前，聲音照常播放。",
-    "pt": "Os sons do cubo (proximidade, chegada, saída do alcance) ficam em silêncio enquanto o personagem não tiver nenhuma chave de cubo oculto no inventário. Desative para ouvi-los sem chaves. Até o jogo enviar o inventário (login), os sons tocam.",
-    "ja": "キャラクターのインベントリに隠しキューブの鍵がない間は、キューブの音（接近音・出現音・圏外音）が鳴りません。オフにすると鍵がなくても聞こえます。ゲームがインベントリを送信する（ログイン）までは音が鳴ります。",
-    "ko": "인벤토리에 숨겨진 큐브 열쇠가 없으면 큐브 소리(접근음, 등장음, 범위 이탈음)가 나지 않습니다. 끄면 열쇠가 없어도 들립니다. 게임이 인벤토리를 보내기(로그인) 전에는 소리가 재생됩니다."
+    "en": "The cube sounds (proximity sound, arrival chime, out-of-sight sound) and the map that opens for a cube are silent while the character has no Hidden Cube key in the inventory. Switch it off to get them without keys. Until the game has sent the inventory (login) they play.",
+    "de": "Die Kubus-Töne (Annäherungston, Ankunftston, Ton beim Verlassen der Reichweite) und die Karte, die sich für einen Kubus öffnet, bleiben aus, solange der Charakter keinen Schlüssel für Versteckte Kuben im Inventar hat. Ausschalten, um sie auch ohne Schlüssel zu bekommen. Bevor das Spiel das Inventar gesendet hat (Login), werden sie gespielt.",
+    "fr": "Les sons de cube (proximité, arrivée, sortie de portée) et la carte qui s'ouvre pour un cube restent coupés tant que le personnage n'a aucune clé de cube caché dans l'inventaire. Désactivez pour les avoir sans clé. Tant que le jeu n'a pas envoyé l'inventaire (connexion), ils sont actifs.",
+    "es": "Los sonidos de cubo (proximidad, llegada, salida de alcance) y el mapa que se abre para un cubo quedan desactivados mientras el personaje no tenga ninguna llave de cubo oculto en el inventario. Desactívalo para tenerlos sin llaves. Hasta que el juego envíe el inventario (inicio de sesión) están activos.",
+    "ru": "Звуки кубов (приближение, появление, выход из зоны) и карта, открывающаяся для куба, отключены, пока в инвентаре персонажа нет ключа от скрытого куба. Выключите, чтобы получать их и без ключей. Пока игра не прислала инвентарь (вход в игру), они работают.",
+    "zh": "角色背包中没有隐藏魔方钥匙时，魔方提示音（接近音、出现音、离开范围音）和魔方出现时弹出的地图都不会触发。关闭此项即可在没有钥匙时也触发。游戏发送背包数据（登录）之前，照常触发。",
+    "zh-TW": "角色背包中沒有隱藏方塊鑰匙時，方塊提示音（接近音、出現音、離開範圍音）和方塊出現時彈出的地圖都不會觸發。關閉此項即可在沒有鑰匙時也觸發。遊戲傳送背包資料（登入）之前，照常觸發。",
+    "pt": "Os sons do cubo (proximidade, chegada, saída do alcance) e o mapa que abre para um cubo ficam desligados enquanto o personagem não tiver nenhuma chave de cubo oculto no inventário. Desative para tê-los sem chaves. Até o jogo enviar o inventário (login), eles ficam ativos.",
+    "ja": "キャラクターのインベントリに隠しキューブの鍵がない間は、キューブの音（接近音・出現音・圏外音）とキューブ出現時に開くマップが作動しません。オフにすると鍵がなくても作動します。ゲームがインベントリを送信する（ログイン）までは作動します。",
+    "ko": "인벤토리에 숨겨진 큐브 열쇠가 없으면 큐브 소리(접근음, 등장음, 범위 이탈음)와 큐브가 나타날 때 열리는 지도가 작동하지 않습니다. 끄면 열쇠가 없어도 작동합니다. 게임이 인벤토리를 보내기(로그인) 전에는 작동합니다."
   },
   "Sessions.DeathTable.Title": {
     "en": "Deaths per boss",
@@ -21767,5 +21767,29 @@
     "pt": "Arraste para mudar a largura dos dois blocos",
     "ja": "ドラッグして2つのブロックの幅を変更",
     "ko": "드래그하여 두 블록의 너비 변경"
+  },
+  "Checklist.CubeKeys": {
+    "en": "Hidden Cube keys",
+    "de": "Schlüssel: Versteckter Kubus",
+    "fr": "Clés de cube caché",
+    "es": "Llaves de cubo oculto",
+    "ru": "Ключи от скрытого куба",
+    "pt": "Chaves do cubo oculto",
+    "ja": "隠しキューブの鍵",
+    "ko": "숨겨진 큐브 열쇠",
+    "zh": "隐藏方块钥匙",
+    "zh-TW": "隱藏方塊鑰匙"
+  },
+  "Checklist.CubeKeysExpired": {
+    "en": "{0} more have expired",
+    "de": "{0} weitere sind abgelaufen",
+    "fr": "{0} de plus ont expiré",
+    "es": "{0} más han caducado",
+    "ru": "ещё {0} истекли",
+    "pt": "mais {0} expiraram",
+    "ja": "さらに{0}個が期限切れ",
+    "ko": "{0}개 더 만료됨",
+    "zh": "另有{0}个已过期",
+    "zh-TW": "另有{0}個已過期"
   }
 }
