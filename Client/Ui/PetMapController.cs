@@ -668,7 +668,7 @@ public sealed class PetMapController : IDisposable
     }
 
     /// <summary>
-    /// The pets the Black Cloud shop offers on the tabs the player has opened, that he does not own yet (the ones he has are left out).
+    /// The pets the Black Cloud shop offers on the tabs the player has opened, with what he has of them: the ones he lacks first, then by level (the ones he has stay in the list, up to the top level).
     /// The right column names the tab and the price. Without the game's pet list (the meter started after the login) the pets saved at the last login stand in.
     /// </summary>
     private static IReadOnlyList<(Color, string, string, string, bool)> ShopRows(Aion2EntityDirectory? directory, IReadOnlyList<Aion2PetState> states) =>
@@ -684,15 +684,26 @@ public sealed class PetMapController : IDisposable
         foreach (var offer in offers)
         {
             owned.TryGetValue(offer.PetId, out var state);
-            if (state is not null)
+            string status;
+            Color color;
+            if (state is null)
             {
-                continue; // already bought: the list is for what the player still lacks
+                status = loc["PetShop.Missing"];
+                color = Color.FromRgb(0xFF, 0x5A, 0x4F);
+            }
+            else if (state.Level >= Aion2Pets.TopLevel)
+            {
+                status = string.Format(loc["PetFarm.Max"], state.Level);
+                color = Color.FromRgb(0x4C, 0xC8, 0x78);
+            }
+            else
+            {
+                status = string.Format(loc["PetFarm.Level"], state.Level) + $" · {state.Progress}/{Aion2Pets.ProgressNeeded(state.Level)}";
+                color = Color.FromRgb(0x9D, 0xB3, 0xC2);
             }
 
-            string status = loc["PetShop.Missing"];
-            Color color = Color.FromRgb(0xFF, 0x5A, 0x4F);
             string tab = loc[offer.Tab == 0 ? "PetShop.TabSpecial" : "PetShop.TabPet"];
-            rows.Add((0, 0, (color, Aion2Pets.PetName(offer.PetId, loc.Language) ?? $"#{offer.PetId}", status, $"{tab} · {offer.Price:N0}", true)));
+            rows.Add((state is null ? 0 : 1, state?.Level ?? 0, (color, Aion2Pets.PetName(offer.PetId, loc.Language) ?? $"#{offer.PetId}", status, $"{tab} · {offer.Price:N0}", true)));
         }
 
         return rows.OrderBy(r => r.Rank).ThenBy(r => r.Level).Select(r => r.Row).ToList();
