@@ -953,8 +953,9 @@ internal sealed class OpacityPanel : Window
         {
             stack.Children.Insert(1, OpacityPanel.ModeRow(loc, getMode, setMode));
             stack.Children.Insert(2, OpacityPanel.StyleRow(loc));
-            stack.Children.Insert(3, OpacityPanel.ResetRow(loc));
-            stack.Children.Insert(4, OpacityPanel.BossRow(loc));
+            stack.Children.Insert(3, OpacityPanel.ScopeRow(loc));
+            stack.Children.Insert(4, OpacityPanel.ResetRow(loc));
+            stack.Children.Insert(5, OpacityPanel.BossRow(loc));
         }
 
         if (split)
@@ -1048,17 +1049,18 @@ internal sealed class OpacityPanel : Window
     }
 
     /// <summary>How the DPS overlay looks: the compact list or one chip per player (the same choice as in the settings of the DPS meter).</summary>
-    internal static UIElement StyleRow(LocalizationManager loc)
+    internal static UIElement StyleRow(LocalizationManager loc, bool forWidget = false)
     {
         var host = new StackPanel { Margin = new Thickness(0, 0, 0, 8) };
-        host.Children.Add(new TextBlock { Text = loc["Settings.OverlayStyle"], Foreground = OverlayDesigner.Muted, FontSize = 11, Margin = new Thickness(0, 0, 0, 4) });
+        host.Children.Add(new TextBlock { Text = loc[forWidget ? "Designer.WidgetView" : "Settings.OverlayStyle"], Foreground = OverlayDesigner.Muted, FontSize = 11, Margin = new Thickness(0, 0, 0, 4) });
         var chips = new WrapPanel();
-        string[] tags = { "Compact", "Chips", "Own" };
-        string[] names = { loc["Settings.OverlayStyle.Compact"], loc["Settings.OverlayStyle.Chips"], loc["Settings.OverlayStyle.Own"] };
+        string[] tags = forWidget ? new[] { "Compact", "Chips" } : new[] { "Compact", "Chips", "Own" };
+        string[] names = forWidget ? new[] { loc["Settings.OverlayStyle.Compact"], loc["Settings.OverlayStyle.Chips"] } : new[] { loc["Settings.OverlayStyle.Compact"], loc["Settings.OverlayStyle.Chips"], loc["Settings.OverlayStyle.Own"] };
         var buttons = new List<Button>();
         void Mark()
         {
-            string current = MeterSettings.Load().OverlayStyle;
+            var now = MeterSettings.Load();
+            string current = forWidget ? now.WidgetStyleNow : now.OverlayStyle;
             for (int i = 0; i < buttons.Count; i++)
             {
                 bool on = tags[i] == current;
@@ -1075,7 +1077,15 @@ internal sealed class OpacityPanel : Window
             chip.Click += (_, _) =>
             {
                 var s = MeterSettings.Load();
-                s.OverlayStyle = tag;
+                if (forWidget)
+                {
+                    s.WidgetStyle = tag;
+                }
+                else
+                {
+                    s.OverlayStyle = tag;
+                }
+
                 s.Save();
                 Mark();
                 OwnRowView.RaiseModesSaved(); // the overlay takes the look at once
@@ -1106,6 +1116,57 @@ internal sealed class OpacityPanel : Window
         }
 
         return box;
+    }
+
+    /// <summary>Whose damage the meter overlay shows: you, your group or everybody (the widget has its own choice).</summary>
+    internal static UIElement ScopeRow(LocalizationManager loc, bool forWidget = false)
+    {
+        var host = new StackPanel { Margin = new Thickness(0, 0, 0, 8) };
+        host.Children.Add(new TextBlock { Text = loc["Designer.MeterScope"], Foreground = OverlayDesigner.Muted, FontSize = 11, Margin = new Thickness(0, 0, 0, 4) });
+        var chips = new WrapPanel();
+        string[] tags = { "Self", "Group", "All" };
+        string[] names = { loc["Main.FilterSelf"], loc["Main.FilterGroup"], loc["Main.Scope.All"] };
+        var buttons = new List<Button>();
+        void Mark()
+        {
+            var now = MeterSettings.Load();
+            string current = forWidget ? now.MeterScopeWidget : now.MeterScopeOverlay;
+            for (int i = 0; i < buttons.Count; i++)
+            {
+                bool on = tags[i] == current;
+                buttons[i].Background = on ? OverlayDesigner.Orange : OverlayDesigner.Panel;
+                buttons[i].Foreground = on ? OverlayDesigner.Ink : OverlayDesigner.Text;
+            }
+        }
+
+        for (int i = 0; i < tags.Length; i++)
+        {
+            string tag = tags[i];
+            Button chip = OverlayDesigner.Chip(names[i]);
+            chip.Margin = new Thickness(0, 0, 6, 6);
+            chip.Click += (_, _) =>
+            {
+                var s = MeterSettings.Load();
+                if (forWidget)
+                {
+                    s.MeterScopeWidget = tag;
+                }
+                else
+                {
+                    s.MeterScopeOverlay = tag;
+                }
+
+                s.Save();
+                Mark();
+                WidgetKind.RaiseMeterScopeChanged();
+            };
+            buttons.Add(chip);
+            chips.Children.Add(chip);
+        }
+
+        Mark();
+        host.Children.Add(chips);
+        return host;
     }
 
     /// <summary>One line: the switch, the seconds field (open only while the switch is on) and the label; <paramref name="sub"/> is a second, muted line under the label.</summary>

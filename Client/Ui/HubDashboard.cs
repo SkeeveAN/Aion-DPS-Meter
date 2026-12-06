@@ -96,12 +96,25 @@ public static class HubDashboard
     };
 
     /// <summary>The body of one widget, drawn from the live data.</summary>
-    internal static UIElement WidgetBody(string id, DashboardSources src, DateTime now)
+    /// <summary>Set while the body of the live meter is built for an overlay over the game (not for the dashboard): the meter reads its own whose-damage choice then.</summary>
+    internal static bool MeterForOverlay { get; private set; }
+
+    internal static UIElement WidgetBody(string id, DashboardSources src, DateTime now, bool overlay = false)
     {
         var loc = LocalizationManager.Instance;
         switch (id)
         {
-            case "meter": return src.MeterView?.Invoke() ?? new TextBlock { Text = "–" };
+            case "meter":
+                MeterForOverlay = overlay;
+                try
+                {
+                    return src.MeterView?.Invoke() ?? new TextBlock { Text = "–" };
+                }
+                finally
+                {
+                    MeterForOverlay = false;
+                }
+
             case "targetpower": return TargetPowerView.Body(TargetPowerView.Provider?.Invoke(), loc);
             case "ludraguide": return LudraGuideView.Body(LudraGuideView.Provider?.Invoke() ?? Array.Empty<GuideEntry>(), loc, FarmMapView.ForOverlay && (OverlayDesigner.Active || !MeterSettings.Load().WidgetOverlaysLocked));
             case "debuffself": return DebuffSelfView.Body(DebuffSelfView.Provider?.Invoke() ?? Array.Empty<DebuffSelfRow>(), loc, FarmMapView.ForOverlay && (OverlayDesigner.Active || !MeterSettings.Load().WidgetOverlaysLocked));

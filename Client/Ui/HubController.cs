@@ -456,7 +456,29 @@ internal sealed class HubController
         legend.Children.Add(total);
 
         System.Collections.ObjectModel.ObservableCollection<PlayerRow>? sampleRows = sampleWhenEmpty ? MeterSampleRows() : null;
-        var list = new QuietItemsControl { ItemsSource = _h._rows, ItemTemplate = MeterRowTemplates.Compact };
+        // whose rows this view shows (the overlay and the widget each have their own choice): a view of its own on the shared list, so the two never filter each other
+        bool forOverlay = HubDashboard.MeterForOverlay;
+        string scopeNow = ScopeOfView();
+        string ScopeOfView()
+        {
+            var current = MeterSettings.Load();
+            return forOverlay ? current.MeterScopeOverlay : current.MeterScopeWidget;
+        }
+
+        bool InScope(object item)
+        {
+            // with no live source (a stored fight) nobody can be told apart: everything shows
+            if (item is not PlayerRow row || scopeNow is not ("Self" or "Group") || _h._liveSource?.Entities is not { } entities)
+            {
+                return true;
+            }
+
+            return entities.IsLocalPlayer(row.ObjectId) || (scopeNow == "Group" && _h._groupNames.Contains(row.Name));
+        }
+
+        var realView = new System.Windows.Data.CollectionViewSource { Source = _h._rows }.View;
+        realView.Filter = InScope;
+        var list = new QuietItemsControl { ItemsSource = realView, ItemTemplate = MeterRowTemplates.Compact };
         Grid.SetIsSharedSizeScope(list, true);
         list.AddHandler(UIElement.MouseLeftButtonUpEvent, new MouseButtonEventHandler((sender, e) => { if ((e.OriginalSource as FrameworkElement)?.DataContext is PlayerRow row) { _h.Copying.ShowPlayerDetails(row); } }), true);
         var compact = new StackPanel();
@@ -464,20 +486,34 @@ internal sealed class HubController
         compact.Children.Add(legend);
         compact.Children.Add(list);
         // the other look of the DPS overlay: one chip per player
-        var chipList = new QuietItemsControl { ItemsSource = _h._rows, ItemTemplate = MeterRowTemplates.Chip };
+        var chipList = new QuietItemsControl { ItemsSource = realView, ItemTemplate = MeterRowTemplates.Chip };
         var sampleNote = new TextBlock { Text = LocalizationManager.Instance["Hub.Meter.SampleNote"], FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 8, 4, 0), Visibility = Visibility.Collapsed };
         sampleNote.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
         void ChooseRows()
         {
             // with no real rows the sample stands in (only on the page of the meter, not on the widget over the game)
             bool useSample = sampleRows is not null && _h._rows.Count == 0;
-            System.Collections.IEnumerable source = useSample ? sampleRows! : _h._rows;
+            System.Collections.IEnumerable source = useSample ? sampleRows! : realView;
             list.ItemsSource = source;
             chipList.ItemsSource = source;
             sampleNote.Visibility = useSample ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        System.Collections.Specialized.NotifyCollectionChangedEventHandler rowsChanged = (_, _) => ChooseRows();
+        void ApplyScope()
+        {
+            string wanted = ScopeOfView();
+            if (wanted != scopeNow)
+            {
+                scopeNow = wanted;
+                realView.Refresh();
+            }
+        }
+
+        System.Collections.Specialized.NotifyCollectionChangedEventHandler rowsChanged = (_, _) =>
+        {
+            realView.Refresh(); // a new party member may have come in
+            ChooseRows();
+        };
         ChooseRows();
         // the header of the chips: what is fought, how long, the mode, and the legend over the columns the chips share (rank and symbol, name, DPS, total)
         var chipLegend = new Grid { Margin = new Thickness(8, 0, 8, 1) };
@@ -509,7 +545,8 @@ internal sealed class HubController
         string? shown = null;
         void ApplyStyle()
         {
-            string style = MeterSettings.Load().OverlayStyle;
+            var styleSettings = MeterSettings.Load();
+            string style = forOverlay ? styleSettings.OverlayStyle : styleSettings.WidgetStyleNow;
             if (style == shown)
             {
                 return;
@@ -523,12 +560,17 @@ internal sealed class HubController
 
         ApplyStyle();
         var styleTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-        styleTimer.Tick += (_, _) => ApplyStyle();
+        styleTimer.Tick += (_, _) =>
+        {
+            ApplyStyle();
+            ApplyScope();
+        };
 
         // the mode and the look are chosen here, in the overlay designer, directly on the widget - not while the game is played
         var choice = new StackPanel();
         choice.Children.Add(OpacityPanel.ModeRow(LocalizationManager.Instance, () => (int)_h._mode, m => _h.SetMode((AppCore.MeterMode)m)));
-        choice.Children.Add(OpacityPanel.StyleRow(LocalizationManager.Instance));
+        choice.Children.Add(OpacityPanel.StyleRow(LocalizationManager.Instance, !forOverlay));
+        choice.Children.Add(OpacityPanel.ScopeRow(LocalizationManager.Instance, !forOverlay));
         var modeHost = new Border { Child = choice, Margin = new Thickness(4, 10, 4, 4), Visibility = OverlayDesigner.Active ? Visibility.Visible : Visibility.Collapsed };
         Action showMode = () =>
         {
@@ -541,6 +583,7 @@ internal sealed class HubController
         {
             OverlayDesigner.ActiveChanged += showMode;
             WidgetKind.MeterModeChanged += follow;
+            WidgetKind.MeterScopeChanged += ApplyScope;
             _h._rows.CollectionChanged += rowsChanged;
             ChooseRows();
             showMode();
@@ -551,6 +594,7 @@ internal sealed class HubController
         {
             OverlayDesigner.ActiveChanged -= showMode;
             WidgetKind.MeterModeChanged -= follow;
+            WidgetKind.MeterScopeChanged -= ApplyScope;
             _h._rows.CollectionChanged -= rowsChanged;
             styleTimer.Stop();
         };

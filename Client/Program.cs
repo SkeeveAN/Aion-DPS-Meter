@@ -2351,9 +2351,18 @@ internal static class Program
         int mode = 0;
         Ui.WidgetKind.MeterMode = () => mode;
         Ui.WidgetKind.SetMeterMode = m => mode = m;
-        var panel = new Ui.OpacityPanel(Ui.WidgetKind.OverlayPrefix + widget, () => { });
-        var content = (System.Windows.FrameworkElement)panel.Content;
-        panel.Content = null;
+        System.Windows.FrameworkElement content;
+        if (widget == "widget")
+        {
+            content = Ui.DashboardBoard.WidgetSettingsSheet(Ui.LocalizationManager.Instance["Hub.LiveMeter"]); // the gear of the dashboard widget
+        }
+        else
+        {
+            var panel = new Ui.OpacityPanel(Ui.WidgetKind.OverlayPrefix + widget, () => { });
+            content = (System.Windows.FrameworkElement)panel.Content;
+            panel.Content = null;
+        }
+
         var host = new System.Windows.Controls.Border { Background = System.Windows.Media.Brushes.Black, Child = content };
         host.Measure(new System.Windows.Size(600, 1200));
         host.Arrange(new System.Windows.Rect(0, 0, host.DesiredSize.Width, host.DesiredSize.Height));

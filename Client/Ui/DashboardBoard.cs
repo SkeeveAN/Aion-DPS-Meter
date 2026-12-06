@@ -387,6 +387,32 @@ public sealed class DashboardBoard : DockPanel
         FitCanvas();
     }
 
+    /// <summary>The settings of a widget in a small sheet under its gear (the live meter: what it shows, its look, whose damage, the reset and the boss view).</summary>
+    private void ShowWidgetSettings(FrameworkElement gear, Spec widget)
+    {
+        var popup = new Popup { PlacementTarget = gear, Placement = PlacementMode.Bottom, StaysOpen = false, AllowsTransparency = true, PopupAnimation = PopupAnimation.Fade };
+        popup.Child = WidgetSettingsSheet(widget.Title);
+        popup.IsOpen = true;
+    }
+
+    /// <summary>The sheet of the gear of the live meter widget (also drawn into a picture by the render tool).</summary>
+    internal static Border WidgetSettingsSheet(string title)
+    {
+        var loc = LocalizationManager.Instance;
+        var stack = new StackPanel { MinWidth = 300 };
+        stack.Children.Add(new TextBlock { Text = title, Foreground = OverlayDesigner.Text, FontWeight = FontWeights.SemiBold, FontSize = 14, Margin = new Thickness(0, 0, 0, 8) });
+        stack.Children.Add(OpacityPanel.ModeRow(loc, () => WidgetKind.MeterMode?.Invoke() ?? 0, m => WidgetKind.SetMeterMode?.Invoke(m)));
+        stack.Children.Add(OpacityPanel.StyleRow(loc, true));
+        stack.Children.Add(OpacityPanel.ScopeRow(loc, true));
+        stack.Children.Add(OpacityPanel.ResetRow(loc));
+        stack.Children.Add(OpacityPanel.BossRow(loc));
+        return new Border
+        {
+            Child = stack, Background = OverlayDesigner.Navy, BorderBrush = OverlayDesigner.Orange, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10),
+            Padding = new Thickness(14), Margin = new Thickness(8), Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 12, ShadowDepth = 2, Opacity = 0.5 },
+        };
+    }
+
     private void AddFrame(Spec widget)
     {
         var loc = LocalizationManager.Instance;
@@ -423,6 +449,17 @@ public sealed class DashboardBoard : DockPanel
         };
         SetDock(asOverlay, Dock.Right);
         head.Children.Add(asOverlay);
+        // the gear: the settings of this widget (its own, apart from the overlay's)
+        if (widget.Id == "meter")
+        {
+            var gear = new TextBlock { Text = "\uE713", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), Cursor = Cursors.Hand, FontSize = 14, Margin = new Thickness(8, 0, 0, 0), ToolTip = loc["Hub.Dash.WidgetSettings"], VerticalAlignment = VerticalAlignment.Center };
+            gear.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
+            gear.MouseLeftButtonDown += (_, e) => e.Handled = true;
+            gear.MouseLeftButtonUp += (_, _) => ShowWidgetSettings(gear, widget);
+            SetDock(gear, Dock.Right);
+            head.Children.Add(gear);
+        }
+
         if (widget.Opens is { } opens)
         {
             var link = new TextBlock { Text = "↗", Cursor = Cursors.Hand, FontSize = 14, Margin = new Thickness(8, 0, 0, 0) };

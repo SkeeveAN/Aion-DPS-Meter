@@ -35,6 +35,11 @@ public static class WidgetKind
     /// <summary>Makes the meter read its saved settings again (the designer's panel changes the reset and the boss view there; set by the main window).</summary>
     public static Action? ApplyMeterSettings { get; set; }
 
+    /// <summary>The whose-damage choice of the meter overlay was changed (the meter views follow at once).</summary>
+    public static event Action? MeterScopeChanged;
+
+    public static void RaiseMeterScopeChanged() => MeterScopeChanged?.Invoke();
+
     /// <summary>Whether the live meter has any row to show; an empty meter overlay is not drawn at all (set by the main window).</summary>
     public static Func<bool>? MeterHasRows { get; set; }
 
@@ -130,7 +135,7 @@ public static class WidgetKind
                     }
                     else
                     {
-                        _kept = HubDashboard.WidgetBody(_id, _sources, DateTime.Now);
+                        _kept = HubDashboard.WidgetBody(_id, _sources, DateTime.Now, _overlay);
                     }
 
                     _place.Child = _kept;
@@ -139,7 +144,7 @@ public static class WidgetKind
                 return;
             }
 
-            _place.Child = HubDashboard.WidgetBody(_id, _sources, DateTime.Now);
+            _place.Child = HubDashboard.WidgetBody(_id, _sources, DateTime.Now, _overlay);
         }
 
         public void Stop()

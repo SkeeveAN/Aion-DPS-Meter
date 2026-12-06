@@ -533,10 +533,17 @@ public sealed class MeterSettings
     /// <summary>Seconds without damage after which the next fight starts from zero (1 to 600).</summary>
     public int AutoResetSeconds { get; set; } = 10;
 
-    /// <summary>Whose rows the meter shows: "All" (everybody around), "Group" (you and your party) or
-    /// "Corps" (your party and the one it is joined with). Switched in the overlay's header or the
-    /// Mode menu.</summary>
-    public string ViewScope { get; set; } = "Group";
+    /// <summary>Whose rows the live meter overlay shows: "All" (everybody whose damage arrives), "Group" (you and your party) or "Self" (only you). Picked in the overlay designer's panel of the meter.</summary>
+    public string MeterScopeOverlay { get; set; } = "All";
+
+    /// <summary>The same for the live meter widget (its own choice, so the widget may show more than the overlay).</summary>
+    public string MeterScopeWidget { get; set; } = "All";
+
+    /// <summary>The look of the live meter widget: "Compact" or "Chips"; empty = it follows <see cref="OverlayStyle"/> until it is chosen once (the widget has no "Own" look: that one reshapes the rows of the whole meter).</summary>
+    public string WidgetStyle { get; set; } = "";
+
+    /// <summary>The look the live meter widget shows now.</summary>
+    public string WidgetStyleNow => WidgetStyle is "Compact" or "Chips" ? WidgetStyle : OverlayStyle == "Own" ? "Chips" : OverlayStyle;
 
     /// <summary>Goes round all modes: damage, healing, damage taken, All in One, All in One Compact (see AppCore.NextMode).</summary>
     public string HotkeyMode { get; set; } = "Ctrl+Alt+M";

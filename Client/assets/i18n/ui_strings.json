@@ -21839,5 +21839,41 @@
     "pt": "Widget",
     "ja": "ウィジェット",
     "ko": "위젯"
+  },
+  "Designer.MeterScope": {
+    "en": "Whose damage",
+    "de": "Wessen Schaden",
+    "fr": "Dégâts de qui",
+    "es": "Daño de quién",
+    "ru": "Чей урон",
+    "zh": "谁的伤害",
+    "zh-TW": "誰的傷害",
+    "pt": "Dano de quem",
+    "ja": "誰のダメージか",
+    "ko": "누구의 피해"
+  },
+  "Hub.Dash.WidgetSettings": {
+    "en": "Widget settings",
+    "de": "Widget-Einstellungen",
+    "fr": "Réglages du widget",
+    "es": "Ajustes del widget",
+    "ru": "Настройки виджета",
+    "zh": "小部件设置",
+    "zh-TW": "小工具設定",
+    "pt": "Definições do widget",
+    "ja": "ウィジェット設定",
+    "ko": "위젯 설정"
+  },
+  "Designer.WidgetView": {
+    "en": "View",
+    "de": "Ansicht",
+    "fr": "Affichage",
+    "es": "Vista",
+    "ru": "Вид",
+    "zh": "视图",
+    "zh-TW": "檢視",
+    "pt": "Vista",
+    "ja": "表示",
+    "ko": "보기"
   }
 }
