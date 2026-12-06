@@ -65,6 +65,7 @@ public static class SelfCheckAion2
         ok &= RunAion2ActionBarScenario();
         ok &= RunAion2SpeciesScenario();
         ok &= RunAion2CharacterStoreScenario();
+        ok &= RunAion2CharacterSwitchScenario();
         ok &= RunAion2PresetScenario();
         ok &= RunAion2SeenProfileScenario();
         ok &= RunRestartSnapshotScenario();
@@ -1988,10 +1989,50 @@ public static class SelfCheckAion2
         return first && oldFile && emptyAtSwitch && second2 && both && restored && returned;
     }
 
+    /// <summary>A switch to another character: its lists (boards, macros) arrive some seconds before the record that names it. Nothing may be saved or uploaded in that gap
+    /// (the file of the previous character got the new character's boards), and once the record is there everything belongs to the new one.</summary>
+    internal static bool RunAion2CharacterSwitchScenario()
+    {
+        Console.WriteLine("[selftest] Aion 2 character switch (lists before the record):");
+        TimeSpan settled = Aion2EntityDirectory.RecordSettled;
+        try
+        {
+            var directory = new Aion2EntityDirectory();
+            directory.SetLocalCharacter(new Aion2CharacterInfo(331, "Aahz", 6, 45, Array.Empty<Aion2EquippedItem>(), DateTime.Now));
+            directory.SetLocalDaevanion(new[] { new Aion2DaevanionBoard(11, new[] { 110113, 110033 }) });
+            bool sameBefore = directory.ToSaved() is { } own && own.Name == "Aahz" && own.Daevanion.Count == 1;
+
+            // Chumley logs in: his boards come first, his record later (the record of Aahz counts as old by now).
+            Aion2EntityDirectory.RecordSettled = TimeSpan.Zero;
+            Thread.Sleep(5);
+            directory.SetLocalDaevanion(new[] { new Aion2DaevanionBoard(81, new[] { 810113, 810033, 810034 }) });
+            bool gap = directory.LoginPending && directory.ToSaved() is null;
+            directory.SetLocalCharacter(new Aion2CharacterInfo(900, "Chumley", 34, 45, Array.Empty<Aion2EquippedItem>(), DateTime.Now));
+            bool after = !directory.LoginPending && directory.ToSaved() is { Name: "Chumley" } c && c.Daevanion.Count == 1 && c.Daevanion[0].Board == 81 && c.Daevanion[0].Nodes.Count == 3;
+
+            // A fresh record (same login): boards right after it are saved at once.
+            Aion2EntityDirectory.RecordSettled = TimeSpan.FromSeconds(20);
+            var fresh = new Aion2EntityDirectory();
+            fresh.SetLocalCharacter(new Aion2CharacterInfo(331, "Aahz", 6, 45, Array.Empty<Aion2EquippedItem>(), DateTime.Now));
+            fresh.SetLocalDaevanion(new[] { new Aion2DaevanionBoard(11, new[] { 110113 }) });
+            bool freshOk = !fresh.LoginPending && fresh.ToSaved() is { } f && f.Daevanion.Count == 1;
+
+            Console.WriteLine($"  -> the first character is saved as he is: {sameBefore}");
+            Console.WriteLine($"  -> the boards of the next character, before his record, are not saved nor uploaded: {gap}");
+            Console.WriteLine($"  -> with his record the boards are saved under his own name: {after}");
+            Console.WriteLine($"  -> boards right after a fresh record are saved at once: {freshOk}");
+            return sameBefore && gap && after && freshOk;
+        }
+        finally
+        {
+            Aion2EntityDirectory.RecordSettled = settled;
+        }
+    }
+
     /// <summary>The local player's data survives a meter restart: it is written when the game sends it
     /// and read back by the next session, which shows it (marked restored) without making the stale
     /// combat id the local player.</summary>
-    private static bool RunAion2CharacterStoreScenario()
+    internal static bool RunAion2CharacterStoreScenario()
     {
         Console.WriteLine("[selftest] Aion 2 character data kept across restarts:");
         string path = Path.Combine(Path.GetTempPath(), "aiondps-char-" + Guid.NewGuid().ToString("N") + ".json");

@@ -262,6 +262,8 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             int previousId = _explicitLocalId;
             string? previousName = _character?.Name;
             _character = info;
+            _characterAt = DateTime.UtcNow;
+            _loginFramesAt = DateTime.MinValue;
             _explicitLocalId = info.CombatId;
             if (previousId >= 0 && previousId != info.CombatId && previousName == info.Name)
             {
@@ -412,7 +414,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     {
         lock (_gate)
         {
-            if (_character is not { Restored: false } c)
+            if (_character is not { Restored: false } c || LoginPendingLocked())
             {
                 return null;
             }
@@ -452,6 +454,37 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     }
 
     private DateTime _listsAt = DateTime.MinValue;
+
+    // A login of another character sends its lists (settings with the macros, the Daevanion boards) a few seconds BEFORE the character record that names it.
+    // Whatever is saved or uploaded in that gap would carry the new lists under the previous character's name (a twink switch wrote the new character's boards
+    // into the file of the old one). The frames that only a login or zone change sends mark the gap; the record ends it.
+    internal static TimeSpan RecordSettled = TimeSpan.FromSeconds(20); // settable for the self-check only
+    private static readonly TimeSpan LoginGapMax = TimeSpan.FromSeconds(15);
+    private DateTime _characterAt = DateTime.MinValue;
+    private DateTime _loginFramesAt = DateTime.MinValue;
+
+    /// <summary>Login frames of a character that its record has not named yet arrived within the last seconds: the lists do not belong to the record that stands.</summary>
+    public bool LoginPending
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return LoginPendingLocked();
+            }
+        }
+    }
+
+    private bool LoginPendingLocked() => _loginFramesAt != DateTime.MinValue && DateTime.UtcNow - _loginFramesAt < LoginGapMax;
+
+    /// <summary>Call under the lock when a frame that only a login or zone change sends has arrived: it opens the gap, unless the record is fresh (then it is the same login).</summary>
+    private void NoteLoginFrame()
+    {
+        if (_character is { Restored: false } && DateTime.UtcNow - _characterAt > RecordSettled)
+        {
+            _loginFramesAt = DateTime.UtcNow;
+        }
+    }
 
     /// <summary>When the game last sent one of the setup lists (skills, stigmas, presets, gear, action bars) in this run; null when none came yet.</summary>
     public DateTime? LocalListsAt
@@ -1505,6 +1538,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             _macros = macros;
             _macrosAt = DateTime.UtcNow;
             _listsAt = DateTime.UtcNow;
+            NoteLoginFrame();
         }
 
         ActionBarsChanged?.Invoke();
@@ -1797,6 +1831,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         {
             _daevanion = boards;
             _listsAt = DateTime.UtcNow;
+            NoteLoginFrame();
         }
 
         NotifyCharacterChanged();

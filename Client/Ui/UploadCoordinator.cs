@@ -1650,6 +1650,7 @@ internal sealed class UploadCoordinator
             // Only a record the game sent in _h session, for _h very name. What was read back from the file of an
             // earlier session (maybe another character's) goes nowhere until the game sends the real one.
             if (directory.LocalCharacter is not { Restored: false } live
+                || directory.LoginPending // the lists of a login that its record has not named yet are another character's
                 || !string.Equals(live.Name, directory.NameFor(objectId), StringComparison.OrdinalIgnoreCase))
             {
                 return null;

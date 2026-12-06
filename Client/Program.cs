@@ -444,6 +444,16 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 0 && args[0] == "aion2-character-selftest")
+        {
+            // only the character data checks (what is saved, and when, across a switch of character), no window
+            Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });
+            bool charOk = Combat.SelfCheckAion2.RunAion2CharacterStoreScenario() & Combat.SelfCheckAion2.RunAion2CharacterSwitchScenario();
+            Console.WriteLine(charOk ? "[selftest] CHARACTER CHECKS PASSED" : "[selftest] CHARACTER CHECKS FAILED");
+            Environment.Exit(charOk ? 0 : 1);
+            return;
+        }
+
         if (args.Length > 0 && args[0] == "aion2-buff-selftest")
         {
             // only the buff-upload check, no window (the full selftest builds overlays)

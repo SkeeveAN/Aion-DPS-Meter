@@ -163,7 +163,13 @@ public sealed class Aion2PacketCombatSource : ICombatSource
             if (_entities.ToSaved() is { } snapshot)
             {
                 Aion2CharacterStore.Save(path, snapshot);
+                return;
             }
+        }
+
+        if (_entities.LoginPending)
+        {
+            ScheduleCharacterSave(); // the lists of a login stand before the record that names them: try again when it is there
         }
     }
 
