@@ -32,6 +32,9 @@ public static class WidgetKind
 
     public static Action<int>? SetMeterMode { get; set; }
 
+    /// <summary>Makes the meter read its saved settings again (the designer's panel changes the reset and the boss view there; set by the main window).</summary>
+    public static Action? ApplyMeterSettings { get; set; }
+
     /// <summary>Whether the live meter has any row to show; an empty meter overlay is not drawn at all (set by the main window).</summary>
     public static Func<bool>? MeterHasRows { get; set; }
 

@@ -325,13 +325,12 @@ public sealed class DashboardBoard : DockPanel
         ReleasePages();
     }
 
-    /// <summary>The standard dashboard: the live meter, what is to do today, game and character, the figures and the last boss fight.</summary>
+    /// <summary>The standard dashboard: the live meter, what is to do today, the figures and the last boss fight.</summary>
     private static Dictionary<string, DashboardPlace> FirstLayout() => new()
     {
         ["meter"] = new DashboardPlace { X = 10, Y = 10, W = 390, H = 250 },
         ["todo"] = new DashboardPlace { X = 410, Y = 10, W = 270, H = 250 },
-        ["connection"] = new DashboardPlace { X = 10, Y = 270, W = 390, H = 170 },
-        ["figures"] = new DashboardPlace { X = 410, Y = 270, W = 270, H = 170 },
+        ["figures"] = new DashboardPlace { X = 10, Y = 270, W = 390, H = 170 },
         ["last"] = new DashboardPlace { X = 10, Y = 450, W = 390, H = 190 },
         ["targetpower"] = new DashboardPlace { X = 410, Y = 450, W = 330, H = 110 },
     };
@@ -602,7 +601,7 @@ public sealed class DashboardBoard : DockPanel
     private static string[] TemplateIds(string key) => key switch
     {
         "combat" => new[] { "meter", "last", "figures", "page:best", "bosses", "soon" },
-        "character" => new[] { "connection", "todo", "page:profile", "page:attributes", "page:stats", "page:skills" },
+        "character" => new[] { "todo", "page:profile", "page:attributes", "page:stats", "page:skills" },
         "stream" => new[] { "meter", "last", "figures", "drops", "page:stream" },
         _ => Array.Empty<string>(),
     };

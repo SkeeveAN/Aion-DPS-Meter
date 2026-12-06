@@ -953,6 +953,8 @@ internal sealed class OpacityPanel : Window
         {
             stack.Children.Insert(1, OpacityPanel.ModeRow(loc, getMode, setMode));
             stack.Children.Insert(2, OpacityPanel.StyleRow(loc));
+            stack.Children.Insert(3, OpacityPanel.ResetRow(loc));
+            stack.Children.Insert(4, OpacityPanel.BossRow(loc));
         }
 
         if (split)
@@ -1092,6 +1094,98 @@ internal sealed class OpacityPanel : Window
         };
         host.Unloaded += (_, _) => WidgetKind.MeterModeChanged -= Mark;
         return host;
+    }
+
+    /// <summary>The on/off switch of the settings (orange track, knob), not a tick box.</summary>
+    private static CheckBox Switch(bool on, string? tip)
+    {
+        var box = new CheckBox { IsChecked = on, VerticalAlignment = VerticalAlignment.Center, ToolTip = tip };
+        if (Application.Current?.TryFindResource("SettingsSwitch") is Style style)
+        {
+            box.Style = style;
+        }
+
+        return box;
+    }
+
+    /// <summary>One line: the switch, the seconds field (open only while the switch is on) and the label; <paramref name="sub"/> is a second, muted line under the label.</summary>
+    private static UIElement SecondsRow(string label, string? sub, string tip, bool isOn, int seconds, int min, Action<bool, int> save)
+    {
+        var grid = new Grid { Margin = new Thickness(0, 2, 0, 8) };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var check = Switch(isOn, tip);
+        check.Margin = new Thickness(-12, 0, 0, 0); // the switch's own gap in front of its label is not wanted here
+        var box = new TextBox
+        {
+            Margin = new Thickness(0, 0, 12, 0), BorderThickness = new Thickness(0), Background = Brushes.Transparent, VerticalContentAlignment = VerticalAlignment.Center, HorizontalContentAlignment = HorizontalAlignment.Right,
+            MaxLength = 3, Text = Math.Clamp(seconds, min, 600).ToString(), Foreground = OverlayDesigner.Text, CaretBrush = OverlayDesigner.Text, ToolTip = tip,
+        };
+        // the "s" sits inside the field, fixed: it is not part of the text (as in the settings)
+        var field = new Border
+        {
+            Width = 52, Height = 24, Margin = new Thickness(12, 0, 12, 0), CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1), Background = OverlayDesigner.Panel, BorderBrush = OverlayDesigner.Line,
+            Child = new Grid { Children = { new TextBlock { Text = "s", Margin = new Thickness(0, 0, 6, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false, Foreground = OverlayDesigner.Text }, box } },
+        };
+        var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        texts.Children.Add(new TextBlock { Text = label, Foreground = OverlayDesigner.Text, TextWrapping = TextWrapping.Wrap, ToolTip = tip });
+        if (sub is not null)
+        {
+            texts.Children.Add(new TextBlock { Text = sub, Foreground = OverlayDesigner.Muted, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 1, 0, 0), ToolTip = tip });
+        }
+
+        Grid.SetColumn(field, 1);
+        Grid.SetColumn(texts, 2);
+        void Apply()
+        {
+            bool on = check.IsChecked == true;
+            box.IsEnabled = on;
+            field.Opacity = on ? 1 : 0.5;
+        }
+
+        void Save()
+        {
+            Apply();
+            save(check.IsChecked == true, int.TryParse(box.Text, out int v) ? Math.Clamp(v, min, 600) : 10);
+        }
+
+        Apply();
+        box.PreviewTextInput += (_, e) => e.Handled = !e.Text.All(char.IsAsciiDigit);
+        box.TextChanged += (_, _) => Save();
+        check.Click += (_, _) => Save();
+        grid.Children.Add(check);
+        grid.Children.Add(field);
+        grid.Children.Add(texts);
+        return grid;
+    }
+
+    /// <summary>The meter starts from zero after this many seconds without damage: the same line and the same values as in the settings.</summary>
+    internal static UIElement ResetRow(LocalizationManager loc)
+    {
+        var settings = MeterSettings.Load();
+        return SecondsRow(loc["Settings.AutoReset"], null, loc["Settings.AutoReset.Tooltip"], settings.AutoResetEnabled, settings.AutoResetSeconds, 1, (on, seconds) =>
+        {
+            var s = MeterSettings.Load();
+            s.AutoResetEnabled = on;
+            s.AutoResetSeconds = seconds;
+            s.Save();
+            WidgetKind.ApplyMeterSettings?.Invoke();
+        });
+    }
+
+    /// <summary>The meter follows the boss being fought, and shows the whole session again after the seconds in the field: the same values as in the settings.</summary>
+    internal static UIElement BossRow(LocalizationManager loc)
+    {
+        var settings = MeterSettings.Load();
+        return SecondsRow(loc["Designer.BossOnly"], loc["Designer.BossBack"], loc["Settings.AutoBossView.Tooltip"], settings.AutoBossView, settings.AutoBossSeconds, 0, (on, seconds) =>
+        {
+            var s = MeterSettings.Load();
+            s.AutoBossView = on;
+            s.AutoBossSeconds = seconds;
+            s.Save();
+            WidgetKind.ApplyMeterSettings?.Invoke();
+        });
     }
 
     private static readonly string[] BackColors = { "#000000", "#0E1820", "#1B3142", "#2B1B3D", "#3D1B1B", "#1B3D26", "#3D361B", "#FFFFFF" };

@@ -301,6 +301,12 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "render-designer-panel")
+        {
+            RunRenderDesignerPanel(args[1], args.Length > 2 ? args[2] : "meter"); // the right-click panel of the overlay designer (no window)
+            return;
+        }
+
         if (args.Length > 1 && args[0] == "render-farmmap")
         {
             RunRenderFarmMap(args[1], args.Skip(2).ToArray()); // the farm map pictures of the saved character (no window)
@@ -2330,6 +2336,38 @@ internal static class Program
         }
 
         Console.WriteLine("render-farmview: wrote " + path);
+        Environment.Exit(0);
+    }
+
+    /// <summary>Picture of the designer's right-click panel of an overlay ("meter" = the live meter widget); nothing is shown or saved.</summary>
+    private static void RunRenderDesignerPanel(string path, string widget)
+    {
+        var app = new System.Windows.Application();
+        app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+        var settings = Ui.MeterSettings.Load();
+        Ui.LocalizationManager.Instance.Language = Environment.GetEnvironmentVariable("AIONDPS_LANG") ?? "de";
+        Ui.ThemeManager.Apply(app, settings);
+        Ui.AppCore.Headless = true;
+        int mode = 0;
+        Ui.WidgetKind.MeterMode = () => mode;
+        Ui.WidgetKind.SetMeterMode = m => mode = m;
+        var panel = new Ui.OpacityPanel(Ui.WidgetKind.OverlayPrefix + widget, () => { });
+        var content = (System.Windows.FrameworkElement)panel.Content;
+        panel.Content = null;
+        var host = new System.Windows.Controls.Border { Background = System.Windows.Media.Brushes.Black, Child = content };
+        host.Measure(new System.Windows.Size(600, 1200));
+        host.Arrange(new System.Windows.Rect(0, 0, host.DesiredSize.Width, host.DesiredSize.Height));
+        host.UpdateLayout();
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(host.DesiredSize.Width), (int)Math.Ceiling(host.DesiredSize.Height), 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(host);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using (var file = File.Create(path))
+        {
+            encoder.Save(file);
+        }
+
+        Console.WriteLine("render-designer-panel: wrote " + path);
         Environment.Exit(0);
     }
 

@@ -21791,5 +21791,53 @@
     "ko": "{0}개 더 만료됨",
     "zh": "另有{0}个已过期",
     "zh-TW": "另有{0}個已過期"
+  },
+  "Designer.BossOnly": {
+    "en": "Show only damage on the current boss",
+    "de": "Nur Schaden auf den aktuellen Boss anzeigen",
+    "fr": "Afficher uniquement les dégâts sur le boss actuel",
+    "es": "Mostrar solo el daño al jefe actual",
+    "ru": "Показывать только урон по текущему боссу",
+    "zh": "仅显示对当前首领的伤害",
+    "zh-TW": "僅顯示對目前首領的傷害",
+    "pt": "Mostrar apenas o dano no chefe atual",
+    "ja": "現在のボスへのダメージのみ表示",
+    "ko": "현재 보스에 대한 피해만 표시"
+  },
+  "Designer.BossBack": {
+    "en": "Keep showing for:",
+    "de": "Anzeige halten für:",
+    "fr": "Garder l’affichage pendant :",
+    "es": "Mantener la vista durante:",
+    "ru": "Держать на экране:",
+    "zh": "保持显示:",
+    "zh-TW": "保持顯示:",
+    "pt": "Manter a exibição por:",
+    "ja": "表示を保持:",
+    "ko": "표시 유지:"
+  },
+  "Network.ShowIn": {
+    "en": "Show in overlay / widget",
+    "de": "In Overlay / Widget anzeigen",
+    "fr": "Afficher dans l’overlay / le widget",
+    "es": "Mostrar en overlay / widget",
+    "ru": "Показывать в оверлее / виджете",
+    "zh": "在悬浮窗 / 小部件中显示",
+    "zh-TW": "在懸浮視窗 / 小工具中顯示",
+    "pt": "Mostrar no overlay / widget",
+    "ja": "オーバーレイ / ウィジェットに表示",
+    "ko": "오버레이 / 위젯에 표시"
+  },
+  "Network.ColWidget": {
+    "en": "Widget",
+    "de": "Widget",
+    "fr": "Widget",
+    "es": "Widget",
+    "ru": "Виджет",
+    "zh": "小部件",
+    "zh-TW": "小工具",
+    "pt": "Widget",
+    "ja": "ウィジェット",
+    "ko": "위젯"
   }
 }

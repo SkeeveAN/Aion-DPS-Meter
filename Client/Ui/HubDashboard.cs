@@ -76,7 +76,6 @@ public static class HubDashboard
     internal static readonly Widget[] Widgets =
     {
         new("meter", "Hub.LiveMeter", null, 390, 220, true),
-        new("connection", "Hub.Dash.Connection", null, 420, 170, false),
         new("todo", "Hub.Dash.TodoTitle", "checklist", 420, 260, false),
         new("soon", "Hub.Dash.Soon", "timetable", 520, 290, false),
         new("bosses", "Settings.Nav.Boss", "boss", 520, 250, false),
@@ -111,7 +110,6 @@ public static class HubDashboard
             case ClockView.LocalId or ClockView.ServerId: return ClockView.Body(id, loc);
             case "farmmap": return FarmMapView.Body();
             case "farmlegend": return FarmMapView.LegendBody();
-            case "connection": return Connection(src.Status(), loc);
             case "todo": return Todo(loc, src.OpenTool);
             case "soon":
             {
@@ -167,24 +165,6 @@ public static class HubDashboard
         var tag = new TextBlock { Text = "◈ " + LocalizationManager.Instance["Hub.Mock"], FontSize = 11, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) };
         tag.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Accent");
         return tag;
-    }
-
-    private static UIElement Connection(HubStatus status, LocalizationManager loc)
-    {
-        var stack = new StackPanel();
-        stack.Children.Add(Line(loc["Hub.Dash.Game"], status.GameOn ? loc["Hub.GameOn"] : loc["Hub.GameOff"], false, status.GameOn ? "Brush.Heal" : "Brush.TextMuted"));
-        stack.Children.Add(Line(loc["Hub.Dash.Character"], status.CharacterName ?? loc["Hub.NoCharacter"]));
-        if (status.ClassName is { Length: > 0 })
-        {
-            stack.Children.Add(Line(loc["Hub.Dash.Class"], status.ClassName));
-        }
-
-        if (status.Server is { Length: > 0 })
-        {
-            stack.Children.Add(Line(loc["Hub.Dash.Server"], status.Server));
-        }
-
-        return stack;
     }
 
     /// <summary>The checklist widget: the elements of the checklist that the player switched on there (the small switch in front of each element); by default the Odyle energy and the four entry counters.</summary>
