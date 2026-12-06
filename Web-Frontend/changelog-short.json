@@ -1,942 +1,942 @@
 {
-  "Protocol check: the meter now always watches whether the game keeps sending damage and cast data, and when a fight goes on but one of them stays silent for two minutes (a game update moved it) the status row says \"Missing: damage\" with a tooltip that explains it, instead of showing wrong numbers without a word; families seen in earlier sessions count from the first minute, hit points and effects are not reported because the game sends hit points only for a target you have (12 false alarms in 1,850 half-minute windows of real play before they were left out); idea from the break check of dr89mh/aion2-cube-radar": {
-    "en": "Protocol check: the status row warns \"Missing: damage\" when the game stops sending data",
-    "de": "Protokoll-Prüfung: Die Statuszeile warnt „Fehlt: Schaden“, wenn das Spiel Daten nicht mehr sendet"
-  },
-  "Stagger share: the tool credits every player with the part of a boss's stagger bar they brought down, by matching the bar's readings to the hits in the order the game sends them (the game's own drop per skill, 3,329 skills from the client's tables, checked against 109 skills seen in recordings, with the buff that raises a drop by half allowed for); on five recordings 97 % of the bar's fall is credited to a hit, a fall no hit explains stays unassigned instead of being guessed; the share and the bar's total go along with a boss fight upload; new test mode aion2-stagger-check": {
-    "en": "Stagger share: every player is credited with the part of the bar they brought down",
-    "de": "Stagger-Anteil: Jedem Spieler wird sein Teil des Balkens gutgeschrieben"
-  },
-  "Privacy dialog: the third point of the client's privacy text now says what the website's privacy page says about a boss-fight upload (the damage in steps of 5 seconds, the damage to other monsters, the damage taken, the times dead and the stagger share), in all ten languages; the privacy decision keeps its version Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>": {
-    "en": "Privacy dialog: names what a boss fight upload carries",
-    "de": "Datenschutz-Dialog: nennt, was ein Bosskampf-Upload enthält"
-  },
-  "Client: a world boss upload goes out zipped (80 KB instead of 600 KB), gets 60 s instead of 15 s, and one that failed for a reason that may pass (connection, timeout, busy server) is tried again after 90 s, up to three times": {
-    "en": "World boss upload goes out zipped and is tried again after a failure",
-    "de": "Weltboss-Upload geht gezippt raus und wird nach einem Fehler wiederholt"
-  },
-  "Stagger share: the boss's own start-of-fight hit (skill 1000007, 500 million on itself, which lowers the bar by 360 or by half of a smaller bar) is no longer counted as a fall to be shared out, so on five recordings 99.4 % of the bar's fall is credited to a hit (97.0 % before: that one fall made up four fifths of the gap); the test mode aion2-stagger-check can say why a fall stays unassigned (--why) Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>": {
-    "en": "Stagger share: the boss's own start hit is no longer counted",
-    "de": "Stagger-Anteil: Der Starttreffer des Bosses zählt nicht mehr mit"
-  },
-  "Client: clicking Expert in the stat calculator no longer crashes the tool (the note under \"Take from the fight\" and the two result figures were put into the rebuilt page while still sitting in the old one)": {
-    "en": "Fix: Expert in the stat calculator no longer crashes the tool",
-    "de": "Fix: „Experte“ im Stat-Rechner bringt das Tool nicht mehr zum Absturz"
-  },
-  "Checklist: the mandatory tasks count goes back to 0 (shown as ~0 / 5) after the daily reset at 09:00 German time, and the first login of a day no longer takes yesterday's count; after Stacy's fork": {
-    "en": "Checklist: the mandatory tasks count resets after the daily reset",
-    "de": "Checkliste: Der Pflichtaufgaben-Zähler wird nach dem täglichen Reset zurückgesetzt"
-  },
-  "Hidden Cubes: a cube that goes out of sight keeps being remembered and plays its own falling sound (so you hear you walk the wrong way), the approach sound now rises from 100 m (the game announces a cube at about 100 m, not 40 to 60 m) and its rhythm goes on for 8 s between two position reports, cubes carry their height and creation time, the open frame 3836 is read; findings from the open source project dr89mh/aion2-cube-radar (github.com/dr89mh/aion2-cube-radar), checked against our own recordings": {
-    "en": "Hidden Cubes: a cube out of sight is remembered and has its own sound",
-    "de": "Hidden Cubes: Ein Cube außer Sicht bleibt gemerkt und hat einen eigenen Ton"
-  },
-  "Dummy test: choose up to 4 runs to compare against a reference of your own, each run shows note, length, total damage, DPS (pauses left out) and iDPS (pauses count) and its target, only runs of the same length at a training dummy compare, a red waste bin deletes a run, the fields of the setup row are uniform; the dummy names are Stacy's, from her fork": {
-    "en": "Dummy test: compare up to 4 runs with a reference of your own",
-    "de": "Dummy-Test: Bis zu 4 Läufe mit eigener Referenz vergleichen"
-  },
-  "Dummy test: the comparison says whether a difference is real: the iDPS change against the noise of the hits, and per skill the plain hit (crit, double and perfect hits brought back to it) with a 95 % range and a verdict; the statistics and the approach are Stacy's, from her fork": {
-    "en": "Dummy test: the comparison says whether a difference is real",
-    "de": "Dummy-Test: Der Vergleich sagt, ob ein Unterschied echt ist"
-  },
-  "Timetable: the spacetime rift runs on the European clock (Europe/Berlin), so it stays at 14:00, 17:00, 20:00, 23:00 ... through the change to winter time instead of moving an hour with UTC; an event can now have its own time zone": {
-    "en": "Timetable: the spacetime rift runs on the European clock",
-    "de": "Timetable: Der Raumzeit-Riss läuft auf der europäischen Uhr"
-  },
-  "Dummy test: each run keeps the skill levels the game showed, the comparison names the skills whose level differs and shows what a level is worth (the plain hit per level, about how much iDPS); the game's skill entries are read so a changed level is known at once, and saved runs keep their hit kinds; after Stacy's fork": {
-    "en": "Dummy test: runs keep their skill levels, the comparison shows what a level is worth",
-    "de": "Dummy-Test: Läufe merken sich die Skill-Stufen, der Vergleich zeigt den Wert einer Stufe"
-  },
-  "Timetable: all events (battlefield, Shugo festival, air raid, Abyss raid, Abyss bosses, Nahma) run on the European clock like the spacetime rift, so they keep their hour through the change to winter time instead of moving an hour with UTC": {
-    "en": "Timetable: all events run on the European clock",
-    "de": "Timetable: Alle Events laufen auf der europäischen Uhr"
-  },
-  "Timetable: the Abyss raid (Artifact Siege) follows the game's weekly rule (Mon, Thu, Sat 21:00, from the client's event table) instead of a list of dates that ended on 31 December": {
-    "en": "Timetable: the Abyss raid follows the game's weekly rule",
-    "de": "Timetable: Der Abyss-Raid folgt der Wochenregel des Spiels"
-  },
-  "Assist: the time left of a cooldown is calculated from the speed each skill's own number falls at (measured from its last numbers, so stones, stats and Daevanion are included) instead of one fixed factor, which cuts the average error from about 24 to 16 percent; the \"~\" and its note stay because the speed still varies a little during a cooldown": {
-    "en": "Assist: cooldown times are calculated from each skill's own speed",
-    "de": "Assist: Abklingzeiten werden aus der Geschwindigkeit jedes Skills berechnet"
-  },
-  "Timetable: the event times come from aiondps.com (/api/schedule), so a changed time is changed there and the client needs no new release; the client keeps the last answer and falls back to the table it ships with": {
-    "en": "Timetable: the event times come from aiondps.com",
-    "de": "Timetable: Die Event-Zeiten kommen von aiondps.com"
-  },
-  "Timetable: the server gives the clock of the player's region (?region=, from the own server's id): the spacetime rift runs on New York time in NA East and Los Angeles time in NA West, everything else stays on the European clock until its region is verified": {
-    "en": "Timetable: the server gives the clock of your region",
-    "de": "Timetable: Der Server liefert die Uhr deiner Region"
-  },
-  "Website: the encounter page gets a damage curve (cumulative boss damage of the group with the damage of each 5 seconds and the boss's health), boss and add damage with the time each player was alive, damage taken by source and skill, and how much of each effect's time the player was dead or without action; the pull comparison explains two pulls by deaths, time alive, boss as target, effect time with action and both damage curves; every new figure carries a data-quality badge (reliable, derived, estimated, not available)": {
-    "en": "Website: the encounter page gets a damage curve and new analyses",
-    "de": "Webseite: Die Kampfseite bekommt eine Schadenskurve und neue Auswertungen"
-  },
-  "Upload: a boss fight also sends what the new analysis on the website needs for each player (the damage on the boss in 5-second slices, the damage on adds, the time spent dead and the damage taken by source and skill), nothing else about the player": {
-    "en": "Upload: a boss fight also sends the data of the new analysis",
-    "de": "Upload: Ein Bosskampf sendet auch die Daten der neuen Auswertung"
-  },
-  "Titles: the 18 achievement titles of the G_ rows (Journey's Path and others) get their names, they showed as Title 13051004 on profiles": {
-    "en": "Titles: 18 achievement titles get their names",
-    "de": "Titel: 18 Erfolgstitel bekommen ihre Namen"
-  },
-  "Windows: the X and the minimize line of the title bars are drawn with room for their stroke, so the cross is no longer cut off on some display scalings": {
-    "en": "Windows: the X and the minimize line are no longer cut off",
-    "de": "Fenster: X und Minimieren-Strich werden nicht mehr abgeschnitten"
-  },
-  "Windows: the tools window stays on its second monitor when another tool is chosen (it was pulled back to the first monitor); a saved place on a monitor that is not connected puts the window on monitor 1 and asks once whether to overwrite the saved places or keep them for the next start": {
-    "en": "Windows: the tools window stays on its second monitor",
-    "de": "Fenster: Das Tools-Fenster bleibt auf dem zweiten Monitor"
-  },
-  "Tools: pop out button right of the overlay switch shows a tool in a window of its own that can go anywhere, also on a second monitor; place and open state are kept and the windows come back at the next start": {
-    "en": "Tools: the pop out button shows a tool in a window of its own",
-    "de": "Tools: Der Pop-out-Knopf zeigt ein Tool in einem eigenen Fenster"
-  },
-  "Update window: the question about an update is now the meter's own themed window over the meter (560 px wide, the card inside the main window had no room), it lists what changed since the installed version from aiondps.com (a block per release, newest first, one short line per change, releases beyond the third folded up), also in restricted mode as it belongs to the permission to update; new picture mode render-updatewindow": {
-    "en": "Update window: the update question is its own window with the list of changes",
-    "de": "Update-Fenster: Die Update-Frage ist ein eigenes Fenster mit der Liste der Änderungen"
-  },
-  "Privacy: the privacy page (section 11) and the client's privacy dialog, in all ten languages, say that the update window asks aiondps.com for the changes of the new version (only the installed and the offered version number and the language), also when the upload consent is declined; the consent keeps its version 2": {
-    "en": "Privacy: the privacy texts name the update window's request to aiondps.com",
-    "de": "Datenschutz: Die Texte nennen die Abfrage des Update-Fensters bei aiondps.com"
-  },
-  "10 vs 10 arena: the overlay shows all twenty players and colours them by the game's own team colour, Team Red muted red and Team Blue muted blue (a stripe at the row's edge, the class colour as a thin bar at its foot), in the chips and the compact overlay and in the window's list, with the damage of each team under the compact overlay; the teams are read from the fight's start frame, so it is right whichever colour you are in": {
-    "en": "10 vs 10 arena: all 20 players shown, coloured by the game's team colour",
-    "de": "10-gegen-10-Arena: alle 20 Spieler sichtbar, in der Teamfarbe des Spiels"
-  },
-  "Backend: /api/data/manifest and /api/data/file deliver the data files of Client/assets (aion2 and the interface texts, with SHA-256, size and layout number) to the client, so new data needs no client release; tests keep the privacy text of client and website and the tables of client and backend the same, the missing item and effect icons of the backend are copied into the client set": {
-    "en": "",
-    "de": ""
-  },
-  "Data from the server: the client runs from the data set it ships and takes newer files (tables, names, texts, map tiles, protocol tables) from aiondps.com into its data folder at the start and every two hours, also without the upload consent; new maps (names, zones, groups of the pet settings) and instances need no code any more; selftest and the console mode data-refresh": {
-    "en": "Data from the server: tables, names, texts and maps update without a release",
-    "de": "Daten vom Server: Tabellen, Namen, Texte und Karten ohne Release aktualisieren"
-  },
-  "Picture mode render-updatewindow draws the window with the dark buttons of the real client (a hidden main window gives it the control styles)": {
-    "en": "",
-    "de": ""
-  },
-  "Skill names: the table of the client and the one of the backend are one file again (the backend's texts, rebuilt from the client's text tables on 26 October, win; the two keys of Kromede's Wall of Fire and three new ones are kept), and a test keeps them equal": {
-    "en": "Skill names: client and backend tables are one file again",
-    "de": "Skill-Namen: Tabellen von Client und Backend sind wieder eine Datei"
-  },
-  "Players with a two-letter name (\"sh\") are recognised: the \"player appeared\" frame was only read for names of three letters or more, so such a player stayed \"Player #id\" in the overlay for the whole run": {
-    "en": "Players with a two-letter name are recognised",
-    "de": "Spieler mit zweibuchstabigem Namen werden erkannt"
-  },
-  "The Arcana tab shows the second arcana set \"Magic Armor\" (Chalice and Mirror of Magic: 2 pieces restore MP at 20 % or less, 4 pieces +1,000 PvE Defense at MP >= 50 %) next to \"Primal Vigor\"; with two sets the set cards and the Lord values sit side by side in one row": {
-    "en": "Arcana: the second set \"Magic Armor\" is shown",
-    "de": "Arcana: der zweite Satz \"Magische Rüstung\" wird angezeigt"
-  },
-  "The own combat power and item level from the legion list of the login go online with the profile (with the setting for other players' profiles also those of the legion's members), and the website shows them instead of NC's lagging page while NC still shows its old value": {
-    "en": "Combat power and item level from the legion list go online with the profile",
-    "de": "Kampfkraft und Gegenstandsstufe aus der Legionsliste gehen mit dem Profil online"
-  },
-  "The lord values in the character window of the client are drawn like in the game and on the website: lords on the double ring turned by half a step, big symbols for the six main attributes with spokes and a star in the middle, readable names, colours following the chosen theme": {
-    "en": "Character window: the lord values look like in the game",
-    "de": "Charakter-Fenster: Die Lord-Werte sehen aus wie im Spiel"
-  },
-  "Skill bars: the player page shows the action bar of every skill preset (the game's twelve slots, with the skills that step in when the first one is not ready) in one row with Active, Passive and Stigma, all presets list their skills in the game's own order, and the client reads the bars at login and sends them with the profile": {
-    "en": "Skill bars: the player page shows each preset's action bar",
-    "de": "Skill-Leisten: Die Spielerseite zeigt die Aktionsleiste jedes Presets"
-  },
-  "The combat power of the party's members is read from the party list and shown behind the name in the overlay (switch in the settings), saved with character and server id in session files and sent with the fight; the privacy text names it": {
-    "en": "Overlay: the party members' combat power behind the name (switch in the settings); character and server id in saved session files",
-    "de": "Overlay: Die Kampfkraft der Gruppenmitglieder hinter dem Namen (Schalter in den Einstellungen); Charakter- und Server-ID in gespeicherten Sitzungsdateien"
-  },
-  "Client patch 11.11. data: Fire Temple [Hard] and Fierce Horn Cave [Hard] bosses rage after 240 s (was 300 s) and need item level 2800, the Reforged Abyss time limit is 120 minutes (was 60); the data readers work with the versioned key manifest of the new client": {
-    "en": "Fire Temple and Horn Cave Hard: boss rage 240 s, item level 2800",
-    "de": "Feuertempel und Grimmhorn Schwer: Boss tobt nach 240 s, Gegenstandsstufe 2800"
-  },
-  "The new interface of the program - a dashboard you arrange yourself (widgets, several boards), one window with a Tools menu for everything (live meter, sessions, comparison, replay, character with stats card, checklist, boss fight with enemy alert, interactive maps, Twitch Drops, announcements, server status, settings per tool), an overlay designer where every overlay and widget has its own gear (opacity, text strength, background colour, dock and grid), and a history database for characters, checklist and field boss times": {
-    "en": "New interface: dashboard with widgets, one window with a Tools menu, overlay designer, history database",
-    "de": "Neue Oberfläche: Dashboard mit Widgets, ein Fenster mit Tools-Menü, Overlay-Designer, Verlaufsdatenbank"
-  },
-  "Checklist: the three Abyss Corridors (Sulfur Tree Island, Archipelago of Siel's Wings, Reshanta's Root) show whether the character has been in each since the Thursday and Saturday 21:30 reset": {
-    "en": "Checklist: the three Abyss Corridors show where you have been since the reset",
-    "de": "Checkliste: die drei Abysskorridore zeigen, wo du seit dem Reset warst"
-  },
-  "Checklist: the season mission points of the week showed 0 because three tickets of our own shared one id (the pet auto-loot ticket overwrote them each login); the points and the server Odyle purchases have their own ids now": {
-    "en": "Checklist: the week's season mission points no longer show 0",
-    "de": "Checkliste: Saisonmissions-Punkte der Woche zeigen nicht mehr 0"
-  },
-  "the checklist shows the three Abyss Corridors (which you have been in since the Thursday and Saturday 21:30 reset), and the season mission points of the week are shown again (they stayed at 0)": {
-    "en": "Checklist: Abyss Corridors, season points fixed",
-    "de": "Checkliste: Abysskorridore, Saisonpunkte repariert"
-  },
-  "Checklist: the Abyss join tells which corridors are open for the character (a corridor that gets no time is shown as unavailable), partly used or used-up corridors count as entered, and below level 45 there are no corridor rows and no Abyss scroll": {
-    "en": "Checklist: the Abyss join shows which corridors are open or unavailable",
-    "de": "Checkliste: Abyss-Beitritt zeigt, welche Korridore offen oder nicht verfügbar sind"
-  },
-  "the checklist remembers at the Abyss join which Abyss Corridors are open for each character until the next reset (Thursday and Saturday 21:30), and shows a closed one as unavailable": {
-    "en": "Checklist: open Abyss Corridors are remembered until the reset",
-    "de": "Checkliste: offene Abysskorridore bis zum Reset gemerkt"
-  },
-  "Checklist: the entries of Shugofesta, the Dimensional Invasion and the daily dungeon are one counter for the whole account, so every character of the account shows the reading seen last": {
-    "en": "Checklist: Shugofesta, Invasion and daily dungeon count per account",
-    "de": "Checkliste: Shugofesta, Invasion, Täglicher Dungeon gelten pro Account"
-  },
-  "Shugofesta, the Dimensional Invasion and the daily dungeon count for the whole account on the checklist": {
-    "en": "Checklist: entries counted per account",
-    "de": "Checkliste: Einträge pro Account gezählt"
-  },
-  "Tools without settings of their own show their page directly: no Settings tab that only says there is nothing to set, and no tab bar for a single tab": {
-    "en": "Tools without settings show their page without tabs",
-    "de": "Tools ohne Einstellungen zeigen ihre Seite ohne Tabs"
-  },
-  "Shugofesta, the Dimensional Invasion and the daily dungeon count for the whole account on the checklist, and tools without settings show their page without a tab bar": {
-    "en": "Checklist counts per account, no empty settings tabs",
-    "de": "Checkliste pro Account, keine leeren Einstellungen-Tabs"
-  },
-  "Checklist: the client learns which Abyss Corridors are unavailable by itself - the game names the holder of each artifact at every entry of the lower Abyss, and a corridor whose artifact the other side holds shows as unavailable (0 / 0)": {
-    "en": "Checklist: unavailable Abyss Corridors are detected automatically",
-    "de": "Checkliste: nicht verfügbare Abysskorridore werden automatisch erkannt"
-  },
-  "the checklist recognises by itself which Abyss Corridors are unavailable to a character and shows them as 0 / 0": {
-    "en": "Checklist: unavailable Abyss Corridors shown as 0 / 0",
-    "de": "Checkliste: nicht verfügbare Korridore als 0 / 0"
-  },
-  "ability macros are uploaded again after a character switch": {
-    "en": "Ability macros are uploaded again after a character switch",
-    "de": "Fähigkeiten-Makros werden nach einem Charakterwechsel wieder hochgeladen"
-  },
-  "Checklist: new layout using the window width, Daeva passes from a delivered list": {
-    "en": "Checklist: new layout using the window width",
-    "de": "Checkliste: neues Layout, das die Fensterbreite nutzt"
-  },
-  "the checklist uses the width of the window, and new Daeva passes show up without a release": {
-    "en": "Checklist uses the window width, new Daeva passes without a release",
-    "de": "Checkliste nutzt die Fensterbreite, neue Daeva-Pässe ohne Release"
-  },
-  "Designs: Emerald, Amethyst, Graphite, Northern Lights and Sandstone join the design list, the dark design is now called Abyss, and the menus and tabs follow the chosen design": {
-    "en": "Menus and tabs follow the design, the dark design is now called Abyss",
-    "de": "Menüs und Tabs folgen dem Design, das dunkle Design heißt jetzt Abyss"
-  },
-  "five new designs (Emerald, Amethyst, Graphite, Northern Lights, Sandstone) and a checklist that hides what a character cannot use yet": {
-    "en": "Five new designs: Emerald, Amethyst, Graphite, Northern Lights, Sandstone",
-    "de": "Fünf neue Designs: Smaragd, Amethyst, Graphit, Nordlicht, Sandstein"
-  },
-  "Checklist: counters a character cannot use yet (level, item level) are not shown, the level hints behind the names are gone": {
-    "en": "Checklist hides counters a character cannot use yet",
-    "de": "Checkliste blendet aus, was ein Charakter noch nicht nutzen kann"
-  },
-  "Ability macros are read again: the game gave the login settings frame a new opcode (0xf9a8), so the macros never reached the profile; the frame is now also found by what it carries": {
-    "en": "Ability macros are read again (the game changed the login frame they come in)",
-    "de": "Fähigkeiten-Makros werden wieder gelesen (das Spiel hat den Login-Frame geändert, in dem sie kommen)"
-  },
-  "Pet list: the Krao Cave is shown as \"Kraohöhle\" without the word \"Eroberung\" in brackets (the same in every language)": {
-    "en": "Pet list: the Krao Cave is shown without \"Eroberung\"",
-    "de": "Haustier-Liste: Kraohöhle ohne den Zusatz „Eroberung“"
-  },
-  "Interactive map in the tools window: the player's marker, the pets and the edge arrows sit where they belong (the map took the size of the window that is never shown, 40 pixels, and so put the middle in the top left corner)": {
-    "en": "Interactive map: marker, pets and edge arrows sit where they belong",
-    "de": "Interaktive Karte: Markierung, Haustiere und Randpfeile sitzen richtig"
-  },
-  "Pet list: a chosen pet whose monster the game announces next to you is listed even when the map has no spawn point for it (the Duduka Slinger in the Ferocious Horn Den was missing)": {
-    "en": "Pet list shows a chosen pet announced next to you even without a map spawn point",
-    "de": "Haustier-Liste zeigt ein gewähltes Haustier, das neben dir erscheint, auch ohne Spawnpunkt"
-  },
-  "Pet spawn points the game's map files lack, taken from recordings: the Duduka in the Ferocious Horn Den, the Queen Bee and Nepenthes on Vakron's Sky Island, the fire spirits in the Fire Temple, and more in the Uruguguschlucht, Draupnir, Strigik Altar and Verteron, so they show on the map and in the Region list": {
-    "en": "More pet spawn points on the map (Horn Den, Sky Island, Fire Temple and more)",
-    "de": "Mehr Haustier-Spawnpunkte auf der Karte (Grimmhornhöhle, Luftinsel, Feuertempel u. a.)"
-  },
-  "Boss skill names in the Abyssal Forge (Rahu, Ludra): Stack – Ring Wave, Run – Acid Rain and Room Split instead of a plain \"Attack\", in all eight languages, so the cast speech and the skill bars call them by name": {
-    "en": "Rahu's skills are named: Stack – Ring Wave, Run – Acid Rain, Room Split",
-    "de": "Rahus Skills haben Namen: Stack – Ringwelle, Renn – Säure-Regen, Raumteilung"
-  },
-  "pet list and map show the monsters the game's map files lack, and Rahu's skills in the Abyssal Forge are called by name": {
-    "en": "Pet monsters the map files lack are shown, and Rahu's skills are named",
-    "de": "Fehlende Haustier-Monster werden gezeigt, Rahus Skills haben Namen"
-  },
-  "Checklist: the week's season points of a login go to the character that logs in, not to the one logged in before (the game sends the achievements frame just before the ticket list of that login)": {
-    "en": "Season points of the week go to the right character after a relog",
-    "de": "Saisonpunkte der Woche gehören nach dem Umloggen zum richtigen Charakter"
-  },
-  "the season points of the week are shown for the right character after a relog": {
-    "en": "Season points of the week are shown for the right character",
-    "de": "Saisonpunkte der Woche stehen beim richtigen Charakter"
-  },
-  "More pet spawn points in the open world, taken from recordings: the places a monster was seen at that the map files lack (the Coradon at the Fronarbeiter's Rest had 2 of 9, 163 more for 41 monsters such as the Sparkie, Withered Agrint and Shadow Spirit), so they show on the map and in the pet list": {
-    "en": "163 more pet spawn points in the open world (Sparkie, Agrint, Coradon and more)",
-    "de": "163 weitere Haustier-Spawnpunkte in der Welt (Sparkie, Agrint, Coradon u. a.)"
-  },
-  "Pet spawn points of the Junges-Hornursus in the Southern Tolbas Forest, taken from recordings, so the Ursusjunges soul has places on the map and in the pet list": {
-    "en": "Junges-Hornursus has places in the Southern Tolbas Forest",
-    "de": "Junges-Hornursus hat Orte im Südlichen Tolbaswald"
-  },
-  "Pet spawn points: the Junges-Hornursus can appear at every place its mother, the Ursus of the Southern Tolbas Forest, spawns (the game sets it by script next to an Ursus), plus the places seen in recordings": {
-    "en": "Junges-Hornursus appears at every place of its mother, the Ursus",
-    "de": "Junges-Hornursus erscheint an allen Orten seiner Mutter, des Ursus"
-  },
-  "More pet spawn points in the open world from the latest recordings (the Coradon between the Fronarbeiter's Rest and the Tolbas Forest, more places of the Ursus and the Junges-Hornursus)": {
-    "en": "More pet spawn points: Coradon, Ursus and Junges-Hornursus",
-    "de": "Mehr Haustier-Spawnpunkte: Coradon, Ursus und Junges-Hornursus"
-  },
-  "many more pet spawn points on the map and in the pet list, and the Junges-Hornursus at its mother's places": {
-    "en": "Many more pet spawn points on the map and in the pet list",
-    "de": "Viele weitere Haustier-Spawnpunkte auf Karte und Liste"
-  },
-  "The Outer Abyss (Abyss Outland, open since 24 November) has its own map with roads and its pet monsters' spawn points in the map and the pet list; the old map is called Lower Abyss and the new one Outer Abyss, in all languages": {
-    "en": "New map: the Outer Abyss, with pet spawn points",
-    "de": "Neue Karte: Äußeres Abyss, mit Haustier-Spawnpunkten"
-  },
-  "The Outer Abyss map is named \"Chaotic Outer Reshanta\" (in the other languages as the game names it) where the game's own map names are shown, not the older \"Upper Reshanta\"": {
-    "en": "Outer Abyss map name as in the game",
-    "de": "Name der Karte Äußeres Abyss wie im Spiel"
-  },
-  "Species knowledge in the profile (client and website) shows only the nine analysis effects the game shows, no longer a second page of nine more rows the game sends but does not show": {
-    "en": "Species knowledge shows only the nine effects of the game",
-    "de": "Spezieskenntnis zeigt nur die neun Effekte des Spiels"
-  },
-  "The farm map: works out from your own pet progress where to farm the pets you still lack, with one picture per map (Verteron, Altgard, Lower and Outer Abyss, instances) kept away from guards and elite monsters, saved to a folder with its list or offered as an overlay and a widget (the map and its list as text, changing with the map you enter)": {
-    "en": "Farm map: where to farm the pets you still lack, as pictures, overlay and widget",
-    "de": "Farm-Karte: wo du fehlende Pets farmst, als Bilder, Overlay und Widget"
-  },
-  "The weekly points line of the checklist counts a stand only when it is from this week (it showed last week's points for up to seven days after the reset)": {
-    "en": "Weekly points line counts only this week's stand",
-    "de": "Wochenpunkte-Zeile zählt nur den Stand dieser Woche"
-  },
-  "Week points page under Planning, below the checklist: the points of the weekly season-mission reward, the rewards that are finished but not collected yet, the time to the weekly reset and a plan for the time you have with the missions that bring the most points per minute, leaving out those whose boss or siege comes too late for the reset; the boss lists of the Lower Abyss are read now too": {
-    "en": "Week points page: what to play before the reset for the most points",
-    "de": "Wochenpunkte-Seite: was vor dem Reset die meisten Punkte bringt"
-  },
-  "The season mission names and texts of the week points page are in all ten languages (the game's client has eight, the Chinese ones are ours)": {
-    "en": "Season mission names in all ten languages",
-    "de": "Namen der Saisonmissionen in allen zehn Sprachen"
-  },
-  "The changelog (website page, latest changes on the download page and the update window's list with its server feed) is available in all ten languages instead of English and German only, with English where an entry is not translated yet": {
-    "en": "Changelog in all ten languages",
-    "de": "Änderungsprotokoll in allen zehn Sprachen"
-  },
-  "Zone 600081 (Abyssal Forge: Ludra) was missing from the zone table and showed as a bare number in the session list and the plausibility check": {
-    "en": "Ludra instance 600081 now shows its name in the session list",
-    "de": "Ludra-Instanz 600081 zeigt ihren Namen in der Sitzungsliste"
-  },
-  "the target power overlay shows its name, class, power and percent in the middle of the box": {
-    "en": "Target power overlay: content centered",
-    "de": "Ziel-Kampfkraft-Overlay: Inhalt mittig"
-  },
-  "Twitch Drops page: the Sync Stone (Unique) reward shows its picture and the game's own name in every language (Unique and Heroic grades of an item are kept apart)": {
-    "en": "Twitch Drops: Sync Stone (Unique) with picture and names",
-    "de": "Twitch Drops: Konsonanzstein (Einzigartig) mit Bild und Namen"
-  },
-  "Patch notes page: in the German text the class names follow the game (Waldläufer instead of Schütze, Beschwörer instead of Elementarist)": {
-    "en": "Patch notes: class names as in the game",
-    "de": "Patchnotizen: Klassennamen wie im Spiel"
-  },
-  "Patch notes page: two-column tables (skill and change) have the same column split in every table": {
-    "en": "Patch notes: tables with equal columns",
-    "de": "Patchnotizen: Tabellen mit gleichen Spalten"
-  },
-  "Patch notes page: German class names follow the game client (Waldläufer, Beschwörer); class names of all 9 classes saved from the client": {
-    "en": "Patch notes: German class names as in the game",
-    "de": "Patchnotes: deutsche Klassennamen wie im Spiel"
-  },
-  "Patch notes page: two-column tables share one column split": {
-    "en": "Patch notes: tables share one column split",
-    "de": "Patchnotes: Tabellen mit gleicher Spaltenaufteilung"
-  },
-  "Instances page: the Sanctuary tab has its own address (it was a 404) and the German name Weihestätte, and a new Event tab holds the event sanctuary Corroded Decontamination Facility": {
-    "en": "Instances: Sanctuary tab fixed, new Event tab",
-    "de": "Instanzen: Weihestätte-Reiter repariert, neuer Reiter Event"
-  },
-  "Wings: the four new wings of the patch of 25 November (White Lace Wings, Verglas Wings, Maid Ribbon Wings, Creepy Night Cat Wings) with their names in eight languages and their pictures": {
-    "en": "Four new wings added",
-    "de": "Vier neue Flügel hinzugefügt"
-  },
-  "Instances page: Ludra is shown once in the Sanctuary tab with its three difficulties as switches above the pages (Easy, Normal, Hard), the Corroded Decontamination Facility shows its item level 2,100": {
-    "en": "Ludra shown once, difficulties as switches",
-    "de": "Ludra einmal angezeigt, Schwierigkeiten als Umschalter"
-  },
-  "Instances page: the expeditions are shown like Ludra, one card per dungeon with Exploration, Conquest and Conquest Hard as labels, and the three switches above its pages instead of the two tab rows": {
-    "en": "Expeditions with switches like Ludra",
-    "de": "Expeditionen mit Umschaltern wie Ludra"
-  },
-  "Corroded Decontamination Facility: the Surveillance Device is a turret, no boss, and leaves the boss list and the client's boss catalog": {
-    "en": "Surveillance Device removed from the boss list",
-    "de": "Überwachungsapparat aus der Bossliste entfernt"
-  },
-  "Urugugu Canyon and Vakron Sky Island (Conquest, Hard) are listed: the Hard mode exists there too, and about 1,160 runs since 28 October were waiting in the hidden instances": {
-    "en": "Conquest Hard shown for Urugugu and Vakron",
-    "de": "Eroberung Schwer bei Urugugu und Vakron sichtbar"
-  },
-  "Instances page: a card with several difficulties or stages shows no level, players and item level, as they differ per entry and the card cannot switch between them": {
-    "en": "Cards with several difficulties show no single level",
-    "de": "Karten mit mehreren Stufen ohne Einzelwerte"
-  },
-  "Urugugu Canyon and Vakron Sky Island (Conquest, Hard): entry item level 2,700": {
-    "en": "Hard item level 2,700 for Urugugu and Vakron",
-    "de": "Schwer: Gegenstandsstufe 2.700 bei Urugugu und Vakron"
-  },
-  "Item names: the 68 new items of the patch of 25 November (event Odyle Energy, the Corroded Decontamination Facility Coin, Black Friday skins and tickets) and the texts the client changed in Russian, Spanish, Portuguese and Japanese (data delivery, no new client needed)": {
-    "en": "68 new item names from the patch",
-    "de": "68 neue Item-Namen vom Patch"
-  },
-  "Abyss Corridor: the four new artifact rooms (503007, 503010, 504007, 504010) show their name in the session list instead of a number (data delivery, no new client needed)": {
-    "en": "Four new Abyss Corridor rooms named",
-    "de": "Vier neue Abysskorridor-Räume benannt"
-  },
-  "Week points page: the Russian name and text of the Guardian Lord Nahma mission follow the game's change (data delivery, no new client needed)": {
-    "en": "Russian Nahma mission text updated",
-    "de": "Russischer Nahma-Missionstext aktualisiert"
-  },
-  "Instances page: the difficulty switches of the expeditions and sanctuaries sit below the picture like the difficulty chips of the other dungeons, and the picture shows the same pills everywhere (bosses, best iDPS, runs) instead of a second Exploration label and a level": {
-    "en": "Difficulty switches below the picture everywhere",
-    "de": "Umschalter überall unter dem Bild"
-  },
-  "Instances page: the difficulty chips and the Bosses and Statistics buttons of a dungeon sit on one line, chips left and buttons right, on every dungeon page": {
-    "en": "Difficulty chips and view buttons on one line",
-    "de": "Schwierigkeit und Knöpfe auf einer Zeile"
-  },
-  "DPS overlay: a third look \"Own\" with modes the player builds from a text template (%NAME%(16,b) %DPS%(short) ... with width, bold, size and long or short numbers), each mode sorted as chosen, saved or discarded with buttons; the Display tab of the DPS meter page shows a sample list while no fight is running": {
-    "en": "New overlay look \"Own\": build your own rows with a template",
-    "de": "Neuer Overlay-Look \"Eigene\": Zeilen aus einer Vorlage bauen"
-  },
-  "DPS overlay look Own: the variables are English (RANK, NAME, CLASS, LEVEL, DAMAGE, DPS, IDPS, SHARE, TAKEN, HEAL, POWER, DEATHS), %CLASS% shows the class icon and %IDPS% the iDPS of the row": {
-    "en": "Look Own: English variables, class icon, iDPS",
-    "de": "Look Eigene: englische Variablen, Klassen-Symbol, iDPS"
-  },
-  "DPS overlay look Own: only DPS (no separate IDPS variable, the rate is the same), an info button at the template explains every variable and option in all ten languages": {
-    "en": "Look Own: only DPS, info button explains the variables",
-    "de": "Look Eigene: nur DPS, Info-Knopf erklärt die Variablen"
-  },
-  "DPS overlay look Own: the template is coloured while typing, the variables orange and each kind of option in its own colour (width green, bold and size violet, long or short blue, side teal, no-symbol pink, wrong ones red)": {
-    "en": "Look Own: coloured template text",
-    "de": "Look Eigene: farbige Vorlage"
-  },
-  "DPS overlay look Own: the info text of DPS says what the meter's rule is (iDPS with a boss chosen, otherwise the damage over the player's own first-to-last-hit time)": {
-    "en": "Look Own: DPS info text states the rule",
-    "de": "Look Eigene: DPS-Infotext nennt die Regel"
-  },
-  "Tool pages without data show a made-up sample with a note instead of an empty page: Loot (two sessions with real items), World boss (four bosses with times), Skill assist (a Gladiator's cooldowns and effects) and Network analysis (the values of a normal session); the real data replaces it as soon as there is some": {
-    "en": "Tool pages show a sample while empty",
-    "de": "Tool-Seiten zeigen ein Beispiel, solange sie leer sind"
-  },
-  "the new look \"Own\" of the DPS overlay (rows built from a coloured text template, as many modes as you make), sample data on the empty tool pages and the data of the patch of 25 November (event sanctuary, new wings, items, Abyss Corridor rooms)": {
-    "en": "New look \"Own\" for the DPS overlay, sample data on empty tool pages, patch data",
-    "de": "Neuer Look \"Eigene\" für das DPS-Overlay, Beispieldaten auf leeren Tool-Seiten, Patch-Daten"
-  },
-  "DPS overlay look Own: the card has its own switch (it was only reachable through the look box and greyed out otherwise), and its settings are folded away while the look is not in use": {
-    "en": "Look Own: own switch, folded away when off",
-    "de": "Look Eigene: eigener Schalter, eingeklappt wenn aus"
-  },
-  "the look Own has its own switch in the title row of its card, which folds the card in and out": {
-    "en": "Look Own: switch in the title row",
-    "de": "Look Eigene: Schalter in der Titelzeile"
-  },
-  "Save locally of the farm map pictures (and saving or loading sessions, themes and comparisons from the new interface) crashed with \"Operation is not valid due to the current state of the object\": a file dialog was put over a settings page's window that was never shown, now over the window that is there": {
-    "en": "Fixed crash on Save locally and other file dialogs",
-    "de": "Absturz bei Lokal speichern und anderen Datei-Dialogen behoben"
-  },
-  "file dialogs (Save locally of the farm map pictures, sessions, themes, comparisons) no longer crash from the new interface": {
-    "en": "Fixed crash in file dialogs",
-    "de": "Absturz in Datei-Dialogen behoben"
-  },
-  "Skill Assist reworked (icons with clock ring, three lists, drag and drop, rows or columns), the look Own is usable on an empty page": {
-    "en": "Skill Assist reworked, look Own usable at once",
-    "de": "Skill Assist überarbeitet, Look Eigene sofort benutzbar"
-  },
-  "Pet map: the player's arrow is drawn over the cube marks (it was hidden under them), and a pale arrow with a dashed ring shows when the place is only a guess from the entities around": {
-    "en": "Pet map: player arrow no longer hidden, estimated position marked",
-    "de": "Pet-Karte: Spielerpfeil nicht mehr verdeckt, geschätzte Position markiert"
-  },
-  "font colour in the gear window of every overlay, eye and gear easier to see, Skill Assist icons easier to recognise with real buffs and own skills": {
-    "en": "Overlay font colour, clearer eye and gear, Skill Assist icons easier to see",
-    "de": "Schriftfarbe der Overlays, Auge und Zahnrad deutlicher, Skill-Assist-Symbole besser erkennbar"
-  },
-  "Ludra guide in the boss cast bar, Now and soon merged into the timetable in the overlay designer with info buttons, %PERCENT% in the look Own, tray icon opens the dashboard, fix when leaving the fight analyser": {
-    "en": "Ludra guide, %PERCENT% in look Own, tray opens dashboard, fixes",
-    "de": "Ludra-Führer, %PERCENT% im Look Eigene, Tray öffnet Dashboard, Fixes"
-  },
-  "Boss cast bar: a guide for Eternal Ludra, switchable in the settings: the bar names each attack and says what to do, and shows what comes next with a countdown, from the boss's fixed pattern and its hit points": {
-    "en": "Boss cast bar: Ludra guide names attacks and shows what comes next",
-    "de": "Boss-Cast-Leiste: Ludra-Führer benennt Angriffe und zeigt, was kommt"
-  },
-  "Overlay designer: Now and soon is the timetable and is listed once, and the \"+\" shows a small i with a description of each overlay; the look Own has the variable %PERCENT% (share of the total damage in percent)": {
-    "en": "Designer: timetable listed once, info i; look Own: %PERCENT%",
-    "de": "Designer: Timetable nur einmal, Info-i; Look Eigene: %PERCENT%"
-  },
-  "Fix: a double click on the tray icon and a second start open the dashboard instead of the old meter window; going from the fight analyser back to the live meter no longer fails with an error about the window place": {
-    "en": "Tray icon opens the dashboard; no error leaving the fight analyser",
-    "de": "Tray-Symbol öffnet das Dashboard; kein Fehler beim Verlassen des Analysators"
-  },
-  "%FACTION% and a right-edge block option in the look Own, no made-up Gladiator skills in the Skill Assist window once the character is known": {
-    "en": "%FACTION% and right-edge block in look Own, Skill Assist fix",
-    "de": "%FACTION% und Block am rechten Rand im Look Eigene, Skill-Assist-Fix"
-  },
-  "Fix: the Skill Assist window shows no made-up Gladiator list any more once the own character is known (a Chanter saw Gladiator skills under \"My skills and buffs\")": {
-    "en": "Skill Assist no longer shows made-up Gladiator skills",
-    "de": "Skill Assist zeigt keine erfundenen Gladiator-Skills mehr"
-  },
-  "The look Own: the variable %FACTION% (emblem of Elyos or Asmodian) and an option per mode that puts everything behind the first tab flush at the right edge of the row": {
-    "en": "Look Own: %FACTION% and block at the right edge",
-    "de": "Look Eigene: %FACTION% und Block am rechten Rand"
-  },
-  "Twitch drops window shows its content again, lead time for the world boss sounds": {
-    "en": "Twitch drops window fixed, world boss lead time",
-    "de": "Twitch-Drops-Fenster repariert, Vorlaufzeit für World-Bosse"
-  },
-  "Fix: the Twitch drops window was empty when a live stream title had been cut in the middle of an emoji; the window reads such a title as empty and the server no longer cuts titles inside a character": {
-    "en": "Twitch drops window no longer empty",
-    "de": "Twitch-Drops-Fenster nicht mehr leer"
-  },
-  "World boss: a lead time (0 to 15 minutes) at the top of the settings: the sound plays that many minutes before a watched boss is back, once per return": {
-    "en": "World boss: lead time for the sound (0-15 min)",
-    "de": "World-Boss: Vorlaufzeit für den Ton (0-15 Min.)"
-  },
-  "Farm map: the arrows to change the picture stand at the middle of the left and the right edge of the map": {
-    "en": "Farm map: arrows at the middle of the edges",
-    "de": "Farm-Karte: Pfeile in der Mitte der Ränder"
-  },
-  "Farm map: the list of the spots stands next to the map, on a card of its own, and no longer lies over the map": {
-    "en": "Farm map: the list stands next to the map",
-    "de": "Farm-Karte: Liste steht neben der Karte"
-  },
-  "Player page: the arcana tab shows the skill levels, god stats and set effects of other players too, read from NC's item pages (no experience)": {
-    "en": "Player page: arcana skills and god stats for other players too",
-    "de": "Spielerseite: Arcana-Skills und Götterwerte auch bei anderen Spielern"
-  },
-  "Chips overlay: the share of the group's damage stands larger to the right of damage and DPS, over both lines": {
-    "en": "Chips overlay: damage share shown large next to damage and DPS",
-    "de": "Chip-Ansicht: Schadensanteil groß neben Schaden und DPS"
-  },
-  "chips overlay shows the share of the group's damage": {
-    "en": "Release 2.4.3: damage share in the chips overlay",
-    "de": "Release 2.4.3: Schadensanteil in der Chip-Ansicht"
-  },
-  "Damage share is shown only in a boss fight": {
-    "en": "Damage share shown only in a boss fight",
-    "de": "Schadensanteil nur im Bosskampf"
-  },
-  "Damage share is taken of the boss's whole hit points when a boss is chosen": {
-    "en": "Damage share counts against the boss's total HP",
-    "de": "Schadensanteil bezogen auf die Boss-Gesamt-HP"
-  },
-  "the damage share counts against the boss's whole hit points": {
-    "en": "Damage share counts against the boss's total HP",
-    "de": "Schadensanteil bezogen auf die Boss-Gesamt-HP"
-  },
-  "Chips overlay: without a boss fight the damage and DPS move to the right edge, where the share stood": {
-    "en": "Chips overlay: without a boss, damage and DPS move right",
-    "de": "Chip-Ansicht: ohne Boss rücken Schaden und DPS nach rechts"
-  },
-  "in the chips overlay the damage and DPS stand at the right edge when no boss is fought": {
-    "en": "Chips overlay: damage and DPS at the right edge without a boss",
-    "de": "Chip-Ansicht: Schaden und DPS rechts, wenn kein Boss"
-  },
-  "Boss casts: the casts of a boss with a name of its own and the mechanics of Eternal Ludra's guide are announced and shown for the whole group, not only when aimed at you; the guide knows all eight Eternal Ludra ids": {
-    "en": "Boss casts and Ludra guide announced for the whole group",
-    "de": "Boss-Casts und Ludra-Führer für die ganze Gruppe angesagt"
-  },
-  "Overlay designer: the eye and the gear are smaller, stand above the overlay outside its frame, the gear is a real cog and the eye a whole eye": {
-    "en": "Overlay designer: smaller eye and gear above the overlay",
-    "de": "Overlay-Designer: kleineres Auge und Zahnrad über dem Overlay"
-  },
-  "Boss casts: Run – Acid Rain and Stack – Ring Wave are shown without the word that says what to do, as Acid Rain and Ring Wave": {
-    "en": "Boss casts: Acid Rain and Ring Wave without Run/Stack",
-    "de": "Boss-Casts: Säure-Regen und Ringwelle ohne Renn/Stack"
-  },
-  "Pet map: the Lower Abyss and the Outer Abyss are named by their zone, and a map of a place left no longer stays when the new zone has none, so the Verteron map does not stay after a teleport to the Abyss": {
-    "en": "Pet map follows a teleport to the Abyss",
-    "de": "Pet-Karte folgt dem Teleport in die Abyss"
-  },
-  "Players' classes: a party member's class comes from the group window and any other player's from the frame that announced him, before the count of the skills he used; an unnamed party member of the player's own class is not matched to a name while the own object is unknown (a Gladiator was called by another Gladiator's name after a restart in an instance)": {
-    "en": "Classes and own name told apart more safely",
-    "de": "Klassen und eigener Name sicherer erkannt"
-  },
-  "the map follows a teleport to the Abyss, players' classes and the own name are told apart more safely": {
-    "en": "Release 2.4.10: Abyss map, classes, own name",
-    "de": "Release 2.4.10: Abyss-Karte, Klassen, eigener Name"
-  },
-  "Ludra guide: Acid Rain has its own title and what to do (keep moving), in all ten languages; the voice says only the title": {
-    "en": "Ludra guide: Acid Rain with title and advice",
-    "de": "Ludra-Führer: Säure-Regen mit Titel und Hinweis"
-  },
-  "Player page, skills tab: the specialisation stones are now shown on the skills of the quickslot bar and the skill lists, and the skill tooltip lists the stones with their descriptions; the long browser tooltip on the quickslot bar no longer covers the skill tooltips": {
-    "en": "Skills tab: stones on the bar, with descriptions",
-    "de": "Reiter Skills: Steine an der Leiste, mit Beschreibung"
-  },
-  "Legion pages: a scraper wave over hundreds of addresses no longer blocks the backend (a legion is found directly instead of reading every player, unknown ones answer at once, legion pages are cached ten minutes and share one request budget)": {
-    "en": "Legion pages: no more stalls from scrapers",
-    "de": "Legionsseiten: keine Ausfälle mehr durch Scraper"
-  },
-  "the meter no longer closes when the graphics driver resets, as it does on the way back from an instance server; crash.log notes it in one line": {
-    "en": "No more closing after an instance server (graphics driver reset)",
-    "de": "Kein Schließen mehr nach dem Instanz-Server (Grafiktreiber-Reset)"
-  },
-  "Statistics pages: a dungeon's statistics are kept ten minutes and the gear values are read once, so the world boss statistics no longer block the backend for seconds": {
-    "en": "Statistics pages: kept ten minutes, faster",
-    "de": "Statistikseiten: zehn Minuten vorgehalten, schneller"
-  },
-  "Farm map settings: the switches stand in front of the map names; pet map and list hide themselves where they have nothing to show": {
-    "en": "Farm map switches before the names; empty pet map hides",
-    "de": "Farm-Karte: Schalter vor den Namen; leere Pet-Karte blendet sich aus"
-  },
-  "in the farm map settings the switches stand in front of the map names, and the pet map and list hide themselves where they have nothing to show": {
-    "en": "Farm map: switches before the names; empty pet map hides",
-    "de": "Farm-Karte: Schalter vor den Namen; leere Pet-Karte blendet sich aus"
-  },
-  "Docking: overlays dock to each other again, the never shown copies a tool window draws no longer take the real overlay's place in the docking list, so the pet list and map follow each other": {
-    "en": "Docking works again (pet list and map)",
-    "de": "Andocken funktioniert wieder (Pet-Liste und Karte)"
-  },
-  "Farm map pictures: the yellow roads of the game are drawn over the map": {
-    "en": "Farm map pictures show the yellow roads",
-    "de": "Farm-Karten-Bilder zeigen die gelben Wege"
-  },
-  "Farm map: a pet that stands more densely together on another map or in a dungeon gets a line \"Better place: name (spawns)\" in the list of the pictures, the overlay and the widget": {
-    "en": "Farm map: hint to a better place for a pet",
-    "de": "Farm-Karte: Hinweis auf einen besseren Ort für ein Pet"
-  },
-  "Farm map: at most 10 spots instead of 16 (the ones with the most different pets first), and the hint for a better place also looks at other places of the same map and shows only clearly better ones": {
-    "en": "Farm map: 10 spots at most, better hints",
-    "de": "Farm-Karte: höchstens 10 Plätze, bessere Hinweise"
-  },
-  "Farm map: world bosses are no longer listed as places to farm": {
-    "en": "Farm map: no more world bosses",
-    "de": "Farm-Karte: keine Weltbosse mehr"
-  },
-  "overlays dock to each other again, the farm map pictures show the yellow roads, at most ten spots, a hint to a better place and no world bosses": {
-    "en": "Docking works again; farm map: roads, 10 spots, better-place hint",
-    "de": "Andocken geht wieder; Farm-Karte: Wege, 10 Plätze, Hinweis auf besseren Ort"
-  },
-  "Farm map: instance names in the pictures and in the saved file names follow the language of the client (the client's own zone names) instead of English": {
-    "en": "Farm map: instance names in the client language",
-    "de": "Farm-Karte: Instanznamen in der Client-Sprache"
-  },
-  "in the farm map the instance names in the pictures and in the saved file names follow the language of the client": {
-    "en": "Farm map: instance names in the client language",
-    "de": "Farm-Karte: Instanznamen in der Client-Sprache"
-  },
-  "Update page of the dashboard: a found update shows the list of changes since the installed version, as the update question does": {
-    "en": "Update page shows the changes of a found update",
-    "de": "Update-Seite zeigt die Änderungen eines gefundenen Updates"
-  },
-  "Ludra guide as a widget and an overlay of its own: five lines (the attack before, the one going on now, the next three), hidden outside the fight": {
-    "en": "Ludra guide as its own widget and overlay",
-    "de": "Ludra-Führer als eigenes Widget und Overlay"
-  },
-  "Ludra guide: the five attacks without a name yet show as Attack 1 to 5 (with the skill id) on the cast bar, in the guide overlay and in the speech, until their names are known": {
-    "en": "Ludra guide: unnamed attacks as Attack 1 to 5",
-    "de": "Ludra-Führer: unbenannte Angriffe als Angriff 1 bis 5"
-  },
-  "the update page of the dashboard shows the changes of a found update, the Ludra guide is a widget and an overlay of its own with five lines, and unnamed Ludra attacks show as Attack 1 to 5": {
-    "en": "Update page with changes; Ludra guide overlay; Attack 1 to 5",
-    "de": "Update-Seite mit Änderungen; Ludra-Führer-Overlay; Angriff 1 bis 5"
-  },
-  "Ludra guide: a boss whose monster id the meter does not know (it started after the boss appeared, as after a restart in the middle of the fight) is recognised by its skills, so the cast bar, the speech and the guide work from the first attempt": {
-    "en": "Ludra guide works after a restart in the middle of the fight",
-    "de": "Ludra-Führer funktioniert nach einem Neustart mitten im Kampf"
-  },
-  "Skill names: the 29 Ludra skills of the guide (Breath, Jump, Orbs, Attack 1 to 5 and the rest) are in the normal boss skill list in all eight languages, so the skill bars, the speech and the lists name them without the guide": {
-    "en": "Ludra skills are in the normal skill list",
-    "de": "Ludra-Skills stehen in der normalen Skill-Liste"
-  },
-  "Boss cast bar: the \"Next\" lines of the Ludra guide are gone from the bar (what comes next is in the Ludra guide widget and overlay); the bar still names the attacks and says what to do": {
-    "en": "Cast bar without the Next lines (they are in the Ludra guide)",
-    "de": "Zauberleiste ohne Als-Nächstes-Zeilen (stehen im Ludra-Führer)"
-  },
-  "the Ludra guide recognises the boss by its skills after a restart in the middle of the fight, the Ludra skills are in the normal skill list, and the boss cast bar no longer shows the Next lines (they are in the Ludra guide overlay)": {
-    "en": "Ludra guide after a restart; Ludra skills in the skill list; cast bar without Next lines",
-    "de": "Ludra-Führer nach Neustart; Ludra-Skills in der Skill-Liste; Zauberleiste ohne Als-Nächstes-Zeilen"
-  },
-  "Ludra guide: the side attack is called Stomp (Stampfen) as the client names it, in the guide, the cast bar and the skill list": {
-    "en": "Ludra: side attack is called Stomp",
-    "de": "Ludra: Seitenangriff heißt Stampfen"
-  },
-  "Ludra guide: Stomp is described as it is, two purple circles that spread out (dodge them), instead of a side attack to run through": {
-    "en": "Ludra: Stomp described correctly",
-    "de": "Ludra: Stampfen richtig beschrieben"
-  },
-  "the Ludra attack on both sides is called Stomp (Stampfen) as the client names it and is described as two purple circles that spread out": {
-    "en": "Ludra: Stomp (two purple circles)",
-    "de": "Ludra: Stampfen (zwei lila Kreise)"
-  },
-  "Worn pieces: the purple extra line of the tooltip (for example weapon damage boost or critical hit) is read and uploaded, it was dropped before so such pieces looked one line short in the profile": {
-    "en": "Gear: purple extra line is read",
-    "de": "Ausrüstung: lila Zusatzzeile wird gelesen"
-  },
-  "Render tool: a picture of the Ludra guide in the middle of a fight (boss at 48 %) for checking its layout": {
-    "en": "Render tool: Ludra guide mid-fight picture",
-    "de": "Render-Werkzeug: Bild des Ludra-Führers im Kampf"
-  },
-  "the purple extra line of worn pieces (for example weapon damage boost or critical hit) is read and uploaded, so such pieces no longer look one line short in the profile": {
-    "en": "Purple extra line of gear is read",
-    "de": "Lila Zusatzzeile der Ausrüstung wird gelesen"
-  },
-  "Farm map: the nearest Kibelisk of each spot is named in the list with its distance and drawn on the map as a blue diamond with its name, the picture grows to hold it": {
-    "en": "Farm map: nearest Kibelisk shown",
-    "de": "Farm-Karte: nächster Kibelisk wird gezeigt"
-  },
-  "Upload check: a fight that goes on for long after the last damage to the boss is turned away as no kill, an attempt at 94 % of the boss that a client kept open for 54 minutes had passed as a kill": {
-    "en": "Open attempts no longer pass as kills",
-    "de": "Offene Versuche gelten nicht mehr als Kill"
-  },
-  "Ludra guide: Bingo shows its 6 x 6 floor with the safe tile in green and names it (for example C4), found from the one floor tile the server announces with a different monster id": {
-    "en": "Ludra guide: Bingo safe tile shown",
-    "de": "Ludra-Führer: sicheres Bingo-Feld wird gezeigt"
-  },
-  "Ludra's Bingo shows its floor with the safe tile in green and names it, the farm map names the nearest Kibelisk of each spot, and the class icon column of the ranking lists grows with the biggest group": {
-    "en": "Bingo safe tile, nearest Kibelisk, ranking icon column",
-    "de": "Bingo: sicheres Feld, nächster Kibelisk, Ranglisten-Symbolspalte"
-  },
-  "a crowded stay keeps all its skill uses and effects (the logs hold up to 2,000,000 entries instead of 200,000), and a saved file says from when on they may be incomplete if the log was full anyway": {
-    "en": "Crowded stays keep all skill uses and effects",
-    "de": "Volle Sitzungen behalten alle Skill-Nutzungen und Effekte"
-  },
-  "Party roster: the character number in front of a member's name goes to the upload (it does not change with a rename or a server transfer), and the privacy text in the client and on the website names it": {
-    "en": "Party window: the character number goes to the upload, telling renamed or moved players apart",
-    "de": "Gruppenfenster: Charakternummer im Upload, trennt umbenannte und umgezogene Spieler"
-  },
-  "Checklist: a Kinah card under the Enhance Stones shows the character's bound and unbound Kinah in the inventory, the storage and the account storage; the premium line shows only its end date and keeps the rest behind an info sign; the cards of the top row end flush": {
-    "en": "Checklist: Kinah card, premium info sign",
-    "de": "Checkliste: Kinah-Karte, Info-Zeichen bei Premium"
-  },
-  "Pet list, Region tab: the Instances group lists every instance the farm map knows (a pet's monster stands in it), not only eight fixed ones": {
-    "en": "Pet list: Region tab names every instance",
-    "de": "Pet-Liste: Region nennt jede Instanz"
-  },
-  "Character window: the stat values and the owned counts are kept with the character file, every character the tool saw is kept in its own file and can be opened without the game (chips at the top), the missing Idris item pictures are added, item tooltips list rolled stats, skill bonuses, stones and god stone, the skills tab shows the specialisation stones and switches between the skill presets": {
-    "en": "Character window: stat values kept, saved characters offline, item and skill details",
-    "de": "Charakterfenster: Werte bleiben, gespeicherte Charaktere offline, Item- und Skill-Details"
-  },
-  "Pet list stays in view while the Black Cloud shop is open (a position guess from the monsters around no longer counts as walking away from it), and the farm map overlay and widget follow the map you enter again, also with the pet map switched off": {
-    "en": "Pet list stays in the shop, farm map follows the map",
-    "de": "Pet-Liste bleibt im Shop, Farm-Karte wechselt mit der Karte"
-  },
-  "Farm map: a place is chosen by the spawn points of the missing pets within 50 m, whatever pets they are (a pet nearly at its next level counts for more once), the Better place line names only other maps by the client's names, and no Kibelisks are shown in the other side's land": {
-    "en": "Farm map: places by spawn density within 50 m",
-    "de": "Farm-Karte: Plätze nach Spawn-Dichte im Umkreis von 50 m"
-  },
-  "Kinah, Enhance Stones and the Odyle upload of a character are no longer taken from the character logged in before (the login brings the inventory about 5 s before the record that names the character, so the numbers of one character wandered on to the next)": {
-    "en": "Kinah and Enhance Stones belong to their own character again",
-    "de": "Kinah und Verstärkungssteine gehören wieder zum eigenen Charakter"
-  },
-  "Ludra guide: the Bingo floor display was reworked": {
-    "en": "Ludra guide: Bingo floor display reworked",
-    "de": "Ludra-Guide: Bingo-Boden-Anzeige überarbeitet"
-  },
-  "Pet Region list and farm maps: the Instances offer only the eight dungeons of the ranking (Draupnir, Fire Temple, Deus Research Base, Ferocious Horn Den, Krao Cave, Urugugu Canyon, Vakron Sky Island, Shattered Arkanis)": {
-    "en": "Pet instance list and farm maps: only the ranked dungeons",
-    "de": "Pet-Instanzliste und Farm-Karten: nur noch die Dungeons des Rankings"
-  },
-  "Ludra guide: the Bingo safe tile is no longer read or shown (NCsoft Player Support answered on 2026-12-01 that showing it would give players hidden information and fall under the rules on unauthorized programs), the guide names the Bingo mechanic only": {
-    "en": "Ludra guide: Bingo safe tile no longer shown (NC Player Support)",
-    "de": "Ludra-Guide: sicheres Bingo-Feld nicht mehr angezeigt (NC Player Support)"
-  },
-  "overlays can be dragged by their pages again, the overlay designer's plus lists only overlays": {
-    "en": "Overlays draggable by their pages again; the designer's plus lists only overlays",
-    "de": "Overlays wieder an ihren Seiten ziehbar; das Plus im Designer listet nur Overlays"
-  },
-  "Farm map and pet list: the starter zones Poeta and Ishalgen are no longer offered as farm places, they cannot be visited and their spawns are gone from the pet and gathering data": {
-    "en": "Farm map: starter zones Poeta and Ishalgen are no farm places any more",
-    "de": "Farm-Karte: die Startgebiete Poeta und Ishalgen sind keine Farm-Orte mehr"
-  },
-  "Server status: the status page and a bar on every page show live whether the game login is open or in maintenance, read from NC's own maintenance query every minute (a new small answer for the client too), and the maintenance notice is read in NC's new format again (no year, Central European time, hours and minutes)": {
-    "en": "Server status: live login open or maintenance, on the status page and on every page",
-    "de": "Serverstatus live: Login offen oder Wartung, auf der Statusseite und auf jeder Seite"
-  },
-  "Server status in the client: the left of the footer shows live whether players can log in or the game is in maintenance (with the announced end), a click opens the server status page": {
-    "en": "Server status in the footer: login open or maintenance, live",
-    "de": "Serverstatus in der Fußzeile: Login offen oder Wartung, live"
-  },
-  "Client: the old meter window is gone, the program runs on a core (AppCore) without a window of its own with the dashboard as its window; hotkeys and the tray symbol hang on a message receiver, upload, sessions, overlays, tray, updates, stream, rows, target list and copying are classes of their own, the live meter rows have their own templates and the control styles their own file, and the test modes read the new classes": {
-    "en": "The old meter window is gone, the program runs on a core without a window",
-    "de": "Das alte Meter-Fenster ist weg, das Programm läuft auf einem Kern ohne Fenster"
-  },
-  "server status live on the website and in the client (login open or maintenance), the old meter window is gone, Poeta and Ishalgen are no farm places": {
-    "en": "Server status live, old meter window gone, Poeta and Ishalgen no farm places",
-    "de": "Serverstatus live, altes Meter-Fenster weg, Poeta und Ishalgen keine Farm-Orte"
-  },
-  "Altgard map: the land comes from the game's own land mask now, so the grey-blue ruins and gorges in the middle of the continent (and the spawn points and hidden cubes on them) are no longer cut out as sea (94.5 % of the spawn points lie on land, before 77 %)": {
-    "en": "Altgard map: land from the game's own land mask, no more holes",
-    "de": "Altgard-Karte: Land aus der Land-Maske des Spiels, keine Löcher mehr"
-  },
-  "the Altgard map shows the whole land again (the land comes from the game's own land mask)": {
-    "en": "Altgard map shows the whole land again",
-    "de": "Die Altgard-Karte zeigt wieder das ganze Land"
-  },
-  "Pets and wings: the pets Sky Whale, Babymeow, Prissypaws, Umbral Shadow Unicorn and Goodnight Teddy Bear and the Sweet Dreamy Cloud Wings (both factions) are in the data now, with their names in eight languages and their pictures": {
-    "en": "New pets and the Sweet Dreamy Cloud Wings in the data",
-    "de": "Neue Pets und die Süßen Traumwolkenflügel in den Daten"
-  },
-  "Large Hidden Cube (new 2026-12-02, five keys to open): the 410 places of Verteron on the interactive map as purple cubes (switch in the collectibles list, on once for everybody who shows the Hidden Cubes), the live ones announced by the game as a purple mark with the height beside it, the same radar beeps as for the small cubes and the arrival chime twice": {
-    "en": "Large Hidden Cube (five keys): purple on the Verteron map, live marks, sounds",
-    "de": "Großer Versteckter Kubus (5 Schlüssel): lila auf der Verteron-Karte, Live-Marken, Töne"
-  },
-  "Large Hidden Cube in Altgard: the 390 places of the Asmodian land (groups E_D1_HiddenCube_Big, env id 1301466) on the interactive map as purple cubes, and the live ones announced by the game are recognised like in Verteron": {
-    "en": "Large Hidden Cube in Altgard: 390 places on the map, live recognition",
-    "de": "Großer Versteckter Kubus in Altgard: 390 Plätze auf der Karte, Live-Erkennung"
-  },
-  "the new Large Hidden Cubes (five keys) are on the interactive map of Verteron and Altgard and announced live with their own marks and sounds": {
-    "en": "Large Hidden Cubes on the Verteron and Altgard map, live with sounds",
-    "de": "Große Versteckte Kubus auf der Verteron- und Altgard-Karte, live mit Tönen"
-  },
-  "Gear Calculator in the Character tab: every slot shows the piece you wear with a note from S+ to F by where it comes from (crafted 102 = S+, Ludra 102 and drops of 86 = S), the best item of your race and class with the chance of every soul binding line from the game's own weights, the craft chain to it and what the community guide wants on that slot; Skills, Arcana, Daevanion Board and Species Knowledge leave the left list and stay as tabs of the profile": {
-    "en": "Gear Calculator: rates your gear S+ to F, best items, soul binding chances",
-    "de": "Gear-Rechner: bewertet dein Gear von S+ bis F, beste Items, Seelenbindungs-Chancen"
-  },
-  "the new Gear Calculator under Profile in the Character tab rates the gear you wear from S+ to F, shows the best item of your race and class with the chance of every soul binding line and the craft chain to it": {
-    "en": "Gear Calculator under Profile: your gear rated, best items, soul binding chances",
-    "de": "Gear-Rechner unter Profil: dein Gear bewertet, beste Items, Seelenbindungs-Chancen"
-  },
-  "Re-rolled soul binding lines are taken over during the session (frame 0x3056 names the piece by its key and carries the new lines); before, the client read the lines only at login and showed the old ones until the next login": {
-    "en": "Re-rolled soul binding lines show up at once, no re-login needed",
-    "de": "Neu gewürfelte Seelenbindungs-Zeilen sofort sichtbar, ohne neuen Login"
-  },
-  "A single changed soul binding line is taken over during the session (frame 0x3256: the piece's key, the stat of the replaced line and the new line)": {
-    "en": "A single changed soul binding line shows up at once, no re-login",
-    "de": "Einzelne geänderte Seelenbindungs-Zeile sofort sichtbar, ohne neuen Login"
-  },
-  "Polymer Bargott (Corroded Decontamination Facility): the rage timer in the boss HP bar is 10 minutes now (patch of 2026-12-02: 8 to 10), the time turns yellow a minute before and red 20 seconds before, like for the other bosses": {
-    "en": "Polymer Bargott: rage timer in the HP bar is 10 minutes now",
-    "de": "Polymerbargott: Wut-Timer in der HP-Leiste jetzt 10 Minuten"
-  },
-  "Skill Assist window: the picture method is called SkillIcon now, so it no longer hides the window's own Icon property (build warning gone)": {
-    "en": "Skill Assist window: internal cleanup, build warning gone",
-    "de": "Skill-Assist-Fenster: interne Aufräumarbeit, Build-Warnung weg"
-  },
-  "the Gear Calculator takes over re-rolled and changed soul binding lines at once, and the rage timer of Polymer Bargott is 10 minutes": {
-    "en": "Gear Calculator: re-rolled lines at once; Polymer Bargott rage timer 10 min",
-    "de": "Gear-Rechner: neue Zeilen sofort sichtbar; Polymer Bargott Wutzeit 10 Min"
-  },
-  "aion2dat: the 24 tables of client 2.0.14 packed as ATBK container (type 4: EnvObjData, NpcData, Item, ...) are read again, 22 of them (the blocks are cut where the chain of LZ4 blocks adds up); Polymer Bargott rage 600 s confirmed from the new NpcData table (no other listed boss changed, the test twin stays 480)": {
-    "en": "Data tools read the 24 type-4 tables of client 2.0.14 again",
-    "de": "Daten-Werkzeuge lesen die 24 Typ-4-Tabellen des Clients 2.0.14 wieder"
-  },
-  "Large Hidden Cubes: the ids of all six are read from the game client's table now (Verteron 1201756 and Altgard 1301466 with five keys, and 1201754, 1201755, 1301464, 1301465 with ten keys), so the live ones announced by the game are recognised for all of them": {
-    "en": "Large Hidden Cubes: all six ids read from the game client, live recognition",
-    "de": "Große Versteckte Kubus: alle sechs IDs aus dem Client, Live-Erkennung"
-  },
-  "Deploy: the page cache gets a new version key instead of being emptied, so nginx no longer logs hundreds of failed file removals after every deploy": {
-    "en": "Deploy: page cache uses a version key, no more log noise",
-    "de": "Deploy: Seiten-Cache mit Versionsschlüssel, kein Log-Rauschen mehr"
-  },
-  "Hidden Cube sounds: the proximity sound, the arrival chime and the out-of-sight sound play only while the character carries enough Hidden Cube keys in the inventory (one, five or ten for a Large Hidden Cube; the count comes from the inventory frames), with a new switch in the gather settings to hear them without keys (on by default; the sounds play while the inventory is not known yet)": {
-    "en": "Cube sounds only with enough keys (switch to hear them without)",
-    "de": "Kubus-Töne nur mit genug Schlüsseln (Schalter für immer)"
-  },
-  "Checklist: every row reads the same way, the number before the slash is what you have already used (the entry tickets used to show what was left, the corridors and tasks what was done), extra tickets stand apart in a gold capsule that stays for next week, a row with only extras left turns grey, a fully used row gets a tick, the entry rows were highlighted the wrong way round, and from Tuesday the free entries of weekly tickets (Ascension rite, daily dungeon) show the yellow triangle because they are lost at the Wednesday refill; the checklist window and the dashboard widget share one reading": {
-    "en": "Checklist: one reading everywhere (used / maximum), extras in a gold capsule, Tuesday warning",
-    "de": "Checkliste: überall dieselbe Lesart (verbraucht / Maximum), Zusatz in goldener Kapsel, Dienstag-Warnung"
-  },
-  "Farm map picture: the part of the map shown is cut to the numbered spots (and a near Kibelisk) instead of every place of a missing pet, so the empty sea and far islands are gone, the map is shown up to twice its own size next to the list, with more margin so the rings at the edge are no longer cut, the list card is as high as its list": {
-    "en": "Farm map picture: cut to the spots, map much bigger beside the list",
-    "de": "Farmkarten-Bild: auf die Plätze zugeschnitten, Karte deutlich größer neben der Liste"
-  },
-  "a new switch in the interactive map settings shows the pets of the Black Cloud trade guild shop as a list while the shop is open, whichever pets are chosen for the map and even with the pet map switched off (on by default)": {
-    "en": "Black Cloud shop: switch to list the missing pets whatever the map shows",
-    "de": "Schwarzwolke-Shop: Schalter für die Liste der fehlenden Pets, egal was die Karte zeigt"
-  },
-  "two new widgets, Local time and Server time (the server's clock corrected by the offset read from the game, in Central European time), each usable on the dashboard, as an overlay over the game or in a small window, placed and sized freely by every player": {
-    "en": "New widgets: local time and server time as overlays",
-    "de": "Neue Widgets: Lokale Zeit und Serverzeit als Overlays"
-  },
-  "Skill Assist: the lists of the assist window offer all active skills of the own character from the game's skill list, for every class, not only the ones seen running": {
-    "en": "Skill Assist: all own skills of every class to choose from",
-    "de": "Skill-Assist: alle eigenen Skills jeder Klasse zur Auswahl"
-  },
-  "Overlays: an overlay can be dragged up to the top of the screen again, the place is now set from the way the mouse went and no longer held back by the system's move loop, which pushed an overlay with the designer's eye and gear strip above it back down": {
-    "en": "Overlays can be dragged to the top of the screen again",
-    "de": "Overlays lassen sich wieder ganz nach oben ziehen"
-  },
-  "Healing and shield sums: the placeholder heal of exactly 100,000 that the break-free skill (Defiance) sometimes shows on its caster is dropped, so it no longer swells the shield and healing totals (found and measured in Stacy's fork, her fix taken over)": {
-    "en": "Defiance placeholder heal no longer counted (thanks to Stacy)",
-    "de": "Schockaufhebung: Platzhalter-Heilung zählt nicht mehr (Dank an Stacy)"
-  },
-  "Widgets: three new ones, each usable on the dashboard, as an overlay over the game or in a small window: your own debuffs (large, with a bar that runs down), the debuffs on the group (on how many members each one sits) and who killed you (killer, skill and damage of the killing blow); the overlays stay hidden while there is nothing to show": {
-    "en": "New widgets: own debuffs, group debuffs, killed by",
-    "de": "Neue Widgets: eigene Debuffs, Gruppen-Debuffs, getötet von"
-  },
-  "Fight window: a death table below the fights shows for every player how often they died at each boss and in all, the deaths of all group members are counted, and deaths and time dead are columns of the player list again, following the picked boss; an enemy that the game announced before the capture began is named \"Unknown enemy\" instead of showing a bare id": {
-    "en": "Death table in the fight window, unknown enemies named",
-    "de": "Todestabelle im Kampffenster, unbekannte Gegner benannt"
-  },
-  "Voice per place: the list of places offers the instances that are played now (the ones with runs on the website) instead of every instance of the boss table, and it is taller and sits next to the speech settings": {
-    "en": "Voice per place: list shows the instances played now",
-    "de": "Sprachansagen je Ort: Liste zeigt die aktuell gespielten Instanzen"
-  },
-  "Voice per place: the instance list shows the boss each instance is known for and sits next to the speech block; picking an instance there sets which casts the voice announces in it and how loud (at you, at everyone, lethal at you, lethal at everyone), an instance without its own setting follows \"All places\"; the divider between the two blocks can be dragged and is remembered": {
-    "en": "Voice per place: own announcements per instance, divider can be dragged",
-    "de": "Sprachansagen je Ort: eigene Einstellung je Instanz, Trenner verschiebbar"
-  },
-  "Enemy alert in the Abyss: an enemy is now a player whose side in the running match differs from yours (read from the game's first-sight frame) instead of one whose faction differs, so the alert also sounds when the matchmaking sets two servers of the same faction against each other (e.g. Ludra against Marchutan, both Asmodian), where it stayed silent before": {
-    "en": "Enemy alert also works when two servers of one faction meet in the Abyss",
-    "de": "Gegner-Warnung klingt auch, wenn im Abyss zwei Server derselben Fraktion aufeinandertreffen"
-  },
-  "Ludra guide: checked against our own Ludra Easy recording, the boss cast bar now also announces the two lines after Bingo and the Double Jump in the last phase below 45 % hit points, the second Zikel now announces Pizza instead of Orbs, and the forecast is dropped when a wipe makes the server send every cast at once": {
-    "en": "Ludra guide: more attacks announced in the last phase, Zikel fixed",
-    "de": "Ludra-Führer: mehr Angriffe angekündigt in der letzten Phase, Zikel korrigiert"
-  },
-  "Character statistics: a deleted character no longer shows up as a chip and a line in the time line": {
-    "en": "Character statistics no longer show deleted characters",
-    "de": "Charakter-Statistik zeigt gelöschte Charaktere nicht mehr"
-  },
-  "Live meter widget: the instance the character is in stands on top, with instance and boss on a band in the theme's accent colour that reads in every theme": {
-    "en": "Live meter widget shows the current instance on top, on a highlighted band",
-    "de": "Live-Meter-Widget zeigt oben die aktuelle Instanz auf hervorgehobenem Band"
-  },
-  "Live meter widget: the player rows write in the theme's text colour, so names and numbers read on the light themes": {
-    "en": "Live meter widget rows readable on light themes",
-    "de": "Live-Meter-Widget: Zeilen in hellen Themes gut lesbar"
-  },
-  "Hidden Cube keys: keys whose term has run out no longer count, the map that opens for a cube also waits for enough keys (switch now reads 'Sound and map only when enough keys are available'), and the checklist shows how many keys the tool recognised": {
-    "en": "Cube sound and map wait for enough valid keys; checklist shows key count",
-    "de": "Kubus-Ton und Karte warten auf genug gültige Schlüssel; Checkliste zeigt Anzahl"
-  },
-  "Debug recordings: a file debug-recording.json in the recording folder sets how many days and megabytes are kept (default stays two days)": {
-    "en": "Debug recordings: keep time and size can be set in a file",
-    "de": "Debug-Aufnahmen: Aufbewahrung per Datei einstellbar"
-  },
-  "Overlay designer: the right-click panel of the live meter now has the reset after the fight and the current boss view as in the settings (switch, seconds field and the same texts), and the dashboard widget 'Game and character' is removed": {
-    "en": "Designer panel: reset and boss view like settings; widget 'Game and character' removed",
-    "de": "Designer-Fenster: Reset und Boss-Ansicht wie Einstellungen; Widget entfernt"
-  },
-  "Network analysis: every line has two switches in front, one for the overlay and one for the widget (the widget keeps its own list, so it can show more than the overlay)": {
-    "en": "Network analysis: separate switches per line for overlay and widget",
-    "de": "Netzwerk-Analyse: je Zeile eigene Schalter für Overlay und Widget"
-  },
-  "Pet shop list: it shows only the pets the player does not own yet, stays while the player is in the shop (the position guess in a busy town no longer closes it, the offers are kept half an hour) and the offers no longer carry over to the next character": {
-    "en": "Pet shop list: only pets you do not own yet, stays while you are in the shop",
-    "de": "Pet-Shop-Liste: nur noch Pets, die du nicht hast; bleibt im Shop sichtbar"
-  },
-  "Live meter: new choice 'Whose damage' (you, your group, everybody) in the overlay designer panel, and the dashboard widget gets a gear with its own look and its own choice of whose damage, apart from the overlay": {
-    "en": "Live meter: 'Whose damage' choice; widget gear with its own settings",
-    "de": "Live-Meter: „Wessen Schaden“; Widget-Zahnrad mit eigenen Einstellungen"
-  },
-  "Live meter widget and overlay: the look 'Own' is also offered in the widget, the compact look carries a tag in its header that switches whose damage is shown, the network analysis settings lose the line list (the switches on the page replace it), and the dashboard plus offers only widgets, no pages of the app": {
-    "en": "Own look in widget, scope tag in compact header, dashboard plus only widgets",
-    "de": "Eigene-Look im Widget, Schild für Wessen Schaden, Plus nur mit Widgets"
-  },
-  "Dashboard widgets for the tools that had only an overlay: boss hit points, boss cast bar, target of the target, network analysis, loot, crafting calculator, assist, dummy test, interactive map and pet list, each a single movable widget with the same content as its overlay; the network widget has a gear with its own lines; the checklist can stand over the game as an overlay, and the over-the-game button of a widget is shown only where an overlay makes sense": {
-    "en": "New widgets for boss, network, loot, craft, assist, dummy, map; checklist overlay",
-    "de": "Neue Widgets für Boss, Netzwerk, Beute, Crafting, Assist, Dummy, Karte; Checklisten-Overlay"
-  },
-  "Availability alarm: the operator now gets a message on the phone and by mail when the website does not answer for two minutes in a row (a check from inside the server and one from outside)": {
-    "en": "Availability alarm: operator is warned when the website is down for two minutes",
-    "de": "Verfügbarkeits-Alarm: Betreiber wird gewarnt, wenn die Webseite zwei Minuten nicht antwortet"
-  },
-  "Network widget gear: every line has two switches, one for the overlay and one for the widget, as on the page of the tool": {
-    "en": "Network widget gear: switches for overlay and widget per line",
-    "de": "Netzwerk-Widget-Zahnrad: Schalter für Overlay und Widget je Zeile"
-  },
-  "Gears for the loot, crafting calculator and assist widgets: each widget has its own lines, whole session, common items, arrangement and sorting, which follow the overlay until they are chosen at the gear": {
-    "en": "Gears for loot, crafting and assist widgets with own settings",
-    "de": "Zahnräder für Beute-, Crafting- und Assist-Widget mit eigenen Einstellungen"
-  },
-  "Loot and crafting calculator: the overlay and the widget always show everything (the whole session of loot, every missing material, no line limit), and their switches and gear are gone": {
-    "en": "Loot and crafting overlay and widget always show everything",
-    "de": "Beute und Crafting: Overlay und Widget zeigen immer alles"
-  },
-  "Dummy test widget no longer shows the hint about placing the overlay": {
-    "en": "Dummy test widget: no overlay placing hint",
-    "de": "Dummy-Test-Widget: ohne Overlay-Platzierungshinweis"
-  },
-  "Boss widgets (boss hit points, boss cast bar, target of the target): the widgets always show everything, every cast and up to three at once, whatever the overlay's cast filter says": {
-    "en": "Boss widgets always show every cast, up to three at once",
-    "de": "Boss-Widgets zeigen immer jeden Zauber, bis zu drei gleichzeitig"
-  },
-  "single dashboard widgets for boss hit points, boss cast bar, target of the target, network analysis, loot, crafting calculator, assist, dummy test, interactive map and pet list, the live meter chooses whose damage it shows (you, your group, everybody) separately in widget and overlay with a gear on the widget, and the checklist can stand over the game as an overlay": {
-    "en": "New single widgets for bosses, network, loot, crafting, assist and maps; whose damage the live meter shows is chosen separately for widget and overlay; checklist as overlay",
-    "de": "Neue Einzel-Widgets für Boss, Netzwerk, Beute, Crafting, Assist und Karten; wessen Schaden der Live-Meter zeigt, wählst du getrennt für Widget und Overlay; Checkliste als Overlay"
-  }
+ "Protocol check: the meter now always watches whether the game keeps sending damage and cast data, and when a fight goes on but one of them stays silent for two minutes (a game update moved it) the status row says \"Missing: damage\" with a tooltip that explains it, instead of showing wrong numbers without a word; families seen in earlier sessions count from the first minute, hit points and effects are not reported because the game sends hit points only for a target you have (12 false alarms in 1,850 half-minute windows of real play before they were left out); idea from the break check of dr89mh/aion2-cube-radar": {
+  "en": "Protocol check: the status row warns \"Missing: damage\" when the game stops sending data",
+  "de": "Protokoll-Prüfung: Die Statuszeile warnt „Fehlt: Schaden“, wenn das Spiel Daten nicht mehr sendet"
+ },
+ "Stagger share: the tool credits every player with the part of a boss's stagger bar they brought down, by matching the bar's readings to the hits in the order the game sends them (the game's own drop per skill, 3,329 skills from the client's tables, checked against 109 skills seen in recordings, with the buff that raises a drop by half allowed for); on five recordings 97 % of the bar's fall is credited to a hit, a fall no hit explains stays unassigned instead of being guessed; the share and the bar's total go along with a boss fight upload; new test mode aion2-stagger-check": {
+  "en": "Stagger share: every player is credited with the part of the bar they brought down",
+  "de": "Stagger-Anteil: Jedem Spieler wird sein Teil des Balkens gutgeschrieben"
+ },
+ "Privacy dialog: the third point of the client's privacy text now says what the website's privacy page says about a boss-fight upload (the damage in steps of 5 seconds, the damage to other monsters, the damage taken, the times dead and the stagger share), in all ten languages; the privacy decision keeps its version Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>": {
+  "en": "Privacy dialog: names what a boss fight upload carries",
+  "de": "Datenschutz-Dialog: nennt, was ein Bosskampf-Upload enthält"
+ },
+ "Client: a world boss upload goes out zipped (80 KB instead of 600 KB), gets 60 s instead of 15 s, and one that failed for a reason that may pass (connection, timeout, busy server) is tried again after 90 s, up to three times": {
+  "en": "World boss upload goes out zipped and is tried again after a failure",
+  "de": "Weltboss-Upload geht gezippt raus und wird nach einem Fehler wiederholt"
+ },
+ "Stagger share: the boss's own start-of-fight hit (skill 1000007, 500 million on itself, which lowers the bar by 360 or by half of a smaller bar) is no longer counted as a fall to be shared out, so on five recordings 99.4 % of the bar's fall is credited to a hit (97.0 % before: that one fall made up four fifths of the gap); the test mode aion2-stagger-check can say why a fall stays unassigned (--why) Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>": {
+  "en": "Stagger share: the boss's own start hit is no longer counted",
+  "de": "Stagger-Anteil: Der Starttreffer des Bosses zählt nicht mehr mit"
+ },
+ "Client: clicking Expert in the stat calculator no longer crashes the tool (the note under \"Take from the fight\" and the two result figures were put into the rebuilt page while still sitting in the old one)": {
+  "en": "Fix: Expert in the stat calculator no longer crashes the tool",
+  "de": "Fix: „Experte“ im Stat-Rechner bringt das Tool nicht mehr zum Absturz"
+ },
+ "Checklist: the mandatory tasks count goes back to 0 (shown as ~0 / 5) after the daily reset at 09:00 German time, and the first login of a day no longer takes yesterday's count; after Stacy's fork": {
+  "en": "Checklist: the mandatory tasks count resets after the daily reset",
+  "de": "Checkliste: Der Pflichtaufgaben-Zähler wird nach dem täglichen Reset zurückgesetzt"
+ },
+ "Hidden Cubes: a cube that goes out of sight keeps being remembered and plays its own falling sound (so you hear you walk the wrong way), the approach sound now rises from 100 m (the game announces a cube at about 100 m, not 40 to 60 m) and its rhythm goes on for 8 s between two position reports, cubes carry their height and creation time, the open frame 3836 is read; findings from the open source project dr89mh/aion2-cube-radar (github.com/dr89mh/aion2-cube-radar), checked against our own recordings": {
+  "en": "Hidden Cubes: a cube out of sight is remembered and has its own sound",
+  "de": "Hidden Cubes: Ein Cube außer Sicht bleibt gemerkt und hat einen eigenen Ton"
+ },
+ "Dummy test: choose up to 4 runs to compare against a reference of your own, each run shows note, length, total damage, DPS (pauses left out) and iDPS (pauses count) and its target, only runs of the same length at a training dummy compare, a red waste bin deletes a run, the fields of the setup row are uniform; the dummy names are Stacy's, from her fork": {
+  "en": "Dummy test: compare up to 4 runs with a reference of your own",
+  "de": "Dummy-Test: Bis zu 4 Läufe mit eigener Referenz vergleichen"
+ },
+ "Dummy test: the comparison says whether a difference is real: the iDPS change against the noise of the hits, and per skill the plain hit (crit, double and perfect hits brought back to it) with a 95 % range and a verdict; the statistics and the approach are Stacy's, from her fork": {
+  "en": "Dummy test: the comparison says whether a difference is real",
+  "de": "Dummy-Test: Der Vergleich sagt, ob ein Unterschied echt ist"
+ },
+ "Timetable: the spacetime rift runs on the European clock (Europe/Berlin), so it stays at 14:00, 17:00, 20:00, 23:00 ... through the change to winter time instead of moving an hour with UTC; an event can now have its own time zone": {
+  "en": "Timetable: the spacetime rift runs on the European clock",
+  "de": "Timetable: Der Raumzeit-Riss läuft auf der europäischen Uhr"
+ },
+ "Dummy test: each run keeps the skill levels the game showed, the comparison names the skills whose level differs and shows what a level is worth (the plain hit per level, about how much iDPS); the game's skill entries are read so a changed level is known at once, and saved runs keep their hit kinds; after Stacy's fork": {
+  "en": "Dummy test: runs keep their skill levels, the comparison shows what a level is worth",
+  "de": "Dummy-Test: Läufe merken sich die Skill-Stufen, der Vergleich zeigt den Wert einer Stufe"
+ },
+ "Timetable: all events (battlefield, Shugo festival, air raid, Abyss raid, Abyss bosses, Nahma) run on the European clock like the spacetime rift, so they keep their hour through the change to winter time instead of moving an hour with UTC": {
+  "en": "Timetable: all events run on the European clock",
+  "de": "Timetable: Alle Events laufen auf der europäischen Uhr"
+ },
+ "Timetable: the Abyss raid (Artifact Siege) follows the game's weekly rule (Mon, Thu, Sat 21:00, from the client's event table) instead of a list of dates that ended on 31 December": {
+  "en": "Timetable: the Abyss raid follows the game's weekly rule",
+  "de": "Timetable: Der Abyss-Raid folgt der Wochenregel des Spiels"
+ },
+ "Assist: the time left of a cooldown is calculated from the speed each skill's own number falls at (measured from its last numbers, so stones, stats and Daevanion are included) instead of one fixed factor, which cuts the average error from about 24 to 16 percent; the \"~\" and its note stay because the speed still varies a little during a cooldown": {
+  "en": "Assist: cooldown times are calculated from each skill's own speed",
+  "de": "Assist: Abklingzeiten werden aus der Geschwindigkeit jedes Skills berechnet"
+ },
+ "Timetable: the event times come from aiondps.com (/api/schedule), so a changed time is changed there and the client needs no new release; the client keeps the last answer and falls back to the table it ships with": {
+  "en": "Timetable: the event times come from aiondps.com",
+  "de": "Timetable: Die Event-Zeiten kommen von aiondps.com"
+ },
+ "Timetable: the server gives the clock of the player's region (?region=, from the own server's id): the spacetime rift runs on New York time in NA East and Los Angeles time in NA West, everything else stays on the European clock until its region is verified": {
+  "en": "Timetable: the server gives the clock of your region",
+  "de": "Timetable: Der Server liefert die Uhr deiner Region"
+ },
+ "Website: the encounter page gets a damage curve (cumulative boss damage of the group with the damage of each 5 seconds and the boss's health), boss and add damage with the time each player was alive, damage taken by source and skill, and how much of each effect's time the player was dead or without action; the pull comparison explains two pulls by deaths, time alive, boss as target, effect time with action and both damage curves; every new figure carries a data-quality badge (reliable, derived, estimated, not available)": {
+  "en": "Website: the encounter page gets a damage curve and new analyses",
+  "de": "Webseite: Die Kampfseite bekommt eine Schadenskurve und neue Auswertungen"
+ },
+ "Upload: a boss fight also sends what the new analysis on the website needs for each player (the damage on the boss in 5-second slices, the damage on adds, the time spent dead and the damage taken by source and skill), nothing else about the player": {
+  "en": "Upload: a boss fight also sends the data of the new analysis",
+  "de": "Upload: Ein Bosskampf sendet auch die Daten der neuen Auswertung"
+ },
+ "Titles: the 18 achievement titles of the G_ rows (Journey's Path and others) get their names, they showed as Title 13051004 on profiles": {
+  "en": "Titles: 18 achievement titles get their names",
+  "de": "Titel: 18 Erfolgstitel bekommen ihre Namen"
+ },
+ "Windows: the X and the minimize line of the title bars are drawn with room for their stroke, so the cross is no longer cut off on some display scalings": {
+  "en": "Windows: the X and the minimize line are no longer cut off",
+  "de": "Fenster: X und Minimieren-Strich werden nicht mehr abgeschnitten"
+ },
+ "Windows: the tools window stays on its second monitor when another tool is chosen (it was pulled back to the first monitor); a saved place on a monitor that is not connected puts the window on monitor 1 and asks once whether to overwrite the saved places or keep them for the next start": {
+  "en": "Windows: the tools window stays on its second monitor",
+  "de": "Fenster: Das Tools-Fenster bleibt auf dem zweiten Monitor"
+ },
+ "Tools: pop out button right of the overlay switch shows a tool in a window of its own that can go anywhere, also on a second monitor; place and open state are kept and the windows come back at the next start": {
+  "en": "Tools: the pop out button shows a tool in a window of its own",
+  "de": "Tools: Der Pop-out-Knopf zeigt ein Tool in einem eigenen Fenster"
+ },
+ "Update window: the question about an update is now the meter's own themed window over the meter (560 px wide, the card inside the main window had no room), it lists what changed since the installed version from aiondps.com (a block per release, newest first, one short line per change, releases beyond the third folded up), also in restricted mode as it belongs to the permission to update; new picture mode render-updatewindow": {
+  "en": "Update window: the update question is its own window with the list of changes",
+  "de": "Update-Fenster: Die Update-Frage ist ein eigenes Fenster mit der Liste der Änderungen"
+ },
+ "Privacy: the privacy page (section 11) and the client's privacy dialog, in all ten languages, say that the update window asks aiondps.com for the changes of the new version (only the installed and the offered version number and the language), also when the upload consent is declined; the consent keeps its version 2": {
+  "en": "Privacy: the privacy texts name the update window's request to aiondps.com",
+  "de": "Datenschutz: Die Texte nennen die Abfrage des Update-Fensters bei aiondps.com"
+ },
+ "10 vs 10 arena: the overlay shows all twenty players and colours them by the game's own team colour, Team Red muted red and Team Blue muted blue (a stripe at the row's edge, the class colour as a thin bar at its foot), in the chips and the compact overlay and in the window's list, with the damage of each team under the compact overlay; the teams are read from the fight's start frame, so it is right whichever colour you are in": {
+  "en": "10 vs 10 arena: all 20 players shown, coloured by the game's team colour",
+  "de": "10-gegen-10-Arena: alle 20 Spieler sichtbar, in der Teamfarbe des Spiels"
+ },
+ "Backend: /api/data/manifest and /api/data/file deliver the data files of Client/assets (aion2 and the interface texts, with SHA-256, size and layout number) to the client, so new data needs no client release; tests keep the privacy text of client and website and the tables of client and backend the same, the missing item and effect icons of the backend are copied into the client set": {
+  "en": "",
+  "de": ""
+ },
+ "Data from the server: the client runs from the data set it ships and takes newer files (tables, names, texts, map tiles, protocol tables) from aiondps.com into its data folder at the start and every two hours, also without the upload consent; new maps (names, zones, groups of the pet settings) and instances need no code any more; selftest and the console mode data-refresh": {
+  "en": "Data from the server: tables, names, texts and maps update without a release",
+  "de": "Daten vom Server: Tabellen, Namen, Texte und Karten ohne Release aktualisieren"
+ },
+ "Picture mode render-updatewindow draws the window with the dark buttons of the real client (a hidden main window gives it the control styles)": {
+  "en": "",
+  "de": ""
+ },
+ "Skill names: the table of the client and the one of the backend are one file again (the backend's texts, rebuilt from the client's text tables on 26 October, win; the two keys of Kromede's Wall of Fire and three new ones are kept), and a test keeps them equal": {
+  "en": "Skill names: client and backend tables are one file again",
+  "de": "Skill-Namen: Tabellen von Client und Backend sind wieder eine Datei"
+ },
+ "Players with a two-letter name (\"sh\") are recognised: the \"player appeared\" frame was only read for names of three letters or more, so such a player stayed \"Player #id\" in the overlay for the whole run": {
+  "en": "Players with a two-letter name are recognised",
+  "de": "Spieler mit zweibuchstabigem Namen werden erkannt"
+ },
+ "The Arcana tab shows the second arcana set \"Magic Armor\" (Chalice and Mirror of Magic: 2 pieces restore MP at 20 % or less, 4 pieces +1,000 PvE Defense at MP >= 50 %) next to \"Primal Vigor\"; with two sets the set cards and the Lord values sit side by side in one row": {
+  "en": "Arcana: the second set \"Magic Armor\" is shown",
+  "de": "Arcana: der zweite Satz \"Magische Rüstung\" wird angezeigt"
+ },
+ "The own combat power and item level from the legion list of the login go online with the profile (with the setting for other players' profiles also those of the legion's members), and the website shows them instead of NC's lagging page while NC still shows its old value": {
+  "en": "Combat power and item level from the legion list go online with the profile",
+  "de": "Kampfkraft und Gegenstandsstufe aus der Legionsliste gehen mit dem Profil online"
+ },
+ "The lord values in the character window of the client are drawn like in the game and on the website: lords on the double ring turned by half a step, big symbols for the six main attributes with spokes and a star in the middle, readable names, colours following the chosen theme": {
+  "en": "Character window: the lord values look like in the game",
+  "de": "Charakter-Fenster: Die Lord-Werte sehen aus wie im Spiel"
+ },
+ "Skill bars: the player page shows the action bar of every skill preset (the game's twelve slots, with the skills that step in when the first one is not ready) in one row with Active, Passive and Stigma, all presets list their skills in the game's own order, and the client reads the bars at login and sends them with the profile": {
+  "en": "Skill bars: the player page shows each preset's action bar",
+  "de": "Skill-Leisten: Die Spielerseite zeigt die Aktionsleiste jedes Presets"
+ },
+ "The combat power of the party's members is read from the party list and shown behind the name in the overlay (switch in the settings), saved with character and server id in session files and sent with the fight; the privacy text names it": {
+  "en": "Overlay: the party members' combat power behind the name (switch in the settings); character and server id in saved session files",
+  "de": "Overlay: Die Kampfkraft der Gruppenmitglieder hinter dem Namen (Schalter in den Einstellungen); Charakter- und Server-ID in gespeicherten Sitzungsdateien"
+ },
+ "Client patch 11.11. data: Fire Temple [Hard] and Fierce Horn Cave [Hard] bosses rage after 240 s (was 300 s) and need item level 2800, the Reforged Abyss time limit is 120 minutes (was 60); the data readers work with the versioned key manifest of the new client": {
+  "en": "Fire Temple and Horn Cave Hard: boss rage 240 s, item level 2800",
+  "de": "Feuertempel und Grimmhorn Schwer: Boss tobt nach 240 s, Gegenstandsstufe 2800"
+ },
+ "The new interface of the program - a dashboard you arrange yourself (widgets, several boards), one window with a Tools menu for everything (live meter, sessions, comparison, replay, character with stats card, checklist, boss fight with enemy alert, interactive maps, Twitch Drops, announcements, server status, settings per tool), an overlay designer where every overlay and widget has its own gear (opacity, text strength, background colour, dock and grid), and a history database for characters, checklist and field boss times": {
+  "en": "New interface: dashboard with widgets, one window with a Tools menu, overlay designer, history database",
+  "de": "Neue Oberfläche: Dashboard mit Widgets, ein Fenster mit Tools-Menü, Overlay-Designer, Verlaufsdatenbank"
+ },
+ "Checklist: the three Abyss Corridors (Sulfur Tree Island, Archipelago of Siel's Wings, Reshanta's Root) show whether the character has been in each since the Thursday and Saturday 21:30 reset": {
+  "en": "Checklist: the three Abyss Corridors show where you have been since the reset",
+  "de": "Checkliste: die drei Abysskorridore zeigen, wo du seit dem Reset warst"
+ },
+ "Checklist: the season mission points of the week showed 0 because three tickets of our own shared one id (the pet auto-loot ticket overwrote them each login); the points and the server Odyle purchases have their own ids now": {
+  "en": "Checklist: the week's season mission points no longer show 0",
+  "de": "Checkliste: Saisonmissions-Punkte der Woche zeigen nicht mehr 0"
+ },
+ "the checklist shows the three Abyss Corridors (which you have been in since the Thursday and Saturday 21:30 reset), and the season mission points of the week are shown again (they stayed at 0)": {
+  "en": "Checklist: Abyss Corridors, season points fixed",
+  "de": "Checkliste: Abysskorridore, Saisonpunkte repariert"
+ },
+ "Checklist: the Abyss join tells which corridors are open for the character (a corridor that gets no time is shown as unavailable), partly used or used-up corridors count as entered, and below level 45 there are no corridor rows and no Abyss scroll": {
+  "en": "Checklist: the Abyss join shows which corridors are open or unavailable",
+  "de": "Checkliste: Abyss-Beitritt zeigt, welche Korridore offen oder nicht verfügbar sind"
+ },
+ "the checklist remembers at the Abyss join which Abyss Corridors are open for each character until the next reset (Thursday and Saturday 21:30), and shows a closed one as unavailable": {
+  "en": "Checklist: open Abyss Corridors are remembered until the reset",
+  "de": "Checkliste: offene Abysskorridore bis zum Reset gemerkt"
+ },
+ "Checklist: the entries of Shugofesta, the Dimensional Invasion and the daily dungeon are one counter for the whole account, so every character of the account shows the reading seen last": {
+  "en": "Checklist: Shugofesta, Invasion and daily dungeon count per account",
+  "de": "Checkliste: Shugofesta, Invasion, Täglicher Dungeon gelten pro Account"
+ },
+ "Shugofesta, the Dimensional Invasion and the daily dungeon count for the whole account on the checklist": {
+  "en": "Checklist: entries counted per account",
+  "de": "Checkliste: Einträge pro Account gezählt"
+ },
+ "Tools without settings of their own show their page directly: no Settings tab that only says there is nothing to set, and no tab bar for a single tab": {
+  "en": "Tools without settings show their page without tabs",
+  "de": "Tools ohne Einstellungen zeigen ihre Seite ohne Tabs"
+ },
+ "Shugofesta, the Dimensional Invasion and the daily dungeon count for the whole account on the checklist, and tools without settings show their page without a tab bar": {
+  "en": "Checklist counts per account, no empty settings tabs",
+  "de": "Checkliste pro Account, keine leeren Einstellungen-Tabs"
+ },
+ "Checklist: the client learns which Abyss Corridors are unavailable by itself - the game names the holder of each artifact at every entry of the lower Abyss, and a corridor whose artifact the other side holds shows as unavailable (0 / 0)": {
+  "en": "Checklist: unavailable Abyss Corridors are detected automatically",
+  "de": "Checkliste: nicht verfügbare Abysskorridore werden automatisch erkannt"
+ },
+ "the checklist recognises by itself which Abyss Corridors are unavailable to a character and shows them as 0 / 0": {
+  "en": "Checklist: unavailable Abyss Corridors shown as 0 / 0",
+  "de": "Checkliste: nicht verfügbare Korridore als 0 / 0"
+ },
+ "ability macros are uploaded again after a character switch": {
+  "en": "Ability macros are uploaded again after a character switch",
+  "de": "Fähigkeiten-Makros werden nach einem Charakterwechsel wieder hochgeladen"
+ },
+ "Checklist: new layout using the window width, Daeva passes from a delivered list": {
+  "en": "Checklist: new layout using the window width",
+  "de": "Checkliste: neues Layout, das die Fensterbreite nutzt"
+ },
+ "the checklist uses the width of the window, and new Daeva passes show up without a release": {
+  "en": "Checklist uses the window width, new Daeva passes without a release",
+  "de": "Checkliste nutzt die Fensterbreite, neue Daeva-Pässe ohne Release"
+ },
+ "Designs: Emerald, Amethyst, Graphite, Northern Lights and Sandstone join the design list, the dark design is now called Abyss, and the menus and tabs follow the chosen design": {
+  "en": "Menus and tabs follow the design, the dark design is now called Abyss",
+  "de": "Menüs und Tabs folgen dem Design, das dunkle Design heißt jetzt Abyss"
+ },
+ "five new designs (Emerald, Amethyst, Graphite, Northern Lights, Sandstone) and a checklist that hides what a character cannot use yet": {
+  "en": "Five new designs: Emerald, Amethyst, Graphite, Northern Lights, Sandstone",
+  "de": "Fünf neue Designs: Smaragd, Amethyst, Graphit, Nordlicht, Sandstein"
+ },
+ "Checklist: counters a character cannot use yet (level, item level) are not shown, the level hints behind the names are gone": {
+  "en": "Checklist hides counters a character cannot use yet",
+  "de": "Checkliste blendet aus, was ein Charakter noch nicht nutzen kann"
+ },
+ "Ability macros are read again: the game gave the login settings frame a new opcode (0xf9a8), so the macros never reached the profile; the frame is now also found by what it carries": {
+  "en": "Ability macros are read again (the game changed the login frame they come in)",
+  "de": "Fähigkeiten-Makros werden wieder gelesen (das Spiel hat den Login-Frame geändert, in dem sie kommen)"
+ },
+ "Pet list: the Krao Cave is shown as \"Kraohöhle\" without the word \"Eroberung\" in brackets (the same in every language)": {
+  "en": "Pet list: the Krao Cave is shown without \"Eroberung\"",
+  "de": "Haustier-Liste: Kraohöhle ohne den Zusatz „Eroberung“"
+ },
+ "Interactive map in the tools window: the player's marker, the pets and the edge arrows sit where they belong (the map took the size of the window that is never shown, 40 pixels, and so put the middle in the top left corner)": {
+  "en": "Interactive map: marker, pets and edge arrows sit where they belong",
+  "de": "Interaktive Karte: Markierung, Haustiere und Randpfeile sitzen richtig"
+ },
+ "Pet list: a chosen pet whose monster the game announces next to you is listed even when the map has no spawn point for it (the Duduka Slinger in the Ferocious Horn Den was missing)": {
+  "en": "Pet list shows a chosen pet announced next to you even without a map spawn point",
+  "de": "Haustier-Liste zeigt ein gewähltes Haustier, das neben dir erscheint, auch ohne Spawnpunkt"
+ },
+ "Pet spawn points the game's map files lack, taken from recordings: the Duduka in the Ferocious Horn Den, the Queen Bee and Nepenthes on Vakron's Sky Island, the fire spirits in the Fire Temple, and more in the Uruguguschlucht, Draupnir, Strigik Altar and Verteron, so they show on the map and in the Region list": {
+  "en": "More pet spawn points on the map (Horn Den, Sky Island, Fire Temple and more)",
+  "de": "Mehr Haustier-Spawnpunkte auf der Karte (Grimmhornhöhle, Luftinsel, Feuertempel u. a.)"
+ },
+ "Boss skill names in the Abyssal Forge (Rahu, Ludra): Stack – Ring Wave, Run – Acid Rain and Room Split instead of a plain \"Attack\", in all eight languages, so the cast speech and the skill bars call them by name": {
+  "en": "Rahu's skills are named: Stack – Ring Wave, Run – Acid Rain, Room Split",
+  "de": "Rahus Skills haben Namen: Stack – Ringwelle, Renn – Säure-Regen, Raumteilung"
+ },
+ "pet list and map show the monsters the game's map files lack, and Rahu's skills in the Abyssal Forge are called by name": {
+  "en": "Pet monsters the map files lack are shown, and Rahu's skills are named",
+  "de": "Fehlende Haustier-Monster werden gezeigt, Rahus Skills haben Namen"
+ },
+ "Checklist: the week's season points of a login go to the character that logs in, not to the one logged in before (the game sends the achievements frame just before the ticket list of that login)": {
+  "en": "Season points of the week go to the right character after a relog",
+  "de": "Saisonpunkte der Woche gehören nach dem Umloggen zum richtigen Charakter"
+ },
+ "the season points of the week are shown for the right character after a relog": {
+  "en": "Season points of the week are shown for the right character",
+  "de": "Saisonpunkte der Woche stehen beim richtigen Charakter"
+ },
+ "More pet spawn points in the open world, taken from recordings: the places a monster was seen at that the map files lack (the Coradon at the Fronarbeiter's Rest had 2 of 9, 163 more for 41 monsters such as the Sparkie, Withered Agrint and Shadow Spirit), so they show on the map and in the pet list": {
+  "en": "163 more pet spawn points in the open world (Sparkie, Agrint, Coradon and more)",
+  "de": "163 weitere Haustier-Spawnpunkte in der Welt (Sparkie, Agrint, Coradon u. a.)"
+ },
+ "Pet spawn points of the Junges-Hornursus in the Southern Tolbas Forest, taken from recordings, so the Ursusjunges soul has places on the map and in the pet list": {
+  "en": "Junges-Hornursus has places in the Southern Tolbas Forest",
+  "de": "Junges-Hornursus hat Orte im Südlichen Tolbaswald"
+ },
+ "Pet spawn points: the Junges-Hornursus can appear at every place its mother, the Ursus of the Southern Tolbas Forest, spawns (the game sets it by script next to an Ursus), plus the places seen in recordings": {
+  "en": "Junges-Hornursus appears at every place of its mother, the Ursus",
+  "de": "Junges-Hornursus erscheint an allen Orten seiner Mutter, des Ursus"
+ },
+ "More pet spawn points in the open world from the latest recordings (the Coradon between the Fronarbeiter's Rest and the Tolbas Forest, more places of the Ursus and the Junges-Hornursus)": {
+  "en": "More pet spawn points: Coradon, Ursus and Junges-Hornursus",
+  "de": "Mehr Haustier-Spawnpunkte: Coradon, Ursus und Junges-Hornursus"
+ },
+ "many more pet spawn points on the map and in the pet list, and the Junges-Hornursus at its mother's places": {
+  "en": "Many more pet spawn points on the map and in the pet list",
+  "de": "Viele weitere Haustier-Spawnpunkte auf Karte und Liste"
+ },
+ "The Outer Abyss (Abyss Outland, open since 24 November) has its own map with roads and its pet monsters' spawn points in the map and the pet list; the old map is called Lower Abyss and the new one Outer Abyss, in all languages": {
+  "en": "New map: the Outer Abyss, with pet spawn points",
+  "de": "Neue Karte: Äußeres Abyss, mit Haustier-Spawnpunkten"
+ },
+ "The Outer Abyss map is named \"Chaotic Outer Reshanta\" (in the other languages as the game names it) where the game's own map names are shown, not the older \"Upper Reshanta\"": {
+  "en": "Outer Abyss map name as in the game",
+  "de": "Name der Karte Äußeres Abyss wie im Spiel"
+ },
+ "Species knowledge in the profile (client and website) shows only the nine analysis effects the game shows, no longer a second page of nine more rows the game sends but does not show": {
+  "en": "Species knowledge shows only the nine effects of the game",
+  "de": "Spezieskenntnis zeigt nur die neun Effekte des Spiels"
+ },
+ "The farm map: works out from your own pet progress where to farm the pets you still lack, with one picture per map (Verteron, Altgard, Lower and Outer Abyss, instances) kept away from guards and elite monsters, saved to a folder with its list or offered as an overlay and a widget (the map and its list as text, changing with the map you enter)": {
+  "en": "Farm map: where to farm the pets you still lack, as pictures, overlay and widget",
+  "de": "Farm-Karte: wo du fehlende Pets farmst, als Bilder, Overlay und Widget"
+ },
+ "The weekly points line of the checklist counts a stand only when it is from this week (it showed last week's points for up to seven days after the reset)": {
+  "en": "Weekly points line counts only this week's stand",
+  "de": "Wochenpunkte-Zeile zählt nur den Stand dieser Woche"
+ },
+ "Week points page under Planning, below the checklist: the points of the weekly season-mission reward, the rewards that are finished but not collected yet, the time to the weekly reset and a plan for the time you have with the missions that bring the most points per minute, leaving out those whose boss or siege comes too late for the reset; the boss lists of the Lower Abyss are read now too": {
+  "en": "Week points page: what to play before the reset for the most points",
+  "de": "Wochenpunkte-Seite: was vor dem Reset die meisten Punkte bringt"
+ },
+ "The season mission names and texts of the week points page are in all ten languages (the game's client has eight, the Chinese ones are ours)": {
+  "en": "Season mission names in all ten languages",
+  "de": "Namen der Saisonmissionen in allen zehn Sprachen"
+ },
+ "The changelog (website page, latest changes on the download page and the update window's list with its server feed) is available in all ten languages instead of English and German only, with English where an entry is not translated yet": {
+  "en": "Changelog in all ten languages",
+  "de": "Änderungsprotokoll in allen zehn Sprachen"
+ },
+ "Zone 600081 (Abyssal Forge: Ludra) was missing from the zone table and showed as a bare number in the session list and the plausibility check": {
+  "en": "Ludra instance 600081 now shows its name in the session list",
+  "de": "Ludra-Instanz 600081 zeigt ihren Namen in der Sitzungsliste"
+ },
+ "the target power overlay shows its name, class, power and percent in the middle of the box": {
+  "en": "Target power overlay: content centered",
+  "de": "Ziel-Kampfkraft-Overlay: Inhalt mittig"
+ },
+ "Twitch Drops page: the Sync Stone (Unique) reward shows its picture and the game's own name in every language (Unique and Heroic grades of an item are kept apart)": {
+  "en": "Twitch Drops: Sync Stone (Unique) with picture and names",
+  "de": "Twitch Drops: Konsonanzstein (Einzigartig) mit Bild und Namen"
+ },
+ "Patch notes page: in the German text the class names follow the game (Waldläufer instead of Schütze, Beschwörer instead of Elementarist)": {
+  "en": "Patch notes: class names as in the game",
+  "de": "Patchnotizen: Klassennamen wie im Spiel"
+ },
+ "Patch notes page: two-column tables (skill and change) have the same column split in every table": {
+  "en": "Patch notes: tables with equal columns",
+  "de": "Patchnotizen: Tabellen mit gleichen Spalten"
+ },
+ "Patch notes page: German class names follow the game client (Waldläufer, Beschwörer); class names of all 9 classes saved from the client": {
+  "en": "Patch notes: German class names as in the game",
+  "de": "Patchnotes: deutsche Klassennamen wie im Spiel"
+ },
+ "Patch notes page: two-column tables share one column split": {
+  "en": "Patch notes: tables share one column split",
+  "de": "Patchnotes: Tabellen mit gleicher Spaltenaufteilung"
+ },
+ "Instances page: the Sanctuary tab has its own address (it was a 404) and the German name Weihestätte, and a new Event tab holds the event sanctuary Corroded Decontamination Facility": {
+  "en": "Instances: Sanctuary tab fixed, new Event tab",
+  "de": "Instanzen: Weihestätte-Reiter repariert, neuer Reiter Event"
+ },
+ "Wings: the four new wings of the patch of 25 November (White Lace Wings, Verglas Wings, Maid Ribbon Wings, Creepy Night Cat Wings) with their names in eight languages and their pictures": {
+  "en": "Four new wings added",
+  "de": "Vier neue Flügel hinzugefügt"
+ },
+ "Instances page: Ludra is shown once in the Sanctuary tab with its three difficulties as switches above the pages (Easy, Normal, Hard), the Corroded Decontamination Facility shows its item level 2,100": {
+  "en": "Ludra shown once, difficulties as switches",
+  "de": "Ludra einmal angezeigt, Schwierigkeiten als Umschalter"
+ },
+ "Instances page: the expeditions are shown like Ludra, one card per dungeon with Exploration, Conquest and Conquest Hard as labels, and the three switches above its pages instead of the two tab rows": {
+  "en": "Expeditions with switches like Ludra",
+  "de": "Expeditionen mit Umschaltern wie Ludra"
+ },
+ "Corroded Decontamination Facility: the Surveillance Device is a turret, no boss, and leaves the boss list and the client's boss catalog": {
+  "en": "Surveillance Device removed from the boss list",
+  "de": "Überwachungsapparat aus der Bossliste entfernt"
+ },
+ "Urugugu Canyon and Vakron Sky Island (Conquest, Hard) are listed: the Hard mode exists there too, and about 1,160 runs since 28 October were waiting in the hidden instances": {
+  "en": "Conquest Hard shown for Urugugu and Vakron",
+  "de": "Eroberung Schwer bei Urugugu und Vakron sichtbar"
+ },
+ "Instances page: a card with several difficulties or stages shows no level, players and item level, as they differ per entry and the card cannot switch between them": {
+  "en": "Cards with several difficulties show no single level",
+  "de": "Karten mit mehreren Stufen ohne Einzelwerte"
+ },
+ "Urugugu Canyon and Vakron Sky Island (Conquest, Hard): entry item level 2,700": {
+  "en": "Hard item level 2,700 for Urugugu and Vakron",
+  "de": "Schwer: Gegenstandsstufe 2.700 bei Urugugu und Vakron"
+ },
+ "Item names: the 68 new items of the patch of 25 November (event Odyle Energy, the Corroded Decontamination Facility Coin, Black Friday skins and tickets) and the texts the client changed in Russian, Spanish, Portuguese and Japanese (data delivery, no new client needed)": {
+  "en": "68 new item names from the patch",
+  "de": "68 neue Item-Namen vom Patch"
+ },
+ "Abyss Corridor: the four new artifact rooms (503007, 503010, 504007, 504010) show their name in the session list instead of a number (data delivery, no new client needed)": {
+  "en": "Four new Abyss Corridor rooms named",
+  "de": "Vier neue Abysskorridor-Räume benannt"
+ },
+ "Week points page: the Russian name and text of the Guardian Lord Nahma mission follow the game's change (data delivery, no new client needed)": {
+  "en": "Russian Nahma mission text updated",
+  "de": "Russischer Nahma-Missionstext aktualisiert"
+ },
+ "Instances page: the difficulty switches of the expeditions and sanctuaries sit below the picture like the difficulty chips of the other dungeons, and the picture shows the same pills everywhere (bosses, best iDPS, runs) instead of a second Exploration label and a level": {
+  "en": "Difficulty switches below the picture everywhere",
+  "de": "Umschalter überall unter dem Bild"
+ },
+ "Instances page: the difficulty chips and the Bosses and Statistics buttons of a dungeon sit on one line, chips left and buttons right, on every dungeon page": {
+  "en": "Difficulty chips and view buttons on one line",
+  "de": "Schwierigkeit und Knöpfe auf einer Zeile"
+ },
+ "DPS overlay: a third look \"Own\" with modes the player builds from a text template (%NAME%(16,b) %DPS%(short) ... with width, bold, size and long or short numbers), each mode sorted as chosen, saved or discarded with buttons; the Display tab of the DPS meter page shows a sample list while no fight is running": {
+  "en": "New overlay look \"Own\": build your own rows with a template",
+  "de": "Neuer Overlay-Look \"Eigene\": Zeilen aus einer Vorlage bauen"
+ },
+ "DPS overlay look Own: the variables are English (RANK, NAME, CLASS, LEVEL, DAMAGE, DPS, IDPS, SHARE, TAKEN, HEAL, POWER, DEATHS), %CLASS% shows the class icon and %IDPS% the iDPS of the row": {
+  "en": "Look Own: English variables, class icon, iDPS",
+  "de": "Look Eigene: englische Variablen, Klassen-Symbol, iDPS"
+ },
+ "DPS overlay look Own: only DPS (no separate IDPS variable, the rate is the same), an info button at the template explains every variable and option in all ten languages": {
+  "en": "Look Own: only DPS, info button explains the variables",
+  "de": "Look Eigene: nur DPS, Info-Knopf erklärt die Variablen"
+ },
+ "DPS overlay look Own: the template is coloured while typing, the variables orange and each kind of option in its own colour (width green, bold and size violet, long or short blue, side teal, no-symbol pink, wrong ones red)": {
+  "en": "Look Own: coloured template text",
+  "de": "Look Eigene: farbige Vorlage"
+ },
+ "DPS overlay look Own: the info text of DPS says what the meter's rule is (iDPS with a boss chosen, otherwise the damage over the player's own first-to-last-hit time)": {
+  "en": "Look Own: DPS info text states the rule",
+  "de": "Look Eigene: DPS-Infotext nennt die Regel"
+ },
+ "Tool pages without data show a made-up sample with a note instead of an empty page: Loot (two sessions with real items), World boss (four bosses with times), Skill assist (a Gladiator's cooldowns and effects) and Network analysis (the values of a normal session); the real data replaces it as soon as there is some": {
+  "en": "Tool pages show a sample while empty",
+  "de": "Tool-Seiten zeigen ein Beispiel, solange sie leer sind"
+ },
+ "the new look \"Own\" of the DPS overlay (rows built from a coloured text template, as many modes as you make), sample data on the empty tool pages and the data of the patch of 25 November (event sanctuary, new wings, items, Abyss Corridor rooms)": {
+  "en": "New look \"Own\" for the DPS overlay, sample data on empty tool pages, patch data",
+  "de": "Neuer Look \"Eigene\" für das DPS-Overlay, Beispieldaten auf leeren Tool-Seiten, Patch-Daten"
+ },
+ "DPS overlay look Own: the card has its own switch (it was only reachable through the look box and greyed out otherwise), and its settings are folded away while the look is not in use": {
+  "en": "Look Own: own switch, folded away when off",
+  "de": "Look Eigene: eigener Schalter, eingeklappt wenn aus"
+ },
+ "the look Own has its own switch in the title row of its card, which folds the card in and out": {
+  "en": "Look Own: switch in the title row",
+  "de": "Look Eigene: Schalter in der Titelzeile"
+ },
+ "Save locally of the farm map pictures (and saving or loading sessions, themes and comparisons from the new interface) crashed with \"Operation is not valid due to the current state of the object\": a file dialog was put over a settings page's window that was never shown, now over the window that is there": {
+  "en": "Fixed crash on Save locally and other file dialogs",
+  "de": "Absturz bei Lokal speichern und anderen Datei-Dialogen behoben"
+ },
+ "file dialogs (Save locally of the farm map pictures, sessions, themes, comparisons) no longer crash from the new interface": {
+  "en": "Fixed crash in file dialogs",
+  "de": "Absturz in Datei-Dialogen behoben"
+ },
+ "Skill Assist reworked (icons with clock ring, three lists, drag and drop, rows or columns), the look Own is usable on an empty page": {
+  "en": "Skill Assist reworked, look Own usable at once",
+  "de": "Skill Assist überarbeitet, Look Eigene sofort benutzbar"
+ },
+ "Pet map: the player's arrow is drawn over the cube marks (it was hidden under them), and a pale arrow with a dashed ring shows when the place is only a guess from the entities around": {
+  "en": "Pet map: player arrow no longer hidden, estimated position marked",
+  "de": "Pet-Karte: Spielerpfeil nicht mehr verdeckt, geschätzte Position markiert"
+ },
+ "font colour in the gear window of every overlay, eye and gear easier to see, Skill Assist icons easier to recognise with real buffs and own skills": {
+  "en": "Overlay font colour, clearer eye and gear, Skill Assist icons easier to see",
+  "de": "Schriftfarbe der Overlays, Auge und Zahnrad deutlicher, Skill-Assist-Symbole besser erkennbar"
+ },
+ "Ludra guide in the boss cast bar, Now and soon merged into the timetable in the overlay designer with info buttons, %PERCENT% in the look Own, tray icon opens the dashboard, fix when leaving the fight analyser": {
+  "en": "Ludra guide, %PERCENT% in look Own, tray opens dashboard, fixes",
+  "de": "Ludra-Führer, %PERCENT% im Look Eigene, Tray öffnet Dashboard, Fixes"
+ },
+ "Boss cast bar: a guide for Eternal Ludra, switchable in the settings: the bar names each attack and says what to do, and shows what comes next with a countdown, from the boss's fixed pattern and its hit points": {
+  "en": "Boss cast bar: Ludra guide names attacks and shows what comes next",
+  "de": "Boss-Cast-Leiste: Ludra-Führer benennt Angriffe und zeigt, was kommt"
+ },
+ "Overlay designer: Now and soon is the timetable and is listed once, and the \"+\" shows a small i with a description of each overlay; the look Own has the variable %PERCENT% (share of the total damage in percent)": {
+  "en": "Designer: timetable listed once, info i; look Own: %PERCENT%",
+  "de": "Designer: Timetable nur einmal, Info-i; Look Eigene: %PERCENT%"
+ },
+ "Fix: a double click on the tray icon and a second start open the dashboard instead of the old meter window; going from the fight analyser back to the live meter no longer fails with an error about the window place": {
+  "en": "Tray icon opens the dashboard; no error leaving the fight analyser",
+  "de": "Tray-Symbol öffnet das Dashboard; kein Fehler beim Verlassen des Analysators"
+ },
+ "%FACTION% and a right-edge block option in the look Own, no made-up Gladiator skills in the Skill Assist window once the character is known": {
+  "en": "%FACTION% and right-edge block in look Own, Skill Assist fix",
+  "de": "%FACTION% und Block am rechten Rand im Look Eigene, Skill-Assist-Fix"
+ },
+ "Fix: the Skill Assist window shows no made-up Gladiator list any more once the own character is known (a Chanter saw Gladiator skills under \"My skills and buffs\")": {
+  "en": "Skill Assist no longer shows made-up Gladiator skills",
+  "de": "Skill Assist zeigt keine erfundenen Gladiator-Skills mehr"
+ },
+ "The look Own: the variable %FACTION% (emblem of Elyos or Asmodian) and an option per mode that puts everything behind the first tab flush at the right edge of the row": {
+  "en": "Look Own: %FACTION% and block at the right edge",
+  "de": "Look Eigene: %FACTION% und Block am rechten Rand"
+ },
+ "Twitch drops window shows its content again, lead time for the world boss sounds": {
+  "en": "Twitch drops window fixed, world boss lead time",
+  "de": "Twitch-Drops-Fenster repariert, Vorlaufzeit für World-Bosse"
+ },
+ "Fix: the Twitch drops window was empty when a live stream title had been cut in the middle of an emoji; the window reads such a title as empty and the server no longer cuts titles inside a character": {
+  "en": "Twitch drops window no longer empty",
+  "de": "Twitch-Drops-Fenster nicht mehr leer"
+ },
+ "World boss: a lead time (0 to 15 minutes) at the top of the settings: the sound plays that many minutes before a watched boss is back, once per return": {
+  "en": "World boss: lead time for the sound (0-15 min)",
+  "de": "World-Boss: Vorlaufzeit für den Ton (0-15 Min.)"
+ },
+ "Farm map: the arrows to change the picture stand at the middle of the left and the right edge of the map": {
+  "en": "Farm map: arrows at the middle of the edges",
+  "de": "Farm-Karte: Pfeile in der Mitte der Ränder"
+ },
+ "Farm map: the list of the spots stands next to the map, on a card of its own, and no longer lies over the map": {
+  "en": "Farm map: the list stands next to the map",
+  "de": "Farm-Karte: Liste steht neben der Karte"
+ },
+ "Player page: the arcana tab shows the skill levels, god stats and set effects of other players too, read from NC's item pages (no experience)": {
+  "en": "Player page: arcana skills and god stats for other players too",
+  "de": "Spielerseite: Arcana-Skills und Götterwerte auch bei anderen Spielern"
+ },
+ "Chips overlay: the share of the group's damage stands larger to the right of damage and DPS, over both lines": {
+  "en": "Chips overlay: damage share shown large next to damage and DPS",
+  "de": "Chip-Ansicht: Schadensanteil groß neben Schaden und DPS"
+ },
+ "chips overlay shows the share of the group's damage": {
+  "en": "Release 2.4.3: damage share in the chips overlay",
+  "de": "Release 2.4.3: Schadensanteil in der Chip-Ansicht"
+ },
+ "Damage share is shown only in a boss fight": {
+  "en": "Damage share shown only in a boss fight",
+  "de": "Schadensanteil nur im Bosskampf"
+ },
+ "Damage share is taken of the boss's whole hit points when a boss is chosen": {
+  "en": "Damage share counts against the boss's total HP",
+  "de": "Schadensanteil bezogen auf die Boss-Gesamt-HP"
+ },
+ "the damage share counts against the boss's whole hit points": {
+  "en": "Damage share counts against the boss's total HP",
+  "de": "Schadensanteil bezogen auf die Boss-Gesamt-HP"
+ },
+ "Chips overlay: without a boss fight the damage and DPS move to the right edge, where the share stood": {
+  "en": "Chips overlay: without a boss, damage and DPS move right",
+  "de": "Chip-Ansicht: ohne Boss rücken Schaden und DPS nach rechts"
+ },
+ "in the chips overlay the damage and DPS stand at the right edge when no boss is fought": {
+  "en": "Chips overlay: damage and DPS at the right edge without a boss",
+  "de": "Chip-Ansicht: Schaden und DPS rechts, wenn kein Boss"
+ },
+ "Boss casts: the casts of a boss with a name of its own and the mechanics of Eternal Ludra's guide are announced and shown for the whole group, not only when aimed at you; the guide knows all eight Eternal Ludra ids": {
+  "en": "Boss casts and Ludra guide announced for the whole group",
+  "de": "Boss-Casts und Ludra-Führer für die ganze Gruppe angesagt"
+ },
+ "Overlay designer: the eye and the gear are smaller, stand above the overlay outside its frame, the gear is a real cog and the eye a whole eye": {
+  "en": "Overlay designer: smaller eye and gear above the overlay",
+  "de": "Overlay-Designer: kleineres Auge und Zahnrad über dem Overlay"
+ },
+ "Boss casts: Run – Acid Rain and Stack – Ring Wave are shown without the word that says what to do, as Acid Rain and Ring Wave": {
+  "en": "Boss casts: Acid Rain and Ring Wave without Run/Stack",
+  "de": "Boss-Casts: Säure-Regen und Ringwelle ohne Renn/Stack"
+ },
+ "Pet map: the Lower Abyss and the Outer Abyss are named by their zone, and a map of a place left no longer stays when the new zone has none, so the Verteron map does not stay after a teleport to the Abyss": {
+  "en": "Pet map follows a teleport to the Abyss",
+  "de": "Pet-Karte folgt dem Teleport in die Abyss"
+ },
+ "Players' classes: a party member's class comes from the group window and any other player's from the frame that announced him, before the count of the skills he used; an unnamed party member of the player's own class is not matched to a name while the own object is unknown (a Gladiator was called by another Gladiator's name after a restart in an instance)": {
+  "en": "Classes and own name told apart more safely",
+  "de": "Klassen und eigener Name sicherer erkannt"
+ },
+ "the map follows a teleport to the Abyss, players' classes and the own name are told apart more safely": {
+  "en": "Release 2.4.10: Abyss map, classes, own name",
+  "de": "Release 2.4.10: Abyss-Karte, Klassen, eigener Name"
+ },
+ "Ludra guide: Acid Rain has its own title and what to do (keep moving), in all ten languages; the voice says only the title": {
+  "en": "Ludra guide: Acid Rain with title and advice",
+  "de": "Ludra-Führer: Säure-Regen mit Titel und Hinweis"
+ },
+ "Player page, skills tab: the specialisation stones are now shown on the skills of the quickslot bar and the skill lists, and the skill tooltip lists the stones with their descriptions; the long browser tooltip on the quickslot bar no longer covers the skill tooltips": {
+  "en": "Skills tab: stones on the bar, with descriptions",
+  "de": "Reiter Skills: Steine an der Leiste, mit Beschreibung"
+ },
+ "Legion pages: a scraper wave over hundreds of addresses no longer blocks the backend (a legion is found directly instead of reading every player, unknown ones answer at once, legion pages are cached ten minutes and share one request budget)": {
+  "en": "Legion pages: no more stalls from scrapers",
+  "de": "Legionsseiten: keine Ausfälle mehr durch Scraper"
+ },
+ "the meter no longer closes when the graphics driver resets, as it does on the way back from an instance server; crash.log notes it in one line": {
+  "en": "No more closing after an instance server (graphics driver reset)",
+  "de": "Kein Schließen mehr nach dem Instanz-Server (Grafiktreiber-Reset)"
+ },
+ "Statistics pages: a dungeon's statistics are kept ten minutes and the gear values are read once, so the world boss statistics no longer block the backend for seconds": {
+  "en": "Statistics pages: kept ten minutes, faster",
+  "de": "Statistikseiten: zehn Minuten vorgehalten, schneller"
+ },
+ "Farm map settings: the switches stand in front of the map names; pet map and list hide themselves where they have nothing to show": {
+  "en": "Farm map switches before the names; empty pet map hides",
+  "de": "Farm-Karte: Schalter vor den Namen; leere Pet-Karte blendet sich aus"
+ },
+ "in the farm map settings the switches stand in front of the map names, and the pet map and list hide themselves where they have nothing to show": {
+  "en": "Farm map: switches before the names; empty pet map hides",
+  "de": "Farm-Karte: Schalter vor den Namen; leere Pet-Karte blendet sich aus"
+ },
+ "Docking: overlays dock to each other again, the never shown copies a tool window draws no longer take the real overlay's place in the docking list, so the pet list and map follow each other": {
+  "en": "Docking works again (pet list and map)",
+  "de": "Andocken funktioniert wieder (Pet-Liste und Karte)"
+ },
+ "Farm map pictures: the yellow roads of the game are drawn over the map": {
+  "en": "Farm map pictures show the yellow roads",
+  "de": "Farm-Karten-Bilder zeigen die gelben Wege"
+ },
+ "Farm map: a pet that stands more densely together on another map or in a dungeon gets a line \"Better place: name (spawns)\" in the list of the pictures, the overlay and the widget": {
+  "en": "Farm map: hint to a better place for a pet",
+  "de": "Farm-Karte: Hinweis auf einen besseren Ort für ein Pet"
+ },
+ "Farm map: at most 10 spots instead of 16 (the ones with the most different pets first), and the hint for a better place also looks at other places of the same map and shows only clearly better ones": {
+  "en": "Farm map: 10 spots at most, better hints",
+  "de": "Farm-Karte: höchstens 10 Plätze, bessere Hinweise"
+ },
+ "Farm map: world bosses are no longer listed as places to farm": {
+  "en": "Farm map: no more world bosses",
+  "de": "Farm-Karte: keine Weltbosse mehr"
+ },
+ "overlays dock to each other again, the farm map pictures show the yellow roads, at most ten spots, a hint to a better place and no world bosses": {
+  "en": "Docking works again; farm map: roads, 10 spots, better-place hint",
+  "de": "Andocken geht wieder; Farm-Karte: Wege, 10 Plätze, Hinweis auf besseren Ort"
+ },
+ "Farm map: instance names in the pictures and in the saved file names follow the language of the client (the client's own zone names) instead of English": {
+  "en": "Farm map: instance names in the client language",
+  "de": "Farm-Karte: Instanznamen in der Client-Sprache"
+ },
+ "in the farm map the instance names in the pictures and in the saved file names follow the language of the client": {
+  "en": "Farm map: instance names in the client language",
+  "de": "Farm-Karte: Instanznamen in der Client-Sprache"
+ },
+ "Update page of the dashboard: a found update shows the list of changes since the installed version, as the update question does": {
+  "en": "Update page shows the changes of a found update",
+  "de": "Update-Seite zeigt die Änderungen eines gefundenen Updates"
+ },
+ "Ludra guide as a widget and an overlay of its own: five lines (the attack before, the one going on now, the next three), hidden outside the fight": {
+  "en": "Ludra guide as its own widget and overlay",
+  "de": "Ludra-Führer als eigenes Widget und Overlay"
+ },
+ "Ludra guide: the five attacks without a name yet show as Attack 1 to 5 (with the skill id) on the cast bar, in the guide overlay and in the speech, until their names are known": {
+  "en": "Ludra guide: unnamed attacks as Attack 1 to 5",
+  "de": "Ludra-Führer: unbenannte Angriffe als Angriff 1 bis 5"
+ },
+ "the update page of the dashboard shows the changes of a found update, the Ludra guide is a widget and an overlay of its own with five lines, and unnamed Ludra attacks show as Attack 1 to 5": {
+  "en": "Update page with changes; Ludra guide overlay; Attack 1 to 5",
+  "de": "Update-Seite mit Änderungen; Ludra-Führer-Overlay; Angriff 1 bis 5"
+ },
+ "Ludra guide: a boss whose monster id the meter does not know (it started after the boss appeared, as after a restart in the middle of the fight) is recognised by its skills, so the cast bar, the speech and the guide work from the first attempt": {
+  "en": "Ludra guide works after a restart in the middle of the fight",
+  "de": "Ludra-Führer funktioniert nach einem Neustart mitten im Kampf"
+ },
+ "Skill names: the 29 Ludra skills of the guide (Breath, Jump, Orbs, Attack 1 to 5 and the rest) are in the normal boss skill list in all eight languages, so the skill bars, the speech and the lists name them without the guide": {
+  "en": "Ludra skills are in the normal skill list",
+  "de": "Ludra-Skills stehen in der normalen Skill-Liste"
+ },
+ "Boss cast bar: the \"Next\" lines of the Ludra guide are gone from the bar (what comes next is in the Ludra guide widget and overlay); the bar still names the attacks and says what to do": {
+  "en": "Cast bar without the Next lines (they are in the Ludra guide)",
+  "de": "Zauberleiste ohne Als-Nächstes-Zeilen (stehen im Ludra-Führer)"
+ },
+ "the Ludra guide recognises the boss by its skills after a restart in the middle of the fight, the Ludra skills are in the normal skill list, and the boss cast bar no longer shows the Next lines (they are in the Ludra guide overlay)": {
+  "en": "Ludra guide after a restart; Ludra skills in the skill list; cast bar without Next lines",
+  "de": "Ludra-Führer nach Neustart; Ludra-Skills in der Skill-Liste; Zauberleiste ohne Als-Nächstes-Zeilen"
+ },
+ "Ludra guide: the side attack is called Stomp (Stampfen) as the client names it, in the guide, the cast bar and the skill list": {
+  "en": "Ludra: side attack is called Stomp",
+  "de": "Ludra: Seitenangriff heißt Stampfen"
+ },
+ "Ludra guide: Stomp is described as it is, two purple circles that spread out (dodge them), instead of a side attack to run through": {
+  "en": "Ludra: Stomp described correctly",
+  "de": "Ludra: Stampfen richtig beschrieben"
+ },
+ "the Ludra attack on both sides is called Stomp (Stampfen) as the client names it and is described as two purple circles that spread out": {
+  "en": "Ludra: Stomp (two purple circles)",
+  "de": "Ludra: Stampfen (zwei lila Kreise)"
+ },
+ "Worn pieces: the purple extra line of the tooltip (for example weapon damage boost or critical hit) is read and uploaded, it was dropped before so such pieces looked one line short in the profile": {
+  "en": "Gear: purple extra line is read",
+  "de": "Ausrüstung: lila Zusatzzeile wird gelesen"
+ },
+ "Render tool: a picture of the Ludra guide in the middle of a fight (boss at 48 %) for checking its layout": {
+  "en": "Render tool: Ludra guide mid-fight picture",
+  "de": "Render-Werkzeug: Bild des Ludra-Führers im Kampf"
+ },
+ "the purple extra line of worn pieces (for example weapon damage boost or critical hit) is read and uploaded, so such pieces no longer look one line short in the profile": {
+  "en": "Purple extra line of gear is read",
+  "de": "Lila Zusatzzeile der Ausrüstung wird gelesen"
+ },
+ "Farm map: the nearest Kibelisk of each spot is named in the list with its distance and drawn on the map as a blue diamond with its name, the picture grows to hold it": {
+  "en": "Farm map: nearest Kibelisk shown",
+  "de": "Farm-Karte: nächster Kibelisk wird gezeigt"
+ },
+ "Upload check: a fight that goes on for long after the last damage to the boss is turned away as no kill, an attempt at 94 % of the boss that a client kept open for 54 minutes had passed as a kill": {
+  "en": "Open attempts no longer pass as kills",
+  "de": "Offene Versuche gelten nicht mehr als Kill"
+ },
+ "Ludra guide: Bingo shows its 6 x 6 floor with the safe tile in green and names it (for example C4), found from the one floor tile the server announces with a different monster id": {
+  "en": "Ludra guide: Bingo safe tile shown",
+  "de": "Ludra-Führer: sicheres Bingo-Feld wird gezeigt"
+ },
+ "Ludra's Bingo shows its floor with the safe tile in green and names it, the farm map names the nearest Kibelisk of each spot, and the class icon column of the ranking lists grows with the biggest group": {
+  "en": "Bingo safe tile, nearest Kibelisk, ranking icon column",
+  "de": "Bingo: sicheres Feld, nächster Kibelisk, Ranglisten-Symbolspalte"
+ },
+ "a crowded stay keeps all its skill uses and effects (the logs hold up to 2,000,000 entries instead of 200,000), and a saved file says from when on they may be incomplete if the log was full anyway": {
+  "en": "Crowded stays keep all skill uses and effects",
+  "de": "Volle Sitzungen behalten alle Skill-Nutzungen und Effekte"
+ },
+ "Party roster: the character number in front of a member's name goes to the upload (it does not change with a rename or a server transfer), and the privacy text in the client and on the website names it": {
+  "en": "Party window: the character number goes to the upload, telling renamed or moved players apart",
+  "de": "Gruppenfenster: Charakternummer im Upload, trennt umbenannte und umgezogene Spieler"
+ },
+ "Checklist: a Kinah card under the Enhance Stones shows the character's bound and unbound Kinah in the inventory, the storage and the account storage; the premium line shows only its end date and keeps the rest behind an info sign; the cards of the top row end flush": {
+  "en": "Checklist: Kinah card, premium info sign",
+  "de": "Checkliste: Kinah-Karte, Info-Zeichen bei Premium"
+ },
+ "Pet list, Region tab: the Instances group lists every instance the farm map knows (a pet's monster stands in it), not only eight fixed ones": {
+  "en": "Pet list: Region tab names every instance",
+  "de": "Pet-Liste: Region nennt jede Instanz"
+ },
+ "Character window: the stat values and the owned counts are kept with the character file, every character the tool saw is kept in its own file and can be opened without the game (chips at the top), the missing Idris item pictures are added, item tooltips list rolled stats, skill bonuses, stones and god stone, the skills tab shows the specialisation stones and switches between the skill presets": {
+  "en": "Character window: stat values kept, saved characters offline, item and skill details",
+  "de": "Charakterfenster: Werte bleiben, gespeicherte Charaktere offline, Item- und Skill-Details"
+ },
+ "Pet list stays in view while the Black Cloud shop is open (a position guess from the monsters around no longer counts as walking away from it), and the farm map overlay and widget follow the map you enter again, also with the pet map switched off": {
+  "en": "Pet list stays in the shop, farm map follows the map",
+  "de": "Pet-Liste bleibt im Shop, Farm-Karte wechselt mit der Karte"
+ },
+ "Farm map: a place is chosen by the spawn points of the missing pets within 50 m, whatever pets they are (a pet nearly at its next level counts for more once), the Better place line names only other maps by the client's names, and no Kibelisks are shown in the other side's land": {
+  "en": "Farm map: places by spawn density within 50 m",
+  "de": "Farm-Karte: Plätze nach Spawn-Dichte im Umkreis von 50 m"
+ },
+ "Kinah, Enhance Stones and the Odyle upload of a character are no longer taken from the character logged in before (the login brings the inventory about 5 s before the record that names the character, so the numbers of one character wandered on to the next)": {
+  "en": "Kinah and Enhance Stones belong to their own character again",
+  "de": "Kinah und Verstärkungssteine gehören wieder zum eigenen Charakter"
+ },
+ "Ludra guide: the Bingo floor display was reworked": {
+  "en": "Ludra guide: Bingo floor display reworked",
+  "de": "Ludra-Guide: Bingo-Boden-Anzeige überarbeitet"
+ },
+ "Pet Region list and farm maps: the Instances offer only the eight dungeons of the ranking (Draupnir, Fire Temple, Deus Research Base, Ferocious Horn Den, Krao Cave, Urugugu Canyon, Vakron Sky Island, Shattered Arkanis)": {
+  "en": "Pet instance list and farm maps: only the ranked dungeons",
+  "de": "Pet-Instanzliste und Farm-Karten: nur noch die Dungeons des Rankings"
+ },
+ "Ludra guide: the Bingo safe tile is no longer read or shown (NCsoft Player Support answered on 2026-12-01 that showing it would give players hidden information and fall under the rules on unauthorized programs), the guide names the Bingo mechanic only": {
+  "en": "Ludra guide: Bingo safe tile no longer shown (NC Player Support)",
+  "de": "Ludra-Guide: sicheres Bingo-Feld nicht mehr angezeigt (NC Player Support)"
+ },
+ "overlays can be dragged by their pages again, the overlay designer's plus lists only overlays": {
+  "en": "Overlays draggable by their pages again; the designer's plus lists only overlays",
+  "de": "Overlays wieder an ihren Seiten ziehbar; das Plus im Designer listet nur Overlays"
+ },
+ "Farm map and pet list: the starter zones Poeta and Ishalgen are no longer offered as farm places, they cannot be visited and their spawns are gone from the pet and gathering data": {
+  "en": "Farm map: starter zones Poeta and Ishalgen are no farm places any more",
+  "de": "Farm-Karte: die Startgebiete Poeta und Ishalgen sind keine Farm-Orte mehr"
+ },
+ "Server status: the status page and a bar on every page show live whether the game login is open or in maintenance, read from NC's own maintenance query every minute (a new small answer for the client too), and the maintenance notice is read in NC's new format again (no year, Central European time, hours and minutes)": {
+  "en": "Server status: live login open or maintenance, on the status page and on every page",
+  "de": "Serverstatus live: Login offen oder Wartung, auf der Statusseite und auf jeder Seite"
+ },
+ "Server status in the client: the left of the footer shows live whether players can log in or the game is in maintenance (with the announced end), a click opens the server status page": {
+  "en": "Server status in the footer: login open or maintenance, live",
+  "de": "Serverstatus in der Fußzeile: Login offen oder Wartung, live"
+ },
+ "Client: the old meter window is gone, the program runs on a core (AppCore) without a window of its own with the dashboard as its window; hotkeys and the tray symbol hang on a message receiver, upload, sessions, overlays, tray, updates, stream, rows, target list and copying are classes of their own, the live meter rows have their own templates and the control styles their own file, and the test modes read the new classes": {
+  "en": "The old meter window is gone, the program runs on a core without a window",
+  "de": "Das alte Meter-Fenster ist weg, das Programm läuft auf einem Kern ohne Fenster"
+ },
+ "server status live on the website and in the client (login open or maintenance), the old meter window is gone, Poeta and Ishalgen are no farm places": {
+  "en": "Server status live, old meter window gone, Poeta and Ishalgen no farm places",
+  "de": "Serverstatus live, altes Meter-Fenster weg, Poeta und Ishalgen keine Farm-Orte"
+ },
+ "Altgard map: the land comes from the game's own land mask now, so the grey-blue ruins and gorges in the middle of the continent (and the spawn points and hidden cubes on them) are no longer cut out as sea (94.5 % of the spawn points lie on land, before 77 %)": {
+  "en": "Altgard map: land from the game's own land mask, no more holes",
+  "de": "Altgard-Karte: Land aus der Land-Maske des Spiels, keine Löcher mehr"
+ },
+ "the Altgard map shows the whole land again (the land comes from the game's own land mask)": {
+  "en": "Altgard map shows the whole land again",
+  "de": "Die Altgard-Karte zeigt wieder das ganze Land"
+ },
+ "Pets and wings: the pets Sky Whale, Babymeow, Prissypaws, Umbral Shadow Unicorn and Goodnight Teddy Bear and the Sweet Dreamy Cloud Wings (both factions) are in the data now, with their names in eight languages and their pictures": {
+  "en": "New pets and the Sweet Dreamy Cloud Wings in the data",
+  "de": "Neue Pets und die Süßen Traumwolkenflügel in den Daten"
+ },
+ "Large Hidden Cube (new 2026-12-02, five keys to open): the 410 places of Verteron on the interactive map as purple cubes (switch in the collectibles list, on once for everybody who shows the Hidden Cubes), the live ones announced by the game as a purple mark with the height beside it, the same radar beeps as for the small cubes and the arrival chime twice": {
+  "en": "Large Hidden Cube (five keys): purple on the Verteron map, live marks, sounds",
+  "de": "Großer Versteckter Kubus (5 Schlüssel): lila auf der Verteron-Karte, Live-Marken, Töne"
+ },
+ "Large Hidden Cube in Altgard: the 390 places of the Asmodian land (groups E_D1_HiddenCube_Big, env id 1301466) on the interactive map as purple cubes, and the live ones announced by the game are recognised like in Verteron": {
+  "en": "Large Hidden Cube in Altgard: 390 places on the map, live recognition",
+  "de": "Großer Versteckter Kubus in Altgard: 390 Plätze auf der Karte, Live-Erkennung"
+ },
+ "the new Large Hidden Cubes (five keys) are on the interactive map of Verteron and Altgard and announced live with their own marks and sounds": {
+  "en": "Large Hidden Cubes on the Verteron and Altgard map, live with sounds",
+  "de": "Große Versteckte Kubus auf der Verteron- und Altgard-Karte, live mit Tönen"
+ },
+ "Gear Calculator in the Character tab: every slot shows the piece you wear with a note from S+ to F by where it comes from (crafted 102 = S+, Ludra 102 and drops of 86 = S), the best item of your race and class with the chance of every soul binding line from the game's own weights, the craft chain to it and what the community guide wants on that slot; Skills, Arcana, Daevanion Board and Species Knowledge leave the left list and stay as tabs of the profile": {
+  "en": "Gear Calculator: rates your gear S+ to F, best items, soul binding chances",
+  "de": "Gear-Rechner: bewertet dein Gear von S+ bis F, beste Items, Seelenbindungs-Chancen"
+ },
+ "the new Gear Calculator under Profile in the Character tab rates the gear you wear from S+ to F, shows the best item of your race and class with the chance of every soul binding line and the craft chain to it": {
+  "en": "Gear Calculator under Profile: your gear rated, best items, soul binding chances",
+  "de": "Gear-Rechner unter Profil: dein Gear bewertet, beste Items, Seelenbindungs-Chancen"
+ },
+ "Re-rolled soul binding lines are taken over during the session (frame 0x3056 names the piece by its key and carries the new lines); before, the client read the lines only at login and showed the old ones until the next login": {
+  "en": "Re-rolled soul binding lines show up at once, no re-login needed",
+  "de": "Neu gewürfelte Seelenbindungs-Zeilen sofort sichtbar, ohne neuen Login"
+ },
+ "A single changed soul binding line is taken over during the session (frame 0x3256: the piece's key, the stat of the replaced line and the new line)": {
+  "en": "A single changed soul binding line shows up at once, no re-login",
+  "de": "Einzelne geänderte Seelenbindungs-Zeile sofort sichtbar, ohne neuen Login"
+ },
+ "Polymer Bargott (Corroded Decontamination Facility): the rage timer in the boss HP bar is 10 minutes now (patch of 2026-12-02: 8 to 10), the time turns yellow a minute before and red 20 seconds before, like for the other bosses": {
+  "en": "Polymer Bargott: rage timer in the HP bar is 10 minutes now",
+  "de": "Polymerbargott: Wut-Timer in der HP-Leiste jetzt 10 Minuten"
+ },
+ "Skill Assist window: the picture method is called SkillIcon now, so it no longer hides the window's own Icon property (build warning gone)": {
+  "en": "Skill Assist window: internal cleanup, build warning gone",
+  "de": "Skill-Assist-Fenster: interne Aufräumarbeit, Build-Warnung weg"
+ },
+ "the Gear Calculator takes over re-rolled and changed soul binding lines at once, and the rage timer of Polymer Bargott is 10 minutes": {
+  "en": "Gear Calculator: re-rolled lines at once; Polymer Bargott rage timer 10 min",
+  "de": "Gear-Rechner: neue Zeilen sofort sichtbar; Polymer Bargott Wutzeit 10 Min"
+ },
+ "aion2dat: the 24 tables of client 2.0.14 packed as ATBK container (type 4: EnvObjData, NpcData, Item, ...) are read again, 22 of them (the blocks are cut where the chain of LZ4 blocks adds up); Polymer Bargott rage 600 s confirmed from the new NpcData table (no other listed boss changed, the test twin stays 480)": {
+  "en": "Data tools read the 24 type-4 tables of client 2.0.14 again",
+  "de": "Daten-Werkzeuge lesen die 24 Typ-4-Tabellen des Clients 2.0.14 wieder"
+ },
+ "Large Hidden Cubes: the ids of all six are read from the game client's table now (Verteron 1201756 and Altgard 1301466 with five keys, and 1201754, 1201755, 1301464, 1301465 with ten keys), so the live ones announced by the game are recognised for all of them": {
+  "en": "Large Hidden Cubes: all six ids read from the game client, live recognition",
+  "de": "Große Versteckte Kubus: alle sechs IDs aus dem Client, Live-Erkennung"
+ },
+ "Deploy: the page cache gets a new version key instead of being emptied, so nginx no longer logs hundreds of failed file removals after every deploy": {
+  "en": "Deploy: page cache uses a version key, no more log noise",
+  "de": "Deploy: Seiten-Cache mit Versionsschlüssel, kein Log-Rauschen mehr"
+ },
+ "Hidden Cube sounds: the proximity sound, the arrival chime and the out-of-sight sound play only while the character carries enough Hidden Cube keys in the inventory (one, five or ten for a Large Hidden Cube; the count comes from the inventory frames), with a new switch in the gather settings to hear them without keys (on by default; the sounds play while the inventory is not known yet)": {
+  "en": "Cube sounds only with enough keys (switch to hear them without)",
+  "de": "Kubus-Töne nur mit genug Schlüsseln (Schalter für immer)"
+ },
+ "Checklist: every row reads the same way, the number before the slash is what you have already used (the entry tickets used to show what was left, the corridors and tasks what was done), extra tickets stand apart in a gold capsule that stays for next week, a row with only extras left turns grey, a fully used row gets a tick, the entry rows were highlighted the wrong way round, and from Tuesday the free entries of weekly tickets (Ascension rite, daily dungeon) show the yellow triangle because they are lost at the Wednesday refill; the checklist window and the dashboard widget share one reading": {
+  "en": "Checklist: one reading everywhere (used / maximum), extras in a gold capsule, Tuesday warning",
+  "de": "Checkliste: überall dieselbe Lesart (verbraucht / Maximum), Zusatz in goldener Kapsel, Dienstag-Warnung"
+ },
+ "Farm map picture: the part of the map shown is cut to the numbered spots (and a near Kibelisk) instead of every place of a missing pet, so the empty sea and far islands are gone, the map is shown up to twice its own size next to the list, with more margin so the rings at the edge are no longer cut, the list card is as high as its list": {
+  "en": "Farm map picture: cut to the spots, map much bigger beside the list",
+  "de": "Farmkarten-Bild: auf die Plätze zugeschnitten, Karte deutlich größer neben der Liste"
+ },
+ "a new switch in the interactive map settings shows the pets of the Black Cloud trade guild shop as a list while the shop is open, whichever pets are chosen for the map and even with the pet map switched off (on by default)": {
+  "en": "Black Cloud shop: switch to list the missing pets whatever the map shows",
+  "de": "Schwarzwolke-Shop: Schalter für die Liste der fehlenden Pets, egal was die Karte zeigt"
+ },
+ "two new widgets, Local time and Server time (the server's clock corrected by the offset read from the game, in Central European time), each usable on the dashboard, as an overlay over the game or in a small window, placed and sized freely by every player": {
+  "en": "New widgets: local time and server time as overlays",
+  "de": "Neue Widgets: Lokale Zeit und Serverzeit als Overlays"
+ },
+ "Skill Assist: the lists of the assist window offer all active skills of the own character from the game's skill list, for every class, not only the ones seen running": {
+  "en": "Skill Assist: all own skills of every class to choose from",
+  "de": "Skill-Assist: alle eigenen Skills jeder Klasse zur Auswahl"
+ },
+ "Overlays: an overlay can be dragged up to the top of the screen again, the place is now set from the way the mouse went and no longer held back by the system's move loop, which pushed an overlay with the designer's eye and gear strip above it back down": {
+  "en": "Overlays can be dragged to the top of the screen again",
+  "de": "Overlays lassen sich wieder ganz nach oben ziehen"
+ },
+ "Healing and shield sums: the placeholder heal of exactly 100,000 that the break-free skill (Defiance) sometimes shows on its caster is dropped, so it no longer swells the shield and healing totals (found and measured in Stacy's fork, her fix taken over)": {
+  "en": "Defiance placeholder heal no longer counted (thanks to Stacy)",
+  "de": "Schockaufhebung: Platzhalter-Heilung zählt nicht mehr (Dank an Stacy)"
+ },
+ "Widgets: three new ones, each usable on the dashboard, as an overlay over the game or in a small window: your own debuffs (large, with a bar that runs down), the debuffs on the group (on how many members each one sits) and who killed you (killer, skill and damage of the killing blow); the overlays stay hidden while there is nothing to show": {
+  "en": "New widgets: own debuffs, group debuffs, killed by",
+  "de": "Neue Widgets: eigene Debuffs, Gruppen-Debuffs, getötet von"
+ },
+ "Fight window: a death table below the fights shows for every player how often they died at each boss and in all, the deaths of all group members are counted, and deaths and time dead are columns of the player list again, following the picked boss; an enemy that the game announced before the capture began is named \"Unknown enemy\" instead of showing a bare id": {
+  "en": "Death table in the fight window, unknown enemies named",
+  "de": "Todestabelle im Kampffenster, unbekannte Gegner benannt"
+ },
+ "Voice per place: the list of places offers the instances that are played now (the ones with runs on the website) instead of every instance of the boss table, and it is taller and sits next to the speech settings": {
+  "en": "Voice per place: list shows the instances played now",
+  "de": "Sprachansagen je Ort: Liste zeigt die aktuell gespielten Instanzen"
+ },
+ "Voice per place: the instance list shows the boss each instance is known for and sits next to the speech block; picking an instance there sets which casts the voice announces in it and how loud (at you, at everyone, lethal at you, lethal at everyone), an instance without its own setting follows \"All places\"; the divider between the two blocks can be dragged and is remembered": {
+  "en": "Voice per place: own announcements per instance, divider can be dragged",
+  "de": "Sprachansagen je Ort: eigene Einstellung je Instanz, Trenner verschiebbar"
+ },
+ "Enemy alert in the Abyss: an enemy is now a player whose side in the running match differs from yours (read from the game's first-sight frame) instead of one whose faction differs, so the alert also sounds when the matchmaking sets two servers of the same faction against each other (e.g. Ludra against Marchutan, both Asmodian), where it stayed silent before": {
+  "en": "Enemy alert also works when two servers of one faction meet in the Abyss",
+  "de": "Gegner-Warnung klingt auch, wenn im Abyss zwei Server derselben Fraktion aufeinandertreffen"
+ },
+ "Ludra guide: checked against our own Ludra Easy recording, the boss cast bar now also announces the two lines after Bingo and the Double Jump in the last phase below 45 % hit points, the second Zikel now announces Pizza instead of Orbs, and the forecast is dropped when a wipe makes the server send every cast at once": {
+  "en": "Ludra guide: more attacks announced in the last phase, Zikel fixed",
+  "de": "Ludra-Führer: mehr Angriffe angekündigt in der letzten Phase, Zikel korrigiert"
+ },
+ "Character statistics: a deleted character no longer shows up as a chip and a line in the time line": {
+  "en": "Character statistics no longer show deleted characters",
+  "de": "Charakter-Statistik zeigt gelöschte Charaktere nicht mehr"
+ },
+ "Live meter widget: the instance the character is in stands on top, with instance and boss on a band in the theme's accent colour that reads in every theme": {
+  "en": "Live meter widget shows the current instance on top, on a highlighted band",
+  "de": "Live-Meter-Widget zeigt oben die aktuelle Instanz auf hervorgehobenem Band"
+ },
+ "Live meter widget: the player rows write in the theme's text colour, so names and numbers read on the light themes": {
+  "en": "Live meter widget rows readable on light themes",
+  "de": "Live-Meter-Widget: Zeilen in hellen Themes gut lesbar"
+ },
+ "Hidden Cube keys: keys whose term has run out no longer count, the map that opens for a cube also waits for enough keys (switch now reads 'Sound and map only when enough keys are available'), and the checklist shows how many keys the tool recognised": {
+  "en": "Cube sound and map wait for enough valid keys; checklist shows key count",
+  "de": "Kubus-Ton und Karte warten auf genug gültige Schlüssel; Checkliste zeigt Anzahl"
+ },
+ "Debug recordings: a file debug-recording.json in the recording folder sets how many days and megabytes are kept (default stays two days)": {
+  "en": "Debug recordings: keep time and size can be set in a file",
+  "de": "Debug-Aufnahmen: Aufbewahrung per Datei einstellbar"
+ },
+ "Overlay designer: the right-click panel of the live meter now has the reset after the fight and the current boss view as in the settings (switch, seconds field and the same texts), and the dashboard widget 'Game and character' is removed": {
+  "en": "Designer panel: reset and boss view like settings; widget 'Game and character' removed",
+  "de": "Designer-Fenster: Reset und Boss-Ansicht wie Einstellungen; Widget entfernt"
+ },
+ "Network analysis: every line has two switches in front, one for the overlay and one for the widget (the widget keeps its own list, so it can show more than the overlay)": {
+  "en": "Network analysis: separate switches per line for overlay and widget",
+  "de": "Netzwerk-Analyse: je Zeile eigene Schalter für Overlay und Widget"
+ },
+ "Pet shop list: it shows only the pets the player does not own yet, stays while the player is in the shop (the position guess in a busy town no longer closes it, the offers are kept half an hour) and the offers no longer carry over to the next character": {
+  "en": "Pet shop list: only pets you do not own yet, stays while you are in the shop",
+  "de": "Pet-Shop-Liste: nur noch Pets, die du nicht hast; bleibt im Shop sichtbar"
+ },
+ "Live meter: new choice 'Whose damage' (you, your group, everybody) in the overlay designer panel, and the dashboard widget gets a gear with its own look and its own choice of whose damage, apart from the overlay": {
+  "en": "Live meter: 'Whose damage' choice; widget gear with its own settings",
+  "de": "Live-Meter: „Wessen Schaden“; Widget-Zahnrad mit eigenen Einstellungen"
+ },
+ "Live meter widget and overlay: the look 'Own' is also offered in the widget, the compact look carries a tag in its header that switches whose damage is shown, the network analysis settings lose the line list (the switches on the page replace it), and the dashboard plus offers only widgets, no pages of the app": {
+  "en": "Own look in widget, scope tag in compact header, dashboard plus only widgets",
+  "de": "Eigene-Look im Widget, Schild für Wessen Schaden, Plus nur mit Widgets"
+ },
+ "Dashboard widgets for the tools that had only an overlay: boss hit points, boss cast bar, target of the target, network analysis, loot, crafting calculator, assist, dummy test, interactive map and pet list, each a single movable widget with the same content as its overlay; the network widget has a gear with its own lines; the checklist can stand over the game as an overlay, and the over-the-game button of a widget is shown only where an overlay makes sense": {
+  "en": "New widgets for boss, network, loot, craft, assist, dummy, map; checklist overlay",
+  "de": "Neue Widgets für Boss, Netzwerk, Beute, Crafting, Assist, Dummy, Karte; Checklisten-Overlay"
+ },
+ "Availability alarm: the operator now gets a message on the phone and by mail when the website does not answer for two minutes in a row (a check from inside the server and one from outside)": {
+  "en": "Availability alarm: operator is warned when the website is down for two minutes",
+  "de": "Verfügbarkeits-Alarm: Betreiber wird gewarnt, wenn die Webseite zwei Minuten nicht antwortet"
+ },
+ "Network widget gear: every line has two switches, one for the overlay and one for the widget, as on the page of the tool": {
+  "en": "Network widget gear: switches for overlay and widget per line",
+  "de": "Netzwerk-Widget-Zahnrad: Schalter für Overlay und Widget je Zeile"
+ },
+ "Gears for the loot, crafting calculator and assist widgets: each widget has its own lines, whole session, common items, arrangement and sorting, which follow the overlay until they are chosen at the gear": {
+  "en": "Gears for loot, crafting and assist widgets with own settings",
+  "de": "Zahnräder für Beute-, Crafting- und Assist-Widget mit eigenen Einstellungen"
+ },
+ "Loot and crafting calculator: the overlay and the widget always show everything (the whole session of loot, every missing material, no line limit), and their switches and gear are gone": {
+  "en": "Loot and crafting overlay and widget always show everything",
+  "de": "Beute und Crafting: Overlay und Widget zeigen immer alles"
+ },
+ "Dummy test widget no longer shows the hint about placing the overlay": {
+  "en": "Dummy test widget: no overlay placing hint",
+  "de": "Dummy-Test-Widget: ohne Overlay-Platzierungshinweis"
+ },
+ "Boss widgets (boss hit points, boss cast bar, target of the target): the widgets always show everything, every cast and up to three at once, whatever the overlay's cast filter says": {
+  "en": "Boss widgets always show every cast, up to three at once",
+  "de": "Boss-Widgets zeigen immer jeden Zauber, bis zu drei gleichzeitig"
+ },
+ "single dashboard widgets for boss hit points, boss cast bar, target of the target, network analysis, loot, crafting calculator, assist, dummy test, interactive map and pet list, the live meter chooses whose damage it shows (you, your group, everybody) separately in widget and overlay with a gear on the widget, and the checklist can stand over the game as an overlay": {
+  "en": "New single widgets for bosses, network, loot, crafting, assist and maps; whose damage the live meter shows is chosen separately for widget and overlay; checklist as overlay",
+  "de": "Neue Einzel-Widgets für Boss, Netzwerk, Beute, Crafting, Assist und Karten; wessen Schaden der Live-Meter zeigt, wählst du getrennt für Widget und Overlay; Checkliste als Overlay"
+ }
 }
