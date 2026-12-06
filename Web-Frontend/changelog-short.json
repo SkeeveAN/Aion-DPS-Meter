@@ -902,5 +902,13 @@
  "Live meter: new choice 'Whose damage' (you, your group, everybody) in the overlay designer panel, and the dashboard widget gets a gear with its own look and its own choice of whose damage, apart from the overlay": {
   "en": "Live meter: 'Whose damage' choice; widget gear with its own settings",
   "de": "Live-Meter: „Wessen Schaden“; Widget-Zahnrad mit eigenen Einstellungen"
+ },
+ "Live meter widget and overlay: the look 'Own' is also offered in the widget, the compact look carries a tag in its header that switches whose damage is shown, the network analysis settings lose the line list (the switches on the page replace it), and the dashboard plus offers only widgets, no pages of the app": {
+  "en": "Own look in widget, scope tag in compact header, dashboard plus only widgets",
+  "de": "Eigene-Look im Widget, Schild für Wessen Schaden, Plus nur mit Widgets"
+ },
+ "Dashboard widgets for the tools that had only an overlay: boss hit points, boss cast bar, target of the target, network analysis, loot, crafting calculator, assist, dummy test, interactive map and pet list, each a single movable widget with the same content as its overlay; the network widget has a gear with its own lines; the checklist can stand over the game as an overlay, and the over-the-game button of a widget is shown only where an overlay makes sense": {
+  "en": "New widgets for boss, network, loot, craft, assist, dummy, map; checklist overlay",
+  "de": "Neue Widgets für Boss, Netzwerk, Beute, Crafting, Assist, Dummy, Karte; Checklisten-Overlay"
  }
 }

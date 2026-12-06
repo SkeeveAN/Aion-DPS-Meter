@@ -66,6 +66,20 @@
      "Client"
     ],
     "date": "2026-12-06"
+   },
+   {
+    "text": "Live meter widget and overlay: the look 'Own' is also offered in the widget, the compact look carries a tag in its header that switches whose damage is shown, the network analysis settings lose the line list (the switches on the page replace it), and the dashboard plus offers only widgets, no pages of the app",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
+   },
+   {
+    "text": "Dashboard widgets for the tools that had only an overlay: boss hit points, boss cast bar, target of the target, network analysis, loot, crafting calculator, assist, dummy test, interactive map and pet list, each a single movable widget with the same content as its overlay; the network widget has a gear with its own lines; the checklist can stand over the game as an overlay, and the over-the-game button of a widget is shown only where an overlay makes sense",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
    }
   ]
  },
