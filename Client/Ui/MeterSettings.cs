@@ -542,6 +542,14 @@ public sealed class MeterSettings
     /// <summary>The look of the live meter widget: "Compact", "Chips" or "Own"; empty = it follows <see cref="OverlayStyle"/> until it is chosen once.</summary>
     public string WidgetStyle { get; set; } = "";
 
+    /// <summary>The settings of the tool widgets that differ from the overlay's; null = the widget follows the overlay until it is chosen at the widget's gear.</summary>
+    public int? LootWidgetLines { get; set; }
+    public bool? LootWidgetWholeSession { get; set; }
+    public bool? LootWidgetHideCommon { get; set; }
+    public int? CraftWidgetLines { get; set; }
+    public bool? AssistWidgetVertical { get; set; }
+    public bool? AssistWidgetSortByTime { get; set; }
+
     /// <summary>The look the live meter widget shows now.</summary>
     public string WidgetStyleNow => WidgetStyle is "Compact" or "Chips" or "Own" ? WidgetStyle : OverlayStyle;
 

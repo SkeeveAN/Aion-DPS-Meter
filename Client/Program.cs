@@ -2356,6 +2356,11 @@ internal static class Program
         {
             content = Ui.DashboardBoard.WidgetSettingsSheet(Ui.LocalizationManager.Instance["Hub.LiveMeter"]); // the gear of the dashboard widget
         }
+        else if (widget is "loot-widget" or "craft-widget" or "assist-widget")
+        {
+            string toolWidget = widget[..widget.IndexOf('-')];
+            content = Ui.DashboardBoard.WidgetSettingsSheet(toolWidget, toolWidget);
+        }
         else if (widget == "network-widget")
         {
             content = Ui.DashboardBoard.WidgetSettingsSheet(Ui.LocalizationManager.Instance["Settings.Nav.Network"], "network");

@@ -98,8 +98,8 @@ public sealed class AssistController : IDisposable
         foreach (var view in _views)
         {
             view.Panel.Hidden = _hidden;
-            view.Panel.SortByTime = _settings.AssistSortByTime;
-            view.Panel.Vertical = _settings.AssistVertical;
+            view.Panel.SortByTime = _settings.AssistWidgetSortByTime ?? _settings.AssistSortByTime;
+            view.Panel.Vertical = _settings.AssistWidgetVertical ?? _settings.AssistVertical;
             view.Panel.FontColor = _settings.OverlayFontColors.GetValueOrDefault(OverlayPlaces.Assist);
             view.Panel.Order = _settings.AssistOrder;
             view.Panel.Seen = AssistKeys.Remember;

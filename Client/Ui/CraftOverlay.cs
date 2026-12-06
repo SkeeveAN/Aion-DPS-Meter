@@ -116,6 +116,8 @@ public sealed class CraftOverlayController : IDisposable
     }
 
     private readonly List<CraftOverlayWindow> _views = new();
+    private MeterSettings? _widgetCopy;
+    private DateTime _widgetCopyAt;
 
     /// <summary>A second, never shown copy of the overlay whose content a widget shows live (see <see cref="MovableOverlay.DetachBody"/>); with no recipe marked it shows the sample.</summary>
     public CraftOverlayWindow CreateView()
@@ -133,7 +135,15 @@ public sealed class CraftOverlayController : IDisposable
             return;
         }
 
-        var (caption, lines, more) = OverlayLines(CraftText.Results(_directory(), _settings), _settings, sample: true);
+        if (_widgetCopy is null || _widgetCopyAt != _settingsAt)
+        {
+            var copy = MeterSettings.Load();
+            copy.CraftOverlayLines = _settings.CraftWidgetLines ?? copy.CraftOverlayLines; // the widget's own number of lines (else the overlay's)
+            _widgetCopy = copy;
+            _widgetCopyAt = _settingsAt;
+        }
+
+        var (caption, lines, more) = OverlayLines(CraftText.Results(_directory(), _settings), _widgetCopy, sample: true);
         foreach (var view in _views)
         {
             view.Render(caption, lines, more);

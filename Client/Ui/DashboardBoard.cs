@@ -395,6 +395,59 @@ public sealed class DashboardBoard : DockPanel
         popup.IsOpen = true;
     }
 
+    private static void Edit(Action<MeterSettings> change)
+    {
+        var s = MeterSettings.Load();
+        change(s);
+        s.Save();
+    }
+
+    private static CheckBox WidgetSwitch(string label, bool on, Action<bool> changed)
+    {
+        var box = new CheckBox { Content = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap, MaxWidth = 280 }, IsChecked = on, Foreground = OverlayDesigner.Text };
+        if (Application.Current?.TryFindResource("SettingsSwitch") is Style switchStyle)
+        {
+            box.Style = switchStyle;
+        }
+
+        box.Click += (_, _) => changed(box.IsChecked == true);
+        return box;
+    }
+
+    private static UIElement WidgetChips(string label, string[] names, int selected, Action<int> picked)
+    {
+        var host = new StackPanel { Margin = new Thickness(0, 4, 0, 8) };
+        host.Children.Add(new TextBlock { Text = label, Foreground = OverlayDesigner.Muted, FontSize = 11, Margin = new Thickness(0, 0, 0, 4) });
+        var chips = new WrapPanel();
+        var buttons = new List<Button>();
+        void Mark(int on)
+        {
+            for (int i = 0; i < buttons.Count; i++)
+            {
+                buttons[i].Background = i == on ? OverlayDesigner.Orange : OverlayDesigner.Panel;
+                buttons[i].Foreground = i == on ? OverlayDesigner.Ink : OverlayDesigner.Text;
+            }
+        }
+
+        for (int i = 0; i < names.Length; i++)
+        {
+            int index = i;
+            Button chip = OverlayDesigner.Chip(names[i]);
+            chip.Margin = new Thickness(0, 0, 6, 6);
+            chip.Click += (_, _) =>
+            {
+                picked(index);
+                Mark(index);
+            };
+            buttons.Add(chip);
+            chips.Children.Add(chip);
+        }
+
+        Mark(selected);
+        host.Children.Add(chips);
+        return host;
+    }
+
     /// <summary>The sheet of the gear of the live meter widget (also drawn into a picture by the render tool).</summary>
     internal static Border WidgetSettingsSheet(string title, string id = "meter")
     {
@@ -457,6 +510,26 @@ public sealed class DashboardBoard : DockPanel
                 stack.Children.Add(row);
             }
         }
+        else if (id is "loot" or "craft" or "assist")
+        {
+            var now = MeterSettings.Load();
+            int[] lineChoices = { 3, 5, 8, 10, 15, 20, 30 };
+            if (id == "loot")
+            {
+                stack.Children.Add(WidgetSwitch(loc["Loot.Settings.WholeSession"], now.LootWidgetWholeSession ?? now.LootOverlayWholeSession, v => Edit(s => s.LootWidgetWholeSession = v)));
+                stack.Children.Add(WidgetSwitch(loc["Loot.Settings.HideCommon"], now.LootWidgetHideCommon ?? now.LootOverlayHideCommon, v => Edit(s => s.LootWidgetHideCommon = v)));
+                stack.Children.Add(WidgetChips(loc["Craft.Lines"], lineChoices.Select(l => l.ToString()).ToArray(), Array.IndexOf(lineChoices, now.LootWidgetLines ?? now.LootOverlayLines), i => Edit(s => s.LootWidgetLines = lineChoices[i])));
+            }
+            else if (id == "craft")
+            {
+                stack.Children.Add(WidgetChips(loc["Craft.Lines"], lineChoices.Select(l => l.ToString()).ToArray(), Array.IndexOf(lineChoices, now.CraftWidgetLines ?? now.CraftOverlayLines), i => Edit(s => s.CraftWidgetLines = lineChoices[i])));
+            }
+            else
+            {
+                stack.Children.Add(WidgetChips(loc["Assist.Arrangement"], new[] { loc["Assist.Horizontal"], loc["Assist.Vertical"] }, (now.AssistWidgetVertical ?? now.AssistVertical) ? 1 : 0, i => Edit(s => s.AssistWidgetVertical = i == 1)));
+                stack.Children.Add(WidgetSwitch(loc["Assist.SortByTime"], now.AssistWidgetSortByTime ?? now.AssistSortByTime, v => Edit(s => s.AssistWidgetSortByTime = v)));
+            }
+        }
         else
         {
             stack.Children.Add(OpacityPanel.ModeRow(loc, () => WidgetKind.MeterMode?.Invoke() ?? 0, m => WidgetKind.SetMeterMode?.Invoke(m)));
@@ -513,7 +586,7 @@ public sealed class DashboardBoard : DockPanel
             head.Children.Add(asOverlay);
         }
         // the gear: the settings of this widget (its own, apart from the overlay's)
-        if (widget.Id is "meter" or "network")
+        if (widget.Id is "meter" or "network" or "loot" or "craft" or "assist")
         {
             var gear = new TextBlock { Text = "\uE713", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), Cursor = Cursors.Hand, FontSize = 14, Margin = new Thickness(8, 0, 0, 0), ToolTip = loc["Hub.Dash.WidgetSettings"], VerticalAlignment = VerticalAlignment.Center };
             gear.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");

@@ -181,6 +181,8 @@ public sealed class LootOverlayController : IDisposable
     }
 
     private readonly List<LootOverlayWindow> _views = new();
+    private MeterSettings? _widgetCopy;
+    private DateTime _widgetCopyAt;
 
     /// <summary>A second, never shown copy of the overlay whose content a widget shows live (see <see cref="MovableOverlay.DetachBody"/>); with nothing picked up yet it shows the sample.</summary>
     public LootOverlayWindow CreateView()
@@ -198,7 +200,18 @@ public sealed class LootOverlayController : IDisposable
             return;
         }
 
-        var (caption, lines) = LootText.OverlayLines(Aion2Loot.Current, Aion2Loot.CurrentZone, _settings, sample: true);
+        // the widget has its own lines, whole session and common items (what is not chosen there follows the overlay)
+        if (_widgetCopy is null || _widgetCopyAt != _settingsAt)
+        {
+            var copy = MeterSettings.Load();
+            copy.LootOverlayLines = _settings.LootWidgetLines ?? copy.LootOverlayLines;
+            copy.LootOverlayWholeSession = _settings.LootWidgetWholeSession ?? copy.LootOverlayWholeSession;
+            copy.LootOverlayHideCommon = _settings.LootWidgetHideCommon ?? copy.LootOverlayHideCommon;
+            _widgetCopy = copy;
+            _widgetCopyAt = _settingsAt;
+        }
+
+        var (caption, lines) = LootText.OverlayLines(Aion2Loot.Current, Aion2Loot.CurrentZone, _widgetCopy, sample: true);
         foreach (var view in _views)
         {
             view.Render(caption, lines);
