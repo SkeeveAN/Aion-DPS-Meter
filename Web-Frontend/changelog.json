@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.9.0",
   "date": "2026-12-06",
   "items": [
    {
@@ -118,6 +118,13 @@
    },
    {
     "text": "Boss widgets (boss hit points, boss cast bar, target of the target): the widgets always show everything, every cast and up to three at once, whatever the overlay's cast filter says",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
+   },
+   {
+    "text": "single dashboard widgets for boss hit points, boss cast bar, target of the target, network analysis, loot, crafting calculator, assist, dummy test, interactive map and pet list, the live meter chooses whose damage it shows (you, your group, everybody) separately in widget and overlay with a gear on the widget, and the checklist can stand over the game as an overlay",
     "areas": [
      "Client"
     ],
