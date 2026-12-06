@@ -1,5 +1,18 @@
 [
  {
+  "version": "2.9.3",
+  "date": "2026-12-06",
+  "items": [
+   {
+    "text": "switching to another character no longer writes the new character's Daevanion boards (and the other lists of a login) into the saved file of the previous one, and nothing of a login is uploaded under the previous character's name before the game has named the new one (the boards and settings of a login arrive a few seconds before the character record; the save after three seconds took them under the old name)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
+   }
+  ]
+ },
+ {
   "version": "2.9.2",
   "date": "2026-12-06",
   "items": [

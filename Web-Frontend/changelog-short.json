@@ -946,5 +946,9 @@
  "the pet shop list shows the pets the player owns again, the missing ones first in red, then by level up to the top level in green (2.9.0 had cut the list down to the missing ones, so it stood empty when everything on offer was owned)": {
   "en": "Pet shop list shows owned pets again, missing first, then by level",
   "de": "Pet-Shop-Liste zeigt Pets im Besitz wieder an, fehlende zuerst, dann nach Stufe"
+ },
+ "switching to another character no longer writes the new character's Daevanion boards (and the other lists of a login) into the saved file of the previous one, and nothing of a login is uploaded under the previous character's name before the game has named the new one (the boards and settings of a login arrive a few seconds before the character record; the save after three seconds took them under the old name)": {
+  "en": "Switching characters no longer mixes up the saved Daevanion boards",
+  "de": "Charakterwechsel vermischt die gespeicherten Daevanion-Bretter nicht mehr"
  }
 }
