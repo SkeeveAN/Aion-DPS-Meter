@@ -702,6 +702,20 @@ public sealed class CombatOverlayController : IDisposable
         return made;
     }
 
+    /// <summary>One never shown copy of a part (by the title key it has in <see cref="CreateViews"/>), for a widget.</summary>
+    public CombatOverlayWindow CreateView(string titleKey)
+    {
+        var part = titleKey switch
+        {
+            "Settings.Combat.CardBossHp" => CombatOverlayWindow.Part.Hp,
+            "Settings.Combat.CardBossCast" => CombatOverlayWindow.Part.Cast,
+            _ => CombatOverlayWindow.Part.Target,
+        };
+        var view = new CombatOverlayWindow(part) { Preview = true };
+        _views.Add(view);
+        return view;
+    }
+
     public void RemoveViews(IEnumerable<CombatOverlayWindow> views)
     {
         foreach (var view in views.ToList())

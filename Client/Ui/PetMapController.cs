@@ -59,6 +59,22 @@ public sealed class PetMapController : IDisposable
         return (map, list);
     }
 
+    /// <summary>One never shown copy of the map, for a widget.</summary>
+    public PetMapWindow CreateMapView()
+    {
+        var map = new PetMapWindow();
+        _mapViews.Add(map);
+        return map;
+    }
+
+    /// <summary>One never shown copy of the list, for a widget.</summary>
+    public PetListWindow CreateListView()
+    {
+        var list = new PetListWindow();
+        _listViews.Add(list);
+        return list;
+    }
+
     public void RemoveViews(PetMapWindow map, PetListWindow list)
     {
         _mapViews.Remove(map);

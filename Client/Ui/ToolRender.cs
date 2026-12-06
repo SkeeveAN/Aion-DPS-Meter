@@ -54,6 +54,30 @@ public static class ToolRender
         int width, height;
         switch (what)
         {
+            case "newwidgets":
+            {
+                // the new tool widgets as the dashboard builds them (sample values), one under the other
+                AppCore.Headless = true;
+                var core = new AppCore();
+                core.Overlays.EnsureRestrictableControllers();
+                core._network ??= new NetworkOverlayController();
+                core._loot ??= new LootOverlayController();
+                core._craft ??= new CraftOverlayController(() => null);
+                core.Hub.RegisterWidgetBodies();
+                var column = new StackPanel { Margin = new Thickness(16) };
+                foreach (string widgetId in new[] { "bosshp", "bosscast", "targetoftarget", "network", "loot", "craft", "assist", "petlist", "petmap" })
+                {
+                    column.Children.Add(new TextBlock { Text = widgetId, Foreground = Brushes.Gray, Margin = new Thickness(0, 10, 0, 4) });
+                    var box = new Border { Background = (Brush)app.Resources["Brush.Panel"], CornerRadius = new CornerRadius(8), Padding = new Thickness(12), Width = 520, HorizontalAlignment = HorizontalAlignment.Left, Child = HubDashboard.WidgetBody(widgetId, null!, DateTime.Now) };
+                    column.Children.Add(box);
+                }
+
+                shown = new Border { Background = back, Child = column };
+                width = 600;
+                height = 2200;
+                break;
+            }
+
             case "network":
             {
                 // the page of the network tool with its two switches per line (sample values; the overlay hides three lines, the widget none)

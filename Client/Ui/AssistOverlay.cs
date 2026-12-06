@@ -68,6 +68,16 @@ public sealed class AssistController : IDisposable
         _timer.Start();
     }
 
+    private readonly List<AssistOverlayWindow> _views = new();
+
+    /// <summary>A second, never shown copy of the overlay whose content a widget shows live (see <see cref="MovableOverlay.DetachBody"/>).</summary>
+    public AssistOverlayWindow CreateView()
+    {
+        var view = new AssistOverlayWindow();
+        _views.Add(view);
+        return view;
+    }
+
     public void RaiseToFront() => _overlay?.RaiseToFront();
 
     public void Dispose()
@@ -83,6 +93,17 @@ public sealed class AssistController : IDisposable
             _settings = MeterSettings.Load();
             _settingsAt = DateTime.UtcNow;
             _hidden = _settings.AssistOverlayHidden.ToHashSet();
+        }
+
+        foreach (var view in _views)
+        {
+            view.Panel.Hidden = _hidden;
+            view.Panel.SortByTime = _settings.AssistSortByTime;
+            view.Panel.Vertical = _settings.AssistVertical;
+            view.Panel.FontColor = _settings.OverlayFontColors.GetValueOrDefault(OverlayPlaces.Assist);
+            view.Panel.Order = _settings.AssistOrder;
+            view.Panel.Seen = AssistKeys.Remember;
+            view.Panel.Refresh(_directory());
         }
 
         if (!_settings.ShowAssistOverlay)

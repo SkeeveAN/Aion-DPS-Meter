@@ -199,6 +199,21 @@ public sealed class NetworkOverlayWindow : MovableOverlay
         s.Save();
     }
 
+    /// <summary>The page of the tool shows every line with its two switches; the widget shows the lines picked for it.</summary>
+    public bool ShowSwitches { get; set; } = true;
+
+    public void RenderView(NetworkSnapshot snapshot, string? note, MeterSettings settings)
+    {
+        if (ShowSwitches)
+        {
+            RenderAll(NetworkOverlayRows.All(snapshot), note, settings.NetworkOverlayHidden, settings.NetworkWidgetHidden);
+        }
+        else
+        {
+            Render(NetworkOverlayRows.Of(snapshot, settings.NetworkWidgetHidden), note);
+        }
+    }
+
     /// <summary>The page of the tool: every line with two small switches in front, one for the overlay and one for the widget (a line that is shown nowhere is dimmed).</summary>
     public void RenderAll(IReadOnlyList<(string Id, string Label, string Value, Color Color)> rows, string? note, ICollection<string> overlayHidden, ICollection<string> widgetHidden)
     {
@@ -308,14 +323,14 @@ public sealed class NetworkOverlayController : IDisposable
     private readonly List<NetworkOverlayWindow> _views = new();
 
     /// <summary>A second, never shown copy of the overlay whose content a tool window shows live (see <see cref="MovableOverlay.DetachBody"/>).</summary>
-    public NetworkOverlayWindow CreateView()
+    public NetworkOverlayWindow CreateView(bool forWidget = false)
     {
-        var view = new NetworkOverlayWindow();
+        var view = new NetworkOverlayWindow { ShowSwitches = !forWidget };
         _views.Add(view);
         var settings = MeterSettings.Load();
         var snapshot = NetworkStats.Snapshot();
         // the page of the tool shows sample values (and says so) while nothing is connected
-        view.RenderAll(NetworkOverlayRows.All(!snapshot.Connected ? NetworkOverlayRows.Sample() : snapshot), !snapshot.Connected ? LocalizationManager.Instance["Hub.Sample.Generic"] : null, settings.NetworkOverlayHidden, settings.NetworkWidgetHidden);
+        view.RenderView(!snapshot.Connected ? NetworkOverlayRows.Sample() : snapshot, !snapshot.Connected ? LocalizationManager.Instance["Hub.Sample.Generic"] : null, settings);
         return view;
     }
 
@@ -363,11 +378,11 @@ public sealed class NetworkOverlayController : IDisposable
         if (_views.Count > 0)
         {
             NetworkProbe.Start();
-            var viewRows = NetworkOverlayRows.All(!snapshot.Connected ? NetworkOverlayRows.Sample() : snapshot);
+            var viewSnapshot = !snapshot.Connected ? NetworkOverlayRows.Sample() : snapshot;
             string? viewNote = !snapshot.Connected ? LocalizationManager.Instance["Hub.Sample.Generic"] : null;
             foreach (var view in _views)
             {
-                view.RenderAll(viewRows, viewNote, settings.NetworkOverlayHidden, settings.NetworkWidgetHidden);
+                view.RenderView(viewSnapshot, viewNote, settings);
             }
         }
 

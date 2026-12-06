@@ -338,6 +338,7 @@ internal sealed class HubController
         WidgetKind.MeterMode = () => (int)_h._mode;
         WidgetKind.SetMeterMode = mode => _h.SetMode((AppCore.MeterMode)mode);
         WidgetKind.ApplyMeterSettings = () => _h.RefreshCharacterSettings(MeterSettings.Load());
+        RegisterWidgetBodies();
         WidgetKind.MeterHasRows = () => _h._rows.Count > 0;
         LudraGuideView.Provider = () => _h._liveSource?.Entities is Aion2.Aion2EntityDirectory guideDirectory ? BossForecast.BuildGuide(guideDirectory, DateTime.Now) : Array.Empty<GuideEntry>();
         DebuffSelfView.Provider = () => _h._liveSource?.Entities is Aion2.Aion2EntityDirectory selfDirectory ? DebuffSelfView.Build(selfDirectory, DateTime.Now) : Array.Empty<DebuffSelfRow>();
@@ -366,6 +367,24 @@ internal sealed class HubController
 
         return rows;
     }
+
+    /// <summary>The widgets of the tools: the body of a tool's overlay (or its page) without a window, built once per widget.</summary>
+    internal void RegisterWidgetBodies()
+    {
+        var bodies = HubDashboard.ExtraBodies;
+        bodies["bosshp"] = () => _h._combat?.CreateView("Settings.Combat.CardBossHp").DetachBody();
+        bodies["bosscast"] = () => _h._combat?.CreateView("Settings.Combat.CardBossCast").DetachBody();
+        bodies["targetoftarget"] = () => _h._combat?.CreateView("Combat.Element.TargetOfTarget").DetachBody();
+        bodies["network"] = () => _h._network?.CreateView(true).DetachBody();
+        bodies["petmap"] = () => PetMapControllerNow().CreateMapView().DetachBody();
+        bodies["petlist"] = () => PetMapControllerNow().CreateListView().DetachBody();
+        bodies["loot"] = () => _h._loot?.CreateView().DetachBody();
+        bodies["craft"] = () => _h._craft?.CreateView().DetachBody();
+        bodies["assist"] = () => _h._assist?.CreateView().DetachBody();
+        bodies["dummy"] = () => _h._dummy?.CreateView().DetachBody();
+    }
+
+    private PetMapController PetMapControllerNow() => _h._petMapController ??= new PetMapController(() => _h._source?.Entities as Aion2EntityDirectory);
 
     internal UIElement BuildMeterView(bool sampleWhenEmpty = false)
     {

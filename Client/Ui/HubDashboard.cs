@@ -93,6 +93,26 @@ public static class HubDashboard
         new(KilledByView.Id, "Hub.Dash.KilledBy", null, 380, 90, false),
         new(ClockView.LocalId, "Hub.Dash.ClockLocal", null, 200, 90, false),
         new(ClockView.ServerId, "Hub.Dash.ClockServer", null, 200, 90, false),
+        // the widgets of tools that also have an overlay of their own (their bodies come from the tool, see ExtraBodies); each is built once
+        new("bosshp", "Settings.Combat.CardBossHp", null, 380, 90, true),
+        new("bosscast", "Settings.Combat.CardBossCast", null, 380, 90, true),
+        new("targetoftarget", "Combat.Element.TargetOfTarget", null, 380, 110, true),
+        new("assist", "Main.MenuTools.Assist", null, 420, 260, true),
+        new("loot", "Main.MenuTools.Loot", null, 420, 260, true),
+        new("craft", "Main.MenuTools.Craft", null, 520, 320, true),
+        new("dummy", "Main.MenuTools.DummyTest", null, 520, 320, true),
+        new("network", "Settings.Nav.Network", null, 440, 260, true),
+        new("petmap", "Designer.MapName", null, 520, 420, true),
+        new("petlist", "Designer.PetListName", null, 420, 420, true),
+    };
+
+    /// <summary>The bodies of the widgets that the tools bring along (set by the main window); a tool that is not ready gives null.</summary>
+    internal static readonly Dictionary<string, Func<UIElement?>> ExtraBodies = new();
+
+    /// <summary>The widgets that can also stand over the game as an overlay (the other widgets, and the widgets of tools that have an overlay of their own, cannot).</summary>
+    internal static readonly HashSet<string> OverlayCapable = new()
+    {
+        "meter", "todo", "targetpower", "ludraguide", "farmmap", "farmlegend", DebuffSelfView.Id, DebuffSpreadView.Id, KilledByView.Id, ClockView.LocalId, ClockView.ServerId,
     };
 
     /// <summary>The body of one widget, drawn from the live data.</summary>
@@ -102,6 +122,11 @@ public static class HubDashboard
     internal static UIElement WidgetBody(string id, DashboardSources src, DateTime now, bool overlay = false)
     {
         var loc = LocalizationManager.Instance;
+        if (ExtraBodies.TryGetValue(id, out var extra))
+        {
+            return extra() ?? new TextBlock { Text = "–" };
+        }
+
         switch (id)
         {
             case "meter":

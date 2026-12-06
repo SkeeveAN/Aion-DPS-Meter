@@ -391,21 +391,52 @@ public sealed class DashboardBoard : DockPanel
     private void ShowWidgetSettings(FrameworkElement gear, Spec widget)
     {
         var popup = new Popup { PlacementTarget = gear, Placement = PlacementMode.Bottom, StaysOpen = false, AllowsTransparency = true, PopupAnimation = PopupAnimation.Fade };
-        popup.Child = WidgetSettingsSheet(widget.Title);
+        popup.Child = WidgetSettingsSheet(widget.Title, widget.Id);
         popup.IsOpen = true;
     }
 
     /// <summary>The sheet of the gear of the live meter widget (also drawn into a picture by the render tool).</summary>
-    internal static Border WidgetSettingsSheet(string title)
+    internal static Border WidgetSettingsSheet(string title, string id = "meter")
     {
         var loc = LocalizationManager.Instance;
         var stack = new StackPanel { MinWidth = 300 };
         stack.Children.Add(new TextBlock { Text = title, Foreground = OverlayDesigner.Text, FontWeight = FontWeights.SemiBold, FontSize = 14, Margin = new Thickness(0, 0, 0, 8) });
-        stack.Children.Add(OpacityPanel.ModeRow(loc, () => WidgetKind.MeterMode?.Invoke() ?? 0, m => WidgetKind.SetMeterMode?.Invoke(m)));
-        stack.Children.Add(OpacityPanel.StyleRow(loc, true));
-        stack.Children.Add(OpacityPanel.ScopeRow(loc, true));
-        stack.Children.Add(OpacityPanel.ResetRow(loc));
-        stack.Children.Add(OpacityPanel.BossRow(loc));
+        if (id == "network")
+        {
+            // the lines this widget shows (its own list, apart from the overlay's)
+            var settings = MeterSettings.Load();
+            foreach (string line in NetworkOverlayRows.Ids)
+            {
+                string key = line;
+                var row = new CheckBox { Content = loc["Network.Row." + key], IsChecked = !settings.NetworkWidgetHidden.Contains(key), Foreground = OverlayDesigner.Text };
+                if (Application.Current?.TryFindResource("SettingsSwitch") is Style switchStyle)
+                {
+                    row.Style = switchStyle;
+                }
+
+                row.Click += (_, _) =>
+                {
+                    var s = MeterSettings.Load();
+                    s.NetworkWidgetHidden.Remove(key);
+                    if (row.IsChecked != true)
+                    {
+                        s.NetworkWidgetHidden.Add(key);
+                    }
+
+                    s.Save();
+                };
+                stack.Children.Add(row);
+            }
+        }
+        else
+        {
+            stack.Children.Add(OpacityPanel.ModeRow(loc, () => WidgetKind.MeterMode?.Invoke() ?? 0, m => WidgetKind.SetMeterMode?.Invoke(m)));
+            stack.Children.Add(OpacityPanel.StyleRow(loc, true));
+            stack.Children.Add(OpacityPanel.ScopeRow(loc, true));
+            stack.Children.Add(OpacityPanel.ResetRow(loc));
+            stack.Children.Add(OpacityPanel.BossRow(loc));
+        }
+
         return new Border
         {
             Child = stack, Background = OverlayDesigner.Navy, BorderBrush = OverlayDesigner.Orange, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10),
@@ -447,10 +478,13 @@ public sealed class DashboardBoard : DockPanel
             WidgetOverlayWindow.SetOn(widget.Id, !WidgetOverlayWindow.IsOn(MeterSettings.Load(), widget.Id));
             ShowOverlayState();
         };
-        SetDock(asOverlay, Dock.Right);
-        head.Children.Add(asOverlay);
+        if (HubDashboard.OverlayCapable.Contains(widget.Id))
+        {
+            SetDock(asOverlay, Dock.Right);
+            head.Children.Add(asOverlay);
+        }
         // the gear: the settings of this widget (its own, apart from the overlay's)
-        if (widget.Id == "meter")
+        if (widget.Id is "meter" or "network")
         {
             var gear = new TextBlock { Text = "\uE713", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), Cursor = Cursors.Hand, FontSize = 14, Margin = new Thickness(8, 0, 0, 0), ToolTip = loc["Hub.Dash.WidgetSettings"], VerticalAlignment = VerticalAlignment.Center };
             gear.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");

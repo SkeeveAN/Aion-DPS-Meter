@@ -2356,6 +2356,10 @@ internal static class Program
         {
             content = Ui.DashboardBoard.WidgetSettingsSheet(Ui.LocalizationManager.Instance["Hub.LiveMeter"]); // the gear of the dashboard widget
         }
+        else if (widget == "network-widget")
+        {
+            content = Ui.DashboardBoard.WidgetSettingsSheet(Ui.LocalizationManager.Instance["Settings.Nav.Network"], "network");
+        }
         else
         {
             var panel = new Ui.OpacityPanel(Ui.WidgetKind.OverlayPrefix + widget, () => { });

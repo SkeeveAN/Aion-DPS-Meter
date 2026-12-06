@@ -213,8 +213,24 @@ public sealed class DummyTestController : IDisposable
         UpdateOverlay(now);
     }
 
+    private readonly List<DummyTestOverlayWindow> _views = new();
+
+    /// <summary>A second, never shown copy of the overlay whose content a widget shows live (see <see cref="MovableOverlay.DetachBody"/>).</summary>
+    public DummyTestOverlayWindow CreateView()
+    {
+        var view = new DummyTestOverlayWindow();
+        _views.Add(view);
+        view.Render(DataFor(DateTime.Now));
+        return view;
+    }
+
     private void UpdateOverlay(DateTime now)
     {
+        foreach (var view in _views)
+        {
+            view.Render(DataFor(now));
+        }
+
         bool locked = _settings.DummyOverlayLocked;
         bool wanted = _settings.ShowDummyOverlay && (Model.State != DummyState.Idle || !locked);
         if (!wanted)

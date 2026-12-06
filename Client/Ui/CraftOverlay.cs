@@ -115,6 +115,31 @@ public sealed class CraftOverlayController : IDisposable
         _overlay?.Close();
     }
 
+    private readonly List<CraftOverlayWindow> _views = new();
+
+    /// <summary>A second, never shown copy of the overlay whose content a widget shows live (see <see cref="MovableOverlay.DetachBody"/>); with no recipe marked it shows the sample.</summary>
+    public CraftOverlayWindow CreateView()
+    {
+        var view = new CraftOverlayWindow();
+        _views.Add(view);
+        RenderViews();
+        return view;
+    }
+
+    private void RenderViews()
+    {
+        if (_views.Count == 0)
+        {
+            return;
+        }
+
+        var (caption, lines, more) = OverlayLines(CraftText.Results(_directory(), _settings), _settings, sample: true);
+        foreach (var view in _views)
+        {
+            view.Render(caption, lines, more);
+        }
+    }
+
     /// <summary>The lines of the overlay for a plan (also used to draw the sample picture of the tool).</summary>
     public static (string Caption, List<(string Name, Color Color, string Count)> Lines, string? More) OverlayLines(IReadOnlyList<CraftResult> results, MeterSettings settings, bool sample)
     {
@@ -140,6 +165,7 @@ public sealed class CraftOverlayController : IDisposable
             _settingsAt = DateTime.UtcNow;
         }
 
+        RenderViews();
         if (!_settings.ShowCraftOverlay)
         {
             _overlay?.ShowOverlay(false);

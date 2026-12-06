@@ -180,6 +180,31 @@ public sealed class LootOverlayController : IDisposable
         _overlay?.Close();
     }
 
+    private readonly List<LootOverlayWindow> _views = new();
+
+    /// <summary>A second, never shown copy of the overlay whose content a widget shows live (see <see cref="MovableOverlay.DetachBody"/>); with nothing picked up yet it shows the sample.</summary>
+    public LootOverlayWindow CreateView()
+    {
+        var view = new LootOverlayWindow();
+        _views.Add(view);
+        RenderViews();
+        return view;
+    }
+
+    private void RenderViews()
+    {
+        if (_views.Count == 0)
+        {
+            return;
+        }
+
+        var (caption, lines) = LootText.OverlayLines(Aion2Loot.Current, Aion2Loot.CurrentZone, _settings, sample: true);
+        foreach (var view in _views)
+        {
+            view.Render(caption, lines);
+        }
+    }
+
     private void Tick()
     {
         if ((DateTime.UtcNow - _settingsAt).TotalSeconds >= 1)
@@ -187,6 +212,8 @@ public sealed class LootOverlayController : IDisposable
             _settings = MeterSettings.Load();
             _settingsAt = DateTime.UtcNow;
         }
+
+        RenderViews();
 
         if (!_settings.ShowLootOverlay)
         {

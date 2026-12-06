@@ -308,7 +308,7 @@ public static class OverlayDesigner
         }
 
                 // only these widgets are offered, as overlays (the other widgets of the dashboard are not offered over the game)
-        string[] asOverlay = { "meter", "targetpower", "ludraguide", "farmmap", "farmlegend", DebuffSelfView.Id, DebuffSpreadView.Id, KilledByView.Id, ClockView.LocalId, ClockView.ServerId };
+        string[] asOverlay = { "meter", "todo", "targetpower", "ludraguide", "farmmap", "farmlegend", DebuffSelfView.Id, DebuffSpreadView.Id, KilledByView.Id, ClockView.LocalId, ClockView.ServerId };
         foreach (HubDashboard.Widget widget in HubDashboard.Widgets)
         {
             if (asOverlay.Contains(widget.Id))
@@ -321,7 +321,7 @@ public static class OverlayDesigner
         // the order of the "+" (the rest keeps its place at the end)
         string[] order =
         {
-            loc["Hub.LiveMeter"], loc["Designer.PetInfo"], loc["Designer.PlayerInfo"], loc["Designer.MapName"], loc["Designer.PetListName"], loc["Settings.FarmMap.Title"],
+            loc["Hub.LiveMeter"], loc["Hub.Dash.TodoTitle"], loc["Designer.PetInfo"], loc["Designer.PlayerInfo"], loc["Designer.MapName"], loc["Designer.PetListName"], loc["Settings.FarmMap.Title"],
             loc["Settings.FarmMap.LegendTitle"], loc["Settings.Combat.CardBossHp"], loc["Settings.Combat.CardBossCast"], loc["Settings.Combat.LudraGuide"],
             loc["Combat.Element.TargetOfTarget"], loc["Settings.Nav.Timetable"], loc["Settings.Nav.Boss"], loc["Main.MenuTools.Craft"], loc["Main.MenuTools.Assist"],
             loc["Main.MenuTools.Loot"], loc["Settings.Nav.Network"], loc["Main.MenuTools.DummyTest"], loc["Settings.Hotkey.HotkeyOverlay"],
