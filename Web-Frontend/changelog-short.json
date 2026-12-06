@@ -926,5 +926,9 @@
  "Loot and crafting calculator: the overlay and the widget always show everything (the whole session of loot, every missing material, no line limit), and their switches and gear are gone": {
   "en": "Loot and crafting overlay and widget always show everything",
   "de": "Beute und Crafting: Overlay und Widget zeigen immer alles"
+ },
+ "Dummy test widget no longer shows the hint about placing the overlay": {
+  "en": "Dummy test widget: no overlay placing hint",
+  "de": "Dummy-Test-Widget: ohne Overlay-Platzierungshinweis"
  }
 }

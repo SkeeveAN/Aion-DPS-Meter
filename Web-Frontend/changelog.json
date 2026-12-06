@@ -108,6 +108,13 @@
      "Client"
     ],
     "date": "2026-12-06"
+   },
+   {
+    "text": "Dummy test widget no longer shows the hint about placing the overlay",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
    }
   ]
  },
