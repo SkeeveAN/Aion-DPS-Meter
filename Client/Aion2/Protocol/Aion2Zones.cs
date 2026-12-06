@@ -37,17 +37,22 @@ public static class Aion2Zones
     public static string? InstanceKey(int zoneId) =>
         IsInstance(zoneId) && NameOf(zoneId, "en") is { } name ? BaseName(name) : null;
 
-    /// <summary>The instances that are played now (the website's list of instances with runs, without the open-world bosses), by key.</summary>
-    private static readonly string[] Offered =
+    /// <summary>The instances that are played now (the website's list of instances with runs, without the open-world bosses) with the boss each one is known for (English name), in the order of the website.</summary>
+    private static readonly (string Key, string Boss)[] Offered =
     {
-        "Krao Cave", "Fire Temple", "Draupnir", "Vakron Sky Island", "Urugugu Canyon", "Ferocious Horn Den",
-        "Shattered Arkanis", "Deus Research Base", "Abyssal Forge: Ludra", "Corroded Decontamination Facility",
-        "Nightmare Altar", "Tyrant's Hideout", "Sanctum of Loathing", "Depository of Fates", "Forgotten Repository", "Chamber of the Dead",
-        "Root Cellar", "Dranactus Underkeep", "Root of the Sacred Tree", "Crypt", "Destruction Archon Underground Fortress", "Blades Hideout", "Impetusium",
+        ("Krao Cave", "Ultimate Berk"), ("Fire Temple", "Kromede's Desire"), ("Draupnir", "Transcendent Bakarma"), ("Vakron Sky Island", "Vakron"),
+        ("Urugugu Canyon", "Divine Auldor"), ("Ferocious Horn Den", "Ferocious Horn Nuakum"),
+        ("Shattered Arkanis", "Talisra of the Void"), ("Deus Research Base", "Atiel"), ("Abyssal Forge: Ludra", "Eternal Ludra"),
+        ("Corroded Decontamination Facility", "Terminator Bargott"),
+        ("Nightmare Altar", "Divided Aponos"), ("Tyrant's Hideout", "Menoch"), ("Sanctum of Loathing", "Featherstorm Duduri"),
+        ("Depository of Fates", "Claudia"), ("Forgotten Repository", "Karlix"), ("Chamber of the Dead", "Eloen"),
+        ("Root Cellar", "Gatekeeper Pinopi"), ("Dranactus Underkeep", "Furious Feruk"), ("Root of the Sacred Tree", "Fafnir's Poison Blood"),
+        ("Crypt", "Wraith Giselle"), ("Destruction Archon Underground Fortress", "Fortress Guardian Notun"), ("Blades Hideout", "Mutated Gerod"),
+        ("Impetusium", "Zikel's Apparition"),
     };
 
-    /// <summary>The instances to choose from (the ones played now), as (key, name in the language), sorted by the shown name.</summary>
-    public static IReadOnlyList<(string Key, string Text)> InstanceChoices(string language)
+    /// <summary>The instances to choose from (the ones played now), as (key, name in the language, the boss it is known for in the language), in the order of the website.</summary>
+    public static IReadOnlyList<(string Key, string Text, string Boss)> InstanceChoices(string language)
     {
         var shown = new Dictionary<string, string>();
         foreach (var (_, zone) in Table().Where(z => z.Value.Instance && z.Value.Names.ContainsKey("en")))
@@ -57,9 +62,8 @@ public static class Aion2Zones
             shown.TryAdd(key, text);
         }
 
-        return Offered.Where(shown.ContainsKey)
-            .Select(k => (Key: k, Text: shown[k]))
-            .OrderBy(x => x.Text, StringComparer.CurrentCultureIgnoreCase)
+        return Offered.Where(o => shown.ContainsKey(o.Key))
+            .Select(o => (o.Key, shown[o.Key], Aion2Npcs.NameOf(Aion2BossCatalog.IdOf(o.Boss, o.Key), language) ?? o.Boss))
             .ToList();
     }
 

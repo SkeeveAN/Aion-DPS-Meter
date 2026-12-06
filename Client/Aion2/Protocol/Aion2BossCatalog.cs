@@ -26,6 +26,10 @@ public static class Aion2BossCatalog
     /// <summary>The instances the meter offers (those that have bosses in the table), each once, in the table's order.</summary>
     public static IReadOnlyList<string> Instances() => Load().Values.Select(b => b.Instance).Where(i => i.Length > 0).Distinct().ToList();
 
+    /// <summary>The NPC id of the boss with this English name in an instance (the instance's name may carry a mode: "Fire Temple (Conquest)" belongs to "Fire Temple"); 0 when there is none.</summary>
+    public static int IdOf(string bossName, string instanceBase) =>
+        Load().Values.Where(b => b.Name == bossName && Aion2Zones.BaseName(b.Instance) == instanceBase).Select(b => b.NpcId).FirstOrDefault();
+
     public static BossInfo? Find(int npcId) => Load().GetValueOrDefault(npcId);
 
     private static IReadOnlyDictionary<int, BossInfo> Load()

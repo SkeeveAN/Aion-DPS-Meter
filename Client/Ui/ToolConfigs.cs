@@ -173,14 +173,48 @@ public static class ToolConfigs
             c.Switch(loc["Settings.Combat.TargetHpBar"], null, s => s.CombatHealerHpBar, (s, v) => s.CombatHealerHpBar = v),
             c.Switch(loc["Settings.Combat.TargetEffects"], null, s => s.CombatHealerEffects, (s, v) => s.CombatHealerEffects = v),
             ConfigControls.Note(loc["Settings.Combat.TargetHint2"]));
-        var speech = Speech(c);
-        var places = (FrameworkElement)SpeechInstances(c);
-        places.Margin = new Thickness(0, 0, 12, 12);
+        var sel = new PlaceSelection();
+        var places = (FrameworkElement)SpeechPlaces(c, sel);
+        places.Margin = new Thickness(0, 0, 0, 12);
+        var speech = Speech(c, sel);
+        // the divider between the two blocks can be dragged; where it stands is kept in the settings
+        double split = Math.Clamp(MeterSettings.Load().SpeechSplit, 0.2, 0.7);
         var both = new Grid();
-        both.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        both.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        Grid.SetColumn(speech, 1);
+        var leftColumn = new ColumnDefinition { Width = new GridLength(split, GridUnitType.Star), MinWidth = 230 };
+        var rightColumn = new ColumnDefinition { Width = new GridLength(1 - split, GridUnitType.Star), MinWidth = 420 };
+        both.ColumnDefinitions.Add(leftColumn);
+        both.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        both.ColumnDefinitions.Add(rightColumn);
+        var grip = new FrameworkElementFactory(typeof(Border));
+        grip.SetValue(Border.WidthProperty, 3.0);
+        grip.SetValue(Border.CornerRadiusProperty, new CornerRadius(1.5));
+        grip.SetValue(Border.HorizontalAlignmentProperty, HorizontalAlignment.Center);
+        grip.SetValue(Border.MarginProperty, new Thickness(0, 8, 0, 20));
+        grip.SetResourceReference(Border.BackgroundProperty, "Brush.Border");
+        var splitter = new System.Windows.Controls.GridSplitter
+        {
+            Width = 14,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Stretch,
+            ResizeBehavior = GridResizeBehavior.PreviousAndNext,
+            Cursor = System.Windows.Input.Cursors.SizeWE,
+            Background = Brushes.Transparent,
+            ToolTip = loc["Settings.Speech.SplitTip"],
+            Template = new ControlTemplate(typeof(System.Windows.Controls.GridSplitter)) { VisualTree = grip },
+        };
+        splitter.DragCompleted += (_, _) =>
+        {
+            double total = leftColumn.ActualWidth + rightColumn.ActualWidth;
+            if (total > 0)
+            {
+                double share = Math.Clamp(leftColumn.ActualWidth / total, 0.2, 0.7);
+                c.Change(s => s.SpeechSplit = share);
+            }
+        };
+        Grid.SetColumn(splitter, 1);
+        Grid.SetColumn(speech, 2);
         both.Children.Add(places);
+        both.Children.Add(splitter);
         both.Children.Add(speech);
         return Page(cast, target, both);
     }
@@ -223,109 +257,80 @@ public static class ToolConfigs
         }
     }
 
-    /// <summary>What the voice says in each place: two blocks, left the places (the open world and the instances the meter offers, a short list that scrolls), right the choice for the place picked on the left.</summary>
-    private static UIElement SpeechInstances(ConfigControls c)
+    /// <summary>The place whose announcements the voice block shows and changes: "" = the general settings, else an instance key.</summary>
+    private sealed class PlaceSelection
+    {
+        public string Key = "";
+        public event Action? Changed;
+        public event Action? Edited;
+        public void Select(string key)
+        {
+            Key = key;
+            Changed?.Invoke();
+        }
+
+        public void NoteEdited() => Edited?.Invoke();
+    }
+
+    /// <summary>The left block: the places to pick, "all places" (the general settings) first, then the instances that are played; one that has announcements of its own shows it in gold.</summary>
+    private static UIElement SpeechPlaces(ConfigControls c, PlaceSelection sel)
     {
         var loc = LocalizationManager.Instance;
-        string[] modes = { "", "off", "you", "lethal", "all" };
-        string ModeText(string m) => loc[m.Length == 0 ? "Settings.Speech.Mode.Default" : "Settings.Speech.Mode." + char.ToUpperInvariant(m[0]) + m[1..]];
-        var places = new List<(string Key, string Text)> { (CastSpeech.WorldKey, loc["Settings.Speech.World"]) };
+        var places = new List<(string Key, string Text, string Boss)> { ("", loc["Settings.Speech.Everywhere"], "") };
         places.AddRange(Aion2.Protocol.Aion2Zones.InstanceChoices(loc.Language));
 
         var list = new StackPanel();
         var rows = new Dictionary<string, (Border Row, TextBlock State)>();
-        string selected = places[0].Key;
-        var title = new TextBlock { FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) };
-        title.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
-        var caption = new TextBlock { Text = loc["Settings.Speech.ColSpeech"], Margin = new Thickness(0, 0, 0, 4) };
-        caption.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
-        var combo = new ComboBox { Height = 28, HorizontalAlignment = HorizontalAlignment.Stretch };
-        foreach (string m in modes)
+        void Refresh()
         {
-            combo.Items.Add(new ComboBoxItem { Content = ModeText(m), Tag = m });
-        }
-
-        bool filling = false;
-        void ShowState(string key)
-        {
-            string m = MeterSettings.Load().SpeechByPlace.GetValueOrDefault(key) ?? "";
-            rows[key].State.Text = m.Length == 0 ? "" : ModeText(m);
-        }
-
-        void Select(string key)
-        {
-            selected = key;
-            foreach (var (k, (row, _)) in rows)
+            var own = MeterSettings.Load().SpeechPlaces;
+            foreach (var (k, (row, state)) in rows)
             {
-                row.SetResourceReference(Border.BackgroundProperty, k == key ? "Brush.ControlHoverStrong" : "Brush.Panel");
+                row.SetResourceReference(Border.BackgroundProperty, k == sel.Key ? "Brush.ControlHoverStrong" : "Brush.Panel");
+                state.Text = k.Length > 0 && own.ContainsKey(k) ? loc["Settings.Speech.OwnMark"] : "";
+            }
+        }
+
+        foreach (var (key, text, boss) in places)
+        {
+            var name = new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, FontWeight = key.Length == 0 ? FontWeights.SemiBold : FontWeights.Normal };
+            name.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
+            UIElement nameBlock = name;
+            if (boss.Length > 0)
+            {
+                // the boss the instance is known for, under its name
+                var star = new TextBlock { Text = boss, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis };
+                star.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
+                var two = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                two.Children.Add(name);
+                two.Children.Add(star);
+                nameBlock = two;
             }
 
-            title.Text = places.First(p => p.Key == key).Text;
-            filling = true;
-            string m = MeterSettings.Load().SpeechByPlace.GetValueOrDefault(key) ?? "";
-            combo.SelectedIndex = Math.Max(0, Array.IndexOf(modes, m));
-            filling = false;
-        }
-
-        foreach (var (key, text) in places)
-        {
-            var name = new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
-            name.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
             var state = new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
             state.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Accent");
             var line = new DockPanel();
             DockPanel.SetDock(state, Dock.Right);
             line.Children.Add(state);
-            line.Children.Add(name);
-            var row = new Border { Child = line, Padding = new Thickness(10, 6, 10, 6), CornerRadius = new CornerRadius(4), Cursor = System.Windows.Input.Cursors.Hand };
+            line.Children.Add(nameBlock);
+            var row = new Border { Child = line, Padding = new Thickness(10, 5, 10, 5), CornerRadius = new CornerRadius(4), Cursor = System.Windows.Input.Cursors.Hand };
             string k = key;
-            row.MouseLeftButtonDown += (_, _) => Select(k);
+            row.MouseLeftButtonDown += (_, _) => sel.Select(k);
             rows[key] = (row, state);
             list.Children.Add(row);
-            ShowState(key);
         }
 
-        combo.SelectionChanged += (_, _) =>
-        {
-            if (filling || combo.SelectedItem is not ComboBoxItem { Tag: string mode })
-            {
-                return;
-            }
-
-            string key = selected;
-            c.Change(s =>
-            {
-                if (mode.Length == 0)
-                {
-                    s.SpeechByPlace.Remove(key);
-                }
-                else
-                {
-                    s.SpeechByPlace[key] = mode;
-                }
-            });
-            ShowState(key);
-        };
-        Select(selected);
+        sel.Changed += Refresh;
+        sel.Edited += Refresh;
+        Refresh();
 
         var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = list, Height = 390 };
-        var left = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(4), Child = scroll };
-        left.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
-        var right = new StackPanel { Margin = new Thickness(18, 4, 0, 0) };
-        right.Children.Add(title);
-        right.Children.Add(caption);
-        right.Children.Add(combo);
-        right.Children.Add(ConfigControls.Note(loc["Settings.Speech.PerPlaceHint"], 10));
-        var grid = new Grid { Margin = new Thickness(0, 6, 0, 0) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        Grid.SetColumn(right, 1);
-        grid.Children.Add(left);
-        grid.Children.Add(right);
-        return ConfigControls.Card(loc["Settings.Speech.PerPlaceTitle"], grid);
+        var box = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(4), Child = scroll, Margin = new Thickness(0, 6, 0, 0) };
+        box.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
+        return ConfigControls.Card(loc["Settings.Speech.PerPlaceTitle"], ConfigControls.Note(loc["Settings.Speech.PerPlaceHint"], 0), box);
     }
 
-    private static UIElement Speech(ConfigControls c)
+    private static UIElement Speech(ConfigControls c, PlaceSelection sel)
     {
         var loc = LocalizationManager.Instance;
         MeterSettings now = MeterSettings.Load();
@@ -351,24 +356,76 @@ public static class ToolConfigs
         content.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
         rows.Add(content);
         rows.Add(c.Switch(loc["Settings.Speech.SkillName"], null, s => s.SpeechSkillName, (s, v) => s.SpeechSkillName = v));
-        (string Key, Func<MeterSettings, bool> On, Action<MeterSettings, bool> SetOn, Func<MeterSettings, int> Vol, Action<MeterSettings, int> SetVol)[] kinds =
+        (string Key, Func<PlaceSpeech, bool> On, Action<PlaceSpeech, bool> SetOn, Func<PlaceSpeech, int> Vol, Action<PlaceSpeech, int> SetVol)[] kinds =
         {
-            ("Settings.Speech.OnYou", s => s.SpeechOnYou, (s, v) => s.SpeechOnYou = v, s => s.SpeechVolumeOnYou, (s, v) => s.SpeechVolumeOnYou = v),
-            ("Settings.Speech.OnAll", s => s.SpeechOnAll, (s, v) => s.SpeechOnAll = v, s => s.SpeechVolumeOnAll, (s, v) => s.SpeechVolumeOnAll = v),
-            ("Settings.Speech.LethalYou", s => s.SpeechLethalYou, (s, v) => s.SpeechLethalYou = v, s => s.SpeechVolumeLethalYou, (s, v) => s.SpeechVolumeLethalYou = v),
-            ("Settings.Speech.LethalAll", s => s.SpeechLethalAll, (s, v) => s.SpeechLethalAll = v, s => s.SpeechVolumeLethalAll, (s, v) => s.SpeechVolumeLethalAll = v),
+            ("Settings.Speech.OnYou", p => p.OnYou, (p, v) => p.OnYou = v, p => p.VolumeOnYou, (p, v) => p.VolumeOnYou = v),
+            ("Settings.Speech.OnAll", p => p.OnAll, (p, v) => p.OnAll = v, p => p.VolumeOnAll, (p, v) => p.VolumeOnAll = v),
+            ("Settings.Speech.LethalYou", p => p.LethalYou, (p, v) => p.LethalYou = v, p => p.VolumeLethalYou, (p, v) => p.VolumeLethalYou = v),
+            ("Settings.Speech.LethalAll", p => p.LethalAll, (p, v) => p.LethalAll = v, p => p.VolumeLethalAll, (p, v) => p.VolumeLethalAll = v),
         };
-        foreach (var k in kinds)
+
+        // the four kinds belong to the place picked on the left: they show and change its announcements (the general ones for "all places")
+        PlaceSpeech Shown() => sel.Key.Length > 0 && MeterSettings.Load().SpeechPlaces.GetValueOrDefault(sel.Key) is { } own ? own : PlaceSpeech.Of(MeterSettings.Load());
+        void Edit(Action<PlaceSpeech> change)
         {
-            var on = Box(k.On(now), v => c.Change(s => k.SetOn(s, v)));
-            var name = new TextBlock { Text = loc[k.Key], TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
-            name.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
-            var vol = c.SliderControl(0, 100, 5, k.Vol(now), v => c.Change(s => k.SetVol(s, v)), v => v + " %");
-            var slider = (Slider)vol.Children[0];
-            var play = new Button { Content = "▶", Width = 28, Height = 26, Padding = new Thickness(0), Margin = new Thickness(8, 0, 0, 0), ToolTip = loc["Settings.Speech.PlayVolume"], IsEnabled = voices.Count > 0 };
-            play.Click += (_, _) => PlaySpeechSample(k.Key, slider.Value / 100.0);
-            rows.Add(ConfigControls.ListRow(on, name, (vol, 270), (play, 0)));
+            string key = sel.Key;
+            c.Change(s =>
+            {
+                if (key.Length == 0)
+                {
+                    PlaceSpeech general = PlaceSpeech.Of(s);
+                    change(general);
+                    general.ApplyTo(s);
+                }
+                else
+                {
+                    if (!s.SpeechPlaces.TryGetValue(key, out PlaceSpeech? own))
+                    {
+                        s.SpeechPlaces[key] = own = PlaceSpeech.Of(s);
+                    }
+
+                    change(own);
+                }
+            });
+            sel.NoteEdited();
         }
+
+        var appliesTo = new TextBlock { FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 4) };
+        appliesTo.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Accent");
+        var kindRows = new StackPanel();
+        var reset = new Button { Content = loc["Settings.Speech.ResetPlace"], Height = 28, Padding = new Thickness(14, 0, 14, 0), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
+        reset.Click += (_, _) =>
+        {
+            string key = sel.Key;
+            c.Change(s => s.SpeechPlaces.Remove(key));
+            sel.NoteEdited();
+            sel.Select(key);
+        };
+        void BuildKinds()
+        {
+            kindRows.Children.Clear();
+            string title = sel.Key.Length == 0 ? loc["Settings.Speech.Everywhere"] : Aion2.Protocol.Aion2Zones.InstanceChoices(loc.Language).FirstOrDefault(p => p.Key == sel.Key).Text ?? sel.Key;
+            appliesTo.Text = string.Format(loc["Settings.Speech.AppliesTo"], title);
+            reset.Visibility = sel.Key.Length > 0 && MeterSettings.Load().SpeechPlaces.ContainsKey(sel.Key) ? Visibility.Visible : Visibility.Collapsed;
+            PlaceSpeech shown = Shown();
+            foreach (var k in kinds)
+            {
+                var on = Box(k.On(shown), v => Edit(p => k.SetOn(p, v)));
+                var name = new TextBlock { Text = loc[k.Key], TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+                name.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
+                var vol = c.SliderControl(0, 100, 5, k.Vol(shown), v => Edit(p => k.SetVol(p, v)), v => v + " %", 100);
+                var slider = (Slider)vol.Children[0];
+                var play = new Button { Content = "▶", Width = 28, Height = 26, Padding = new Thickness(0), Margin = new Thickness(8, 0, 0, 0), ToolTip = loc["Settings.Speech.PlayVolume"], IsEnabled = voices.Count > 0 };
+                play.Click += (_, _) => PlaySpeechSample(k.Key, slider.Value / 100.0);
+                kindRows.Children.Add(ConfigControls.ListRow(on, name, (vol, 205), (play, 0)));
+            }
+        }
+
+        sel.Changed += BuildKinds;
+        BuildKinds();
+        rows.Add(appliesTo);
+        rows.Add(kindRows);
+        rows.Add(reset);
 
         rows.Add(ConfigControls.Note(loc["Settings.Speech.Note"]));
         return ConfigControls.Card(loc["Settings.Speech.Title"], rows.ToArray());

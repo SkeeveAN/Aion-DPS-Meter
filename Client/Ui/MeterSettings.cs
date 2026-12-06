@@ -440,8 +440,10 @@ public sealed class MeterSettings
 
     /// <summary>What is announced: with the skill's name (off = only "Attention"), which casts (at you, at everyone = area, lethal at you, lethal at everyone).</summary>
     public bool SpeechSkillName { get; set; } = true;
-    /// <summary>What the voice says in one place: the key is the instance (English name without the mode) or <see cref="CastSpeech.WorldKey"/> for everywhere else; the value is "off", "you", "lethal" or "all". A place without an entry follows the switches of the voice output.</summary>
-    public Dictionary<string, string> SpeechByPlace { get; set; } = new();
+    /// <summary>The share of the width the instance list has next to the voice block (0.2 to 0.7), as the player dragged the divider.</summary>
+    public double SpeechSplit { get; set; } = 0.4;
+    /// <summary>The announcements of single instances that differ from the general ones below: the key is the instance (English name without the mode). An instance without an entry follows the general settings.</summary>
+    public Dictionary<string, PlaceSpeech> SpeechPlaces { get; set; } = new();
     public bool SpeechOnYou { get; set; } = true;
     public bool SpeechOnAll { get; set; }
     public bool SpeechLethalYou { get; set; } = true;
@@ -1186,4 +1188,31 @@ public sealed class DashboardSet
 {
     public string Name { get; set; } = "";
     public Dictionary<string, DashboardPlace> Widgets { get; set; } = new();
+}
+
+/// <summary>Which casts the voice announces, and how loud, in one place (an instance): the same four kinds as the general settings.</summary>
+public sealed class PlaceSpeech
+{
+    public bool OnYou { get; set; } = true;
+    public bool OnAll { get; set; }
+    public bool LethalYou { get; set; } = true;
+    public bool LethalAll { get; set; }
+    public int VolumeOnYou { get; set; } = 100;
+    public int VolumeOnAll { get; set; } = 100;
+    public int VolumeLethalYou { get; set; } = 100;
+    public int VolumeLethalAll { get; set; } = 100;
+
+    /// <summary>Writes this choice into the general settings.</summary>
+    public void ApplyTo(MeterSettings s)
+    {
+        s.SpeechOnYou = OnYou; s.SpeechOnAll = OnAll; s.SpeechLethalYou = LethalYou; s.SpeechLethalAll = LethalAll;
+        s.SpeechVolumeOnYou = VolumeOnYou; s.SpeechVolumeOnAll = VolumeOnAll; s.SpeechVolumeLethalYou = VolumeLethalYou; s.SpeechVolumeLethalAll = VolumeLethalAll;
+    }
+
+    /// <summary>A copy of the general settings (what a place starts from when it gets its own).</summary>
+    public static PlaceSpeech Of(MeterSettings s) => new()
+    {
+        OnYou = s.SpeechOnYou, OnAll = s.SpeechOnAll, LethalYou = s.SpeechLethalYou, LethalAll = s.SpeechLethalAll,
+        VolumeOnYou = s.SpeechVolumeOnYou, VolumeOnAll = s.SpeechVolumeOnAll, VolumeLethalYou = s.SpeechVolumeLethalYou, VolumeLethalAll = s.SpeechVolumeLethalAll,
+    };
 }
