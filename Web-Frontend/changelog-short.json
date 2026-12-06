@@ -843,11 +843,11 @@
   "en": "Defiance placeholder heal no longer counted (thanks to Stacy)",
   "de": "Schockaufhebung: Platzhalter-Heilung zählt nicht mehr (Dank an Stacy)"
  },
- "three new widgets, each usable on the dashboard, as an overlay over the game or in a small window: your own debuffs (large, with a bar that runs down), the debuffs on the group (on how many members each one sits) and who killed you (killer, skill and damage of the killing blow); the overlays stay hidden while there is nothing to show": {
+ "Widgets: three new ones, each usable on the dashboard, as an overlay over the game or in a small window: your own debuffs (large, with a bar that runs down), the debuffs on the group (on how many members each one sits) and who killed you (killer, skill and damage of the killing blow); the overlays stay hidden while there is nothing to show": {
   "en": "New widgets: own debuffs, group debuffs, killed by",
   "de": "Neue Widgets: eigene Debuffs, Gruppen-Debuffs, getötet von"
  },
- "Fight window: a death table below the fights shows who died how often at the picked boss (or in the whole stay) and how long they were dead, with deaths and time dead as columns of the player list; an enemy that the game announced before the capture began is named \"unknown\" instead of showing a bare id": {
+ "Fight window: a death table below the fights shows for every player how often they died at each boss and in all, the deaths of all group members are counted, and deaths and time dead are columns of the player list again, following the picked boss; an enemy that the game announced before the capture began is named \"Unknown enemy\" instead of showing a bare id": {
   "en": "Death table in the fight window, unknown enemies named",
   "de": "Todestabelle im Kampffenster, unbekannte Gegner benannt"
  },
