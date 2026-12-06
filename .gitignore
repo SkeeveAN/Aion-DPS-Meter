@@ -43,3 +43,7 @@ __pycache__/
 
 # Generated translation spreadsheets for native speakers (Tools/translations/export_translations.py)
 Tools/translations/export/
+
+# Pictures of the Daevanion board comparison (name other players, own characters) - never commit
+Tools/aion2-dat/guide/board_compare/
+Tools/aion2-dat/guide/__pycache__/
