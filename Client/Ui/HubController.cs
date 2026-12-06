@@ -556,6 +556,8 @@ internal sealed class HubController
         };
         // the part of a row that is not the damage bar is see-through: the widget's own background (the design editor's colour) shows, not the dark overlay colour that suits the game
         stack.Resources["Brush.OverlayBg"] = Brushes.Transparent;
+        // and the white of the overlay text is lost on a light theme's card: the rows write in the theme's own text colour
+        stack.Resources["Brush.OverlayText"] = ThemeManager.Resolve("Brush.Text", Colors.White);
 
         stack.Children.Add(body);
         stack.Children.Add(sampleNote);
