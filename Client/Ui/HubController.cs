@@ -337,6 +337,7 @@ internal sealed class HubController
         };
         WidgetKind.MeterMode = () => (int)_h._mode;
         WidgetKind.SetMeterMode = mode => _h.SetMode((AppCore.MeterMode)mode);
+        WidgetKind.ApplyMeterSettings = () => _h.RefreshCharacterSettings(MeterSettings.Load());
         WidgetKind.MeterHasRows = () => _h._rows.Count > 0;
         LudraGuideView.Provider = () => _h._liveSource?.Entities is Aion2.Aion2EntityDirectory guideDirectory ? BossForecast.BuildGuide(guideDirectory, DateTime.Now) : Array.Empty<GuideEntry>();
         DebuffSelfView.Provider = () => _h._liveSource?.Entities is Aion2.Aion2EntityDirectory selfDirectory ? DebuffSelfView.Build(selfDirectory, DateTime.Now) : Array.Empty<DebuffSelfRow>();
@@ -382,7 +383,7 @@ internal sealed class HubController
             return text;
         }
 
-        DockPanel Head()
+        UIElement Head(bool withInstance = false)
         {
             var header = new DockPanel { Margin = new Thickness(4, 0, 4, 4) };
             TextBlock mode = Bound(_h.MeterRows.MeterHeader.Mode, 10, "Brush.OverlayText", FontWeights.Bold);
@@ -392,8 +393,45 @@ internal sealed class HubController
             TextBlock time = Bound(_h.MeterRows.MeterHeader.Time, 12, "Brush.Accent");
             DockPanel.SetDock(time, Dock.Right);
             header.Children.Add(time);
-            header.Children.Add(Bound(_h.MeterRows.MeterHeader.Target, 13, "Brush.OverlayText", FontWeights.Bold));
-            return header;
+            TextBlock target = Bound(_h.MeterRows.MeterHeader.Target, 13, "Brush.OverlayText", FontWeights.Bold);
+            header.Children.Add(target);
+            if (!withInstance)
+            {
+                return header;
+            }
+
+            // the widget (not the overlay over the game) names the instance the character is in, on top of everything: instance and target stand on a band in the theme's accent
+            // colour (a see-through layer and a stripe, so it reads in every theme), the texts in the theme's text colour
+            TextBlock instance = Bound(_h.MeterRows.MeterHeader.Instance, 11, "Brush.Text", FontWeights.SemiBold);
+            instance.Margin = new Thickness(0, 0, 0, 2);
+            instance.SetBinding(UIElement.VisibilityProperty, new System.Windows.Data.Binding(nameof(TextBlock.Text)) { Source = _h.MeterRows.MeterHeader.Instance, Converter = new InstanceVisibility() });
+            // the mode tag too: in the theme's text colour on a faint layer of it (white text on a white layer is lost in the light themes)
+            mode.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
+            var tagLayer = new Border { CornerRadius = new CornerRadius(3), Opacity = 0.18 };
+            tagLayer.SetResourceReference(Border.BackgroundProperty, "Brush.Text");
+            modeTag.Background = Brushes.Transparent;
+            var tagHost = new Grid { Margin = modeTag.Margin };
+            modeTag.Margin = new Thickness(0);
+            header.Children.Remove(modeTag);
+            tagHost.Children.Add(tagLayer);
+            tagHost.Children.Add(modeTag);
+            DockPanel.SetDock(tagHost, Dock.Right);
+            header.Children.Insert(0, tagHost);
+            target.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
+            time.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
+            header.Margin = new Thickness(0);
+            var content = new StackPanel { Margin = new Thickness(11, 4, 8, 5) };
+            content.Children.Add(instance);
+            content.Children.Add(header);
+            var tint = new Border { CornerRadius = new CornerRadius(4), Opacity = 0.2 };
+            tint.SetResourceReference(Border.BackgroundProperty, "Brush.Accent");
+            var stripe = new Border { Width = 3, HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(4, 0, 0, 4) };
+            stripe.SetResourceReference(Border.BackgroundProperty, "Brush.Accent");
+            var band = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+            band.Children.Add(tint);
+            band.Children.Add(stripe);
+            band.Children.Add(content);
+            return band;
         }
 
         var legend = new Grid { Margin = new Thickness(4, 0, 4, 1) };
@@ -422,7 +460,7 @@ internal sealed class HubController
         Grid.SetIsSharedSizeScope(list, true);
         list.AddHandler(UIElement.MouseLeftButtonUpEvent, new MouseButtonEventHandler((sender, e) => { if ((e.OriginalSource as FrameworkElement)?.DataContext is PlayerRow row) { _h.Copying.ShowPlayerDetails(row); } }), true);
         var compact = new StackPanel();
-        compact.Children.Add(Head());
+        compact.Children.Add(Head(true));
         compact.Children.Add(legend);
         compact.Children.Add(list);
         // the other look of the DPS overlay: one chip per player
@@ -1152,4 +1190,12 @@ internal sealed class HubController
             _h.TrayUpdates.ShowFromTray();
         }
     }
+}
+
+/// <summary>Shows the instance line of the live meter widget only while it has a text.</summary>
+internal sealed class InstanceVisibility : System.Windows.Data.IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => string.IsNullOrEmpty(value as string) ? Visibility.Collapsed : Visibility.Visible;
+
+    public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture) => throw new NotSupportedException();
 }

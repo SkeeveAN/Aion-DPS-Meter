@@ -7,6 +7,8 @@ namespace AionDPS.Ui;
 internal sealed class LiveMeterHeader
 {
     public readonly TextBlock Target = new();
+    /// <summary>The instance (zone) the character is in now; empty when it is not known.</summary>
+    public readonly TextBlock Instance = new();
     public readonly TextBlock Time = new();
     public readonly TextBlock Mode = new();
     public readonly TextBlock Rate = new() { Text = "DPS" };

@@ -501,6 +501,7 @@ internal sealed class MeterRowsService
             : _h._selectedTargetId is int targetId ? ResolveDisplayName(targetId)
             : LocalizationManager.Instance["Main.FilterAllTargets"];
         var strings = LocalizationManager.Instance;
+        MeterHeader.Instance.Text = Aion2.Protocol.Aion2Zones.NameOf(_h._lastZoneSeen, strings.Language) ?? "";
         MeterHeader.Mode.Text = _h._ownLook ? _ownModeName : strings[_h._healMode ? "Main.Overlay.ModeHeal" : _h._takenMode ? "Main.Overlay.ModeTaken" : _h._allMode ? "Main.Overlay.ModeAll" : _h._allCompactMode ? "Main.Overlay.ModeAllCompact" : "Main.Overlay.ModeDamage"];
         // with a target chosen (a boss fight) the rate is the damage over the target's fight, the same window for everyone: the iDPS
         MeterHeader.Rate.Text = _h._allMode ? strings["Main.Overlay.ColDamage"] : _h._healMode ? "HPS" : _h._takenMode ? "DTPS" : _h._selectedTargetId is not null && !_h._pvpOnly ? "iDPS" : "DPS";
