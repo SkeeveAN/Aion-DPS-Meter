@@ -701,7 +701,9 @@ public static class HubDashboard
         var loc = LocalizationManager.Instance;
         var all = FightHistory.All(src.Sessions());
         var developments = GameLog.Developments();
-        var names = all.Select(s => s.Character).Concat(developments.Select(d => d.Name)).Where(n => n.Length > 0).Distinct().OrderBy(n => n).ToList();
+        // a character the login list no longer has was deleted (or renamed): it drops out of the chips and the time line, its old log stays on disk
+        var alive = Aion2Tickets.Snapshot().Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
+        var names = all.Select(s => s.Character).Concat(developments.Select(d => d.Name)).Where(n => n.Length > 0 && (alive.Count == 0 || alive.Contains(n))).Distinct().OrderBy(n => n).ToList();
         if (_statCharacter.Length > 0 && !names.Contains(_statCharacter))
         {
             _statCharacter = "";

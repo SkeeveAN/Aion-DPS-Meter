@@ -72,6 +72,13 @@
      "Client"
     ],
     "date": "2026-12-06"
+   },
+   {
+    "text": "Character statistics: a deleted character no longer shows up as a chip and a line in the time line",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
    }
   ]
  },
