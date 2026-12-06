@@ -938,5 +938,9 @@
  "single dashboard widgets for boss hit points, boss cast bar, target of the target, network analysis, loot, crafting calculator, assist, dummy test, interactive map and pet list, the live meter chooses whose damage it shows (you, your group, everybody) separately in widget and overlay with a gear on the widget, and the checklist can stand over the game as an overlay": {
   "en": "New single widgets for bosses, network, loot, crafting, assist and maps; whose damage the live meter shows is chosen separately for widget and overlay; checklist as overlay",
   "de": "Neue Einzel-Widgets für Boss, Netzwerk, Beute, Crafting, Assist und Karten; wessen Schaden der Live-Meter zeigt, wählst du getrennt für Widget und Overlay; Checkliste als Overlay"
+ },
+ "the players of the live meter stand in order of their damage again in the overlay and in the widget (since 2.9.0 every view of the meter kept the order in which the players were first seen)": {
+  "en": "Live meter players are sorted by damage again in overlay and widget",
+  "de": "Live-Meter-Spieler sind in Overlay und Widget wieder nach Schaden sortiert"
  }
 }

@@ -1,5 +1,18 @@
 [
  {
+  "version": "2.9.1",
+  "date": "2026-12-06",
+  "items": [
+   {
+    "text": "the players of the live meter stand in order of their damage again in the overlay and in the widget (since 2.9.0 every view of the meter kept the order in which the players were first seen)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
+   }
+  ]
+ },
+ {
   "version": "2.9.0",
   "date": "2026-12-06",
   "items": [
