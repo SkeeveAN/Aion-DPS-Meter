@@ -539,6 +539,35 @@ internal sealed class HubController
         System.Collections.ObjectModel.ObservableCollection<PlayerRow>? sampleRows = sampleWhenEmpty ? MeterSampleRows() : null;
         var realView = new System.Windows.Data.CollectionViewSource { Source = _h._rows }.View;
         realView.Filter = InScope;
+        // a view of its own has no order: it takes the order of the shared view (damage, or what the look "Own" sorts by), live
+        void SyncSort()
+        {
+            var shared = _h._playersView;
+            if (shared is null || shared.SortDescriptions.Count == 0)
+            {
+                return;
+            }
+
+            string property = shared.SortDescriptions[0].PropertyName;
+            if (realView.SortDescriptions.Count == 1 && realView.SortDescriptions[0].PropertyName == property)
+            {
+                return;
+            }
+
+            using (realView.DeferRefresh())
+            {
+                realView.SortDescriptions.Clear();
+                realView.SortDescriptions.Add(new System.ComponentModel.SortDescription(property, System.ComponentModel.ListSortDirection.Descending));
+                if (realView is System.ComponentModel.ICollectionViewLiveShaping live && live.CanChangeLiveSorting)
+                {
+                    live.IsLiveSorting = true;
+                    live.LiveSortingProperties.Clear();
+                    live.LiveSortingProperties.Add(property);
+                }
+            }
+        }
+
+        SyncSort();
         var list = new QuietItemsControl { ItemsSource = realView, ItemTemplate = MeterRowTemplates.Compact };
         Grid.SetIsSharedSizeScope(list, true);
         list.AddHandler(UIElement.MouseLeftButtonUpEvent, new MouseButtonEventHandler((sender, e) => { if ((e.OriginalSource as FrameworkElement)?.DataContext is PlayerRow row) { _h.Copying.ShowPlayerDetails(row); } }), true);
@@ -626,6 +655,7 @@ internal sealed class HubController
         {
             ApplyStyle();
             ApplyScope();
+            SyncSort();
         };
 
         // the mode and the look are chosen here, in the overlay designer, directly on the widget - not while the game is played
