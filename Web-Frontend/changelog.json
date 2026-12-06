@@ -52,6 +52,13 @@
      "Client"
     ],
     "date": "2026-12-06"
+   },
+   {
+    "text": "Pet shop list: it shows only the pets the player does not own yet, stays while the player is in the shop (the position guess in a busy town no longer closes it, the offers are kept half an hour) and the offers no longer carry over to the next character",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
    }
   ]
  },
