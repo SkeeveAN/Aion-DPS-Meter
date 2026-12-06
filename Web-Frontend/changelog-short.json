@@ -914,5 +914,9 @@
  "Availability alarm: the operator now gets a message on the phone and by mail when the website does not answer for two minutes in a row (a check from inside the server and one from outside)": {
   "en": "Availability alarm: operator is warned when the website is down for two minutes",
   "de": "Verfügbarkeits-Alarm: Betreiber wird gewarnt, wenn die Webseite zwei Minuten nicht antwortet"
+ },
+ "Network widget gear: every line has two switches, one for the overlay and one for the widget, as on the page of the tool": {
+  "en": "Network widget gear: switches for overlay and widget per line",
+  "de": "Netzwerk-Widget-Zahnrad: Schalter für Overlay und Widget je Zeile"
  }
 }

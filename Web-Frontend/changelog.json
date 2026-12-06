@@ -82,9 +82,16 @@
     "date": "2026-12-06"
    },
    {
-    "text": "Availability alarm: the operator now gets a message on the phone and by mail when the website does not answer for two minutes in a row (a check from inside the server and one from outside)",
+    "text": "Availability alarm: watchdog on the server (mail into the owner's inbox after two failed minutes) and a check from outside on the home VM (push through an own ntfy server behind the proxy)",
     "areas": [
-     "Website"
+     "Backend"
+    ],
+    "date": "2026-12-06"
+   },
+   {
+    "text": "Network widget gear: every line has two switches, one for the overlay and one for the widget, as on the page of the tool",
+    "areas": [
+     "Client"
     ],
     "date": "2026-12-06"
    }
