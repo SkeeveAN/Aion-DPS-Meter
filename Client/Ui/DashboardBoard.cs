@@ -403,28 +403,57 @@ public sealed class DashboardBoard : DockPanel
         stack.Children.Add(new TextBlock { Text = title, Foreground = OverlayDesigner.Text, FontWeight = FontWeights.SemiBold, FontSize = 14, Margin = new Thickness(0, 0, 0, 8) });
         if (id == "network")
         {
-            // the lines this widget shows (its own list, apart from the overlay's)
+            // the lines of the network analysis: one switch for the overlay, one for the widget (each with its own list)
             var settings = MeterSettings.Load();
-            foreach (string line in NetworkOverlayRows.Ids)
+            var muted = OverlayDesigner.Muted;
+            Grid Columns() => new Grid
             {
-                string key = line;
-                var row = new CheckBox { Content = loc["Network.Row." + key], IsChecked = !settings.NetworkWidgetHidden.Contains(key), Foreground = OverlayDesigner.Text };
-                if (Application.Current?.TryFindResource("SettingsSwitch") is Style switchStyle)
+                Margin = new Thickness(0, 2, 0, 2),
+                ColumnDefinitions = { new ColumnDefinition { Width = new GridLength(52) }, new ColumnDefinition { Width = new GridLength(52) }, new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) } },
+            };
+            var head = Columns();
+            var colOverlay = new TextBlock { Text = loc["Settings.Card.Overlay"], FontSize = 10.5, Foreground = muted };
+            var colWidget = new TextBlock { Text = loc["Network.ColWidget"], FontSize = 10.5, Foreground = muted };
+            Grid.SetColumn(colWidget, 1);
+            var legend = new TextBlock { Text = loc["Network.ShowIn"], FontSize = 11, Foreground = muted, VerticalAlignment = VerticalAlignment.Bottom };
+            Grid.SetColumn(legend, 2);
+            head.Children.Add(colOverlay);
+            head.Children.Add(colWidget);
+            head.Children.Add(legend);
+            stack.Children.Add(head);
+            CheckBox Pick(bool on, Func<MeterSettings, List<string>> list, string key)
+            {
+                var box = new CheckBox { IsChecked = on, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left };
+                if (Application.Current?.TryFindResource("CompactSwitch") is Style compact)
                 {
-                    row.Style = switchStyle;
+                    box.Style = compact;
                 }
 
-                row.Click += (_, _) =>
+                box.Click += (_, _) =>
                 {
                     var s = MeterSettings.Load();
-                    s.NetworkWidgetHidden.Remove(key);
-                    if (row.IsChecked != true)
+                    list(s).Remove(key);
+                    if (box.IsChecked != true)
                     {
-                        s.NetworkWidgetHidden.Add(key);
+                        list(s).Add(key);
                     }
 
                     s.Save();
                 };
+                return box;
+            }
+
+            foreach (string line in NetworkOverlayRows.Ids)
+            {
+                var row = Columns();
+                var overlaySwitch = Pick(!settings.NetworkOverlayHidden.Contains(line), m => m.NetworkOverlayHidden, line);
+                var widgetSwitch = Pick(!settings.NetworkWidgetHidden.Contains(line), m => m.NetworkWidgetHidden, line);
+                Grid.SetColumn(widgetSwitch, 1);
+                var name = new TextBlock { Text = loc["Network.Row." + line], Foreground = OverlayDesigner.Text, VerticalAlignment = VerticalAlignment.Center };
+                Grid.SetColumn(name, 2);
+                row.Children.Add(overlaySwitch);
+                row.Children.Add(widgetSwitch);
+                row.Children.Add(name);
                 stack.Children.Add(row);
             }
         }
