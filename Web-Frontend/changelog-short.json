@@ -898,5 +898,9 @@
  "Pet shop list: it shows only the pets the player does not own yet, stays while the player is in the shop (the position guess in a busy town no longer closes it, the offers are kept half an hour) and the offers no longer carry over to the next character": {
   "en": "Pet shop list: only pets you do not own yet, stays while you are in the shop",
   "de": "Pet-Shop-Liste: nur noch Pets, die du nicht hast; bleibt im Shop sichtbar"
+ },
+ "Live meter: new choice 'Whose damage' (you, your group, everybody) in the overlay designer panel, and the dashboard widget gets a gear with its own look and its own choice of whose damage, apart from the overlay": {
+  "en": "Live meter: 'Whose damage' choice; widget gear with its own settings",
+  "de": "Live-Meter: „Wessen Schaden“; Widget-Zahnrad mit eigenen Einstellungen"
  }
 }

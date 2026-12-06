@@ -59,6 +59,13 @@
      "Client"
     ],
     "date": "2026-12-06"
+   },
+   {
+    "text": "Live meter: new choice 'Whose damage' (you, your group, everybody) in the overlay designer panel, and the dashboard widget gets a gear with its own look and its own choice of whose damage, apart from the overlay",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
    }
   ]
  },
