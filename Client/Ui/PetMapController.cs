@@ -122,7 +122,9 @@ public sealed class PetMapController : IDisposable
             {
                 // An exact report is good to half a metre: 3 m away means the shop is closed. A guess from the monsters around is 10 m off and flips between
                 // two estimates while the player stands still, so only a clearly larger step (30 m) counts - it must not close the shop under him.
-                double limit = exact ? 300 : 3000;
+                // (the exact report is only trusted for 4 s, then the guess takes over, and in a crowded town it swings by far more than 30 m: only a really
+                // far step of the guess, 80 m, counts as walking away)
+                double limit = exact ? 300 : 8000;
                 if (_shopOpen && Math.Sqrt(Math.Pow(now.X - from.X, 2) + Math.Pow(now.Y - from.Y, 2)) > limit)
                 {
                     _shopOpen = false;
@@ -492,7 +494,7 @@ public sealed class PetMapController : IDisposable
         var chosen = settings.PetMapPets.Where(id => !maxPets.Contains(id)).ToHashSet();
         // only what the player's own faction can use (an earlier pick of the other side's plants no longer counts)
         var gatherKinds = Aion2Gather.Items().Where(i => settings.PetMapGatherItems.Contains(i.Key) && i.IsFor(_faction)).Select(i => i.Key).ToHashSet();
-        // the offers stay in memory for five minutes, but the list shows them only while the shop is open (not after the player left it)
+        // the offers stay in memory for half an hour, but the list shows them only while the shop is open (not after the player left it)
         var shopRows = _inShop ? offeredRows : Array.Empty<(Color, string, string, string, bool)>();
         // over the shop the list sits on the game's own window text: it gets a nearly opaque background for as long as the shop is open
         double? floor = InMenu && shopRows.Count > 0 ? ShopListOpacity : null;
@@ -650,7 +652,7 @@ public sealed class PetMapController : IDisposable
     }
 
     /// <summary>
-    /// The pets the Black Cloud shop offers on the tabs the player has opened, with what he has of them: the ones he lacks first, then by level.
+    /// The pets the Black Cloud shop offers on the tabs the player has opened, that he does not own yet (the ones he has are left out).
     /// The right column names the tab and the price. Without the game's pet list (the meter started after the login) the pets saved at the last login stand in.
     /// </summary>
     private static IReadOnlyList<(Color, string, string, string, bool)> ShopRows(Aion2EntityDirectory? directory, IReadOnlyList<Aion2PetState> states) =>
@@ -666,26 +668,15 @@ public sealed class PetMapController : IDisposable
         foreach (var offer in offers)
         {
             owned.TryGetValue(offer.PetId, out var state);
-            string status;
-            Color color;
-            if (state is null)
+            if (state is not null)
             {
-                status = loc["PetShop.Missing"];
-                color = Color.FromRgb(0xFF, 0x5A, 0x4F);
-            }
-            else if (state.Level >= Aion2Pets.TopLevel)
-            {
-                status = string.Format(loc["PetFarm.Max"], state.Level);
-                color = Color.FromRgb(0x4C, 0xC8, 0x78);
-            }
-            else
-            {
-                status = string.Format(loc["PetFarm.Level"], state.Level) + $" · {state.Progress}/{Aion2Pets.ProgressNeeded(state.Level)}";
-                color = Color.FromRgb(0x9D, 0xB3, 0xC2);
+                continue; // already bought: the list is for what the player still lacks
             }
 
+            string status = loc["PetShop.Missing"];
+            Color color = Color.FromRgb(0xFF, 0x5A, 0x4F);
             string tab = loc[offer.Tab == 0 ? "PetShop.TabSpecial" : "PetShop.TabPet"];
-            rows.Add((state is null ? 0 : 1, state?.Level ?? 0, (color, Aion2Pets.PetName(offer.PetId, loc.Language) ?? $"#{offer.PetId}", status, $"{tab} · {offer.Price:N0}", true)));
+            rows.Add((0, 0, (color, Aion2Pets.PetName(offer.PetId, loc.Language) ?? $"#{offer.PetId}", status, $"{tab} · {offer.Price:N0}", true)));
         }
 
         return rows.OrderBy(r => r.Rank).ThenBy(r => r.Level).Select(r => r.Row).ToList();

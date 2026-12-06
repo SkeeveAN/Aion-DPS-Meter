@@ -225,6 +225,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             // that arrived within moments before this record already belong to the new character.
             if (_character is { } previous && previous.Name != info.Name && DateTime.UtcNow - _listsAt > TimeSpan.FromSeconds(3))
             {
+                _shopPets.Clear(); // the offers of the shop are the previous character's: the new one gets his own with the first tab he opens
                 _skills = null;
                 _fullEquipment = null;
                 _daevanion = null;
@@ -654,15 +655,18 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
     private readonly Dictionary<int, (DateTime At, IReadOnlyList<Aion2ShopPet> Pets)> _shopPets = new();
 
+    /// <summary>How long a shop tab counts: the game sends one only when a tab is opened, so a player who stays in the shop for a while must keep his list.</summary>
+    private static readonly TimeSpan ShopKeep = TimeSpan.FromMinutes(30);
+
     /// <summary>The pets the Black Cloud shop offers, from the tabs the player opened (the shop sends a tab when it is opened), newest tab first by
-    /// tab; each tab is dropped five minutes after its frame (the shop renews its offers every hour, a closed shop sends nothing).</summary>
+    /// tab; each tab is dropped half an hour after its frame (the shop renews its offers every hour, a closed shop sends nothing).</summary>
     public IReadOnlyList<Aion2ShopPet> ShopPets
     {
         get
         {
             lock (_gate)
             {
-                var cutoff = DateTime.UtcNow - TimeSpan.FromMinutes(5);
+                var cutoff = DateTime.UtcNow - ShopKeep;
                 return _shopPets.Where(kv => kv.Value.At >= cutoff).OrderBy(kv => kv.Key).SelectMany(kv => kv.Value.Pets).ToList();
             }
         }
@@ -675,7 +679,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         {
             lock (_gate)
             {
-                var cutoff = DateTime.UtcNow - TimeSpan.FromMinutes(5);
+                var cutoff = DateTime.UtcNow - ShopKeep;
                 var fresh = _shopPets.Values.Where(v => v.At >= cutoff).Select(v => v.At).ToList();
                 return fresh.Count > 0 ? fresh.Max() : null;
             }
