@@ -54,6 +54,18 @@ public static class ToolRender
         int width, height;
         switch (what)
         {
+            case "network":
+            {
+                // the page of the network tool with its two switches per line (sample values; the overlay hides three lines, the widget none)
+                var overlay = new NetworkOverlayWindow();
+                overlay.RenderAll(NetworkOverlayRows.All(NetworkOverlayRows.Sample()), LocalizationManager.Instance["Hub.Sample.Generic"], new[] { "gateway", "internet", "load" }, Array.Empty<string>());
+                var body = overlay.DetachBody()!;
+                shown = new Border { Padding = new Thickness(24), Background = back, Child = new Border { Child = body, HorizontalAlignment = HorizontalAlignment.Left, MinWidth = 640 } };
+                width = 0;
+                height = 0;
+                break;
+            }
+
             case "hotkeys":
             {
                 var overlay = new HotkeyOverlayWindow();

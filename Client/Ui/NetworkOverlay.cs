@@ -24,6 +24,19 @@ public static class NetworkOverlayRows
 
     private static Color PingColor(double ms) => ms < 60 ? Good : ms < 120 ? Warn : Bad;
 
+    /// <summary>Every line with its id, shown or not (the page of the tool lists them all, with a switch each for the overlay and the widget).</summary>
+    public static List<(string Id, string Label, string Value, Color Color)> All(NetworkSnapshot s)
+    {
+        var rows = Of(s, Array.Empty<string>());
+        var list = new List<(string, string, string, Color)>();
+        for (int i = 0; i < rows.Count && i < Ids.Length; i++)
+        {
+            list.Add((Ids[i], rows[i].Label, rows[i].Value, rows[i].Color));
+        }
+
+        return list;
+    }
+
     /// <summary>The lines to show now: label, value and the colour of the value.</summary>
     public static List<(string Label, string Value, Color Color)> Of(NetworkSnapshot s, ICollection<string> hidden)
     {
@@ -186,6 +199,79 @@ public sealed class NetworkOverlayWindow : MovableOverlay
         s.Save();
     }
 
+    /// <summary>The page of the tool: every line with two small switches in front, one for the overlay and one for the widget (a line that is shown nowhere is dimmed).</summary>
+    public void RenderAll(IReadOnlyList<(string Id, string Label, string Value, Color Color)> rows, string? note, ICollection<string> overlayHidden, ICollection<string> widgetHidden)
+    {
+        _rows.Children.Clear();
+        var loc = LocalizationManager.Instance;
+        var muted = new SolidColorBrush(Color.FromRgb(0x9D, 0xB3, 0xC2));
+        var head = new Grid { Margin = new Thickness(0, 0, 0, 4) };
+        head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) });
+        head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) });
+        head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var colOverlay = new TextBlock { Text = loc["Settings.Card.Overlay"], FontSize = 10.5, Foreground = muted, ToolTip = loc["Network.ShowIn"] };
+        var colWidget = new TextBlock { Text = loc["Network.ColWidget"], FontSize = 10.5, Foreground = muted, ToolTip = loc["Network.ShowIn"] };
+        Grid.SetColumn(colWidget, 1);
+        var legend = new TextBlock { Text = loc["Network.ShowIn"], FontSize = 11, Foreground = muted, VerticalAlignment = VerticalAlignment.Bottom };
+        Grid.SetColumn(legend, 2);
+        head.Children.Add(colOverlay);
+        head.Children.Add(colWidget);
+        head.Children.Add(legend);
+        _rows.Children.Add(head);
+        foreach (var (id, label, value, color) in rows)
+        {
+            string line = id;
+            bool onOverlay = !overlayHidden.Contains(id), onWidget = !widgetHidden.Contains(id);
+            var grid = new Grid { Margin = new Thickness(0, 2, 0, 2), Opacity = onOverlay || onWidget ? 1 : 0.45 };
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(52) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var overlaySwitch = Pick(onOverlay, loc["Settings.Card.Overlay"], v => Set(s => s.NetworkOverlayHidden, line, v));
+            var widgetSwitch = Pick(onWidget, loc["Network.ColWidget"], v => Set(s => s.NetworkWidgetHidden, line, v));
+            Grid.SetColumn(widgetSwitch, 1);
+            var n = new TextBlock { Text = label, FontWeight = FontWeights.Bold, FontSize = 12.5, Foreground = Brushes.White, Margin = new Thickness(0, 0, 16, 0), VerticalAlignment = VerticalAlignment.Center };
+            Grid.SetColumn(n, 2);
+            var t = new TextBlock { Text = value, FontSize = 11.5, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Foreground = new SolidColorBrush(color) };
+            Grid.SetColumn(t, 3);
+            grid.Children.Add(overlaySwitch);
+            grid.Children.Add(widgetSwitch);
+            grid.Children.Add(n);
+            grid.Children.Add(t);
+            _rows.Children.Add(grid);
+        }
+
+        if (note is not null)
+        {
+            _rows.Children.Add(new TextBlock { Text = note, FontSize = 11, TextWrapping = TextWrapping.Wrap, MaxWidth = 420, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0), Foreground = muted });
+        }
+    }
+
+    private static CheckBox Pick(bool on, string tip, Action<bool> changed)
+    {
+        var box = new CheckBox { IsChecked = on, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, ToolTip = tip };
+        if (Application.Current?.TryFindResource("CompactSwitch") is Style style)
+        {
+            box.Style = style;
+        }
+
+        box.Click += (_, _) => changed(box.IsChecked == true);
+        return box;
+    }
+
+    private static void Set(Func<MeterSettings, List<string>> hidden, string id, bool shown)
+    {
+        var s = MeterSettings.Load();
+        var list = hidden(s);
+        list.Remove(id);
+        if (!shown)
+        {
+            list.Add(id);
+        }
+
+        s.Save();
+    }
+
     public void Render(IReadOnlyList<(string Label, string Value, Color Color)> rows, string? note = null)
     {
         _rows.Children.Clear();
@@ -229,7 +315,7 @@ public sealed class NetworkOverlayController : IDisposable
         var settings = MeterSettings.Load();
         var snapshot = NetworkStats.Snapshot();
         // the page of the tool shows sample values (and says so) while nothing is connected
-        view.Render(NetworkOverlayRows.Of(!snapshot.Connected ? NetworkOverlayRows.Sample() : snapshot, settings.NetworkOverlayHidden), !snapshot.Connected ? LocalizationManager.Instance["Hub.Sample.Generic"] : null);
+        view.RenderAll(NetworkOverlayRows.All(!snapshot.Connected ? NetworkOverlayRows.Sample() : snapshot), !snapshot.Connected ? LocalizationManager.Instance["Hub.Sample.Generic"] : null, settings.NetworkOverlayHidden, settings.NetworkWidgetHidden);
         return view;
     }
 
@@ -277,11 +363,11 @@ public sealed class NetworkOverlayController : IDisposable
         if (_views.Count > 0)
         {
             NetworkProbe.Start();
-            var viewRows = NetworkOverlayRows.Of(!snapshot.Connected ? NetworkOverlayRows.Sample() : snapshot, settings.NetworkOverlayHidden);
+            var viewRows = NetworkOverlayRows.All(!snapshot.Connected ? NetworkOverlayRows.Sample() : snapshot);
             string? viewNote = !snapshot.Connected ? LocalizationManager.Instance["Hub.Sample.Generic"] : null;
             foreach (var view in _views)
             {
-                view.Render(viewRows, viewNote);
+                view.RenderAll(viewRows, viewNote, settings.NetworkOverlayHidden, settings.NetworkWidgetHidden);
             }
         }
 

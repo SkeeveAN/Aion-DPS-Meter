@@ -251,6 +251,9 @@ public sealed class MeterSettings
 
     public List<string> NetworkOverlayHidden { get; set; } = new();
 
+    /// <summary>The same for the network widget (its own list: the widget may show more than the overlay).</summary>
+    public List<string> NetworkWidgetHidden { get; set; } = new();
+
     /// <summary>The loot overlay (see LootOverlayWindow): what the player picked up in the running session, kept in the Loot tool. Off until switched on. Locked (default): click-through; unlocked: it can be moved and scaled.</summary>
     public bool ShowLootOverlay { get; set; }
 
