@@ -870,5 +870,9 @@
  "Character statistics: a deleted character no longer shows up as a chip and a line in the time line": {
    "en": "Character statistics no longer show deleted characters",
    "de": "Charakter-Statistik zeigt gelöschte Charaktere nicht mehr"
+ },
+ "Live meter widget: the instance the character is in stands on top, with instance and boss on a band in the theme's accent colour that reads in every theme": {
+   "en": "Live meter widget shows the current instance on top, on a highlighted band",
+   "de": "Live-Meter-Widget zeigt oben die aktuelle Instanz auf hervorgehobenem Band"
  }
 }

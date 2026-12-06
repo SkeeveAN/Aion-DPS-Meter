@@ -1,12 +1,34 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-06",
+  "items": [
+   {
+    "text": "Character statistics: a deleted character no longer shows up as a chip and a line in the time line",
+    "areas": [
+     "Client",
+     "Website"
+    ],
+    "date": "2026-12-06"
+   },
+   {
+    "text": "Live meter widget: the instance the character is in stands on top, with instance and boss on a band in the theme's accent colour that reads in every theme",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-06"
+   }
+  ]
+ },
+ {
   "version": "2.8.0",
   "date": "2026-12-06",
   "items": [
    {
-    "text": "two new widgets, Local time and Server time (the server's clock corrected by the offset read from the game, in Central European time), each usable on the dashboard, as an overlay over the game or in a small window, placed and sized freely by every player",
+    "text": "Clock widgets: local time and server time as widgets and overlays",
     "areas": [
-     "Client"
+     "Client",
+     "Website"
     ],
     "date": "2026-12-05"
    },
@@ -25,42 +47,35 @@
     "date": "2026-12-05"
    },
    {
-    "text": "Healing and shield sums: the placeholder heal of exactly 100,000 that the break-free skill (Defiance) sometimes shows on its caster is dropped, so it no longer swells the shield and healing totals (found and measured in Stacy's fork, her fix taken over)",
+    "text": "Healing and shield sums: the placeholder heal of exactly 100,000 on Defiance is dropped (found in Stacy's fork, her fix taken over)",
     "areas": [
      "Client"
     ],
     "date": "2026-12-05"
    },
    {
-    "text": "Widgets: three new ones, each usable on the dashboard, as an overlay over the game or in a small window: your own debuffs (large, with a bar that runs down), the debuffs on the group (on how many members each one sits) and who killed you (killer, skill and damage of the killing blow); the overlays stay hidden while there is nothing to show",
+    "text": "Voice per place (world and instances), widgets for own debuffs, group debuffs and killed by, death table in the session window, unknown boss name",
     "areas": [
      "Client"
     ],
     "date": "2026-12-05"
    },
    {
-    "text": "Fight window: a death table below the fights shows for every player how often they died at each boss and in all, the deaths of all group members are counted, and deaths and time dead are columns of the player list again, following the picked boss; an enemy that the game announced before the capture began is named \"Unknown enemy\" instead of showing a bare id",
+    "text": "Voice per place: the list offers the instances that are played now (the ones with runs on the website) instead of every instance of the boss table, the list of places is taller and sits next to the speech settings",
     "areas": [
      "Client"
     ],
     "date": "2026-12-05"
    },
    {
-    "text": "Voice per place: the list of places offers the instances that are played now (the ones with runs on the website) instead of every instance of the boss table, and it is taller and sits next to the speech settings",
-    "areas": [
-     "Client"
-    ],
-    "date": "2026-12-05"
-   },
-   {
-    "text": "Voice per place: the instance list shows the boss each instance is known for and sits next to the speech block; picking an instance there sets which casts the voice announces in it and how loud (at you, at everyone, lethal at you, lethal at everyone), an instance without its own setting follows \"All places\"; the divider between the two blocks can be dragged and is remembered",
+    "text": "Voice per place: the instance list shows the boss each instance is known for and sits next to the speech block, where the picked instance gets its own announcements (at you, at everyone, lethal, volume) that otherwise follow \"All places\"; the divider between the two blocks can be dragged and is remembered",
     "areas": [
      "Client"
     ],
     "date": "2026-12-06"
    },
    {
-    "text": "Enemy alert in the Abyss: an enemy is now a player whose side in the running match differs from yours (read from the game's first-sight frame) instead of one whose faction differs, so the alert also sounds when the matchmaking sets two servers of the same faction against each other (e.g. Ludra against Marchutan, both Asmodian), where it stayed silent before",
+    "text": "Enemy alert in the Abyss: an enemy is a player whose side in the running match differs from yours (read from the first-sight frame), no longer one whose faction differs, so it also sounds when the matchmaking sets two servers of one faction against each other (Ludra against Marchutan); new check mode aion2-pvp-check replays a recording through the alert",
     "areas": [
      "Client"
     ],
@@ -68,13 +83,6 @@
    },
    {
     "text": "Ludra guide: checked against our own Ludra Easy recording, the boss cast bar now also announces the two lines after Bingo and the Double Jump in the last phase below 45 % hit points, the second Zikel now announces Pizza instead of Orbs, and the forecast is dropped when a wipe makes the server send every cast at once",
-    "areas": [
-     "Client"
-    ],
-    "date": "2026-12-06"
-   },
-   {
-    "text": "Character statistics: a deleted character no longer shows up as a chip and a line in the time line",
     "areas": [
      "Client"
     ],
