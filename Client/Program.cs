@@ -676,6 +676,20 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 0 && args[0] == "aion2-pvp-check")
+        {
+            if (args.Length < 2)
+            {
+                Console.WriteLine("Usage: AionDPS aion2-pvp-check <recording.jsonl>... [--port=13328]");
+                Console.WriteLine("  Replays recordings through the PvP alert watch (Abyss) and prints zone, own faction, the enemies in view and every alert. No window.");
+                return;
+            }
+
+            RunAion2PvpCheckMode(args.Skip(1).Where(a => !a.StartsWith("--port=", StringComparison.Ordinal)).ToArray(),
+                args.Where(a => a.StartsWith("--port=", StringComparison.Ordinal)).Select(a => int.Parse(a[7..])).DefaultIfEmpty(13328).First());
+            return;
+        }
+
         if (args.Length > 0 && args[0] == "aion2-cube-check")
         {
             if (args.Length < 2)
@@ -3583,6 +3597,76 @@ internal static class Program
 
         Aion2.Protocol.Aion2FrameDecoder.FrameTap = null;
         Console.WriteLine($"aion2-frame-dump: {total} frames of opcode 0x{opcode:x4}");
+    }
+
+    private static void RunAion2PvpCheckMode(string[] paths, int serverPort)
+    {
+        foreach (string path in paths)
+        {
+            var protocol = Aion2.Protocol.Aion2Protocol.Load();
+            using var source = new Aion2.Aion2PacketCombatSource(protocol);
+            var directory = (Aion2.Aion2EntityDirectory)source.Entities;
+            DateTime clock = DateTime.MinValue, lastSecond = DateTime.MinValue;
+            directory.Clock = () => clock;
+            var watch = new Ui.PvpWatch();
+            string lastState = "";
+            var ownIds = new HashSet<int>();
+            var hitsOnMe = new Dictionary<string, int>();
+            int near = 0, targeted = 0;
+            Console.WriteLine(Path.GetFileName(path));
+            foreach (Aion2.Capture.TcpSegment segment in Aion2.Capture.SegmentRecording.Read(path))
+            {
+                bool fromServer = segment.Source.EndsWith(":" + serverPort, StringComparison.Ordinal);
+                if (!fromServer && !segment.Destination.EndsWith(":" + serverPort, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                clock = segment.Timestamp;
+                source.Ingest(segment with { FromServer = fromServer });
+                foreach (var ev in source.Poll(false).Damage)
+                {
+                    if (Ui.PvpWatch.IsAbyss(directory.ZoneId) && !ev.IsHeal && ownIds.Contains(ev.TargetObjectId) && directory.MonsterNameFor(ev.SourceObjectId) is null)
+                    {
+                        string key = $"{ev.SourceObjectId} {directory.NameFor(ev.SourceObjectId) ?? "-"} faction {directory.FactionByteOf(ev.SourceObjectId)}";
+                        hitsOnMe[key] = hitsOnMe.GetValueOrDefault(key) + 1;
+                    }
+                }
+
+                if ((clock - lastSecond).TotalSeconds < 1)
+                {
+                    continue;
+                }
+
+                lastSecond = clock;
+                int zone = directory.ZoneId;
+                ownIds.Add(directory.LocalPlayerId);
+                var inView = directory.HostilePlayersInView();
+                string state = $"zone {zone}, abyss {Ui.PvpWatch.IsAbyss(zone)}, own server {directory.LocalCharacter?.ServerId}, own faction {directory.OwnFactionByte}, local id {directory.LocalPlayerId}, hostile in view {inView.Count}";
+                if (state != lastState)
+                {
+                    Console.WriteLine($"  {clock:HH:mm:ss} {state}");
+                    lastState = state;
+                }
+
+                foreach (var alert in watch.Poll(directory, zone, clock, true, true))
+                {
+                    Console.WriteLine($"  {clock:HH:mm:ss} ALERT {alert.Kind} {alert.Name}");
+                    if (alert.Kind == Ui.PvpAlertKind.EnemyNear) { near++; } else { targeted++; }
+                }
+            }
+
+            var aimed = directory.TargetsSince(0, out _).Where(t => ownIds.Contains(t.Target)).GroupBy(t => t.Actor).ToList();
+            Console.WriteLine($"  actors that ever aimed at the local player (last log window): {aimed.Count}");
+            foreach (var g in aimed.Take(30))
+            {
+                Console.WriteLine($"    actor {g.Key} name {directory.NameFor(g.Key) ?? "-"} monster {directory.MonsterNameFor(g.Key) ?? "-"} faction byte {directory.FactionByteOf(g.Key)} server {directory.ServerIdOf(g.Key)} x{g.Count()}");
+            }
+
+            Console.WriteLine($"  hits on the local player in the Abyss from non-monsters: {hitsOnMe.Count} sources");
+            foreach (var kv in hitsOnMe.Take(30)) { Console.WriteLine($"    {kv.Key} x{kv.Value}"); }
+            Console.WriteLine($"  alerts: enemy near {near}, targeted {targeted}");
+        }
     }
 
     private static void RunAion2CubeCheckMode(string[] paths, int serverPort)

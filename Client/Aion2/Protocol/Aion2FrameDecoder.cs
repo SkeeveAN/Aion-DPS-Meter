@@ -2837,6 +2837,13 @@ public sealed class Aion2FrameDecoder
                     _entities.NoteFaction((int)id, frame[factionAt]);
                 }
 
+                // The side in the running Abyss match: the low bits of the byte two behind (0 outside a match). It differs from the faction when the matchmaking
+                // sets two servers of one faction against each other (Ludra against Marchutan: the faction byte says Asmodian for both).
+                if (factionAt + 2 < frame.Length)
+                {
+                    _entities.NoteSide((int)id, frame[factionAt + 2] & 7);
+                }
+
                 _entities.NoteAppearance((int)id);
 
                 // A player in a guild: further on, the frame carries server id (u16: 17 05 = 1303,

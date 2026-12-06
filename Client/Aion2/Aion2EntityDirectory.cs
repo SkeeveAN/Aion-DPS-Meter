@@ -985,6 +985,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             {
                 // the game does not take the players away one by one when the zone changes: nobody is in view any more (Stacy's fork)
                 _inView.Clear();
+                _sideById.Clear();
             }
 
             _zoneId = zoneId;
@@ -1063,22 +1064,89 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
-    /// <summary>Whether a player is an enemy: his faction byte differs from the own faction. Measured on 18 November 2026 in the lower Abyss (zone 20, 20:35 to 20:53): the 747 players seen with faction 1 and the
-    /// 81 with faction 2 (a byte six bytes behind the name carries the same value) - the players who struck the own Elyos character with damage skills were all Asmodians (19 of 19), the friends who healed him Elyos.
-    /// Stacy's fork reads the byte the other way round (1 = enemy); on our recording it is faction. False while the own or the player's faction is unknown.</summary>
-    public bool IsHostilePlayer(int id)
+    /// <summary>The side a player has in the running Abyss match (1 = Elyos, 2 = Asmodian), from the low bits of the byte two behind the faction byte of his first-sight frame; 0 outside the Abyss.
+    /// Measured on the recording of Issue 33 (6 December 2026, Ludra against Marchutan, both Asmodian servers): the paired server's players carry 1, the own server's 2, while the faction byte
+    /// says 2 for all; in the cross-faction match of 15 November the side equals the faction byte. So the Abyss matchmaking can set Asmodians against Asmodians (or Elyos against Elyos).</summary>
+    private readonly Dictionary<int, int> _sideById = new();
+
+    /// <summary>A player's side in the running match, from his first-sight frame (only 1 and 2 count; 0 = not in a match).</summary>
+    public void NoteSide(int id, int side)
     {
-        int own = OwnFactionByte;
-        int his = FactionByteOf(id);
+        if (side is not (1 or 2))
+        {
+            return;
+        }
+
+        lock (_gate)
+        {
+            _sideById[id] = side;
+        }
+    }
+
+    /// <summary>The side of a player in the running match; the faction byte when the match gave him none; 0 when unknown.</summary>
+    public int SideOf(int id)
+    {
+        lock (_gate)
+        {
+            return _sideById.TryGetValue(id, out int side) ? side : _factionById.GetValueOrDefault(id);
+        }
+    }
+
+    /// <summary>The local player's side in the match: what the players of his own server and his party carry (the most), else the faction of his server.</summary>
+    public int OwnSide
+    {
+        get
+        {
+            int ownServer = LocalCharacter?.ServerId ?? 0;
+            int[] ids;
+            lock (_gate)
+            {
+                ids = _sideById.Keys.ToArray();
+            }
+
+            var party = PartyNames;
+            int one = 0, two = 0;
+            foreach (int id in ids)
+            {
+                bool mine = (ownServer > 0 && ServerIdOf(id) == ownServer) || (NameFor(id) is { } name && party.Contains(name));
+                if (!mine)
+                {
+                    continue;
+                }
+
+                if (SideOf(id) == 1)
+                {
+                    one++;
+                }
+                else
+                {
+                    two++;
+                }
+            }
+
+            return one + two > 0 ? (two >= one ? 2 : 1) : OwnFactionByte;
+        }
+    }
+
+    /// <summary>Whether a player is an enemy: his side in the match differs from the own side (without a match side: his faction byte from the own faction). The side is what counts because the Abyss
+    /// can pair two servers of one faction. Measured on 18 November 2026 in the lower Abyss (zone 20, 20:35 to 20:53): the 747 players seen with faction 1 and the
+    /// 81 with faction 2 - the players who struck the own Elyos character with damage skills were all Asmodians (19 of 19), the friends who healed him Elyos.
+    /// Stacy's fork reads the byte the other way round (1 = enemy); on our recording it is faction. False while the own or the player's side is unknown.</summary>
+    public bool IsHostilePlayer(int id) => IsHostilePlayer(id, OwnSide);
+
+    private bool IsHostilePlayer(int id, int own)
+    {
+        int his = SideOf(id);
         return own != 0 && his != 0 && own != his;
     }
 
     /// <summary>The enemies in view right now: appeared, counted as enemies, and not gone since.</summary>
     public IReadOnlyCollection<int> HostilePlayersInView()
     {
+        int own = OwnSide;
         lock (_gate)
         {
-            return _inView.Where(IsHostilePlayer).ToList();
+            return _inView.Where(id => IsHostilePlayer(id, own)).ToList();
         }
     }
 

@@ -39,7 +39,7 @@ public sealed class PvpWatch
     public bool Active => _active;
 
     private static string Describe(Aion2EntityDirectory entities, int id) =>
-        $"faction byte {entities.FactionByteOf(id)} (own {entities.OwnFactionByte}), server {(entities.ServerIdOf(id) is int server ? server.ToString() : "unknown")}";
+        $"faction byte {entities.FactionByteOf(id)} (own {entities.OwnFactionByte}), side {entities.SideOf(id)} (own {entities.OwnSide}), server {(entities.ServerIdOf(id) is int server ? server.ToString() : "unknown")}";
 
     /// <summary>One look. Returns the alerts to play now (none while out of the Abyss). <paramref name="near"/> and <paramref name="targeted"/> are the two options.</summary>
     public IReadOnlyList<PvpAlert> Poll(Aion2EntityDirectory entities, int zoneId, DateTime now, bool near, bool targeted)
