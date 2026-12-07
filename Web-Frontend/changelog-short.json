@@ -950,5 +950,9 @@
  "switching to another character no longer writes the new character's Daevanion boards (and the other lists of a login) into the saved file of the previous one, and nothing of a login is uploaded under the previous character's name before the game has named the new one (the boards and settings of a login arrive a few seconds before the character record; the save after three seconds took them under the old name)": {
   "en": "Switching characters no longer mixes up the saved Daevanion boards",
   "de": "Charakterwechsel vermischt die gespeicherten Daevanion-Bretter nicht mehr"
+ },
+ "Backend: the six-hourly upload archive job works in small batches with pauses, so the server keeps answering while it packs (it blocked every request for up to five minutes)": {
+  "en": "Upload archive job no longer blocks the server while packing",
+  "de": "Archiv-Job blockiert den Server beim Packen nicht mehr"
  }
 }

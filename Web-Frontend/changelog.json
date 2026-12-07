@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-07",
+  "items": [
+   {
+    "text": "Backend: the six-hourly upload archive job works in small batches with pauses, so the server keeps answering while it packs (it blocked every request for up to five minutes)",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-07"
+   }
+  ]
+ },
+ {
   "version": "2.9.3",
   "date": "2026-12-06",
   "items": [
