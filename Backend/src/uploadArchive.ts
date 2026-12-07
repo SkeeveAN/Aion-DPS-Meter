@@ -49,16 +49,14 @@ export function packTimeline(json: string): Buffer {
   return gz;
 }
 
-const BATCH = 200;
-/** Old gzips moved per run of the periodic job; the big move is done by the script, outside the server. */
-const MOVE_PER_RUN = 1000;
+const BATCH = 100;
 
 /** Gzips the plain time axes that are still in the table (rows from before the packing and any left over); returns how many rows were packed. */
-export function compressTimelines(): number {
+export function compressTimelines(maxBatches = Number.POSITIVE_INFINITY): number {
   const pick = sqlite.prepare(`select participant_id id, data_json raw from encounter_timelines where data_json <> '' and data_gz is null order by participant_id limit ${BATCH}`);
   const pack = sqlite.prepare("update encounter_timelines set data_gz = ?, data_json = '' where participant_id = ? and data_json = ?");
   let packed = 0;
-  for (;;) {
+  for (let batch = 0; batch < maxBatches; batch++) {
     const rows = pick.all() as { id: number; raw: string }[];
     if (rows.length === 0) {
       return packed;
@@ -69,13 +67,14 @@ export function compressTimelines(): number {
       }
     })();
   }
+  return packed;
 }
 
 /**
  * Gzips the payloads of settled uploads older than `olderThanHours` into the archive file and empties the plain column; returns how many rows were packed.
  * The archive is written and read back first (a commit over both files is not atomic), the main table is emptied only for what is safely there.
  */
-export function compressSettledUploads(olderThanHours = 6): number {
+export function compressSettledUploads(olderThanHours = 6, maxBatches = Number.POSITIVE_INFINITY): number {
   const pick = sqlite.prepare(
     `select id, raw_payload_json raw from uploads
      where status = 'merged' and raw_payload_json <> '' and raw_payload_gz is null and received_at < datetime('now', ?)
@@ -85,7 +84,7 @@ export function compressSettledUploads(olderThanHours = 6): number {
   const check = sqlite.prepare("select gz from arch.payloads where upload_id = ?");
   const empty = sqlite.prepare("update uploads set raw_payload_json = '' where id = ? and raw_payload_json = ?");
   let packed = 0;
-  for (;;) {
+  for (let batch = 0; batch < maxBatches; batch++) {
     const rows = pick.all(`-${olderThanHours} hours`) as { id: number; raw: string }[];
     if (rows.length === 0) {
       return packed;
@@ -107,6 +106,7 @@ export function compressSettledUploads(olderThanHours = 6): number {
       });
     })();
   }
+  return packed;
 }
 
 /**
@@ -136,14 +136,15 @@ export function moveGzipPayloadsToArchive(limit = BATCH): number {
 }
 
 /** Drops the payload of profile-only uploads (no fight) older than `keepDays`, wherever it is stored; returns how many. */
-export function dropOldProfilePayloads(keepDays = 90): number {
+export function dropOldProfilePayloads(keepDays = 90, limit = -1): number {
   const ids = sqlite
     .prepare(
       `select u.id from uploads u
        where u.status = 'merged' and u.matched_encounter_id is null and u.received_at < datetime('now', ?)
-         and (u.raw_payload_json <> '' or u.raw_payload_gz is not null or exists (select 1 from arch.payloads a where a.upload_id = u.id))`,
+         and (u.raw_payload_json <> '' or u.raw_payload_gz is not null or exists (select 1 from arch.payloads a where a.upload_id = u.id))
+       limit ?`,
     )
-    .all(`-${keepDays} days`) as { id: number }[];
+    .all(`-${keepDays} days`, limit) as { id: number }[];
   const dropArchived = sqlite.prepare("delete from arch.payloads where upload_id = ?");
   const dropRow = sqlite.prepare("update uploads set raw_payload_json = '', raw_payload_gz = null where id = ?");
   for (const { id } of ids) {
@@ -153,26 +154,52 @@ export function dropOldProfilePayloads(keepDays = 90): number {
   return ids.length;
 }
 
-/** Runs both steps now and then every six hours. Off under tests. */
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Runs the steps now and then every six hours. Off under tests.
+ * The database calls block the whole server while they run, so every call handles one batch only and the job waits a moment between
+ * the calls: requests are answered in the gaps (one run used to block the server for minutes).
+ */
 export function startUploadArchive(log: { info: (o: object, m: string) => void; error: (e: unknown) => void }): void {
   if (process.env.NODE_TEST_CONTEXT) {
     return;
   }
-  const run = () => {
+  let running = false;
+  /** Calls `step` (one small batch, returns how many it did) until it does nothing, with a pause after each call. */
+  const drain = async (step: () => number): Promise<number> => {
+    let total = 0;
+    for (;;) {
+      const n = step();
+      total += n;
+      if (n === 0) {
+        return total;
+      }
+      await pause(250);
+    }
+  };
+  const run = async () => {
+    if (running) {
+      return;
+    }
+    running = true;
     try {
-      const packed = compressSettledUploads() + compressTimelines() + moveGzipPayloadsToArchive(MOVE_PER_RUN);
-      const chained = backfillChainUsage();
+      const packed =
+        (await drain(() => compressSettledUploads(6, 1))) + (await drain(() => compressTimelines(1))) + (await drain(() => moveGzipPayloadsToArchive(100)));
+      const chained = await drain(() => backfillChainUsage(100));
       if (chained > 0) {
         log.info({ chained }, "upload archive: chain usage filled in");
       }
-      const dropped = dropOldProfilePayloads(Number(process.env.UPLOAD_PROFILE_PAYLOAD_KEEP_DAYS ?? 90));
+      const dropped = await drain(() => dropOldProfilePayloads(Number(process.env.UPLOAD_PROFILE_PAYLOAD_KEEP_DAYS ?? 90), 200));
       if (packed > 0 || dropped > 0) {
         log.info({ packed, dropped }, "upload archive: payloads packed or dropped");
       }
     } catch (err) {
       log.error(err);
+    } finally {
+      running = false;
     }
   };
-  setTimeout(run, 90_000).unref();
-  setInterval(run, 6 * 3600_000).unref();
+  setTimeout(() => void run(), 90_000).unref();
+  setInterval(() => void run(), 6 * 3600_000).unref();
 }
