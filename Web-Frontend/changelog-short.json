@@ -962,5 +962,9 @@
  "Backend deploy: the database is read into the file cache with idle I/O priority, so the running backend keeps answering while the deploy warms the cache (it answered 502 for about seven minutes)": {
   "en": "Deploys no longer make the site unreachable while the database is read in",
   "de": "Deploys machen die Seite beim Einlesen der Datenbank nicht mehr unerreichbar"
+ },
+ "the pet shop list closes when the player crafts, uses an item, deals damage or keeps the mouse cursor hidden for a while, not only when walking away from the shop (it stayed over the game while crafting, in the marketplace and in the open world)": {
+  "en": "Pet shop list closes when you craft, fight or use items",
+  "de": "Pet-Shop-Liste schließt sich beim Craften, Kämpfen oder Benutzen von Gegenständen"
  }
 }

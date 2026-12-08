@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.9.4",
   "date": "2026-12-08",
   "items": [
    {
@@ -21,6 +21,13 @@
     "text": "Backend deploy: the database is read into the file cache with idle I/O priority, so the running backend keeps answering while the deploy warms the cache (it answered 502 for about seven minutes)",
     "areas": [
      "Backend"
+    ],
+    "date": "2026-12-08"
+   },
+   {
+    "text": "the pet shop list closes when the player crafts, uses an item, deals damage or keeps the mouse cursor hidden for a while, not only when walking away from the shop (it stayed over the game while crafting, in the marketplace and in the open world)",
+    "areas": [
+     "Client"
     ],
     "date": "2026-12-08"
    }
