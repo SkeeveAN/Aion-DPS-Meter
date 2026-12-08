@@ -35,6 +35,9 @@ export function backfillChainUsage(limit = Number.POSITIVE_INFINITY): number {
       break;
     }
     for (const row of rows) {
+      if (done >= limit) {
+        break;
+      }
       let timeline: { skills: { id: number; name: string }[]; times: number[]; index: number[] } | null = null;
       try {
         const json = timelineJsonOf({ dataJson: row.raw, dataGz: row.gz });

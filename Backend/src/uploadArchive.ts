@@ -49,7 +49,7 @@ export function packTimeline(json: string): Buffer {
   return gz;
 }
 
-const BATCH = 100;
+const BATCH = 3;
 
 /** Gzips the plain time axes that are still in the table (rows from before the packing and any left over); returns how many rows were packed. */
 export function compressTimelines(maxBatches = Number.POSITIVE_INFINITY): number {
@@ -167,15 +167,20 @@ export function startUploadArchive(log: { info: (o: object, m: string) => void; 
   }
   let running = false;
   /** Calls `step` (one small batch, returns how many it did) until it does nothing, with a pause after each call. */
-  const drain = async (step: () => number): Promise<number> => {
+  const drain = async (step: () => number, name = "step"): Promise<number> => {
     let total = 0;
     for (;;) {
+      const began = Date.now();
       const n = step();
+      const took = Date.now() - began;
       total += n;
+      if (took > 1000) {
+        log.info({ step: name, ms: took, rows: n }, "upload archive: one batch blocked the server for a while");
+      }
       if (n === 0) {
         return total;
       }
-      await pause(250);
+      await pause(Math.max(250, took * 4)); // the slower the disk answers, the longer the server gets to breathe
     }
   };
   const run = async () => {
@@ -185,12 +190,12 @@ export function startUploadArchive(log: { info: (o: object, m: string) => void; 
     running = true;
     try {
       const packed =
-        (await drain(() => compressSettledUploads(6, 1))) + (await drain(() => compressTimelines(1))) + (await drain(() => moveGzipPayloadsToArchive(100)));
-      const chained = await drain(() => backfillChainUsage(100));
+        (await drain(() => compressSettledUploads(6, 1), "settled")) + (await drain(() => compressTimelines(1), "timelines")) + (await drain(() => moveGzipPayloadsToArchive(BATCH), "move"));
+      const chained = await drain(() => backfillChainUsage(BATCH), "chains");
       if (chained > 0) {
         log.info({ chained }, "upload archive: chain usage filled in");
       }
-      const dropped = await drain(() => dropOldProfilePayloads(Number(process.env.UPLOAD_PROFILE_PAYLOAD_KEEP_DAYS ?? 90), 200));
+      const dropped = await drain(() => dropOldProfilePayloads(Number(process.env.UPLOAD_PROFILE_PAYLOAD_KEEP_DAYS ?? 90), 20), "drop");
       if (packed > 0 || dropped > 0) {
         log.info({ packed, dropped }, "upload archive: payloads packed or dropped");
       }
