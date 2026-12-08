@@ -719,6 +719,28 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
+    private DateTime _ownActivityAt = DateTime.MinValue;
+
+    /// <summary>When the player last did something that cannot be done inside the shop (crafting, using an item).</summary>
+    public DateTime OwnActivityAt
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _ownActivityAt;
+            }
+        }
+    }
+
+    public void NoteOwnActivity()
+    {
+        lock (_gate)
+        {
+            _ownActivityAt = DateTime.UtcNow;
+        }
+    }
+
     /// <summary>A shop tab arrived: replaces what the same tab offered before (an empty list, e.g. the skin tab, clears it).</summary>
     public void NoteShopTab(int tab, IReadOnlyList<Aion2ShopPet> pets)
     {

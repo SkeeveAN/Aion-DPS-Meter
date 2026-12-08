@@ -32,7 +32,14 @@ public sealed class MenuWatcher : IDisposable
     public static ControlMode Mode { get; private set; } = ControlMode.Unknown;
 
     /// <summary>The local player just dealt damage (the control mode is learnt while fighting).</summary>
-    public void NoteOwnHit() => _lastOwnHit = DateTime.UtcNow;
+    public void NoteOwnHit()
+    {
+        _lastOwnHit = DateTime.UtcNow;
+        LastOwnHitAt = _lastOwnHit;
+    }
+
+    /// <summary>When the local player last dealt damage (fighting means the shop is closed).</summary>
+    public static DateTime LastOwnHitAt { get; private set; } = DateTime.MinValue;
 
     public void Dispose()
     {

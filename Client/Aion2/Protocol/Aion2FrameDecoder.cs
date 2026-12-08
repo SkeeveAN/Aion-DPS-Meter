@@ -989,6 +989,12 @@ public sealed class Aion2FrameDecoder
             return Array.Empty<DamageEvent>();
         }
 
+        // the player crafts (0x6f8d, only ever sent for the own character) or uses an item (0x1356, 0x1556): not standing in a shop; the frame is read on below
+        if (opcode is 0x6f8d or 0x1356 or 0x1556)
+        {
+            _entities.NoteOwnActivity();
+        }
+
         if (opcode == Aion2Recipes.LevelUpOpcode)
         {
             Aion2Recipes.NoteLevelUp(frame);

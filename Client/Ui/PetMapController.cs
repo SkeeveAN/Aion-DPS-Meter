@@ -115,12 +115,36 @@ public sealed class PetMapController : IDisposable
             return;
         }
 
+        // The shop needs the mouse cursor: where the game hides it while playing, a cursor that stays hidden for a while with the game in front means
+        // the shop was closed (crafting or standing around afterwards no longer keeps the list). Where the cursor is always shown there is no such end.
+        bool cursorHidden = MenuWatcher.Mode != ControlMode.Classic && GameWindow.ForegroundIsGame() && !GameWindow.IsCursorVisible();
+        if (!cursorHidden)
+        {
+            _cursorHiddenSince = null;
+        }
+        else
+        {
+            _cursorHiddenSince ??= DateTime.UtcNow;
+        }
+
+        bool closedByCursor = _cursorHiddenSince is { } hiddenSince && DateTime.UtcNow - hiddenSince >= ShopCursorHiddenClose;
+        if (closedByCursor && _shopOpen && at == _shopSeenAt)
+        {
+            _shopOpen = false;
+        }
+
+        // fighting, crafting or using an item after the shop's last tab: the player has left it
+        if (_shopOpen && at == _shopSeenAt && (MenuWatcher.LastOwnHitAt.ToUniversalTime() > at.Value.ToUniversalTime() || directory.OwnActivityAt.ToUniversalTime() > at.Value.ToUniversalTime()))
+        {
+            _shopOpen = false;
+        }
+
         var position = directory.BestPosition;
         bool exact = directory.PositionIsExact;
         if (at != _shopSeenAt)
         {
             _shopSeenAt = at;
-            _shopOpen = true;
+            _shopOpen = !closedByCursor;
             _shopFrom = position is { } p ? (p.X, p.Y) : null;
             _shopFromExact = exact;
             return;
@@ -150,6 +174,8 @@ public sealed class PetMapController : IDisposable
     }
 
     private bool _shopFromExact;
+    private DateTime? _cursorHiddenSince;
+    private static readonly TimeSpan ShopCursorHiddenClose = TimeSpan.FromSeconds(2.5); // longer than the cursor swap after a click (1.5 s)
 
     private bool InMenu => MenuWatcher.Hidden || _inShop;
 
