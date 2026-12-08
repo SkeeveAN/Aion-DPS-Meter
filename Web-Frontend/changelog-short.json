@@ -952,7 +952,7 @@
   "de": "Charakterwechsel vermischt die gespeicherten Daevanion-Bretter nicht mehr"
  },
  "Backend: the six-hourly upload archive job works in small batches with pauses, so the server keeps answering while it packs (it blocked every request for up to five minutes)": {
-  "en": "Upload archive job no longer blocks the server while packing",
-  "de": "Archiv-Job blockiert den Server beim Packen nicht mehr"
+  "en": "Upload archive job in even smaller batches, so the server keeps answering",
+  "de": "Archiv-Job in noch kleineren Häppchen, der Server antwortet durchgehend"
  }
 }

@@ -1,7 +1,7 @@
 [
  {
   "version": "Unreleased",
-  "date": "2026-12-07",
+  "date": "2026-12-08",
   "items": [
    {
     "text": "Backend: the six-hourly upload archive job works in small batches with pauses, so the server keeps answering while it packs (it blocked every request for up to five minutes)",
@@ -9,6 +9,13 @@
      "Backend"
     ],
     "date": "2026-12-07"
+   },
+   {
+    "text": "Backend: the upload archive job moves three rows per batch and pauses longer the slower a batch was (a batch of a hundred still blocked the server for four minutes on the slow disk), and logs batches that took more than a second",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-08"
    }
   ]
  },
