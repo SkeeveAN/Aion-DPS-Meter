@@ -958,5 +958,9 @@
  "Backend: the upload archive job moves three rows per batch and pauses longer the slower a batch was (a batch of a hundred still blocked the server for four minutes on the slow disk), and logs batches that took more than a second": {
   "en": "Upload archive job in even smaller batches, so the server keeps answering",
   "de": "Archiv-Job in noch kleineren Häppchen, der Server antwortet durchgehend"
+ },
+ "Backend deploy: the database is read into the file cache with idle I/O priority, so the running backend keeps answering while the deploy warms the cache (it answered 502 for about seven minutes)": {
+  "en": "Deploys no longer make the site unreachable while the database is read in",
+  "de": "Deploys machen die Seite beim Einlesen der Datenbank nicht mehr unerreichbar"
  }
 }

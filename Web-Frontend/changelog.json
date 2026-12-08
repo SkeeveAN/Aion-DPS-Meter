@@ -16,6 +16,13 @@
      "Backend"
     ],
     "date": "2026-12-08"
+   },
+   {
+    "text": "Backend deploy: the database is read into the file cache with idle I/O priority, so the running backend keeps answering while the deploy warms the cache (it answered 502 for about seven minutes)",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-08"
    }
   ]
  },
