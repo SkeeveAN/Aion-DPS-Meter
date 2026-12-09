@@ -1791,5 +1791,6 @@
   "Backend deploy: the restart no longer reads the missing part of the database in the gap between the old and the new backend (the rest is read beforehand with idle priority while the old backend still answers; with 97 % cached the site was unreachable for five minutes, it should be a few seconds now)": "Backend-Deploy: der Neustart liest den fehlenden Teil der Datenbank nicht mehr in der Lücke zwischen altem und neuem Backend (der Rest wird vorher mit Leerlauf-Priorität gelesen, während das alte Backend noch antwortet; bei 97 % im Cache war die Seite fünf Minuten nicht erreichbar, jetzt sollten es wenige Sekunden sein)",
   "Bump fastify from 5.12.3 to 5.12.6 in /Backend": "Fastify im Backend von 5.12.3 auf 5.12.6 angehoben",
   "Bump cross-spawn from 7.0.6 to 7.1.2 in /Backend": "cross-spawn im Backend von 7.0.6 auf 7.1.2 angehoben",
-  "Bump brace-expansion from 5.0.9 to 5.1.4 in /Backend": "brace-expansion im Backend von 5.0.9 auf 5.1.4 angehoben"
+  "Bump brace-expansion from 5.0.9 to 5.1.4 in /Backend": "brace-expansion im Backend von 5.0.9 auf 5.1.4 angehoben",
+  "Backend: the operator statistics are counted in a worker thread and a request gets the newest finished result at once (a count over the whole database blocked every request for up to half a minute after a restart)": "Backend: die Betreiber-Statistik wird in einem Arbeitsthread gezählt, und eine Anfrage bekommt sofort das neueste fertige Ergebnis (eine Zählung über die ganze Datenbank hielt nach einem Neustart bis zu einer halben Minute alle Anfragen auf)"
 }

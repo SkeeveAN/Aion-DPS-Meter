@@ -9,6 +9,13 @@
      "Backend"
     ],
     "date": "2026-12-09"
+   },
+   {
+    "text": "Backend: the operator statistics are counted in a worker thread and a request gets the newest finished result at once (a count over the whole database blocked every request for up to half a minute after a restart)",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-09"
    }
   ]
  },
