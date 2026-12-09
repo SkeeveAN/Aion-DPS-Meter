@@ -198,25 +198,22 @@ def atbk_flatten(body: bytes) -> bytes:
             continue
         edges[start] = [stop for stop, raw in ends(start) if raw >= 256 or stop == end]
         todo.extend(stop for stop in edges[start] if stop not in edges and stop < end)
-    reach = {0x30: 1}
-    for start in sorted(edges):
-        mask = reach.get(start, 0)
+    # `left[pos]` has bit n set when the end can be reached from pos in n more blocks. Of the chains with exactly `nblocks` blocks the one that closes every
+    # block at the first possible place wins: since the patch of 2026-12-09 two chains fit the Item table (a literal-only sequence can also stand inside a
+    # block, as a match of four), and only the one closing the block early decodes to rows (checked with all 9549 Item rows).
+    left = {end: 1}
+    for start in sorted(edges, reverse=True):
+        mask = 0
+        for stop in edges[start]:
+            mask |= left.get(stop, 0) << 1
         if mask:
-            for stop in edges[start]:
-                reach[stop] = reach.get(stop, 0) | (mask << 1)
+            left[start] = left.get(start, 0) | mask
     spans = None
-    if reach.get(end, 0) >> nblocks & 1:
-        spans, stop, k = [], end, nblocks
-        while stop != 0x30 or k:
-            for start in sorted(edges, reverse=True):
-                if stop in edges[start] and reach.get(start, 0) >> (k - 1) & 1:
-                    spans.append((start, stop)); stop, k = start, k - 1
-                    break
-            else:
-                spans = None
-                break
-        if spans:
-            spans.reverse()
+    if left.get(0x30, 0) >> nblocks & 1:
+        spans, pos, k = [], 0x30, nblocks
+        while k:
+            stop = min(s for s in edges[pos] if left.get(s, 0) >> (k - 1) & 1)
+            spans.append((pos, stop)); pos, k = stop, k - 1
     if spans is None:
         raise ValueError("ATBK blocks do not add up")
     rows_raw = bytearray()
