@@ -114,7 +114,7 @@ export function compressSettledUploads(olderThanHours = 6, maxBatches = Number.P
  * At most `limit` rows per call, because the database calls block the server while they run; scripts/move-payloads-to-archive.ts does the big run outside the server.
  */
 export function moveGzipPayloadsToArchive(limit = BATCH): number {
-  const pick = sqlite.prepare("select id, raw_payload_gz gz from uploads where raw_payload_gz is not null order by id limit ?");
+  const pick = sqlite.prepare("select id, raw_payload_gz gz from uploads indexed by uploads_gzip_left_idx where raw_payload_gz is not null order by id limit ?");
   const put = sqlite.prepare("insert or replace into arch.payloads (upload_id, gz) values (?, ?)");
   const check = sqlite.prepare("select gz from arch.payloads where upload_id = ?");
   const empty = sqlite.prepare("update uploads set raw_payload_gz = null where id = ? and raw_payload_gz is not null");

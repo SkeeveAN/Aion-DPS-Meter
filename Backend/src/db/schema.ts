@@ -630,6 +630,8 @@ export const uploads = sqliteTable(
     // Carries ip_hash and client_version, so the statistics (uploads per day, active uploaders, client versions of the last 30 days) are answered from the index alone (0085).
     receivedAtIdx: index("uploads_received_at_ip_version_idx").on(table.receivedAt, table.ipHash, table.clientVersion),
     // The queue of the archive job: merged uploads that still hold their raw payload. Tiny once the job has caught up (0085); the job names it (INDEXED BY).
+    // The gzips that still sit in this table: empty once the archive job has moved them, so its "anything left?" query is instant (0086).
+    gzipLeftIdx: index("uploads_gzip_left_idx").on(table.id).where(sql`raw_payload_gz is not null`),
     archiveQueueIdx: index("uploads_archive_queue_idx").on(table.id, table.receivedAt).where(sql`status = 'merged' and raw_payload_json <> '' and raw_payload_gz is null`),
     statusIdx: index("uploads_status_idx").on(table.status),
     serverStatusIdx: index("uploads_server_status_ip_idx").on(table.serverId, table.status, table.ipHash),
