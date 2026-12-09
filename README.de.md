@@ -35,6 +35,8 @@
 - Passiv: nur Paketmitschnitt, kein Speicherlesen, keine Code-Injektion, keine Spieldaten ans Spiel gesendet
 - Kostenlos, Open Source (MIT) und aktualisiert sich selbst
 
+**Alle Funktionen in einer Liste:** [FEATURES.md](FEATURES.md) (auch online unter [aiondps.com/features](https://aiondps.com/features) und als reiner Text für KI-Assistenten unter [aiondps.com/llms-full.txt](https://aiondps.com/llms-full.txt)).
+
 Funktioniert mit der globalen Version von AION 2 — allen Regionen, die NCSOFT am 5. Oktober 2026 gestartet hat. Korea und Taiwan sind einige Versionen voraus, dort kann die Skill-Erkennung unvollständig sein.
 
 Ein Schaden-/Heilungs-Meter und Werkzeugkasten für **Aion 2**. Es liest den Netzwerkverkehr des Spiels auf deinem Rechner
@@ -46,7 +48,7 @@ Version existiert, und die sich abschalten lässt; siehe [Updates](#updates).
 
 ## Inhalt
 
-[Installation](#installation) · [Was es kann](#was-es-kann) · [Benutzung](#benutzung) · [Tastenkürzel](#tastenkürzel) ·
+[Installation](#installation) · [Was es kann](#was-es-kann) · [Alle Funktionen](FEATURES.md) · [Benutzung](#benutzung) · [Tastenkürzel](#tastenkürzel) ·
 [Uploads](#uploads) · [Updates](#updates) · [Sprachen](#sprachen) · [Aus dem Quellcode bauen](#aus-dem-quellcode-bauen)
 
 ## Installation
@@ -74,12 +76,14 @@ echtem **iDPS** pro Ziel um; Bosse werden aus den Daten des Spiels erkannt und m
 **PvE/PvP**-Schalter trennt die beiden, und ein Wipe an einem Boss bekommt einen eigenen Eintrag (ein Totenkopf markiert einen Versuch,
 nach dem der Boss wieder volle Lebenspunkte hatte).
 
-### Fünf Ansichten, ein Klick entfernt
+### Fünf Ansichten und drei Darstellungen
 
 **Schaden**, **Heilung**, **Erlittener Schaden** und zwei **All in One**-Ansichten. Umschalten mit den Modus-Chips
 auf der Live-Meter-Seite (und auf dem Meter-Widget, solange der Overlay-Designer offen ist). *All in One* zeigt erlittenen Schaden,
 Heilung und Gesamt nebeneinander, *All in One Compact* behält die gewohnten Spalten DPS und Gesamt und setzt
 Heilung und erlittenen Schaden in eine kleine zweite Zeile unter den Namen.
+
+Der Live-Meter hat drei **Darstellungen**, die du pro Overlay im Overlay-Designer wählst: **Chips** (ein Chip pro Spieler, der Standard), **Kompakt** (ein Panel mit Kopfzeile, dem bekämpften Boss und einer dichten Zeile pro Spieler) und **Eigene**, wo du die Zeilen selbst aus einer Vorlage baust (Rang, Name, Klasse, Schaden, DPS, Anteil, erlitten, Heilung, Kampfkraft, Tode und mehr) und eine eigene Liste von Modi führst; die fünf Standardansichten gelten für Eigene nicht, das Modus-Tastenkürzel schaltet dort durch deine eigenen Modi.
 
 <p align="center">
   <img src="Web-Frontend/images/features/mode-all@2x.webp" width="460" alt="All-in-One-Ansicht: erlittener Schaden, Heilung und Gesamtschaden nebeneinander">
@@ -90,7 +94,7 @@ Heilung und erlittenen Schaden in eine kleine zweite Zeile unter den Namen.
 
 Das Live-Meter-Widget liegt als kleine Chips (oder kompakte Liste) über Aion 2, ohne
 auch nur einen Klick abzufangen. Deckkraft, Schadensanteil-Balken, die Lebenspunkte des Bosses und der erlittene Schaden pro Spieler
-sind Optionen. Das kompakte Panel kann optional Mausklicks zum Spiel durchlassen. Das Overlay zeichnet nur, solange das Spiel im Vordergrund ist. Zeige die Overlays und blende das Fenster von überall mit **Ctrl+Alt+H** aus.
+sind Optionen. Das kompakte Panel kann optional Mausklicks zum Spiel durchlassen. Das Overlay zeichnet nur, solange das Spiel im Vordergrund ist. Zeige die Overlays und blende das Fenster von überall mit **Ctrl+Alt+F12** aus.
 
 Optional (**Tools → Client → Allgemein**, bei Spielmenüs ausblenden, standardmäßig aus): Der Meter und seine Overlays machen Platz, solange eines der Spielmenüs offen ist (Karte, Inventar, Legion, Shop, Esc ...), und kommen zurück, wenn du es schließt. Erkannt wird das am Mauszeiger: Im Steuerungsmodus, der den Cursor beim Spielen versteckt, zeigt das Spiel ihn, sobald ein Menü aufgeht; hältst du die Taste zum Anzeigen des Cursors (standardmäßig Alt), bleibt der Meter sichtbar, damit du ihn anklicken kannst, und das Overlay-Tastenkürzel zeigt die Overlays für das gerade offene Menü. Im klassischen Steuerungsmodus ist der Cursor immer sichtbar, deshalb lassen sich Menüs nicht unterscheiden; der Meter bemerkt das im Kampf und bleibt dann einfach sichtbar.
 
@@ -153,7 +157,7 @@ Einstellungen listen jede Region von Verteron, Altgard und dem Abyss mit ihren P
 
 Ein Overlay listet die nächsten Events — Schlachtfeld, die Abyss-Belagerungen (Artefakt-Belagerung), das Shugo-Fest,
 den Beritra-Luftangriff, den Raumzeit-Riss und mehr. Wähle pro Event einen Sound und eine Lautstärke und lass dich
-wenige Minuten vor dem Start erinnern. Ein Schalter aktiviert oder deaktiviert alle Erinnerungen. Die Zeiten folgen der UTC-Uhr des Spielservers, sind also in jeder Region und in Sommer- wie Winterzeit gleich, und werden in der Zeit deines PCs angezeigt. Auch die Abyss-Vollstrecker-Bosse (Mo, Do, Sa) und Wächterfürstin Nahma (Fr, So) sind aufgelistet, und es stehen zehn Benachrichtigungstöne zur Auswahl.
+wenige Minuten vor dem Start erinnern. Ein Schalter aktiviert oder deaktiviert alle Erinnerungen. Die Zeiten folgen der UTC-Uhr des Spielservers, sind also in jeder Region und in Sommer- wie Winterzeit gleich, und werden in der Zeit deines PCs angezeigt. Auch die Abyss-Vollstrecker-Bosse (Mo, Do, Sa) und Wächterfürstin Nahma (Fr, So) sind aufgelistet, und es stehen elf Benachrichtigungstöne zur Auswahl.
 
 <p align="center">
   <img src="Web-Frontend/images/features/timetable@2x.webp" width="380" alt="Zeitplan-Einstellungen mit Sound und Lautstärke pro Event">
@@ -196,11 +200,28 @@ Ein transparenter Rahmen mit bis zu drei Elementen, die du jeweils einzeln platz
 - **Boss-Zauberleiste:** In dem Moment, in dem ein Boss eine Fähigkeit beginnt, siehst du ihren Namen, eine ablaufende Leiste mit der Restzeit und wen sie trifft (du in Rot). Eine Fähigkeit, die mehrere Spieler getroffen hat, ist mit **FLÄCHE** markiert; **TÖDLICH** bedeutet, dass der höchste Treffer, den du davon bisher erhalten hast, mindestens deinen aktuellen Lebenspunkten entspricht. Der Meter lernt jede Fähigkeit (Fläche oder nicht, wann ihr Schaden eintrifft) und merkt sie sich über Sitzungen hinweg.
 - **Ziel des Ziels:** ein Block, der sich als Ganzes verschieben, in der Größe ändern und skalieren lässt, mit Teilen, die du darin auch einzeln platzieren kannst. Zielt das mit Tab gewählte Ziel selbst auf jemanden, siehst du, auf wen: ein Boss mit Bild und Name, ein Spieler mit Klassenemblem und Name. Die **Heiler-Leiste** (optional) ergänzt den Block um den HP-Balken dieses Ziels und die Debuffs (oder Buffs) darauf.
 
-Richte es im Overlay-Designer (**Ctrl+Alt+D**) ein: Zieh den Körper eines Elements, um es zu verschieben, zieh an den Rändern für die Größe, an der Ecke zum Skalieren; der Griff unten rechts am ganzen Rahmen skaliert alle Elemente zusammen. Gesperrt ist es klickdurchlässig und erscheint nur, solange das Spiel im Vordergrund ist. Die gewählte Windows-Stimme kann Boss-Casts auch **per Sprachausgabe ansagen** (mit oder ohne Skillnamen, auf dich, auf alle, tödlich), selbst bei ausgeschaltetem Overlay, solange Aion im Vordergrund ist; in den Einstellungen gibt es Beispielsätze zum Anhören. Das Tastenkürzel *Overlays an / aus* (**Ctrl+Alt+H**) zeigt und versteckt es zusammen mit den anderen.
+Richte es im Overlay-Designer (**Ctrl+Alt+D**) ein: Zieh den Körper eines Elements, um es zu verschieben, zieh an den Rändern für die Größe, an der Ecke zum Skalieren; der Griff unten rechts am ganzen Rahmen skaliert alle Elemente zusammen. Gesperrt ist es klickdurchlässig und erscheint nur, solange das Spiel im Vordergrund ist. Die gewählte Windows-Stimme kann Boss-Casts auch **per Sprachausgabe ansagen** (mit oder ohne Skillnamen, auf dich, auf alle, tödlich), selbst bei ausgeschaltetem Overlay, solange Aion im Vordergrund ist; in den Einstellungen gibt es Beispielsätze zum Anhören. Das Tastenkürzel *Overlays an / aus* (**Ctrl+Alt+F12**) zeigt und versteckt es zusammen mit den anderen.
 
 <p align="center">
   <img src="Web-Frontend/images/features/combat-overlay@2x.webp" width="480" alt="Das Boss-Kampf-Overlay: zwei Boss-Casts mit Zeitleiste und der Block „Ziel des Ziels“ mit Bild, Name, HP-Balken und Debuffs">
 </p>
+
+### Mehr in der Werkzeugkiste
+
+- **Skill-Assist:** deine eigenen Skills als Kreise mit Abklingringen (Zeiten sind Schätzungen, mit `~` markiert), die Folge-Skills, die das Spiel gerade geöffnet hat, und die Effekte auf dir, als Fenster, Widget oder Overlay.
+- **Dummy-Test:** ein zeitlich begrenzter Schadenstest an einem Trainingsdummy (Standard 2:00, die Uhr startet mit deinem ersten Treffer). Läufe werden gespeichert, lassen sich nebeneinander vergleichen, und das Werkzeug schätzt, ob ein Unterschied echt oder Rauschen ist (95-%-Bereich) und was eine Skillstufe wert ist.
+- **Gear-Rechner (Best in Slot):** bewertet jedes getragene Teil von S+ bis F, zeigt das beste Item für deine Rasse, Klasse und deinen Slot, die Seelenbindungs-Zeilen mit der Chance jeder Zeile auf dieser Stufe, die Zeile des Steins der Weisen und die Craft-Kette zum besten Item. Er liest nur; Stein-Empfehlungen folgen später.
+- **Wochenpunkte-Planer:** die wöchentlichen Saison-Missionspunkte gegen die Belohnungsstufen und ein Plan für die Zeit, die du bis zum wöchentlichen Reset hast, nach Punkten pro Minute.
+- **Ludra-Führer:** benennt jeden Angriff der Ewigen Ludra und was zu tun ist, mit einer Vorschau auf die nächsten (Ludra ist bisher der einzige Boss mit Führer).
+- **PvP-Alarm (Abyss):** ein Ton, wenn der erste Feind ins Blickfeld kommt, und einer, wenn ein Feind dich anvisiert. Nur Audio.
+- **Spieler vergleichen:** zwei oder mehr Spieler nebeneinander aus Live-Sitzungen, gespeicherten Dateien oder einem öffentlichen Kampf, Skills nach dem Abstand zum ersten Spieler sortiert.
+- **Letzte Instanz, Getötet von, Debuffs:** die Boss-Kämpfe deiner letzten Instanz mit Links zum Kopieren für Chat oder Discord, eine Ansicht, wer dich mit welchem Skill getötet hat, und die Debuffs auf deiner Gruppe und auf dir selbst mit Countdowns.
+- **Pet-Tracker und Tracking der Versteckten Kuben:** die Karte, die Pet-Einstellungen (jede Region mit deinem Pet-Level, dazu ein **Selten**-Tab), das Pet-Level-Overlay und die Farm-Karte zeigen, welche Pets dir noch fehlen und wo du sie bekommst. Versteckte Kuben lassen sich auf der Karte markieren; ein Annäherungston piept schneller, je näher du kommst, mit einem Ankunftston und einem Ton außerhalb der Reichweite, und die Checkliste zählt deine Schlüssel: Versteckter Kubus.
+- **Pet-Level und Farm-Karte:** visiere ein Monster an, um sein Pet und dein Level zu sehen; die Farm-Karte berechnet, wo du als Nächstes deine fehlenden Pets farmst (Verteron, Altgard, Unteres und Äußeres Abyss).
+- **Design-Editor und 11 Themes:** Live-Vorschau, Farben für jeden Teil, eine Balkenfarbe oder eine pro Klasse, Export und Import.
+- **Hotkey-Overlay**, ein **Feedback-Fenster** (optionale verschlüsselte Aufzeichnung, die nur der Entwickler lesen kann) und ein **Assistent** beim ersten Start. Lehnst du die Datenschutzerklärung ab, läuft das Programm in einem eingeschränkten Modus: Nichts wird hochgeladen, und nur die Schadensliste und einige Planungswerkzeuge bleiben.
+
+Die vollständige, geprüfte Liste aller Funktionen steht in [FEATURES.md](FEATURES.md).
 
 ### Beute, Attribute und die tägliche Checkliste
 
@@ -250,7 +271,7 @@ während einer Pause sind für immer weg, ein Fortsetzen spielt also nie einen K
 
 - **Copy** legt ein einzeiliges, chatfertiges Ranking in die Zwischenablage (`Name 1.234.567 (890), …`); **Copy All**
   liefert eine Discord-Markdown-Tabelle.
-- Das Aussehen wird unter **Tools → Client → Allgemein** festgelegt: Theme (dunkel/hell), Schriftgröße, Sprache, Start mit Windows; Optik und Deckkraft jedes Overlays stellst du im Overlay-Designer ein.
+- Das Aussehen wird unter **Tools → Client → Allgemein** festgelegt: eines von 11 Themes (oder dein eigenes Design im Design-Editor), Schriftgröße, Sprache, Start mit Windows; Optik und Deckkraft jedes Overlays stellst du im Overlay-Designer ein.
 - Deine Einstellungen überstehen einen Absturz: Die Einstellungsdatei wird in einem Zug geschrieben, und eine Kopie vom letzten Start liegt daneben. Ist die Datei einmal beschädigt, wird diese Kopie wiederhergestellt (die beschädigte Datei bleibt daneben erhalten). **Tools → Client → System → Alle Einstellungen auf Standard zurücksetzen** fragt zweimal nach und lässt sich 30 Sekunden lang rückgängig machen; deine Upload- und Datenschutz-Entscheidungen, die Update-Prüfung und dein Charakter bleiben dabei, wie sie sind.
 
 <p align="center">
@@ -267,7 +288,7 @@ die nicht funktionieren können, weil der Chat von Aion 2 im Netzwerkverkehr nic
 | Standard | Aktion |
 |---|---|
 | **Ctrl+Alt+D** | Overlay-Designer |
-| **Ctrl+Alt+H** | Overlays an / aus (das Fenster verschwindet und die Overlays stehen, oder das Fenster ist zurück und sie sind weg) |
+| **Ctrl+Alt+F12** | Overlays an / aus (das Fenster verschwindet und die Overlays stehen, oder das Fenster ist zurück und sie sind weg) |
 | **Ctrl+Alt+P** | Pause / Fortsetzen |
 | **Ctrl+Alt+X** | Sitzung leeren |
 | **Ctrl+Alt+U** | Boss-Schaden hochladen |

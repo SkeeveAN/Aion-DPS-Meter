@@ -1,0 +1,32 @@
+# Aion DPS - Daevas Power Suite
+
+> Free, open-source companion app for AION 2 (Windows) with live combat stats (a DPS meter), overlays and planning tools, plus this website with boss leaderboards, statistics and character profiles. The app only reads the network traffic the player's own PC already receives: it never reads game memory, injects code or sends game packets. Uploads to this site are optional and off by default. Independent fan project, not affiliated with NCSOFT.
+
+## Start here
+
+- [All features as plain text](https://aiondps.com/llms-full.txt): the complete, code-checked list of every feature of the app and the website, in one file
+- [Features](https://aiondps.com/features): everything the app does - live meter, overlays, boss info, character profile, checklist, crafting calculator, pet and gathering map, timetable, world boss timers, analysis and replay
+- [Download](https://aiondps.com/download): installer, checksum, system requirements, FAQ
+- [Guide](https://aiondps.com/aion-2-dps-meter): what the app does, how to install it, how it compares to other tools
+- [How it works](https://aiondps.com/how-it-works): passive combat tracking with Npcap and .NET
+
+## Data on this site
+
+- [Instances and boss leaderboards](https://aiondps.com/instances): best group iDPS per boss, per-class rankings, kill times, class statistics
+- [World bosses](https://aiondps.com/worldbosses): leaderboards for world bosses
+- [Legions](https://aiondps.com/legions): known legions and their members per server
+- [Statistics](https://aiondps.com/stats): fights, players and classes known to the site
+- [Server status](https://aiondps.com/status): AION 2 login and game server status, announced maintenance
+- [AION 2 announcements](https://aiondps.com/announcements): official announcements from NCSOFT
+- [Patch notes](https://aiondps.com/patchnotes): official patch notes
+- [Twitch Drops](https://aiondps.com/twitch-drops): current AION 2 Twitch Drops campaigns
+
+## About
+
+- [Changelog](https://aiondps.com/changelog): what changed in each release
+- [Privacy](https://aiondps.com/privacy): what the app reads, what it can upload and how to switch it off
+- [Source code (MIT)](https://github.com/SkeeveAN/Aion-DPS-Meter): the Windows client
+
+## Optional
+
+- The site and the app exist in 10 languages: English, German, French, Spanish, Russian, Chinese (simplified and traditional), Portuguese (Brazil), Japanese, Korean.

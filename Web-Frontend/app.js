@@ -1002,7 +1002,13 @@ const FEATURE_MORE_ICONS = [
   '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   '<rect x="3" y="7" width="12" height="11" rx="2"/><path d="M9 4h12v11M18 4v0"/>',
   '<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2"/><path d="M8 15l3-4 3 2 3-5"/>',
-  '<path d="M12 4v10M9 11l3 3 3-3"/><circle cx="12" cy="18" r="1.500"/><path d="M4 20h16"/>'
+  '<path d="M12 4v10M9 11l3 3 3-3"/><circle cx="12" cy="18" r="1.500"/><path d="M4 20h16"/>',
+  '<path d="M6 3h12v6l-3 3 3 3v6H6v-6l3-3-3-3z"/><path d="M10 8h4M10 16h4"/>',
+  '<path d="M3 15c3-6 7-9 12-9l5 3-3 2c0 5-5 9-11 9z"/><circle cx="15" cy="10" r="1"/>',
+  '<path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z"/><path d="M9 13a4 4 0 0 1 6 0M7 10a7 7 0 0 1 10 0"/>',
+  '<path d="M4 20V8M9 20V4M15 20V12M20 20V6"/><path d="M3 20h18"/>',
+  '<circle cx="12" cy="9" r="5"/><path d="M10 8h.01M14 8h.01M10 12h4M9 20l3-3 3 3"/>',
+  '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>'
 ];
 
 // Lead sentence big, the remaining sentences as a check list (no extra translations needed).
@@ -1088,7 +1094,7 @@ function renderFeatures() {
     document.getElementById(`feature-${a.dataset.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
     history.replaceState(history.state, "", `${location.pathname}${location.search}#feature-${a.dataset.id}`);
   });
-  const more = el("div", { className: "fx-mores" }, [1, 2, 3, 4, 5, 6, 8, 9, 12, 13, 14, 15, 18, 19, 20, 21].map((n) => // 7 (boss fight overlay), 10 (checklist), 11 (design editor) and 16 (overlay designer) have scenes of their own or are part of one now
+  const more = el("div", { className: "fx-mores" }, [1, 2, 3, 4, 5, 6, 8, 9, 12, 13, 14, 15, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27].map((n) => // 7 (boss fight overlay), 10 (checklist), 11 (design editor) and 16 (overlay designer) have scenes of their own or are part of one now
     el("div", { className: "fx-more-card" }, [
       el("span", { className: "fx-more-ico", innerHTML: SVG(FEATURE_MORE_ICONS[n - 1]) }),
       el("div", {}, [el("h3", { textContent: t(`features.more${n}.title`) }), el("p", { textContent: t(`features.more${n}.text`) })]),
@@ -1535,10 +1541,10 @@ async function renderGuild(slug) {
 // Statistics - English only like the changelog. Without a secret it is the public page (totals
 // only); with the secret from the private address it also shows the operator numbers.
 async function renderStats(secret) {
-  setBreadcrumb([link(t("breadcrumb.home"), "/"), "Statistics"]);
-  showLoading("Loading statistics…");
+  setBreadcrumb([link(t("breadcrumb.home"), "/"), t("stats.heading")]);
+  showLoading(t("sitestats.loading"));
   const d = await fetchJson(secret ? `/api/private-stats/${encodeURIComponent(secret)}` : "/api/stats/overview");
-  const nf = (n) => Number(n).toLocaleString("en-US");
+  const nf = (n) => Number(n).toLocaleString(intlTag());
   const tile = (label, value, sub) => el("div", { className: "stat-tile" }, [
     el("div", { className: "stat-value", textContent: nf(value) }),
     el("div", { className: "stat-label", textContent: label }),
@@ -1548,7 +1554,7 @@ async function renderStats(secret) {
     const max = Math.max(1, ...rows.map(valueOf));
     return el("section", { className: "stat-block" }, [
       el("h3", { textContent: title }),
-      rows.length === 0 ? el("p", { className: "empty", textContent: "No data yet." }) : el("div", { className: "stat-bars" }, rows.map((r) => el("div", { className: "stat-bar-row" }, [
+      rows.length === 0 ? el("p", { className: "empty", textContent: t("sitestats.noData") }) : el("div", { className: "stat-bars" }, rows.map((r) => el("div", { className: "stat-bar-row" }, [
         el("span", { className: "stat-bar-label" }, [labelOf(r)]),
         el("span", { className: "stat-bar-track" }, [el("span", { className: "stat-bar-fill", style: `width:${(valueOf(r) / max) * 100}%` })]),
         el("span", { className: "stat-bar-value", textContent: nf(valueOf(r)) }),
@@ -1568,7 +1574,7 @@ async function renderStats(secret) {
     return el("section", { className: "stat-block" }, [
       el("h3", { textContent: "Client versions in use (uploads, last 30 days)" }),
       el("p", { className: "stat-sub", textContent: `Newest release at the time of the upload: ${nf(t.current)} uploads (${pct(t.current)}). Older release still in use: ${nf(t.outdated)} (${pct(t.outdated)}).${t.unknown ? ` Not a released version: ${nf(t.unknown)}.` : ""}` }),
-      rows.length === 0 ? el("p", { className: "empty", textContent: "No data yet." }) : el("div", { className: "stat-bars" }, rows.map((r) => el("div", { className: "stat-bar-row" }, [
+      rows.length === 0 ? el("p", { className: "empty", textContent: t("sitestats.noData") }) : el("div", { className: "stat-bars" }, rows.map((r) => el("div", { className: "stat-bar-row" }, [
         el("span", { className: "stat-bar-label", title: `${r.version}, released ${day(r.released)}` }, [`${r.version} · ${day(r.released)} · ${r.uploaders} uploader${r.uploaders === 1 ? "" : "s"}`]),
         el("span", { className: "stat-bar-track version-track", style: `width:${(r.uploads / max) * 100}%` }, [
           r.current ? el("span", { className: "version-seg current", style: `flex:${r.current}`, title: `${r.current} with the newest release` }) : null,
@@ -1581,23 +1587,23 @@ async function renderStats(secret) {
     ]);
   };
   const out = [
-    el("h2", { textContent: secret ? "Statistics (private)" : "Statistics" }),
+    el("h2", { textContent: secret ? "Statistics (private)" : t("stats.heading") }),
     el("div", { className: "stat-tiles" }, [
-      tile("Players known", d.players, "name + server, from uploads and group members"),
-      tile("With a full profile", d.ownProfiles, "own character, uploaded by the client itself"),
-      tile("Boss fights", d.encounters),
-      tile("Uploads", d.uploads),
-      tile("Downloads (website)", d.downloads.total, `${nf(d.downloads.last30)} in the last 30 days`),
+      tile(t("sitestats.playersKnown"), d.players, t("sitestats.playersKnownSub")),
+      tile(t("sitestats.fullProfile"), d.ownProfiles, t("sitestats.fullProfileSub")),
+      tile(t("sitestats.bossFights"), d.encounters),
+      tile(t("sitestats.uploads"), d.uploads),
+      tile(t("sitestats.downloads"), d.downloads.total, t("sitestats.last30", { n: nf(d.downloads.last30) })),
     ]),
-    bars([...d.encountersPerDay].reverse(), (r) => r.day, (r) => r.count, "Boss fights per day (last 30 days)"),
-    bars(d.classes, (r) => classLabel(r.name), (r) => r.count, "Players per class"),
+    bars([...d.encountersPerDay].reverse(), (r) => r.day, (r) => r.count, t("sitestats.perDay")),
+    bars(d.classes, (r) => classLabel(r.name), (r) => r.count, t("sitestats.perClass")),
     // The difficulty label tells "Ruthilis of Pain (Transcendence 1)" and "Ruthilis of Pain (Transcendence 3)" apart.
-    bars(d.topBosses, (r) => (r.label ? `${r.name} (${r.label})` : r.name), (r) => r.count, "Most fought bosses"),
+    bars(d.topBosses, (r) => (r.label ? `${r.name} (${r.label})` : r.name), (r) => r.count, t("sitestats.topBosses")),
   ];
   // Last block of the public part (on the private page the private blocks follow): it lists every server, so it is the longest one.
   out.push(
     // The server's faction icon sits before its name, as tall as the text.
-    bars(d.servers, (r) => iconLabel(factionIcon(r.faction), r.unknown ? `${regionLabel(r.name)} - ${t("stats.unknownServer")}` : serverLabel(r.name)), (r) => r.count, "Players per server"),
+    bars(d.servers, (r) => iconLabel(factionIcon(r.faction), r.unknown ? `${regionLabel(r.name)} - ${t("stats.unknownServer")}` : serverLabel(r.name)), (r) => r.count, t("sitestats.perServer")),
   );
   if (secret) {
     out.push(

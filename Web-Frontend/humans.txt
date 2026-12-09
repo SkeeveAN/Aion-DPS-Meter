@@ -1,0 +1,16 @@
+/* TEAM */
+Developer: Skeeve
+Site: https://aiondps.com
+GitHub: https://github.com/SkeeveAN/Aion-DPS-Meter
+
+/* THANKS */
+Stacy: ideas and code from her fork of the meter (MIT)
+The players who test, report problems and send recordings
+
+/* SITE */
+Last update: 2026/12/09
+Standards: HTML5, CSS3, JavaScript (no framework)
+Server: Node.js, Fastify, SQLite
+Client: .NET 10 (WPF), Npcap
+Language: en, de, fr, es, ru, zh, zh-TW, pt, ja, ko
+License: MIT

@@ -35,6 +35,8 @@
 - Passivo: apenas captura de pacotes, sem ler a memória, sem injetar código, nenhum dado de jogo enviado ao jogo
 - Gratuito, de código aberto (MIT) e se atualiza sozinho
 
+**Todos os recursos em uma lista:** [FEATURES.md](FEATURES.md) (também online em [aiondps.com/features](https://aiondps.com/features) e como texto simples para assistentes de IA em [aiondps.com/llms-full.txt](https://aiondps.com/llms-full.txt)).
+
 Funciona com a versão global de AION 2 — todas as regiões lançadas pela NCSOFT em 5 de outubro de 2026. Coreia e Taiwan estão algumas versões à frente, então o reconhecimento de habilidades pode ser incompleto lá.
 
 Um medidor de dano/cura e conjunto de ferramentas para **Aion 2**. Ele lê o tráfego de rede do próprio jogo na sua máquina
@@ -47,7 +49,7 @@ mais nova e pode ser desativada; veja [Atualizações](#atualizações).
 
 ## Conteúdo
 
-[Instalação](#instalação) · [O que ele faz](#o-que-ele-faz) · [Como usar](#como-usar) · [Atalhos de teclado](#atalhos-de-teclado) ·
+[Instalação](#instalação) · [O que ele faz](#o-que-ele-faz) · [Todos os recursos](FEATURES.md) · [Como usar](#como-usar) · [Atalhos de teclado](#atalhos-de-teclado) ·
 [Envio](#envio) · [Atualizações](#atualizações) · [Idiomas](#idiomas) · [Compilar a partir do código-fonte](#compilar-a-partir-do-código-fonte)
 
 ## Instalação
@@ -75,12 +77,14 @@ verdadeiro **iDPS** por alvo; os chefes são reconhecidos a partir dos dados do 
 seletor **PvE/PvP** separa os dois, e um wipe em um chefe recebe uma entrada própria (uma caveira marca uma tentativa
 após a qual o chefe voltou à vida cheia).
 
-### Cinco visualizações, a um clique de distância
+### Cinco visualizações e três aparências
 
 **Dano**, **Cura**, **Dano recebido** e duas visualizações **Tudo em Um**. Alterne com as fichas
 de modo na página do medidor ao vivo (e no widget do medidor enquanto o designer de overlays está aberto). *Tudo em Um* mostra dano recebido,
 cura e total lado a lado, *Tudo em Um Compacto* mantém as conhecidas colunas de DPS e total e coloca
 cura e dano recebido em uma pequena segunda linha abaixo do nome.
+
+O medidor ao vivo tem três **aparências**, escolhidas por overlay no designer de overlays: **Fichas** (uma ficha por jogador, o padrão), **Compacta** (um painel com cabeçalho, o chefe enfrentado e uma linha densa por jogador) e **Própria**, em que você monta as linhas a partir de um modelo (posição, nome, classe, dano, DPS, parcela, recebido, cura, poder, mortes e mais) e mantém a sua própria lista de modos; as cinco visualizações padrão não se aplicam à Própria, e o atalho de modo percorre ali os seus próprios modos.
 
 <p align="center">
   <img src="Web-Frontend/images/features/mode-all@2x.webp" width="460" alt="Visualização Tudo em Um: dano recebido, cura e dano total lado a lado">
@@ -91,7 +95,7 @@ cura e dano recebido em uma pequena segunda linha abaixo do nome.
 
 O widget do medidor ao vivo fica sobre o Aion 2 como pequenas fichas (ou uma lista compacta) sem
 capturar um único clique. Opacidade, barras de participação no dano, a vida do chefe e o dano recebido por jogador
-são opções. O painel compacto pode, opcionalmente, deixar os cliques do mouse passarem para o jogo. O overlay só é desenhado enquanto o jogo está em primeiro plano. Mostre os overlays e oculte a janela de qualquer lugar com **Ctrl+Alt+H**.
+são opções. O painel compacto pode, opcionalmente, deixar os cliques do mouse passarem para o jogo. O overlay só é desenhado enquanto o jogo está em primeiro plano. Mostre os overlays e oculte a janela de qualquer lugar com **Ctrl+Alt+F12**.
 
 Opcional (**Ferramentas → Cliente → Geral**, ocultar durante os menus do jogo, desligado por padrão): o medidor e seus overlays saem do caminho enquanto um dos menus do jogo está aberto (mapa, inventário, legião, loja, Esc ...) e voltam quando você o fecha. Isso funciona pelo cursor do mouse: no modo de controle que esconde o cursor enquanto você joga, o jogo o mostra quando um menu abre; manter pressionada a tecla de mostrar o cursor (Alt por padrão) mantém o medidor visível para que você possa clicar nele, e o atalho dos overlays os mostra durante o menu aberto. No modo de controle clássico o cursor está sempre visível, então os menus não podem ser distinguidos; o medidor percebe isso durante a luta e simplesmente continua visível.
 
@@ -154,7 +158,7 @@ aba **Raros** para mascotes com poucos pontos de surgimento. Setas na borda apon
 
 Um overlay lista os próximos eventos — Campo de Batalha (Battlefield), os cercos do Abismo (Artifact Siege), o Festival Shugo,
 o Ataque Aéreo de Beritra, a Fenda do Espaço-Tempo e mais. Escolha um som e o volume por evento e seja lembrado
-alguns minutos antes de ele começar. Um único botão liga ou desliga todos os lembretes. Os horários seguem o relógio UTC do servidor do jogo, então são os mesmos em todas as regiões e no horário de verão e de inverno, e são mostrados no horário do seu PC. Os chefes executores do Abismo (seg, qui, sáb) e a Senhora Guardiã Nahma (sex, dom) também são listados, e há dez sons de notificação para escolher.
+alguns minutos antes de ele começar. Um único botão liga ou desliga todos os lembretes. Os horários seguem o relógio UTC do servidor do jogo, então são os mesmos em todas as regiões e no horário de verão e de inverno, e são mostrados no horário do seu PC. Os chefes executores do Abismo (seg, qui, sáb) e a Senhora Guardiã Nahma (sex, dom) também são listados, e há onze sons de notificação para escolher.
 
 <p align="center">
   <img src="Web-Frontend/images/features/timetable@2x.webp" width="380" alt="Configurações de horários com um som e volume por evento">
@@ -198,11 +202,28 @@ Uma moldura transparente com até três elementos, cada um dos quais você posic
 - **Barra de conjuração do chefe:** no momento em que um chefe começa uma habilidade, você vê o nome dela, uma barra que diminui com o tempo restante e em quem ela está mirada (você em vermelho). Uma habilidade que atingiu vários jogadores é marcada como **ÁREA**; **LETAL** significa que o maior golpe que você recebeu dela até agora é pelo menos igual à sua vida atual. O medidor aprende cada habilidade (se é em área ou não, quando o dano dela chega) e a lembra entre as sessões.
 - **Alvo do alvo:** um bloco que se move, redimensiona e escala de uma vez, com partes que você também pode posicionar separadamente dentro dele. Se o alvo que você selecionou com Tab estiver mirando em alguém, você vê em quem: um chefe com imagem e nome, um jogador com o emblema da classe e o nome. A **barra do curandeiro** (opcional) acrescenta ao bloco a barra de vida desse alvo e seus debuffs (ou buffs).
 
-Organize-o no designer de overlays (**Ctrl+Alt+D**): arraste o corpo de um elemento para movê-lo, puxe as bordas para redimensioná-lo, puxe o canto para escalá-lo; a alça no canto inferior direito de toda a moldura escala todos os elementos juntos. Bloqueado, ele deixa os cliques passarem e só aparece enquanto o jogo está em primeiro plano. A voz do Windows escolhida também pode **anunciar as conjurações de chefes** por voz (com ou sem o nome da habilidade, em você, em todos, letal), mesmo com o overlay desligado enquanto o Aion está em primeiro plano; as configurações têm frases de exemplo para ouvir. O atalho *overlays mostrados / ocultos* (**Ctrl+Alt+H**) o mostra e oculta junto com os outros.
+Organize-o no designer de overlays (**Ctrl+Alt+D**): arraste o corpo de um elemento para movê-lo, puxe as bordas para redimensioná-lo, puxe o canto para escalá-lo; a alça no canto inferior direito de toda a moldura escala todos os elementos juntos. Bloqueado, ele deixa os cliques passarem e só aparece enquanto o jogo está em primeiro plano. A voz do Windows escolhida também pode **anunciar as conjurações de chefes** por voz (com ou sem o nome da habilidade, em você, em todos, letal), mesmo com o overlay desligado enquanto o Aion está em primeiro plano; as configurações têm frases de exemplo para ouvir. O atalho *overlays mostrados / ocultos* (**Ctrl+Alt+F12**) o mostra e oculta junto com os outros.
 
 <p align="center">
   <img src="Web-Frontend/images/features/combat-overlay@2x.webp" width="480" alt="O overlay de luta de chefe: duas conjurações de chefe com barra de tempo e o bloco «Alvo do alvo» com imagem, nome, barra de vida e debuffs">
 </p>
+
+### Mais na caixa de ferramentas
+
+- **Skill Assist:** as suas próprias habilidades como círculos com anéis de recarga (os tempos são estimativas, marcadas com `~`), as habilidades seguintes que o jogo acabou de abrir e os efeitos sobre você, como janela, widget ou overlay.
+- **Teste no boneco:** um teste de dano cronometrado num boneco de treino (padrão 2:00, o relógio começa no seu primeiro golpe). As execuções são guardadas, podem ser comparadas lado a lado, e a ferramenta estima se uma diferença é real ou ruído (intervalo de 95 %) e quanto vale um nível de habilidade.
+- **Calculadora de equipamento (Best in Slot):** avalia cada peça que você veste de S+ a F, mostra o melhor item para a sua raça, classe e espaço, as linhas de vinculação da alma com a chance de cada linha nesse nível, a linha da Pedra Filosofal e a cadeia de crafting até o melhor item. Ela só lê; as recomendações de pedras virão depois.
+- **Planejador de pontos da semana:** os pontos semanais das missões da temporada contra as etapas de recompensa e um plano para o tempo que você tem até o reset semanal, por pontos por minuto.
+- **Guia da Ludra:** nomeia cada ataque da Ludra Eterna e o que fazer, com uma previsão dos próximos (a Ludra é até agora o único chefe com guia).
+- **Alerta PvP (Abismo):** um som quando o primeiro inimigo aparece à vista e outro quando um inimigo mira em você. Somente áudio.
+- **Comparar jogadores:** dois ou mais jogadores lado a lado a partir de sessões ao vivo, arquivos salvos ou uma luta pública, com as habilidades ordenadas pela diferença para o primeiro jogador.
+- **Última instância, Morto por, debuffs:** as lutas contra chefes da sua última instância com links para copiar para o chat ou o Discord, uma visualização de quem matou você e com qual habilidade, e os debuffs no seu grupo e em você mesmo com contagens regressivas.
+- **Rastreador de mascotes e rastreamento de cubos ocultos:** o mapa, as configurações de mascotes (cada região com o seu nível de mascote, mais uma aba **Raros**), o overlay do nível de mascote e o mapa de farm mostram quais mascotes ainda faltam e onde conseguir cada uma. Os cubos ocultos podem ser marcados no mapa; um som de proximidade apita mais rápido quanto mais você se aproxima, com um aviso de chegada e um tom de fora de alcance, e a lista de verificação conta as suas chaves do cubo oculto.
+- **Nível de mascote e mapa de farm:** mire num monstro para ver a mascote dele e o seu nível; o mapa de farm calcula onde farmar a seguir as suas mascotes que faltam (Verteron, Altgard, Abismo Inferior e Exterior).
+- **Editor de temas e 11 temas:** pré-visualização ao vivo, cores para cada parte, uma cor de barra ou uma por classe, exportação e importação.
+- **Overlay de atalhos**, uma **janela de feedback** (gravação criptografada opcional que só o desenvolvedor pode ler) e um **assistente** na primeira inicialização. Se você recusar a política de privacidade, o programa roda em modo restrito: nada é enviado e só ficam a lista de dano e algumas ferramentas de planejamento.
+
+A lista completa e verificada de todos os recursos está em [FEATURES.md](FEATURES.md).
 
 ### Saque, atributos e a lista de tarefas diárias
 
@@ -252,7 +273,7 @@ durante uma pausa são ignorados de vez, então retomar nunca reproduz uma luta 
 
 - **Copiar** coloca na área de transferência um ranking de uma linha, pronto para o chat (`Nome 1.234.567 (890), …`); **Copiar tudo**
   gera uma tabela em markdown do Discord.
-- A aparência é definida em **Ferramentas → Cliente → Geral**: tema (escuro/claro), tamanho da fonte, idioma, iniciar com o Windows; a aparência e a opacidade de cada overlay são definidas no designer de overlays.
+- A aparência é definida em **Ferramentas → Cliente → Geral**: um de 11 temas (ou o seu próprio design no editor de temas), tamanho da fonte, idioma, iniciar com o Windows; a aparência e a opacidade de cada overlay são definidas no designer de overlays.
 - Suas configurações sobrevivem a uma falha: o arquivo de configurações é gravado de uma só vez, e uma cópia da última inicialização fica ao lado dele. Se o arquivo for danificado, essa cópia é restaurada (o arquivo danificado é mantido ao lado). **Ferramentas → Cliente → Sistema → Redefinir todas as configurações** pergunta duas vezes e pode ser desfeito por 30 segundos; suas escolhas de envio e privacidade, a verificação de atualizações e seu personagem permanecem como estão.
 
 <p align="center">
@@ -269,7 +290,7 @@ que não podem funcionar porque o chat do Aion 2 não é legível a partir do fl
 | Padrão | Ação |
 |---|---|
 | **Ctrl+Alt+D** | Designer de overlays |
-| **Ctrl+Alt+H** | Overlays mostrados / ocultos (a janela some e os overlays ficam, ou a janela volta e eles somem) |
+| **Ctrl+Alt+F12** | Overlays mostrados / ocultos (a janela some e os overlays ficam, ou a janela volta e eles somem) |
 | **Ctrl+Alt+P** | Pausar / retomar |
 | **Ctrl+Alt+X** | Limpar a sessão |
 | **Ctrl+Alt+U** | Enviar dano do chefe |

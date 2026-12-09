@@ -35,6 +35,8 @@
 - Passive: packet capture only, no memory reading, no injection, no game data sent to the game
 - Free, open source (MIT) and updates itself
 
+**Every feature in one list:** [FEATURES.md](FEATURES.md) (also online at [aiondps.com/features](https://aiondps.com/features) and as plain text for AI assistants at [aiondps.com/llms-full.txt](https://aiondps.com/llms-full.txt)).
+
 Works with the global release of AION 2 — every region NCSOFT launched on 5 October 2026. Korea and Taiwan run a few versions ahead, so skill recognition may be incomplete there.
 
 A damage/heal meter and toolkit for **Aion 2**. It reads the game's own network traffic on your machine
@@ -47,7 +49,7 @@ release exists and can be switched off; see [Updates](#updates).
 
 ## Contents
 
-[Install](#install) · [What it does](#what-it-does) · [Using it](#using-it) · [Hotkeys](#hotkeys) ·
+[Install](#install) · [What it does](#what-it-does) · [All features](FEATURES.md) · [Using it](#using-it) · [Hotkeys](#hotkeys) ·
 [Uploads](#uploads) · [Updates](#updates) · [Languages](#languages) · [Building from source](#building-from-source)
 
 ## Install
@@ -75,12 +77,14 @@ true per-target **iDPS**; bosses are recognised from the game's own data and sho
 switch separates the two, and a wipe on a boss gets an entry of its own (a skull marks an attempt after
 which the boss went back to full health).
 
-### Five views, one click apart
+### Five views and three looks
 
 **Damage**, **Heal**, **Damage taken** and two **All in One** views. Switch with the mode
 chips on the live meter page (and on the meter widget while the overlay designer is open). *All in One* shows damage taken,
 healing and total side by side, *All in One Compact* keeps the familiar DPS and total columns and puts
 healing and damage taken in a small second line under the name.
+
+The live meter has three **looks**, chosen per overlay in the overlay designer: **Chips** (one chip per player, the default), **Compact** (one panel with a header, the fought boss and a dense line per player) and **Own**, where you build the rows yourself from a template (rank, name, class, damage, DPS, share, taken, heal, power, deaths and more) and keep your own list of modes; the five standard views do not apply to Own, the mode hotkey cycles your own modes there.
 
 <p align="center">
   <img src="Web-Frontend/images/features/mode-all@2x.webp" width="460" alt="All in One view: damage taken, healing and total damage side by side">
@@ -91,7 +95,7 @@ healing and damage taken in a small second line under the name.
 
 The live meter widget sits on top of Aion 2 as small chips (or a compact list) without
 taking a single click. Opacity, damage-share bars, the boss's health and damage taken per player are
-options. The compact panel can optionally let mouse clicks through to the game. The overlay only draws while the game is in front. Show the overlays and hide the window from anywhere with **Ctrl+Alt+H**.
+options. The compact panel can optionally let mouse clicks through to the game. The overlay only draws while the game is in front. Show the overlays and hide the window from anywhere with **Ctrl+Alt+F12**.
 
 Optional (**Tools → Client → General**, hide during game menus, off by default): the meter and its overlays step aside while one of the game's menus is open (map, inventory, legion, shop, Esc ...) and come back when you close it. It works by the mouse cursor: in the control mode that hides the cursor while you play, the game shows it when a menu opens; holding the show-cursor key (Alt by default) keeps the meter up so you can click it, and the overlay hotkey shows them for the menu that is open. In the classic control mode the cursor is always shown, so menus cannot be told apart; the meter notices that while you fight and simply stays up.
 
@@ -154,7 +158,7 @@ settings list every region of Verteron, Altgard and the Abyss with its pets and 
 
 An overlay lists the next events — Battlefield, the Abyss sieges (Artifact Siege), the Shugo Festival,
 the Beritra Air Raid, the Spacetime Rift and more. Pick a sound and volume per event and get reminded a
-few minutes before it starts. One switch turns all reminders on or off. The times follow the game server's UTC clock, so they are the same in every region and in summer and winter time, and are shown in your PC's time. The Abyss executor bosses (Mon, Thu, Sat) and Guardian Lord Nahma (Fri, Sun) are listed too, and there are ten notification sounds to choose from.
+few minutes before it starts. One switch turns all reminders on or off. The times follow the game server's UTC clock, so they are the same in every region and in summer and winter time, and are shown in your PC's time. The Abyss executor bosses (Mon, Thu, Sat) and Guardian Lord Nahma (Fri, Sun) are listed too, and there are eleven notification sounds to choose from.
 
 <p align="center">
   <img src="Web-Frontend/images/features/timetable@2x.webp" width="380" alt="Timetable settings with a sound and volume per event">
@@ -198,11 +202,28 @@ One transparent frame with up to three elements, each of which you place and siz
 - **Boss cast bar:** the moment a boss starts a skill, its name, a bar that runs down with the time left, and whom it is aimed at (you in red). A skill that has hit several players is marked **AREA**; **LETHAL** means the highest hit you took from it so far is at least your current health. The meter learns each skill (area or not, when its damage lands) and remembers it between sessions.
 - **Target of the target:** one block that moves, resizes and scales as a whole, with parts you can also place on their own inside it. If the target you selected with Tab is itself aiming at someone, you see who: a boss with its picture and name, a player with the class emblem and name. The **healer bar** (optional) adds that target's health bar and its debuffs (or buffs) to the block.
 
-Arrange it in the overlay designer (**Ctrl+Alt+D**): drag an element's body to move it, pull its edges to resize it, pull its corner to scale it; the grip at the bottom right of the whole frame scales all elements together. Locked, it is click-through and only shows while the game is in front. The chosen Windows voice can also **announce boss casts** by voice (with or without the skill name, at you, at everyone, lethal), even with the overlay switched off while Aion is in front; the settings have example sentences to listen to. The *overlays shown / hidden* hotkey (**Ctrl+Alt+H**) shows and hides it together with the others.
+Arrange it in the overlay designer (**Ctrl+Alt+D**): drag an element's body to move it, pull its edges to resize it, pull its corner to scale it; the grip at the bottom right of the whole frame scales all elements together. Locked, it is click-through and only shows while the game is in front. The chosen Windows voice can also **announce boss casts** by voice (with or without the skill name, at you, at everyone, lethal), even with the overlay switched off while Aion is in front; the settings have example sentences to listen to. The *overlays shown / hidden* hotkey (**Ctrl+Alt+F12**) shows and hides it together with the others.
 
 <p align="center">
   <img src="Web-Frontend/images/features/combat-overlay@2x.webp" width="480" alt="The boss fight overlay: two boss casts with a time bar and the target of the target block with picture, name, health bar and debuffs">
 </p>
+
+### More in the toolbox
+
+- **Skill Assist:** your own skills as circles with cooldown rings (times are estimates, marked `~`), the follow-up skills the game has just opened and the effects on you, as a window, widget or overlay.
+- **Dummy test:** a timed damage test at a training dummy (default 2:00, the clock starts at your first hit). Runs are kept, can be compared side by side, and the tool estimates whether a difference is real or noise (95 % range) and what a skill level is worth.
+- **Gear calculator (Best in Slot):** rates every piece you wear from S+ to F, shows the best item for your race, class and slot, the soul binding lines with the chance of each line at that level, the Philosopher's Stone line and the craft chain to the best item. It only reads; stone recommendations follow later.
+- **Week points planner:** the weekly season-mission points against the reward steps and a plan for the time you have before the weekly reset, by points per minute.
+- **Ludra guide:** names each attack of Eternal Ludra and what to do, with a forecast of the next ones (Ludra is the only boss with a guide so far).
+- **PvP alert (Abyss):** a sound when the first enemy comes into view and one when an enemy targets you. Audio only.
+- **Compare players:** two or more players side by side from live sessions, saved files or a public fight, skills ordered by the gap to the first player.
+- **Last instance, Killed by, debuffs:** the boss fights of your last instance with links to copy for chat or Discord, a view of who killed you with which skill, and the debuffs on your group and on yourself with countdowns.
+- **Pet tracker and Hidden Cube tracking:** the map, the pet settings (every region with your pet level, a Rare tab), the pet level overlay and the farm map show which pets you still miss and where to get them. Hidden Cubes can be marked on the map; a proximity sound beeps faster the closer you get, with an arrival chime and an out-of-range tone, and the checklist counts your Hidden Cube keys.
+- **Pet level and farm map:** target a monster to see its pet and your level; the farm map works out where to farm your missing pets next (Verteron, Altgard, Lower and Outer Abyss).
+- **Design editor and 11 themes:** live preview, colours for every part, one bar colour or one per class, export and import.
+- **Hotkey overlay**, a **feedback window** (optional encrypted recording that only the developer can read) and a first-start **wizard**. If you decline the privacy policy the program runs in a restricted mode: nothing is uploaded and only the damage list and a few planning tools stay.
+
+The complete, checked list of every feature is in [FEATURES.md](FEATURES.md).
 
 ### Loot, attributes and the daily checklist
 
@@ -252,7 +273,7 @@ during a pause are skipped for good, so resuming never replays a fight you sat o
 
 - **Copy** puts a one-line, chat-ready ranking on the clipboard (`Name 1.234.567 (890), …`); **Copy All**
   gives you a Discord markdown table.
-- Appearance is set under **Tools → Client → General**: theme (dark/light), font size, language, start with Windows; each overlay's look and opacity are set in the overlay designer.
+- Appearance is set under **Tools → Client → General**: one of 11 themes (or your own design in the design editor), font size, language, start with Windows; each overlay's look and opacity are set in the overlay designer.
 - Your settings survive a crash: the settings file is written in one go, and a copy of the last start is kept next to it. If the file is ever damaged, that copy is restored (the damaged file is kept beside it). **Tools → Client → System → Reset all settings to defaults** asks twice and can be undone for 30 seconds; your upload and privacy choices, the update check and your character stay as they are.
 
 <p align="center">
@@ -269,7 +290,7 @@ which cannot work because Aion 2's chat is not readable from the network stream.
 | Default | Action |
 |---|---|
 | **Ctrl+Alt+D** | Overlay designer |
-| **Ctrl+Alt+H** | Overlays shown / hidden (the window goes away and the overlays stand, or the window is back and they are gone) |
+| **Ctrl+Alt+F12** | Overlays shown / hidden (the window goes away and the overlays stand, or the window is back and they are gone) |
 | **Ctrl+Alt+P** | Pause / resume |
 | **Ctrl+Alt+X** | Clear the session |
 | **Ctrl+Alt+U** | Upload boss damage |

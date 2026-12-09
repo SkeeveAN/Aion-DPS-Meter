@@ -35,6 +35,8 @@
 - Passif : capture de paquets uniquement, aucune lecture de la mémoire, aucune injection, aucune donnée de jeu envoyée au jeu
 - Gratuit, open source (MIT) et se met à jour tout seul
 
+**Toutes les fonctions en une liste :** [FEATURES.md](FEATURES.md) (aussi en ligne sur [aiondps.com/features](https://aiondps.com/features) et en texte brut pour les assistants IA sur [aiondps.com/llms-full.txt](https://aiondps.com/llms-full.txt)).
+
 Fonctionne avec la version mondiale d'AION 2 : toutes les régions lancées par NCSOFT le 5 octobre 2026. La Corée et Taïwan ont quelques versions d'avance, la reconnaissance des compétences peut donc y être incomplète.
 
 Un compteur de dégâts/soins et une boîte à outils pour **Aion 2**. Il lit le trafic réseau du jeu sur votre machine
@@ -47,7 +49,7 @@ version plus récente existe et peut être désactivée ; voir [Mises à jour](#
 
 ## Sommaire
 
-[Installation](#installation) · [Ce qu'il fait](#ce-quil-fait) · [Utilisation](#utilisation) · [Raccourcis clavier](#raccourcis-clavier) ·
+[Installation](#installation) · [Ce qu'il fait](#ce-quil-fait) · [Toutes les fonctions](FEATURES.md) · [Utilisation](#utilisation) · [Raccourcis clavier](#raccourcis-clavier) ·
 [Envois](#envois) · [Mises à jour](#mises-à-jour) · [Langues](#langues) · [Compiler depuis les sources](#compiler-depuis-les-sources)
 
 ## Installation
@@ -76,12 +78,14 @@ entre le DPS global et l'**iDPS** réel par cible ; les boss sont reconnus à pa
 par leur nom. Un commutateur **JcE/JcJ** sépare les deux, et un wipe sur un boss a sa propre entrée (un crâne
 marque une tentative après laquelle le boss a retrouvé toute sa vie).
 
-### Cinq vues, à un clic d'écart
+### Cinq vues et trois styles
 
 **Dégâts**, **Soins**, **Dégâts reçus** et deux vues **Tout en un**. Changez avec les pastilles
 de mode de la page du meter en direct (et du widget du meter pendant que le concepteur d'overlays est ouvert). *Tout en un* affiche côte à côte dégâts
 reçus, soins et total ; *All in One Compact* garde les colonnes DPS et total habituelles et place les soins et les
 dégâts reçus dans une petite seconde ligne sous le nom.
+
+Le meter en direct a trois **styles**, choisis par overlay dans le concepteur d'overlays : **Pastilles** (une pastille par joueur, par défaut), **Compact** (un seul panneau avec un en-tête, le boss combattu et une ligne dense par joueur) et **Perso**, où vous construisez vous-même les lignes à partir d'un modèle (rang, nom, classe, dégâts, DPS, part, dégâts reçus, soins, puissance, morts et plus) et gardez votre propre liste de modes ; les cinq vues standard ne s'appliquent pas à Perso, le raccourci de mode fait défiler vos propres modes.
 
 <p align="center">
   <img src="Web-Frontend/images/features/mode-all@2x.webp" width="460" alt="Vue Tout en un : dégâts reçus, soins et dégâts totaux côte à côte">
@@ -92,7 +96,7 @@ dégâts reçus dans une petite seconde ligne sous le nom.
 
 Le widget du meter en direct se pose sur Aion 2 en petites pastilles (ou en liste compacte) sans intercepter
 le moindre clic. Opacité, barres de part de dégâts, vie du boss et dégâts reçus par joueur sont des options.
-Le panneau compact peut, en option, laisser passer les clics de la souris vers le jeu. L'overlay ne s'affiche que lorsque le jeu est au premier plan. Affichez les overlays et masquez la fenêtre de n'importe où avec **Ctrl+Alt+H**.
+Le panneau compact peut, en option, laisser passer les clics de la souris vers le jeu. L'overlay ne s'affiche que lorsque le jeu est au premier plan. Affichez les overlays et masquez la fenêtre de n'importe où avec **Ctrl+Alt+F12**.
 
 Facultatif (**Outils → Client → Général**, masquer pendant les menus du jeu, désactivé par défaut) : le compteur et ses overlays s'effacent tant qu'un menu du jeu est ouvert (carte, inventaire, légion, boutique, Échap ...) et reviennent quand tu le fermes. Cela repose sur le curseur de la souris : dans le mode de contrôle qui masque le curseur pendant que tu joues, le jeu l'affiche à l'ouverture d'un menu ; maintenir la touche d'affichage du curseur (Alt par défaut) garde le compteur visible pour que tu puisses cliquer dessus, et le raccourci des overlays les affiche pendant le menu ouvert. Dans le mode de contrôle classique, le curseur est toujours affiché, donc les menus ne se distinguent pas ; le compteur le remarque pendant le combat et reste simplement affiché.
 
@@ -157,7 +161,7 @@ au bord indiquent le pet ou la ressource la plus proche. Dans un donjon ou une i
 
 Un overlay liste les prochains événements — Champ de bataille, sièges de l'Abysse (Siège d'artefact), Fête des
 Shugo, Raid aérien de Beritra, Faille spatio-temporelle et plus. Choisissez un son et un volume par événement et
-soyez prévenu quelques minutes avant son début. Un seul commutateur active ou désactive tous les rappels. Les heures suivent l'horloge UTC du serveur de jeu : elles sont donc identiques dans toutes les régions, été comme hiver, et s'affichent à l'heure de votre PC. Les boss exécuteurs de l'Abysse (lun, jeu, sam) et le Seigneur gardien Nahma (ven, dim) sont aussi listés, et dix sons de notification sont au choix.
+soyez prévenu quelques minutes avant son début. Un seul commutateur active ou désactive tous les rappels. Les heures suivent l'horloge UTC du serveur de jeu : elles sont donc identiques dans toutes les régions, été comme hiver, et s'affichent à l'heure de votre PC. Les boss exécuteurs de l'Abysse (lun, jeu, sam) et le Seigneur gardien Nahma (ven, dim) sont aussi listés, et onze sons de notification sont au choix.
 
 <p align="center">
   <img src="Web-Frontend/images/features/timetable@2x.webp" width="380" alt="Réglages des horaires avec un son et un volume par événement">
@@ -200,11 +204,28 @@ Un cadre transparent avec jusqu'à trois éléments, que tu places et dimensionn
 - **Barre d'incantation du boss :** dès qu'un boss commence une compétence, tu vois son nom, une barre qui se vide avec le temps restant et qui elle vise (toi en rouge). Une compétence qui a touché plusieurs joueurs est marquée **ZONE** ; **MORTEL** signifie que le coup le plus fort que tu en as reçu jusqu'ici est au moins égal à ta santé actuelle. Le compteur apprend chaque compétence (de zone ou non, quand ses dégâts arrivent) et s'en souvient d'une session à l'autre.
 - **Cible de la cible :** un bloc qui se déplace, se redimensionne et se met à l'échelle d'un seul tenant, avec des éléments que tu peux aussi placer séparément à l'intérieur. Si la cible sélectionnée avec Tab vise elle-même quelqu'un, tu vois qui : un boss avec son image et son nom, un joueur avec l'emblème de classe et son nom. La **barre du soigneur** (facultative) ajoute au bloc la barre de vie de cette cible et ses debuffs (ou buffs).
 
-Organise-le dans le concepteur d'overlays (**Ctrl+Alt+D**) : fais glisser le corps d'un élément pour le déplacer, tire sur ses bords pour le redimensionner, tire sur son coin pour le mettre à l'échelle ; la poignée en bas à droite de tout le cadre met tous les éléments à l'échelle ensemble. Verrouillé, il laisse passer les clics et ne s'affiche que lorsque le jeu est au premier plan. La voix Windows choisie peut aussi **annoncer les incantations de boss** à voix haute (avec ou sans le nom de la compétence, vers toi, vers tout le monde, mortelle), même avec l'overlay désactivé tant qu'Aion est au premier plan ; les paramètres proposent des phrases d'exemple à écouter. Le raccourci *overlays affichés / masqués* (**Ctrl+Alt+H**) l'affiche et le masque avec les autres.
+Organise-le dans le concepteur d'overlays (**Ctrl+Alt+D**) : fais glisser le corps d'un élément pour le déplacer, tire sur ses bords pour le redimensionner, tire sur son coin pour le mettre à l'échelle ; la poignée en bas à droite de tout le cadre met tous les éléments à l'échelle ensemble. Verrouillé, il laisse passer les clics et ne s'affiche que lorsque le jeu est au premier plan. La voix Windows choisie peut aussi **annoncer les incantations de boss** à voix haute (avec ou sans le nom de la compétence, vers toi, vers tout le monde, mortelle), même avec l'overlay désactivé tant qu'Aion est au premier plan ; les paramètres proposent des phrases d'exemple à écouter. Le raccourci *overlays affichés / masqués* (**Ctrl+Alt+F12**) l'affiche et le masque avec les autres.
 
 <p align="center">
   <img src="Web-Frontend/images/features/combat-overlay@2x.webp" width="480" alt="L'overlay de combat de boss : deux incantations de boss avec barre de temps et le bloc « Cible de la cible » avec image, nom, barre de vie et debuffs">
 </p>
+
+### Plus dans la boîte à outils
+
+- **Assistant de compétences :** vos propres compétences sous forme de cercles avec anneaux de recharge (les durées sont des estimations, marquées `~`), les compétences enchaînées que le jeu vient d'ouvrir et les effets sur vous, en fenêtre, widget ou overlay.
+- **Test sur mannequin :** un test de dégâts chronométré sur un mannequin d'entraînement (2:00 par défaut, le chrono démarre à votre premier coup). Les séries sont conservées, peuvent être comparées côte à côte, et l'outil estime si une différence est réelle ou du bruit (intervalle à 95 %) et ce que vaut un niveau de compétence.
+- **Calculateur d'équipement (Best in Slot) :** note chaque pièce portée de S+ à F, montre le meilleur objet pour votre race, classe et emplacement, les lignes de lien d'âme avec la chance de chaque ligne à ce niveau, la ligne de la Pierre philosophale et la chaîne de craft jusqu'au meilleur objet. Il ne fait que lire ; les recommandations de pierres suivront.
+- **Planificateur des points de la semaine :** les points hebdomadaires des missions de saison face aux paliers de récompense et un plan pour le temps dont vous disposez avant la réinitialisation hebdomadaire, par points par minute.
+- **Guide de Ludra :** nomme chaque attaque de Ludra éternelle et ce qu'il faut faire, avec une prévision des suivantes (Ludra est pour l'instant le seul boss avec un guide).
+- **Alerte PvP (Abysse) :** un son quand le premier ennemi entre dans le champ de vision et un autre quand un ennemi vous cible. Audio uniquement.
+- **Comparer les joueurs :** deux joueurs ou plus côte à côte à partir de sessions en direct, de fichiers enregistrés ou d'un combat public, compétences classées selon l'écart avec le premier joueur.
+- **Dernière instance, Tué par, débuffs :** les combats de boss de votre dernière instance avec des liens à copier pour le chat ou Discord, une vue de qui vous a tué avec quelle compétence, et les débuffs de votre groupe et de vous-même avec décomptes.
+- **Suivi des pets et des cubes cachés :** la carte, les réglages des pets (chaque région avec votre niveau de pet, plus un onglet **Rares**), l'overlay du niveau de pet et la carte de farm montrent quels pets vous manquent encore et où les obtenir. Les cubes cachés peuvent être marqués sur la carte ; un son de proximité bipe de plus en plus vite à mesure que vous approchez, avec un signal d'arrivée et un son hors de portée, et la checklist compte vos clés de cube caché.
+- **Niveau de pet et carte de farm :** ciblez un monstre pour voir son pet et votre niveau ; la carte de farm calcule où farmer ensuite vos pets manquants (Verteron, Altgard, Abysse inférieur et extérieur).
+- **Éditeur de thème et 11 thèmes :** aperçu en direct, couleurs pour chaque élément, une couleur de barre ou une par classe, export et import.
+- **Overlay des raccourcis**, une **fenêtre de retour** (enregistrement chiffré optionnel que seul le développeur peut lire) et un **assistant** de premier démarrage. Si vous refusez la politique de confidentialité, le programme fonctionne en mode restreint : rien n'est envoyé et seuls la liste des dégâts et quelques outils de planification restent.
+
+La liste complète et vérifiée de toutes les fonctions se trouve dans [FEATURES.md](FEATURES.md).
 
 ### Butin, attributs et checklist quotidienne
 
@@ -254,7 +275,7 @@ pendant une pause sont perdus, la reprise ne rejoue donc jamais un combat que vo
 
 - **Copy** place un classement d'une ligne, prêt pour le chat, dans le presse-papiers (`Nom 1.234.567 (890), …`) ;
   **Copy All** donne un tableau Markdown pour Discord.
-- L'apparence se règle sous **Outils → Client → Général** : thème (sombre/clair), taille de police, langue, démarrage avec Windows ; l'aspect et l'opacité de chaque overlay se règlent dans le concepteur d'overlays.
+- L'apparence se règle sous **Outils → Client → Général** : l'un des 11 thèmes (ou votre propre design dans l'éditeur de thème), taille de police, langue, démarrage avec Windows ; l'aspect et l'opacité de chaque overlay se règlent dans le concepteur d'overlays.
 - Vos réglages survivent à un plantage : le fichier de réglages est écrit en une seule fois, et une copie du dernier démarrage est conservée à côté. Si le fichier est un jour endommagé, cette copie est restaurée (le fichier endommagé est conservé à côté). **Outils → Client → Système → Réinitialiser tous les réglages** demande confirmation deux fois et peut être annulé pendant 30 secondes ; vos choix d'envoi et de confidentialité, la vérification des mises à jour et votre personnage restent tels quels.
 
 <p align="center">
@@ -271,7 +292,7 @@ commandes de chat, qui ne peuvent pas fonctionner car le chat d'Aion 2 n'est pas
 | Par défaut | Action |
 |---|---|
 | **Ctrl+Alt+D** | Concepteur d'overlays |
-| **Ctrl+Alt+H** | Overlays affichés / masqués (la fenêtre disparaît et les overlays restent, ou la fenêtre revient et ils disparaissent) |
+| **Ctrl+Alt+F12** | Overlays affichés / masqués (la fenêtre disparaît et les overlays restent, ou la fenêtre revient et ils disparaissent) |
 | **Ctrl+Alt+P** | Pause / reprise |
 | **Ctrl+Alt+X** | Vider la session |
 | **Ctrl+Alt+U** | Envoyer les dégâts du boss |
