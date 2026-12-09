@@ -64,6 +64,10 @@ for f in "$DB_FILE" "$DB_FILE-wal"; do
   [[ -f "$f" ]] && ionice -c3 nice -n 19 dd if="$f" of=/dev/null bs=4M status=none || true
 done
 
+# Read the code of the new version into the file cache the same way (build the server once, start nothing): the restart then does not wait for the disk.
+echo "==> Lade den Code vor (das alte Backend laeuft weiter)..."
+su - "$SERVICE_USER" -s /bin/bash -c "cd '$REPO_DIR/Backend' && ionice -c3 nice -n 19 ./node_modules/.bin/tsx src/warmup.ts" >/dev/null 2>&1 || true
+
 echo "==> Starte Service neu..."
 systemctl restart "$SERVICE_NAME"
 sleep 2
