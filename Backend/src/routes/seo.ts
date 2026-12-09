@@ -54,6 +54,71 @@ export async function seoRoutes(app: FastifyInstance) {
     ].join("\n");
   });
 
+  // security.txt (RFC 9116): where to report a vulnerability. Expires is moved forward on every request (a file that
+  // says it expired is treated as abandoned); it stays under a year, as the RFC asks.
+  const securityContact = process.env.SECURITY_CONTACT ?? "mailto:security@aiondps.com";
+  const abuseContact = process.env.ABUSE_CONTACT ?? "mailto:abuse@aiondps.com";
+  app.get("/.well-known/security.txt", async (_request, reply) => {
+    const expires = new Date(Date.now() + 300 * 24 * 3600 * 1000);
+    expires.setUTCHours(0, 0, 0, 0);
+    reply.type("text/plain; charset=utf-8").header("Cache-Control", "public, max-age=3600");
+    return [
+      "# Found a security problem in the Aion DPS website or client? Please tell us privately before you make it public.",
+      `Contact: ${securityContact}`,
+      `Expires: ${expires.toISOString()}`,
+      "Preferred-Languages: en, de",
+      `Canonical: ${env.BASE_URL}/.well-known/security.txt`,
+      "",
+    ].join("\n");
+  });
+
+  // Where to report abuse (spam, misuse of the feedback form or of the uploads). Not an RFC: a plain text note next to security.txt.
+  app.get("/.well-known/abuse.txt", async (_request, reply) => {
+    reply.type("text/plain; charset=utf-8").header("Cache-Control", "public, max-age=3600");
+    return [
+      "# Abuse of the Aion DPS website, its feedback form or its upload interface: please write to",
+      `Contact: ${abuseContact}`,
+      "Preferred-Languages: en, de",
+      "",
+    ].join("\n");
+  });
+
+  // Search from the browser's address bar: players are found by name.
+  app.get("/opensearch.xml", async (_request, reply) => {
+    reply.type("application/opensearchdescription+xml; charset=utf-8").header("Cache-Control", "public, max-age=86400");
+    return [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/" xmlns:moz="http://www.mozilla.org/2006/browser/search/">',
+      "  <ShortName>Aion DPS</ShortName>",
+      "  <Description>Search AION 2 players on Aion DPS</Description>",
+      "  <InputEncoding>UTF-8</InputEncoding>",
+      `  <Image width="48" height="48" type="image/png">${env.BASE_URL}/favicon-48x48.png</Image>`,
+      `  <Url type="text/html" method="get" template="${env.BASE_URL}/search?q={searchTerms}"/>`,
+      `  <moz:SearchForm>${env.BASE_URL}/</moz:SearchForm>`,
+      "</OpenSearchDescription>",
+      "",
+    ].join("\n");
+  });
+
+  // Web app manifest: name, colours and icons when the site is added to a home screen or bookmarked as an app.
+  app.get("/site.webmanifest", async (_request, reply) => {
+    reply.type("application/manifest+json; charset=utf-8").header("Cache-Control", "public, max-age=86400");
+    return JSON.stringify({
+      name: "Aion DPS - Daevas Power Suite",
+      short_name: "Aion DPS",
+      description: "Free open-source AION 2 companion app: live DPS meter, boss leaderboards and character profiles.",
+      start_url: "/",
+      scope: "/",
+      display: "minimal-ui",
+      background_color: "#1e1e24",
+      theme_color: "#1e1e24",
+      icons: [
+        { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+        { src: "/logo.png", sizes: "256x256", type: "image/png" },
+      ],
+    });
+  });
+
   // Link-preview picture of one fight (og:image of /encounters/:id). ?lang= only changes the boss and
   // instance names and the number format - the rest of the picture is icons and numbers.
   app.get<{ Params: { file: string }; Querystring: { lang?: string } }>("/og/encounters/:file", async (request, reply) => {
