@@ -966,5 +966,9 @@
  "the pet shop list closes when the player crafts, uses an item, deals damage or keeps the mouse cursor hidden for a while, not only when walking away from the shop (it stayed over the game while crafting, in the marketplace and in the open world)": {
   "en": "Pet shop list closes when you craft, fight or use items",
   "de": "Pet-Shop-Liste schließt sich beim Craften, Kämpfen oder Benutzen von Gegenständen"
+ },
+ "Item names: the 14 new items of the patch of 9 December (Lazy Day Pajamas and fruit skins, Sweet Dreamy Cloud Wings, Goodnight Teddy Bear pet, usage ticket chest) and 102 texts the client changed (mostly French)": {
+  "en": "New item names of the 9 December patch",
+  "de": "Neue Item-Namen des Patches vom 9. Dezember"
  }
 }

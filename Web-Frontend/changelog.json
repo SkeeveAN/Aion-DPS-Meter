@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-09",
+  "items": [
+   {
+    "text": "Item names: the 14 new items of the patch of 9 December (Lazy Day Pajamas and fruit skins, Sweet Dreamy Cloud Wings, Goodnight Teddy Bear pet, usage ticket chest) and 102 texts the client changed (mostly French)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-09"
+   }
+  ]
+ },
+ {
   "version": "2.9.4",
   "date": "2026-12-08",
   "items": [
