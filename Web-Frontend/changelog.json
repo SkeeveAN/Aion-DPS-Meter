@@ -47,6 +47,21 @@
      "Database"
     ],
     "date": "2026-12-09"
+   },
+   {
+    "text": "Backend: the archive job's question whether gzips are left in the uploads table is answered from a small index (without it the whole table was read: 60 seconds in the backend itself after a start)",
+    "areas": [
+     "Backend",
+     "Database"
+    ],
+    "date": "2026-12-09"
+   },
+   {
+    "text": "Backend deploy: the code of the new version is read into the file cache before the restart (a cold start read the files one by one: 20 seconds and more of downtime)",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-09"
    }
   ]
  },
