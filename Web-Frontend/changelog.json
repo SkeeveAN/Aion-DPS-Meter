@@ -31,6 +31,14 @@
      "Database"
     ],
     "date": "2026-12-09"
+   },
+   {
+    "text": "Backend: the game-server query of the status page is answered from a narrow index (a new migration builds it once); it read the wide upload rows one by one and held the backend for a minute after every start",
+    "areas": [
+     "Backend",
+     "Database"
+    ],
+    "date": "2026-12-09"
    }
   ]
  },
