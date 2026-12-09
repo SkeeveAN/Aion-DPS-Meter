@@ -58,14 +58,8 @@ fi
 echo "==> Lese die Datenbank vor (das alte Backend laeuft weiter)..."
 DB_FILE="$REPO_DIR/Backend/data/dpsmeter.sqlite"
 for f in "$DB_FILE" "$DB_FILE-wal"; do
-  # Already in the file cache (>= 95 % resident, e.g. a second deploy shortly after the first)? Then the slow read is skipped.
-  if [[ -f "$f" ]] && command -v fincore >/dev/null 2>&1; then
-    read -r res size < <(fincore -b -n -o RES,SIZE "$f" 2>/dev/null) || true
-    if [[ -n "${size:-}" && "$size" -gt 0 && $((res * 100 / size)) -ge 95 ]]; then
-      echo "    $(basename "$f") liegt schon im Cache ($((res * 100 / size)) %), wird nicht gelesen."
-      continue
-    fi
-  fi
+  # No skip when the file is "mostly" cached: the missing few percent are scattered pages that would be read one by one at 200 IOPS during the restart (5 minutes of downtime on
+  # 2026-12-09 with 97 % cached). Read here with idle I/O priority while the old backend answers; the cached part costs seconds.
   # idle I/O class and lowest CPU priority: the old backend keeps the disk for its own requests (a plain dd took all of it, the site answered 502 for minutes)
   [[ -f "$f" ]] && ionice -c3 nice -n 19 dd if="$f" of=/dev/null bs=4M status=none || true
 done
