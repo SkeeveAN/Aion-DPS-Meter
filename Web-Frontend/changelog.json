@@ -9,6 +9,14 @@
      "Client"
     ],
     "date": "2026-12-09"
+   },
+   {
+    "text": "Backend deploy: the database is only read into the file cache when it is not already there (a second deploy shortly after the first no longer waits several minutes for the read)",
+    "areas": [
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-09"
    }
   ]
  },
