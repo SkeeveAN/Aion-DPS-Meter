@@ -62,6 +62,13 @@
      "Backend"
     ],
     "date": "2026-12-09"
+   },
+   {
+    "text": "Backend: dropping the old payloads of profile-only uploads runs once a night instead of with every six-hourly run (it looked through all of them: 60 seconds in the backend itself after a start)",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-09"
    }
   ]
  },
