@@ -23,6 +23,14 @@
      "Backend"
     ],
     "date": "2026-12-09"
+   },
+   {
+    "text": "Backend: database statements that take longer than a quarter of a second are written to the log with their text (to find what holds the site for a minute after a restart)",
+    "areas": [
+     "Backend",
+     "Database"
+    ],
+    "date": "2026-12-09"
    }
   ]
  },
