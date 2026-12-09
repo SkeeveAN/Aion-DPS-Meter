@@ -630,7 +630,8 @@ export const uploads = sqliteTable(
     receivedAtIdx: index("uploads_received_at_ip_idx").on(table.receivedAt, table.ipHash),
     statusIdx: index("uploads_status_idx").on(table.status),
     serverStatusIdx: index("uploads_server_status_ip_idx").on(table.serverId, table.status, table.ipHash),
-    gameServerIdx: index("uploads_game_server_idx").on(table.gameServer, table.clientServerId).where(sql`game_server is not null`),
+    // Carries received_at too, so the status page's "last 14 days" query is answered from the index alone (0084).
+    gameServerIdx: index("uploads_game_server_recent_idx").on(table.gameServer, table.clientServerId, table.receivedAt).where(sql`game_server is not null`),
   }),
 );
 
