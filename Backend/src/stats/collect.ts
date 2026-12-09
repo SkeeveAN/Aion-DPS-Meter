@@ -4,8 +4,6 @@ import { env } from "../env.js";
 import { splitConquest } from "../../../Web-Frontend/game-data.js";
 import { factionOfServerName } from "../factions.js";
 import { nameOf } from "../content/aion2Servers.js";
-import { lastReport } from "../ncReference.js";
-import { requestsLastHour } from "../portraitService.js";
 
 type Row = Record<string, number | string | null>;
 const all = (sql: string, ...params: unknown[]) => sqlite.prepare(sql).all(...params) as Row[];
@@ -220,9 +218,12 @@ export function privateStats() {
 
 const esc = (v: string) => v.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, " ");
 
-/** Prometheus text exposition of the operator numbers. */
-export function metricsText(): string {
-  const p = privateStats();
+export type PrivateStats = ReturnType<typeof privateStats>;
+/** What the metrics need besides the database: state of this process (the last check against NC's lists, the requests towards NC). -1 = not checked yet. */
+export type ProcessGauges = { serverProblems: number; classProblems: number; ncRequestsLastHour: number };
+
+/** Prometheus text exposition of the operator numbers (pure: the numbers come in, nothing is counted here). */
+export function metricsTextFor(p: PrivateStats, g: ProcessGauges): string {
   const out: string[] = [];
   const metric = (name: string, help: string, type: "gauge" | "counter", samples: [Record<string, string> | null, number][]) => {
     out.push(`# HELP ${name} ${help}`, `# TYPE ${name} ${type}`);
@@ -247,10 +248,10 @@ export function metricsText(): string {
   metric("aiondps_own_profile_parts", "Own-client profiles that carry gear, skills or Daevanion data.", "gauge", [[{ part: "gear" }, p.ownProfileCompleteness.gear], [{ part: "skills" }, p.ownProfileCompleteness.skills], [{ part: "daevanion" }, p.ownProfileCompleteness.daevanion]]);
   metric("aiondps_bot_downloads_total", "Download clicks recognised as bots.", "counter", [[null, p.botDownloads]]);
   metric("aiondps_nc_reference_problems", "Differences between our server/class tables and NC's official lists at the last daily check (see ncReference.ts); -1 = not checked yet.", "gauge", [
-    [{ kind: "servers" }, lastReport ? lastReport.serverProblems.length : -1],
-    [{ kind: "classes" }, lastReport ? lastReport.classProblems.length : -1],
+    [{ kind: "servers" }, g.serverProblems],
+    [{ kind: "classes" }, g.classProblems],
   ]);
-  metric("aiondps_nc_requests_last_hour", "Requests towards NC's character pages in the last hour (the hourly budget is NC_BUDGET_PER_HOUR, default 1000 for the background sweep).", "gauge", [[null, requestsLastHour()]]);
+  metric("aiondps_nc_requests_last_hour", "Requests towards NC's character pages in the last hour (the hourly budget is NC_BUDGET_PER_HOUR, default 1000 for the background sweep).", "gauge", [[null, g.ncRequestsLastHour]]);
   metric("aiondps_profiles", "Player profiles by source (self = own client, seen = seen in a group, nc = built from NC's character page).", "gauge", [[{ source: "self" }, p.ownProfiles], [{ source: "seen" }, p.seenProfiles], [{ source: "nc" }, p.ncProfiles]]);
   metric("aiondps_encounters_total", "Boss fights stored.", "counter", [[null, p.encounters]]);
   metric("aiondps_uploads_total", "Uploads received, by status.", "counter", Object.entries(p.uploadStatus).map(([s, n]) => [{ status: s }, n]));

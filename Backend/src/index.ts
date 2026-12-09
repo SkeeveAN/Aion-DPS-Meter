@@ -3,6 +3,7 @@ import { env } from "./env.js";
 import { startStatusProbe } from "./status/serverStatus.js";
 import { startEnrichSweep, startMatchSweep } from "./ncMatch.js";
 import { startNcGateSweep } from "./ncGate.js";
+import { startStatsService } from "./stats/statsService.js";
 import { startCrowdSweep } from "./crowdResolve.js";
 import { startReferenceCheck } from "./ncReference.js";
 import { startAnnouncements } from "./announcements.js";
@@ -24,6 +25,7 @@ async function main() {
   startPatchnotes();
   startTwitchDrops();
   startMatchmaking();
+  startStatsService();
   // The list of the data files is built (walking thousands of files) shortly after the start, not by the first client that asks.
   setTimeout(() => {
     try {
