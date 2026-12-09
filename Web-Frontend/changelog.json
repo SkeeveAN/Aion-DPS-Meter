@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.9.5",
   "date": "2026-12-09",
   "items": [
    {
@@ -15,6 +15,27 @@
     "areas": [
      "Website",
      "Backend"
+    ],
+    "date": "2026-12-09"
+   },
+   {
+    "text": "Website: security.txt, abuse.txt, opensearch.xml and a web manifest under their usual addresses (contact security@aiondps.com and abuse@aiondps.com)",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-09"
+   },
+   {
+    "text": "Website and READMEs: the complete list of every feature (FEATURES.md, also at aiondps.com/llms-full.txt for AI assistants), humans.txt and llms.txt, six new cards on the features page (gear calculator, Ludra guide, PvP alert, player comparison, last instance with killed-by and debuffs, the plain-text list), the public statistics page in all ten languages, the overlay hotkey Ctrl+Alt+F12 in all texts",
+    "areas": [
+     "Website"
+    ],
+    "date": "2026-12-09"
+   },
+   {
+    "text": "the hotkey that shows and hides the overlays is now Ctrl+Alt+F12 (an old Ctrl+Alt+H is moved over once), the 13 old hotkeys that did nothing are gone from the settings, the settings window follows the chosen theme and all eleven themes are offered (Light is a light grey now), the green dots in the side bar show on light themes, the pet settings list keeps pets without a spawn point (they are in the shop list), the vulnerable SQLite library is replaced by a fixed one, and the unused PvP index code is removed",
+    "areas": [
+     "Client"
     ],
     "date": "2026-12-09"
    }

@@ -970,5 +970,9 @@
  "Item names: the 14 new items of the patch of 9 December (Lazy Day Pajamas and fruit skins, Sweet Dreamy Cloud Wings, Goodnight Teddy Bear pet, usage ticket chest) and 102 texts the client changed (mostly French)": {
   "en": "New item names of the 9 December patch",
   "de": "Neue Item-Namen des Patches vom 9. Dezember"
+ },
+ "the hotkey that shows and hides the overlays is now Ctrl+Alt+F12 (an old Ctrl+Alt+H is moved over once), the 13 old hotkeys that did nothing are gone from the settings, the settings window follows the chosen theme and all eleven themes are offered (Light is a light grey now), the green dots in the side bar show on light themes, the pet settings list keeps pets without a spawn point (they are in the shop list), the vulnerable SQLite library is replaced by a fixed one, and the unused PvP index code is removed": {
+  "en": "New overlay hotkey Ctrl+Alt+F12, all 11 themes, old hotkeys removed, SQLite fixed",
+  "de": "Neuer Overlay-Hotkey Strg+Alt+F12, alle 11 Themes, alte Hotkeys weg, SQLite behoben"
  }
 }
