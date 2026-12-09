@@ -39,6 +39,14 @@
      "Database"
     ],
     "date": "2026-12-09"
+   },
+   {
+    "text": "Backend: three more narrow indexes for what runs right after a start (client versions of the last 30 days, players per status, the queue of the archive job): each of these read the wide rows one by one on a cold start, up to 50 seconds",
+    "areas": [
+     "Backend",
+     "Database"
+    ],
+    "date": "2026-12-09"
    }
   ]
  },
