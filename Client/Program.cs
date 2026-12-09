@@ -1794,7 +1794,7 @@ internal static class Program
         var window = new Ui.LootOverlayWindow();
         window.Render(overlay.Caption, overlay.Lines);
         var overlayContent = window.DetachBody()!;
-        var page = new Ui.ModulePage(Ui.LocalizationManager.Instance["Main.MenuTools.Loot"], new Ui.LootPage(), s => true, (s, v) => { }, s => "Ctrl+Alt+L", () => { }, () => { }, s => { });
+        var page = new Ui.ModulePage(Ui.LocalizationManager.Instance["Main.MenuTools.Loot"], new Ui.LootPage(), s => true, (s, v) => { }, () => { }, s => { });
         var root = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Vertical, Width = 860 };
         var host = new System.Windows.Controls.Border { Width = 860, Height = 460, Child = page, Background = (System.Windows.Media.Brush)app.Resources["Brush.Window"] ?? System.Windows.Media.Brushes.Black };
         root.Children.Add(host);
@@ -2247,7 +2247,7 @@ internal static class Program
         Ui.ThemeManager.Apply(app, settings);
         Ui.AppCore.Headless = true;
         var loc = Ui.LocalizationManager.Instance;
-        var window = Ui.ThemedMessageBox.Build(null, string.Format(loc["Main.HideUiHint"], "Ctrl+Alt+H"), loc["Main.HideUiHint.Title"], System.Windows.MessageBoxButton.OK,
+        var window = Ui.ThemedMessageBox.Build(null, string.Format(loc["Main.HideUiHint"], settings.HotkeyAllOverlays), loc["Main.HideUiHint.Title"], System.Windows.MessageBoxButton.OK,
             System.Windows.MessageBoxImage.Information, loc["Main.HideUiHint.DontShow"], null, out _);
         // in the running meter the box takes its button/combo styles from the main window; here there is none, so they come from the settings window (same look)
         var styled = new Ui.SettingsWindow(settings);
@@ -3419,7 +3419,7 @@ internal static class Program
         });
 
         var craftPage = new Ui.CraftPage(() => null);
-        var module = new Ui.ModulePage("", craftPage, s => true, (s, v) => { }, s => "Ctrl+Alt+R", () => { }, () => { }, s => { }, null, craftPage.ModeBar);
+        var module = new Ui.ModulePage("", craftPage, s => true, (s, v) => { }, () => { }, s => { }, null, craftPage.ModeBar);
         // the page inside the tools window, with its title bar and its list of tools
         var groups = Ui.ToolsWindow.Groups();
         var toolsWindow = new Ui.ToolsWindow(groups, id => id == "craft" ? new Ui.ToolPage { Content = module } : null, _ => { });

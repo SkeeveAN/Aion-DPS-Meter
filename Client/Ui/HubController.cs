@@ -1086,14 +1086,14 @@ internal sealed class HubController
             case "loot":
             {
                 var lootPage = new LootPage(sampleWhenEmpty: true);
-                var page = new ModulePage(loc["Main.MenuTools.Loot"], lootPage, s => s.ShowLootOverlay, (s, v) => s.ShowLootOverlay = v, s => s.HotkeyLoot, hotkeys, settingsPage, applied);
+                var page = new ModulePage(loc["Main.MenuTools.Loot"], lootPage, s => s.ShowLootOverlay, (s, v) => s.ShowLootOverlay = v, settingsPage, applied);
                 return new ToolPage { Content = page, Cleanup = () => { page.Stop(); lootPage.Stop(); } };
             }
 
             case "craft":
             {
                 var craftPage = new CraftPage(() => _h._liveSource?.Entities as Aion2EntityDirectory);
-                var craftModule = new ModulePage("", craftPage, s => s.ShowCraftOverlay, (s, v) => s.ShowCraftOverlay = v, s => s.HotkeyCraft, hotkeys, null, applied, null, craftPage.ModeBar);
+                var craftModule = new ModulePage("", craftPage, s => s.ShowCraftOverlay, (s, v) => s.ShowCraftOverlay = v, null, applied, null, craftPage.ModeBar);
                 return new ToolPage { Content = craftModule, Cleanup = () => { craftModule.Stop(); craftPage.Stop(); } };
             }
 
@@ -1126,14 +1126,14 @@ internal sealed class HubController
                 var networkBody = new StackPanel();
                 networkBody.Children.Add(view.DetachBody()!);
                 networkBody.Children.Add(new NetworkReportPanel());
-                var page = new ModulePage(loc["Settings.Nav.Network"], networkBody, s => s.ShowNetworkOverlay, (s, v) => s.ShowNetworkOverlay = v, s => s.HotkeyNetwork, hotkeys, settingsPage, applied);
+                var page = new ModulePage(loc["Settings.Nav.Network"], networkBody, s => s.ShowNetworkOverlay, (s, v) => s.ShowNetworkOverlay = v, settingsPage, applied);
                 return new ToolPage { Content = page, Cleanup = () => { page.Stop(); _h._network?.RemoveView(view); } };
             }
 
             case "boss" when _h._worldBoss is not null:
             {
                 var view = _h._worldBoss.CreateView();
-                var page = new ModulePage(loc["Settings.Nav.Boss"], view.DetachBody()!, s => s.ShowBossOverlay, (s, v) => s.ShowBossOverlay = v, s => s.HotkeyWorldBoss, hotkeys, settingsPage, applied);
+                var page = new ModulePage(loc["Settings.Nav.Boss"], view.DetachBody()!, s => s.ShowBossOverlay, (s, v) => s.ShowBossOverlay = v, settingsPage, applied);
                 return new ToolPage { Content = page, Cleanup = () => { page.Stop(); _h._worldBoss?.RemoveView(view); } };
             }
 
@@ -1142,7 +1142,7 @@ internal sealed class HubController
                 var view = new TimetableWindow();
                 UIElement body = view.DetachView();
                 view.Refresh();
-                var page = new ModulePage(loc["Settings.Nav.Timetable"], body, s => s.ShowTimetable, (s, v) => s.ShowTimetable = v, s => s.HotkeyTimetable, hotkeys, settingsPage, applied, view.Refresh);
+                var page = new ModulePage(loc["Settings.Nav.Timetable"], body, s => s.ShowTimetable, (s, v) => s.ShowTimetable = v, settingsPage, applied, view.Refresh);
                 return new ToolPage { Content = page, Cleanup = () => { page.Stop(); view.Close(); } };
             }
 
@@ -1158,7 +1158,7 @@ internal sealed class HubController
                     stack.Children.Add(view.DetachBody()!);
                 }
 
-                var page = new ModulePage(loc["Settings.Nav.Combat"], stack, s => s.CombatOverlayAny, (s, v) => s.ShowBossHp = s.CombatShowBossCast = s.CombatShowTargetOfTarget = v, s => s.HotkeyCombatOverlay, hotkeys, settingsPage, applied);
+                var page = new ModulePage(loc["Settings.Nav.Combat"], stack, s => s.CombatOverlayAny, (s, v) => s.ShowBossHp = s.CombatShowBossCast = s.CombatShowTargetOfTarget = v, settingsPage, applied);
                 return new ToolPage { Content = page, Cleanup = () => { page.Stop(); _h._combat?.RemoveViews(views.Select(v => v.View)); } };
             }
 
@@ -1171,7 +1171,7 @@ internal sealed class HubController
                 stack.Children.Add(map.DetachBody()!);
                 stack.Children.Add(ModulePage.Caption(loc["Settings.PetMap.CardList"]));
                 stack.Children.Add(list.DetachBody()!);
-                var page = new ModulePage(loc["Settings.Nav.PetMap"], stack, s => s.ShowPetMap, (s, v) => s.PetMapShowMap = s.PetMapShowList = v, s => s.HotkeyPetMap, hotkeys, null, applied);
+                var page = new ModulePage(loc["Settings.Nav.PetMap"], stack, s => s.ShowPetMap, (s, v) => s.PetMapShowMap = s.PetMapShowList = v, null, applied);
                 return new ToolPage
                 {
                     Content = page,
@@ -1198,7 +1198,7 @@ internal sealed class HubController
                     return null;
                 }
 
-                var page = new ModulePage(module == "petmap.pets" ? loc["Settings.Nav.Pets"] : loc["Settings.Nav.Gather"], panelBody, s => s.ShowPetMap, (s, v) => s.ShowPetMap = v, s => s.HotkeyPetMap, hotkeys, null, applied);
+                var page = new ModulePage(module == "petmap.pets" ? loc["Settings.Nav.Pets"] : loc["Settings.Nav.Gather"], panelBody, s => s.ShowPetMap, (s, v) => s.ShowPetMap = v, null, applied);
                 return new ToolPage { Content = page, Cleanup = () => { page.Stop(); panelCleanup(); } };
             }
 
@@ -1220,7 +1220,7 @@ internal sealed class HubController
                 }
 
                 Show();
-                var page = new ModulePage(loc["Settings.Nav.Stream"], stack, s => s.StreamOverlayOn, (s, v) => s.StreamOverlayOn = v, null, hotkeys, settingsPage, applied, Show);
+                var page = new ModulePage(loc["Settings.Nav.Stream"], stack, s => s.StreamOverlayOn, (s, v) => s.StreamOverlayOn = v, settingsPage, applied, Show);
                 return new ToolPage { Content = page, Cleanup = page.Stop };
             }
         }

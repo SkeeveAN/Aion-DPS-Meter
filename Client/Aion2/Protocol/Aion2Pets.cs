@@ -35,11 +35,14 @@ public static class Aion2Pets
     /// <summary>The species in the order of the pet window.</summary>
     public static readonly string[] Species = { "Cognia", "Fera", "Natura", "Varia", "Specia" };
 
-    /// <summary>The pets of one species whose monsters have spawn points on a map (the ones the pet map can show), by name in a language.</summary>
+    /// <summary>The pets of one species of the pet window, by name in a language. Pets without a spawn point on a map stay in (they can be bought in the shop); only the special pets without one are left out.</summary>
     public static IReadOnlyList<(int PetId, string Name)> MapPetsOf(string species, string language) =>
-        Data.PetSpecies.Where(kv => kv.Value == species && Data.PetsWithSpawns.Contains(kv.Key))
+        Data.PetSpecies.Where(kv => kv.Value == species && (species != "Specia" || Data.PetsWithSpawns.Contains(kv.Key)))
             .Select(kv => (kv.Key, PetName(kv.Key, language) ?? $"#{kv.Key}"))
             .OrderBy(p => p.Item2, StringComparer.CurrentCultureIgnoreCase).ToList();
+
+    /// <summary>Whether the pet's monster has a spawn point on a map; pets without one cannot be chosen for the map (the shop list shows them).</summary>
+    public static bool HasSpawn(int petId) => Data.PetsWithSpawns.Contains(petId);
 
     private sealed class Catalog
     {

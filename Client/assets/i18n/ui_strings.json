@@ -1032,18 +1032,6 @@
     "ja": "ゲームにフォーカスがあるときも含め、どこでも動作します。入力欄をクリックし、使いたい組み合わせを押してください（Ctrl、Alt、Shift、Win のいずれかが必要です）。✕ で削除します。",
     "ko": "게임에 포커스가 있을 때도 어디서나 작동합니다. 입력란을 클릭한 다음 원하는 조합을 누르세요 (Ctrl, Alt, Shift 또는 Win이 필요합니다). ✕를 누르면 삭제됩니다."
   },
-  "Settings.Hotkey.HideUi": {
-    "en": "DPS overlay",
-    "de": "DPS-Overlay",
-    "fr": "Overlay DPS",
-    "es": "Overlay de DPS",
-    "ru": "Оверлей DPS",
-    "zh": "DPS悬浮窗",
-    "zh-TW": "DPS浮動層",
-    "pt": "Overlay de DPS",
-    "ja": "DPSオーバーレイ",
-    "ko": "DPS 오버레이"
-  },
   "Settings.Hotkey.Pause": {
     "en": "Pause / resume",
     "de": "Pause / Fortsetzen",
@@ -1476,30 +1464,6 @@
     "ja": "オーバーレイにボスの HP を表示",
     "ko": "오버레이에 보스 생명력 표시"
   },
-  "Settings.Hotkey.Mode": {
-    "en": "Change DPS display mode",
-    "de": "DPS Anzeige-Modus ändern",
-    "fr": "Changer le mode d'affichage DPS",
-    "es": "Cambiar el modo de visualización DPS",
-    "ru": "Сменить режим отображения DPS",
-    "zh": "切换DPS显示模式",
-    "zh-TW": "切換DPS顯示模式",
-    "pt": "Alterar o modo de exibição do DPS",
-    "ja": "DPS表示モードを変更",
-    "ko": "DPS 표시 모드 변경"
-  },
-  "Settings.Hotkey.Mode.Tip": {
-    "en": "Each press switches to the next display mode: Damage, Healing, Damage taken, All in One, All in One +, then back to Damage.",
-    "de": "Jeder Druck wechselt zum nächsten Anzeigemodus: Schaden, Heilung, Erlittener Schaden, All in One, All in One +, danach wieder Schaden.",
-    "fr": "Chaque appui passe au mode d'affichage suivant : Dégâts, Soins, Dégâts subis, Tout en un, Tout en un +, puis retour à Dégâts.",
-    "es": "Cada pulsación cambia al siguiente modo: Daño, Curas, Daño recibido, Todo en uno, Todo en uno + y vuelta a Daño.",
-    "ru": "Каждое нажатие переключает на следующий режим: Урон, Лечение, Полученный урон, Всё вместе, Всё вместе +, затем снова Урон.",
-    "zh": "每按一次切换到下一个显示模式：伤害、治疗、承受伤害、综合、综合 +，然后回到伤害。",
-    "zh-TW": "每按一次就切換到下一個顯示模式：傷害、治療、承受傷害、All in One、All in One +，然後回到傷害。",
-    "pt": "Cada pressão alterna para o próximo modo de exibição: Dano, Cura, Dano recebido, Tudo em Um, Tudo em Um + e depois volta para Dano.",
-    "ja": "押すたびに次の表示モードに切り替わります：ダメージ、回復、被ダメージ、オールインワン、オールインワン +、そしてダメージに戻ります。",
-    "ko": "누를 때마다 다음 표시 모드로 전환됩니다: 대미지, 치유, 받은 대미지, 올인원, 올인원 +, 그리고 다시 대미지."
-  },
   "Main.HpCheck.Match": {
     "en": "HP check: {0} of the {1} HP lost counted ✓",
     "de": "LP-Prüfung: {0} der {1} verlorenen LP gezählt ✓",
@@ -1799,18 +1763,6 @@
     "pt": "A janela agora fica transparente e os cliques passam por ela até o jogo.\n\nPressione {0} para mostrá-la de novo (a tecla pode ser alterada nas configurações).",
     "ja": "ウィンドウが透明になり、クリックはゲームに通過します。\n\n再び表示するには {0} を押してください（キーは設定で変更できます）。",
     "ko": "이제 창이 투명해지며 클릭은 창을 통과해 게임으로 전달됩니다.\n\n다시 표시하려면 {0}을(를) 누르세요 (설정에서 키를 변경할 수 있습니다)."
-  },
-  "Main.HideUiHint.NoHotkey": {
-    "en": "The window now turns transparent and clicks pass through it to the game.\n\nNo key is set for showing it again: choose one in the settings (Hotkeys), or use the taskbar or tray icon.",
-    "de": "Das Fenster wird jetzt transparent, Klicks gehen hindurch ins Spiel.\n\nFür das Wiedereinschalten ist keine Taste gesetzt: Wähle eine in den Einstellungen (Tastenkürzel) oder nutze die Taskleiste bzw. das Tray-Symbol.",
-    "fr": "La fenêtre devient transparente et les clics passent vers le jeu.\n\nAucune touche n'est définie pour la réafficher : choisissez-en une dans les paramètres (Raccourcis) ou utilisez la barre des tâches ou l'icône de la zone de notification.",
-    "es": "La ventana se vuelve transparente y los clics pasan al juego.\n\nNo hay tecla para mostrarla de nuevo: elige una en los ajustes (Atajos) o usa la barra de tareas o el icono de la bandeja.",
-    "ru": "Окно станет прозрачным, клики пройдут в игру.\n\nКлавиша для возврата не задана: выберите её в настройках (Горячие клавиши) или используйте панель задач или значок в трее.",
-    "zh": "窗口将变为透明，点击会穿透到游戏。\n\n尚未设置再次显示的按键：请在设置（快捷键）中选择，或使用任务栏或托盘图标。",
-    "zh-TW": "視窗現在會變為透明，點擊會穿透到遊戲。\n\n尚未設定再次顯示的按鍵：請在設定（快速鍵）中選擇一個，或使用工作列或系統匣圖示。",
-    "pt": "A janela agora fica transparente e os cliques passam por ela até o jogo.\n\nNenhuma tecla está definida para mostrá-la de novo: escolha uma nas configurações (Atalhos de teclado) ou use a barra de tarefas ou o ícone da bandeja.",
-    "ja": "ウィンドウが透明になり、クリックはゲームに通過します。\n\n再表示用のキーが設定されていません。設定（ホットキー）でキーを選ぶか、タスクバーまたはトレイのアイコンを使用してください。",
-    "ko": "이제 창이 투명해지며 클릭은 창을 통과해 게임으로 전달됩니다.\n\n다시 표시할 키가 지정되어 있지 않습니다. 설정(단축키)에서 키를 지정하거나 작업 표시줄 또는 트레이 아이콘을 사용하세요."
   },
   "Main.HideUiHint.DontShow": {
     "en": "Do not show this again",
@@ -2351,54 +2303,6 @@
     "pt": "Desligado: sem setas na borda do mapa para recursos fora de vista.",
     "ja": "オフ：視界外のリソースを指す矢印をマップの縁に表示しません。",
     "ko": "끔: 시야 밖 자원을 가리키는 지도 가장자리 화살표를 표시하지 않습니다."
-  },
-  "Settings.Hotkey.PetArrows": {
-    "en": "Pet arrows at the edge of the map",
-    "de": "Pet-Pfeile am Rand der Karte",
-    "fr": "Flèches des familiers au bord de la carte",
-    "es": "Flechas de mascotas en el borde del mapa",
-    "ru": "Стрелки питомцев у края карты",
-    "zh": "地图边缘的宠物箭头",
-    "zh-TW": "地圖邊緣的寵物箭頭",
-    "pt": "Setas de mascotes na borda do mapa",
-    "ja": "マップ端のペット矢印",
-    "ko": "지도 가장자리의 펫 화살표"
-  },
-  "Settings.Hotkey.GatherArrows": {
-    "en": "Gathering arrows at the edge of the map",
-    "de": "Sammel-Pfeile am Rand der Karte",
-    "fr": "Flèches de collecte au bord de la carte",
-    "es": "Flechas de recolección en el borde del mapa",
-    "ru": "Стрелки сбора у края карты",
-    "zh": "地图边缘的采集箭头",
-    "zh-TW": "地圖邊緣的採集箭頭",
-    "pt": "Setas de coleta na borda do mapa",
-    "ja": "マップ端の採取矢印",
-    "ko": "지도 가장자리의 채집 화살표"
-  },
-  "Settings.Hotkey.WorldBoss": {
-    "en": "World boss overlay on / off",
-    "de": "Weltboss-Overlay an / aus",
-    "fr": "Overlay des boss mondiaux activé / désactivé",
-    "es": "Overlay de jefes mundiales sí / no",
-    "ru": "Оверлей мировых боссов вкл / выкл",
-    "zh": "世界首领悬浮窗 开 / 关",
-    "zh-TW": "世界首領浮動層 開 / 關",
-    "pt": "Overlay de chefes mundiais ligado / desligado",
-    "ja": "ワールドボスオーバーレイ オン / オフ",
-    "ko": "월드 보스 오버레이 켜기 / 끄기"
-  },
-  "Settings.Hotkey.PetMap": {
-    "en": "Interactive map on / off",
-    "de": "Interaktive Map an / aus",
-    "fr": "Carte interactive activée / désactivée",
-    "es": "Mapa interactivo sí / no",
-    "ru": "Интерактивная карта вкл / выкл",
-    "zh": "交互地图 开 / 关",
-    "zh-TW": "互動地圖 開 / 關",
-    "pt": "Mapa interativo ligado / desligado",
-    "ja": "インタラクティブマップ オン / オフ",
-    "ko": "인터랙티브 맵 켜기 / 끄기"
   },
   "Timetable.Always": {
     "en": "any time",
@@ -3488,6 +3392,18 @@
     "ja": "MAX",
     "ko": "최대"
   },
+  "Settings.PetMap.NoMonster": {
+    "en": "No monster",
+    "de": "Kein Monster",
+    "fr": "Aucun monstre",
+    "es": "Sin monstruo",
+    "ru": "Нет монстра",
+    "zh": "无怪物",
+    "zh-TW": "無怪物",
+    "pt": "Sem monstro",
+    "ja": "モンスターなし",
+    "ko": "몬스터 없음"
+  },
   "Settings.PetMap.Total": {
     "en": "{0} of {1} pets active",
     "de": "{0} von {1} Pets aktiv",
@@ -3630,18 +3546,6 @@
     "pt": "Mostrar este atalho no overlay de atalhos",
     "ja": "このホットキーをホットキーオーバーレイに表示",
     "ko": "이 단축키를 단축키 오버레이에 표시"
-  },
-  "HotkeyOverlay.Placeholder": {
-    "en": "No hotkeys selected",
-    "de": "Keine Hotkeys ausgewählt",
-    "fr": "Aucun raccourci choisi",
-    "es": "Ningún atajo elegido",
-    "ru": "Клавиши не выбраны",
-    "zh": "未选择快捷键",
-    "zh-TW": "未選擇任何快速鍵",
-    "pt": "Nenhum atalho selecionado",
-    "ja": "ホットキーが選択されていません",
-    "ko": "선택된 단축키 없음"
   },
   "Settings.Nav.Boss": {
     "en": "World boss",
@@ -4822,11 +4726,6 @@
     "de": "Zeilen im Overlay",
     "fr": "Lignes de l'overlay"
   },
-  "Settings.Hotkey.Network": {
-    "en": "Network overlay on / off",
-    "de": "Netzwerk-Overlay an / aus",
-    "fr": "Overlay réseau activé / désactivé"
-  },
   "Network.Row.server": {
     "en": "Server",
     "de": "Server",
@@ -5929,18 +5828,6 @@
     "ja": "「ターゲットのターゲット」ブロックに、HPバーとその効果の2つを追加します。ヒーラー向けです。対象はTabで選択したもので、カメラで選んだ対象はメーターには分かりません。",
     "ko": "‘대상의 대상’ 블록에 체력 바와 걸린 효과 두 가지를 추가합니다. 힐러용입니다. 대상은 Tab으로 선택한 대상이며, 카메라로 고른 대상은 미터가 알 수 없습니다."
   },
-  "Settings.Hotkey.Combat": {
-    "en": "Boss fight overlay on / off",
-    "de": "Boss-Kampf-Overlay an / aus",
-    "fr": "Overlay de combat de boss activé / désactivé",
-    "es": "Overlay de combate contra jefes activado / desactivado",
-    "ru": "Оверлей боя с боссом вкл. / выкл.",
-    "zh": "首领战悬浮窗 开 / 关",
-    "zh-TW": "首領戰浮動層 開 / 關",
-    "pt": "Overlay de luta de chefe ligado / desligado",
-    "ja": "ボス戦オーバーレイ オン / オフ",
-    "ko": "보스전 오버레이 켜기 / 끄기"
-  },
   "Combat.Page.SampleHint": {
     "en": "The entries below are samples until you target a boss: they only show what the display looks like. A switch that is off dims its sample.",
     "de": "Die Einträge unten sind Beispiele, bis du einen Boss ins Ziel nimmst: Sie zeigen nur, wie die Anzeige aussieht. Ist ein Schalter aus, wird sein Beispiel abgedunkelt.",
@@ -6576,18 +6463,6 @@
     "ja": "操作モード：クラシック（カーソルが常に表示）- メニューを区別できないため、この機能は働きません。",
     "ko": "조작 방식: 클래식(커서가 항상 표시됨) - 메뉴를 구분할 수 없어 꺼진 상태로 유지됩니다.",
     "zh-TW": "操作模式：經典（游標一直顯示）- 無法區分選單，因此保持關閉。"
-  },
-  "Settings.Hotkey.ShowMenu": {
-    "en": "Show overlays during this menu",
-    "de": "Overlays bei diesem Menü zeigen",
-    "fr": "Afficher les overlays pendant ce menu",
-    "es": "Mostrar overlays durante este menú",
-    "ru": "Показать оверлеи при этом меню",
-    "zh": "在此菜单中显示悬浮窗",
-    "pt": "Mostrar overlays durante este menu",
-    "ja": "このメニュー中もオーバーレイを表示",
-    "ko": "이 메뉴에서 오버레이 표시",
-    "zh-TW": "在此選單中顯示浮動層"
   },
   "Settings.Reset.Button": {
     "en": "Reset all settings to defaults",
@@ -8756,54 +8631,6 @@
     "ja": "配信 (OBS)",
     "ko": "스트리밍 (OBS)"
   },
-  "Settings.Hotkey.OnOff": {
-    "en": "Overlay on / off",
-    "de": "Overlay an / aus",
-    "fr": "Overlay activé / désactivé",
-    "es": "Overlay activado / desactivado",
-    "ru": "Оверлей вкл. / выкл.",
-    "zh": "悬浮窗 开 / 关",
-    "zh-TW": "浮動層 開 / 關",
-    "pt": "Overlay ligado / desligado",
-    "ja": "オーバーレイ オン / オフ",
-    "ko": "오버레이 켜기 / 끄기"
-  },
-  "Settings.Hotkey.Page.Map": {
-    "en": "Map on / off",
-    "de": "Karte an / aus",
-    "fr": "Carte activée / désactivée",
-    "es": "Mapa activado / desactivado",
-    "ru": "Карта вкл. / выкл.",
-    "zh": "地图 开 / 关",
-    "zh-TW": "地圖 開 / 關",
-    "pt": "Mapa ligado / desligado",
-    "ja": "マップ オン / オフ",
-    "ko": "지도 켜기 / 끄기"
-  },
-  "Settings.Hotkeys.Group.Modules": {
-    "en": "Tools",
-    "de": "Tools",
-    "fr": "Outils",
-    "es": "Herramientas",
-    "ru": "Инструменты",
-    "zh": "工具",
-    "zh-TW": "工具",
-    "pt": "Ferramentas",
-    "ja": "ツール",
-    "ko": "도구"
-  },
-  "Settings.Hotkeys.ModulesHint": {
-    "en": "These hotkeys switch the overlay of each tool on and off.",
-    "de": "Diese Kürzel schalten das Overlay des jeweiligen Tools ein und aus.",
-    "fr": "Ces raccourcis activent et désactivent l'overlay de chaque outil.",
-    "es": "Estos atajos activan y desactivan el overlay de cada herramienta.",
-    "ru": "Эти клавиши включают и выключают оверлей каждого инструмента.",
-    "zh": "这些快捷键用于开关各工具的悬浮窗。",
-    "zh-TW": "這些快速鍵用於開關各工具的浮動層。",
-    "pt": "Estes atalhos ligam e desligam o overlay de cada ferramenta.",
-    "ja": "これらのホットキーで各ツールのオーバーレイをオン・オフします。",
-    "ko": "이 단축키는 각 도구의 오버레이를 켜고 끕니다."
-  },
   "Settings.Overlay.Master": {
     "en": "Overlay",
     "de": "Overlay",
@@ -8827,18 +8654,6 @@
     "pt": "Sem atalho",
     "ja": "ホットキーなし",
     "ko": "단축키 없음"
-  },
-  "Settings.Hotkey.ChipTip": {
-    "en": "Hotkey for this overlay. Click to change it in the hotkey settings.",
-    "de": "Kürzel dieses Overlays. Klick: in den Tastenkürzeln ändern.",
-    "fr": "Raccourci de cet overlay. Cliquer pour le modifier dans les raccourcis clavier.",
-    "es": "Atajo de este overlay. Clic para cambiarlo en los atajos de teclado.",
-    "ru": "Горячая клавиша этого оверлея. Щелчок: изменить в настройках клавиш.",
-    "zh": "此悬浮窗的快捷键。点击可在快捷键设置中修改。",
-    "zh-TW": "此浮動層的快速鍵。點擊可在快速鍵設定中修改。",
-    "pt": "Atalho deste overlay. Clique para alterá-lo nos atalhos de teclado.",
-    "ja": "このオーバーレイのホットキー。クリックでホットキー設定を開きます。",
-    "ko": "이 오버레이의 단축키입니다. 클릭하면 단축키 설정에서 변경합니다."
   },
   "Settings.Overlay.ShowAs": {
     "en": "Show as overlay",
@@ -14268,18 +14083,6 @@
     "ja": "無効にすると：ツールは「ツール」メニューから消え、オーバーレイもオフになります。設定は保持されます。",
     "ko": "꺼짐: 도구가 도구 메뉴에서 사라지고 오버레이가 꺼집니다. 설정은 유지됩니다."
   },
-  "Tool.InactiveHint.OverlayKey": {
-    "en": "Inactive: the tool disappears from the Tools menu, its overlays are off and its hotkey does nothing. Your settings are kept.",
-    "de": "Inaktiv: das Tool verschwindet aus dem Tools-Menü, seine Overlays sind aus und sein Kürzel tut nichts. Deine Einstellungen bleiben erhalten.",
-    "fr": "Inactif : l’outil disparaît du menu Outils, ses overlays sont désactivés et son raccourci ne fait rien. Tes réglages sont conservés.",
-    "es": "Inactiva: la herramienta desaparece del menú Herramientas, sus overlays se apagan y su atajo no hace nada. Tus ajustes se conservan.",
-    "ru": "Выключен: инструмент исчезает из меню «Инструменты», его оверлеи отключены, а горячая клавиша не работает. Ваши настройки сохраняются.",
-    "zh": "停用后：该工具会从“工具”菜单中消失，其悬浮窗关闭，快捷键不再起作用。你的设置会保留。",
-    "zh-TW": "停用後：該工具會從「工具」選單中消失，其浮層關閉，快速鍵不再作用。你的設定會保留。",
-    "pt": "Inativa: a ferramenta desaparece do menu Ferramentas, os seus overlays ficam desligados e o atalho não faz nada. As tuas definições são mantidas.",
-    "ja": "無効にすると：ツールは「ツール」メニューから消え、オーバーレイはオフになり、ショートカットも動作しなくなります。設定は保持されます。",
-    "ko": "꺼짐: 도구가 도구 메뉴에서 사라지고 오버레이가 꺼지며 단축키도 동작하지 않습니다. 설정은 유지됩니다."
-  },
   "Settings.Tab.Map": {
     "en": "Map",
     "de": "Karte",
@@ -17641,16 +17444,16 @@
     "ko": "볼륨"
   },
   "Settings.PvpAlerts.Hint": {
-    "en": "Only in the Abyss. An enemy is a player of the other faction; party members never count. Checked on an evening of fights in the lower Abyss, not yet in the middle and upper Abyss. Every alert is written to the log with the faction and server the meter knows.",
-    "de": "Nur im Abyss. Ein Feind ist ein Spieler der anderen Fraktion, Gruppenmitglieder zählen nie. An einem Abend voller Kämpfe im unteren Abyss geprüft, im mittleren und oberen Abyss noch nicht. Jeder Alarm steht mit der Fraktion und dem Server, die der Meter kennt, im Protokoll.",
-    "fr": "Seulement dans l'Abysse. Un ennemi est un joueur de l'autre faction, les membres du groupe ne comptent jamais. Vérifié lors d'une soirée de combats dans l'Abysse inférieur, pas encore dans l'Abysse moyen et supérieur. Chaque alerte est écrite dans le journal avec la faction et le serveur connus du compteur.",
-    "es": "Solo en el Abismo. Un enemigo es un jugador de la otra facción; los miembros del grupo nunca cuentan. Comprobado en una noche de combates en el Abismo inferior, aún no en el medio ni el superior. Cada alerta se escribe en el registro con la facción y el servidor que conoce el medidor.",
-    "ru": "Только в Бездне. Враг — игрок другой фракции, участники группы не считаются. Проверено за один вечер боёв в нижней Бездне, в средней и верхней ещё нет. Каждое оповещение записывается в журнал с фракцией и сервером, известными счётчику.",
-    "zh": "仅在深渊中生效。敌人是另一阵营的玩家，队友不算。已在下层深渊的一晚战斗中验证，中层和上层深渊尚未验证。每次提示都会连同计量器已知的阵营和服务器写入日志。",
-    "zh-TW": "僅在深淵中生效。敵人是另一陣營的玩家，隊友不算。已在下層深淵的一晚戰鬥中驗證，中層和上層深淵尚未驗證。每次提示都會連同計量器已知的陣營和伺服器寫入記錄。",
-    "pt": "Só no Abismo. Um inimigo é um jogador da outra facção; membros do grupo nunca contam. Verificado numa noite de combates no Abismo inferior, ainda não no médio e no superior. Cada alerta é escrito no registo com a facção e o servidor que o medidor conhece.",
-    "ja": "アビスでのみ有効です。敵は別の陣営のプレイヤーで、パーティーメンバーは対象外です。下層アビスでの一晩の戦闘で確認済みで、中層と上層はまだです。アラートごとに、メーターが把握している陣営とサーバーがログに記録されます。",
-    "ko": "어비스에서만 작동합니다. 적은 다른 진영의 플레이어이며 파티원은 포함되지 않습니다. 하층 어비스에서 하룻밤의 전투로 확인했고, 중층과 상층은 아직입니다. 모든 알림은 미터가 아는 진영과 서버와 함께 로그에 기록됩니다."
+    "en": "Only in the Abyss. An enemy is a player of the other faction; party members never count. Every alert is written to the log with the faction and server the meter knows.",
+    "de": "Nur im Abyss. Ein Feind ist ein Spieler der anderen Fraktion, Gruppenmitglieder zählen nie. Jeder Alarm steht mit der Fraktion und dem Server, die der Meter kennt, im Protokoll.",
+    "fr": "Seulement dans l'Abysse. Un ennemi est un joueur de l'autre faction, les membres du groupe ne comptent jamais. Chaque alerte est écrite dans le journal avec la faction et le serveur connus du compteur.",
+    "es": "Solo en el Abismo. Un enemigo es un jugador de la otra facción; los miembros del grupo nunca cuentan. Cada alerta se escribe en el registro con la facción y el servidor que conoce el medidor.",
+    "ru": "Только в Бездне. Враг — игрок другой фракции, участники группы не считаются. Каждое оповещение записывается в журнал с фракцией и сервером, известными счётчику.",
+    "zh": "仅在深渊中生效。敌人是另一阵营的玩家，队友不算。每次提示都会连同计量器已知的阵营和服务器写入日志。",
+    "zh-TW": "僅在深淵中生效。敵人是另一陣營的玩家，隊友不算。每次提示都會連同計量器已知的陣營和伺服器寫入記錄。",
+    "pt": "Só no Abismo. Um inimigo é um jogador da outra facção; membros do grupo nunca contam. Cada alerta é escrito no registo com a facção e o servidor que o medidor conhece.",
+    "ja": "アビスでのみ有効です。敵は別の陣営のプレイヤーで、パーティーメンバーは対象外です。アラートごとに、メーターが把握している陣営とサーバーがログに記録されます。",
+    "ko": "어비스에서만 작동합니다. 적은 다른 진영의 플레이어이며 파티원은 포함되지 않습니다. 모든 알림은 미터가 아는 진영과 서버와 함께 로그에 기록됩니다."
   },
   "Settings.PvpAlerts.Tab": {
     "en": "Enemy alert",
@@ -17891,6 +17694,78 @@
     "pt": "Arenito",
     "ja": "砂岩",
     "ko": "사암"
+  },
+  "Settings.Card.AppCore": {
+    "en": "Main window",
+    "de": "Hauptfenster",
+    "fr": "Fenêtre principale",
+    "es": "Ventana principal",
+    "ru": "Главное окно",
+    "zh": "主窗口",
+    "zh-TW": "主視窗",
+    "pt": "Janela principal",
+    "ja": "メインウィンドウ",
+    "ko": "메인 창"
+  },
+  "Settings.ThemeLight": {
+    "en": "Light",
+    "de": "Hell",
+    "fr": "Clair",
+    "es": "Claro",
+    "ru": "Светлая",
+    "zh": "浅色",
+    "zh-TW": "淺色",
+    "pt": "Claro",
+    "ja": "ライト",
+    "ko": "라이트"
+  },
+  "Settings.ThemeMidnight": {
+    "en": "Midnight",
+    "de": "Mitternacht",
+    "fr": "Minuit",
+    "es": "Medianoche",
+    "ru": "Полночь",
+    "zh": "午夜",
+    "zh-TW": "午夜",
+    "pt": "Meia-noite",
+    "ja": "ミッドナイト",
+    "ko": "미드나이트"
+  },
+  "Settings.ThemeElyos": {
+    "en": "Elyos",
+    "de": "Elyos",
+    "fr": "Élyséens",
+    "es": "Elyos",
+    "ru": "Элийцы",
+    "zh": "天族",
+    "zh-TW": "天族",
+    "pt": "Elyos",
+    "ja": "天族",
+    "ko": "천족"
+  },
+  "Settings.ThemeAsmodian": {
+    "en": "Asmodians",
+    "de": "Asmodier",
+    "fr": "Asmodiens",
+    "es": "Asmodianos",
+    "ru": "Асмодиане",
+    "zh": "魔族",
+    "zh-TW": "魔族",
+    "pt": "Asmodian",
+    "ja": "魔族",
+    "ko": "마족"
+  },
+  "Settings.ThemeHighContrast": {
+    "en": "High contrast",
+    "de": "Hoher Kontrast",
+    "fr": "Contraste élevé",
+    "es": "Alto contraste",
+    "ru": "Высокий контраст",
+    "zh": "高对比度",
+    "zh-TW": "高對比",
+    "pt": "Alto contraste",
+    "ja": "ハイコントラスト",
+    "ko": "고대비"
   },
   "Settings.FarmMap.Title": {
     "en": "Farm map",

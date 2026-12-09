@@ -147,7 +147,7 @@ internal sealed class TargetPickerService
         // switching modes mid-session doesn't lose entries seen while the other mode was active.
         var rows = _h._mobBossEntries
             // what the target was when it was first seen: ids are used again later (another player on a boss's old id must not take the boss off the list)
-            .Where(entry => entry.IsPlayer == _h._pvpOnly)
+            .Where(entry => !entry.IsPlayer)
             .SelectMany(entry => _h.MobBossRowsFor(entry.TargetId, entry.Name))
             .Where(row => search.Length == 0 || row.Name.Contains(search, StringComparison.OrdinalIgnoreCase))
             .OrderByDescending(row => row.Damage)
@@ -236,7 +236,7 @@ internal sealed class TargetPickerService
     /// </summary>
     internal void FollowBossAutomatically()
     {
-        if (!_h._autoBossView || AppCore.Headless || _h._historyMode || _h._pvpOnly || !_h.ViewingLive || _h._source?.Entities is not Aion2.Aion2EntityDirectory directory)
+        if (!_h._autoBossView || AppCore.Headless || _h._historyMode || !_h.ViewingLive || _h._source?.Entities is not Aion2.Aion2EntityDirectory directory)
         {
             _autoBossId = null;
             _autoBossDeadAt = null;

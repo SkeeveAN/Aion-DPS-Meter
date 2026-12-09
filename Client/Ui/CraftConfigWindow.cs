@@ -596,7 +596,7 @@ public sealed class CraftConfigWindow : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(28) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-        // the overlay's place, lines, opacity and movability are the overlay designer's job (Ctrl+Alt+F)
+        // the overlay's place, lines, opacity and movability are the overlay designer's job (Ctrl+Alt+D)
         var calc = new StackPanel();
         calc.Children.Add(SubHeading(loc["Craft.Calculation"]));
         calc.Children.Add(OptionRow(loc["Craft.Resolve"], SwitchBox(_resolve, v => _resolve = v)));

@@ -664,7 +664,7 @@ public static class ToolRender
         var view = new TimetableWindow();
         UIElement body = view.DetachView();
         view.Refresh();
-        var page = new ModulePage(loc["Settings.Nav.Timetable"], body, s => s.ShowTimetable, (s, v) => s.ShowTimetable = v, s => s.HotkeyTimetable, hotkeys, hotkeys, applied, view.Refresh, null, ToolConfigs.Timetable(applied));
+        var page = new ModulePage(loc["Settings.Nav.Timetable"], body, s => s.ShowTimetable, (s, v) => s.ShowTimetable = v, hotkeys, applied, view.Refresh, null, ToolConfigs.Timetable(applied));
         page.PopOut = () => { };
         return new ToolPage { Content = page };
     }
@@ -679,7 +679,7 @@ public static class ToolRender
             "combat" => ToolConfigs.Combat(applied),
             _ => new Grid(),
         };
-        var page = new ModulePage(tool, new TextBlock { Text = "…" }, s => false, (s, v) => { }, null, hotkeys, hotkeys, applied, null, null, config);
+        var page = new ModulePage(tool, new TextBlock { Text = "…" }, s => false, (s, v) => { }, hotkeys, applied, null, null, config);
         page.SelectTabForRender(1);
         return new ToolPage { Content = page };
     }
@@ -693,7 +693,7 @@ public static class ToolRender
         var stack = new StackPanel { Margin = new Thickness(0, 4, 0, 0) };
         stack.Children.Add(status);
         stack.Children.Add(copy);
-        var page = new ModulePage(loc["Settings.Nav.Stream"], stack, s => s.StreamOverlayOn, (s, v) => s.StreamOverlayOn = v, null, hotkeys, hotkeys, applied);
+        var page = new ModulePage(loc["Settings.Nav.Stream"], stack, s => s.StreamOverlayOn, (s, v) => s.StreamOverlayOn = v, hotkeys, applied);
         page.PopOut = () => { };
         return new ToolPage { Content = page };
     }

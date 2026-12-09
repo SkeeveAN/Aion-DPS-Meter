@@ -68,12 +68,10 @@ public partial class SettingsWindow : Window
         // Only members of Akatsuki on Kaisinel see this switch (a member who switched it on and then left the legion keeps seeing it, to be able to switch it off).
         LoginShareCard.Visibility = settings.LoginShareEligible || settings.ShareLoginWithLegion ? Visibility.Visible : Visibility.Collapsed;
         ShareLoginBox.IsChecked = settings.ShareLoginWithLegion;
-        SetHotkeyBox(HotkeyHideUiBox, HotkeyBinding.Parse(settings.HotkeyHideUi).ToString());
         SetHotkeyBox(HotkeyPauseBox, HotkeyBinding.Parse(settings.HotkeyPause).ToString());
         SetHotkeyBox(HotkeyCopyDamageBox, HotkeyBinding.Parse(settings.HotkeyCopyDamage).ToString());
         SetHotkeyBox(HotkeyClearBox, HotkeyBinding.Parse(settings.HotkeyClear).ToString());
         SetHotkeyBox(HotkeyUploadBossBox, HotkeyBinding.Parse(settings.HotkeyUploadBoss).ToString());
-        SetHotkeyBox(HotkeyModeBox, HotkeyBinding.Parse(settings.HotkeyMode).ToString());
         ShowBossHpBox.IsChecked = settings.ShowBossHp;
         BossHpOpacity.Fraction = settings.BossHpOpacity;
         CombatCastOpacity.Fraction = settings.CombatCastOpacity;
@@ -94,17 +92,8 @@ public partial class SettingsWindow : Window
         TimetableLockedBox.IsChecked = !settings.TimetableLocked;
         InitPetMap(settings);
         InitBossPage(settings);
-        SetHotkeyBox(HotkeyTimetableBox, HotkeyBinding.Parse(settings.HotkeyTimetable).ToString());
-        SetHotkeyBox(HotkeyPetMapBox, HotkeyBinding.Parse(settings.HotkeyPetMap).ToString());
-        SetHotkeyBox(HotkeyHotkeyOverlayBox, HotkeyBinding.Parse(settings.HotkeyHotkeyOverlay).ToString());
         SetHotkeyBox(HotkeyAllOverlaysBox, HotkeyBinding.Parse(settings.HotkeyAllOverlays).ToString());
         SetHotkeyBox(HotkeyDesignerBox, HotkeyBinding.Parse(settings.HotkeyDesigner).ToString());
-        SetHotkeyBox(HotkeyWorldBossBox, HotkeyBinding.Parse(settings.HotkeyWorldBoss).ToString());
-        SetHotkeyBox(HotkeyNetworkBox, HotkeyBinding.Parse(settings.HotkeyNetwork).ToString());
-        SetHotkeyBox(HotkeyCombatBox, HotkeyBinding.Parse(settings.HotkeyCombatOverlay).ToString());
-        SetHotkeyBox(HotkeyAssistBox, HotkeyBinding.Parse(settings.HotkeyAssist).ToString());
-        SetHotkeyBox(HotkeyLootBox, HotkeyBinding.Parse(settings.HotkeyLoot).ToString());
-        SetHotkeyBox(HotkeyCraftBox, HotkeyBinding.Parse(settings.HotkeyCraft).ToString());
         ShowLootOverlayBox.IsChecked = settings.ShowLootOverlay;
         LootOverlayLockedBox.IsChecked = !settings.LootOverlayLocked;
         LootWholeSessionBox.IsChecked = settings.LootOverlayWholeSession;
@@ -123,8 +112,6 @@ public partial class SettingsWindow : Window
         {
             box.IsChecked = !settings.NetworkOverlayHidden.Contains((string)box.Tag);
         }
-        SetHotkeyBox(HotkeyPetArrowsBox, HotkeyBinding.Parse(settings.HotkeyPetArrows).ToString());
-        SetHotkeyBox(HotkeyGatherArrowsBox, HotkeyBinding.Parse(settings.HotkeyGatherArrows).ToString());
         ShowHotkeyOverlayBox.IsChecked = settings.ShowHotkeyOverlay;
         foreach (var box in HotkeyOverlayRowBoxes())
         {
@@ -277,7 +264,7 @@ public partial class SettingsWindow : Window
 
     // Clicking into a hotkey field puts it into capture mode: a small popup under the field asks for
     // the combination, and the next one pressed becomes the hotkey and is shown in the field. Esc
-    // cancels, as does leaving the field. The field's Tag holds the stored text ("Ctrl+Alt+H").
+    // cancels, as does leaving the field. The field's Tag holds the stored text ("Ctrl+Alt+P").
     private TextBox? _capturingBox;
     private System.Windows.Controls.Primitives.Popup? _hotkeyPopup;
     private TextBlock? _hotkeyPopupText;
@@ -538,7 +525,7 @@ public partial class SettingsWindow : Window
 
     /// <summary>The switches in front of the hotkey names: shown in the hotkey overlay or not (Tag = the hotkey's id).</summary>
     private IEnumerable<CheckBox> HotkeyOverlayRowBoxes() =>
-        new[] { OvHideUiBox, OvPauseBox, OvCopyDamageBox, OvClearBox, OvUploadBossBox, OvModeBox, OvTimetableBox, OvPetMapBox, OvHotkeyOverlayBox, OvAllOverlaysBox, OvWorldBossBox, OvNetworkBox, OvCombatBox, OvAssistBox, OvLootBox, OvCraftBox, OvPetArrowsBox, OvGatherArrowsBox };
+        new[] { OvDesignerBox, OvAllOverlaysBox, OvPauseBox, OvCopyDamageBox, OvClearBox, OvUploadBossBox };
 
     /// <summary>The switches of the lines the network overlay shows (Tag = the line's id).</summary>
     private IEnumerable<CheckBox> NetworkRowBoxes() =>
@@ -890,12 +877,10 @@ public partial class SettingsWindow : Window
         _settings.UploadOtherPlayersProfiles = UploadOtherProfilesBox.IsChecked ?? false;
         _settings.ShareLoginWithLegion = ShareLoginBox.IsChecked ?? false;
         _settings.LoginShareEligible = onDisk.LoginShareEligible;
-        _settings.HotkeyHideUi = (string?)HotkeyHideUiBox.Tag ?? "";
         _settings.HotkeyPause = (string?)HotkeyPauseBox.Tag ?? "";
         _settings.HotkeyCopyDamage = (string?)HotkeyCopyDamageBox.Tag ?? "";
         _settings.HotkeyClear = (string?)HotkeyClearBox.Tag ?? "";
         _settings.HotkeyUploadBoss = (string?)HotkeyUploadBossBox.Tag ?? "";
-        _settings.HotkeyMode = (string?)HotkeyModeBox.Tag ?? "";
         _settings.ShowBossHp = ShowBossHpBox.IsChecked ?? false;
         _settings.BossHpOpacity = BossHpOpacity.Fraction;
         _settings.CombatCastOpacity = CombatCastOpacity.Fraction;
@@ -922,17 +907,8 @@ public partial class SettingsWindow : Window
         _settings.PetRareMax = (int)PetRareMaxSlider.Value;
         _settings.PetRareInstanceMin = (int)PetRareInstanceSlider.Value;
         _settings.PetMapGatherItems = _gatherPicked.OrderBy(k => k).ToList();
-        _settings.HotkeyTimetable = (string?)HotkeyTimetableBox.Tag ?? "";
-        _settings.HotkeyPetMap = (string?)HotkeyPetMapBox.Tag ?? "";
-        _settings.HotkeyHotkeyOverlay = (string?)HotkeyHotkeyOverlayBox.Tag ?? "";
         _settings.HotkeyAllOverlays = (string?)HotkeyAllOverlaysBox.Tag ?? "";
         _settings.HotkeyDesigner = (string?)HotkeyDesignerBox.Tag ?? "";
-        _settings.HotkeyWorldBoss = (string?)HotkeyWorldBossBox.Tag ?? "";
-        _settings.HotkeyNetwork = (string?)HotkeyNetworkBox.Tag ?? "";
-        _settings.HotkeyLoot = (string?)HotkeyLootBox.Tag ?? "";
-        _settings.HotkeyCraft = (string?)HotkeyCraftBox.Tag ?? "";
-        _settings.HotkeyCombatOverlay = (string?)HotkeyCombatBox.Tag ?? "";
-        _settings.HotkeyAssist = (string?)HotkeyAssistBox.Tag ?? "";
         ReadCombatPage(_settings);
         _settings.AudioDeviceId = Chosen(AudioDeviceCombo, "");
         _settings.ShowNetworkOverlay = ShowNetworkOverlayBox.IsChecked ?? false;
@@ -947,8 +923,6 @@ public partial class SettingsWindow : Window
 
         _settings.NetworkOverlayLocked = !(NetworkOverlayLockedBox.IsChecked ?? false);
         _settings.NetworkOverlayHidden = NetworkRowBoxes().Where(b => b.IsChecked != true).Select(b => (string)b.Tag).ToList();
-        _settings.HotkeyPetArrows = (string?)HotkeyPetArrowsBox.Tag ?? "";
-        _settings.HotkeyGatherArrows = (string?)HotkeyGatherArrowsBox.Tag ?? "";
         _settings.ShowPetArrows = ShowPetArrowsBox.IsChecked ?? true;
         ReadFarmMap(_settings);
         _settings.ShowGatherArrows = ShowGatherArrowsBox.IsChecked ?? true;
@@ -1920,11 +1894,11 @@ public partial class SettingsWindow : Window
 
     private bool IsMax(int petId) => _petLevels.TryGetValue(petId, out int level) && level >= Aion2Pets.TopLevel;
 
-    /// <summary>Counts the pets that are on: those at the top level do not count.</summary>
+    /// <summary>Counts the pets that are on: those at the top level do not count; pets without a monster on a map are always on (the shop list shows them).</summary>
     private (int On, int All) PetCounts(string? species)
     {
         var pets = (species is null ? Aion2Pets.Species.SelectMany(PetsOfSpecies) : PetsOfSpecies(species)).ToList();
-        return (pets.Count(p => _petPicked.Contains(p.PetId) && !IsMax(p.PetId)), pets.Count);
+        return (pets.Count(p => (_petPicked.Contains(p.PetId) || !Aion2Pets.HasSpawn(p.PetId)) && !IsMax(p.PetId)), pets.Count);
     }
 
     private void BuildPetSpecies()
@@ -2005,15 +1979,16 @@ public partial class SettingsWindow : Window
         foreach ((int petId, string petName) in pets)
         {
             bool max = IsMax(petId);
+            bool noMonster = !Aion2Pets.HasSpawn(petId); // only the shop list knows these pets: no switch
             var row = new Grid { Margin = new Thickness(0, 2, 18, 2), Opacity = max ? 0.45 : 1.0 };
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var name = new TextBlock { Text = petName, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 8, 0) }; // a long name wraps onto a second line instead of being cut off
-            name.SetResourceReference(TextBlock.ForegroundProperty, !max && _petPicked.Contains(petId) ? "Brush.Text" : "Brush.TextSubtle");
-            var maxText = new TextBlock { Text = max ? LocalizationManager.Instance["Settings.PetMap.Max"] : "", Margin = new Thickness(0, 0, 8, 0), FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
+            name.SetResourceReference(TextBlock.ForegroundProperty, !max && (noMonster || _petPicked.Contains(petId)) ? "Brush.Text" : "Brush.TextSubtle");
+            var maxText = new TextBlock { Text = max ? LocalizationManager.Instance["Settings.PetMap.Max"] : noMonster ? LocalizationManager.Instance["Settings.PetMap.NoMonster"] : "", Margin = new Thickness(0, 0, 8, 0), FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
             maxText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
-            var toggle = new CheckBox { IsChecked = !max && _petPicked.Contains(petId), IsEnabled = !max, VerticalAlignment = VerticalAlignment.Center };
+            var toggle = new CheckBox { IsChecked = !max && !noMonster && _petPicked.Contains(petId), IsEnabled = !max, VerticalAlignment = VerticalAlignment.Center, Visibility = noMonster ? Visibility.Hidden : Visibility.Visible };
             int id = petId;
             toggle.Click += (_, _) =>
             {
@@ -2056,7 +2031,7 @@ public partial class SettingsWindow : Window
         string filter = PetSearchBox.Text.Trim();
         var pets = (filter.Length > 0 ? Aion2Pets.Species.SelectMany(PetsOfSpecies) : PetsOfSpecies(_petSpecies))
             .Where(p => filter.Length == 0 || p.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase));
-        foreach ((int petId, _) in pets.Where(p => !IsMax(p.PetId)))
+        foreach ((int petId, _) in pets.Where(p => !IsMax(p.PetId) && Aion2Pets.HasSpawn(p.PetId)))
         {
             if (on)
             {

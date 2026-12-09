@@ -102,11 +102,6 @@ public sealed partial class AppCore
     internal DateTime? _selectedRunWindowEnd;
 
 
-    /// <summary>Per the user: an option to switch the whole grid to "PVP DMG" - damage against
-    /// other PLAYERS only, mobs/bosses excluded. Overrides the Mob/Boss filter (a specific NPC
-    /// target means nothing here) rather than combining with it - see RefreshRows/OnPvpOnlyClicked.</summary>
-    internal bool _pvpOnly;
-
     /// <summary>Master list backing the Mob/Boss dropdown -- kept separate from MobBossFilter's own
     /// Items, which now show a SEARCH-FILTERED subset (see ApplyMobBossSearchFilter/the
     /// SearchableComboBox template in the XAML). RefreshMobBossFilterItems's dedup and "upload
@@ -178,10 +173,10 @@ public sealed partial class AppCore
     internal bool _takenMode => _mode == MeterMode.Taken && !_ownLook;
 
     /// <summary>All in One: damage, healing and damage taken side by side on the damage rows.</summary>
-    internal bool _allMode => _mode == MeterMode.All && !_pvpOnly;
+    internal bool _allMode => _mode == MeterMode.All;
 
     /// <summary>All in One Compact: the damage rows with healing and damage taken as a second line.</summary>
-    internal bool _allCompactMode => _mode == MeterMode.AllCompact && !_pvpOnly;
+    internal bool _allCompactMode => _mode == MeterMode.AllCompact;
 
     /// <summary>Either All in One mode: the rows then carry healing and the damage taken from monsters.</summary>
     internal bool _allData => _allMode || _allCompactMode || _ownLook;
@@ -1074,14 +1069,13 @@ public sealed partial class AppCore
         // everywhere, and the views that ask nothing of a picked target or the scope take their damage side from it too.
         if (!ForceFullRefresh)
         {
-            _index.Update(_aggregator, MeterRows.IsPlayerName);
+            _index.Update(_aggregator);
         }
 
         // The index answers the damage side of every view that asks nothing of a picked target or of the compact overlay's Group/Corps
         // scope: Damage, PvP, Heal, Taken and All in One. The views of one target's fight and the scoped ones still rescan (a boss
         // fight's list follows rules that look at the whole stretch of events, and the scope at who fought what).
-        bool damageIndexed = !ForceFullRefresh && _selectedTargetId is null
-            && (!_pvpOnly || _index.TimeOrdered);
+        bool damageIndexed = !ForceFullRefresh && _selectedTargetId is null;
 
         TargetPicker.RefreshMobBossFilterItems(!ForceFullRefresh);
 
@@ -1093,14 +1087,9 @@ public sealed partial class AppCore
         // LiveAggregator.Summarize -- see its remarks.
         var damageOnly = _aggregator.Events.Where(ev => !ev.IsHeal);
 
-        // PVP DMG, per the user: damage against other PLAYERS only - mobs/bosses excluded
-        // regardless of the Mob/Boss filter, which only ever lists NPC targets anyway (a specific
-        // mob selection means nothing once mobs are out of the picture entirely).
-        // A specific numbered run (both _selectedRunWindow* set - see MobBossTag's own remarks)
-        // narrows further to that one run's own time span, not the target's whole history.
-        Dictionary<int, bool> targetIsPlayer = new(); // the directory lookup takes a lock; once per target, not per hit
-        List<DamageEvent> filtered = damageIndexed ? new List<DamageEvent>() : _pvpOnly
-            ? damageOnly.Where(ev => targetIsPlayer.TryGetValue(ev.TargetObjectId, out bool known) ? known : targetIsPlayer[ev.TargetObjectId] = MeterRows.IsPlayerName(ev.TargetObjectId)).ToList()
+        // A specific numbered run (both _selectedRunWindow* set - see MobBossTag's own remarks) narrows a picked target's hits
+        // to that one run's own time span, not the target's whole history.
+        List<DamageEvent> filtered = damageIndexed ? new List<DamageEvent>()
             : _selectedTargetId is int targetId
                 ? MeterRows.ShownFightHits(damageOnly, targetId)
                 // The own-fight restriction belongs with the compact overlay's Group / Corps view; everywhere else the
@@ -1120,15 +1109,15 @@ public sealed partial class AppCore
         // they belong in the list (and in an upload's roster). Heals inside the shown window by
         // players the meter has identified add them; bounded to that window so someone who healed
         // an hour ago elsewhere does not come back at a permanent 0.
-        long shownCount = damageIndexed ? (_pvpOnly ? _index.PvpCount : _index.DamageCount) : filtered.Count;
+        long shownCount = damageIndexed ? _index.DamageCount : filtered.Count;
         (DateTime, DateTime)? filteredSpan = shownCount == 0 ? null
-            : damageIndexed ? (_pvpOnly ? (_index.PvpFirst, _index.PvpLast) : (_index.DamageFirst, _index.DamageLast))
+            : damageIndexed ? (_index.DamageFirst, _index.DamageLast)
             : (filtered.Min(ev => ev.Timestamp), filtered.Max(ev => ev.Timestamp));
         (int, DateTime, DateTime)? shownSummary = damageIndexed && filteredSpan is (DateTime summaryFrom, DateTime summaryTo)
             ? ((int)Math.Min(shownCount, int.MaxValue), summaryFrom, summaryTo)
             : null;
 
-        if (_healMode && !_pvpOnly)
+        if (_healMode)
         {
             MeterRows.RefreshHealRows(filteredSpan);
             MeterRows.RankRows();
@@ -1137,7 +1126,7 @@ public sealed partial class AppCore
             return;
         }
 
-        if (_takenMode && !_pvpOnly)
+        if (_takenMode)
         {
             MeterRows.RefreshTakenRows(filteredSpan);
             MeterRows.RankRows();
@@ -1169,7 +1158,7 @@ public sealed partial class AppCore
                 .GroupBy(ev => ev.TargetObjectId).ToDictionary(g => g.Key, g => g.Sum(ev => ev.Amount))
             : new Dictionary<int, long>();
 
-        var sourceIds = (damageIndexed ? (_pvpOnly ? _index.PvpBySource.Keys : _index.BySource.Keys) : filtered.Select(ev => ev.SourceObjectId).Distinct())
+        var sourceIds = (damageIndexed ? _index.BySource.Keys : filtered.Select(ev => ev.SourceObjectId).Distinct())
             .Union(healSourceIds)
             .Union(hostileTakenById.Keys)
             .Union(MeterRows.ArenaRosterIds())
@@ -1185,12 +1174,11 @@ public sealed partial class AppCore
                 ? damageOnly.Where(ev => ev.Timestamp >= takenStart && ev.Timestamp <= takenEnd)
                 : Enumerable.Empty<DamageEvent>();
         Dictionary<int, long> damageTakenById = takenWindow
-            .Where(ev => _pvpOnly || _selectedTargetId is not int selectedAttacker || ev.SourceObjectId == selectedAttacker)
+            .Where(ev => _selectedTargetId is not int selectedAttacker || ev.SourceObjectId == selectedAttacker)
             .GroupBy(ev => ev.TargetObjectId)
             .ToDictionary(g => g.Key, g => g.Sum(ev => ev.Amount));
         long TakenOf(int id) => !damageIndexed ? damageTakenById.GetValueOrDefault(id)
             : filteredSpan is not (DateTime from, DateTime to) ? 0
-            : _pvpOnly ? _index.TakenBetween(id, from, to)
             : _index.TakenByTarget.GetValueOrDefault(id);
 
         // A passer-by the meter knows by no name, with one single hit seen, is no row: in the open world every stranger
@@ -1198,7 +1186,7 @@ public sealed partial class AppCore
         if (_source?.Entities is Aion2.Aion2EntityDirectory strangerDir && !_historyMode)
         {
             Dictionary<int, int> hitsBySource = damageIndexed
-                ? (_pvpOnly ? _index.PvpBySource : _index.BySource).ToDictionary(kv => kv.Key, kv => kv.Value.Hits)
+                ? _index.BySource.ToDictionary(kv => kv.Key, kv => kv.Value.Hits)
                 : filtered.GroupBy(ev => ev.SourceObjectId).ToDictionary(g => g.Key, g => g.Count());
             sourceIds = sourceIds.Where(id => id == strangerDir.LocalPlayerId
                 || hitsBySource.GetValueOrDefault(id) > 1
@@ -1226,7 +1214,7 @@ public sealed partial class AppCore
         }
 
         Dictionary<int, List<DamageEvent>>? allBySource = null;
-        if (!damageIndexed && !_pvpOnly && _selectedTargetId is null)
+        if (!damageIndexed && _selectedTargetId is null)
         {
             allBySource = new();
             foreach (DamageEvent hit in _aggregator.Events)
@@ -1240,15 +1228,9 @@ public sealed partial class AppCore
             }
         }
 
-        Dictionary<int, List<DamageEvent>>? pvpBySource = null;
-        if (!damageIndexed && _pvpOnly)
-        {
-            pvpBySource = filtered.GroupBy(ev => ev.SourceObjectId).ToDictionary(g => g.Key, g => g.ToList());
-        }
-
                 // A picked target's DPS is each source's damage over the time of the hits on that target - one span for all rows, so it is
         // worked out once here and not by a pass over all the hits for every row.
-        double targetSeconds = _selectedTargetId is int spanTarget && !damageIndexed && !_pvpOnly ? BossFight.SecondsOnTarget(filtered, spanTarget) : 0;
+        double targetSeconds = _selectedTargetId is int spanTarget && !damageIndexed ? BossFight.SecondsOnTarget(filtered, spanTarget) : 0;
 
         // Rows are added before the values are set: the sorted view cannot be held back while the list itself changes.
         foreach (int sourceId in sourceIds)
@@ -1273,9 +1255,9 @@ public sealed partial class AppCore
             // must update an already-existing row immediately, not just rows created after the fact.
             MeterRows.ApplyIdentity(row, sourceId);
 
-            row.Damage = damageIndexed ? (_pvpOnly ? _index.PvpBySource : _index.BySource).GetValueOrDefault(sourceId)?.Sum ?? 0 : damageById.GetValueOrDefault(sourceId);
+            row.Damage = damageIndexed ? _index.BySource.GetValueOrDefault(sourceId)?.Sum ?? 0 : damageById.GetValueOrDefault(sourceId);
             row.IsEstimated = damageIndexed
-                ? (_pvpOnly ? _index.PvpBySource : _index.BySource).GetValueOrDefault(sourceId) is { } indexed && indexed.EstimatedSum * 2 > indexed.Sum
+                ? _index.BySource.GetValueOrDefault(sourceId) is { } indexed && indexed.EstimatedSum * 2 > indexed.Sum
                 : estimatedById.GetValueOrDefault(sourceId) * 2 > row.Damage;
             // PVP mode's rate must come from the SAME PVP-only event set row.Damage above was
             // just summed from, not the unfiltered full history - same reasoning as the
@@ -1285,9 +1267,7 @@ public sealed partial class AppCore
             // numbered run's iDPS must come from that same run's own window, the same
             // one-source-of-truth reasoning the PVP branch above already follows (see
             // BuildEncounterUpload's own remarks on the totalDamage/idps bug this once caused).
-            row.Dps = damageIndexed ? (_pvpOnly ? _index.PvpBySource : _index.BySource).GetValueOrDefault(sourceId)?.Rate
-                : _pvpOnly
-                ? DpsCalculator.AllDpsWallClock(pvpBySource!.GetValueOrDefault(sourceId) ?? new List<DamageEvent>(), sourceId)
+            row.Dps = damageIndexed ? _index.BySource.GetValueOrDefault(sourceId)?.Rate
                 : _selectedTargetId is not null
                     ? (targetSeconds > 0 ? damageById.GetValueOrDefault(sourceId) / targetSeconds : null)
                     : DpsCalculator.AllDpsWallClock(allBySource!.GetValueOrDefault(sourceId) ?? new List<DamageEvent>(), sourceId);

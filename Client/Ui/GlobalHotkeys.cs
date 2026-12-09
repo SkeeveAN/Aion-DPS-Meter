@@ -8,28 +8,15 @@ namespace AionDPS.Ui;
 /// <summary>What a global hotkey does.</summary>
 public enum HotkeyAction
 {
-    ToggleHideUi,
     TogglePause,
     CopyDamageRanking,
     ClearDamage,
     UploadBoss,
-    NextMode,
-    ToggleTimetable,
-    TogglePetMap,
-    ToggleHotkeyOverlay,
     ToggleAllOverlays,
-    ToggleWorldBossOverlay,
-    ToggleNetworkOverlay,
-    ToggleCombatOverlay,
-    TogglePetArrows,
-    ToggleGatherArrows,
-    ToggleAssistOverlay,
-    ToggleLootOverlay,
-    ToggleCraftOverlay,
     ToggleOverlayDesigner,
 }
 
-/// <summary>A key plus modifiers, written "Ctrl+Alt+H" in the settings file.</summary>
+/// <summary>A key plus modifiers, written "Ctrl+Alt+P" in the settings file.</summary>
 public readonly record struct HotkeyBinding(bool Ctrl, bool Alt, bool Shift, bool Win, Key Key)
 {
     public bool IsEmpty => Key == Key.None;
@@ -50,7 +37,7 @@ public readonly record struct HotkeyBinding(bool Ctrl, bool Alt, bool Shift, boo
         return string.Join('+', parts);
     }
 
-    /// <summary>Parses "Ctrl+Alt+H"; empty, unreadable or modifier-less text gives an empty binding
+    /// <summary>Parses "Ctrl+Alt+P"; empty, unreadable or modifier-less text gives an empty binding
     /// (a global hotkey without a modifier would swallow an ordinary key in every program).</summary>
     public static HotkeyBinding Parse(string? text)
     {

@@ -3,24 +3,24 @@
     <!-- Light theme - generated palette, one Color.* and matching Brush.* per token.
          Consumed via {DynamicResource Brush.X} across Ui/*.xaml; swapped at runtime by
          Ui/ThemeManager.cs. Keep every theme defining the same token set (SelfCheck enforces it). -->
-    <Color x:Key="Color.Window">#F4F4F7</Color>
-    <Color x:Key="Color.TitleBar">#E4E4EA</Color>
-    <Color x:Key="Color.Panel">#ECECF0</Color>
-    <Color x:Key="Color.RowAlt">#F0F0F4</Color>
-    <Color x:Key="Color.Control">#E0E0E7</Color>
-    <Color x:Key="Color.ControlRaised">#D8D8E0</Color>
-    <Color x:Key="Color.ControlHover">#CFCFD8</Color>
-    <Color x:Key="Color.ControlHoverStrong">#C2C2CC</Color>
-    <Color x:Key="Color.Border">#BCBCC6</Color>
-    <Color x:Key="Color.ScrollThumb">#A4A4B0</Color>
-    <Color x:Key="Color.CheckBorder">#9494A2</Color>
-    <Color x:Key="Color.CheckBorderHover">#70708A</Color>
-    <Color x:Key="Color.TextDisabled">#9A9AA2</Color>
-    <Color x:Key="Color.TextMuted">#5C5C68</Color>
-    <Color x:Key="Color.TextSubtle">#3A3A48</Color>
-    <Color x:Key="Color.Text">#1E1E24</Color>
+    <Color x:Key="Color.Window">#DADADF</Color>
+    <Color x:Key="Color.TitleBar">#C9C9D0</Color>
+    <Color x:Key="Color.Panel">#D2D2D8</Color>
+    <Color x:Key="Color.RowAlt">#D6D6DC</Color>
+    <Color x:Key="Color.Control">#C6C6CE</Color>
+    <Color x:Key="Color.ControlRaised">#BEBEC7</Color>
+    <Color x:Key="Color.ControlHover">#B5B5BF</Color>
+    <Color x:Key="Color.ControlHoverStrong">#A8A8B3</Color>
+    <Color x:Key="Color.Border">#9C9CA8</Color>
+    <Color x:Key="Color.ScrollThumb">#8A8A97</Color>
+    <Color x:Key="Color.CheckBorder">#7C7C8A</Color>
+    <Color x:Key="Color.CheckBorderHover">#5E5E74</Color>
+    <Color x:Key="Color.TextDisabled">#80808A</Color>
+    <Color x:Key="Color.TextMuted">#4A4A56</Color>
+    <Color x:Key="Color.TextSubtle">#34343F</Color>
+    <Color x:Key="Color.Text">#1A1A20</Color>
     <Color x:Key="Color.Accent">#2F9A2A</Color>
-    <Color x:Key="Color.RowEnemy">#F2CFD3</Color>
+    <Color x:Key="Color.RowEnemy">#E3BFC4</Color>
     <Color x:Key="Color.OverlayBg">#99000000</Color>
     <Color x:Key="Color.OverlayEnemy">#994A1F24</Color>
     <Color x:Key="Color.OverlayText">#FFFFFF</Color>

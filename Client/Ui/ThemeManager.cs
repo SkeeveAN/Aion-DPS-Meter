@@ -16,8 +16,8 @@ public static class ThemeManager
 {
     public static readonly IReadOnlyList<string> Themes = new[] { "Dark", "Light", "Midnight", "Elyos", "Asmodian", "HighContrast", "Smaragd", "Amethyst", "Graphit", "Nordlicht", "Sandstein" };
 
-    /// <summary>The built-in designs the Settings list offers (the others of <see cref="Themes"/> stay unlisted), in this order.</summary>
-    public static readonly IReadOnlyList<string> Offered = new[] { "Dark", "Smaragd", "Amethyst", "Graphit", "Nordlicht", "Sandstein" };
+    /// <summary>The built-in designs the Settings list offers (all of <see cref="Themes"/>), in this order.</summary>
+    public static readonly IReadOnlyList<string> Offered = new[] { "Dark", "Smaragd", "Amethyst", "Graphit", "Nordlicht", "Sandstein", "Light", "Midnight", "Elyos", "Asmodian", "HighContrast" };
 
     public const string DefaultTheme = "Dark";
 

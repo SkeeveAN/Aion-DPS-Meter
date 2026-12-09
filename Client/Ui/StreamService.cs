@@ -133,7 +133,7 @@ internal sealed class StreamService
 
     internal Streaming.StreamBoss? BuildStreamBoss()
     {
-        if (_h._pvpOnly || _h._selectedTargetId is not int targetId
+        if (_h._selectedTargetId is not int targetId
             || _h._source?.Entities is not Aion2.Aion2EntityDirectory directory || directory.IsKnownPlayer(targetId))
         {
             return null;

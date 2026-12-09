@@ -2678,7 +2678,7 @@ public static class SelfCheckAion2
     {
         Console.WriteLine("[selftest] Global hotkey bindings:");
         var defaults = new MeterSettings();
-        bool roundTrip = new[] { defaults.HotkeyHideUi, defaults.HotkeyPause, defaults.HotkeyCopyDamage, defaults.HotkeyClear }
+        bool roundTrip = new[] { defaults.HotkeyDesigner, defaults.HotkeyAllOverlays, defaults.HotkeyPause, defaults.HotkeyCopyDamage, defaults.HotkeyClear }
             .All(text => !Ui.HotkeyBinding.Parse(text).IsEmpty && Ui.HotkeyBinding.Parse(text).ToString() == text);
         bool needsModifier = Ui.HotkeyBinding.Parse("H").IsEmpty && Ui.HotkeyBinding.Parse("Ctrl+").IsEmpty && Ui.HotkeyBinding.Parse("").IsEmpty;
         bool parsesModifiers = Ui.HotkeyBinding.Parse("ctrl+shift+F9") is { Ctrl: true, Shift: true, Alt: false } b && b.Key == System.Windows.Input.Key.F9;

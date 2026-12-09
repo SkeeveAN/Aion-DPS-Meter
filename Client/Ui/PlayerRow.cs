@@ -21,7 +21,6 @@ public sealed class PlayerRow : INotifyPropertyChanged
     private bool _showDamageTaken = true;
     private bool _showRelicAp;
     private string _defenseDisplay = "";
-    private string _pvpDisplay = "";
 
     private string _name = "?";
     private string _className = "?";
@@ -411,7 +410,7 @@ public sealed class PlayerRow : INotifyPropertyChanged
     /// height with it) rather than sit there empty, since AP/Taken/Defense are all opt-in settings
     /// now and most rows will have none of them on.</summary>
     public bool HasSecondaryInfo =>
-        ApDisplay.Length > 0 || TakenDisplay.Length > 0 || DefenseDisplay.Length > 0 || PvpDisplay.Length > 0;
+        ApDisplay.Length > 0 || TakenDisplay.Length > 0 || DefenseDisplay.Length > 0;
 
     /// <summary>Mirror MeterSettings.ShowShareBars/ShowDamageTaken - set on every refresh so a
     /// changed setting reaches rows that already exist.</summary>
@@ -435,14 +434,6 @@ public sealed class PlayerRow : INotifyPropertyChanged
         set { if (_defenseDisplay == value) { return; } _defenseDisplay = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasSecondaryInfo)); }
     }
 
-    /// <summary>Kills/deaths/biggest hit against players (see Combat/PvpStats) - only filled in
-    /// PVP mode, blank otherwise.</summary>
-    public string PvpDisplay
-    {
-        get => _pvpDisplay;
-        set { if (_pvpDisplay == value) { return; } _pvpDisplay = value; OnPropertyChanged(); OnPropertyChanged(nameof(HasSecondaryInfo)); }
-    }
-
     public PlayerRow(int objectId)
     {
         ObjectId = objectId;
@@ -451,8 +442,8 @@ public sealed class PlayerRow : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>The opt-in extras that still get a second line under the row (relic AP, avoided
-    /// attacks, PVP stats). Damage received has its own column, so it does not count here.</summary>
-    public bool HasExtraInfo => ApDisplay.Length > 0 || DefenseDisplay.Length > 0 || PvpDisplay.Length > 0;
+    /// attacks). Damage received has its own column, so it does not count here.</summary>
+    public bool HasExtraInfo => ApDisplay.Length > 0 || DefenseDisplay.Length > 0;
 
     private void OnPropertyChanged([CallerMemberName] string? name = null)
     {

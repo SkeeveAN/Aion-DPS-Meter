@@ -9,7 +9,7 @@ namespace AionDPS;
 /// <summary>
 /// <c>aion2-view-check &lt;recording.jsonl&gt; [...]</c>: plays real recordings (see aion2-record) through the main window's
 /// refresh logic - a window that is never shown, with a throw-away data folder, nothing sent and nothing written to the
-/// real history - and then works out every view of the list (damage, heal, taken, all in one, PvP, each picked target and
+/// real history - and then works out every view of the list (damage, heal, taken, all in one, each picked target and
 /// run) twice: the way the meter does it, and by the full rescan of all events (<c>ForceFullRefresh</c>). The two must give
 /// the same rows to the last digit; the report says where they do not, and what each way costs.
 /// </summary>
@@ -240,7 +240,6 @@ internal static class ViewCheck
         say($"target list: {items.Count - (allItem is null ? 0 : 1)} entries, {picked.Count} checked");
 
         var modeField = type.GetField("_mode", Flags)!;
-        var pvpField = type.GetField("_pvpOnly", Flags)!;
         var modeType = modeField.FieldType;
         var forceFull = type.GetProperty("ForceFullRefresh", Flags)!;
         long Slot(Func<object?> body)
@@ -265,52 +264,39 @@ internal static class ViewCheck
         say("view | rows | differ | ms now | ms rescan");
         foreach (string mode in new[] { "Damage", "Heal", "Taken", "All", "AllCompact" })
         {
-            foreach (bool pvp in mode == "Damage" ? new[] { false, true } : new[] { false })
+            var choices = new List<(string Name, System.Windows.Controls.ComboBoxItem? Item)>();
+            choices.Add(("all targets", allItem));
+            choices.AddRange(picked.Select(i => ($"{i.Content}", (System.Windows.Controls.ComboBoxItem?)i)));
+
+            foreach (var (name, item) in choices)
             {
-                var choices = new List<(string Name, System.Windows.Controls.ComboBoxItem? Item)>();
-                if (!pvp)
-                {
-                    choices.Add(("all targets", allItem));
-                    choices.AddRange(picked.Select(i => ($"{i.Content}", (System.Windows.Controls.ComboBoxItem?)i)));
-                }
-                else
-                {
-                    choices.Add(("PvP", allItem));
-                }
+                modeField.SetValue(window, Enum.Parse(modeType, mode));
+                filter.SelectedItem = item ?? allItem; // fires the window's own selection handler
+                forceFull.SetValue(window, false);
+                refresh.Invoke(window, null);
+                long nowMs = Slot(() => refresh.Invoke(window, null));
+                var fast = Snapshot();
+                forceFull.SetValue(window, true);
+                refresh.Invoke(window, null);
+                long fullMs = Slot(() => refresh.Invoke(window, null));
+                var full = Snapshot();
+                forceFull.SetValue(window, false);
 
-                foreach (var (name, item) in choices)
+                int different = fast.Count != full.Count ? Math.Max(fast.Count, full.Count) : fast.Zip(full).Count(pair => pair.First != pair.Second);
+                string label = $"{mode} / {Truncate(name, 38)}";
+                say($"{label,-56} | {fast.Count,4} | {different,6} | {nowMs,6} | {fullMs,9}");
+                if (different > 0)
                 {
-                    modeField.SetValue(window, Enum.Parse(modeType, mode));
-                    pvpField.SetValue(window, pvp);
-                    filter.SelectedItem = item ?? allItem; // fires the window's own selection handler
-                    pvpField.SetValue(window, pvp);
-                    forceFull.SetValue(window, false);
-                    refresh.Invoke(window, null);
-                    long nowMs = Slot(() => refresh.Invoke(window, null));
-                    var fast = Snapshot();
-                    forceFull.SetValue(window, true);
-                    refresh.Invoke(window, null);
-                    long fullMs = Slot(() => refresh.Invoke(window, null));
-                    var full = Snapshot();
-                    forceFull.SetValue(window, false);
-
-                    int different = fast.Count != full.Count ? Math.Max(fast.Count, full.Count) : fast.Zip(full).Count(pair => pair.First != pair.Second);
-                    string label = $"{mode}{(pvp ? " PvP" : "")} / {Truncate(name, 38)}";
-                    say($"{label,-56} | {fast.Count,4} | {different,6} | {nowMs,6} | {fullMs,9}");
-                    if (different > 0)
+                    differing++;
+                    foreach (string line in DescribeDifferences(fast, full).Take(4))
                     {
-                        differing++;
-                        foreach (string line in DescribeDifferences(fast, full).Take(4))
-                        {
-                            say("    " + line);
-                        }
+                        say("    " + line);
                     }
                 }
             }
         }
 
         modeField.SetValue(window, Enum.Parse(modeType, "Damage"));
-        pvpField.SetValue(window, false);
         source.Dispose();
         return differing;
     }

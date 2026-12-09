@@ -44,7 +44,7 @@
          runtime (see MainWindow's constructor) and the installer takes it from the git tag the release
          workflow was triggered by, so a build can always be identified from a screenshot. Keep in
          step with the release tag. -->
-    <Version>2.9.4</Version>
+    <Version>2.9.5</Version>
   </PropertyGroup>
 
   <!-- UseWindowsForms's own implicit-usings set adds a PROJECT-WIDE global "using
@@ -72,6 +72,8 @@
     <!-- Local fight history (History/FightStore.cs): one SQLite file under %AppData%, so past
          fights survive restarts and can be searched. Bundled native SQLite, no system install. -->
     <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.9" />
+    <!-- the native SQLite that Microsoft.Data.Sqlite brings is 2.1.10, which has a known vulnerability (GHSA-2m69-gcr7-jv3q, up to 2.1.11): a newer one is named here and wins -->
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
   </ItemGroup>
 
   <ItemGroup>

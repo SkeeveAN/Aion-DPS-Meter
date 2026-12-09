@@ -70,7 +70,7 @@ internal sealed class CopyService
     internal void ShowPlayerDetails(PlayerRow row)
     {
         // Taken mode: what hit _h player over the fight on screen, and how they died.
-        if (_h._takenMode && !_h._pvpOnly)
+        if (_h._takenMode)
         {
             var hits = _h.MeterRows.HostileHitsTaken(_h.MeterRows._takenSpan).Where(ev => ev.TargetObjectId == row.ObjectId).ToList();
             new PlayerDetailsWindow(row.Name, row.ClassName, row.Faction, hits,
@@ -92,7 +92,7 @@ internal sealed class CopyService
                 ? ReplayDirectory?.Combat.Slice(from, to, _h.MeterRows.ResolveDisplayName, _h.SessionData.ReplayKeeps, _h.SessionData.ReplayHp)
                 : null;
         new PlayerDetailsWindow(row.Name, row.ClassName, row.Faction, mine,
-            id => _h._source?.Entities.NameFor(id) ?? _h.MeterRows.MonsterName(id) ?? _h.MeterRows.ResolveDisplayName(id), heals: _h._healMode && !_h._pvpOnly, fightEvents: _h._aggregator.Events,
+            id => _h._source?.Entities.NameFor(id) ?? _h.MeterRows.MonsterName(id) ?? _h.MeterRows.ResolveDisplayName(id), heals: _h._healMode, fightEvents: _h._aggregator.Events,
             extras: extras, playerId: _h._historyMode ? _historyLiveIds.GetValueOrDefault(row.ObjectId, row.ObjectId) : row.ObjectId, fightStart: fightStart, fightEnd: fightEnd,
             replay: _h.SessionData.BuildReplayData(extras, fightStart, fightEnd, _h._aggregator.Events), seen: _h.MeterRows.SeenInfoOf(row))
         {

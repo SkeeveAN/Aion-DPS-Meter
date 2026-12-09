@@ -32,20 +32,6 @@ public static class ToolSwitch
         return true; // there is no "tool active" switch any more: every tool is there, and an overlay is on only by having been added in the overlay designer
     }
 
-    /// <summary>The tool a hotkey belongs to (null: a hotkey of the program itself).</summary>
-    public static string? OfHotkey(HotkeyAction action) => action switch
-    {
-        HotkeyAction.ToggleTimetable => "timetable",
-        HotkeyAction.TogglePetMap or HotkeyAction.TogglePetArrows or HotkeyAction.ToggleGatherArrows => "petmap",
-        HotkeyAction.ToggleWorldBossOverlay => "boss",
-        HotkeyAction.ToggleNetworkOverlay => "network",
-        HotkeyAction.ToggleCombatOverlay => "combat",
-        HotkeyAction.ToggleAssistOverlay => "assist",
-        HotkeyAction.ToggleLootOverlay => "loot",
-        HotkeyAction.ToggleCraftOverlay => "craft",
-        _ => null,
-    };
-
     /// <summary>Switches the overlays of the switched-off tools off (in memory; the settings window saves them).</summary>
     public static void Enforce(MeterSettings s)
     {

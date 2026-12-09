@@ -13,20 +13,17 @@ namespace AionDPS.Ui;
 public sealed class ModulePage : DockPanel
 {
     private readonly Func<MeterSettings, bool> _getOn;
-    private readonly Func<MeterSettings, string>? _getKey;
     private readonly CheckBox _master = new();
-    private readonly Button _key = new();
     private readonly Button _pop = new();
     private Action? _popOut;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _syncing;
     private readonly List<RadioButton> _tabButtons = new();
 
-    public ModulePage(string title, UIElement body, Func<MeterSettings, bool> getOn, Action<MeterSettings, bool> setOn, Func<MeterSettings, string>? getKey,
-        Action openHotkeys, Action? openSettings, Action<MeterSettings> applied, Action? tick = null, UIElement? left = null, UIElement? config = null, IReadOnlyList<(string Title, UIElement Content)>? tabList = null)
+    public ModulePage(string title, UIElement body, Func<MeterSettings, bool> getOn, Action<MeterSettings, bool> setOn,
+        Action? openSettings, Action<MeterSettings> applied, Action? tick = null, UIElement? left = null, UIElement? config = null, IReadOnlyList<(string Title, UIElement Content)>? tabList = null)
     {
         _getOn = getOn;
-        _getKey = getKey;
         var loc = LocalizationManager.Instance;
         Margin = new Thickness(14, 10, 14, 14);
 
@@ -53,14 +50,8 @@ public sealed class ModulePage : DockPanel
             s.Save();
             applied(s);
         };
-        _key.Margin = new Thickness(0, 0, 8, 0);
-        _key.Padding = new Thickness(10, 2, 10, 2);
-        _key.MinHeight = 26;
-        _key.ToolTip = loc["Settings.Hotkey.ChipTip"];
-        _key.Click += (_, _) => openHotkeys();
-        right.Children.Add(_key);
 
-        // the overlay switch is gone from the page: the overlay designer (Ctrl+Alt+F) adds, hides and places the overlays
+        // the overlay switch is gone from the page: the overlay designer (Ctrl+Alt+D) adds, hides and places the overlays
         // right of the overlay switch: the tool in a window of its own, to put it anywhere (only where the owner of the page has set PopOut)
         var popIcon = new TextBlock { Text = "\uE8A7", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 14, VerticalAlignment = VerticalAlignment.Center };
         popIcon.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Accent");
@@ -163,16 +154,13 @@ public sealed class ModulePage : DockPanel
 
     public void Stop() => _timer.Stop();
 
-    /// <summary>The switch and the hotkey follow the settings (a hotkey may have flipped the switch).</summary>
+    /// <summary>The switch follows the settings.</summary>
     private void Sync()
     {
         MeterSettings s = MeterSettings.Load();
         _syncing = true;
         _master.IsChecked = _getOn(s);
         _syncing = false;
-        string key = _getKey is null ? "" : HotkeyBinding.Parse(_getKey(s)).ToString();
-        _key.Visibility = Visibility.Collapsed; // the tools have no hotkeys of their own any more
-        _key.Content = key.Length > 0 ? key : LocalizationManager.Instance["Settings.Hotkey.NoKey"];
     }
 
     /// <summary>A small caption above one view of a tool that has several (the three overlays of the boss fight).</summary>

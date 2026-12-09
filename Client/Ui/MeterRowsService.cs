@@ -216,7 +216,7 @@ internal sealed class MeterRowsService
     internal void UpdateHpCheck(IReadOnlyList<DamageEvent> targetHits)
     {
         HpCheckResult? check = null;
-        if (!_h._pvpOnly && _h._selectedTargetId is int targetId && targetHits.Count > 0
+        if (_h._selectedTargetId is int targetId && targetHits.Count > 0
             && _h._source?.Entities is Aion2.Aion2EntityDirectory directory && !directory.IsKnownPlayer(targetId))
         {
             DateTime start = targetHits.Min(h => h.Timestamp);
@@ -302,7 +302,7 @@ internal sealed class MeterRowsService
         long shownMax = _h._rows.Count > 0 ? _h._rows.Max(r => r.Damage + (_h._takenMode ? r.Absorbed : 0)) : 0;
         // The share is taken of the boss's whole hit points when a boss is chosen (a minimum share of it is needed to
         // be allowed to loot); outside a boss fight no share is shown.
-        bool bossFight = !_h._pvpOnly && !_h._takenMode && !_h._healMode && _h._selectedTargetId is int shareTarget && _h.Uploads.BossNpcIdOf(shareTarget) is not null && _h.Uploads.BossMaxHpOf(shareTarget) is > 0;
+        bool bossFight = !_h._takenMode && !_h._healMode && _h._selectedTargetId is int shareTarget && _h.Uploads.BossNpcIdOf(shareTarget) is not null && _h.Uploads.BossMaxHpOf(shareTarget) is > 0;
         long shareBase = bossFight ? _h.Uploads.BossMaxHpOf(_h._selectedTargetId!.Value)!.Value : shownTotal;
         int rank = 0;
         foreach (PlayerRow row in _h._rows.OrderByDescending(RankValue))
@@ -497,14 +497,13 @@ internal sealed class MeterRowsService
     internal void UpdateCompactOverlay(IReadOnlyList<DamageEvent> shownHits, (int Count, DateTime First, DateTime Last)? summary = null)
     {
         // also without the compact overlay: the live meter widget reads these texts
-        MeterHeader.Target.Text = _h._pvpOnly ? "PvP"
-            : _h._selectedTargetId is int targetId ? ResolveDisplayName(targetId)
+        MeterHeader.Target.Text = _h._selectedTargetId is int targetId ? ResolveDisplayName(targetId)
             : LocalizationManager.Instance["Main.FilterAllTargets"];
         var strings = LocalizationManager.Instance;
         MeterHeader.Instance.Text = Aion2.Protocol.Aion2Zones.NameOf(_h._lastZoneSeen, strings.Language) ?? "";
         MeterHeader.Mode.Text = _h._ownLook ? _ownModeName : strings[_h._healMode ? "Main.Overlay.ModeHeal" : _h._takenMode ? "Main.Overlay.ModeTaken" : _h._allMode ? "Main.Overlay.ModeAll" : _h._allCompactMode ? "Main.Overlay.ModeAllCompact" : "Main.Overlay.ModeDamage"];
         // with a target chosen (a boss fight) the rate is the damage over the target's fight, the same window for everyone: the iDPS
-        MeterHeader.Rate.Text = _h._allMode ? strings["Main.Overlay.ColDamage"] : _h._healMode ? "HPS" : _h._takenMode ? "DTPS" : _h._selectedTargetId is not null && !_h._pvpOnly ? "iDPS" : "DPS";
+        MeterHeader.Rate.Text = _h._allMode ? strings["Main.Overlay.ColDamage"] : _h._healMode ? "HPS" : _h._takenMode ? "DTPS" : _h._selectedTargetId is not null ? "iDPS" : "DPS";
         MeterHeader.Share.Text = _h._allMode ? strings["Main.Overlay.ColHeal"] : "%";
         MeterHeader.Total.Text = _h._allMode ? strings["Main.Overlay.ColTaken"] : strings["Main.Overlay.ColTotal"];
         bool capturing = (_h._source as Aion2.Aion2PacketCombatSource)?.ServerFingerprint is not null;

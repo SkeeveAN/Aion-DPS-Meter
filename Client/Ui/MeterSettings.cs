@@ -94,10 +94,7 @@ public sealed class MeterSettings
     /// button works either way.</summary>
     public bool AutoUploadProfile { get; set; }
 
-    /// <summary>System-wide hotkeys (see GlobalHotkeys), written "Ctrl+Alt+H"; empty = off. They stand
-    /// in for the chat commands, which cannot work because Aion 2's chat is not readable.</summary>
-    public string HotkeyHideUi { get; set; } = "Ctrl+Alt+H";
-
+    /// <summary>System-wide hotkeys (see GlobalHotkeys), written "Ctrl+Alt+P"; empty = off. The six that exist: designer, overlays on / off, pause, copy, clear, upload boss.</summary>
     public string HotkeyPause { get; set; } = "Ctrl+Alt+P";
 
     public string HotkeyCopyDamage { get; set; } = "Ctrl+Alt+C";
@@ -549,9 +546,6 @@ public sealed class MeterSettings
     /// <summary>The look the live meter widget shows now.</summary>
     public string WidgetStyleNow => WidgetStyle is "Compact" or "Chips" or "Own" ? WidgetStyle : OverlayStyle;
 
-    /// <summary>Goes round all modes: damage, healing, damage taken, All in One, All in One Compact (see AppCore.NextMode).</summary>
-    public string HotkeyMode { get; set; } = "Ctrl+Alt+M";
-
     /// <summary>The hotkey overlay (see HotkeyOverlayWindow): a movable, transparent list of the hotkeys. Off until switched on; the ids of the
     /// hotkeys the player switched off in the list are kept in <see cref="HotkeyOverlayHidden"/> (everything shows by default).</summary>
     public bool ShowHotkeyOverlay { get; set; }
@@ -564,15 +558,11 @@ public sealed class MeterSettings
     public double? HotkeyOverlayWidth { get; set; }
     public double? HotkeyOverlayHeight { get; set; }
 
-    /// <summary>Shows or hides the timetable overlay (see TimetableWindow).</summary>
-    public string HotkeyTimetable { get; set; } = "Ctrl+Alt+T";
-
-    /// <summary>Switches the pet map (with its list) on or off.</summary>
-    public string HotkeyPetMap { get; set; } = "Ctrl+Alt+K";
-    /// <summary>Hotkey overlay on / off.</summary>
-    public string HotkeyHotkeyOverlay { get; set; } = "Ctrl+Alt+O";
     /// <summary>All overlays (hotkey list, timetable, interactive map, pet info) off, and the same ones back on.</summary>
-    public string HotkeyAllOverlays { get; set; } = "Ctrl+Alt+H";
+    public string HotkeyAllOverlays { get; set; } = "Ctrl+Alt+F12";
+
+    /// <summary>Set once the old default Ctrl+Alt+H of "all overlays" has been moved to Ctrl+Alt+F12 (<see cref="Load"/>).</summary>
+    public bool AllOverlaysF12Migrated { get; set; }
 
     /// <summary>Switches the overlay designer on and off (all overlays can be moved at once, see OverlayDesigner).</summary>
     public string HotkeyDesigner { get; set; } = "Ctrl+Alt+D";
@@ -596,11 +586,6 @@ public sealed class MeterSettings
     /// <summary>Not stored (2.0): the designer is on or off, an overlay is unlocked only while it runs (<see cref="OverlayDesigner.Override"/>). What an old file holds is ignored.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool WidgetOverlaysLocked { get; set; } = true;
-    /// <summary>World boss overlay on / off.</summary>
-    public string HotkeyWorldBoss { get; set; } = "Ctrl+Alt+B";
-    /// <summary>Network overlay on / off.</summary>
-    public string HotkeyNetwork { get; set; } = "Ctrl+Alt+N";
-    public string HotkeyCombatOverlay { get; set; } = "Ctrl+Alt+C";
     /// <summary>The arrows on the edge of the interactive map pointing at pets / gatherables that are out of view (one switch each); on by default.</summary>
     public bool ShowPetArrows { get; set; } = true;
     public bool ShowGatherArrows { get; set; } = true;
@@ -632,19 +617,6 @@ public sealed class MeterSettings
 
     /// <summary>The volume of both PvP sounds (0 to 100 percent).</summary>
     public int PvpAlertVolume { get; set; } = 70;
-    /// <summary>Pet arrows / gather arrows on / off.</summary>
-    public string HotkeyPetArrows { get; set; } = "Ctrl+Alt+E";
-    public string HotkeyGatherArrows { get; set; } = "Ctrl+Alt+G";
-
-    /// <summary>Switches the skill assist overlay on and off.</summary>
-    public string HotkeyAssist { get; set; } = "Ctrl+Alt+S";
-
-    /// <summary>Switches the loot overlay on and off.</summary>
-    public string HotkeyLoot { get; set; } = "Ctrl+Alt+L";
-
-    /// <summary>Switches the crafting overlay on and off.</summary>
-    public string HotkeyCraft { get; set; } = "Ctrl+Alt+R";
-
     /// <summary>The notice that appears when the eye (hide the window) is clicked was dismissed with "do not show again".</summary>
     public bool HideUiHintDismissed { get; set; }
 
@@ -864,8 +836,19 @@ public sealed class MeterSettings
         if (s is { HotkeyDesigner: "Ctrl+Alt+F", HotkeyAllOverlays: "Ctrl+Alt+A", HotkeyCopyDamage: "Ctrl+Alt+D" })
         {
             s.HotkeyDesigner = "Ctrl+Alt+D";
-            s.HotkeyAllOverlays = "Ctrl+Alt+H";
+            s.HotkeyAllOverlays = "Ctrl+Alt+F12";
             s.HotkeyCopyDamage = "Ctrl+Alt+C";
+        }
+
+        if (!s.AllOverlaysF12Migrated)
+        {
+            // "overlays on / off" moved from Ctrl+Alt+H to Ctrl+Alt+F12: a file that still has the old default carries over
+            if (s.HotkeyAllOverlays == "Ctrl+Alt+H")
+            {
+                s.HotkeyAllOverlays = "Ctrl+Alt+F12";
+            }
+
+            s.AllOverlaysF12Migrated = true;
         }
 
         OverlayDesigner.Override(s);

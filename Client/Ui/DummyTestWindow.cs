@@ -287,7 +287,7 @@ public sealed class DummyTestWindow : Window
         AddStat(status, 3, loc["Dummy.Hits"], _hitsText);
         column.Children.Add(Card(status));
 
-        // showing, locking, placing and the opacity of the overlay are the overlay designer's job (Ctrl+Alt+F)
+        // showing, locking, placing and the opacity of the overlay are the overlay designer's job (Ctrl+Alt+D)
 
         // the runs
         var header = Label(loc["Dummy.Runs"], "Brush.Text", 15, true);

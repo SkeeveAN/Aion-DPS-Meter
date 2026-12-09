@@ -68,11 +68,37 @@ public partial class SettingsWindow
 
     private readonly Dictionary<string, (Border Item, Ellipse? Dot)> _navItems = new();
 
-    private static readonly Brush DotOn = Frozen(0x56, 0xd3, 0x8b);
-    private static readonly Brush DotOff = Frozen(0x6b, 0x7f, 0x8f);
-    private static readonly Brush ItemSelected = Frozen(0x1f, 0x34, 0x45);
-    private static readonly Brush ItemHover = Frozen(0x17, 0x28, 0x35);
-    private static readonly Brush Accent = Frozen(0xff, 0xba, 0x42);
+    // the green dot of a switched-on tool: the design's green, or a deeper one where that would not stand out from the sidebar (the light designs)
+    private static Brush DotOn
+    {
+        get
+        {
+            Color back = ((SolidColorBrush)ThemeManager.Resolve("Brush.Window", Color.FromRgb(0x0e, 0x1a, 0x24))).Color;
+            Color green = ((SolidColorBrush)ThemeManager.Resolve("Brush.Heal", Color.FromRgb(0x56, 0xd3, 0x8b))).Color;
+            return Contrast(green, back) >= 3.0 ? Frozen(green.R, green.G, green.B) : Frozen(0x1a, 0x8f, 0x4c);
+        }
+    }
+
+    private static Brush DotOff => ThemeManager.Resolve("Brush.TextDisabled", Color.FromRgb(0x6b, 0x7f, 0x8f));
+
+    private static double Contrast(Color a, Color b)
+    {
+        static double Lum(Color c)
+        {
+            static double Ch(byte v) { double x = v / 255.0; return x <= 0.03928 ? x / 12.92 : Math.Pow((x + 0.055) / 1.055, 2.4); }
+            return 0.2126 * Ch(c.R) + 0.7152 * Ch(c.G) + 0.0722 * Ch(c.B);
+        }
+
+        double la = Lum(a), lb = Lum(b);
+        return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
+    }
+    // the sidebar follows the active design: these are read from it each time they are used
+    private static Brush ItemSelected => ThemeManager.Resolve("Brush.ControlHoverStrong", Color.FromRgb(0x1f, 0x34, 0x45));
+    private static Brush ItemHover => ThemeManager.Resolve("Brush.Control", Color.FromRgb(0x17, 0x28, 0x35));
+    private static Brush Accent => ThemeManager.Resolve("Brush.Accent", Color.FromRgb(0xff, 0xba, 0x42));
+    private static Brush NavText => ThemeManager.Resolve("Brush.Text", Color.FromRgb(0xea, 0xf2, 0xf8));
+    private static Brush NavTextOff => ThemeManager.Resolve("Brush.TextDisabled", Color.FromRgb(0x6e, 0x82, 0x92));
+    private static Brush NavTextSubtle => ThemeManager.Resolve("Brush.TextSubtle", Color.FromRgb(0x9d, 0xb3, 0xc2));
 
     private static Brush Frozen(byte r, byte g, byte b)
     {
@@ -81,7 +107,7 @@ public partial class SettingsWindow
         return brush;
     }
 
-    /// <summary>What the overlay designer (Ctrl+Alt+F) does now - showing, locking, placing, the opacity of each overlay - is out of the pages; the values are kept.</summary>
+    /// <summary>What the overlay designer (Ctrl+Alt+D) does now - showing, locking, placing, the opacity of each overlay - is out of the pages; the values are kept.</summary>
     private void HideDesignerControls()
     {
         string[] names =
@@ -272,7 +298,7 @@ public partial class SettingsWindow
             var label = (TextBlock)((Grid)item.Child).Children[0];
             bool big = (bool)label.Tag;
             bool off = dot is not null && _disabled.Contains(tag);
-            label.Foreground = current ? (Brush)Frozen(0xea, 0xf2, 0xf8) : off ? (Brush)Frozen(0x6e, 0x82, 0x92) : big ? (Brush)Frozen(0xea, 0xf2, 0xf8) : (Brush)Frozen(0x9d, 0xb3, 0xc2);
+            label.Foreground = current ? NavText : off ? NavTextOff : big ? NavText : NavTextSubtle;
             if (dot is not null)
             {
                 dot.Fill = off ? DotOff : DotOn;
@@ -434,81 +460,20 @@ public partial class SettingsWindow
 
     // ───────────────────────────── header of a tool page ─────────────────────────────
 
-    private (CheckBox? Master, TextBox? Hotkey) MasterOf(string module) => module switch
+    private CheckBox? MasterOf(string module) => module switch
     {
-        "network" => (ShowNetworkOverlayBox, HotkeyNetworkBox),
-        "loot" => (ShowLootOverlayBox, HotkeyLootBox),
-        "combat" => (ShowCombatOverlayBox, HotkeyCombatBox),
-        "timetable" => (ShowTimetableBox, HotkeyTimetableBox),
-        "boss" => (ShowBossOverlayBox, HotkeyWorldBossBox),
-        "petmap" => (ShowPetMapBox, HotkeyPetMapBox),
-        "stream" => (StreamOverlayOnBox, null),
-        "assist" => (null, HotkeyAssistBox),
-        "craft" => (null, HotkeyCraftBox),
-        _ => (null, null),
+        "network" => ShowNetworkOverlayBox,
+        "loot" => ShowLootOverlayBox,
+        "combat" => ShowCombatOverlayBox,
+        "timetable" => ShowTimetableBox,
+        "boss" => ShowBossOverlayBox,
+        "petmap" => ShowPetMapBox,
+        "stream" => StreamOverlayOnBox,
+        _ => null,
     };
-
-    // the hotkey chip sits beside the switch it controls: it is put next to the tool's own "show overlay" switch while the page is open
-    private Button? _chip;
-    private Panel? _chipParent;
-    private DockPanel? _chipDock;
-    private CheckBox? _chipMaster;
-    private Thickness _chipMasterMargin;
-
-    private void DetachChip()
-    {
-        if (_chipDock is not null && _chipParent is not null && _chipMaster is not null)
-        {
-            int index = _chipParent.Children.IndexOf(_chipDock);
-            _chipDock.Children.Clear();
-            _chipMaster.Margin = _chipMasterMargin;
-            if (index >= 0)
-            {
-                _chipParent.Children[index] = _chipMaster;
-            }
-        }
-
-        _chip = null;
-        _chipParent = null;
-        _chipDock = null;
-        _chipMaster = null;
-    }
-
-    private void AttachChip(CheckBox master, TextBox hotkey)
-    {
-        if (master.Parent is not Panel parent)
-        {
-            return;
-        }
-
-        int index = parent.Children.IndexOf(master);
-        _chipMasterMargin = master.Margin;
-        var dock = new DockPanel { LastChildFill = true, Margin = master.Margin };
-        _chip = new Button
-        {
-            Padding = new Thickness(10, 1, 10, 1),
-            MinHeight = 24,
-            Margin = new Thickness(10, 0, 0, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            ToolTip = LocalizationManager.Instance["Settings.Hotkey.ChipTip"],
-        };
-        string key = hotkey.Text;
-        _chip.Content = key.Length > 0 ? key : LocalizationManager.Instance["Settings.Hotkey.NoKey"];
-        _chip.Click += (_, _) => ShowHotkeysPage();
-        DockPanel.SetDock(_chip, Dock.Right);
-        master.Margin = new Thickness(0);
-        parent.Children.RemoveAt(index);
-        dock.Children.Add(_chip);
-        dock.Children.Add(master);
-        parent.Children.Insert(index, dock);
-        _chipParent = parent;
-        _chipDock = dock;
-        _chipMaster = master;
-    }
 
     private void ShowModuleHeader(string? module)
     {
-        DetachChip();
         ModuleHeader.Visibility = module is null ? Visibility.Collapsed : Visibility.Visible;
         if (module is null)
         {
@@ -521,12 +486,6 @@ public partial class SettingsWindow
         ModuleDescText.Text = loc[descKey];
         UpdateActiveText(module);
         ModuleActiveBox.IsChecked = !_disabled.Contains(module);
-        var (master, hotkey) = MasterOf(module);
-        if (master is not null && hotkey is not null)
-        {
-            AttachChip(master, hotkey);
-        }
-
         BuildToolTabs(module);
     }
 
@@ -535,10 +494,8 @@ public partial class SettingsWindow
         LocalizationManager loc = LocalizationManager.Instance;
         bool on = !_disabled.Contains(module);
         ModuleActiveText.Text = loc[on ? "Tool.Active" : "Tool.Inactive"];
-        var (master, hotkey) = MasterOf(module);
-        bool overlay = master is not null || module is "assist" or "dummy" or "craft";
-        bool key = hotkey is not null;
-        ModuleActiveHint.Text = loc[overlay && key ? "Tool.InactiveHint.OverlayKey" : overlay ? "Tool.InactiveHint.Overlay" : "Tool.InactiveHint.None"];
+        bool overlay = MasterOf(module) is not null || module is "assist" or "dummy" or "craft";
+        ModuleActiveHint.Text = loc[overlay ? "Tool.InactiveHint.Overlay" : "Tool.InactiveHint.None"];
     }
 
     private void OnModuleActiveClicked(object sender, RoutedEventArgs e)
@@ -562,7 +519,7 @@ public partial class SettingsWindow
         {
             _disabled.Add(tool);
             // a switched-off tool shows no overlay: its own switch follows (the window's other boxes are read on Save)
-            if (MasterOf(tool).Master is { } master)
+            if (MasterOf(tool) is { } master)
             {
                 master.IsChecked = false;
             }

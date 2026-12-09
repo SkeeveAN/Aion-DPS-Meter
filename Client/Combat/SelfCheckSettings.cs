@@ -17,15 +17,15 @@ public static class SelfCheckSettings
         bool ok = true;
         try
         {
-            var settings = new MeterSettings { HotkeyHideUi = "Ctrl+Alt+Q", AutoUploadBoss = true, Language = "de", SetupCompleted = true };
+            var settings = new MeterSettings { HotkeyPause = "Ctrl+Alt+Q", AutoUploadBoss = true, Language = "de", SetupCompleted = true };
             settings.Save();
             bool noTemp = !File.Exists(Path.Combine(dir, "meter-settings.json.tmp"));
             MeterSettings.BackupOnStart();
 
             // a power cut while it was written: half a file
-            File.WriteAllText(Path.Combine(dir, "meter-settings.json"), "{ \"HotkeyHideUi\": \"Ctrl+Al");
+            File.WriteAllText(Path.Combine(dir, "meter-settings.json"), "{ \"HotkeyPause\": \"Ctrl+Al");
             MeterSettings back = MeterSettings.Load();
-            bool restored = back.HotkeyHideUi == "Ctrl+Alt+Q" && back.AutoUploadBoss && MeterSettings.RecoveredFromBackup;
+            bool restored = back.HotkeyPause == "Ctrl+Alt+Q" && back.AutoUploadBoss && MeterSettings.RecoveredFromBackup;
             bool kept = Directory.GetFiles(dir, "meter-settings.damaged-*.json").Length == 1;
             Console.WriteLine($"  -> saving leaves no half file ({noTemp}); a damaged file comes back from the last start's copy ({restored}) and is kept ({kept})");
             ok &= noTemp && restored && kept;
@@ -34,9 +34,9 @@ public static class SelfCheckSettings
             back.Save();
             MeterSettings.ResetToDefaults();
             MeterSettings reset = MeterSettings.Load();
-            bool defaults = reset.HotkeyHideUi == new MeterSettings().HotkeyHideUi && reset.Language == "";
+            bool defaults = reset.HotkeyPause == new MeterSettings().HotkeyPause && reset.Language == "";
             bool kept2 = reset.AutoUploadBoss && reset.SetupCompleted;
-            bool undone = MeterSettings.UndoReset() && MeterSettings.Load().HotkeyHideUi == "Ctrl+Alt+Q" && !MeterSettings.UndoReset();
+            bool undone = MeterSettings.UndoReset() && MeterSettings.Load().HotkeyPause == "Ctrl+Alt+Q" && !MeterSettings.UndoReset();
             Console.WriteLine($"  -> reset gives the defaults ({defaults}), keeps the upload choice and the wizard ({kept2}), and undo brings it all back once ({undone})");
             ok &= defaults && kept2 && undone;
         }

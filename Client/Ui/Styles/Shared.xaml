@@ -511,7 +511,6 @@
                                         Visibility="{Binding HasExtraInfo, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="{Binding ApDisplay}" Foreground="{DynamicResource Brush.TextSubtle}" FontSize="10"/>
                                 <TextBlock Text="{Binding DefenseDisplay}" Foreground="{DynamicResource Brush.TextSubtle}" FontSize="10" Margin="6,0,0,0"/>
-                                <TextBlock Text="{Binding PvpDisplay}" Foreground="{DynamicResource Brush.Accent}" FontSize="10" Margin="6,0,0,0"/>
                             </StackPanel>
                         </StackPanel>
                         </Grid>

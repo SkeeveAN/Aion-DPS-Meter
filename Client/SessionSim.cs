@@ -9,7 +9,7 @@ namespace AionDPS;
 /// <summary>
 /// <c>aion2-session-sim &lt;recording.jsonl&gt; [--tick SECONDS]</c>: plays a recording through the main window (never shown, throw-away
 /// data folder, nothing sent) the way a player lives it - stay on a map, change the map, fight, change back - and prints what the
-/// list shows at each step: the live view of the current session and of all sessions, PvE and PvP, and at the end every finished
+/// list shows at each step: the live view of the current session and of all sessions, and at the end every finished
 /// session opened from the session menu.
 /// </summary>
 internal static class SessionSim
@@ -55,7 +55,6 @@ internal static class SessionSim
         type.GetField("_autoReset", Flags)!.SetValue(window, false);
         var tick = type.GetMethod("OnPollTimerTick", Flags)!;
         var refresh = type.GetMethod("RefreshRows", Flags)!;
-        var pvpField = type.GetField("_pvpOnly", Flags)!;
         var sessions = (History.SessionRecorder)type.GetField("_sessions", Flags)!.GetValue(window)!;
         var rows = (System.Collections.Generic.IEnumerable<Ui.PlayerRow>)type.GetField("_rows", Flags)!.GetValue(window)!;
         var showLive = typeof(Ui.SessionDataService).GetMethod("ShowLiveViewFromMenu", Flags)!;
@@ -65,14 +64,8 @@ internal static class SessionSim
         string Rows() => string.Join("; ", rows.Select(r => $"{r.Name} dmg {r.Damage:N0} dps {r.Dps:N0} taken {r.DamageTaken:N0}")) is { Length: > 0 } s ? s : "(empty)";
         void Show(string label)
         {
-            foreach (bool pvp in new[] { false, true })
-            {
-                pvpField.SetValue(window, pvp);
-                refresh.Invoke(window, null);
-                Say($"    {label,-34} {(pvp ? "PvP" : "PvE")}: {Rows()}");
-            }
-
-            pvpField.SetValue(window, false);
+            refresh.Invoke(window, null);
+            Say($"    {label,-34}: {Rows()}");
         }
 
         void LiveViews(string when)

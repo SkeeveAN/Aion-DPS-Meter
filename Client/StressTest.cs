@@ -251,38 +251,31 @@ internal static class StressTest
         return survived;
     }
 
-    /// <summary>The list the index produced must be the list a full rescan produces, in PvE and in PvP view.</summary>
+    /// <summary>The list the index produced must be the list a full rescan produces.</summary>
     private static void Verify(Ui.AppCore window, Type type, System.Reflection.BindingFlags flags, System.Collections.IList rows, Action<string> say)
     {
         var refresh = type.GetMethod("RefreshRows", flags)!;
-        var pvp = type.GetField("_pvpOnly", flags)!;
         var forceFull = type.GetProperty("ForceFullRefresh", flags)!;
         List<(int, long, double?, long)> Snapshot() => rows.Cast<Ui.PlayerRow>().Select(r => (r.ObjectId, r.Damage, r.Dps, r.DamageTaken)).OrderBy(r => r.Item1).ToList();
-        foreach (bool pvpView in new[] { false, true })
-        {
-            pvp.SetValue(window, pvpView);
-            forceFull.SetValue(window, false);
-            var timer = Stopwatch.StartNew();
-            refresh.Invoke(window, null);
-            double fastMs = timer.Elapsed.TotalMilliseconds;
-            var fast = Snapshot();
-            var shown = System.Windows.Data.CollectionViewSource.GetDefaultView(rows).Cast<Ui.PlayerRow>().Select(r => r.Damage).ToList();
-            int unsorted = shown.Zip(shown.Skip(1)).Count(pair => pair.First < pair.Second);
-            forceFull.SetValue(window, true);
-            timer.Restart();
-            refresh.Invoke(window, null);
-            double fullMs = timer.Elapsed.TotalMilliseconds;
-            var full = Snapshot();
-            forceFull.SetValue(window, false);
-            int different = fast.Count != full.Count ? Math.Max(fast.Count, full.Count)
-                : fast.Zip(full).Count(pair => pair.First.Item1 != pair.Second.Item1 || pair.First.Item2 != pair.Second.Item2
-                    || pair.First.Item4 != pair.Second.Item4
-                    || (pair.First.Item3 is null) != (pair.Second.Item3 is null)
-                    || (pair.First.Item3 is double a && pair.Second.Item3 is double b && Math.Abs(a - b) > 1e-6 * Math.Max(1, Math.Abs(b))));
-            say($"  check {(pvpView ? "PvP" : "PvE")}: {fast.Count} rows, {different} differ between index and full rescan, {unsorted} out of order in the sorted list; one refresh {fastMs:F0} ms with index, {fullMs:F0} ms without");
-        }
-
-        pvp.SetValue(window, false);
+        forceFull.SetValue(window, false);
+        var timer = Stopwatch.StartNew();
+        refresh.Invoke(window, null);
+        double fastMs = timer.Elapsed.TotalMilliseconds;
+        var fast = Snapshot();
+        var shown = System.Windows.Data.CollectionViewSource.GetDefaultView(rows).Cast<Ui.PlayerRow>().Select(r => r.Damage).ToList();
+        int unsorted = shown.Zip(shown.Skip(1)).Count(pair => pair.First < pair.Second);
+        forceFull.SetValue(window, true);
+        timer.Restart();
+        refresh.Invoke(window, null);
+        double fullMs = timer.Elapsed.TotalMilliseconds;
+        var full = Snapshot();
+        forceFull.SetValue(window, false);
+        int different = fast.Count != full.Count ? Math.Max(fast.Count, full.Count)
+            : fast.Zip(full).Count(pair => pair.First.Item1 != pair.Second.Item1 || pair.First.Item2 != pair.Second.Item2
+                || pair.First.Item4 != pair.Second.Item4
+                || (pair.First.Item3 is null) != (pair.Second.Item3 is null)
+                || (pair.First.Item3 is double a && pair.Second.Item3 is double b && Math.Abs(a - b) > 1e-6 * Math.Max(1, Math.Abs(b))));
+        say($"  check: {fast.Count} rows, {different} differ between index and full rescan, {unsorted} out of order in the sorted list; one refresh {fastMs:F0} ms with index, {fullMs:F0} ms without");
         refresh.Invoke(window, null);
     }
 

@@ -57,32 +57,17 @@ public sealed class HotkeyOverlayWindow : MovableOverlay
         var loc = LocalizationManager.Instance;
         var sections = new (string TitleKey, (string Id, string NameKey, string Keys)[] Rows)[]
         {
+            ("Settings.Hotkeys.Group.Overlays", new[]
+            {
+                ("Designer", "Settings.Hotkey.Designer", s.HotkeyDesigner),
+                ("AllOverlays", "Settings.Hotkey.AllOverlays", s.HotkeyAllOverlays),
+            }),
             ("Settings.Hotkeys.Group.Dps", new[]
             {
-                ("HideUi", "Settings.Hotkey.HideUi", s.HotkeyHideUi),
                 ("Pause", "Settings.Hotkey.Pause", s.HotkeyPause),
                 ("CopyDamage", "Settings.Hotkey.CopyDamage", s.HotkeyCopyDamage),
                 ("Clear", "Settings.Hotkey.Clear", s.HotkeyClear),
                 ("UploadBoss", "Settings.Hotkey.UploadBoss", s.HotkeyUploadBoss),
-                ("Mode", "Settings.Hotkey.Mode", s.HotkeyMode),
-            }),
-            ("Settings.Hotkeys.Group.Overlays", new[]
-            {
-                ("AllOverlays", "Settings.Hotkey.AllOverlays", s.HotkeyAllOverlays),
-                ("HotkeyOverlay", "Settings.Hotkey.HotkeyOverlay", s.HotkeyHotkeyOverlay),
-            }),
-            ("Settings.Hotkeys.Group.Modules", new[]
-            {
-                ("Loot", "Main.MenuTools.Loot", s.HotkeyLoot),
-                ("Craft", "Main.MenuTools.Craft", s.HotkeyCraft),
-                ("PetMap", "Settings.Hotkey.PetMap", s.HotkeyPetMap),
-                ("PetArrows", "Settings.Hotkey.PetArrows", s.HotkeyPetArrows),
-                ("GatherArrows", "Settings.Hotkey.GatherArrows", s.HotkeyGatherArrows),
-                ("Combat", "Settings.Hotkey.Combat", s.HotkeyCombatOverlay),
-                ("Assist", "Main.MenuTools.Assist", s.HotkeyAssist),
-                ("Timetable", "Settings.Hotkey.Timetable", s.HotkeyTimetable),
-                ("WorldBoss", "Settings.Hotkey.WorldBoss", s.HotkeyWorldBoss),
-                ("Network", "Settings.Hotkey.Network", s.HotkeyNetwork),
             }),
         };
 

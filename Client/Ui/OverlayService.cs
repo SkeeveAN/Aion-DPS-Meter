@@ -106,16 +106,8 @@ internal sealed class OverlayService
     /// </summary>
     internal void OnHotkeyPressed(HotkeyAction action)
     {
-        if (ToolSwitch.OfHotkey(action) is { } hotkeyTool && !ToolSwitch.IsOn(MeterSettings.Load(), hotkeyTool))
-        {
-            return; // the tool is switched off
-        }
-
         switch (action)
         {
-            case HotkeyAction.ToggleHideUi:
-                _h.Hub.ToggleHubVisible();
-                break;
             case HotkeyAction.TogglePause:
                 _h.SetPaused(!_h._paused);
                 break;
@@ -125,47 +117,11 @@ internal sealed class OverlayService
             case HotkeyAction.ClearDamage:
                 _h.ClearDamageData();
                 break;
-            case HotkeyAction.ToggleTimetable:
-                ToggleTimetable();
-                break;
-            case HotkeyAction.TogglePetMap:
-                TogglePetMap();
-                break;
-            case HotkeyAction.ToggleHotkeyOverlay:
-                ToggleHotkeyOverlay();
-                break;
             case HotkeyAction.ToggleAllOverlays:
                 ToggleAllOverlays();
                 break;
             case HotkeyAction.ToggleOverlayDesigner:
                 _h.Hub.ToggleOverlayDesigner();
-                break;
-            case HotkeyAction.ToggleNetworkOverlay:
-                ToggleNetworkOverlay();
-                break;
-            case HotkeyAction.ToggleCombatOverlay:
-                ToggleCombatOverlay();
-                break;
-            case HotkeyAction.ToggleAssistOverlay:
-                ToggleAssistOverlay();
-                break;
-            case HotkeyAction.ToggleLootOverlay:
-                ToggleLootOverlay();
-                break;
-            case HotkeyAction.ToggleCraftOverlay:
-                ToggleCraftOverlay();
-                break;
-            case HotkeyAction.ToggleWorldBossOverlay:
-                ToggleWorldBossOverlay();
-                break;
-            case HotkeyAction.TogglePetArrows:
-                TogglePetArrows();
-                break;
-            case HotkeyAction.ToggleGatherArrows:
-                ToggleGatherArrows();
-                break;
-            case HotkeyAction.NextMode:
-                _h.NextMode();
                 break;
             case HotkeyAction.UploadBoss:
                 _h.Uploads.OnUploadCurrentBossClicked(_h, new RoutedEventArgs());

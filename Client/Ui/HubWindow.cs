@@ -1163,7 +1163,6 @@ public sealed class HubWindow : Window
                 }
 
                 break;
-                break;
             default:
                 _host.Child = Message(entry.Title, loc["Hub.Soon"], null);
                 break;
