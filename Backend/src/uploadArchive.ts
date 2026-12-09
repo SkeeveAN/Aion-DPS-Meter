@@ -183,7 +183,7 @@ export function startUploadArchive(log: { info: (o: object, m: string) => void; 
       await pause(Math.max(250, took * 4)); // the slower the disk answers, the longer the server gets to breathe
     }
   };
-  const run = async () => {
+  const run = async (withDrop = false) => {
     if (running) {
       return;
     }
@@ -195,7 +195,9 @@ export function startUploadArchive(log: { info: (o: object, m: string) => void; 
       if (chained > 0) {
         log.info({ chained }, "upload archive: chain usage filled in");
       }
-      const dropped = await drain(() => dropOldProfilePayloads(Number(process.env.UPLOAD_PROFILE_PAYLOAD_KEEP_DAYS ?? 90), 20), "drop");
+      // Dropping old profile payloads has to look through all profile-only uploads (no index can tell the emptied rows apart: one run took 60 seconds in the backend itself on a
+      // cold start, 2026-12-09), so it runs once a night (04:xx local time) and not with the six-hourly run or right after a start.
+      const dropped = withDrop ? await drain(() => dropOldProfilePayloads(Number(process.env.UPLOAD_PROFILE_PAYLOAD_KEEP_DAYS ?? 90), 20), "drop") : 0;
       if (packed > 0 || dropped > 0) {
         log.info({ packed, dropped }, "upload archive: payloads packed or dropped");
       }
@@ -207,4 +209,13 @@ export function startUploadArchive(log: { info: (o: object, m: string) => void; 
   };
   setTimeout(() => void run(), 90_000).unref();
   setInterval(() => void run(), 6 * 3600_000).unref();
+  let lastDropDay = "";
+  setInterval(() => {
+    const now = new Date();
+    const day = now.toDateString();
+    if (now.getHours() === 4 && lastDropDay !== day) {
+      lastDropDay = day;
+      void run(true);
+    }
+  }, 5 * 60_000).unref();
 }
