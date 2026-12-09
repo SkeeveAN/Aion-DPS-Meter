@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-09",
+  "items": [
+   {
+    "text": "Backend deploy: the restart no longer reads the missing part of the database in the gap between the old and the new backend (the rest is read beforehand with idle priority while the old backend still answers; with 97 % cached the site was unreachable for five minutes, it should be a few seconds now)",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-09"
+   }
+  ]
+ },
+ {
   "version": "2.9.5",
   "date": "2026-12-09",
   "items": [
