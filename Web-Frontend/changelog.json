@@ -16,6 +16,13 @@
      "Backend"
     ],
     "date": "2026-12-09"
+   },
+   {
+    "text": "Backend: the operator statistics are counted in a child process instead of a thread of the backend (the thread held every request for a minute after a restart)",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-09"
    }
   ]
  },
