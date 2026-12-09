@@ -25,6 +25,36 @@ sqlite.pragma("cache_size = -262144");
 sqlite.pragma("wal_autocheckpoint = 4000");
 sqlite.pragma("journal_size_limit = 67108864");
 
+// Slow-statement log: every statement that takes longer than SQL_SLOW_MS (default 250 ms; 0 = off) is written as one JSON line with its text and the time since the process
+// started. SQLite itself reports nothing about times, and the backend answers one request at a time, so one slow statement stops everything (2.12.2026: a restart left
+// the site unreachable for a minute and nobody could tell which statement it was).
+const slowMs = Number(process.env.SQL_SLOW_MS ?? 250);
+if (slowMs > 0) {
+  const timed = <T extends (...args: never[]) => unknown>(sql: string, fn: T, kind: string): T =>
+    ((...args: never[]) => {
+      const t0 = performance.now();
+      try {
+        return fn(...args);
+      } finally {
+        const ms = performance.now() - t0;
+        if (ms >= slowMs) {
+          console.warn(JSON.stringify({ level: 40, msg: "slow sql", ms: Math.round(ms), sinceStartMs: Math.round(performance.now()), kind, sql: sql.replace(/\s+/g, " ").slice(0, 300) }));
+        }
+      }
+    }) as T;
+  const prepare = sqlite.prepare.bind(sqlite);
+  (sqlite as unknown as { prepare: unknown }).prepare = (sql: string) => {
+    const stmt = prepare(sql) as unknown as Record<string, (...a: never[]) => unknown>;
+    for (const kind of ["run", "get", "all"]) {
+      const original = stmt[kind].bind(stmt);
+      stmt[kind] = timed(sql, original, kind);
+    }
+    return stmt as never;
+  };
+  const exec = sqlite.exec.bind(sqlite);
+  (sqlite as unknown as { exec: unknown }).exec = timed("exec", exec, "exec");
+}
+
 // The second file with the gzipped raw payloads of settled uploads (uploadArchive.ts): attached to this one connection as "arch", so one statement can read both.
 // A commit that touches both files is not atomic across them, so the archive code writes the archive first and empties the main table only afterwards.
 // It is read rarely, so its cache stays small.
