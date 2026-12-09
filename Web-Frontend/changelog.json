@@ -32,6 +32,27 @@
     "date": "2026-12-09"
    },
    {
+    "text": "Bump fastify from 5.12.3 to 5.12.6 in /Backend",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-09"
+   },
+   {
+    "text": "Bump cross-spawn from 7.0.6 to 7.1.2 in /Backend",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-09"
+   },
+   {
+    "text": "Bump brace-expansion from 5.0.9 to 5.1.4 in /Backend",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-09"
+   },
+   {
     "text": "Website: security.txt, abuse.txt, opensearch.xml and a web manifest under their usual addresses (contact security@aiondps.com and abuse@aiondps.com)",
     "areas": [
      "Backend"
