@@ -120,10 +120,10 @@ def lz4_block(src: bytes, raw_size: int) -> bytes:
 
 
 def lz4_payload(plain: bytes, packed: int, raw: int) -> bytes:
-    """The LZ4 block inside a decrypted payload. The block follows a prefix of random bytes: 0x20 long up to client 2.0.13, 0x30 from 2.0.14 on; the length is
+    """The LZ4 block inside a decrypted payload. The block follows a prefix of random bytes: 0x20 long up to client 2.0.13, 0x30 for 2.0.14, 0x10 from 2.0.15 on (patch of 2026-12-09); the length is
     not written anywhere, so the prefix lengths that fit the aligned size are tried (the one that expands to exactly `raw` bytes is the right one)."""
     last = None
-    for prefix in range(0x20, max(0x20, len(plain) - packed) + 1, 4):
+    for prefix in range(0x10, max(0x30, len(plain) - packed) + 1, 4):
         try:
             body = lz4_block(plain[prefix:prefix + packed], raw)
         except (IndexError, ValueError) as exc:

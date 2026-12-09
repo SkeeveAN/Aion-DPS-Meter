@@ -109,7 +109,7 @@ for fn in sorted(os.listdir(big)):
         ff = [0]*4
         for i in range(4): ff[p[i]] = v[i]
         e, rw, pk, al = ff   # Feldreihenfolge wie bei L10N
-        if e == 2 and 0 < pk <= al - 0x20 and al <= len(d) and rw > 0 and al % 16 == 0:
+        if e == 2 and 0 < pk <= al - 0x10 and al <= len(d) and rw > 0 and al % 16 == 0:
             res = ("komprimiert", p); break
     if not res:
         hk2 = hkey(seed, 2)
@@ -136,7 +136,7 @@ for fn in sorted(os.listdir(big)):
         ff = [0]*4
         for i in range(4): ff[perm[i]] = v[i]
         e, rw, pk, al = ff
-        if e == 2 and 0 < pk <= al - 0x20 and al <= len(d) - 0x14 and rw > 0:
+        if e == 2 and 0 < pk <= al - 0x10 and al <= len(d) - 0x14 and rw > 0:
             pl = A.aes256_ecb_decrypt(d[0x14:0x14 + al], keys[seed])
             body = A.lz4_payload(pl, pk, rw)
         else:
