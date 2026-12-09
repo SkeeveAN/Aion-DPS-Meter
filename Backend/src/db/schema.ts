@@ -627,7 +627,10 @@ export const uploads = sqliteTable(
     payloadHashIdx: index("uploads_payload_hash_idx").on(table.payloadHash),
     // The statistics (stats/collect.ts) group and count these columns. Without the narrow indexes every run walked the wide rows of the table
     // (the payloads make up 500 of its 563 MB), which on a cold start of the 200-IOPS server took most of a minute.
-    receivedAtIdx: index("uploads_received_at_ip_idx").on(table.receivedAt, table.ipHash),
+    // Carries ip_hash and client_version, so the statistics (uploads per day, active uploaders, client versions of the last 30 days) are answered from the index alone (0085).
+    receivedAtIdx: index("uploads_received_at_ip_version_idx").on(table.receivedAt, table.ipHash, table.clientVersion),
+    // The queue of the archive job: merged uploads that still hold their raw payload. Tiny once the job has caught up (0085); the job names it (INDEXED BY).
+    archiveQueueIdx: index("uploads_archive_queue_idx").on(table.id, table.receivedAt).where(sql`status = 'merged' and raw_payload_json <> '' and raw_payload_gz is null`),
     statusIdx: index("uploads_status_idx").on(table.status),
     serverStatusIdx: index("uploads_server_status_ip_idx").on(table.serverId, table.status, table.ipHash),
     // Carries received_at too, so the status page's "last 14 days" query is answered from the index alone (0084).
@@ -703,7 +706,10 @@ export const playerNcCharacter = sqliteTable("player_nc_character", {
   // Time of the last successful fetch (of the first attempt while there is no data yet).
   fetchedAt: integer("fetched_at").notNull(),
   nextTryAt: integer("next_try_at").notNull(),
-});
+}, (table) => ({
+  // The statistics count the players per status; without this index every run read the wide rows (0085).
+  statusIdx: index("player_nc_character_status_idx").on(table.status),
+}));
 
 // The result of checking a player against NC's public character search (see ncMatch.ts): 'verified' one character matched (its server and
 // race are applied to the player), 'client' the player's own client named his server, 'ambiguous' several characters fit, 'none' nothing fits,

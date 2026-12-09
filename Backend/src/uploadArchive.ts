@@ -76,7 +76,7 @@ export function compressTimelines(maxBatches = Number.POSITIVE_INFINITY): number
  */
 export function compressSettledUploads(olderThanHours = 6, maxBatches = Number.POSITIVE_INFINITY): number {
   const pick = sqlite.prepare(
-    `select id, raw_payload_json raw from uploads
+    `select id, raw_payload_json raw from uploads indexed by uploads_archive_queue_idx
      where status = 'merged' and raw_payload_json <> '' and raw_payload_gz is null and received_at < datetime('now', ?)
      order by id limit ${BATCH}`,
   );

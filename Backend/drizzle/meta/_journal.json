@@ -596,6 +596,13 @@
       "when": 1794620000000,
       "tag": "0084_game_server_recent_idx",
       "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "6",
+      "when": 1794710000000,
+      "tag": "0085_startup_indexes",
+      "breakpoints": true
     }
   ]
 }
