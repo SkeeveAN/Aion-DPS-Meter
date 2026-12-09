@@ -18,7 +18,7 @@
   "dependencies": {
     "@fastify/cors": "^10.0.0",
     "@fastify/rate-limit": "^10.1.1",
-    "@fastify/static": "^8.0.3",
+    "@fastify/static": "^10.1.2",
     "@resvg/resvg-js": "^2.6.2",
     "better-sqlite3": "^13.0.3",
     "dotenv": "^16.4.5",
