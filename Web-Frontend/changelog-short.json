@@ -974,5 +974,9 @@
  "the hotkey that shows and hides the overlays is now Ctrl+Alt+F12 (an old Ctrl+Alt+H is moved over once), the 13 old hotkeys that did nothing are gone from the settings, the settings window follows the chosen theme and all eleven themes are offered (Light is a light grey now), the green dots in the side bar show on light themes, the pet settings list keeps pets without a spawn point (they are in the shop list), the vulnerable SQLite library is replaced by a fixed one, and the unused PvP index code is removed": {
   "en": "New overlay hotkey Ctrl+Alt+F12, all 11 themes, old hotkeys removed, SQLite fixed",
   "de": "Neuer Overlay-Hotkey Strg+Alt+F12, alle 11 Themes, alte Hotkeys weg, SQLite behoben"
+ },
+ "switching to another character empties the pet shop list at once (the offers of the previous character stayed over the game after a login, because the lists of a login arrive before the character record and the clearing waited for a gap that never came)": {
+  "en": "Pet shop list: empties at once when you switch character",
+  "de": "Pet-Shop-Liste: wird beim Charakterwechsel sofort geleert"
  }
 }
