@@ -52,7 +52,6 @@ internal static class SessionSim
         var source = new Aion2PacketCombatSource(Aion2Protocol.Load());
         type.GetField("_source", Flags)!.SetValue(window, source);
         type.GetField("_liveSource", Flags)!.SetValue(window, source);
-        type.GetField("_autoReset", Flags)!.SetValue(window, false);
         var tick = type.GetMethod("OnPollTimerTick", Flags)!;
         var refresh = type.GetMethod("RefreshRows", Flags)!;
         var sessions = (History.SessionRecorder)type.GetField("_sessions", Flags)!.GetValue(window)!;

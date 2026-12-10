@@ -521,17 +521,6 @@
                             <StackPanel>
                                 <TextBlock Style="{StaticResource CardTitle}" Text="{local:Loc Settings.Card.Behavior}"/>
                                 <CheckBox x:Name="StartWithWindowsBox" Content="{local:Loc Settings.StartWithWindows}" Checked="OnStartWithWindowsChanged" Unchecked="OnStartWithWindowsChanged"/>
-                                <Grid Margin="0,2">
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <TextBlock Text="{local:Loc Settings.AutoReset}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}"
-                                               ToolTip="{local:Loc Settings.AutoReset.Tooltip}"/>
-                                    <TextBox x:Name="AutoResetSecondsBox" Grid.Column="1" Width="44" Height="24" Margin="12,0,12,0" VerticalContentAlignment="Center"
-                                             HorizontalContentAlignment="Right" MaxLength="3"
-                                             Background="{DynamicResource Brush.Control}" Foreground="{DynamicResource Brush.Text}" BorderBrush="{DynamicResource Brush.Border}"
-                                             IsEnabled="{Binding IsChecked, ElementName=AutoResetBox}" PreviewTextInput="OnDigitsOnly"/>
-                                    <CheckBox x:Name="AutoResetBox" Grid.Column="2" VerticalAlignment="Center" Margin="0"
-                                              ToolTip="{local:Loc Settings.AutoReset.Tooltip}"/>
-                                </Grid>
                             </StackPanel>
                         </Border>
 <Border Style="{StaticResource SettingsCard}">

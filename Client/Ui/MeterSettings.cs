@@ -520,16 +520,6 @@ public sealed class MeterSettings
     /// <summary>How opaque the boss cast bar window is (0.2 to 1).</summary>
     public double CombatCastOpacity { get; set; } = 1.0;
 
-    /// <summary>Start from zero when a fight begins after <see cref="AutoResetSeconds"/> without any
-    /// damage, or when a boss is pulled: the meter shows the current fight, the previous one is kept
-    /// in the fight history. Off by default - a reset throws the fight on screen away, so it is the
-    /// player's choice. Named AutoResetEnabled since 0.10.19: the earlier "AutoReset" (on by default)
-    /// was never a deliberate choice, and its saved value is dropped.</summary>
-    public bool AutoResetEnabled { get; set; }
-
-    /// <summary>Seconds without damage after which the next fight starts from zero (1 to 600).</summary>
-    public int AutoResetSeconds { get; set; } = 10;
-
     /// <summary>Whose rows the live meter overlay shows: "All" (everybody whose damage arrives), "Group" (you and your party) or "Self" (only you). Picked in the overlay designer's panel of the meter.</summary>
     public string MeterScopeOverlay { get; set; } = "All";
 
@@ -829,8 +819,32 @@ public sealed class MeterSettings
     }
 
     /// <summary>The settings as the file has them; while the overlay designer is on, the locks of the overlays read as open.</summary>
+    private static bool _removedKeysChecked;
+
+    /// <summary>Settings the program no longer has (the automatic reset after a fight, removed in 2.10.0) are taken out of the player's file once per start, so a value that was on there has no trace left.</summary>
+    private static void DropRemovedKeys()
+    {
+        try
+        {
+            if (File.Exists(SettingsPath) && File.ReadAllText(SettingsPath) is { } text && (text.Contains("\"AutoResetEnabled\"", StringComparison.Ordinal) || text.Contains("\"AutoResetSeconds\"", StringComparison.Ordinal)))
+            {
+                LoadRaw().SaveCore(); // the model has no such property any more: what is written is without them
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            // harmless: the keys are ignored when read and go away with the next save
+        }
+    }
+
     public static MeterSettings Load()
     {
+        if (!_removedKeysChecked)
+        {
+            _removedKeysChecked = true;
+            DropRemovedKeys();
+        }
+
         MeterSettings s = LoadRaw();
         // the six hotkeys of the new interface have new defaults (designer D, overlays H, copy C): a file that still holds all three of the old defaults has never been changed by the player
         if (s is { HotkeyDesigner: "Ctrl+Alt+F", HotkeyAllOverlays: "Ctrl+Alt+A", HotkeyCopyDamage: "Ctrl+Alt+D" })

@@ -199,7 +199,6 @@ internal static class StressTest
         var window = new Ui.AppCore();
         var source = new Aion2PacketCombatSource(Aion2Protocol.Load());
         type.GetField("_source", flags)!.SetValue(window, source);
-        type.GetField("_autoReset", flags)!.SetValue(window, false); // keep everything: the point is a long, growing session
         var tick = type.GetMethod("OnPollTimerTick", flags)!;
         var rows = (System.Collections.IList)type.GetField("_rows", flags)!.GetValue(window)!;
         var aggregator = type.GetField("_aggregator", flags)!.GetValue(window)!;

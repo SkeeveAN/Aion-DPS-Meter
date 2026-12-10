@@ -140,7 +140,6 @@ public sealed partial class AppCore
     internal PetFarmWindow? _petFarm;
     internal PetFarmController? _petFarmController;
     internal PetMapController? _petMapController;
-    internal bool _autoReset;
     /// <summary>Whose rows are shown: everybody, the own group, or the corps (two groups together).</summary>
 
     /// <summary>The All / Group / Corps filter belongs to the compact transparent overlay only (its header carries the
@@ -153,10 +152,6 @@ public sealed partial class AppCore
     // boss is dead, out of the instance) empties the roster, but the fight on screen is still that
     // group's: the group scope has to keep showing them.
     internal readonly HashSet<string> _groupNames = new(StringComparer.Ordinal);
-
-    /// <summary>Silence after which the next damage starts a new fight (MeterSettings.AutoResetEnabled and
-    /// AutoResetSeconds).</summary>
-    internal TimeSpan _autoResetIdle = TimeSpan.FromSeconds(10);
 
     /// <summary>What the rows show: damage dealt, healing done, or damage taken (with deaths) -
     /// the Mode menu, the compact overlay's badge or the mode hotkey go round the three.</summary>

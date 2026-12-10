@@ -116,10 +116,7 @@ public partial class SettingsWindow : Window
         foreach (var box in HotkeyOverlayRowBoxes())
         {
             box.IsChecked = !settings.HotkeyOverlayHidden.Contains((string)box.Tag);
-        }
-        AutoResetBox.IsChecked = settings.AutoResetEnabled;
-        AutoResetSecondsBox.Text = Math.Clamp(settings.AutoResetSeconds, 1, 600).ToString();
-        PopulateThemes(settings.Theme);
+        }        PopulateThemes(settings.Theme);
         SelectComboItem(FontSizeBox, settings.FontSize);
         SelectComboItem(OverlayStyleBox, settings.OverlayStyle);
         OwnShareBarsBox.IsChecked = settings.OwnShareBars;
@@ -936,10 +933,7 @@ public partial class SettingsWindow : Window
         _settings.ShowMapOnCube = ShowMapOnCubeBox.IsChecked ?? false;
         _settings.ShowGuards = ShowGuardsBox.IsChecked ?? true;
         _settings.ShowHotkeyOverlay = ShowHotkeyOverlayBox.IsChecked ?? false;
-        _settings.HotkeyOverlayHidden = HotkeyOverlayRowBoxes().Where(b => b.IsChecked != true).Select(b => (string)b.Tag).ToList();
-        _settings.AutoResetEnabled = AutoResetBox.IsChecked ?? false;
-        _settings.AutoResetSeconds = int.TryParse(AutoResetSecondsBox.Text, out int seconds) ? Math.Clamp(seconds, 1, 600) : 10;
-        _settings.AutoUploadBoss = AutoUploadBossBox.IsChecked ?? false;
+        _settings.HotkeyOverlayHidden = HotkeyOverlayRowBoxes().Where(b => b.IsChecked != true).Select(b => (string)b.Tag).ToList();        _settings.AutoUploadBoss = AutoUploadBossBox.IsChecked ?? false;
         _settings.DebugRecording = DebugRecordingBox.IsChecked ?? false;
         _settings.Theme = (ThemeBox.SelectedItem as ComboBoxItem)?.Tag as string ?? _settings.Theme;
         _settings.FontSize = (FontSizeBox.SelectedItem as ComboBoxItem)?.Tag as string ?? _settings.FontSize;

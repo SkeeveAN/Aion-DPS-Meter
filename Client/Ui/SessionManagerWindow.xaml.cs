@@ -241,6 +241,46 @@ public partial class SessionManagerWindow : Window
         }
     }
 
+    /// <summary>Goes to one stay and one player of it (a double click on a player of the live meter): the filters are cleared so the stay is in the list, the
+    /// list shows it, and the combat analyzer opens with that player. <paramref name="mode"/> is what the meter showed (damage, healing, taken).</summary>
+    public void ShowSession(int sessionNumber, string playerName, PlayerMode mode)
+    {
+        if (WindowState == WindowState.Minimized)
+        {
+            WindowState = WindowState.Normal;
+        }
+
+        // the kind chips back to "all" and no search text, then the list is built again
+        SearchBox.Text = "";
+        if (KindChips.Children.OfType<RadioButton>().FirstOrDefault(chip => chip.Tag as int? == 0) is { } all)
+        {
+            all.IsChecked = true;
+        }
+
+        if (ModeChips.Children.OfType<RadioButton>().FirstOrDefault(chip => chip.Tag is PlayerMode m && m == mode) is { } modeChip)
+        {
+            modeChip.IsChecked = true;
+        }
+
+        Refresh();
+        if (SessionList.ItemsSource is not ListCollectionView view || view.Cast<Item>().FirstOrDefault(item => item.Session.Number == sessionNumber) is not { } picked)
+        {
+            return;
+        }
+
+        _analyzedSession = null;
+        SessionList.SelectedItem = picked;
+        SessionList.ScrollIntoView(picked);
+        if (PlayersGrid.ItemsSource is IEnumerable<PlayerRow> players
+            && players.FirstOrDefault(row => string.Equals(row.Name, playerName, StringComparison.CurrentCultureIgnoreCase)) is { } player)
+        {
+            PlayersGrid.SelectedItem = player;
+            PlayersGrid.ScrollIntoView(player);
+        }
+
+        Activate();
+    }
+
     /// <summary>A click in the strip picks the same stay in the list.</summary>
     private void OnTimelinePicked(SessionInfo session)
     {

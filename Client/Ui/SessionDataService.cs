@@ -129,74 +129,6 @@ internal sealed class SessionDataService
         return character is null && server is null && power is null ? null : new History.PlayerMeta(character, server, power);
     }
 
-    /// <summary>
-    /// Whether _h batch's first damage comes <see cref="_autoResetIdle"/> or more after the last
-    /// damage on record - by the events' own times, so a replay behaves like the live game. Never
-    /// while a boss fight is unfinished (a boss seen hurt but alive): a phase where nobody can hit
-    /// it must not cut it in two. A wipe resets the boss to full health, which ends that fight.
-    /// </summary>
-    internal bool StartsNewFight(IReadOnlyList<DamageEvent> batch)
-    {
-        DateTime? first = null;
-        foreach (DamageEvent ev in batch)
-        {
-            if (!ev.IsHeal && (first is null || ev.Timestamp < first))
-            {
-                first = ev.Timestamp;
-            }
-        }
-
-        if (first is not DateTime start)
-        {
-            return false;
-        }
-
-        IReadOnlyList<DamageEvent> recorded = _h._aggregator.Events;
-        DateTime? last = null;
-        for (int i = recorded.Count - 1; i >= 0; i--)
-        {
-            if (!recorded[i].IsHeal)
-            {
-                last = recorded[i].Timestamp;
-                break;
-            }
-        }
-
-        return last is DateTime end && start - end >= _h._autoResetIdle && !BossFightUnfinished();
-    }
-
-    /// <summary>
-    /// The first hit on a boss (or on a boss reset to full health by a wipe) starts the meter from
-    /// zero: the trash before it is filed in the history and the fight on screen is the pull. See
-    /// <see cref="BossFight.StartsNewPull"/>.
-    /// </summary>
-    internal bool StartsNewBossPull(IReadOnlyList<DamageEvent> batch) =>
-        _h._source?.Entities is Aion2.Aion2EntityDirectory directory
-        && BossFight.StartsNewPull(batch, _h._aggregator.Events,
-            id => directory.BossNpcIdOf(id) is not null,
-            id => directory.HitPoints.ResetsOf(id) is { Count: > 0 } resets ? resets[^1] : null,
-            id => BossFightUnfinished(except: id));
-
-    internal bool BossFightUnfinished(int? except = null)
-    {
-        if (_h._source?.Entities is not Aion2.Aion2EntityDirectory directory)
-        {
-            return false;
-        }
-
-        foreach ((int entityId, _) in directory.KnownBosses())
-        {
-            if (entityId != except && directory.HitPoints.Latest(entityId) is { } hp && hp.Hp > 0
-                && hp.Hp < (directory.HitPoints.HighestSeen(entityId) ?? 0) * 0.99
-                && _h._aggregator.Events.Any(ev => !ev.IsHeal && ev.TargetObjectId == entityId))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     /// <summary>The old per-fight history (fights.db) is gone for good - sessions replaced it - so a file left by an earlier version is removed.</summary>
     internal static void DeleteLegacyFightHistory()
     {
@@ -537,6 +469,23 @@ internal sealed class SessionDataService
         _sessionManager.DeathsFor = DeathsForSession;
         _sessionManager.Closed += (_, _) => _sessionManager = null;
         _sessionManager.Show();
+    }
+
+    /// <summary>A double click on a player of the live meter: the session manager opens at the stay the meter shows (the one running, or the past one in view) with
+    /// the combat analyzer on that player.</summary>
+    internal void OpenSessionManagerAt(string playerName)
+    {
+        SessionInfo? session = _h._historyMode && _h._viewedSessionNumber is int viewed
+            ? _h._sessions.Sessions.FirstOrDefault(s => s.Number == viewed)
+            : _h._sessions.Current ?? _h._sessions.Sessions.LastOrDefault();
+        OpenSessionManager();
+        if (session is null || _sessionManager is null)
+        {
+            return;
+        }
+
+        var mode = _h._takenMode ? SessionManagerWindow.PlayerMode.Taken : _h._healMode ? SessionManagerWindow.PlayerMode.Heal : SessionManagerWindow.PlayerMode.Damage;
+        _sessionManager.ShowSession(session.Number, playerName, mode);
     }
 
     internal void ShowLiveViewFromMenu(AppCore.SessionView view)

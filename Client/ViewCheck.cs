@@ -163,7 +163,6 @@ internal static class ViewCheck
         var source = new Aion2PacketCombatSource(Aion2Protocol.Load());
         type.GetField("_source", Flags)!.SetValue(window, source);
         type.GetField("_liveSource", Flags)!.SetValue(window, source);
-        type.GetField("_autoReset", Flags)!.SetValue(window, false);
         var tick = type.GetMethod("OnPollTimerTick", Flags)!;
         var aggregator = type.GetField("_aggregator", Flags)!.GetValue(window)!;
         var events = (System.Collections.IList)aggregator.GetType().GetProperty("Events")!.GetValue(aggregator)!;

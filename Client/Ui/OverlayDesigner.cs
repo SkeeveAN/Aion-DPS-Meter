@@ -954,8 +954,7 @@ internal sealed class OpacityPanel : Window
             stack.Children.Insert(1, OpacityPanel.ModeRow(loc, getMode, setMode));
             stack.Children.Insert(2, OpacityPanel.StyleRow(loc));
             stack.Children.Insert(3, OpacityPanel.ScopeRow(loc));
-            stack.Children.Insert(4, OpacityPanel.ResetRow(loc));
-            stack.Children.Insert(5, OpacityPanel.BossRow(loc));
+            stack.Children.Insert(4, OpacityPanel.BossRow(loc));
         }
 
         if (split)
@@ -1219,20 +1218,6 @@ internal sealed class OpacityPanel : Window
         grid.Children.Add(field);
         grid.Children.Add(texts);
         return grid;
-    }
-
-    /// <summary>The meter starts from zero after this many seconds without damage: the same line and the same values as in the settings.</summary>
-    internal static UIElement ResetRow(LocalizationManager loc)
-    {
-        var settings = MeterSettings.Load();
-        return SecondsRow(loc["Settings.AutoReset"], null, loc["Settings.AutoReset.Tooltip"], settings.AutoResetEnabled, settings.AutoResetSeconds, 1, (on, seconds) =>
-        {
-            var s = MeterSettings.Load();
-            s.AutoResetEnabled = on;
-            s.AutoResetSeconds = seconds;
-            s.Save();
-            WidgetKind.ApplyMeterSettings?.Invoke();
-        });
     }
 
     /// <summary>The meter follows the boss being fought, and shows the whole session again after the seconds in the field: the same values as in the settings.</summary>

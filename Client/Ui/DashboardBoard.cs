@@ -521,7 +521,6 @@ public sealed class DashboardBoard : DockPanel
             stack.Children.Add(OpacityPanel.ModeRow(loc, () => WidgetKind.MeterMode?.Invoke() ?? 0, m => WidgetKind.SetMeterMode?.Invoke(m)));
             stack.Children.Add(OpacityPanel.StyleRow(loc, true));
             stack.Children.Add(OpacityPanel.ScopeRow(loc, true));
-            stack.Children.Add(OpacityPanel.ResetRow(loc));
             stack.Children.Add(OpacityPanel.BossRow(loc));
         }
 

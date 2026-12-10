@@ -93,13 +93,6 @@ internal sealed class MeterRowsService
         _h.Uploads.NoteBossActivity(events);
         _h.Uploads.NoteDefeatedBosses();
 
-        // The "all sessions" view is a long record by design: the automatic reset between fights would leave only the last one.
-        if (_h._autoReset && !_h._historyMode && _h._sessionView == AppCore.SessionView.Current && (_h.SessionData.StartsNewFight(events) || _h.SessionData.StartsNewBossPull(events)))
-        {
-            // Files the finished fight in the history, then starts from zero.
-            _h.ClearDamageData();
-        }
-
         if (events.Count > 0 || batch.Avoids.Count > 0 || batch.Kills.Count > 0)
         {
             if (events.Count > 0)

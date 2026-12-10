@@ -570,7 +570,14 @@ internal sealed class HubController
         SyncSort();
         var list = new QuietItemsControl { ItemsSource = realView, ItemTemplate = MeterRowTemplates.Compact };
         Grid.SetIsSharedSizeScope(list, true);
-        list.AddHandler(UIElement.MouseLeftButtonUpEvent, new MouseButtonEventHandler((sender, e) => { if ((e.OriginalSource as FrameworkElement)?.DataContext is PlayerRow row) { _h.Copying.ShowPlayerDetails(row); } }), true);
+        // a double click on a player goes to his session in the session manager, with the combat analyzer on him
+        list.AddHandler(UIElement.MouseLeftButtonDownEvent, new MouseButtonEventHandler((sender, e) =>
+        {
+            if (e.ClickCount == 2 && (e.OriginalSource as FrameworkElement)?.DataContext is PlayerRow row)
+            {
+                _h.SessionData.OpenSessionManagerAt(row.Name);
+            }
+        }), true);
         var compact = new StackPanel();
         compact.Children.Add(Head(true));
         compact.Children.Add(legend);
