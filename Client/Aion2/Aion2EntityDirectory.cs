@@ -223,9 +223,15 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             // Another character logged in (a twink): the lists of the previous one must not leak into
             // its profile, and the skill list is merged, so it would never go away by itself. Lists
             // that arrived within moments before this record already belong to the new character.
+            // The offers of the Black Cloud shop are the previous character's whenever the name changes (also when the lists came first, as they do in a
+            // login): the new one gets his own with the first tab he opens, and the shop counts as closed.
+            if (_character is { } changed && changed.Name != info.Name)
+            {
+                _shopPets.Clear();
+            }
+
             if (_character is { } previous && previous.Name != info.Name && DateTime.UtcNow - _listsAt > TimeSpan.FromSeconds(3))
             {
-                _shopPets.Clear(); // the offers of the shop are the previous character's: the new one gets his own with the first tab he opens
                 _skills = null;
                 _fullEquipment = null;
                 _daevanion = null;
