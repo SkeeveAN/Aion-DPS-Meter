@@ -978,5 +978,9 @@
  "switching to another character empties the pet shop list at once (the offers of the previous character stayed over the game after a login, because the lists of a login arrive before the character record and the clearing waited for a gap that never came)": {
   "en": "Pet shop list: empties at once when you switch character",
   "de": "Pet-Shop-Liste: wird beim Charakterwechsel sofort geleert"
+ },
+ "a double click on a player in the DPS meter widget opens the session manager at the session the meter shows, with the combat analyzer on that player (a single click no longer opens the player's details there), and the setting \"Reset after fight (seconds)\" is gone from the client together with the reset of the meter at a boss pull (it was off by default, a saved value is removed from the settings file; the option \"Show the current boss automatically\" starts a boss from zero and goes back to everything afterwards)": {
+  "en": "Double click on a player in the DPS widget opens the session manager; auto reset removed",
+  "de": "Doppelklick auf einen Spieler im DPS-Widget öffnet den Session-Manager; Auto-Reset entfernt"
  }
 }

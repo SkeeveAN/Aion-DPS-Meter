@@ -1,5 +1,18 @@
 [
  {
+  "version": "2.9.7",
+  "date": "2026-12-10",
+  "items": [
+   {
+    "text": "a double click on a player in the DPS meter widget opens the session manager at the session the meter shows, with the combat analyzer on that player (a single click no longer opens the player's details there), and the setting \"Reset after fight (seconds)\" is gone from the client together with the reset of the meter at a boss pull (it was off by default, a saved value is removed from the settings file; the option \"Show the current boss automatically\" starts a boss from zero and goes back to everything afterwards)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-10"
+   }
+  ]
+ },
+ {
   "version": "2.9.6",
   "date": "2026-12-10",
   "items": [
