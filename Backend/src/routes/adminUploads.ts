@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { env } from "../env.js";
+import { topRejectedUploaders } from "../rejectedCounts.js";
 import { approveUpload, pendingUploads, rejectUpload } from "../uploadReview.js";
 
 function authorised(request: FastifyRequest): boolean {
@@ -22,6 +23,12 @@ export async function adminUploadRoutes(app: FastifyInstance) {
   };
 
   app.get("/api/admin/uploads/pending", { preHandler: guard }, async () => ({ pending: pendingUploads() }));
+
+  // Who sends the most of what the rules turn away (counts per uploader and reason, see rejectedCounts.ts): ?days=7 (1 to 365).
+  app.get<{ Querystring: { days?: string } }>("/api/admin/uploads/rejected", { preHandler: guard }, async (request) => {
+    const days = Math.min(365, Math.max(1, Number(request.query.days) || 7));
+    return { days, uploaders: topRejectedUploaders(days) };
+  });
 
   app.post<{ Params: { id: string } }>("/api/admin/uploads/:id/approve", { preHandler: guard }, async (request, reply) => {
     const id = Number(request.params.id);

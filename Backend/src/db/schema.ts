@@ -587,6 +587,27 @@ export const encounterChainUsage = sqliteTable(
   (t) => ({ pk: primaryKey({ columns: [t.participantId, t.skillId, t.nextId] }) }),
 );
 
+/**
+ * What was turned away, only as a count: per day, uploader (salted IP hash) and reason. The turned-away uploads themselves are not kept (they were
+ * 138 MB of the database, mostly fights of one second); the count keeps the one thing worth knowing, who sends how many of them, so an uploader who
+ * tries to falsify kills stands out. See rejectedCounts.ts.
+ */
+export const rejectedCounts = sqliteTable(
+  "rejected_counts",
+  {
+    day: text("day").notNull(),
+    ipHash: text("ip_hash").notNull(),
+    code: text("code").notNull(),
+    count: integer("count").notNull().default(0),
+    firstAt: text("first_at").notNull(),
+    lastAt: text("last_at").notNull(),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.day, table.ipHash, table.code] }),
+    ipIdx: index("rejected_counts_ip_idx").on(table.ipHash, table.day),
+  }),
+);
+
 export const uploads = sqliteTable(
   "uploads",
   {

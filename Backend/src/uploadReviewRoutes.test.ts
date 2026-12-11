@@ -16,7 +16,7 @@ migrate(db, { migrationsFolder: path.join(path.dirname(fileURLToPath(import.meta
 const { default: Fastify } = await import("fastify");
 const { uploadRoutes } = await import("./routes/uploads.js");
 const { adminUploadRoutes } = await import("./routes/adminUploads.js");
-const { uploads, encounters } = await import("./db/schema.js");
+const { uploads, encounters, rejectedCounts } = await import("./db/schema.js");
 const { processUpload } = await import("./matching/merge.js");
 
 const app = Fastify({ logger: false });
@@ -65,14 +65,24 @@ test("a boss nobody has catalogued waits for review; once it is on file, ordinar
   assert.equal(db.select().from(encounters).all().length, 3);
 });
 
-test("a fight whose end is before its start is turned away and kept in the audit log with the reason", async () => {
+test("a fight whose end is before its start is turned away and only counted, per day, uploader and reason", async () => {
   const bad = body(4, 150);
   bad.endedAt = new Date(Date.parse(bad.startedAt) - 60_000).toISOString();
   const response = await post(bad);
   assert.equal(response.statusCode, 400);
   assert.equal(response.json().error, "implausible_upload");
-  const row = db.select().from(uploads).all().find((u) => u.status === "rejected" && (u.reviewReason ?? "").includes("end_before_start"));
-  assert.ok(row);
+  // no row with its payload: the count says who sent it
+  assert.equal(db.select().from(uploads).all().some((u) => u.status === "rejected"), false);
+  const counts = db.select().from(rejectedCounts).all().filter((c) => c.code === "end_before_start");
+  assert.equal(counts.length, 1);
+  assert.equal(counts[0]!.count, 1);
+  assert.equal(counts[0]!.day, new Date().toISOString().slice(0, 10));
+  await post(bad); // the same uploader, same day: the same line counts up
+  assert.equal(db.select().from(rejectedCounts).all().filter((c) => c.code === "end_before_start")[0]!.count, 2);
+  const listed = await app.inject({ method: "GET", url: "/api/admin/uploads/rejected?days=3", headers: admin });
+  assert.equal(listed.statusCode, 200);
+  assert.equal(listed.json().uploaders.find((u: { code: string }) => u.code === "end_before_start").count, 2);
+  assert.equal((await app.inject({ method: "GET", url: "/api/admin/uploads/rejected" })).statusCode, 404);
 });
 
 test("a kill much faster than the fastest known one waits for review and stays off the leaderboards", async () => {
@@ -103,6 +113,9 @@ test("the review queue answers only with the token, lists what waits and approve
   await post(body(6, 5)); // another odd one (faster than the kill that was just approved)
   const second = ((await app.inject({ method: "GET", url: "/api/admin/uploads/pending", headers: admin })).json().pending as { id: number; reasons: { code: string }[] }[]).find((p) => p.reasons.some((r) => r.code === "too_fast"))!;
   assert.equal((await app.inject({ method: "POST", url: `/api/admin/uploads/${second.id}/reject`, headers: admin })).statusCode, 200);
+  assert.equal(db.select().from(uploads).all().some((u) => u.id === second.id), false); // the row is gone ...
+  assert.equal(db.select().from(rejectedCounts).all().filter((c) => c.code === "too_fast").reduce((n, c) => n + c.count, 0), 1); // ... the count stays
+  assert.equal((await app.inject({ method: "POST", url: `/api/admin/uploads/${second.id}/reject`, headers: admin })).statusCode, 404);
   assert.equal((await app.inject({ method: "GET", url: "/api/admin/uploads/pending", headers: admin })).json().pending.length, 1); // the first one is still waiting
 });
 

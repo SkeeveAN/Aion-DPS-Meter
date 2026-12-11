@@ -1,6 +1,7 @@
 import { and, eq, like } from "drizzle-orm";
 import { db } from "./db/client.js";
 import { uploads } from "./db/schema.js";
+import { turnAwayWaiting } from "./rejectedCounts.js";
 import { serverOfName } from "./content/aion2Servers.js";
 import { searchHits } from "./ncMatch.js";
 import { shardOf } from "./ncMatch.js";
@@ -235,7 +236,7 @@ export async function settleCrowdPending(log: Parameters<typeof acceptUpload>[0]
     }
     const parsed = uploadSchema.safeParse(JSON.parse(row.rawPayloadJson));
     if (!parsed.success) {
-      db.update(uploads).set({ status: "rejected", reviewedAt: new Date().toISOString() }).where(eq(uploads.id, row.id)).run();
+      turnAwayWaiting(row.id, "unreadable");
       return true;
     }
     const payload = parsed.data;
@@ -329,7 +330,7 @@ export class CrowdSource implements MatchSource {
       }
       const parsed = uploadSchema.safeParse(JSON.parse(row.rawPayloadJson));
       if (!parsed.success) {
-        db.update(uploads).set({ status: "rejected", reviewedAt: new Date().toISOString() }).where(eq(uploads.id, row.id)).run();
+        turnAwayWaiting(row.id, "unreadable");
         continue;
       }
       const payload = parsed.data;

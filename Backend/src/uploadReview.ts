@@ -1,6 +1,7 @@
 import { and, between, eq, isNotNull } from "drizzle-orm";
 import { db } from "./db/client.js";
 import { encounterParticipants, encounters, uploads } from "./db/schema.js";
+import { turnAwayWaiting } from "./rejectedCounts.js";
 import {
   CLASS_DPS_FACTOR,
   FASTEST_KILL_FACTOR,
@@ -288,6 +289,6 @@ export function approveUpload(id: number): { encounterId: number } | null {
 }
 
 export function rejectUpload(id: number): boolean {
-  const done = db.update(uploads).set({ status: "rejected", reviewedAt: new Date().toISOString() }).where(and(eq(uploads.id, id), eq(uploads.status, "pending"))).run();
-  return done.changes > 0;
+  // The row goes, the count per day and uploader stays (rejectedCounts.ts).
+  return turnAwayWaiting(id, "rejected_in_review");
 }

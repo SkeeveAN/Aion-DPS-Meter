@@ -19,12 +19,18 @@ import { assessKill, referenceFor, structuralProblems, type ReviewFinding } from
 import type { UploadPayload } from "../uploadSchema.js";
 import { RepeatGuard, repeatKey } from "../uploadRepeat.js";
 import { yieldToEventLoop } from "../eventLoop.js";
+import { countRejected, onlyCounted } from "../rejectedCounts.js";
 
 /** The NC gate is off in tests (no NC there) unless a test sets NC_GATE=on. */
 const gateEnabled = () => (process.env.NC_GATE ?? (process.env.NODE_TEST_CONTEXT ? "off" : "on")).toLowerCase() !== "off";
 
-/** Keeps what was turned away (and why) in the audit log instead of only in the process log. */
+/** Keeps what was turned away (and why) beyond the process log: as a count, or as a row with its payload for the few reasons worth a later look. */
 function recordTurnedAway(payload: UploadPayload, ipHash: string, findings: ReviewFinding[]) {
+  // Only a count per day, uploader and reason, unless the reason is one whose upload is worth keeping (see rejectedCounts.ts).
+  if (onlyCounted(findings)) {
+    countRejected(ipHash, findings[0].code);
+    return;
+  }
   db.insert(uploads)
     .values({
       clientVersion: payload.clientVersion,
