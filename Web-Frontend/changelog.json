@@ -41,6 +41,15 @@
      "Backend"
     ],
     "date": "2026-12-11"
+   },
+   {
+    "text": "the network log of the legion block is sent in slices of what is new (every hour while the switch is on, on the hotkey, and the small rest when the program ends), and at Windows shutdown a hidden window titled Aion DPS asks Windows to wait for that rest with a reason text; the server appends the slices of a file",
+    "areas": [
+     "Client",
+     "Backend",
+     "Database"
+    ],
+    "date": "2026-12-11"
    }
   ]
  },

@@ -1046,5 +1046,9 @@
  "the website has only one player search now, the one at NCSoft: our own players of exactly that name come first, then every character whose name contains the text (the ones we hold already open their profile); a click on a character we do not hold yet files it and opens its empty profile, which says that the data is being fetched and goes to the first place of the server's worker queue (a new top priority), and the profile header no longer prints \"null\" for a player without a level": {
   "en": "Search lists every NCSoft character containing the text; unknown ones are added on click and fetched first",
   "de": "Die Suche listet jeden NCSoft-Charakter mit dem Text; unbekannte werden per Klick angelegt und zuerst abgerufen"
+ },
+ "the network log of the legion block is sent in slices of what is new (every hour while the switch is on, on the hotkey, and the small rest when the program ends), and at Windows shutdown a hidden window titled Aion DPS asks Windows to wait for that rest with a reason text; the server appends the slices of a file": {
+  "en": "Network log goes up hourly in small slices; shutdown only sends the rest",
+  "de": "Netzwerk-Log geht stündlich in kleinen Scheiben hoch; beim Herunterfahren nur der Rest"
  }
 }
