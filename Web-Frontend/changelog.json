@@ -24,6 +24,13 @@
      "Database"
     ],
     "date": "2026-12-11"
+   },
+   {
+    "text": "Backend: the one-off script that folds turned-away uploads into the counts tries a batch again when the running backend holds the database lock",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-11"
    }
   ]
  },
