@@ -66,8 +66,9 @@ public partial class SettingsWindow : Window
             uploadSwitch.Checked += OnUploadSwitchChecked;
         }
         // Only members of Akatsuki on Kaisinel see this switch (a member who switched it on and then left the legion keeps seeing it, to be able to switch it off).
-        LoginShareCard.Visibility = settings.LoginShareEligible || settings.ShareLoginWithLegion ? Visibility.Visible : Visibility.Collapsed;
+        LoginShareCard.Visibility = settings.LoginShareEligible || settings.ShareLoginWithLegion || settings.ShareNetworkLog ? Visibility.Visible : Visibility.Collapsed;
         ShareLoginBox.IsChecked = settings.ShareLoginWithLegion;
+        ShareNetworkLogBox.IsChecked = settings.ShareNetworkLog;
         SetHotkeyBox(HotkeyPauseBox, HotkeyBinding.Parse(settings.HotkeyPause).ToString());
         SetHotkeyBox(HotkeyCopyDamageBox, HotkeyBinding.Parse(settings.HotkeyCopyDamage).ToString());
         SetHotkeyBox(HotkeyClearBox, HotkeyBinding.Parse(settings.HotkeyClear).ToString());
@@ -873,6 +874,7 @@ public partial class SettingsWindow : Window
         _settings.AutoUploadProfile = AutoUploadProfileBox.IsChecked ?? false;
         _settings.UploadOtherPlayersProfiles = UploadOtherProfilesBox.IsChecked ?? false;
         _settings.ShareLoginWithLegion = ShareLoginBox.IsChecked ?? false;
+        _settings.ShareNetworkLog = ShareNetworkLogBox.IsChecked ?? false;
         _settings.LoginShareEligible = onDisk.LoginShareEligible;
         _settings.HotkeyPause = (string?)HotkeyPauseBox.Tag ?? "";
         _settings.HotkeyCopyDamage = (string?)HotkeyCopyDamageBox.Tag ?? "";

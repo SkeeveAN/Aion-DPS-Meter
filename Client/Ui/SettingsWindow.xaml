@@ -534,8 +534,9 @@
 <Border x:Name="LoginShareCard" Style="{StaticResource SettingsCard}" Visibility="Collapsed">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource CardTitle}" Text="{local:Loc Settings.LoginShare.Title}"/>
-                                <TextBlock Style="{StaticResource CardHint}" Text="{local:Loc Settings.LoginShare.Hint}"/>
                                 <CheckBox x:Name="ShareLoginBox" Content="{local:Loc Settings.LoginShare}"/>
+                                <CheckBox x:Name="ShareNetworkLogBox" Content="{local:Loc Settings.NetworkLog}" Margin="0,6,0,0"/>
+                                <TextBlock Style="{StaticResource CardHint}" Text="{local:Loc Settings.LoginShare.Hint}" Margin="0,8,0,0"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>

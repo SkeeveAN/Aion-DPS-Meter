@@ -52,6 +52,7 @@ public static class PrivacyConsent
             s.AutoUploadProfile = false;
             s.UploadOtherPlayersProfiles = false;
             s.ShareLoginWithLegion = false;
+            s.ShareNetworkLog = false;
         }
 
         s.Save();

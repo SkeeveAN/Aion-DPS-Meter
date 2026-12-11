@@ -8955,6 +8955,30 @@
     "ja": "今週のシーズンミッションポイント",
     "ko": "이번 주 시즌 미션 점수"
   },
+  "Checklist.WeeklyTranscendence": {
+    "en": "Transcendence runs",
+    "de": "Transzendenz-Runs",
+    "fr": "Runs de Transcendance",
+    "es": "Runs de Trascendencia",
+    "ru": "Прохождения Возвышения",
+    "zh": "超越通关次数",
+    "zh-TW": "超越通關次數",
+    "pt": "Runs de Transcendência",
+    "ja": "超越クリア回数",
+    "ko": "초월 클리어 횟수"
+  },
+  "Checklist.WeeklyShugoFestival": {
+    "en": "Shugo Festival runs",
+    "de": "Shugofesta-Runs",
+    "fr": "Runs du Festival des Shugos",
+    "es": "Runs del Festival de Shugo",
+    "ru": "Участия в Фестивале шиго",
+    "zh": "Shugo Festa 参与次数",
+    "zh-TW": "Shugo Festa 參與次數",
+    "pt": "Runs da Shugo Festa",
+    "ja": "シューゴ フェスタ参加回数",
+    "ko": "슈고 페스타 참여 횟수"
+  },
   "Checklist.ConvertBig": {
     "en": "Convert Odyle Energy (x16)",
     "de": "Konvertieren: Odenergie (x16)",
@@ -9748,28 +9772,28 @@
     "ko": "죽음의 일격"
   },
   "Settings.LoginShare.Title": {
-    "en": "Legion: login data",
-    "de": "Legion: Login-Daten",
-    "fr": "Légion : données de connexion",
-    "es": "Legion: login data",
-    "ru": "Legion: login data",
-    "zh": "Legion: login data",
-    "zh-TW": "Legion: login data",
-    "pt": "Legion: login data",
-    "ja": "Legion: login data",
-    "ko": "Legion: login data"
+    "en": "Akatsuki Legion",
+    "de": "Akatsuki Legion",
+    "fr": "Akatsuki Legion",
+    "es": "Akatsuki Legion",
+    "ru": "Akatsuki Legion",
+    "zh": "Akatsuki Legion",
+    "zh-TW": "Akatsuki Legion",
+    "pt": "Akatsuki Legion",
+    "ja": "Akatsuki Legion",
+    "ko": "Akatsuki Legion"
   },
   "Settings.LoginShare.Hint": {
-    "en": "Only shown to members of the legion Akatsuki on Kaisinel. With this on, everything the game server sends while your character logs in (the full login traffic, no chat, nothing the PC sends, no password) is uploaded once per login to aiondps.com. It is stored for a short time only, to find out what ties the characters of one player together, and then deleted. Off by default.",
-    "de": "Wird nur Mitgliedern der Legion Akatsuki auf Kaisinel angezeigt. Wenn aktiv, wird bei jedem Login alles, was der Spielserver beim Einloggen deines Charakters sendet (der komplette Login-Datenverkehr; kein Chat, nichts, was dein PC sendet, kein Passwort), einmal auf aiondps.com hochgeladen. Es wird nur kurz gespeichert, um herauszufinden, welche Charaktere zu einem Spieler gehören, und danach gelöscht. Standardmäßig aus.",
-    "fr": "Visible uniquement pour les membres de la légion Akatsuki sur Kaisinel. Si cette option est activée, tout ce que le serveur de jeu envoie pendant la connexion de votre personnage (le trafic de connexion complet, sans chat, sans rien de ce qu'envoie le PC, sans mot de passe) est envoyé une fois par connexion à aiondps.com. Ces données ne sont conservées que peu de temps, pour déterminer ce qui relie les personnages d'un même joueur, puis supprimées. Désactivé par défaut.",
-    "es": "Only shown to members of the legion Akatsuki on Kaisinel. With this on, everything the game server sends while your character logs in (the full login traffic, no chat, nothing the PC sends, no password) is uploaded once per login to aiondps.com. It is stored for a short time only, to find out what ties the characters of one player together, and then deleted. Off by default.",
-    "ru": "Only shown to members of the legion Akatsuki on Kaisinel. With this on, everything the game server sends while your character logs in (the full login traffic, no chat, nothing the PC sends, no password) is uploaded once per login to aiondps.com. It is stored for a short time only, to find out what ties the characters of one player together, and then deleted. Off by default.",
-    "zh": "Only shown to members of the legion Akatsuki on Kaisinel. With this on, everything the game server sends while your character logs in (the full login traffic, no chat, nothing the PC sends, no password) is uploaded once per login to aiondps.com. It is stored for a short time only, to find out what ties the characters of one player together, and then deleted. Off by default.",
-    "zh-TW": "Only shown to members of the legion Akatsuki on Kaisinel. With this on, everything the game server sends while your character logs in (the full login traffic, no chat, nothing the PC sends, no password) is uploaded once per login to aiondps.com. It is stored for a short time only, to find out what ties the characters of one player together, and then deleted. Off by default.",
-    "pt": "Only shown to members of the legion Akatsuki on Kaisinel. With this on, everything the game server sends while your character logs in (the full login traffic, no chat, nothing the PC sends, no password) is uploaded once per login to aiondps.com. It is stored for a short time only, to find out what ties the characters of one player together, and then deleted. Off by default.",
-    "ja": "Only shown to members of the legion Akatsuki on Kaisinel. With this on, everything the game server sends while your character logs in (the full login traffic, no chat, nothing the PC sends, no password) is uploaded once per login to aiondps.com. It is stored for a short time only, to find out what ties the characters of one player together, and then deleted. Off by default.",
-    "ko": "Only shown to members of the legion Akatsuki on Kaisinel. With this on, everything the game server sends while your character logs in (the full login traffic, no chat, nothing the PC sends, no password) is uploaded once per login to aiondps.com. It is stored for a short time only, to find out what ties the characters of one player together, and then deleted. Off by default."
+    "en": "Only shown to members of the legion Akatsuki on Kaisinel. Login data: everything the game server sends while your character logs in (no chat, nothing the PC sends, no password) is uploaded once per login to aiondps.com, kept for a short time and then deleted. Network log: the program records the complete network traffic with the game on your PC (also when Debug is off) and sends it to aiondps.com when you press the hotkey, when the program ends and when Windows shuts down. Both are off by default.",
+    "de": "Wird nur Mitgliedern der Legion Akatsuki auf Kaisinel angezeigt. Login-Daten: Alles, was der Spielserver beim Einloggen deines Charakters sendet (kein Chat, nichts, was dein PC sendet, kein Passwort), wird bei jedem Login einmal auf aiondps.com hochgeladen, nur kurz gespeichert und danach gelöscht. Netzwerk-Log: Das Programm zeichnet den kompletten Netzwerkverkehr mit dem Spiel auf deinem PC auf (auch wenn Debug aus ist) und schickt ihn per Tastenkürzel, beim Beenden des Programms und beim Herunterfahren von Windows an aiondps.com. Beides ist standardmäßig aus.",
+    "fr": "Visible uniquement pour les membres de la légion Akatsuki sur Kaisinel. Données de connexion : tout ce que le serveur de jeu envoie pendant la connexion de votre personnage (sans chat, sans rien de ce qu'envoie le PC, sans mot de passe) est envoyé une fois par connexion à aiondps.com, conservé peu de temps puis supprimé. Journal réseau : le programme enregistre tout le trafic réseau avec le jeu sur votre PC (même si Debug est désactivé) et l'envoie à aiondps.com avec le raccourci, à la fermeture du programme et à l'arrêt de Windows. Les deux sont désactivés par défaut.",
+    "es": "Only shown to members of the legion Akatsuki on Kaisinel. Login data: everything the game server sends while your character logs in (no chat, nothing the PC sends, no password) is uploaded once per login to aiondps.com, kept for a short time and then deleted. Network log: the program records the complete network traffic with the game on your PC (also when Debug is off) and sends it to aiondps.com when you press the hotkey, when the program ends and when Windows shuts down. Both are off by default.",
+    "ru": "Only shown to members of the legion Akatsuki on Kaisinel. Login data: everything the game server sends while your character logs in (no chat, nothing the PC sends, no password) is uploaded once per login to aiondps.com, kept for a short time and then deleted. Network log: the program records the complete network traffic with the game on your PC (also when Debug is off) and sends it to aiondps.com when you press the hotkey, when the program ends and when Windows shuts down. Both are off by default.",
+    "zh": "Only shown to members of the legion Akatsuki on Kaisinel. Login data: everything the game server sends while your character logs in (no chat, nothing the PC sends, no password) is uploaded once per login to aiondps.com, kept for a short time and then deleted. Network log: the program records the complete network traffic with the game on your PC (also when Debug is off) and sends it to aiondps.com when you press the hotkey, when the program ends and when Windows shuts down. Both are off by default.",
+    "zh-TW": "Only shown to members of the legion Akatsuki on Kaisinel. Login data: everything the game server sends while your character logs in (no chat, nothing the PC sends, no password) is uploaded once per login to aiondps.com, kept for a short time and then deleted. Network log: the program records the complete network traffic with the game on your PC (also when Debug is off) and sends it to aiondps.com when you press the hotkey, when the program ends and when Windows shuts down. Both are off by default.",
+    "pt": "Only shown to members of the legion Akatsuki on Kaisinel. Login data: everything the game server sends while your character logs in (no chat, nothing the PC sends, no password) is uploaded once per login to aiondps.com, kept for a short time and then deleted. Network log: the program records the complete network traffic with the game on your PC (also when Debug is off) and sends it to aiondps.com when you press the hotkey, when the program ends and when Windows shuts down. Both are off by default.",
+    "ja": "Only shown to members of the legion Akatsuki on Kaisinel. Login data: everything the game server sends while your character logs in (no chat, nothing the PC sends, no password) is uploaded once per login to aiondps.com, kept for a short time and then deleted. Network log: the program records the complete network traffic with the game on your PC (also when Debug is off) and sends it to aiondps.com when you press the hotkey, when the program ends and when Windows shuts down. Both are off by default.",
+    "ko": "Only shown to members of the legion Akatsuki on Kaisinel. Login data: everything the game server sends while your character logs in (no chat, nothing the PC sends, no password) is uploaded once per login to aiondps.com, kept for a short time and then deleted. Network log: the program records the complete network traffic with the game on your PC (also when Debug is off) and sends it to aiondps.com when you press the hotkey, when the program ends and when Windows shuts down. Both are off by default."
   },
   "Settings.LoginShare": {
     "en": "Upload my complete login for the legion analysis",
@@ -21822,5 +21846,101 @@
     "pt": "O que falta a cada personagem e o que todos possuem em conjunto",
     "ja": "各キャラクターの残りと、全員の合計所持数",
     "ko": "캐릭터별 남은 일과 전체 보유량"
+  },
+  "Settings.NetworkLog": {
+    "en": "Send the complete network log",
+    "de": "Kompletten Netzwerk-Log zuschicken",
+    "fr": "Envoyer le journal réseau complet",
+    "es": "Enviar el registro de red completo",
+    "ru": "Отправлять полный сетевой журнал",
+    "zh": "发送完整的网络日志",
+    "zh-TW": "傳送完整的網路日誌",
+    "pt": "Enviar o registo de rede completo",
+    "ja": "ネットワークログ全体を送信する",
+    "ko": "전체 네트워크 로그 보내기"
+  },
+  "Settings.Hotkey.NetworkLog": {
+    "en": "Send network log",
+    "de": "Netzwerk-Log senden",
+    "fr": "Envoyer le journal réseau",
+    "es": "Enviar registro de red",
+    "ru": "Отправить сетевой журнал",
+    "zh": "发送网络日志",
+    "zh-TW": "傳送網路日誌",
+    "pt": "Enviar registo de rede",
+    "ja": "ネットワークログを送信",
+    "ko": "네트워크 로그 보내기"
+  },
+  "Settings.NetworkLog.ShutdownReason": {
+    "en": "Aion DPS is sending the network log",
+    "de": "Aion DPS überträgt den Netzwerk-Log",
+    "fr": "Aion DPS envoie le journal réseau",
+    "es": "Aion DPS está enviando el registro de red",
+    "ru": "Aion DPS отправляет сетевой журнал",
+    "zh": "Aion DPS 正在发送网络日志",
+    "zh-TW": "Aion DPS 正在傳送網路日誌",
+    "pt": "O Aion DPS está a enviar o registo de rede",
+    "ja": "Aion DPS がネットワークログを送信しています",
+    "ko": "Aion DPS가 네트워크 로그를 보내는 중입니다"
+  },
+  "Designer.LockTip": {
+    "en": "Locked: the overlay can only be moved in the overlay designer. A click takes the lock off or puts it on.",
+    "de": "Gesperrt: das Overlay lässt sich nur im Overlay-Designer verschieben. Ein Klick löst oder setzt das Schloss.",
+    "fr": "Verrouillé : l’overlay ne peut être déplacé que dans le designer d’overlays. Un clic retire ou remet le verrou.",
+    "es": "Bloqueado: el overlay solo se puede mover en el diseñador de overlays. Un clic quita o pone el bloqueo.",
+    "ru": "Заблокировано: оверлей можно двигать только в дизайнере оверлеев. Щелчок снимает или ставит замок.",
+    "zh": "已锁定：悬浮窗只能在悬浮窗设计器中移动。点击可解锁或上锁。",
+    "zh-TW": "已鎖定：浮層只能在浮層設計器中移動。點擊可解鎖或上鎖。",
+    "pt": "Bloqueado: o overlay só pode ser movido no designer de overlays. Um clique tira ou põe o cadeado.",
+    "ja": "ロック中：オーバーレイはオーバーレイデザイナーでのみ移動できます。クリックでロックを外す／かけます。",
+    "ko": "잠김: 오버레이는 오버레이 디자이너에서만 이동할 수 있습니다. 클릭하면 잠금을 풀거나 겁니다."
+  },
+  "Designer.ButtonTip": {
+    "en": "Overlay designer (hold Alt to click)",
+    "de": "Overlay-Designer (Alt gedrückt halten zum Anklicken)",
+    "fr": "Designer d’overlays (maintenez Alt pour cliquer)",
+    "es": "Diseñador de overlays (mantén Alt para hacer clic)",
+    "ru": "Дизайнер оверлеев (удерживайте Alt для щелчка)",
+    "zh": "悬浮窗设计器（按住 Alt 点击）",
+    "zh-TW": "浮層設計器（按住 Alt 點擊）",
+    "pt": "Designer de overlays (segure Alt para clicar)",
+    "ja": "オーバーレイデザイナー（Altを押しながらクリック）",
+    "ko": "오버레이 디자이너 (Alt를 누른 채 클릭)"
+  },
+  "Settings.DesignerButton.Title": {
+    "en": "Overlay designer button",
+    "de": "Knopf des Overlay-Designers",
+    "fr": "Bouton du designer d’overlays",
+    "es": "Botón del diseñador de overlays",
+    "ru": "Кнопка дизайнера оверлеев",
+    "zh": "悬浮窗设计器按钮",
+    "zh-TW": "浮層設計器按鈕",
+    "pt": "Botão do designer de overlays",
+    "ja": "オーバーレイデザイナーのボタン",
+    "ko": "오버레이 디자이너 버튼"
+  },
+  "Settings.DesignerButton.Show": {
+    "en": "Show the button in the game",
+    "de": "Knopf im Spiel anzeigen",
+    "fr": "Afficher le bouton dans le jeu",
+    "es": "Mostrar el botón en el juego",
+    "ru": "Показывать кнопку в игре",
+    "zh": "在游戏中显示按钮",
+    "zh-TW": "在遊戲中顯示按鈕",
+    "pt": "Mostrar o botão no jogo",
+    "ja": "ゲーム内にボタンを表示",
+    "ko": "게임에 버튼 표시"
+  },
+  "Settings.DesignerButton.Hint": {
+    "en": "A round button with the key of the designer. It can be clicked while Alt is held; place it in the designer by dragging the \"+\".",
+    "de": "Ein runder Knopf mit der Taste des Designers. Anklickbar, solange Alt gedrückt ist; im Designer legst du ihn fest, indem du das \"+\" ziehst.",
+    "fr": "Un bouton rond avec la touche du designer. Cliquable tant que Alt est maintenu ; placez-le dans le designer en faisant glisser le « + ».",
+    "es": "Un botón redondo con la tecla del diseñador. Se puede pulsar mientras se mantiene Alt; colócalo en el diseñador arrastrando el «+».",
+    "ru": "Круглая кнопка с клавишей дизайнера. Нажимается, пока удерживается Alt; расположите её в дизайнере, перетащив «+».",
+    "zh": "带有设计器快捷键的圆形按钮。按住 Alt 时可点击；在设计器中拖动“+”来放置它。",
+    "zh-TW": "帶有設計器快捷鍵的圓形按鈕。按住 Alt 時可點擊；在設計器中拖曳「+」來放置它。",
+    "pt": "Um botão redondo com a tecla do designer. Pode ser clicado enquanto Alt estiver premido; coloque-o no designer arrastando o «+».",
+    "ja": "デザイナーのキーを表示する丸いボタン。Altを押している間クリックできます。デザイナー内で「+」をドラッグして配置します。",
+    "ko": "디자이너 단축키가 표시된 둥근 버튼입니다. Alt를 누르는 동안 클릭할 수 있으며, 디자이너에서 \"+\"를 끌어 위치를 정합니다."
   }
 }

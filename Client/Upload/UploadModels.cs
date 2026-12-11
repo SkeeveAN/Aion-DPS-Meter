@@ -279,6 +279,22 @@ public sealed record ProfileParticipantUpload(
     int? ServerId = null,
     int? CharacterId = null);
 
+/// <summary>One piece (6 MB of the gzip) of the network log of a member of the legion Akatsuki (Kaisinel), for POST /api/uploads/network-log:
+/// the debug recording file, gzipped as a whole and cut into <see cref="Parts"/> pieces of one upload (<see cref="UploadId"/>). Marks: the times the player pressed the hotkey. Only sent with the switch in Settings > General.</summary>
+public sealed record NetworkLogPartRequest(
+    string ClientVersion,
+    string CharacterName,
+    string Guild,
+    int ServerId,
+    string? GameServer,
+    string FileName,
+    string UploadId,
+    int Part,
+    int Parts,
+    long RawBytes,
+    string Data,
+    string[]? Marks = null);
+
 /// <summary>The complete login traffic of a member of the legion Akatsuki (Kaisinel), for POST /api/uploads/login-dump: gzip of JSON lines, base64.
 /// Only sent with the switch in Settings > General, which only members of that legion see.</summary>
 public sealed record LoginDumpUploadRequest(

@@ -14,6 +14,7 @@ public enum HotkeyAction
     UploadBoss,
     ToggleAllOverlays,
     ToggleOverlayDesigner,
+    UploadNetworkLog,
 }
 
 /// <summary>A key plus modifiers, written "Ctrl+Alt+P" in the settings file.</summary>
@@ -66,7 +67,9 @@ public readonly record struct HotkeyBinding(bool Ctrl, bool Alt, bool Shift, boo
             }
         }
 
-        return key == Key.None || !(ctrl || alt || shift || win) ? default : new HotkeyBinding(ctrl, alt, shift, win, key);
+        // a function key alone is allowed (the network log's F11); any other key without a modifier would swallow it in every program
+        bool functionKey = key >= Key.F1 && key <= Key.F24;
+        return key == Key.None || !(ctrl || alt || shift || win || functionKey) ? default : new HotkeyBinding(ctrl, alt, shift, win, key);
     }
 }
 

@@ -337,6 +337,34 @@ public static class UploadClient
         }
     }
 
+    // A part is up to 8 MB of base64: on a slow line it needs more than the 15 s of the small calls.
+    private static readonly HttpClient LogHttp = new() { Timeout = TimeSpan.FromSeconds(120) };
+
+    /// <summary>Posts one part of a legion member's network log (see <see cref="NetworkLogPartRequest"/>). Same never-throws contract as <see cref="SendAsync"/>.</summary>
+    public static async Task<UploadResult> SendNetworkLogPartAsync(NetworkLogPartRequest payload)
+    {
+        if (!Ui.PrivacyConsent.CanUpload)
+        {
+            return UploadResult.Failed("The privacy policy is not accepted: nothing is uploaded.");
+        }
+
+        if (IsBlocked)
+        {
+            return BlockedResult();
+        }
+
+        try
+        {
+            using HttpResponseMessage response =
+                await LogHttp.PostAsJsonAsync($"{ApiBaseUrl}/api/uploads/network-log", payload, JsonOptions);
+            return response.IsSuccessStatusCode ? UploadResult.Ok : await FailureOf(response);
+        }
+        catch (Exception ex)
+        {
+            return UploadResult.Failed(ex.Message);
+        }
+    }
+
     /// <summary>Posts a network report (see Aion2/Capture/NetworkReport.cs) the player has looked at and agreed to send. Same never-throws contract as <see cref="SendAsync"/>.</summary>
     public static Task<UploadResult> SendNetworkReportAsync(string json) => PostJsonAsync("/api/diagnostics/network", json);
 

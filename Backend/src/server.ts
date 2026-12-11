@@ -8,6 +8,7 @@ import { env } from "./env.js";
 import { registerGzipBodies } from "./gzipBody.js";
 import { uploadRoutes } from "./routes/uploads.js";
 import { loginDumpRoutes, startLoginDumpPurge } from "./routes/loginDumps.js";
+import { networkLogRoutes, startNetworkLogPurge } from "./routes/networkLogs.js";
 import { statRecordingRoutes } from "./routes/statRecordings.js";
 import { networkReportRoutes } from "./routes/networkReports.js";
 import { startUploadArchive } from "./uploadArchive.js";
@@ -89,9 +90,11 @@ export async function buildServer() {
 
   await app.register(uploadRoutes);
   await app.register(loginDumpRoutes);
+  await app.register(networkLogRoutes);
   await app.register(statRecordingRoutes);
   await app.register(networkReportRoutes);
   startLoginDumpPurge();
+  startNetworkLogPurge();
   startUploadArchive(app.log);
   startBuildStats(sqlite, app.log);
   await app.register(adminUploadRoutes);

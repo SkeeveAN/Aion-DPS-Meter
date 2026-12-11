@@ -123,6 +123,9 @@ internal sealed class OverlayService
             case HotkeyAction.ToggleOverlayDesigner:
                 _h.Hub.ToggleOverlayDesigner();
                 break;
+            case HotkeyAction.UploadNetworkLog:
+                _ = _h.Uploads.UploadNetworkLogAsync();
+                break;
             case HotkeyAction.UploadBoss:
                 _h.Uploads.OnUploadCurrentBossClicked(_h, new RoutedEventArgs());
                 break;
@@ -147,6 +150,8 @@ internal sealed class OverlayService
             [HotkeyAction.ClearDamage] = HotkeyBinding.Parse(settings.HotkeyClear),
             [HotkeyAction.UploadBoss] = HotkeyBinding.Parse(settings.HotkeyUploadBoss),
             [HotkeyAction.CopyDamageRanking] = HotkeyBinding.Parse(settings.HotkeyCopyDamage),
+            // only while the legion switch is on: a key of its own that nobody else needs is never taken from the other programs
+            [HotkeyAction.UploadNetworkLog] = settings.ShareNetworkLog ? HotkeyBinding.Parse(settings.HotkeyNetworkLog) : default,
         });
         if (failed.Count > 0)
         {

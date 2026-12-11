@@ -26,6 +26,12 @@ public static class ClientHotkeysPage
         };
         var list = new StackPanel();
         MeterSettings now = MeterSettings.Load();
+        if (now.LoginShareEligible || now.ShareNetworkLog)
+        {
+            // only members of the legion that has the network-log switch see this row
+            rows = rows.Append((loc["Settings.Hotkey.NetworkLog"], s => s.HotkeyNetworkLog, (s, v) => s.HotkeyNetworkLog = v)).ToArray();
+        }
+
         foreach (var (label, get, set) in rows)
         {
             var name = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
@@ -62,7 +68,7 @@ public static class ClientHotkeysPage
 
                 ModifierKeys mods = Keyboard.Modifiers;
                 var binding = new HotkeyBinding(mods.HasFlag(ModifierKeys.Control), mods.HasFlag(ModifierKeys.Alt), mods.HasFlag(ModifierKeys.Shift), mods.HasFlag(ModifierKeys.Windows), key);
-                if (!(binding.Ctrl || binding.Alt || binding.Shift || binding.Win))
+                if (!(binding.Ctrl || binding.Alt || binding.Shift || binding.Win || (key >= Key.F1 && key <= Key.F24)))
                 {
                     box.Text = loc["Settings.Hotkey.NeedsModifier"]; // a global hotkey without a modifier would swallow that key in every program
                     return;
@@ -81,6 +87,7 @@ public static class ClientHotkeysPage
         }
 
         stack.Children.Add(ConfigControls.Card(loc["Settings.Hotkeys"], new UIElement[] { ConfigControls.Note(loc["Settings.Hotkeys.Hint"], 0), list }));
+        stack.Children.Add(ConfigControls.Card(loc["Settings.DesignerButton.Title"], new UIElement[] { c.Switch(loc["Settings.DesignerButton.Show"], loc["Settings.DesignerButton.Hint"], s => s.ShowDesignerButton, (s, v) => s.ShowDesignerButton = v) }));
         stack.Children.Add(ConfigControls.Card("", ConfigControls.Note(loc["Hub.Hotkey.Note"], 0)));
         return new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = stack };
     }

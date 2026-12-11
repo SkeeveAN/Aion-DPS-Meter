@@ -1303,7 +1303,7 @@ internal sealed class HubController
             LocalizationManager.Instance.UseSystemLanguage();
         }
 
-        Aion2.Capture.DebugRecording.Enabled = settings.DebugRecording;
+        Aion2.Capture.DebugRecording.Enabled = settings.RecordsNetworkTraffic;
         Aion2.Capture.LoginCapture.Enabled = settings.ShareLoginWithLegion;
         ThemeManager.Apply(Application.Current, settings); // repaints every open window
         OnLanguageChangedForHub(afterSave: true); // the shell of the new interface paints itself once: built again when the look changed

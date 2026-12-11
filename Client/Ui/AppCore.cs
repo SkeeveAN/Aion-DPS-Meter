@@ -431,7 +431,7 @@ public sealed partial class AppCore
     internal void StartCapture(MeterSettings settings)
     {
         _captureAdapterInUse = settings.CaptureAdapterId;
-        Aion2.Capture.DebugRecording.Enabled = settings.DebugRecording;
+        Aion2.Capture.DebugRecording.Enabled = settings.RecordsNetworkTraffic;
         Aion2.Capture.LoginCapture.Enabled = settings.ShareLoginWithLegion;
         _pollTimer.Stop();
         if (_historyMode)
@@ -1014,6 +1014,7 @@ public sealed partial class AppCore
     /// <summary>Ends the program's work: the interface closes without asking, the pop-out windows come back at the next start, everything running is stopped and saved.</summary>
     internal void Stop()
     {
+        Uploads.UploadNetworkLogOnExit(TimeSpan.FromSeconds(90), shuttingDown: false); // before the capture is closed: it still writes
         _hubForceClose = true; // the program ends: the interface closes without asking
         PopOutWindow.Exiting = true; // the pop-out windows close with the meter: they are to come back at the next start
         _pollTimer.Stop();

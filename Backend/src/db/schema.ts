@@ -817,6 +817,34 @@ export const loginDumps = sqliteTable("login_dumps", {
   dump: blob("dump", { mode: "buffer" }).notNull(),
 });
 
+// The network log (the debug recording file of the client, gzipped as a whole and cut into parts, one row each) of members of the legion Akatsuki on Kaisinel who
+// switched it on (see routes/networkLogs.ts). The parts of one file share upload_id; the file is whole when `parts` rows are there. Rows are purged after NETWORK_LOG_KEEP_DAYS.
+export const networkLogs = sqliteTable(
+  "network_logs",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    receivedAt: text("received_at").notNull().default(sql`(current_timestamp)`),
+    uploadId: text("upload_id").notNull(),
+    part: integer("part").notNull(),
+    parts: integer("parts").notNull(),
+    fileName: text("file_name").notNull(),
+    clientVersion: text("client_version").notNull().default(""),
+    characterName: text("character_name").notNull(),
+    guild: text("guild").notNull(),
+    clientServerId: integer("client_server_id"),
+    gameServer: text("game_server"),
+    ipHash: text("ip_hash").notNull(),
+    rawBytes: integer("raw_bytes").notNull(),
+    bytes: integer("bytes").notNull(),
+    marks: text("marks"), // JSON array: the times the player pressed the hotkey (ISO, local time with offset)
+    data: blob("data", { mode: "buffer" }).notNull(),
+  },
+  (table) => ({
+    uploadPartIdx: uniqueIndex("network_logs_upload_part_idx").on(table.uploadId, table.part),
+    receivedIdx: index("network_logs_received_idx").on(table.receivedAt),
+  }),
+);
+
 // What a player's stat calculator recorded and chose to send (see routes/statRecordings.ts): the stat table of the character before and after, the hits and rates of the
 // recorded fight, the buffs and what the player said about the fight. Deliberately linked to nothing else (no player, no upload, no encounter): the columns are for
 // sorting, the whole recording is the gzipped JSON. No name, no legion and no IP address of the sender is stored; anonId is a random value of one installation.

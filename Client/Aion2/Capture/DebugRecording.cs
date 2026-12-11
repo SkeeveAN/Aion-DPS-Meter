@@ -67,6 +67,33 @@ public static class DebugRecording
         get { lock (Gate) { return _path; } }
     }
 
+    private static readonly List<string> SessionFiles = new();
+
+    /// <summary>
+    /// For the legion's network-log upload: waits briefly until the queue is written, flushes, and lists the files this run has written (oldest first), as far as they
+    /// still exist. The files are only read, never changed.
+    /// </summary>
+    public static IReadOnlyList<string> FlushForUpload()
+    {
+        for (int i = 0; i < 40 && Pending.Count > 0; i++)
+        {
+            Thread.Sleep(50);
+        }
+
+        lock (Gate)
+        {
+            try
+            {
+                _writer?.Flush();
+            }
+            catch (IOException)
+            {
+            }
+
+            return SessionFiles.Where(File.Exists).ToList();
+        }
+    }
+
     /// <summary>The game named the character that is logged in (a live record, not one restored from disk).</summary>
     public static void NoteCharacter(string name)
     {
@@ -203,6 +230,7 @@ public static class DebugRecording
         Prune();
 
         _path = PathFor(_name);
+        SessionFiles.Add(_path);
         _writer = new SegmentRecording.Writer(_path, autoFlush: false);
         _bytes = 0;
         foreach (TcpSegment segment in seed ?? Array.Empty<TcpSegment>())
@@ -280,6 +308,12 @@ public static class DebugRecording
         }
 
         File.Move(old, target);
+        int at = SessionFiles.IndexOf(old);
+        if (at >= 0)
+        {
+            SessionFiles[at] = target;
+        }
+
         _path = target;
         _writer = new SegmentRecording.Writer(target, append: true, autoFlush: false);
         _bytes = bytes;

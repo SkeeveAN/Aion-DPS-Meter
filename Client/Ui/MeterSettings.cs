@@ -125,6 +125,16 @@ public sealed class MeterSettings
     /// <summary>The last time the character was seen: in that legion on that server. Decides whether the settings show the switch above; written by the main window, never by the user.</summary>
     public bool LoginShareEligible { get; set; }
 
+    /// <summary>Only for members of the legion Akatsuki on Kaisinel (same card as the login switch): the debug recording runs by itself, whatever the Debug switch says,
+    /// and the finished file is sent to the community server on the hotkey and when the program ends or Windows shuts down. Off by default.</summary>
+    public bool ShareNetworkLog { get; set; }
+
+    /// <summary>Sends the network log (see <see cref="ShareNetworkLog"/>). F11 alone is allowed for this one hotkey.</summary>
+    public string HotkeyNetworkLog { get; set; } = "F11";
+
+    /// <summary>The traffic is written to a file: the Debug switch, or the legion's network log (which only counts while uploads are agreed to).</summary>
+    public bool RecordsNetworkTraffic => DebugRecording || (ShareNetworkLog && PrivacyConsent.IsAccepted(this));
+
     /// <summary>False until the first-start wizard (WizardWindow) has been through: a fresh install, or a
     /// settings file that was lost or broken. A settings file from before the wizard existed does not have
     /// the field either, so every install sees the wizard once after updating to the version that brought it
@@ -1112,6 +1122,7 @@ public sealed class MeterSettings
         to.UploadOtherPlayersProfiles = from.UploadOtherPlayersProfiles;
         to.ShareLoginWithLegion = from.ShareLoginWithLegion;
         to.LoginShareEligible = from.LoginShareEligible;
+        to.ShareNetworkLog = from.ShareNetworkLog;
         to.CheckForUpdates = from.CheckForUpdates;
         to.Aion2CharacterName = from.Aion2CharacterName;
     }
