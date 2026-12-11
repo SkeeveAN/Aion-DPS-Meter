@@ -58,7 +58,7 @@ internal static class ChecklistOverview
         {
             (Aion2.Protocol.Aion2ItemNames.NameOf(Aion2Kinah.UnboundId, language) ?? "Kinah", Own(characters, c => Aion2Kinah.Get(c.Name) is { } k ? k.Inventory.Bound + k.Inventory.Unbound + k.CharacterStorage.Bound + k.CharacterStorage.Unbound : 0), kinahAccount),
             (Aion2.Protocol.Aion2ItemNames.NameOf(Aion2Stones.ItemId, language) ?? "Enhance Stone", Own(characters, c => Aion2Stones.Get(c.Name) is { } s ? s.Inventory + s.CharacterStorage : 0), stonesAccount),
-            (loc["Checklist.CubeKeys"], Own(characters, c => Aion2CubeKeys.Get(c.Name) is { } k ? k.Valid + k.Storage : 0), keysAccount),
+            (CubeName(loc), Own(characters, c => Aion2CubeKeys.Get(c.Name) is { } k ? k.Valid + k.Storage : 0), keysAccount),
             (Aion2Tickets.Find(Aion2Tickets.OdyleId)?.ShortIn(language) ?? "Odyle", Own(characters, c => c.Tickets.TryGetValue(Aion2Tickets.OdyleId, out TicketValue v) ? v.Count : 0), 0),
         };
 
@@ -86,6 +86,14 @@ internal static class ChecklistOverview
         }
 
         return grid;
+    }
+
+    /// <summary>The name of the key without its "Key:" in front ("Hidden Cube"): short enough for a column.</summary>
+    private static string CubeName(LocalizationManager loc)
+    {
+        string name = loc["Checklist.CubeKeys"];
+        int colon = name.LastIndexOf(':');
+        return colon >= 0 ? name[(colon + 1)..].Trim() : name;
     }
 
     private static Dictionary<string, long> Own(List<TicketCharacter> characters, Func<TicketCharacter, long> value) => characters.ToDictionary(c => c.Name, value);
@@ -141,7 +149,7 @@ internal static class ChecklistOverview
             new(Short(8, "Dimensional Invasion"), (_, r) => Ticket(r, "ticket:8", loc), 84),
             new(Short(101, "Daily Dungeon"), (_, r) => Ticket(r, "ticket:101", loc), 84),
             new(Short(80000001, "Ascension"), (_, r) => Ticket(r, "ticket:80000001", loc), 84),
-            new(loc["Checklist.CubeKeys"], (c, _) => (Aion2CubeKeys.Get(c.Name) is { } k ? (k.Valid + k.Storage).ToString("N0", CultureInfo.CurrentCulture) : "–", Aion2CubeKeys.Get(c.Name) is { } k2 && k2.Valid + k2.Storage == 0 ? "Brush.Danger" : "Brush.Text"), 70),
+            new(CubeName(loc), (c, _) => (Aion2CubeKeys.Get(c.Name) is { } k ? (k.Valid + k.Storage).ToString("N0", CultureInfo.CurrentCulture) : "–", Aion2CubeKeys.Get(c.Name) is { } k2 && k2.Valid + k2.Storage == 0 ? "Brush.Danger" : "Brush.Text"), 70),
             new(Aion2.Protocol.Aion2ItemNames.NameOf(Aion2Kinah.UnboundId, language) ?? "Kinah", (c, _) => (Aion2Kinah.Get(c.Name) is { } k ? (k.Inventory.Bound + k.Inventory.Unbound + k.CharacterStorage.Bound + k.CharacterStorage.Unbound).ToString("N0", CultureInfo.CurrentCulture) : "–", "Brush.Text"), 110),
         };
         // no empty column: a content none of the characters has (an older client's list)
