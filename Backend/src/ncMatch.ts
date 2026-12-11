@@ -847,7 +847,11 @@ export function duePlayers(limit: number, now = Date.now()): number[] {
   return rows.filter((r) => matchShardsOf(r.serverName).length > 0).slice(0, limit).map((r) => r.id);
 }
 
-/** Players whose retry is not due yet, the one NC looked at longest ago first (verified ones too: a rename or a transfer shows only when NC is asked again): work for an idle queue. */
+/**
+ * Players whose retry is not due yet, the one NC looked at longest ago first: work for an idle queue. Verified players are left out: their own look
+ * comes round every MATCH_RETRY_AFTER.verified (a rename or a transfer shows then), and looping through all of them on top of that took five of six NC
+ * requests (42,000 matches against 8,000 character fetches in a day, 11.12.2026) from the character fetches that fill the profiles.
+ */
 export function waitingPlayers(limit: number, now = Date.now()): number[] {
   const out: number[] = [];
   const page = Math.max(limit * 3, 200);
@@ -857,7 +861,7 @@ export function waitingPlayers(limit: number, now = Date.now()): number[] {
       .from(players)
       .innerJoin(servers, eq(players.serverId, servers.id))
       .innerJoin(playerNcMatch, eq(playerNcMatch.playerId, players.id))
-      .where(sql`${servers.fingerprint} like 'aion2:%' and ${players.deletedAt} is null and ${playerNcMatch.nextTryAt} > ${now}`)
+      .where(sql`${servers.fingerprint} like 'aion2:%' and ${players.deletedAt} is null and ${playerNcMatch.nextTryAt} > ${now} and ${playerNcMatch.status} <> 'verified'`)
       .orderBy(playerNcMatch.checkedAt)
       .limit(page)
       .offset(offset)
@@ -877,7 +881,7 @@ export function waitingPlayers(limit: number, now = Date.now()): number[] {
 /** The queue is topped up when fewer than this many players wait: the workers always have something to ask NC. */
 const KEEP_QUEUED = 20;
 
-/** Background sweep: every few seconds tops the queue up - first with the players that are due, then, when that does not fill it, with the ones NC looked at longest ago - so the workers never sit idle. NC's pace and hourly budget (portraitService) are what limit the rate. */
+/** Background sweep: every few seconds tops the queue up - first with the players that are due, then, when that does not fill it, with the unclear ones NC looked at longest ago - so the workers never sit idle. NC's pace and hourly budget (portraitService) are what limit the rate. */
 export function startMatchSweep(intervalMs = 15_000, batch = 60): void {
   if (!matchEnabled()) {
     return;

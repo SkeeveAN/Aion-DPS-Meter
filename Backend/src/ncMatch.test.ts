@@ -665,7 +665,7 @@ test("a character whose fights leave one or two servers is searched on those ser
   assert.equal(serverOf(id).d, "Europe - Lumiel", "found on the one server his fight allows");
 });
 
-test("an idle queue gets the players NC looked at longest ago, verified ones too, and never one whose retry is due or whose region NC cannot search", () => {
+test("an idle queue gets the unclear players NC looked at longest ago, and never a verified one, one whose retry is due or one whose region NC cannot search", () => {
   const row = (name: string, srv: number, status: string, checkedAt: number, nextTryAt: number) => {
     const id = player(name, srv);
     db.insert(playerNcMatch).values({ playerId: id, status, candidates: 0, checkedAt, nextTryAt }).run();
@@ -678,8 +678,10 @@ test("an idle queue gets the players NC looked at longest ago, verified ones too
   const due = row("Faellig", kaisinel, "verified", 100, 1_000);
   const foreign = row("WartetFremd", unknown, "verified", 50, 90_000_000);
   const list = waitingPlayers(100, 2_000);
-  assert.deepEqual(list.filter((id) => [newer, older, unclear].includes(id)), [older, unclear, newer]);
-  assert.ok(!list.includes(due) && !list.includes(foreign));
+  const unclearOlder = row("WartetUnklarAlt", kaisinel, "unmatched", 500, 90_000_000);
+  assert.deepEqual(list.filter((id) => [newer, older, unclear].includes(id)), [unclear], "verified players wait for their own date");
+  assert.deepEqual(waitingPlayers(100, 2_000).filter((id) => [unclear, unclearOlder].includes(id)), [unclearOlder, unclear], "the unclear ones, longest ago first");
+  assert.ok(!list.includes(due) && !list.includes(foreign) && !list.includes(newer) && !list.includes(older));
   assert.equal(waitingPlayers(1, 2_000).length, 1);
 });
 
