@@ -159,8 +159,8 @@ export function privateStats() {
   const status = Object.fromEntries(all("select status s, count(*) n from uploads group by status").map((r) => [String(r.s), num(r.n)]));
   // Turned-away uploads are only counted since 0087 (rejected_counts), no longer kept as rows: the count joins the rows that were kept.
   status.rejected = (status.rejected ?? 0) + num(one("select coalesce(sum(count), 0) n from rejected_counts").n);
-  // How far the automatic check of the players against NC's character search is (see ncMatch.ts); "unchecked" players have no result yet.
-  const ncMatch: Record<string, number> = Object.fromEntries(all("select status s, count(*) n from player_nc_match group by status").map((r) => [String(r.s), num(r.n)]));
+  // "deleted" = NC no longer has the character (shown apart from "none"). How far the automatic check of the players against NC's character search is (see ncMatch.ts); "unchecked" players have no result yet.
+  const ncMatch: Record<string, number> = Object.fromEntries(all("select case when m.status = 'none' and p.deleted_at is not null then 'deleted' else m.status end s, count(*) n from player_nc_match m join players p on p.id = m.player_id group by s").map((r) => [String(r.s), num(r.n)]));
   ncMatch.unchecked = Math.max(0, num(one("select count(*) n from players").n) - Object.values(ncMatch).reduce((x, y) => x + y, 0));
   const newPlayersPerWeek = all(
     "select strftime('%Y-W%W', first_seen_at) week, count(*) n from players group by week order by week desc limit 8",
