@@ -50,6 +50,13 @@
      "Database"
     ],
     "date": "2026-12-11"
+   },
+   {
+    "text": "the privacy policy of the website has a new section on the player search (our server passes the typed text on to NCSoft's public character search and delivers the portraits itself, so NCSoft sees only our server; a picked character is fetched from NCSoft and added as a public player profile), in all ten languages",
+    "areas": [
+     "Website"
+    ],
+    "date": "2026-12-11"
    }
   ]
  },

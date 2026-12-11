@@ -1050,5 +1050,9 @@
  "the network log of the legion block is sent in slices of what is new (every hour while the switch is on, on the hotkey, and the small rest when the program ends), and at Windows shutdown a hidden window titled Aion DPS asks Windows to wait for that rest with a reason text; the server appends the slices of a file": {
   "en": "Network log goes up hourly in small slices; shutdown only sends the rest",
   "de": "Netzwerk-Log geht stündlich in kleinen Scheiben hoch; beim Herunterfahren nur der Rest"
+ },
+ "the privacy policy of the website has a new section on the player search (our server passes the typed text on to NCSoft's public character search and delivers the portraits itself, so NCSoft sees only our server; a picked character is fetched from NCSoft and added as a public player profile), in all ten languages": {
+  "en": "Privacy policy: new section on the player search",
+  "de": "Datenschutzerklärung: neuer Abschnitt zur Spielersuche"
  }
 }
