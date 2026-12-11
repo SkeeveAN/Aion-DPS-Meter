@@ -1064,6 +1064,7 @@ export default {
   "profile.item": "Предмет",
   "profile.legendBase": "изучено",
   "profile.levelAbbr": "Ур.",
+  "profile.fetching": "Данные запрашиваются у NCSoft…",
   "profile.maxRoll": "макс.",
   "profile.notTradable": "не подлежит обмену",
   "profile.rolledStats": "Случайные параметры",

@@ -5308,3 +5308,13 @@ button.cmp-mem { cursor: pointer; }
   display: inline-flex;
   color: var(--color-text-muted);
 }
+
+/* An empty profile of a player just filed from a search at NCSoft: the data is on its way (renderPlayerProfile in app.js). */
+.pf-fetching {
+  margin: 16px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}

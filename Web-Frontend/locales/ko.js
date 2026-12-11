@@ -1070,6 +1070,7 @@ export default {
   "profile.charSourceNc": "공식 캐릭터 페이지에 표시된 내용입니다({date}).",
   "profile.equipLevel": "사용 레벨",
   "profile.levelAbbr": "Lv.",
+  "profile.fetching": "NCSoft에서 데이터를 가져오는 중…",
   "profile.maxRoll": "최대",
   "profile.notTradable": "거래 불가",
   "profile.soulBind": "영혼 각인율",

@@ -1070,6 +1070,7 @@ export default {
   "profile.charSourceNc": "官方角色頁面顯示的內容（{date}）。",
   "profile.equipLevel": "等級需求",
   "profile.levelAbbr": "Lv.",
+  "profile.fetching": "正在從 NCSoft 取得資料…",
   "profile.maxRoll": "最大",
   "profile.notTradable": "不可交易",
   "profile.soulBind": "靈魂綁定率",

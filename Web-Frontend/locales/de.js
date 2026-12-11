@@ -129,6 +129,7 @@ export default {
   "profile.equipLevel": "Stufenbeschränkung",
   "profile.notTradable": "nicht handelbar",
   "profile.levelAbbr": "St.",
+  "profile.fetching": "Daten werden abgerufen…",
   "profile.maxRoll": "max.",
   "player.openProfile": "Charakterprofil öffnen",
   "player.profileSelf": "Vom Spieler selbst hochgeladen",

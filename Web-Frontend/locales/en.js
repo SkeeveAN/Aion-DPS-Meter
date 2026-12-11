@@ -129,6 +129,7 @@ export default {
   "profile.equipLevel": "Level requirement",
   "profile.notTradable": "not tradable",
   "profile.levelAbbr": "Lv.",
+  "profile.fetching": "Data is being fetched from NCSoft…",
   "profile.maxRoll": "max.",
   "player.openProfile": "Open character profile",
   "player.profileSelf": "Uploaded by the player",

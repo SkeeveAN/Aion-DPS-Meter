@@ -340,6 +340,18 @@ test("queue: a profile somebody looks at goes first, then an upload's player, th
   assert.deepEqual(forced, [false, false, true, false]);
 });
 
+test("queue: a player filed from a search at NC (priority first) is taken before profiles somebody looks at", async () => {
+  const order: number[] = [];
+  const q = new PortraitQueue(async (k) => { order.push(k.playerId); }, { minGapMs: 0, maxLength: 10, now: () => 0, sleep: async () => {} });
+  const k = (playerId: number) => ({ playerId, name: "n", faction: null, ownServerId: null });
+  q.enqueue(k(1));
+  q.enqueue(k(2), { priority: 2 });
+  q.enqueue(k(3), { priority: 2 });
+  q.enqueue(k(4), { priority: 3, force: true });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.deepEqual(order, [1, 4, 2, 3]);
+});
+
 test("queue: two buckets - after every three normal jobs one background job is taken, so the sweep's backlog moves while traffic goes on", async () => {
   const order: number[] = [];
   const q = new PortraitQueue(async (k) => { order.push(k.playerId); }, { minGapMs: 0, maxLength: 20, now: () => 0, sleep: async () => {} });

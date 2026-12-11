@@ -1070,6 +1070,7 @@ export default {
   "profile.charSourceNc": "Como mostrado na página oficial do personagem ({date}).",
   "profile.equipLevel": "Nível de uso",
   "profile.levelAbbr": "Nv.",
+  "profile.fetching": "Os dados estão sendo obtidos da NCSoft…",
   "profile.maxRoll": "máx.",
   "profile.notTradable": "não negociável",
   "profile.soulBind": "Taxa de vinculação da alma",

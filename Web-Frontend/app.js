@@ -5571,7 +5571,7 @@ function renderPlayerStrip(profile, player, character) {
         player.guild ? el("span", {}, [`${t("profile.guild")}: `, player.guildSlug ? link(player.guild, `/legions/${player.guildSlug}`) : player.guild]) : null,
         player.serverName ? el("span", { textContent: serverLabel(player.serverName) }) : null,
       ].filter((x) => x != null)),
-    ]),
+    ].filter((x) => x != null)),
     renderTitleChips(profile),
     renderLookChips(character),
     el("div", { className: "pf-numbers" }, numbers),
@@ -5653,7 +5653,10 @@ async function renderPlayerProfile(playerId, attempt = 0) {
   const source = profile
     ? el("p", { className: "profile-source", textContent: t(profile.source === "self" ? "profile.sourceSelf" : profile.source === "nc" ? "profile.charSourceNc" : "profile.sourceSeen", { date: formatDate(parseServerTime(profile.updatedAt)) }) })
     : null;
+  // a player the website has just filed from a search at NC: nothing of him is there yet, the server fetches it (first in its queue) and this page looks again
+  const fetching = !profile && !character?.attributes && data.history.length === 0;
   app.replaceChildren(
+    ...(fetching ? [el("p", { className: "pf-fetching", textContent: t("profile.fetching") })] : []),
     el("div", { className: "pf-hero" }, [strip, tabs.length > 1 ? el("div", { className: "pf-tabs", role: "tablist" }, buttons) : null].filter((x) => x != null)),
     ...(data.history.length > 0 ? [compareButton(t("compare.ctaPlayers"), compareLink("/compare/players", { a: data.player.id }))] : []),
     panel,
@@ -5669,13 +5672,13 @@ async function renderPlayerProfile(playerId, attempt = 0) {
 
   // The server fetches the portrait and the character data from NC in the background the first time a profile is
   // opened: look again a few times (still on this page) instead of making the reader reload.
-  if ((!data.player.portraitUrl || !character?.attributes) && attempt < 3) {
+  if ((!data.player.portraitUrl || !character?.attributes) && attempt < (fetching ? 15 : 3)) {
     const path = location.pathname;
     setTimeout(() => {
       if (location.pathname === path) {
         renderPlayerProfile(playerId, attempt + 1).catch(() => {});
       }
-    }, [6000, 10000, 15000][attempt]);
+    }, fetching ? 4000 : [6000, 10000, 15000][attempt]);
   }
 }
 
@@ -5685,13 +5688,8 @@ async function renderSearchResults(query) {
 
   // Every server at once; each hit says which server it is from (two servers can each have a
   // player of the same name).
+  // Our own players of exactly that name come first; the NC search (below) adds every character whose name contains the text, ours among them.
   const results = await fetchJson(`/api/players/search?${new URLSearchParams({ q: query })}`);
-  if (results.length === 1) {
-    // replaceState, not pushState: Back from the profile must not land on a search that would just
-    // redirect forward again.
-    navigate(gp(`/players/${results[0].slug ?? results[0].id}`), { replace: true });
-    return;
-  }
 
   // One list of cards: our own players first (a click opens the profile), then the characters NCSoft lists that we do not hold yet
   // (a click fetches the character from NCSoft). The NC search takes a few seconds, so it is asked after the page is up.
@@ -5700,7 +5698,7 @@ async function renderSearchResults(query) {
   const note = el("p", { className: "empty", textContent: t("search.ncSearching") });
   const status = el("p", { className: "empty", textContent: "" });
   app.replaceChildren(head, list, note, status);
-  addNcCards({ list, head, note, status, query, haveLocal: results.length > 0, localCount: results.length });
+  addNcCards({ list, head, note, status, query, local: results });
 }
 
 const SEARCH_ICONS = {
@@ -5741,12 +5739,20 @@ function searchCard(c, { href, portrait }) {
 }
 
 /** Asks for the characters NCSoft lists that we do not hold and adds them to the list of cards; a click fetches the character from NCSoft, files it and opens its profile. */
-async function addNcCards({ list, head, note, status, query, haveLocal, localCount }) {
+async function addNcCards({ list, head, note, status, query, local }) {
+  const haveLocal = local.length > 0;
+  const localCount = local.length;
+  // exactly one player and nothing else to choose from: his profile, as before the NC search existed
+  const openOnly = () => navigate(gp(`/players/${local[0].slug ?? local[0].id}`), { replace: true });
   const say = (text) => (note.textContent = text);
   let answer;
   try {
     answer = await fetchJson(`/api/players/nc-search?${new URLSearchParams({ q: query })}`);
   } catch (error) {
+    if (list.isConnected && localCount === 1) {
+      openOnly();
+      return;
+    }
     if (list.isConnected) {
       // nothing local and NCSoft not reachable: the plain "not found" would claim more than we know
       say(String(error?.message).startsWith("503") ? t("search.ncBusy") : haveLocal ? t("search.ncFailed") : `${t("search.noResults", { query })} ${t("search.ncFailed")}`);
@@ -5756,7 +5762,13 @@ async function addNcCards({ list, head, note, status, query, haveLocal, localCou
   if (!list.isConnected) {
     return;
   }
-  const candidates = answer.candidates ?? [];
+  const localIds = new Set(local.map((p) => p.id));
+  // the exact players above are not listed twice
+  const candidates = (answer.candidates ?? []).filter((c) => !(c.known && localIds.has(c.known.id)));
+  if (candidates.length === 0 && localCount === 1) {
+    openOnly();
+    return;
+  }
   if (candidates.length === 0) {
     note.textContent = "";
     if (!haveLocal) {
@@ -5768,7 +5780,12 @@ async function addNcCards({ list, head, note, status, query, haveLocal, localCou
   }
   const buttons = [];
   for (const c of candidates) {
-    const portrait = c.hasPortrait ? `/api/players/nc-portrait?${new URLSearchParams({ serverId: String(c.serverId), name: c.name })}` : null;
+    const portrait = c.known?.portraitUrl ?? (c.hasPortrait ? `/api/players/nc-portrait?${new URLSearchParams({ serverId: String(c.serverId), name: c.name })}` : null);
+    if (c.known) {
+      // a player we hold: his profile opens, nothing is fetched
+      list.append(searchCard(c, { href: gp(`/players/${c.known.slug ?? c.known.id}`), portrait }));
+      continue;
+    }
     const button = searchCard(c, { portrait });
     button.addEventListener("click", async () => {
       buttons.forEach((b) => (b.disabled = true));

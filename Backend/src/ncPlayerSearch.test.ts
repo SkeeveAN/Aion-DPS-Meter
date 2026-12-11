@@ -79,7 +79,7 @@ test("a region that fails leaves the others and is reported", async () => {
   assert.deepEqual(result.candidates.map((c) => c.serverId), [2503]);
 });
 
-test("picking a character files him as a confirmed player; he is no candidate any more", async () => {
+test("picking a character files him as a confirmed player; the search lists him as known afterwards", async () => {
   forgetRememberedSearches();
   const { fetchFn } = fakeNc(nc);
   const added = await addNcPlayer("Zyrex", 1304, fetchFn, 5000);
@@ -94,7 +94,8 @@ test("picking a character files him as a confirmed player; he is no candidate an
   const again = await addNcPlayer("Zyrex", 1304, fetchFn, 6000);
   assert.deepEqual(again, { playerId: added.playerId, created: false });
   const result = await searchNcPlayers("Zyrex", fetchFn, 7000);
-  assert.deepEqual(result.candidates.map((c) => c.name + c.serverId), ["Zyrex2503", "Zyrexa1304"]);
+  assert.deepEqual(result.candidates.map((c) => `${c.name}${c.serverId}${c.known ? "+" : ""}`), ["Zyrex1304+", "Zyrex2503", "Zyrexa1304"]);
+  assert.equal(result.candidates[0].known?.id, added.playerId);
 });
 
 test("a character NC does not list is never filed, whatever the visitor sends", async () => {

@@ -1,6 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "./db/client.js";
-import { players, servers } from "./db/schema.js";
+import { playerPortraits, players, servers } from "./db/schema.js";
 import { AION2_CLASS_BY_ID } from "./constants.js";
 import { canonicalServer } from "./content/aion2Servers.js";
 import { normalizeName } from "./matching/roster.js";
@@ -31,7 +31,7 @@ export function cleanName(raw: unknown): string | null {
   return name.length >= 2 && [...name].length <= MAX_NAME_LENGTH && !/[<>%_\\"]/.test(name) ? name : null;
 }
 
-export type NcCandidate = { name: string; serverId: number; serverName: string; race: 1 | 2; faction: "Elyos" | "Asmodian"; level: number; classId: number | null; className: string | null; hasPortrait: boolean };
+export type NcCandidate = { name: string; serverId: number; serverName: string; race: 1 | 2; faction: "Elyos" | "Asmodian"; level: number; classId: number | null; className: string | null; hasPortrait: boolean; /** Set when we hold this player already: his profile opens on a click, nothing is fetched. */ known: KnownPlayer | null };
 export type NcSearchResult = { candidates: NcCandidate[]; incomplete: boolean };
 
 export class NcSearchBusy extends Error {}
@@ -78,16 +78,22 @@ function rememberedHits(name: string, fetchFn: FetchFn, now: number) {
   return hits;
 }
 
-/** True when we hold a (not deleted) player of this name on the server of that NC id. */
-export function isKnownPlayer(name: string, serverId: number): boolean {
+export type KnownPlayer = { id: number; slug: string | null; portraitUrl: string | null };
+
+/** The (not deleted) player of this name on the server of that NC id, when we hold one. */
+export function knownPlayer(name: string, serverId: number): KnownPlayer | null {
   const { fingerprint, displayName } = canonicalServer(`aion2:aion-2-server-${serverId}`, undefined);
   const row = db
-    .select({ id: players.id })
+    .select({ id: players.id, slug: players.slug })
     .from(players)
     .innerJoin(servers, eq(players.serverId, servers.id))
     .where(and(eq(servers.fingerprint, fingerprint), eq(servers.displayName, displayName ?? ""), eq(players.nameNormalized, normalizeName(name)), isNull(players.deletedAt)))
     .get();
-  return row !== undefined;
+  if (!row) {
+    return null;
+  }
+  const portrait = db.select({ status: playerPortraits.status, fetchedAt: playerPortraits.fetchedAt }).from(playerPortraits).where(eq(playerPortraits.playerId, row.id)).get();
+  return { id: row.id, slug: row.slug, portraitUrl: portrait?.status === "ok" ? `/api/players/${row.id}/portrait?v=${portrait.fetchedAt}` : null };
 }
 
 export const candidateOf = (h: Hit): NcCandidate => ({
@@ -100,6 +106,7 @@ export const candidateOf = (h: Hit): NcCandidate => ({
   classId: h.classId,
   className: h.classId !== null ? (AION2_CLASS_BY_ID[h.classId] ?? null) : null,
   hasPortrait: h.charKey !== undefined,
+  known: knownPlayer(h.name, h.serverId),
 });
 
 /** The pictures the portrait route may fetch: only characters a search just listed (it is no open proxy to NC). */
@@ -130,14 +137,13 @@ export async function candidatePortrait(serverId: number, name: string, fetchFn:
   return bytes;
 }
 
-/** The characters of that name at NC that are not in our database. Throws NcSearchBusy when the hourly budget is used up, any other error when NC did not answer at all. */
+/** The characters NC lists for that text (exact names first), each marked when we hold the player already. Throws NcSearchBusy when the hourly budget is used up, any other error when NC did not answer at all. */
 export async function searchNcPlayers(name: string, fetchFn: FetchFn = ncFetch, now = Date.now()): Promise<NcSearchResult> {
   const { hits, incomplete } = await rememberedHits(name, fetchFn, now);
   const wanted = normalizeName(name);
   // exact names first, then the shorter (closer) ones, then the higher levels; a short text matches very many names
   const rank = (h: Hit) => (normalizeName(h.name) === wanted ? 0 : 1);
   const candidates = hits
-    .filter((h) => !isKnownPlayer(h.name, h.serverId))
     .sort((a, b) => rank(a) - rank(b) || a.name.length - b.name.length || b.level - a.level)
     .slice(0, MAX_CANDIDATES);
   if (portraitKeys.size > 2000) {

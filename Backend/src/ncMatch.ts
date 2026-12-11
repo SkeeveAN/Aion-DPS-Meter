@@ -923,13 +923,13 @@ export function enrichKeyOf(playerId: number): PlayerKey | null {
 }
 
 /** Puts a confirmed player into the portrait queue (ahead of the background sweep: a new player is wanted at once), which fetches his portrait and character data (the Character tab). Never throws. */
-export function enrichPlayer(playerId: number, queue: PortraitQueue = portraitQueue, priority: Priority = PRIORITY.upload): boolean {
+export function enrichPlayer(playerId: number, queue: PortraitQueue = portraitQueue, priority: Priority = PRIORITY.upload, force = false): boolean {
   if (process.env.PORTRAITS_OFF === "1" || (!matchEnabled() && queue === portraitQueue)) {
     return false;
   }
   try {
     const key = enrichKeyOf(playerId);
-    return key ? queue.enqueue(key, { priority }) : false;
+    return key ? queue.enqueue(key, { priority, force }) : false;
   } catch {
     return false;
   }
@@ -1033,6 +1033,7 @@ export function addPlayerFromNc(hit: Hit, now = Date.now()): { playerId: number;
   if (!existing || existing.deletedAt !== null) {
     record(playerId, "verified", { ncServerId: hit.serverId, ncRace: hit.race, ncCharacterId: characterId, ncRegion: hit.shard ?? null, via: "web-search", candidates: 1 }, now);
   }
-  enrichPlayer(playerId, portraitQueue, PRIORITY.view);
+  // somebody waits on his empty profile: first in the queue of the workers, and the character data is fetched in full at once
+  enrichPlayer(playerId, portraitQueue, PRIORITY.first, true);
   return { playerId, created: !existing };
 }

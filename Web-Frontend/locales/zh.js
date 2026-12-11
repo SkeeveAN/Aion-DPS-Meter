@@ -1059,6 +1059,7 @@ export default {
   "profile.item": "物品",
   "profile.legendBase": "已学习",
   "profile.levelAbbr": "Lv.",
+  "profile.fetching": "正在从 NCSoft 获取数据…",
   "profile.maxRoll": "最大",
   "profile.notTradable": "不可交易",
   "profile.rolledStats": "随机属性",

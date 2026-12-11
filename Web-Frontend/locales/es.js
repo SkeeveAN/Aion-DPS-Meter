@@ -1064,6 +1064,7 @@ export default {
   "profile.item": "Objeto",
   "profile.legendBase": "entrenado",
   "profile.levelAbbr": "Nv.",
+  "profile.fetching": "Se están obteniendo los datos de NCSoft…",
   "profile.maxRoll": "máx.",
   "profile.notTradable": "no comerciable",
   "profile.rolledStats": "Estadísticas aleatorias",

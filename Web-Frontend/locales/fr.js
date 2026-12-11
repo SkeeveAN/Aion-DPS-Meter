@@ -1064,6 +1064,7 @@ export default {
   "profile.item": "Objet",
   "profile.legendBase": "appris",
   "profile.levelAbbr": "Niv.",
+  "profile.fetching": "Les données sont en cours de récupération chez NCSoft…",
   "profile.maxRoll": "max.",
   "profile.notTradable": "non échangeable",
   "profile.rolledStats": "Stats aléatoires",

@@ -1070,6 +1070,7 @@ export default {
   "profile.charSourceNc": "公式キャラクターページの表示（{date}）。",
   "profile.equipLevel": "使用レベル",
   "profile.levelAbbr": "Lv.",
+  "profile.fetching": "NCSoft からデータを取得しています…",
   "profile.maxRoll": "最大",
   "profile.notTradable": "取引不可",
   "profile.soulBind": "魂刻印率",
