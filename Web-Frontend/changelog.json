@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-11",
+  "items": [
+   {
+    "text": "the round designer button is a dark disc with a gold rim, a bigger gold symbol and the key in white, so it can be told from the game at a glance (the plus of the designer has the same look)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-11"
+   }
+  ]
+ },
+ {
   "version": "2.11.0",
   "date": "2026-12-11",
   "items": [

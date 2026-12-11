@@ -1086,5 +1086,9 @@
  "the overlays have an Alt mode with a lock, an eye and a gear that opens a small settings window in the game with only the settings of that overlay, a round button opens the overlay designer, the timetable can read events aloud, the player search asks NCSoft, and the checklist counts the weekly runs": {
   "en": "Overlays: Alt mode, lock and gear window, designer button; events read aloud",
   "de": "Overlays: Alt-Modus, Schloss und Zahnrad-Fenster, Designer-Knopf; Events werden vorgelesen"
+ },
+ "the round designer button is a dark disc with a gold rim, a bigger gold symbol and the key in white, so it can be told from the game at a glance (the plus of the designer has the same look)": {
+  "en": "Designer button: dark with a gold rim, easier to recognise",
+  "de": "Designer-Knopf: dunkel mit goldenem Rand, leichter zu erkennen"
  }
 }
