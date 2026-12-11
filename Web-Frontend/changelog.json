@@ -26,6 +26,13 @@
      "Client"
     ],
     "date": "2026-12-11"
+   },
+   {
+    "text": "after a wipe the live meter follows the retry: a boss at full health again after a wipe starts its next run with the first hit of the retry (the list of runs was rebuilt only at the wipe, so the table stayed on the wiped attempt), and the newest run is the one that began last, not the last of a list sorted by damage",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-11"
    }
   ]
  },
