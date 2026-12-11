@@ -527,8 +527,9 @@ public sealed class ChecklistWindow : Window
 
         LocalizationManager loc = LocalizationManager.Instance;
         Aion2Kinah.Place account = Aion2Kinah.AccountStorage() ?? kinah.AccountStorage;
-        long bound = kinah.Inventory.Bound + kinah.CharacterStorage.Bound + account.Bound;
-        long unbound = kinah.Inventory.Unbound + kinah.CharacterStorage.Unbound + account.Unbound;
+        // the sum is the character's own (inventory and its storage): the account storage is one for all characters and would be counted for each of them
+        long bound = kinah.Inventory.Bound + kinah.CharacterStorage.Bound;
+        long unbound = kinah.Inventory.Unbound + kinah.CharacterStorage.Unbound;
         var stack = new StackPanel();
         var head = new Grid();
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
