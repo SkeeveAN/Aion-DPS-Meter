@@ -92,6 +92,13 @@
      "Client"
     ],
     "date": "2026-12-11"
+   },
+   {
+    "text": "the overlays that have nothing of their own to set (loot, dummy test, hotkey list, widgets) show no gear in the Alt mode and in the designer",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-11"
    }
   ]
  },

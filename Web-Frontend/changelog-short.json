@@ -1074,5 +1074,9 @@
  "the gear of the assist overlay holds its own settings (sort by time, rows or columns, the lists of the order, of my skills and buffs and of the group buffs; no preview)": {
   "en": "Assist overlay: its own settings in the gear window",
   "de": "Assist-Overlay: eigene Einstellungen im Zahnrad-Fenster"
+ },
+ "the overlays that have nothing of their own to set (loot, dummy test, hotkey list, widgets) show no gear in the Alt mode and in the designer": {
+  "en": "Overlays with nothing to set show no gear",
+  "de": "Overlays ohne eigene Einstellungen zeigen kein Zahnrad"
  }
 }
