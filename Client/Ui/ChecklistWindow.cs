@@ -75,6 +75,13 @@ public sealed class ChecklistWindow : Window
         Refresh();
     }
 
+    /// <summary>Shows the overview of all characters (the picture mode and the tests).</summary>
+    internal void ShowAll()
+    {
+        _selected = ChecklistOverview.AllKey;
+        Refresh();
+    }
+
     private void OnTicketsChanged() => Dispatcher.BeginInvoke(new Action(Refresh));
 
     /// <summary>Rebuilds the character list (the one logged in now is chosen first) and the page.</summary>
@@ -84,6 +91,22 @@ public sealed class ChecklistWindow : Window
         string? current = Aion2Tickets.CurrentName;
         string? wanted = _selected is not null && all.Any(c => c.Name == _selected) ? _selected : current is not null && all.Any(c => c.Name == current) ? current : all.FirstOrDefault()?.Name;
         _characters.Children.Clear();
+        // the entry above the characters: what all of them have left and own together
+        bool allChosen = _selected == ChecklistOverview.AllKey;
+        if (allChosen)
+        {
+            wanted = ChecklistOverview.AllKey;
+        }
+
+        if (all.Count(c => c.Tickets.Count > 0) > 1 || allChosen)
+        {
+            _characters.Children.Add(AllCard(all.Count(c => c.Tickets.Count > 0), allChosen, () =>
+            {
+                _selected = ChecklistOverview.AllKey;
+                Refresh();
+            }));
+        }
+
         foreach (TicketCharacter c in all)
         {
             string name = c.Name;
@@ -96,6 +119,26 @@ public sealed class ChecklistWindow : Window
 
         _selected = wanted;
         Render();
+    }
+
+    /// <summary>The first entry of the column: the overview of all characters.</summary>
+    private static UIElement AllCard(int count, bool active, Action choose)
+    {
+        LocalizationManager loc = LocalizationManager.Instance;
+        var lines = new StackPanel();
+        lines.Children.Add(Label(loc["Checklist.AllTitle"], "Brush.Accent", 13, bold: true));
+        TextBlock info = Label(string.Format(CultureInfo.CurrentCulture, loc["Checklist.AllSub"], count), "Brush.TextSubtle", 10.5);
+        info.Margin = new Thickness(0, 2, 0, 0);
+        lines.Children.Add(info);
+        var card = new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 6, 9, 6), Margin = new Thickness(0, 0, 0, 8), BorderThickness = new Thickness(1), Child = lines, Cursor = System.Windows.Input.Cursors.Hand, Background = Brushes.Transparent };
+        card.SetResourceReference(Border.BorderBrushProperty, active ? "Brush.Accent" : "Brush.Border");
+        if (active)
+        {
+            card.SetResourceReference(Border.BackgroundProperty, "Brush.ControlRaised");
+        }
+
+        card.MouseLeftButtonDown += (_, _) => choose();
+        return card;
     }
 
     /// <summary>
@@ -204,6 +247,13 @@ public sealed class ChecklistWindow : Window
         LocalizationManager loc = LocalizationManager.Instance;
         string language = loc.Language;
         _body.Children.Clear();
+        if (_selected == ChecklistOverview.AllKey)
+        {
+            _seen.Text = "";
+            _body.Children.Add(ChecklistOverview.Build(false));
+            return;
+        }
+
         TicketCharacter? character = Aion2Tickets.Snapshot().FirstOrDefault(c => c.Name == _selected);
         if (character is null)
         {

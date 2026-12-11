@@ -1572,6 +1572,11 @@ internal static class Program
 
         int scale = int.TryParse(Environment.GetEnvironmentVariable("AIONDPS_RENDER_SCALE"), out int sc) && sc is >= 1 and <= 4 ? sc : 1; // 2 = a sharp picture for the website
         var window = new Ui.ChecklistWindow();
+        if (Environment.GetEnvironmentVariable("AIONDPS_CHECKLIST_ALL") == "1")
+        {
+            window.ShowAll();
+        }
+
         var content = (System.Windows.FrameworkElement)window.Content;
         int w = (int)window.Width;
         content.Measure(new System.Windows.Size(w, double.PositiveInfinity));

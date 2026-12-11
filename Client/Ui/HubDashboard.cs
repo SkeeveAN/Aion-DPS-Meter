@@ -77,6 +77,7 @@ public static class HubDashboard
     {
         new("meter", "Hub.LiveMeter", null, 390, 220, true),
         new("todo", "Hub.Dash.TodoTitle", "checklist", 420, 260, false),
+        new("checkall", "Hub.Dash.CheckAll", null, 820, 400, false),
         new("soon", "Hub.Dash.Soon", "timetable", 520, 290, false),
         new("bosses", "Settings.Nav.Boss", "boss", 520, 250, false),
         new("figures", "Hub.Dash.Figures", null, 420, 210, false),
@@ -112,7 +113,7 @@ public static class HubDashboard
     /// <summary>The widgets that can also stand over the game as an overlay (the other widgets, and the widgets of tools that have an overlay of their own, cannot).</summary>
     internal static readonly HashSet<string> OverlayCapable = new()
     {
-        "meter", "todo", "targetpower", "ludraguide", "farmmap", "farmlegend", DebuffSelfView.Id, DebuffSpreadView.Id, KilledByView.Id, ClockView.LocalId, ClockView.ServerId,
+        "meter", "todo", "checkall", "targetpower", "ludraguide", "farmmap", "farmlegend", DebuffSelfView.Id, DebuffSpreadView.Id, KilledByView.Id, ClockView.LocalId, ClockView.ServerId,
     };
 
     /// <summary>The body of one widget, drawn from the live data.</summary>
@@ -149,6 +150,7 @@ public static class HubDashboard
             case "farmmap": return FarmMapView.Body();
             case "farmlegend": return FarmMapView.LegendBody();
             case "todo": return Todo(loc, src.OpenTool);
+            case "checkall": return ChecklistOverview.Build(overlay);
             case "soon":
             {
                 var (active, soon) = EventSchedule.Evaluate(EventSchedule.Events, now, TimeSpan.FromHours(3));

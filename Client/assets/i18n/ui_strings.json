@@ -1610,7 +1610,7 @@
   },
   "Timetable.Title": {
     "en": "Timetable",
-    "de": "Zeitplan",
+    "de": "Timetable",
     "fr": "Horaires",
     "es": "Horario",
     "ru": "Расписание",
@@ -1694,7 +1694,7 @@
   },
   "Settings.ShowTimetable": {
     "en": "Show the timetable overlay",
-    "de": "Zeitplan-Overlay anzeigen",
+    "de": "Timetable-Overlay anzeigen",
     "fr": "Afficher l'overlay des horaires",
     "es": "Mostrar el overlay de horarios",
     "ru": "Показывать оверлей расписания",
@@ -1706,7 +1706,7 @@
   },
   "Settings.Hotkey.Timetable": {
     "en": "Timetable overlay",
-    "de": "Zeitplan-Overlay",
+    "de": "Timetable-Overlay",
     "fr": "Overlay des horaires",
     "es": "Overlay de horarios",
     "ru": "Оверлей расписания",
@@ -2450,7 +2450,7 @@
   },
   "Settings.Nav.Timetable": {
     "en": "Timetable",
-    "de": "Zeitplan",
+    "de": "Timetable",
     "fr": "Horaires",
     "es": "Horarios",
     "ru": "Расписание",
@@ -2522,7 +2522,7 @@
   },
   "Settings.Timetable.Opacity": {
     "en": "Timetable opacity",
-    "de": "Zeitplan-Deckkraft",
+    "de": "Timetable-Deckkraft",
     "fr": "Opacité de l'overlay des horaires",
     "es": "Opacidad del overlay de horarios",
     "ru": "Непрозрачность оверлея расписания",
@@ -14384,16 +14384,16 @@
     "ko": "이 오버레이는 현재 꺼져 있습니다. 클릭하면 화면에 표시됩니다."
   },
   "Designer.Info.Timetable": {
-    "en": "The list of the game's events: what is running now and what starts soon, with the times. The same list as \"Now and soon\" on the dashboard.",
-    "de": "Die Liste der Spielereignisse: was gerade läuft und was gleich startet, mit den Uhrzeiten. Dieselbe Liste wie \"Jetzt und gleich\" im Dashboard.",
-    "fr": "La liste des événements du jeu : ce qui est en cours et ce qui commence bientôt, avec les horaires. La même liste que « Maintenant et bientôt » du tableau de bord.",
-    "es": "La lista de eventos del juego: lo que está en curso y lo que empieza pronto, con las horas. La misma lista que «Ahora y pronto» del panel.",
-    "ru": "Список событий игры: что идёт сейчас и что скоро начнётся, со временем. Тот же список, что «Сейчас и скоро» на панели.",
-    "zh": "游戏活动列表：当前正在进行和即将开始的活动及时间。与仪表板上的“当前与即将开始”相同。",
-    "zh-TW": "遊戲活動列表：目前進行中和即將開始的活動及時間。與儀表板上的「目前與即將開始」相同。",
-    "pt": "A lista de eventos do jogo: o que está a decorrer e o que começa em breve, com as horas. A mesma lista que «Agora e em breve» no painel.",
-    "ja": "ゲームのイベント一覧：今開催中のものと間もなく始まるものを時刻付きで表示します。ダッシュボードの「今と間もなく」と同じ一覧です。",
-    "ko": "게임 이벤트 목록: 지금 진행 중인 것과 곧 시작하는 것을 시간과 함께 보여줍니다. 대시보드의 \"지금과 곧\"과 같은 목록입니다."
+    "en": "The list of the game's events: what is running now and what starts soon, with the times. The same list as \"Timetable\" on the dashboard.",
+    "de": "Die Liste der Spielereignisse: was gerade läuft und was gleich startet, mit den Uhrzeiten. Dieselbe Liste wie \"Timetable\" im Dashboard.",
+    "fr": "La liste des événements du jeu : ce qui est en cours et ce qui commence bientôt, avec les horaires. La même liste que « Horaires » du tableau de bord.",
+    "es": "La lista de eventos del juego: lo que está en curso y lo que empieza pronto, con las horas. La misma lista que «Horarios» del panel.",
+    "ru": "Список событий игры: что идёт сейчас и что скоро начнётся, со временем. Тот же список, что «Расписание» на панели.",
+    "zh": "游戏活动列表：当前正在进行和即将开始的活动及时间。与仪表板上的“时间表”相同。",
+    "zh-TW": "遊戲活動列表：目前進行中和即將開始的活動及時間。與儀表板上的「時間表」相同。",
+    "pt": "A lista de eventos do jogo: o que está a decorrer e o que começa em breve, com as horas. A mesma lista que «Horários» no painel.",
+    "ja": "ゲームのイベント一覧：今開催中のものと間もなく始まるものを時刻付きで表示します。ダッシュボードの「タイムテーブル」と同じ一覧です。",
+    "ko": "게임 이벤트 목록: 지금 진행 중인 것과 곧 시작하는 것을 시간과 함께 보여줍니다. 대시보드의 \"시간표\"과 같은 목록입니다."
   },
   "Designer.AddNone": {
     "en": "All overlays are on the screen.",
@@ -14828,16 +14828,16 @@
     "ko": "게임과 캐릭터"
   },
   "Hub.Dash.Soon": {
-    "en": "Now and soon",
-    "de": "Jetzt und gleich",
-    "fr": "Maintenant et bientôt",
-    "es": "Ahora y pronto",
-    "ru": "Сейчас и скоро",
-    "zh": "当前与即将开始",
-    "zh-TW": "目前與即將開始",
-    "pt": "Agora e em breve",
-    "ja": "今と間もなく",
-    "ko": "지금과 곧"
+    "en": "Timetable",
+    "de": "Timetable",
+    "fr": "Horaires",
+    "es": "Horarios",
+    "ru": "Расписание",
+    "zh": "时间表",
+    "zh-TW": "時間表",
+    "pt": "Horários",
+    "ja": "タイムテーブル",
+    "ko": "시간표"
   },
   "Hub.Dash.Tools": {
     "en": "Tools",
@@ -21726,5 +21726,101 @@
     "pt": "Vista",
     "ja": "表示",
     "ko": "보기"
+  },
+  "Checklist.AllTitle": {
+    "en": "All characters",
+    "de": "Alle Charaktere",
+    "fr": "Tous les personnages",
+    "es": "Todos los personajes",
+    "ru": "Все персонажи",
+    "zh": "所有角色",
+    "zh-TW": "所有角色",
+    "pt": "Todos os personagens",
+    "ja": "全キャラクター",
+    "ko": "모든 캐릭터"
+  },
+  "Checklist.AllSub": {
+    "en": "{0} characters · overview",
+    "de": "{0} Charaktere · Übersicht",
+    "fr": "{0} personnages · aperçu",
+    "es": "{0} personajes · resumen",
+    "ru": "{0} персонажей · обзор",
+    "zh": "{0} 个角色 · 总览",
+    "zh-TW": "{0} 個角色 · 總覽",
+    "pt": "{0} personagens · resumo",
+    "ja": "{0} キャラクター · 概要",
+    "ko": "캐릭터 {0}명 · 개요"
+  },
+  "Checklist.AllCorridors": {
+    "en": "Corridors",
+    "de": "Korridore",
+    "fr": "Corridors",
+    "es": "Corredores",
+    "ru": "Галереи",
+    "zh": "回廊",
+    "zh-TW": "迴廊",
+    "pt": "Corredores",
+    "ja": "回廊",
+    "ko": "회랑"
+  },
+  "Checklist.AllDone": {
+    "en": "done",
+    "de": "fertig",
+    "fr": "fait",
+    "es": "listo",
+    "ru": "готово",
+    "zh": "完成",
+    "zh-TW": "完成",
+    "pt": "feito",
+    "ja": "完了",
+    "ko": "완료"
+  },
+  "Checklist.AllLocked": {
+    "en": "locked",
+    "de": "gesperrt",
+    "fr": "verrouillé",
+    "es": "bloqueado",
+    "ru": "закрыто",
+    "zh": "未解锁",
+    "zh-TW": "未解鎖",
+    "pt": "bloqueado",
+    "ja": "未解放",
+    "ko": "잠김"
+  },
+  "Checklist.AllOpen": {
+    "en": "{0} open",
+    "de": "{0} offen",
+    "fr": "{0} restant",
+    "es": "{0} pendiente",
+    "ru": "{0} осталось",
+    "zh": "剩余 {0}",
+    "zh-TW": "剩餘 {0}",
+    "pt": "{0} em aberto",
+    "ja": "残り {0}",
+    "ko": "{0} 남음"
+  },
+  "Hub.Dash.CheckAll": {
+    "en": "Checklist: all characters",
+    "de": "Checkliste: Alle Charaktere",
+    "fr": "Liste : tous les personnages",
+    "es": "Lista: todos los personajes",
+    "ru": "Список: все персонажи",
+    "zh": "清单：所有角色",
+    "zh-TW": "清單：所有角色",
+    "pt": "Lista: todos os personagens",
+    "ja": "チェックリスト：全キャラクター",
+    "ko": "체크리스트: 모든 캐릭터"
+  },
+  "Hub.Dash.Desc.checkall": {
+    "en": "What is left for each character (corridors, entries, daily dungeon) and what all of them own together",
+    "de": "Was jedem Charakter noch fehlt (Korridore, Eintritte, Täglicher Dungeon) und was alle zusammen besitzen",
+    "fr": "Ce qu'il reste à faire pour chaque personnage et ce que tous possèdent ensemble",
+    "es": "Lo que le queda a cada personaje y lo que todos poseen en conjunto",
+    "ru": "Что осталось сделать каждому персонажу и чем владеют все вместе",
+    "zh": "每个角色还剩什么，以及全部角色的总资产",
+    "zh-TW": "每個角色還剩什麼，以及全部角色的總資產",
+    "pt": "O que falta a cada personagem e o que todos possuem em conjunto",
+    "ja": "各キャラクターの残りと、全員の合計所持数",
+    "ko": "캐릭터별 남은 일과 전체 보유량"
   }
 }

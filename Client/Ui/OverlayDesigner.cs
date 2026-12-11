@@ -282,7 +282,7 @@ public static class OverlayDesigner
 
         void AddWidget(string id, string name, int group)
         {
-            // "Now and soon" is the timetable (the same list of events): the "+" offers it once, as the timetable
+            // the widget "Timetable" is the timetable (the same list of events): the "+" offers it once, as the timetable
             // the name is taken first, even when this one is already on: a later group (the pages) must not offer the same name again; the overlay wins over the widget, the widget over the page
             bool fresh = names.Add(name);
             if (id == "soon" || WidgetOverlayWindow.IsOn(s, id) || !fresh)
@@ -308,7 +308,7 @@ public static class OverlayDesigner
         }
 
                 // only these widgets are offered, as overlays (the other widgets of the dashboard are not offered over the game)
-        string[] asOverlay = { "meter", "todo", "targetpower", "ludraguide", "farmmap", "farmlegend", DebuffSelfView.Id, DebuffSpreadView.Id, KilledByView.Id, ClockView.LocalId, ClockView.ServerId };
+        string[] asOverlay = { "meter", "todo", "checkall", "targetpower", "ludraguide", "farmmap", "farmlegend", DebuffSelfView.Id, DebuffSpreadView.Id, KilledByView.Id, ClockView.LocalId, ClockView.ServerId };
         foreach (HubDashboard.Widget widget in HubDashboard.Widgets)
         {
             if (asOverlay.Contains(widget.Id))
