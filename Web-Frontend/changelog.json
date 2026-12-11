@@ -1,5 +1,32 @@
 [
  {
+  "version": "2.10.3",
+  "date": "2026-12-11",
+  "items": [
+   {
+    "text": "Checklist overview: what a character cannot enter yet (item level 1000 for the Abyss corridors, level for the others) shows as locked, as on its own page",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-11"
+   },
+   {
+    "text": "Checklist overview: the daily dungeon and the Ascension rite stand before the Nightmare",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-11"
+   },
+   {
+    "text": "the overview of all characters in the checklist shows what a character cannot enter yet as locked, as its own page does (the Abyss corridors need item level 1000, the other contents their level), and the daily dungeon and the Ascension rite stand before the Nightmare",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-11"
+   }
+  ]
+ },
+ {
   "version": "2.10.2",
   "date": "2026-12-11",
   "items": [

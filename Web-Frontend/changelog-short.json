@@ -1002,5 +1002,9 @@
  "the Kinah of a character in the checklist counts only the inventory and the character's own storage: the account storage is one for all characters and was added to the sum of every character (it still shows on its own in the line below and in the sums of the overview of all characters)": {
   "en": "Kinah of a character no longer includes the account storage",
   "de": "Kinah eines Charakters zählt das Serverlager nicht mehr mit"
+ },
+ "the overview of all characters in the checklist shows what a character cannot enter yet as locked, as its own page does (the Abyss corridors need item level 1000, the other contents their level), and the daily dungeon and the Ascension rite stand before the Nightmare": {
+  "en": "Overview of all characters shows locked contents as locked, new column order",
+  "de": "Übersicht aller Charaktere zeigt Gesperrtes als gesperrt, neue Spaltenreihenfolge"
  }
 }
