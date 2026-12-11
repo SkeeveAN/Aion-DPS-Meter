@@ -1123,6 +1123,8 @@ internal sealed class HubController
 
             case "assist":
                 return Hosted(new AssistWindow(() => _h._liveSource?.Entities as Aion2EntityDirectory));
+            case "cfg.assist": // the gear of the assist overlay: its own settings, without the preview
+                return Hosted(new AssistWindow(() => _h._liveSource?.Entities as Aion2EntityDirectory, compact: true));
             case "dummy" when _h._dummy is not null:
             {
                 var dummyWindow = new DummyTestWindow(_h._dummy, _h.Overlays.ToggleAllOverlays);

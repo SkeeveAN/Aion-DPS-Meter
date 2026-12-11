@@ -490,11 +490,31 @@ public static class ToolRender
     }
 
     /// <summary>A panel of the settings window (the pets, the gathering) as a page takes it, with the styles of the window.</summary>
+    /// <summary>Picture of the round button that opens the overlay designer, over a game-like ground (a second one with the "+" the designer shows).</summary>
+    internal static void RenderDesignerButton(string path)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(24) };
+        row.Children.Add(new Border { Margin = new Thickness(0, 0, 40, 0), Child = DesignerEntry.Face(new TextBlock(), hand: true) });
+        var plus = DesignerEntry.Face(new TextBlock(), hand: true);
+        plus.Child = new TextBlock { Text = "+", FontSize = 34, FontWeight = FontWeights.SemiBold, Foreground = OverlayDesigner.Ink, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -4, 0, 0) };
+        row.Children.Add(plus);
+        var root = new Border { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x3b, 0x4a, 0x3a)), Child = row };
+        root.Measure(new Size(600, 300));
+        root.Arrange(new Rect(0, 0, root.DesiredSize.Width, root.DesiredSize.Height));
+        root.UpdateLayout();
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(root.DesiredSize.Width), (int)Math.Ceiling(root.DesiredSize.Height), 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(root);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using var file = System.IO.File.Create(path);
+        encoder.Save(file);
+    }
+
     /// <summary>Picture of the window the gear of an overlay opens (the look part above all the settings of its tool); nothing is shown.</summary>
     internal static void RenderOverlaySettings(string path, string title)
     {
         Action<MeterSettings> applied = _ => { };
-        OverlayDesigner.ToolSettings = module => ToolSettingsPage.Build(module["hub.cfg.".Length..], applied, PanelOfSettings, () => null, null);
+        OverlayDesigner.ToolSettings = module => module == "cfg.assist" ? new ToolPage { Content = ThemedChrome.TakeContent(new AssistWindow(() => null, compact: true)) ?? new Grid() } : ToolSettingsPage.Build(module["hub.cfg.".Length..], applied, PanelOfSettings, () => null, null);
         Window win = OverlayDesigner.BuildSettingsWindow(title);
         var inner = (FrameworkElement)win.Content;
         win.Content = null;

@@ -405,7 +405,7 @@ public static class OverlayDesigner
 
     private static string? ToolOf(string title) => title switch
     {
-        OverlayPlaces.Network => "network", OverlayPlaces.Craft => "craft", OverlayPlaces.BossCast => "combat.cast", OverlayPlaces.TargetOfTarget => "combat.target",
+        OverlayPlaces.Network => "network", OverlayPlaces.Craft => "craft", OverlayPlaces.Assist => "assist", OverlayPlaces.BossCast => "combat.cast", OverlayPlaces.TargetOfTarget => "combat.target",
         OverlayPlaces.Timetable => "timetable.events", OverlayPlaces.WorldBoss => "boss", OverlayPlaces.PetMap => "petmap.map", OverlayPlaces.PetList => "petmap.list", OverlayPlaces.PetInfo => "petmap.farm",
         _ => null,
     };
@@ -454,7 +454,7 @@ public static class OverlayDesigner
         }
 
         string? tool = ToolOf(title);
-        ToolPage? page = tool is not null && ToolSettingsPage.HasSettings(tool) ? ToolSettings?.Invoke("hub.cfg." + tool) : null;
+        ToolPage? page = tool is not null && (tool == "assist" || ToolSettingsPage.HasSettings(tool)) ? ToolSettings?.Invoke(tool == "assist" ? "cfg.assist" : "hub.cfg." + tool) : null;
         var dock = new DockPanel();
         if (title == OverlayPlaces.BossCast)
         {
@@ -499,7 +499,7 @@ public static class OverlayDesigner
             Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 12, ShadowDepth = 2, Opacity = 0.55 },
         };
         frame.SetResourceReference(Border.BackgroundProperty, "Brush.Window");
-        double pageWidth = page is null ? 440 : tool == "timetable.events" ? 640 : 540;
+        double pageWidth = page is null ? 440 : tool == "timetable.events" ? 640 : tool == "assist" ? 720 : 540;
         var win = new Window
         {
             Title = name, Topmost = true, ShowInTaskbar = false, ShowActivated = false, WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent,

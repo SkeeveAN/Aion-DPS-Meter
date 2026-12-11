@@ -33,7 +33,8 @@ public sealed class AssistWindow : Window
     private string _listsKey = "";
     private Point _dragStart;
 
-    public AssistWindow(Func<Aion2EntityDirectory?> directory)
+    /// <param name="compact">Only what the gear of the assist overlay needs: the switches that are not in its look part, the arrangement and the lists (no preview).</param>
+    public AssistWindow(Func<Aion2EntityDirectory?> directory, bool compact = false)
     {
         _directory = directory;
         LocalizationManager loc = LocalizationManager.Instance;
@@ -52,11 +53,19 @@ public sealed class AssistWindow : Window
         var left = new DockPanel { Margin = new Thickness(0, 0, 12, 0) };
         var switches = new StackPanel { Margin = new Thickness(0, 0, 0, 8) };
         DockPanel.SetDock(switches, Dock.Top);
-        switches.Children.Add(Switch(loc["Assist.ShowOverlay"], _settings.ShowAssistOverlay, on => Change(s => s.ShowAssistOverlay = on)));
-        switches.Children.Add(Switch(loc["Settings.PetFarm.Locked"], !_settings.AssistOverlayLocked, on => Change(s => s.AssistOverlayLocked = !on)));
+        if (!compact)
+        {
+            switches.Children.Add(Switch(loc["Assist.ShowOverlay"], _settings.ShowAssistOverlay, on => Change(s => s.ShowAssistOverlay = on)));
+            switches.Children.Add(Switch(loc["Settings.PetFarm.Locked"], !_settings.AssistOverlayLocked, on => Change(s => s.AssistOverlayLocked = !on)));
+        }
+
         switches.Children.Add(Switch(loc["Assist.SortByTime"], _settings.AssistSortByTime, on => Change(s => s.AssistSortByTime = on)));
-        switches.Children.Add(OverlayControls.OpacityRow(OverlayPlaces.Assist, 0.6));
-        switches.Children.Add(OverlayControls.ResetButton(OverlayPlaces.Assist));
+        if (!compact)
+        {
+            switches.Children.Add(OverlayControls.OpacityRow(OverlayPlaces.Assist, 0.6));
+            switches.Children.Add(OverlayControls.ResetButton(OverlayPlaces.Assist));
+        }
+
         left.Children.Add(switches);
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
@@ -97,7 +106,14 @@ public sealed class AssistWindow : Window
         var tiles = new StackPanel { Orientation = Orientation.Horizontal };
         tiles.Children.Add(_horizontalTile);
         tiles.Children.Add(_verticalTile);
-        right.Children.Add(Card(loc["Assist.Arrangement"], tiles));
+        if (compact)
+        {
+            switches.Children.Add(Card(loc["Assist.Arrangement"], tiles));
+        }
+        else
+        {
+            right.Children.Add(Card(loc["Assist.Arrangement"], tiles));
+        }
 
         _preview.Reorder = (moved, target, after) => Move(moved, target, after);
         var frame = new Border
@@ -122,8 +138,12 @@ public sealed class AssistWindow : Window
             frame.Width = framed.Width = w;
             frame.Height = framed.Height = h;
         };
-        right.Children.Add(Card(loc["Assist.Preview"], framed));
-        root.Children.Add(right);
+        if (!compact)
+        {
+            right.Children.Add(Card(loc["Assist.Preview"], framed));
+            root.Children.Add(right);
+        }
+
 
         Content = root;
         ThemedChrome.Apply(this);
