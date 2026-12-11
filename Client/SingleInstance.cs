@@ -61,6 +61,19 @@ internal static class SingleInstance
         }
     }
 
+    /// <summary>The program is gone for the player but lingers until an upload is through: a new start must not find the old one "running" (it would ask an invisible window to show itself and end).</summary>
+    public static void Release()
+    {
+        try
+        {
+            _mutex?.ReleaseMutex();
+        }
+        catch (Exception)
+        {
+            // not owned by this thread: nothing to give back
+        }
+    }
+
     /// <summary>Brings the window to the front whenever a second start asks for it.</summary>
     public static void ListenForShow(System.Windows.Threading.Dispatcher dispatcher)
     {

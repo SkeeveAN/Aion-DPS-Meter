@@ -886,23 +886,37 @@ internal sealed class UploadCoordinator
         });
     }
 
-    /// <summary>The program ends: what is new is sent before the capture is closed, the interface thread waits for it for at most <paramref name="limit"/> (a running upload of the shutdown is waited for, not doubled).</summary>
-    internal void UploadNetworkLogOnExit(TimeSpan limit)
+    /// <summary>The program ends: the upload of what is new starts at once in the background, while the windows are already gone (see <see cref="FinishNetworkLogOnExit"/>). Null when nothing is to be sent.</summary>
+    internal Task<(int Sent, string? Error)>? StartNetworkLogOnExit()
     {
         if (!NetworkLogMaySend(MeterSettings.Load()))
+        {
+            return null;
+        }
+
+        string? game = Aion2GameServerAddress();
+        return Task.Run(() => Upload.NetworkLogUpload.SendAsync(LoginShareLegion, LoginShareServerId, game, TimeSpan.FromMinutes(2), CancellationToken.None));
+    }
+
+    /// <summary>
+    /// The last thing the program does, with every window and the tray symbol already gone: waits for the upload that <see cref="StartNetworkLogOnExit"/> started (at most
+    /// <paramref name="limit"/>) and sends the few seconds that came after it. The player sees the program end at once; the process lives on until this is through.
+    /// </summary>
+    internal void FinishNetworkLogOnExit(Task<(int Sent, string? Error)>? started, TimeSpan limit)
+    {
+        if (started is null)
         {
             return;
         }
 
-        string? game = Aion2GameServerAddress();
         try
         {
-            // its own thread: the interface thread only waits, nothing in the upload needs it
-            var task = Task.Run(() => Upload.NetworkLogUpload.SendAsync(LoginShareLegion, LoginShareServerId, game, limit, CancellationToken.None));
-            if (task.Wait(limit))
+            string? game = Aion2GameServerAddress();
+            var tail = started.ContinueWith(_ => Upload.NetworkLogUpload.SendAsync(LoginShareLegion, LoginShareServerId, game, TimeSpan.Zero, CancellationToken.None).GetAwaiter().GetResult(), TaskScheduler.Default);
+            if (tail.Wait(limit))
             {
-                (int sent, string? error) = task.Result;
-                AutoUploadLog.Write(error is null ? $"network log at exit: {sent} slice(s) sent" : $"network log at exit: {sent} slice(s) sent, then stopped - {error}");
+                (int sent, string? error) = tail.Result;
+                AutoUploadLog.Write(error is null ? $"network log at exit: through, last slice(s): {sent}" : $"network log at exit: stopped - {error}");
             }
             else
             {

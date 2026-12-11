@@ -1015,7 +1015,7 @@ public sealed partial class AppCore
     /// <summary>Ends the program's work: the interface closes without asking, the pop-out windows come back at the next start, everything running is stopped and saved.</summary>
     internal void Stop()
     {
-        Uploads.UploadNetworkLogOnExit(TimeSpan.FromSeconds(90)); // before the capture is closed: it still writes
+        var networkLogUpload = Uploads.StartNetworkLogOnExit(); // in the background from now on; the windows go away at once, the last lines wait at the end
         _hubForceClose = true; // the program ends: the interface closes without asking
         PopOutWindow.Exiting = true; // the pop-out windows close with the meter: they are to come back at the next start
         _pollTimer.Stop();
@@ -1049,8 +1049,14 @@ public sealed partial class AppCore
         _petFarm?.Close();
         _petMapController?.Dispose();
         _trayIcon?.Dispose();
-        _shutdownGuard?.Dispose();
         _sink?.Dispose();
+        if (networkLogUpload is not null)
+        {
+            SingleInstance.Release(); // a new start while this one finishes the upload is a normal start
+        }
+
+        Uploads.FinishNetworkLogOnExit(networkLogUpload, TimeSpan.FromMinutes(5)); // everything is closed: the process only stays until the upload is through
+        _shutdownGuard?.Dispose();
     }
 
     /// <summary>
