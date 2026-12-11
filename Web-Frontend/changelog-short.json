@@ -986,5 +986,9 @@
  "the Hidden Cube keys card of the checklist shows where the keys lie (inventory, storage, account storage) and adds them up (only the inventory is read by a cube; the numbers for the storages come with the next login of each character)": {
   "en": "Cube keys card shows inventory, storage and account storage",
   "de": "Schlüssel-Karte zeigt Inventar, Lager und Serverlager"
+ },
+ "the Hidden Cube sound and the map that opens for a cube stay off while the number of keys is not known (no login of the character was read yet): they used to play for every cube then, also for a character with no key at all; log the character in once and the keys are known": {
+  "en": "Cube sound and map stay off while the number of keys is unknown",
+  "de": "Kubus-Ton und -Karte bleiben aus, solange die Schlüsselzahl unbekannt ist"
  }
 }

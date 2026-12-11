@@ -1,5 +1,18 @@
 [
  {
+  "version": "2.9.9",
+  "date": "2026-12-11",
+  "items": [
+   {
+    "text": "the Hidden Cube sound and the map that opens for a cube stay off while the number of keys is not known (no login of the character was read yet): they used to play for every cube then, also for a character with no key at all; log the character in once and the keys are known",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-11"
+   }
+  ]
+ },
+ {
   "version": "2.9.8",
   "date": "2026-12-11",
   "items": [
