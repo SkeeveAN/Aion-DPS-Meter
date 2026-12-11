@@ -416,7 +416,7 @@ public partial class SettingsWindow : Window
         TimetableSoundSlider.Value = Math.Clamp(settings.TimetableSoundMinutes, 0, 60);
         ShowTimetableSoundMinutes();
         TimetableNotifyBox.IsChecked = settings.TimetableNotify;
-        _timetableEvents = settings.TimetableEvents.ToDictionary(kv => kv.Key, kv => new TimetableEventSetting { Show = kv.Value.Show, Sound = kv.Value.Sound, Volume = kv.Value.Volume });
+        _timetableEvents = settings.TimetableEvents.ToDictionary(kv => kv.Key, kv => new TimetableEventSetting { Show = kv.Value.Show, Sound = kv.Value.Sound, Volume = kv.Value.Volume, Speak = kv.Value.Speak });
         var loc = LocalizationManager.Instance;
         TimetableEventRows.Children.Clear();
         _soundControls.Clear();

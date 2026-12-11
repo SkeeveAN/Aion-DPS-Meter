@@ -21942,5 +21942,65 @@
     "pt": "Um botão redondo com a tecla do designer. Pode ser clicado enquanto Alt estiver premido; coloque-o no designer arrastando o «+».",
     "ja": "デザイナーのキーを表示する丸いボタン。Altを押している間クリックできます。デザイナー内で「+」をドラッグして配置します。",
     "ko": "디자이너 단축키가 표시된 둥근 버튼입니다. Alt를 누르는 동안 클릭할 수 있으며, 디자이너에서 \"+\"를 끌어 위치를 정합니다."
+  },
+  "Speech.EventSoon": {
+    "en": "{0} starts in {1} minutes",
+    "de": "{0} beginnt in {1} Minuten",
+    "fr": "{0} commence dans {1} minutes",
+    "es": "{0} empieza en {1} minutos",
+    "ru": "{0} начнётся через {1} мин.",
+    "zh": "{0} 将在 {1} 分钟后开始",
+    "zh-TW": "{0} 將在 {1} 分鐘後開始",
+    "pt": "{0} começa em {1} minutos",
+    "ja": "{0} は {1} 分後に始まります",
+    "ko": "{0} {1}분 후에 시작합니다"
+  },
+  "Speech.EventNow": {
+    "en": "{0} starts now",
+    "de": "{0} beginnt jetzt",
+    "fr": "{0} commence maintenant",
+    "es": "{0} empieza ahora",
+    "ru": "{0} начинается сейчас",
+    "zh": "{0} 现在开始",
+    "zh-TW": "{0} 現在開始",
+    "pt": "{0} começa agora",
+    "ja": "{0} が始まります",
+    "ko": "{0} 지금 시작합니다"
+  },
+  "Settings.Timetable.SpeakEvent": {
+    "en": "Read the event aloud before it starts",
+    "de": "Das Event vor dem Start vorlesen",
+    "fr": "Annoncer l’événement à voix haute avant son début",
+    "es": "Leer el evento en voz alta antes de que empiece",
+    "ru": "Озвучить событие перед началом",
+    "zh": "在开始前朗读该活动",
+    "zh-TW": "在開始前朗讀該活動",
+    "pt": "Ler o evento em voz alta antes de começar",
+    "ja": "開始前にイベントを読み上げる",
+    "ko": "시작 전에 이벤트를 음성으로 알림"
+  },
+  "Settings.Timetable.ColShow": {
+    "en": "Show",
+    "de": "Anzeigen",
+    "fr": "Afficher",
+    "es": "Mostrar",
+    "ru": "Показ",
+    "zh": "显示",
+    "zh-TW": "顯示",
+    "pt": "Mostrar",
+    "ja": "表示",
+    "ko": "표시"
+  },
+  "Settings.Timetable.ColSpeak": {
+    "en": "Say",
+    "de": "Vorlesen",
+    "fr": "Annoncer",
+    "es": "Decir",
+    "ru": "Голос",
+    "zh": "朗读",
+    "zh-TW": "朗讀",
+    "pt": "Dizer",
+    "ja": "読上げ",
+    "ko": "음성"
   }
 }

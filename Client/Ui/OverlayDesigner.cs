@@ -406,7 +406,7 @@ public static class OverlayDesigner
     private static string? ToolOf(string title) => title switch
     {
         OverlayPlaces.Network => "network", OverlayPlaces.Craft => "craft", OverlayPlaces.BossCast => "combat.cast", OverlayPlaces.TargetOfTarget => "combat.target",
-        OverlayPlaces.Timetable => "timetable", OverlayPlaces.WorldBoss => "boss", OverlayPlaces.PetMap => "petmap", OverlayPlaces.PetList => "petmap.pets",
+        OverlayPlaces.Timetable => "timetable.events", OverlayPlaces.WorldBoss => "boss", OverlayPlaces.PetMap => "petmap.map", OverlayPlaces.PetList => "petmap.list", OverlayPlaces.PetInfo => "petmap.farm",
         _ => null,
     };
 
@@ -483,7 +483,7 @@ public static class OverlayDesigner
         };
         if (page is not null)
         {
-            win.Width = 540;
+            win.Width = tool == "timetable.events" ? 640 : 540;
         }
 
         ThemedChrome.Apply(win);

@@ -41,7 +41,8 @@ public static class ToolConfigs
     // ───────────────────────────── timetable ─────────────────────────────
 
     /// <summary>Notification, lead time and one row per event: on the overlay, sound, volume, a button to try it.</summary>
-    public static UIElement Timetable(Action<MeterSettings> applied)
+    /// <summary>The timetable page; <paramref name="events"/> only: just the list of events with their switches (the gear of the timetable overlay).</summary>
+    public static UIElement Timetable(Action<MeterSettings> applied, bool events = false)
     {
         var loc = LocalizationManager.Instance;
         var c = new ConfigControls(applied);
@@ -55,12 +56,27 @@ public static class ToolConfigs
 
         var rows = new StackPanel();
         rows.Children.Add(ConfigControls.Note(loc["Settings.Timetable.Events.Hint"], 0));
+        // the two switches in front of every event: what each one is
+        var heads = new StackPanel { Orientation = Orientation.Horizontal };
+        foreach (string key in new[] { "Settings.Timetable.ColShow", "Settings.Timetable.ColSpeak" })
+        {
+            var head = new TextBlock { Text = loc[key], Width = 62, FontSize = 10, TextTrimming = TextTrimming.CharacterEllipsis };
+            head.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
+            heads.Children.Add(head);
+        }
+
+        rows.Children.Add(ConfigControls.ListRow(heads, new TextBlock()));
         foreach (ScheduledEvent scheduled in EventSchedule.Events.OrderBy(e => e.Always))
         {
             string id = scheduled.Id;
             TimetableEventSetting state = now.TimetableEvents.GetValueOrDefault(id) ?? new TimetableEventSetting();
             var show = Box(state.Show, on => c.Change(s => Event(s, id).Show = on));
             show.ToolTip = loc["Settings.Timetable.ShowEvent"];
+            var speak = Box(state.Speak, on => c.Change(s => Event(s, id).Speak = on));
+            speak.ToolTip = loc["Settings.Timetable.SpeakEvent"];
+            var both = new StackPanel { Orientation = Orientation.Horizontal };
+            both.Children.Add(show);
+            both.Children.Add(speak);
             var name = new TextBlock { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, MinWidth = 150, Margin = new Thickness(0, 0, 8, 0) };
             name.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
             name.Inlines.Add(new System.Windows.Documents.Run(scheduled.NameIn(language)));
@@ -77,15 +93,16 @@ public static class ToolConfigs
                 // no start time: nothing to remind of
                 var why = Muted(loc["Settings.Timetable.AlwaysTip"]);
                 why.Margin = new Thickness(0, 0, 0, 0);
-                rows.Children.Add(ConfigControls.ListRow(show, name, (why, 200)));
+                rows.Children.Add(ConfigControls.ListRow(both, name, (why, 200)));
                 continue;
             }
 
             var (sound, volume, test) = c.SoundControls(state.Sound, state.Volume, v => c.Change(s => Event(s, id).Sound = v), v => c.Change(s => Event(s, id).Volume = v));
-            rows.Children.Add(ConfigControls.ListRow(show, name, (sound, 150), (volume, 100), (test, 0)));
+            rows.Children.Add(ConfigControls.ListRow(both, name, (sound, 150), (volume, 100), (test, 0)));
         }
 
-        return Page(top, ConfigControls.Card(loc["Settings.Timetable.Events"], rows));
+        var eventCard = ConfigControls.Card(loc["Settings.Timetable.Events"], rows);
+        return events ? Page(eventCard) : Page(top, eventCard);
     }
 
     private static TimetableEventSetting Event(MeterSettings s, string id)

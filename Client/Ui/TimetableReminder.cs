@@ -12,6 +12,7 @@ public sealed class TimetableReminder : IDisposable
 {
     private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly HashSet<string> _played = new();
+    private readonly CastSpeech _speech = new();
     private MeterSettings _settings = MeterSettings.Load();
     private DateTime _settingsAt = DateTime.UtcNow;
 
@@ -38,7 +39,7 @@ public sealed class TimetableReminder : IDisposable
         DateTime now = Aion2.ServerClock.Now; // the PC's time, corrected by the server clock's offset
         foreach (ScheduledEvent scheduled in EventSchedule.Events)
         {
-            if (scheduled.Always || !_settings.TimetableEvents.TryGetValue(scheduled.Id, out var setting) || setting.Sound.Length == 0 || setting.Volume <= 0)
+            if (scheduled.Always || !_settings.TimetableEvents.TryGetValue(scheduled.Id, out var setting) || !((setting.Sound.Length > 0 && setting.Volume > 0) || setting.Speak))
             {
                 continue;
             }
@@ -53,7 +54,16 @@ public sealed class TimetableReminder : IDisposable
 
                 if (_played.Add($"{scheduled.Id}|{occurrence.Start:O}|{lead.TotalMinutes}"))
                 {
-                    NotifySounds.Play(setting.Sound, setting.Volume);
+                    if (setting.Sound.Length > 0 && setting.Volume > 0)
+                    {
+                        NotifySounds.Play(setting.Sound, setting.Volume);
+                    }
+
+                    if (setting.Speak)
+                    {
+                        Say(scheduled, lead, setting);
+                    }
+
                     Log($"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {scheduled.Id} starts {occurrence.Start:HH:mm}, sound {setting.Sound} at {setting.Volume} %, {sinceMoment.TotalSeconds:0.0} s after the moment");
                 }
             }
@@ -63,6 +73,17 @@ public sealed class TimetableReminder : IDisposable
         {
             _played.Clear();
         }
+    }
+
+    /// <summary>The voice of the boss casts says the event's name and when it starts, in the voice's language.</summary>
+    private void Say(ScheduledEvent scheduled, TimeSpan lead, TimetableEventSetting setting)
+    {
+        var loc = LocalizationManager.Instance;
+        string words = CastSpeech.WordsLanguage(_settings);
+        int minutes = (int)Math.Round(lead.TotalMinutes);
+        string name = scheduled.NameIn(words);
+        string text = minutes <= 0 ? string.Format(loc.In("Speech.EventNow", words), name) : string.Format(loc.In("Speech.EventSoon", words), name, minutes);
+        _speech.Speak(text, _settings.SpeechVoiceId, Math.Clamp(setting.Volume, 10, 100) / 100.0, AudioOutput.DeviceId);
     }
 
     /// <summary>One line per played reminder, so a missed sound can be told from a sound that was too quiet.</summary>

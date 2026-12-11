@@ -1167,6 +1167,9 @@ public sealed class TimetableEventSetting
 
     /// <summary>0 to 100.</summary>
     public int Volume { get; set; } = 70;
+
+    /// <summary>The voice says the event's name and when it starts (the voice of the boss casts, at the volume above).</summary>
+    public bool Speak { get; set; }
 }
 
 /// <summary>What the player chose for one world boss (see <see cref="MeterSettings.BossAlerts"/>).</summary>

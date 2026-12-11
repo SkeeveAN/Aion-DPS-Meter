@@ -10,13 +10,46 @@ namespace AionDPS.Ui;
 public static class ToolSettingsPage
 {
     /// <summary>Whether the tool has settings of its own to show (the others get no Settings tab: it would only say there is nothing to set).</summary>
-    public static bool HasSettings(string tool) => tool is "timetable" or "boss" or "combat" or "network" or "stream" or "craft" or "petmap" or "petmap.pets" or "petmap.gather" or "combat.pvp" or "combat.cast" or "combat.target";
+    public static bool HasSettings(string tool) => tool is "timetable" or "boss" or "combat" or "network" or "stream" or "craft" or "petmap" or "petmap.pets" or "petmap.gather" or "combat.pvp" or "combat.cast" or "combat.target" or "timetable.events" or "petmap.farm" or "petmap.list" or "petmap.map";
 
     public static ToolPage Build(string tool, Action<MeterSettings> applied, Func<string, UIElement?> panelOf, Func<UIElement?> craftConfig, Action? cleanupExtra)
     {
         if (tool is "petmap.pets" or "petmap.gather")
         {
             return PanelTab(panelOf(tool == "petmap.pets" ? "PanelPets" : "PanelGather"), () => cleanupExtra?.Invoke());
+        }
+
+        if (tool is "petmap.farm" or "petmap.list" or "petmap.map")
+        {
+            // cards of the pets page: the pet information and the farm map (how it is made), or the list of the pets that are shown; the interactive map has its own card above that list
+            UIElement? body = panelOf("PanelPets");
+            // the panel of the cards, with or without the wrapper the hub puts around it
+            Panel? cards = body as Panel;
+            if (cards is { Children.Count: > 0 } && cards.Children[0] is StackPanel inner)
+            {
+                cards = inner;
+            }
+
+            if (cards is not null)
+            {
+                for (int i = 0; i < cards.Children.Count; i++)
+                {
+                    bool keep = tool == "petmap.farm" ? i <= 1 : i == 2;
+                    cards.Children[i].Visibility = keep ? Visibility.Visible : Visibility.Collapsed;
+                }
+
+                if (tool == "petmap.map")
+                {
+                    cards.Children.Insert(0, ToolConfigs.PetMap(applied));
+                }
+            }
+
+            return PanelTab(body, () => cleanupExtra?.Invoke());
+        }
+
+        if (tool == "timetable.events")
+        {
+            return new ToolPage { Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = new StackPanel { Margin = new Thickness(14, 10, 14, 14), Children = { ToolConfigs.Timetable(applied, events: true) } } }, Cleanup = cleanupExtra };
         }
 
         if (tool is "combat.cast" or "combat.target")
