@@ -37,7 +37,11 @@ internal static class ChecklistOverview
         foreach (TicketCharacter c in characters)
         {
             bool premium = Aion2Tickets.HasPremium(c, DateTime.UtcNow) != false;
-            rows[c.Name] = ChecklistRows.Build(c, c.SavedAt.ToLocalTime(), now, premium, language);
+            // what the character cannot enter yet (level, item level: the Abyss corridors need 1000) is not a task for it: the same rule as on its own page
+            rows[c.Name] = ChecklistRows.Build(c, c.SavedAt.ToLocalTime(), now, premium, language)
+                .Where(r => ChecklistWindow.Requirement(r.Key) is not { } need
+                    || ((c.Level <= 0 || c.Level >= need.Level) && (c.ItemLevel <= 0 || c.ItemLevel >= need.ItemLevel)))
+                .ToList();
         }
 
         root.Children.Add(Tiles(characters, language, compact));
