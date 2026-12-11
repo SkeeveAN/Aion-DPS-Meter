@@ -10,6 +10,15 @@
      "Backend"
     ],
     "date": "2026-12-11"
+   },
+   {
+    "text": "members of the legion Akatsuki on Kaisinel get a block with two switches, the second one sends the complete network log (the debug recording runs by itself while it is on) on a hotkey (F11 by default, taken only while the switch is on, with the time of each press noted), when the program ends and when Windows shuts down (which waits for it); the server keeps the logs in a new table for 14 days",
+    "areas": [
+     "Client",
+     "Backend",
+     "Database"
+    ],
+    "date": "2026-12-11"
    }
   ]
  },

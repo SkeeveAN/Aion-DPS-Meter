@@ -1030,5 +1030,9 @@
  "the search page also asks NCSoft for characters whose name contains the text (every global region, answers kept ten minutes, own rate limit and the hourly NC budget) and lists those we do not hold yet below our own players as one list of cards with portrait, class, level, region, server and faction; a click fetches that character from NCSoft, files it as a confirmed player and opens its profile": {
   "en": "Search also finds characters at NCSoft that we do not hold yet and adds them on click",
   "de": "Die Suche findet auch Charaktere bei NCSoft, die wir noch nicht haben, und fügt sie per Klick hinzu"
+ },
+ "members of the legion Akatsuki on Kaisinel get a block with two switches, the second one sends the complete network log (the debug recording runs by itself while it is on) on a hotkey (F11 by default, taken only while the switch is on, with the time of each press noted), when the program ends and when Windows shuts down (which waits for it); the server keeps the logs in a new table for 14 days": {
+  "en": "Akatsuki legion block: optional network log upload on hotkey, exit and shutdown",
+  "de": "Akatsuki-Block: optionaler Netzwerk-Log-Upload per Hotkey, beim Beenden und Herunterfahren"
  }
 }
