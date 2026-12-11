@@ -723,7 +723,10 @@ public static class HubDashboard
         var developments = GameLog.Developments();
         // a character the login list no longer has was deleted (or renamed): it drops out of the chips and the time line, its old log stays on disk
         var alive = Aion2Tickets.Snapshot().Select(c => c.Name).ToHashSet(StringComparer.Ordinal);
-        var names = all.Select(s => s.Character).Concat(developments.Select(d => d.Name)).Where(n => n.Length > 0 && (alive.Count == 0 || alive.Contains(n))).Distinct().OrderBy(n => n).ToList();
+        var names = all.Select(s => s.Character).Concat(developments.Select(d => d.Name)).Where(n => n.Length > 0 && (alive.Count == 0 || alive.Contains(n))).Distinct().ToList();
+        // in the order of the checklist (the player drags the characters there); one that is not in it yet comes last, by name
+        List<string> chosenOrder = CharacterOrder.Sort(Aion2Tickets.Snapshot()).Select(c => c.Name).ToList();
+        names = names.OrderBy(n => chosenOrder.IndexOf(n) is var at && at >= 0 ? at : int.MaxValue).ThenBy(n => n, StringComparer.Ordinal).ToList();
         if (_statCharacter.Length > 0 && !names.Contains(_statCharacter))
         {
             _statCharacter = "";

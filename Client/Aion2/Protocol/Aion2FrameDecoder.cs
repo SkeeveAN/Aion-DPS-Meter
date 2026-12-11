@@ -1664,7 +1664,7 @@ public sealed class Aion2FrameDecoder
     /// his hit with 15280032/3, each cast ~50 ms before the spawn. The caster of that variant
     /// closest before the spawn is the owner - by id, so it works before the players are named.</para>
     /// </summary>
-    private int? GuessSummonOwner(int actor, int skillId, int target)
+    private int? GuessSummonOwner(int actor, int skillId, int target, DateTime timestamp)
     {
         // The target is no player and no summon. Not IsKnownMonster: started mid-fight, the meter
         // never saw the boss spawn.
@@ -1686,6 +1686,17 @@ public sealed class Aion2FrameDecoder
         if (owner is null && party.Count == 1)
         {
             owner = party[0];
+        }
+
+        // An id that was a monster before and comes back as a summon (a Fire Wall) keeps its old spawn time, so the cast is no longer "just before the spawn": the
+        // party member of the class who cast the skill last, within twelve seconds before this hit, is the owner (a Fire Wall of two Sorcerers in one party, 2026-12-11)
+        if (owner is null && party.Count > 1)
+        {
+            owner = party
+                .Where(id => _lastCasts.TryGetValue((id, variant), out DateTime at) && timestamp >= at && timestamp - at <= TimeSpan.FromSeconds(12))
+                .OrderBy(id => timestamp - _lastCasts[(id, variant)])
+                .Select(id => (int?)id)
+                .FirstOrDefault();
         }
 
         if (owner is int found)
@@ -1795,7 +1806,7 @@ public sealed class Aion2FrameDecoder
     /// class (see <see cref="Aion2SkillNames.SummonAttackClass"/>): the Ancient Spirit cast nothing
     /// else once its owner was known. A named entity is a player, never a summon.
     /// </summary>
-    private int? LeftoverSummonOwner(int actor, int skillId)
+    private int? LeftoverSummonOwner(int actor, int skillId, DateTime timestamp)
     {
         if (_entities.IsSpawned(actor) || _entities.HasName(actor))
         {
@@ -1815,6 +1826,21 @@ public sealed class Aion2FrameDecoder
         if (owners.Count > 1)
         {
             owners = OwnersByPower(actor, owners);
+        }
+
+        if (owners.Count > 1)
+        {
+            // two or more players of the class in the party (Fire Wall of one of two Sorcerers, spawn never seen): the one who cast that skill last, within
+            // twenty seconds before this hit, is the owner (the wall stands about ten seconds)
+            int variant = skillId / 10;
+            var casters = owners
+                .Where(id => _lastCasts.TryGetValue((id, variant), out DateTime at) && timestamp >= at && timestamp - at <= TimeSpan.FromSeconds(20))
+                .OrderBy(id => timestamp - _lastCasts[(id, variant)])
+                .ToList();
+            if (casters.Count > 0)
+            {
+                owners = new List<int> { casters[0] };
+            }
         }
 
         if (owners.Count != 1)
@@ -2047,8 +2073,8 @@ public sealed class Aion2FrameDecoder
 
         // A summoned spirit's hits are its summoner's, as in the game's own combat analyzer. The heal
         // test below still looks at the spirit itself: its spawn "heal" targets its own id.
-        int source = _entities.SummonOwnerOf((int)actor) ?? GuessSummonOwner((int)actor, skillId, (int)target)
-            ?? LeftoverSummonOwner((int)actor, skillId) ?? (int)actor;
+        int source = _entities.SummonOwnerOf((int)actor) ?? GuessSummonOwner((int)actor, skillId, (int)target, timestamp)
+            ?? LeftoverSummonOwner((int)actor, skillId, timestamp) ?? (int)actor;
         if (Aion2SkillNames.ClassOf(skillId) is string className)
         {
             _entities.NoteClass(source, className);
