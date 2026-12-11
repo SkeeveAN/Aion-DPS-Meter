@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, renameSync, writeFileSync } from "node:fs";
 
 // The pace of all requests towards NC, learned while running: it starts slow, gets shorter in small steps while the answers are fine, and gets
 // longer again when server errors (502 and the like) pile up or NC says "too many" (429/403). Measured 2026-10-25 from a home connection: 0.9 requests
@@ -120,7 +120,11 @@ export function fileGapStore(path: string, maxAgeMs = 7 * 24 * 3600_000, now: ()
       }
     },
     save(gap) {
-      writeFileSync(path, JSON.stringify({ gap, at: now() }));
+      // Through a new file and a rename: the rename needs only the folder, so a file left behind by somebody else (owned by root, 30.11.2026) cannot stop the saving -
+      // writing into it failed without a sound for eleven days and every restart began again at the slow 2 s.
+      const tmp = `${path}.tmp`;
+      writeFileSync(tmp, JSON.stringify({ gap, at: now() }));
+      renameSync(tmp, path);
     },
   };
 }
