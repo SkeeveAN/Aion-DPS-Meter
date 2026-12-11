@@ -52,6 +52,14 @@ public static class Aion2Missions
 
     public static bool IsMission(int id) => Load().Ids.Contains(id);
 
+    /// <summary>Two weekly counters of the Challenge and Transcendence tabs that the checklist shows per character: the Transcendence dungeon clears (the first mission of that tab, its last step is 10)
+    /// and the Shugo Festival runs (its three steps 3, 6 and 9 give no season points, so it is not in the catalog). Elyos and Asmodian ids.</summary>
+    public const int TranscendenceElyos = 232210900, TranscendenceAsmodian = 242210900, ShugoFestivalElyos = 234211700, ShugoFestivalAsmodian = 244211700;
+
+    public const int TranscendenceCap = 10, ShugoFestivalCap = 9;
+
+    public static bool IsChecklistCounter(int id) => id is TranscendenceElyos or TranscendenceAsmodian or ShugoFestivalElyos or ShugoFestivalAsmodian;
+
     public static WeeklyMission? Find(int id) => Load().Missions.FirstOrDefault(m => m.Id == id);
 
     /// <summary>Test hook: a catalog of its own (null: read the file again).</summary>
@@ -223,7 +231,7 @@ public static class Aion2Missions
             return new TicketReading(Aion2Tickets.WeeklyPointsId, new TicketValue((int)e.Count, 0, (long)e.TimeMs));
         }
 
-        if (e.Id <= int.MaxValue && IsMission((int)e.Id) && e.Count <= 100_000_000 && (e.TimeMs == 0 || e.TimeMs is >= 1_500_000_000_000 and <= 4_000_000_000_000))
+        if (e.Id <= int.MaxValue && (IsMission((int)e.Id) || IsChecklistCounter((int)e.Id)) && e.Count <= 100_000_000 && (e.TimeMs == 0 || e.TimeMs is >= 1_500_000_000_000 and <= 4_000_000_000_000))
         {
             return new TicketReading((int)e.Id, new TicketValue((int)e.Count, e.Level, (long)e.TimeMs));
         }

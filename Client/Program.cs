@@ -1546,12 +1546,21 @@ internal static class Program
 
         Ui.ThemeManager.Apply(app, settings);
         Ui.AppCore.Headless = true;
-        Aion2.ChecklistManual.PathOverride = Path.Combine(Path.GetTempPath(), $"render-checklist-{Guid.NewGuid():N}.json"); // never the real file
+        bool realData = Environment.GetEnvironmentVariable("AIONDPS_REAL_TICKETS") == "1"; // the data folder (AIONDPS_DATA_DIR) holds a copy of the real files: tickets, checklist, stones, kinah, cube keys, settings
+        if (!realData)
+        {
+            Aion2.ChecklistManual.PathOverride = Path.Combine(Path.GetTempPath(), $"render-checklist-{Guid.NewGuid():N}.json"); // never the real file
+        }
+
         Aion2.ChecklistManual.Reset();
-        if (Environment.GetEnvironmentVariable("AIONDPS_REAL_TICKETS") == "1")
+        if (realData)
         {
             Aion2.Aion2Tickets.Reset();
             Aion2.Aion2Tickets.EnablePersistence(); // the file in AIONDPS_DATA_DIR: the characters as the meter saved them
+            if (Environment.GetEnvironmentVariable("AIONDPS_CHECKLIST_CHAR") is { Length: > 0 } online)
+            {
+                Aion2.Aion2Tickets.NoteCharacter(online, 1304, DateTime.Now); // the character shown is the one logged in
+            }
         }
         else
         {
