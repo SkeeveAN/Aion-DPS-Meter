@@ -38,6 +38,18 @@ public static class ThemedChrome
         return null;
     }
 
+    /// <summary>The dark control styles (scroll bar, tooltip, combo box, check box, menu, button) live in AppCore's resources; without them a secondary window shows the system's light ones. A style the window defines itself wins.</summary>
+    public static void AddControlStyles(Window window)
+    {
+        foreach (Type type in SharedStyleTypes)
+        {
+            if (!window.Resources.Contains(type) && ControlStyles.Of(type) is { } style)
+            {
+                window.Resources[type] = style;
+            }
+        }
+    }
+
     public static void Apply(Window window, bool maximizeButton = false)
     {
         UIElement? content = window.Content as UIElement;
@@ -56,16 +68,7 @@ public static class ThemedChrome
             UseAeroCaptionButtons = false,
         });
 
-        // The dark control styles (scroll bar, tooltip, combo box, check box, menu, button) live in
-        // AppCore's resources; without them a secondary window shows the system's light ones.
-        // A style the window defines itself wins.
-        foreach (Type type in SharedStyleTypes)
-        {
-            if (!window.Resources.Contains(type) && ControlStyles.Of(type) is { } style)
-            {
-                window.Resources[type] = style;
-            }
-        }
+        AddControlStyles(window);
 
         var icon = new Image { Width = 16, Height = 16, Margin = new Thickness(8, 0, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
         RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);

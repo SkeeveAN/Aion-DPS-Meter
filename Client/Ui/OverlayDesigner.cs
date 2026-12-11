@@ -428,6 +428,12 @@ public static class OverlayDesigner
             }
         };
         _panel = win;
+        // next to the overlay (right of it, else left of it), inside the screen
+        Rect area = SystemParameters.WorkArea;
+        double right = overlay.Left + overlay.ActualWidth + 8;
+        win.Left = right + win.Width <= area.Right ? right : Math.Max(area.Left, overlay.Left - win.Width - 8);
+        win.Top = Math.Clamp(overlay.Top, area.Top, Math.Max(area.Top, area.Bottom - 400));
+        win.WindowStartupLocation = WindowStartupLocation.Manual;
         win.Show();
         NativeOverlay.KeepOnTop(new System.Windows.Interop.WindowInteropHelper(win).Handle);
     }
@@ -475,18 +481,41 @@ public static class OverlayDesigner
             dock.Children.Add(page.Content);
         }
 
+        // a small window of its own in the game, in the look of the overlays (gold rim, a little see-through), not a window of the client
+        string name = NameOf(title);
+        var close = new TextBlock { Text = "✕", Foreground = Muted, FontSize = 13, Cursor = Cursors.Hand, Margin = new Thickness(10, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center };
+        var heading = new TextBlock { Text = name, Foreground = Orange, FontWeight = FontWeights.SemiBold, FontSize = 14, VerticalAlignment = VerticalAlignment.Center };
+        var header = new DockPanel { Margin = new Thickness(14, 8, 10, 8), Background = Brushes.Transparent, Cursor = Cursors.SizeAll };
+        DockPanel.SetDock(close, Dock.Right);
+        header.Children.Add(close);
+        header.Children.Add(heading);
+        var body = new DockPanel();
+        DockPanel.SetDock(header, Dock.Top);
+        body.Children.Add(header);
+        body.Children.Add(dock);
+        var frame = new Border
+        {
+            Child = body, BorderBrush = Orange, BorderThickness = new Thickness(1.5), CornerRadius = new CornerRadius(10), Margin = new Thickness(8), ClipToBounds = true,
+            Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 12, ShadowDepth = 2, Opacity = 0.55 },
+        };
+        frame.SetResourceReference(Border.BackgroundProperty, "Brush.Window");
+        double pageWidth = page is null ? 440 : tool == "timetable.events" ? 640 : 540;
         var win = new Window
         {
-            Title = NameOf(title), Topmost = true, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.CenterScreen, Content = dock,
-            // only as big as the content needs; a little see-through, so it is clear that it belongs to the overlays
-            SizeToContent = page is null ? SizeToContent.WidthAndHeight : SizeToContent.Height, MinWidth = 400, MaxHeight = Math.Max(360, SystemParameters.WorkArea.Height - 80), Opacity = 0.93,
+            Title = name, Topmost = true, ShowInTaskbar = false, ShowActivated = false, WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent,
+            ResizeMode = ResizeMode.NoResize, Content = frame, Width = pageWidth + 16, Opacity = 0.93, SizeToContent = SizeToContent.Height,
+            MaxHeight = Math.Max(360, SystemParameters.WorkArea.Height - 80),
         };
-        if (page is not null)
+        AltTabHidden.Apply(win);
+        ThemedChrome.AddControlStyles(win);
+        close.MouseLeftButtonUp += (_, _) => win.Close();
+        header.MouseLeftButtonDown += (_, e) =>
         {
-            win.Width = tool == "timetable.events" ? 640 : 540;
-        }
-
-        ThemedChrome.Apply(win);
+            if (e.LeftButton == MouseButtonState.Pressed)
+            {
+                win.DragMove();
+            }
+        };
         look.Closed += (_, _) => win.Close(); // reset, hide and done of the look part close the whole window
         win.Closed += (_, _) => page?.Cleanup?.Invoke();
         return win;

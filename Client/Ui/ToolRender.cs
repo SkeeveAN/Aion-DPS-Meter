@@ -496,7 +496,15 @@ public static class ToolRender
         Action<MeterSettings> applied = _ => { };
         OverlayDesigner.ToolSettings = module => ToolSettingsPage.Build(module["hub.cfg.".Length..], applied, PanelOfSettings, () => null, null);
         Window win = OverlayDesigner.BuildSettingsWindow(title);
-        var root = (FrameworkElement)win.Content;
+        var inner = (FrameworkElement)win.Content;
+        win.Content = null;
+        var resources = win.Resources;
+        var root = new Border { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x3b, 0x4a, 0x3a)), Child = inner }; // a game-like ground behind it
+        foreach (object key in resources.Keys)
+        {
+            root.Resources[key] = resources[key]; // the window's dark control styles, which the picture's root does not have
+        }
+
         double width = double.IsNaN(win.Width) ? double.PositiveInfinity : win.Width;
         root.Measure(new Size(width, win.MaxHeight));
         double w = Math.Max(Math.Ceiling(root.DesiredSize.Width), win.MinWidth), h = Math.Ceiling(Math.Min(root.DesiredSize.Height, win.MaxHeight));
