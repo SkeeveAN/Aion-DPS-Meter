@@ -830,8 +830,6 @@ internal static class Program
                 app.ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
                 var core = new Ui.AppCore();
                 app.Exit += (_, _) => core.Stop();
-                // Windows shuts down: the legion's network log goes first (the shutdown waits for it, see UploadNetworkLogOnExit)
-                app.SessionEnding += (_, _) => core.Uploads.UploadNetworkLogOnExit(TimeSpan.FromMinutes(3), shuttingDown: true);
                 SingleInstance.ListenForShow(core.Dispatcher);
                 core.Start();
                 app.Run();

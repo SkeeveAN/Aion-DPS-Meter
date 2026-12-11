@@ -726,6 +726,7 @@ internal sealed class UploadCoordinator
         }
 
         StartLoginDumpTimer();
+        StartNetworkLogTimer();
         if (_profileUploadTimer is null)
         {
             _profileUploadTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
@@ -830,43 +831,78 @@ internal sealed class UploadCoordinator
     internal bool NetworkLogMaySend(MeterSettings settings) =>
         settings.ShareNetworkLog && PrivacyConsent.IsAccepted(settings) && !AppCore.Headless && (IsLoginShareEligible() || settings.LoginShareEligible);
 
-    /// <summary>The hotkey of the network log: notes the time of the press (it goes with the upload, so the file can be searched around it) and sends what the recording has written so far. Silent.</summary>
+    /// <summary>The hotkey of the network log: notes the time of the press (it goes with the upload, so the file can be searched around it) and sends what is new. Silent.</summary>
     internal async Task UploadNetworkLogAsync()
     {
-        MeterSettings settings = MeterSettings.Load();
-        if (!NetworkLogMaySend(settings))
+        if (!NetworkLogMaySend(MeterSettings.Load()))
         {
             return;
         }
 
         Upload.NetworkLogUpload.Mark();
-        (int sent, string? error) = await Upload.NetworkLogUpload.SendAsync(LoginShareLegion, LoginShareServerId, Aion2GameServerAddress(), CancellationToken.None);
-        AutoUploadLog.Write(error is null ? $"network log: {sent} file(s) sent" : $"network log: {sent} file(s) sent, then stopped - {error}");
+        await SendNetworkLogAsync("hotkey");
     }
 
-    /// <summary>
-    /// The program ends or Windows shuts down: the network log is sent before it, and the interface thread waits for it for at most <paramref name="limit"/>.
-    /// While Windows shuts down it is told why it must wait (the "this app is preventing shutdown" screen shows the text).
-    /// </summary>
-    internal void UploadNetworkLogOnExit(TimeSpan limit, bool shuttingDown)
+    private async Task SendNetworkLogAsync(string why)
     {
-        MeterSettings settings = MeterSettings.Load();
-        if (!NetworkLogMaySend(settings))
+        (int sent, string? error) = await Upload.NetworkLogUpload.SendAsync(LoginShareLegion, LoginShareServerId, Aion2GameServerAddress(), TimeSpan.Zero, CancellationToken.None);
+        AutoUploadLog.Write(error is null ? $"network log ({why}): {sent} slice(s) sent" : $"network log ({why}): {sent} slice(s) sent, then stopped - {error}");
+    }
+
+    /// <summary>Every hour while the switch is on, the new part of the recording goes up, so what is left at the end is small.</summary>
+    internal void StartNetworkLogTimer()
+    {
+        if (_networkLogTimer is not null)
+        {
+            return;
+        }
+
+        _networkLogTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(60) };
+        _networkLogTimer.Tick += async (_, _) =>
+        {
+            if (NetworkLogMaySend(MeterSettings.Load()))
+            {
+                await SendNetworkLogAsync("hourly");
+            }
+        };
+        _networkLogTimer.Start();
+    }
+
+    internal System.Windows.Threading.DispatcherTimer? _networkLogTimer;
+
+    /// <summary>Windows asks whether it may shut down (see ShutdownGuard): what is new is sent on another thread, and the task tells when it is through. Null when nothing is to be sent.</summary>
+    internal Task? BeginNetworkLogOnShutdown()
+    {
+        if (!NetworkLogMaySend(MeterSettings.Load()))
+        {
+            return null;
+        }
+
+        string? game = Aion2GameServerAddress();
+        return Task.Run(async () =>
+        {
+            (int sent, string? error) = await Upload.NetworkLogUpload.SendAsync(LoginShareLegion, LoginShareServerId, game, TimeSpan.FromMinutes(2), CancellationToken.None);
+            AutoUploadLog.Write(error is null ? $"network log (shutdown): {sent} slice(s) sent" : $"network log (shutdown): {sent} slice(s) sent, then stopped - {error}");
+        });
+    }
+
+    /// <summary>The program ends: what is new is sent before the capture is closed, the interface thread waits for it for at most <paramref name="limit"/> (a running upload of the shutdown is waited for, not doubled).</summary>
+    internal void UploadNetworkLogOnExit(TimeSpan limit)
+    {
+        if (!NetworkLogMaySend(MeterSettings.Load()))
         {
             return;
         }
 
         string? game = Aion2GameServerAddress();
-        IntPtr window = _h._sink?.Handle ?? IntPtr.Zero;
-        bool reasoned = shuttingDown && window != IntPtr.Zero && ShutdownBlockReasonCreate(window, LocalizationManager.Instance["Settings.NetworkLog.ShutdownReason"]);
         try
         {
             // its own thread: the interface thread only waits, nothing in the upload needs it
-            var task = Task.Run(() => Upload.NetworkLogUpload.SendAsync(LoginShareLegion, LoginShareServerId, game, CancellationToken.None));
+            var task = Task.Run(() => Upload.NetworkLogUpload.SendAsync(LoginShareLegion, LoginShareServerId, game, limit, CancellationToken.None));
             if (task.Wait(limit))
             {
                 (int sent, string? error) = task.Result;
-                AutoUploadLog.Write(error is null ? $"network log at exit: {sent} file(s) sent" : $"network log at exit: {sent} file(s) sent, then stopped - {error}");
+                AutoUploadLog.Write(error is null ? $"network log at exit: {sent} slice(s) sent" : $"network log at exit: {sent} slice(s) sent, then stopped - {error}");
             }
             else
             {
@@ -877,20 +913,7 @@ internal sealed class UploadCoordinator
         {
             AutoUploadLog.Write($"network log at exit: {ex.Message}");
         }
-        finally
-        {
-            if (reasoned)
-            {
-                ShutdownBlockReasonDestroy(window);
-            }
-        }
     }
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern bool ShutdownBlockReasonCreate(IntPtr hWnd, string reason);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern bool ShutdownBlockReasonDestroy(IntPtr hWnd);
 
     /// <summary>
     /// The upload of a defeated boss follows its hit points, not the kill notices of the stream (those go to the log): the hit points reach 0 when it dies (checked on a

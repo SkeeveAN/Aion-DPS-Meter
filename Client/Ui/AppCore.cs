@@ -82,6 +82,7 @@ public sealed partial class AppCore
         Application.Current?.Shutdown();
     }
     internal MessageSink? _sink;
+    internal ShutdownGuard? _shutdownGuard;
     internal bool _paused;
 
     /// <summary>Null = "All" (the Mob/Boss filter's first, always-present entry).</summary>
@@ -1014,7 +1015,7 @@ public sealed partial class AppCore
     /// <summary>Ends the program's work: the interface closes without asking, the pop-out windows come back at the next start, everything running is stopped and saved.</summary>
     internal void Stop()
     {
-        Uploads.UploadNetworkLogOnExit(TimeSpan.FromSeconds(90), shuttingDown: false); // before the capture is closed: it still writes
+        Uploads.UploadNetworkLogOnExit(TimeSpan.FromSeconds(90)); // before the capture is closed: it still writes
         _hubForceClose = true; // the program ends: the interface closes without asking
         PopOutWindow.Exiting = true; // the pop-out windows close with the meter: they are to come back at the next start
         _pollTimer.Stop();
@@ -1048,6 +1049,7 @@ public sealed partial class AppCore
         _petFarm?.Close();
         _petMapController?.Dispose();
         _trayIcon?.Dispose();
+        _shutdownGuard?.Dispose();
         _sink?.Dispose();
     }
 
@@ -1336,6 +1338,7 @@ public sealed partial class AppCore
     internal void Start()
     {
         _sink = new MessageSink();
+        _shutdownGuard = new ShutdownGuard(Uploads.BeginNetworkLogOnShutdown);
         TrayUpdates.CreateTrayIcon();
         _hotkeys = new GlobalHotkeys(_sink);
         _hotkeys.Pressed += action => Dispatcher.Invoke(() => Overlays.OnHotkeyPressed(action), System.Windows.Threading.DispatcherPriority.Input);

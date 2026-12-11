@@ -818,7 +818,8 @@ export const loginDumps = sqliteTable("login_dumps", {
 });
 
 // The network log (the debug recording file of the client, gzipped as a whole and cut into parts, one row each) of members of the legion Akatsuki on Kaisinel who
-// switched it on (see routes/networkLogs.ts). The parts of one file share upload_id; the file is whole when `parts` rows are there. Rows are purged after NETWORK_LOG_KEEP_DAYS.
+// switched it on (see routes/networkLogs.ts). The slices of one file share upload_id and follow each other as part 0, 1, 2 ... (each slice is a gzip of its own, the file is
+// all of them appended); it is whole when the parts are 0..max without a gap. Rows are purged after NETWORK_LOG_KEEP_DAYS.
 export const networkLogs = sqliteTable(
   "network_logs",
   {
@@ -826,7 +827,6 @@ export const networkLogs = sqliteTable(
     receivedAt: text("received_at").notNull().default(sql`(current_timestamp)`),
     uploadId: text("upload_id").notNull(),
     part: integer("part").notNull(),
-    parts: integer("parts").notNull(),
     fileName: text("file_name").notNull(),
     clientVersion: text("client_version").notNull().default(""),
     characterName: text("character_name").notNull(),

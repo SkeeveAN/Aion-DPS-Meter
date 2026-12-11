@@ -4,7 +4,6 @@ CREATE TABLE `network_logs` (
 	`received_at` text DEFAULT (current_timestamp) NOT NULL,
 	`upload_id` text NOT NULL,
 	`part` integer NOT NULL,
-	`parts` integer NOT NULL,
 	`file_name` text NOT NULL,
 	`client_version` text DEFAULT '' NOT NULL,
 	`character_name` text NOT NULL,

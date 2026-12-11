@@ -279,8 +279,9 @@ public sealed record ProfileParticipantUpload(
     int? ServerId = null,
     int? CharacterId = null);
 
-/// <summary>One piece (6 MB of the gzip) of the network log of a member of the legion Akatsuki (Kaisinel), for POST /api/uploads/network-log:
-/// the debug recording file, gzipped as a whole and cut into <see cref="Parts"/> pieces of one upload (<see cref="UploadId"/>). Marks: the times the player pressed the hotkey. Only sent with the switch in Settings > General.</summary>
+/// <summary>One slice of the network log of a member of the legion Akatsuki (Kaisinel), for POST /api/uploads/network-log: the new lines of the debug recording file since the
+/// last slice, gzipped on their own (the slices of one file, <see cref="UploadId"/>, follow each other as <see cref="Part"/> 0, 1, 2 ... and are appended by the server).
+/// RawBytes: the size before gzip. Marks: the times the player pressed the hotkey. Only sent with the switch in Settings > General.</summary>
 public sealed record NetworkLogPartRequest(
     string ClientVersion,
     string CharacterName,
@@ -290,7 +291,6 @@ public sealed record NetworkLogPartRequest(
     string FileName,
     string UploadId,
     int Part,
-    int Parts,
     long RawBytes,
     string Data,
     string[]? Marks = null);
