@@ -4,13 +4,6 @@
   "date": "2026-12-11",
   "items": [
    {
-    "text": "A Fire Wall of one of two Sorcerers in a party goes to the one who cast it (an id reused from an earlier monster kept its old spawn time and stayed a Player #id row); the character chips of the statistics follow the order of the checklist",
-    "areas": [
-     "Client"
-    ],
-    "date": "2026-12-11"
-   },
-   {
     "text": "the NC look at a character fills in gear the game read as empty at once, also while the own profile holds (it waited for the seven days after which NC may replace the gear, and the second look of a player nobody opens never came, so two level 45 characters stayed without gear for weeks)",
     "areas": [
      "Backend"
