@@ -148,11 +148,11 @@ internal static class ChecklistOverview
         var columns = new List<Column>
         {
             new(loc["Checklist.AllCorridors"], (_, r) => Corridors(r.Where(x => x.Key.StartsWith("corridor:", StringComparison.Ordinal)).ToList(), loc), 84),
+            new(Short(101, "Daily Dungeon"), (_, r) => Ticket(r, "ticket:101", loc), 84),
+            new(Short(80000001, "Ascension"), (_, r) => Ticket(r, "ticket:80000001", loc), 84),
             new(Short(4, "Nightmare"), (_, r) => Ticket(r, "ticket:4", loc), 84),
             new(Short(1, "Shugofesta"), (_, r) => Ticket(r, "ticket:1", loc), 84),
             new(Short(8, "Dimensional Invasion"), (_, r) => Ticket(r, "ticket:8", loc), 84),
-            new(Short(101, "Daily Dungeon"), (_, r) => Ticket(r, "ticket:101", loc), 84),
-            new(Short(80000001, "Ascension"), (_, r) => Ticket(r, "ticket:80000001", loc), 84),
             new(CubeName(loc), (c, _) => (Aion2CubeKeys.Get(c.Name) is { } k ? (k.Valid + k.Storage).ToString("N0", CultureInfo.CurrentCulture) : "–", Aion2CubeKeys.Get(c.Name) is { } k2 && k2.Valid + k2.Storage == 0 ? "Brush.Danger" : "Brush.Text"), 70),
             new(Aion2.Protocol.Aion2ItemNames.NameOf(Aion2Kinah.UnboundId, language) ?? "Kinah", (c, _) => (Aion2Kinah.Get(c.Name) is { } k ? (k.Inventory.Bound + k.Inventory.Unbound + k.CharacterStorage.Bound + k.CharacterStorage.Unbound).ToString("N0", CultureInfo.CurrentCulture) : "–", "Brush.Text"), 110),
         };
