@@ -9,7 +9,7 @@ namespace AionDPS.Aion2;
 /// </summary>
 public static class Aion2CubeKeys
 {
-    public sealed record Reading(long Valid, long Expired, DateTime SavedAt);
+    public sealed record Reading(long Valid, long Expired, DateTime SavedAt, long Storage = 0, long Account = 0);
 
     private static readonly object Gate = new();
     private static Dictionary<string, Reading>? _all;
@@ -21,7 +21,7 @@ public static class Aion2CubeKeys
 
     public static void Capture(string name)
     {
-        if (string.IsNullOrEmpty(name) || Aion2Stock.CubeKeyCounts() is not { } c)
+        if (string.IsNullOrEmpty(name) || Aion2Stock.CubeKeyPlaces() is not { } c)
         {
             return;
         }
@@ -30,28 +30,28 @@ public static class Aion2CubeKeys
         {
             LiveName = name;
             Load();
-            if (_all!.TryGetValue(name, out Reading? old) && old.Valid == c.Valid && old.Expired == c.Expired)
+            if (_all!.TryGetValue(name, out Reading? old) && old.Valid == c.Valid && old.Expired == c.Expired && old.Storage == c.Storage && old.Account == c.Account)
             {
                 return;
             }
 
-            _all[name] = new Reading(c.Valid, c.Expired, DateTime.UtcNow);
+            _all[name] = new Reading(c.Valid, c.Expired, DateTime.UtcNow, c.Storage, c.Account);
             Save();
         }
     }
 
     /// <summary>The keys of a character: live for the one logged in, else what was written down last.</summary>
-    public static (long Valid, long Expired)? Get(string name)
+    public static Aion2Stock.CubeKeyStock? Get(string name)
     {
         lock (Gate)
         {
-            if (name == LiveName && Aion2Stock.CubeKeyCounts() is { } live)
+            if (name == LiveName && Aion2Stock.CubeKeyPlaces() is { } live)
             {
                 return live;
             }
 
             Load();
-            return _all!.TryGetValue(name, out Reading? r) ? (r.Valid, r.Expired) : null;
+            return _all!.TryGetValue(name, out Reading? r) ? new Aion2Stock.CubeKeyStock(r.Valid, r.Expired, r.Storage, r.Account) : null;
         }
     }
 

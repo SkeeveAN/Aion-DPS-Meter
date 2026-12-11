@@ -426,7 +426,12 @@ public sealed class ChecklistWindow : Window
             title.Children.Add(expired);
         }
 
-        TextBlock total = Label(keys.Valid.ToString("N0", CultureInfo.CurrentCulture), "Brush.Accent", 22, bold: true);
+        // where the keys lie: only the inventory is read by a cube, the storages are for the overview
+        TextBlock where = Label(string.Format(CultureInfo.CurrentCulture, "{0}: {1:N0}   ·   {2}: {3:N0}   ·   {4}: {5:N0}",
+            loc["Checklist.StonesInventory"], keys.Valid, loc["Checklist.StonesStorage"], keys.Storage, loc["Checklist.StonesAccount"], keys.Account), "Brush.TextMuted", 12);
+        where.Margin = new Thickness(0, 2, 0, 0);
+        title.Children.Insert(1, where);
+        TextBlock total = Label((keys.Valid + keys.Storage + keys.Account).ToString("N0", CultureInfo.CurrentCulture), "Brush.Accent", 22, bold: true);
         Grid.SetColumn(total, 1);
         grid.Children.Add(title);
         grid.Children.Add(total);

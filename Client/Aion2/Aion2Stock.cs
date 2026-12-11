@@ -227,7 +227,13 @@ public static class Aion2Stock
     public static long? CubeKeys() => CubeKeyCounts() is { } c ? c.Valid : null;
 
     /// <summary>The Hidden Cube keys in the inventory, the usable ones and the ones whose term has run out; null while the login frame is not read yet.</summary>
-    public static (long Valid, long Expired)? CubeKeyCounts()
+    public static (long Valid, long Expired)? CubeKeyCounts() => CubeKeyPlaces() is { } p ? (p.Valid, p.Expired) : null;
+
+    /// <summary>Where the Hidden Cube keys lie: the usable and the run-out ones in the inventory (the only place a cube takes them from), and the usable ones in the character storage and in the account storage.</summary>
+    public sealed record CubeKeyStock(long Valid, long Expired, long Storage, long Account);
+
+    /// <summary>The keys by place; null while the login frame is not read yet.</summary>
+    public static CubeKeyStock? CubeKeyPlaces()
     {
         if (!HasData)
         {
@@ -235,27 +241,34 @@ public static class Aion2Stock
         }
 
         long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-        long valid = 0, expired = 0;
         lock (Gate)
         {
-            if (Containers.TryGetValue(InventoryContainer, out var slots))
-            {
-                foreach ((int slot, (int item, long quantity)) in slots)
-                {
-                    if (!IsCubeKey(item))
-                    {
-                        continue;
-                    }
+            (long valid, long expired) = CubeKeysIn(InventoryContainer, now);
+            return new CubeKeyStock(valid, expired, CubeKeysIn(CharacterStorageContainer, now).Valid, CubeKeysIn(AccountStorageContainer, now).Valid);
+        }
+    }
 
-                    long expires = Expiry.GetValueOrDefault((InventoryContainer, slot));
-                    if (expires <= 0 || expires > now)
-                    {
-                        valid += quantity;
-                    }
-                    else
-                    {
-                        expired += quantity;
-                    }
+    /// <summary>The keys of one container (call under the lock): usable, and run out (a key with a term that has passed stays in the bag but opens nothing).</summary>
+    private static (long Valid, long Expired) CubeKeysIn(int container, long now)
+    {
+        long valid = 0, expired = 0;
+        if (Containers.TryGetValue(container, out var slots))
+        {
+            foreach ((int slot, (int item, long quantity)) in slots)
+            {
+                if (!IsCubeKey(item))
+                {
+                    continue;
+                }
+
+                long expires = Expiry.GetValueOrDefault((container, slot));
+                if (expires <= 0 || expires > now)
+                {
+                    valid += quantity;
+                }
+                else
+                {
+                    expired += quantity;
                 }
             }
         }
