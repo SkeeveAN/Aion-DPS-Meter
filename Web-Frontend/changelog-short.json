@@ -1034,5 +1034,9 @@
  "members of the legion Akatsuki on Kaisinel get a block with two switches, the second one sends the complete network log (the debug recording runs by itself while it is on) on a hotkey (F11 by default, taken only while the switch is on, with the time of each press noted), when the program ends and when Windows shuts down (which waits for it); the server keeps the logs in a new table for 14 days": {
   "en": "Akatsuki legion block: optional network log upload on hotkey, exit and shutdown",
   "de": "Akatsuki-Block: optionaler Netzwerk-Log-Upload per Hotkey, beim Beenden und Herunterfahren"
+ },
+ "the checklist counts the weekly runs of each character: Transcendence dungeon clears (x / 10) and Shugo Festival runs (x / 9), read from the achievements list of the login so runs without the program count too, a stand from before the weekly reset counts as 0; the picture mode of the checklist can take a copy of the real data files": {
+  "en": "Checklist counts weekly Transcendence (x / 10) and Shugo Festival (x / 9) runs per character",
+  "de": "Die Checkliste zählt pro Charakter die Wochen-Runs Transzendenz (x / 10) und Shugofesta (x / 9)"
  }
 }
