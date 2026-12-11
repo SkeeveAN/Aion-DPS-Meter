@@ -982,5 +982,9 @@
  "a double click on a player in the DPS meter widget opens the session manager at the session the meter shows, with the combat analyzer on that player (a single click no longer opens the player's details there), and the setting \"Reset after fight (seconds)\" is gone from the client together with the reset of the meter at a boss pull (it was off by default, a saved value is removed from the settings file; the option \"Show the current boss automatically\" starts a boss from zero and goes back to everything afterwards)": {
   "en": "Double click on a player in the DPS widget opens the session manager; auto reset removed",
   "de": "Doppelklick auf einen Spieler im DPS-Widget öffnet den Session-Manager; Auto-Reset entfernt"
+ },
+ "the Hidden Cube keys card of the checklist shows where the keys lie (inventory, storage, account storage) and adds them up (only the inventory is read by a cube; the numbers for the storages come with the next login of each character)": {
+  "en": "Cube keys card shows inventory, storage and account storage",
+  "de": "Schlüssel-Karte zeigt Inventar, Lager und Serverlager"
  }
 }

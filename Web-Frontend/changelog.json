@@ -1,5 +1,18 @@
 [
  {
+  "version": "2.9.8",
+  "date": "2026-12-11",
+  "items": [
+   {
+    "text": "the Hidden Cube keys card of the checklist shows where the keys lie (inventory, storage, account storage) and adds them up (only the inventory is read by a cube; the numbers for the storages come with the next login of each character)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-11"
+   }
+  ]
+ },
+ {
   "version": "2.9.7",
   "date": "2026-12-10",
   "items": [
