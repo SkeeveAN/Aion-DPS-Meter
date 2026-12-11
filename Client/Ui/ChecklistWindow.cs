@@ -76,6 +76,12 @@ public sealed class ChecklistWindow : Window
     }
 
     /// <summary>Shows the overview of all characters (the picture mode and the tests).</summary>
+    internal void ShowCharacter(string name)
+    {
+        _selected = name;
+        Refresh();
+    }
+
     internal void ShowAll()
     {
         _selected = ChecklistOverview.AllKey;
@@ -325,11 +331,11 @@ public sealed class ChecklistWindow : Window
         top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.4, GridUnitType.Star) });
         top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.8, GridUnitType.Star) });
         bool odyleLocked = Aion2Tickets.IsLocked(character, Aion2Tickets.OdyleId);
+        // the left column: the Odyle energy and, under it, the Hidden Cube keys (the middle column is the longer one, so the page stays short)
+        var leftColumn = new StackPanel { Margin = new Thickness(0, 0, 6, 0) };
         if ((odyleLocked || character.Tickets.ContainsKey(Aion2Tickets.OdyleId)) && Aion2Tickets.Find(Aion2Tickets.OdyleId) is { } odyleDef)
         {
-            UIElement card = OdyleCard(odyleDef, odyleLocked ? default : character.Tickets[Aion2Tickets.OdyleId], language, odyleLocked, _premium, character.Name, odyleRows, plain, character);
-            ((FrameworkElement)card).Margin = new Thickness(0, 0, 6, 0);
-            top.Children.Add(card);
+            leftColumn.Children.Add(OdyleCard(odyleDef, odyleLocked ? default : character.Tickets[Aion2Tickets.OdyleId], language, odyleLocked, _premium, character.Name, odyleRows, plain, character));
         }
 
         UIElement? subs = BuildSubscriptions(loc["Checklist.Subs"], TimeTickets.Select(id => Aion2Tickets.Find(id)).Where(d => d is not null && (character.Tickets.ContainsKey(d.Id) || Aion2Tickets.IsLocked(character, d.Id))).Select(d => d!), character, language);
@@ -337,7 +343,18 @@ public sealed class ChecklistWindow : Window
         UIElement? stones = StonesCard(character.Name, language);
         UIElement? kinah = KinahCard(character.Name, language);
         UIElement? cubeKeys = CubeKeysCard(character.Name);
-        if (subs is not null || stones is not null || kinah is not null || cubeKeys is not null)
+        if (cubeKeys is not null)
+        {
+            leftColumn.Children.Add(cubeKeys);
+        }
+
+        if (leftColumn.Children.Count > 0)
+        {
+            ((FrameworkElement)leftColumn.Children[^1]).Margin = new Thickness(0);
+            top.Children.Add(leftColumn);
+        }
+
+        if (subs is not null || stones is not null || kinah is not null)
         {
             var middle = new StackPanel { Margin = new Thickness(0, 0, 6, 0) };
             if (subs is not null)
@@ -353,11 +370,6 @@ public sealed class ChecklistWindow : Window
             if (kinah is not null)
             {
                 middle.Children.Add(kinah);
-            }
-
-            if (cubeKeys is not null)
-            {
-                middle.Children.Add(cubeKeys);
             }
 
             // the last card of the column ends flush with its neighbours (they have no gap below them)

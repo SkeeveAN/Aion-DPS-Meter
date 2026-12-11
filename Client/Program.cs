@@ -1577,6 +1577,11 @@ internal static class Program
             window.ShowAll();
         }
 
+        if (Environment.GetEnvironmentVariable("AIONDPS_CHECKLIST_CHAR") is { Length: > 0 } picked)
+        {
+            window.ShowCharacter(picked);
+        }
+
         var content = (System.Windows.FrameworkElement)window.Content;
         int w = (int)window.Width;
         content.Measure(new System.Windows.Size(w, double.PositiveInfinity));
