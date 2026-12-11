@@ -1022,5 +1022,9 @@
  "the learned pace towards NC is saved again over a restart (the file next to the database belonged to root and the service could not write into it, which failed without a sound since 30 November, so every deploy began again at the slow 2 second pause and took half an hour to get back down); it is now written through a new file and a rename": {
   "en": "NC pace is kept over a restart again",
   "de": "NC-Tempo bleibt über einen Neustart wieder erhalten"
+ },
+ "a Fire Wall of one of two Sorcerers in a party goes to the one who cast it (an id reused from an earlier monster kept its old spawn time), and the character chips of the statistics follow the order of the checklist": {
+  "en": "Fire Wall goes to the Sorcerer who cast it, statistics chips follow the checklist order",
+  "de": "Feuerwand geht an den Zauberer, der sie gewirkt hat; Statistik-Chips in Checklisten-Reihenfolge"
  }
 }
