@@ -2961,10 +2961,16 @@ internal static class Program
         var source = new Aion2.Aion2PacketCombatSource(Aion2.Protocol.Aion2Protocol.Load());
         type.GetField("_source", flags)!.SetValue(window, source);
         type.GetField("_liveSource", flags)!.SetValue(window, source);
+        if (Environment.GetEnvironmentVariable("AIONDPS_TRACE_AUTOBOSS") == "1")
+        {
+            Ui.TargetPickerService.FollowInHeadless = true;
+            type.GetField("_autoBossView", flags)!.SetValue(window, true);
+        }
+
         var tick = type.GetMethod("OnPollTimerTick", flags)!;
         var rows = (System.Collections.IList)type.GetField("_rows", flags)!.GetValue(window)!;
         object? Field(string name) => type.GetField(name, flags)?.GetValue(window);
-        Ui.LiveMeterHeader Header() => (Ui.LiveMeterHeader)Field("MeterHeader")!;
+        Ui.LiveMeterHeader Header() => ((Ui.MeterRowsService)Field("MeterRows")!).MeterHeader;
         Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });
         DateTime lastTick = DateTime.MinValue, lastPrint = DateTime.MinValue;
         foreach (var segment in Aion2.Capture.SegmentRecording.Read(path))
@@ -2988,6 +2994,7 @@ internal static class Program
                 d.Clock = () => at;
             }
 
+            Ui.TargetPickerService.ClockNow = () => at;
             tick.Invoke(window, new object?[] { null, EventArgs.Empty });
             if (at.TimeOfDay >= from && at.TimeOfDay <= to && (at - lastPrint).TotalSeconds >= 2)
             {

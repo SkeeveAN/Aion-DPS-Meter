@@ -43,7 +43,7 @@ internal sealed class TargetPickerService
     internal bool _mobBossFilterNeedsRebuild;
 
     /// <summary>Per boss: how many resets to full health and the time of the last hit when the Mob/Boss list was last checked (see <see cref="RefreshMobBossFilterItems"/>).</summary>
-    internal readonly Dictionary<int, (int Resets, DateTime Last)> _bossRunProbe = new();
+    internal readonly Dictionary<int, (int Resets, DateTime Last, bool HitAfterReset)> _bossRunProbe = new();
 
     /// <summary>First and latest hit on each known boss in the current stretch of fighting.</summary>
     internal readonly Dictionary<int, (DateTime First, DateTime Last)> _bossActivity = new();
@@ -59,6 +59,12 @@ internal sealed class TargetPickerService
 
     /// <summary>A boss nobody has hit for _h long without dying (a wipe, the group left) gives the table back.</summary>
     internal static readonly TimeSpan AutoBossAbandoned = TimeSpan.FromSeconds(30);
+
+    /// <summary>Only the trace test mode sets this: the automatic boss view is off while no window is shown.</summary>
+    internal static bool FollowInHeadless;
+
+    /// <summary>The time the automatic boss view measures with; the trace test mode sets the time of the recording.</summary>
+    internal static Func<DateTime> ClockNow = () => DateTime.Now;
 
     /// <summary>Adds any newly-seen DAMAGE targets to the dropdown (never removes - only Clear does
     /// that); "All" is the one entry with no Tag, everything else carries its target object id. Heal
@@ -102,14 +108,18 @@ internal sealed class TargetPickerService
                 continue;
             }
 
-            int resetCount = (_h._source?.Entities as Aion2.Aion2EntityDirectory)?.HitPoints.ResetsOf(entry.TargetId).Count ?? 0;
+            IReadOnlyList<DateTime> resets = (_h._source?.Entities as Aion2.Aion2EntityDirectory)?.HitPoints.ResetsOf(entry.TargetId) ?? Array.Empty<DateTime>();
+            int resetCount = resets.Count;
+            // The boss is back at full health the moment a group wipes, long before the next pull: the list was rebuilt then with one run
+            // (the wipe). The retry's first hit comes later and starts the next run ("#2"), which needs its own rebuild.
+            bool hitAfterReset = resetCount > 0 && activity.Last > resets[^1];
             if (_bossRunProbe.TryGetValue(entry.TargetId, out var probe)
-                && (probe.Resets != resetCount || (activity.Last - probe.Last).TotalSeconds > AppCore.RunClusterGapSeconds))
+                && (probe.Resets != resetCount || probe.HitAfterReset != hitAfterReset || (activity.Last - probe.Last).TotalSeconds > AppCore.RunClusterGapSeconds))
             {
                 runsMoved = true;
             }
 
-            _bossRunProbe[entry.TargetId] = (resetCount, activity.Last);
+            _bossRunProbe[entry.TargetId] = (resetCount, activity.Last, hitAfterReset);
         }
 
         if (added || runsMoved || _mobBossFilterNeedsRebuild)
@@ -236,14 +246,14 @@ internal sealed class TargetPickerService
     /// </summary>
     internal void FollowBossAutomatically()
     {
-        if (!_h._autoBossView || AppCore.Headless || _h._historyMode || !_h.ViewingLive || _h._source?.Entities is not Aion2.Aion2EntityDirectory directory)
+        if (!_h._autoBossView || (AppCore.Headless && !FollowInHeadless) || _h._historyMode || !_h.ViewingLive || _h._source?.Entities is not Aion2.Aion2EntityDirectory directory)
         {
             _autoBossId = null;
             _autoBossDeadAt = null;
             return;
         }
 
-        DateTime now = DateTime.Now;
+        DateTime now = ClockNow();
         if (_autoBossId is int current)
         {
             bool dead = directory.HitPoints.Latest(current) is { } latest && UploadCoordinator.BossDied(directory, directory.HitPoints, current, latest);
@@ -281,8 +291,11 @@ internal sealed class TargetPickerService
 
         if (engaged is int boss)
         {
-            // The newest entry of that boss (a boss farmed again comes as "#1".."#N").
-            ComboBoxItem? entry = _h.MobBossFilter.Items.OfType<ComboBoxItem>().LastOrDefault(item => item.Tag is AppCore.MobBossTag tag && tag.TargetId == boss);
+            // The newest entry of that boss (a boss farmed again comes as "#1".."#N"). The list is sorted by damage, so the newest is the one whose
+            // run began last, not the last one in the list: a retry that out-damaged the wipe stands before it.
+            ComboBoxItem? entry = _h.MobBossFilter.Items.OfType<ComboBoxItem>()
+                .Where(item => item.Tag is AppCore.MobBossTag tag && tag.TargetId == boss)
+                .MaxBy(item => ((AppCore.MobBossTag)item.Tag).WindowStart ?? DateTime.MinValue);
             DateTime? runStart = (entry?.Tag as AppCore.MobBossTag?)?.WindowStart;
             // A wipe and retry keeps the boss's entity: the retry is a new entry ("#2") of the same boss, and the table starts over on it.
             bool newRun = boss == _autoBossId && entry is not null && runStart != _autoBossRunStart;
