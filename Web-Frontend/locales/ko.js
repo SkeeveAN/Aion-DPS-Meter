@@ -227,6 +227,8 @@ export default {
   "legal.privacySection13Body": "프로젝트가 발전함에 따라 이 개인정보 처리방침을 변경할 수 있습니다. 중요한 변경 사항은 Discord 서버에 공지하며, 변경 후에도 클라이언트나 웹사이트를 계속 사용하면 변경된 방침에 동의한 것으로 간주합니다.",
   "legal.privacySection14Heading": "피드백 및 선택적 녹화 파일",
   "legal.privacySection14Body": "피드백을 보내면 메시지와 입력한 이름이 GitHub의 공개 이슈가 됩니다. 선택적으로 입력한 이메일 주소는 문의에 답변하기 위해서만 비공개로 저장되며 공개되지 않습니다. \"녹화 파일 첨부\"를 선택하면 클라이언트가 최근 몇 분간의 게임 네트워크 트래픽(캐릭터 이름이 포함될 수 있음)을 PC에서 암호화하여 전송하며, 키는 개발자만 가지고 있습니다. 이 데이터는 비공개 저장소에 보관되며 제보를 분석하는 데에만 사용됩니다.",
+  "legal.privacySection15Heading": "플레이어 검색",
+  "legal.privacySection15Body": "웹사이트에서 플레이어 이름을 검색하면 우리 서버가 입력한 텍스트를 NCSoft의 공개 캐릭터 검색으로 전달하고 찾은 캐릭터를 보여 줍니다. NCSoft는 우리 서버만 볼 뿐 사용자에 관한 정보는 전혀 받지 않으며, 사용자의 브라우저가 NCSoft에 직접 접속하는 일도 없습니다(초상화는 우리 서버가 전달합니다). 아직 없는 캐릭터를 선택하면 우리 서버가 NCSoft에서 해당 캐릭터를 조회해, NCSoft가 공개하는 데이터(이름, 서버, 클래스, 레벨, 장비, 초상화)로 공개 플레이어 프로필을 추가합니다.",
   "legal.termsTitle": "이용약관",
   "legal.termsIntro": "이 이용약관은 Aion DPS 데스크톱 클라이언트와 aiondps.com 웹사이트(daevasuite.com 및 daevaspowersuite.com 으로도 접속 가능)에 적용됩니다. 둘 중 하나를 사용하면 아래 내용에 동의한 것으로 간주합니다.",
   "legal.termsSection1Heading": "약관의 동의",

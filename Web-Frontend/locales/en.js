@@ -230,6 +230,8 @@ export default {
   "legal.privacySection13Body": "We may update this Privacy Policy as the project evolves. Significant changes will be announced on our Discord server, and continuing to use the client or website after a change means you accept the updated policy.",
   "legal.privacySection14Heading": "Feedback and Optional Recordings",
   "legal.privacySection14Body": "If you send feedback, your message and the name you enter become a public GitHub issue. Your optional e-mail address is stored privately, only to answer questions, and never published. If you tick \"attach recording\", the client sends the last minutes of game network traffic (it can contain character names), encrypted on your PC; only the developer holds the key. It is stored in a private repository and used only to analyse your report.",
+  "legal.privacySection15Heading": "Player Search",
+  "legal.privacySection15Body": "When you search for a player name on the website, our server passes the typed text on to the public character search of NCSoft and shows the characters it finds. NCSoft sees only our server, nothing about you, and your browser never contacts NCSoft itself (the portraits are delivered by our server). If you pick a character we do not hold yet, our server fetches it from NCSoft and adds it as a public player profile with the data NCSoft publishes about that character (name, server, class, level, equipment and portrait).",
   "download.checksumNote": "To check your download, compare its SHA-256 with the value in the release notes or in SHA256SUMS.txt on GitHub. In PowerShell:",
   "download.checksumLink": "Release on GitHub",
   "download.sha256Label": "SHA-256 of {name}:",

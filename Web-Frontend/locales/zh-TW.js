@@ -227,6 +227,8 @@ export default {
   "legal.privacySection13Body": "隨著專案的發展，我們可能會更新本隱私權政策。重大變更將在我們的 Discord 伺服器上公告，變更後繼續使用用戶端或網站，即表示您接受更新後的政策。",
   "legal.privacySection14Heading": "意見回饋與選擇性錄製內容",
   "legal.privacySection14Body": "若您傳送意見回饋，您的訊息與您輸入的名稱會成為公開的 GitHub issue。您選填的電子郵件地址僅供私下保存，只用於回覆問題，絕不公開。若您勾選「附上錄製內容」，用戶端會傳送最近幾分鐘的遊戲網路流量（可能包含角色名稱），並在您的電腦上加密；金鑰只有開發者持有。它儲存於私人儲存庫中，僅用於分析您的回報。",
+  "legal.privacySection15Heading": "玩家搜尋",
+  "legal.privacySection15Body": "當您在網站上搜尋玩家名稱時，我們的伺服器會將輸入的文字轉交給 NCSoft 的公開角色搜尋，並顯示找到的角色。NCSoft 只看得到我們的伺服器，看不到任何關於您的資訊，您的瀏覽器也不會直接連線到 NCSoft（頭像由我們的伺服器提供）。如果您選擇了我們尚未收錄的角色，我們的伺服器會向 NCSoft 查詢該角色，並以 NCSoft 公布的該角色資料（名稱、伺服器、職業、等級、裝備與頭像）新增為公開的玩家資料。",
   "legal.termsTitle": "服務條款",
   "legal.termsIntro": "本服務條款適用於 Aion DPS 桌面用戶端與 aiondps.com 網站(亦可透過 daevasuite.com 與 daevaspowersuite.com 存取)。使用其中任何一項，即表示您同意以下各點。",
   "legal.termsSection1Heading": "條款的接受",
