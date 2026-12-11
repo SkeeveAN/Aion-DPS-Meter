@@ -16,6 +16,14 @@
      "Backend"
     ],
     "date": "2026-12-11"
+   },
+   {
+    "text": "Backend: uploads the rules turn away (fights of one second, bosses that survived, broken times) are no longer kept as rows with their payload (138 MB of the database) but counted per day, uploader and reason, so an uploader who sends many of them still stands out; the review queue's reject does the same, and a one-off script folds the old rows into the counts",
+    "areas": [
+     "Backend",
+     "Database"
+    ],
+    "date": "2026-12-11"
    }
   ]
  },
