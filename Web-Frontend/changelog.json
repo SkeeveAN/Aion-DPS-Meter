@@ -1,5 +1,19 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-11",
+  "items": [
+   {
+    "text": "the search page also asks NCSoft for characters whose name contains the text (every global region, answers kept ten minutes, own rate limit and the hourly NC budget) and lists those we do not hold yet below our own players as one list of cards with portrait, class, level, region, server and faction; a click fetches that character from NCSoft, files it as a confirmed player and opens its profile",
+    "areas": [
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-11"
+   }
+  ]
+ },
+ {
   "version": "2.10.4",
   "date": "2026-12-11",
   "items": [

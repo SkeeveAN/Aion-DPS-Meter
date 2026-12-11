@@ -1026,5 +1026,9 @@
  "a Fire Wall of one of two Sorcerers in a party goes to the one who cast it (an id reused from an earlier monster kept its old spawn time), and the character chips of the statistics follow the order of the checklist": {
   "en": "Fire Wall goes to the Sorcerer who cast it, statistics chips follow the checklist order",
   "de": "Feuerwand geht an den Zauberer, der sie gewirkt hat; Statistik-Chips in Checklisten-Reihenfolge"
+ },
+ "the search page also asks NCSoft for characters whose name contains the text (every global region, answers kept ten minutes, own rate limit and the hourly NC budget) and lists those we do not hold yet below our own players as one list of cards with portrait, class, level, region, server and faction; a click fetches that character from NCSoft, files it as a confirmed player and opens its profile": {
+  "en": "Search also finds characters at NCSoft that we do not hold yet and adds them on click",
+  "de": "Die Suche findet auch Charaktere bei NCSoft, die wir noch nicht haben, und fügt sie per Klick hinzu"
  }
 }
