@@ -410,6 +410,9 @@ public static class OverlayDesigner
         _ => null,
     };
 
+    /// <summary>Whether an overlay has a gear at all: the loot, the dummy test, the hotkey list and the widgets have nothing of their own to set.</summary>
+    internal static bool HasGear(string title) => title is not (OverlayPlaces.Loot or OverlayPlaces.Dummy or OverlayPlaces.Hotkeys) && !WidgetKind.IsOverlayTitle(title);
+
     /// <summary>The gear of an overlay: one window of its own with how the overlay looks (clearness, colours, reset, hide) above all the settings of its tool. Opens in the designer and while Alt is held.</summary>
     internal static void ShowOverlaySettings(Window overlay)
     {

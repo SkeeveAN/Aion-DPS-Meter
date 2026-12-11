@@ -39,13 +39,14 @@ public abstract class MovableOverlay : Window
     /// <summary>Shows or hides the eye and the gear above the overlay; the window grows upward by the strip, so the overlay itself stays where it is.</summary>
     private void SetTools(bool visible)
     {
-        _gear.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
-        _eye.Visibility = _gear.Visibility;
-        _lock.Visibility = _gear.Visibility;
-        _tools.Visibility = _gear.Visibility;
+        Visibility shown = visible ? Visibility.Visible : Visibility.Collapsed;
+        _gear.Visibility = visible && OverlayDesigner.HasGear(Title) ? Visibility.Visible : Visibility.Collapsed; // an overlay with nothing to set has no gear
+        _eye.Visibility = shown;
+        _lock.Visibility = shown;
+        _tools.Visibility = shown;
         if ((_toolsHost.Visibility == Visibility.Visible) != visible)
         {
-            _toolsHost.Visibility = _gear.Visibility;
+            _toolsHost.Visibility = shown;
             Top += visible ? -ToolsHeight : ToolsHeight;
         }
     }
@@ -481,7 +482,7 @@ public abstract class MovableOverlay : Window
     /// <summary>For the pictures of the overlay designer: the window's content with the designer's eye and gear showing, taken out of the (never shown) window.</summary>
     internal FrameworkElement PictureContent()
     {
-        _gear.Visibility = Visibility.Visible;
+        _gear.Visibility = OverlayDesigner.HasGear(Title) ? Visibility.Visible : Visibility.Collapsed;
         _eye.Visibility = Visibility.Visible;
         _tools.Visibility = Visibility.Visible;
         _toolsHost.Visibility = Visibility.Visible;
