@@ -1162,7 +1162,7 @@ const ageOf = (updatedAt: string, now: number): number => now - Date.parse(`${up
 /**
  * Stores what NC's official character page says (gear, skills, Daevanion board counts, level, class, title) as the player's profile, so the
  * profile page shows it like any other. Its rank is the lowest, with three rules:
- * - NC's page always EXTENDS a profile: what the profile lacks (skills, Daevanion nodes, board counts, title) is filled in, nothing present is touched.
+ * - NC's page always EXTENDS a profile: what the profile lacks (gear, skills, Daevanion nodes, board counts, title) is filled in, nothing present is touched.
  * - A profile from the game ("seen") older than <see SEEN_OVERWRITE_AFTER> is replaced by NC's view (source "nc"); a fresh one stays.
  * - A profile from the player's own client ("self") holds on for SELF_OVERWRITE_AFTER; after that NC's gear, skills, boards and level replace
  *   its own, but what only the client knows (species, ranks, attributes, wings, pets, account key) stays, and the source stays "self".
@@ -1204,6 +1204,11 @@ export function upsertNcProfile(
     } else {
       // fresh: only what is missing
       const fill: Partial<typeof playerProfiles.$inferInsert> = {};
+      // A profile the game read without any gear (a character caught undressed) has nothing to protect: waiting for the overwrite age would leave it
+      // empty until the next look, which for a player nobody opens can be weeks away.
+      if (row.gearJson === "[]" && data.gear.length > 0) {
+        fill.gearJson = JSON.stringify(data.gear);
+      }
       if (row.skillsJson === "[]" && data.skills.length > 0) {
         fill.skillsJson = JSON.stringify(data.skills);
       }

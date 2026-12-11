@@ -492,6 +492,16 @@ test("a profile from NC's page extends any profile, replaces a game profile afte
   assert.equal(selfRow().presetsJson, "[]", "new skills, no presets of the old ones");
   void selfUpdated;
 
+  // an own profile the client read without gear: NC's gear fills it at once (fresh), the rest of it stays
+  db.update(playerProfiles).set({ gearJson: "[]" }).where(eq(playerProfiles.playerId, self)).run();
+  setAge(self, 1 * DAY);
+  const bare = selfRow();
+  upsertNcProfile(self, ncData(25));
+  assert.equal((JSON.parse(selfRow().gearJson) as unknown[]).length, 25, "empty gear is filled in even while the own profile holds");
+  assert.equal(selfRow().source, "self");
+  assert.equal(selfRow().updatedAt, bare.updatedAt, "filling in does not move the age");
+  assert.equal(selfRow().speciesJson, bare.speciesJson);
+
   // a game profile: fresh -> extended only; after 2 days -> replaced by NC's view
   processUpload(aion2Upload([participant("Aahz"), participant("NcSeen", { profile: { source: "seen", classId: 8, classBits: 2, gear: [{ slot: 3, itemId: 210340023, enchant: 0 }, { slot: 4, itemId: 210340024, enchant: 0 }] } })]));
   const seen = playerId("NcSeen");
