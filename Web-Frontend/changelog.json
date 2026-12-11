@@ -1,5 +1,26 @@
 [
  {
+  "version": "2.10.0",
+  "date": "2026-12-11",
+  "items": [
+   {
+    "text": "General checklist: the entry \"All characters\" above the characters of the checklist, a widget and an overlay with what each character has left and what all own together; the double click on a player of the live meter works in the looks Chips and Own too; the widget \"Now and soon\" is called Timetable",
+    "areas": [
+     "Client",
+     "Website"
+    ],
+    "date": "2026-12-11"
+   },
+   {
+    "text": "the new general checklist: the entry \"All characters\" above the characters in the checklist, and a widget and an overlay \"Checklist: All characters\", show for every character what is still open (corridors, Nightmare, Shugofesta, Dimensional Invasion, daily dungeon, Ascension rite) and add up what all of them own (Kinah, Enhance Stones, Hidden Cube keys, Odyle energy) with each character's share; a double click on a player of the live meter now also works in the looks Chips and Own; the widget \"Now and soon\" and the German \"Zeitplan\" are called Timetable",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-11"
+   }
+  ]
+ },
+ {
   "version": "2.9.9",
   "date": "2026-12-11",
   "items": [
