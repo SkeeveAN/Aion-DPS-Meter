@@ -1070,5 +1070,9 @@
  "the gear of an overlay opens a small window of its own in the game, in the look of the overlays (gold rim, a little see-through, a title strip to drag it by, next to the overlay) instead of a window of the client": {
   "en": "Overlay gear: a small window in the game instead of a client window",
   "de": "Overlay-Zahnrad: ein kleines Fenster im Spiel statt eines Client-Fensters"
+ },
+ "the gear of the assist overlay holds its own settings (sort by time, rows or columns, the lists of the order, of my skills and buffs and of the group buffs; no preview)": {
+  "en": "Assist overlay: its own settings in the gear window",
+  "de": "Assist-Overlay: eigene Einstellungen im Zahnrad-Fenster"
  }
 }
