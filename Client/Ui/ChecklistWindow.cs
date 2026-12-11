@@ -75,6 +75,17 @@ public sealed class ChecklistWindow : Window
         Refresh();
     }
 
+    /// <summary>The cards of a column stand on top of each other and the last one stretches to the bottom of the row, so all columns end on the same line.</summary>
+    private static void FlushBottom(DockPanel column)
+    {
+        foreach (UIElement child in column.Children.Cast<UIElement>().SkipLast(1))
+        {
+            DockPanel.SetDock(child, Dock.Top);
+        }
+
+        ((FrameworkElement)column.Children[^1]).Margin = new Thickness(0);
+    }
+
     /// <summary>Shows the overview of all characters (the picture mode and the tests).</summary>
     internal void ShowCharacter(string name)
     {
@@ -332,7 +343,7 @@ public sealed class ChecklistWindow : Window
         top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.8, GridUnitType.Star) });
         bool odyleLocked = Aion2Tickets.IsLocked(character, Aion2Tickets.OdyleId);
         // the left column: the Odyle energy and, under it, the Hidden Cube keys (the middle column is the longer one, so the page stays short)
-        var leftColumn = new StackPanel { Margin = new Thickness(0, 0, 6, 0) };
+        var leftColumn = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 0, 6, 0) };
         if ((odyleLocked || character.Tickets.ContainsKey(Aion2Tickets.OdyleId)) && Aion2Tickets.Find(Aion2Tickets.OdyleId) is { } odyleDef)
         {
             leftColumn.Children.Add(OdyleCard(odyleDef, odyleLocked ? default : character.Tickets[Aion2Tickets.OdyleId], language, odyleLocked, _premium, character.Name, odyleRows, plain, character));
@@ -350,13 +361,13 @@ public sealed class ChecklistWindow : Window
 
         if (leftColumn.Children.Count > 0)
         {
-            ((FrameworkElement)leftColumn.Children[^1]).Margin = new Thickness(0);
+            FlushBottom(leftColumn);
             top.Children.Add(leftColumn);
         }
 
         if (subs is not null || stones is not null || kinah is not null)
         {
-            var middle = new StackPanel { Margin = new Thickness(0, 0, 6, 0) };
+            var middle = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 0, 6, 0) };
             if (subs is not null)
             {
                 middle.Children.Add(subs);
@@ -373,7 +384,7 @@ public sealed class ChecklistWindow : Window
             }
 
             // the last card of the column ends flush with its neighbours (they have no gap below them)
-            ((FrameworkElement)middle.Children[^1]).Margin = new Thickness(0);
+            FlushBottom(middle);
             Grid.SetColumn(middle, 1);
             top.Children.Add(middle);
         }
