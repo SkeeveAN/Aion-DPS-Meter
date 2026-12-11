@@ -87,7 +87,7 @@ public sealed class ChecklistWindow : Window
     /// <summary>Rebuilds the character list (the one logged in now is chosen first) and the page.</summary>
     private void Refresh()
     {
-        IReadOnlyList<TicketCharacter> all = Aion2Tickets.Snapshot();
+        IReadOnlyList<TicketCharacter> all = CharacterOrder.Sort(Aion2Tickets.Snapshot());
         string? current = Aion2Tickets.CurrentName;
         string? wanted = _selected is not null && all.Any(c => c.Name == _selected) ? _selected : current is not null && all.Any(c => c.Name == current) ? current : all.FirstOrDefault()?.Name;
         _characters.Children.Clear();
@@ -114,7 +114,7 @@ public sealed class ChecklistWindow : Window
             {
                 _selected = name;
                 Refresh();
-            }));
+            }, Refresh));
         }
 
         _selected = wanted;
@@ -145,7 +145,7 @@ public sealed class ChecklistWindow : Window
     /// One character of the column on the left: the class icon, the name in the class colour (a dot when it is the one logged in), the class, level and server below and, in
     /// small type, when it was last online. The form is Stacy's (her fork, 17 October 2026: alts with close names were hard to tell apart); smaller type than hers.
     /// </summary>
-    internal static UIElement CharacterCard(TicketCharacter c, bool active, bool online, Action choose)
+    internal static UIElement CharacterCard(TicketCharacter c, bool active, bool online, Action choose, Action? reordered = null)
     {
         LocalizationManager loc = LocalizationManager.Instance;
         string language = loc.Language;
@@ -238,7 +238,13 @@ public sealed class ChecklistWindow : Window
             card.MouseLeave += (_, _) => card.Background = Brushes.Transparent;
         }
 
-        card.MouseLeftButtonDown += (_, _) => choose();
+        // chosen when the button comes up (a drag to another place ends in the drop, not here); a drag moves the character in every list
+        card.MouseLeftButtonUp += (_, _) => choose();
+        if (reordered is not null)
+        {
+            CharacterOrder.Enable(card, c.Name, reordered);
+        }
+
         return card;
     }
 

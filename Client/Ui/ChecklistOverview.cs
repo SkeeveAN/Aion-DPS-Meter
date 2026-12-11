@@ -24,7 +24,7 @@ internal static class ChecklistOverview
         LocalizationManager loc = LocalizationManager.Instance;
         string language = loc.Language;
         double size = compact ? 11 : 12.5;
-        List<TicketCharacter> characters = Aion2Tickets.Snapshot().Where(c => c.Tickets.Count > 0 && c.Level >= 0).ToList();
+        List<TicketCharacter> characters = CharacterOrder.Sort(Aion2Tickets.Snapshot()).Where(c => c.Tickets.Count > 0 && c.Level >= 0).ToList();
         var root = new StackPanel();
         if (characters.Count == 0)
         {

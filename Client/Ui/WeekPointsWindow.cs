@@ -61,7 +61,7 @@ public sealed class WeekPointsWindow : Window
 
     private void Refresh()
     {
-        IReadOnlyList<TicketCharacter> all = Aion2Tickets.Snapshot();
+        IReadOnlyList<TicketCharacter> all = CharacterOrder.Sort(Aion2Tickets.Snapshot());
         string? current = Aion2Tickets.CurrentName;
         string? wanted = _selected is not null && all.Any(c => c.Name == _selected) ? _selected : current is not null && all.Any(c => c.Name == current) ? current : all.FirstOrDefault()?.Name;
         _characters.Children.Clear();
@@ -72,7 +72,7 @@ public sealed class WeekPointsWindow : Window
             {
                 _selected = name;
                 Refresh();
-            }));
+            }, Refresh));
         }
 
         _selected = wanted;
