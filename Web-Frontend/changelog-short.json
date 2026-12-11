@@ -994,5 +994,9 @@
  "the new general checklist: the entry \"All characters\" above the characters in the checklist, and a widget and an overlay \"Checklist: All characters\", show for every character what is still open (corridors, Nightmare, Shugofesta, Dimensional Invasion, daily dungeon, Ascension rite) and add up what all of them own (Kinah, Enhance Stones, Hidden Cube keys, Odyle energy) with each character's share; a double click on a player of the live meter now also works in the looks Chips and Own; the widget \"Now and soon\" and the German \"Zeitplan\" are called Timetable": {
   "en": "General checklist for all characters (widget, overlay), double click also in Chips and Own, Timetable renamed",
   "de": "Allgemeine Checkliste für alle Charaktere (Widget, Overlay), Doppelklick auch in Chips und Own, Timetable umbenannt"
+ },
+ "the characters of the checklist lists can be dragged into the order you want (the order holds in the checklist, the week points, the overview of all characters and its widget and overlay), the Hidden Cube keys card moves to the left column under the Odyle energy and the three columns of the top row end on the same line, and the overview of all characters shows the key as Hidden Cube": {
+  "en": "Drag the characters of the checklist into your own order, cube keys card in the left column, columns end on one line",
+  "de": "Charaktere der Checkliste in eigene Reihenfolge ziehen, Kubus-Schlüssel-Karte links, Spalten bündig"
  }
 }
