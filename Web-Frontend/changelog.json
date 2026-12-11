@@ -57,6 +57,13 @@
      "Website"
     ],
     "date": "2026-12-11"
+   },
+   {
+    "text": "when the program ends with the network log switch on, the windows and the tray symbol go away at once and the last upload finishes in the background (a new start in the meantime is a normal start)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-11"
    }
   ]
  },

@@ -1054,5 +1054,9 @@
  "the privacy policy of the website has a new section on the player search (our server passes the typed text on to NCSoft's public character search and delivers the portraits itself, so NCSoft sees only our server; a picked character is fetched from NCSoft and added as a public player profile), in all ten languages": {
   "en": "Privacy policy: new section on the player search",
   "de": "Datenschutzerklärung: neuer Abschnitt zur Spielersuche"
+ },
+ "when the program ends with the network log switch on, the windows and the tray symbol go away at once and the last upload finishes in the background (a new start in the meantime is a normal start)": {
+  "en": "Closing the program is instant, the network log upload finishes in the background",
+  "de": "Beenden geht sofort, der Netzwerk-Log-Upload wird im Hintergrund fertig"
  }
 }
