@@ -1042,5 +1042,9 @@
  "after a wipe the live meter follows the retry: a boss at full health again after a wipe starts its next run with the first hit of the retry (the list of runs was rebuilt only at the wipe, so the table stayed on the wiped attempt), and the newest run is the one that began last, not the last of a list sorted by damage": {
   "en": "After a wipe the live meter switches to the retry instead of standing still",
   "de": "Nach einem Wipe schaltet die Live-Anzeige auf den neuen Versuch um, statt stehenzubleiben"
+ },
+ "the website has only one player search now, the one at NCSoft: our own players of exactly that name come first, then every character whose name contains the text (the ones we hold already open their profile); a click on a character we do not hold yet files it and opens its empty profile, which says that the data is being fetched and goes to the first place of the server's worker queue (a new top priority), and the profile header no longer prints \"null\" for a player without a level": {
+  "en": "Search lists every NCSoft character containing the text; unknown ones are added on click and fetched first",
+  "de": "Die Suche listet jeden NCSoft-Charakter mit dem Text; unbekannte werden per Klick angelegt und zuerst abgerufen"
  }
 }

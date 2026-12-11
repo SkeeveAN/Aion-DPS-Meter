@@ -33,6 +33,14 @@
      "Client"
     ],
     "date": "2026-12-11"
+   },
+   {
+    "text": "the website has only one player search now, the one at NCSoft: our own players of exactly that name come first, then every character whose name contains the text (the ones we hold already open their profile); a click on a character we do not hold yet files it and opens its empty profile, which says that the data is being fetched and goes to the first place of the server's worker queue (a new top priority), and the profile header no longer prints \"null\" for a player without a level",
+    "areas": [
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-11"
    }
   ]
  },
