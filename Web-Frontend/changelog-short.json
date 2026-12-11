@@ -998,5 +998,9 @@
  "the characters of the checklist lists can be dragged into the order you want (the order holds in the checklist, the week points, the overview of all characters and its widget and overlay), the Hidden Cube keys card moves to the left column under the Odyle energy and the three columns of the top row end on the same line, and the overview of all characters shows the key as Hidden Cube": {
   "en": "Drag the characters of the checklist into your own order, cube keys card in the left column, columns end on one line",
   "de": "Charaktere der Checkliste in eigene Reihenfolge ziehen, Kubus-Schlüssel-Karte links, Spalten bündig"
+ },
+ "the Kinah of a character in the checklist counts only the inventory and the character's own storage: the account storage is one for all characters and was added to the sum of every character (it still shows on its own in the line below and in the sums of the overview of all characters)": {
+  "en": "Kinah of a character no longer includes the account storage",
+  "de": "Kinah eines Charakters zählt das Serverlager nicht mehr mit"
  }
 }

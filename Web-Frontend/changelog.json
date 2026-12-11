@@ -1,5 +1,25 @@
 [
  {
+  "version": "2.10.2",
+  "date": "2026-12-11",
+  "items": [
+   {
+    "text": "Checklist: the Kinah of a character no longer includes the account storage (it was counted for every character)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-11"
+   },
+   {
+    "text": "the Kinah of a character in the checklist counts only the inventory and the character's own storage: the account storage is one for all characters and was added to the sum of every character (it still shows on its own in the line below and in the sums of the overview of all characters)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-11"
+   }
+  ]
+ },
+ {
   "version": "2.10.1",
   "date": "2026-12-11",
   "items": [
