@@ -64,6 +64,13 @@
      "Client"
     ],
     "date": "2026-12-11"
+   },
+   {
+    "text": "the overlays have an Alt mode (held, they take clicks, show a lock, an eye and a gear, and the unlocked ones can be moved; without Alt they are click-through; a locked one stays put until its lock is taken off or the overlay designer is on), the gear opens a window of its own with the look of that overlay and only the settings that belong to it (the right-click menu of the designer is gone; the voice output of the boss cast bar is reached by an arrow), and a round button with the overlay symbol and the designer's key opens the designer (clickable with Alt, placed by dragging the plus)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-11"
    }
   ]
  },
