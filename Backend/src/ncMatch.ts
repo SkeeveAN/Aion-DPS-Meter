@@ -4,6 +4,7 @@ import { encounterParticipants, playerNcMatch, playerProfiles, players, servers 
 import { AION2_CLASS_BY_ID } from "./constants.js";
 import { canonicalServer, koreaServer } from "./content/aion2Servers.js";
 import { linkPlayerGuild } from "./guilds.js";
+import { ensurePlayerSlug } from "./seo/playerSlug.js";
 import { plausibleServersOf } from "./crowdRule.js";
 import { normalizeName } from "./matching/roster.js";
 import { PortraitQueue, type MatchSource, OTHER_SHARDS, decodeCharacterId, dropNcData, fetchCharacterLook, fetchCharacterProfile, isOtherShard, type NcProfile, MAX_SEARCH_BYTES, searchUrlOf, getNc, ncFetch, portraitQueue, type PlayerKey } from "./portraitService.js";
@@ -68,7 +69,7 @@ export function matchShardsOf(displayName: string | null | undefined): string[] 
 }
 
 /** `shard`: the region the hit was found in; it tells Korea from Taiwan (same server ids) and where the character's pages are. */
-export type Hit = { name: string; race: 1 | 2; serverId: number; level: number; classId: number | null; characterId: string | null; shard?: string };
+export type Hit = { name: string; race: 1 | 2; serverId: number; level: number; classId: number | null; characterId: string | null; shard?: string; /** The key of his portrait (from the picture address of the hit), when the hit has one. */ charKey?: string };
 
 const stripTags = (s: string) => s.replace(/<[^>]*>/g, "");
 
@@ -85,6 +86,7 @@ export function parseHits(list: unknown, shard?: string): Hit[] {
       continue;
     }
     const pc = Number(e.pcId);
+    const charKey = /[?&]charKey=(\d{1,20})(?:&|$)/.exec(String(e.profileImageUrl ?? ""))?.[1];
     hits.push({
       name: stripTags(e.name),
       race,
@@ -93,6 +95,7 @@ export function parseHits(list: unknown, shard?: string): Hit[] {
       classId: Number.isInteger(pc) && pc >= 1 ? Math.floor((pc - 1) / 4) : null,
       characterId: typeof e.characterId === "string" ? e.characterId : null,
       ...(shard ? { shard } : {}),
+      ...(charKey ? { charKey } : {}),
     });
   }
   return hits;
@@ -233,9 +236,9 @@ export async function decideByGear(fetchFn: FetchFn, remaining: Hit[], subject: 
 }
 
 /** Every character of that name NC lists in a region, optionally of one race or on one server (at most three pages of 40; the search is a prefix/substring search, so exact names are picked later). */
-export async function searchHits(fetchFn: FetchFn, name: string, shard: string, filter: { race?: 1 | 2; serverId?: number } = {}): Promise<Hit[]> {
+export async function searchHits(fetchFn: FetchFn, name: string, shard: string, filter: { race?: 1 | 2; serverId?: number } = {}, maxPages = 3): Promise<Hit[]> {
   const all: Hit[] = [];
-  for (let page = 1; page <= 3; page++) {
+  for (let page = 1; page <= maxPages; page++) {
     const { body } = await getNc(fetchFn, searchUrlOf(shard, name, filter, page), MAX_SEARCH_BYTES);
     const answer = JSON.parse(body.toString("utf8")) as { list?: unknown; pagination?: { endPage?: number } };
     all.push(...parseHits(answer.list, isOtherShard(shard) ? shard : undefined));
@@ -1004,4 +1007,32 @@ export function refreshAfterUpload(entries: { id: number; level?: number; classI
     }
   }
   return queued;
+}
+
+/**
+ * A character NC's search named that we do not hold yet (somebody searched the website for it and picked it): files it as a player on his real server and faction, confirmed
+ * by NC, and asks for his portrait and character data at once. A row that exists already (also one marked deleted: the name is in use again) is only confirmed, never duplicated.
+ * Returns the player's id; `created` says whether the row is new.
+ */
+export function addPlayerFromNc(hit: Hit, now = Date.now()): { playerId: number; created: boolean } {
+  const serverRow = serverRowOf(hit.serverId, hit.shard);
+  const nameNormalized = normalizeName(hit.name);
+  const faction = hit.race === 1 ? "Elyos" : "Asmodian";
+  const characterId = decodeCharacterId(hit.characterId);
+  const existing = db.select({ id: players.id, deletedAt: players.deletedAt }).from(players).where(and(eq(players.serverId, serverRow), eq(players.nameNormalized, nameNormalized))).get();
+  let playerId: number;
+  if (existing) {
+    playerId = existing.id;
+    if (existing.deletedAt !== null) {
+      db.update(players).set({ name: hit.name, faction, deletedAt: null, lastSeenAt: sql`(current_timestamp)` }).where(eq(players.id, playerId)).run();
+    }
+  } else {
+    playerId = Number(db.insert(players).values({ name: hit.name, nameNormalized, serverId: serverRow, faction }).run().lastInsertRowid);
+    ensurePlayerSlug(playerId);
+  }
+  if (!existing || existing.deletedAt !== null) {
+    record(playerId, "verified", { ncServerId: hit.serverId, ncRace: hit.race, ncCharacterId: characterId, ncRegion: hit.shard ?? null, via: "web-search", candidates: 1 }, now);
+  }
+  enrichPlayer(playerId, portraitQueue, PRIORITY.view);
+  return { playerId, created: !existing };
 }

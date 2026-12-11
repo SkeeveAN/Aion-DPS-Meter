@@ -3,7 +3,8 @@ import { factionOfServerName, withServerFaction } from "../factions.js";
 import { and, desc, eq, inArray, isNull, like, max } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { db } from "../db/client.js";
-import { bosses, encounterParticipants, encounters, instances, players, servers } from "../db/schema.js";
+import { bosses, encounterParticipants, encounters, instances, playerPortraits, playerProfiles, players, servers } from "../db/schema.js";
+import { AION2_CLASS_BY_ID } from "../constants.js";
 import { EXACT_PARTICIPANT, WHOLE_FIGHT } from "../estimated.js";
 import { normalizeName } from "../matching/roster.js";
 import { gameFromQuery } from "./instances.js";
@@ -16,6 +17,8 @@ import { arcanaOf, itemTipOf, ncLangOf } from "../ncItems.js";
 import { readFile } from "node:fs/promises";
 import { parseIdOrSlug } from "../seo/slug.js";
 import { cached } from "../seo/cache.js";
+import { addNcPlayer, candidatePortrait, cleanName, NcSearchBusy, searchNcPlayers } from "../ncPlayerSearch.js";
+import { matchEnabled } from "../ncMatch.js";
 
 /**
  * Each player's own single best fight (highest iDPS), ranked - the homepage's "top players"
@@ -129,13 +132,77 @@ export async function playerRoutes(app: FastifyInstance) {
         serverId: players.serverId,
         serverName: servers.displayName,
         serverFingerprint: servers.fingerprint,
+        faction: players.faction,
       })
       .from(players)
       .leftJoin(servers, eq(players.serverId, servers.id))
       .where(scope)
       .limit(20)
       .all();
-    return reply.send(rows);
+    // what the result cards show besides the name: faction, class and level (from the profile, when we have one) and the portrait when it is already there (never fetched for a search)
+    return reply.send(
+      rows.map((row) => {
+        const profile = db.select({ level: playerProfiles.level, classId: playerProfiles.classId }).from(playerProfiles).where(eq(playerProfiles.playerId, row.id)).get();
+        const portrait = db.select({ status: playerPortraits.status, fetchedAt: playerPortraits.fetchedAt }).from(playerPortraits).where(eq(playerPortraits.playerId, row.id)).get();
+        return {
+          ...row,
+          faction: row.faction || factionOfServerName(row.serverName) || null,
+          level: profile?.level ?? null,
+          className: profile?.classId != null ? (AION2_CLASS_BY_ID[profile.classId] ?? null) : null,
+          portraitUrl: portrait?.status === "ok" ? `/api/players/${row.id}/portrait?v=${portrait.fetchedAt}` : null,
+        };
+      }),
+    );
+  });
+
+  // Characters of that name NC lists and we do not hold yet (the search page offers them under the local hits). One NC search per name every ten minutes, whoever asks.
+  app.get<{ Querystring: { q?: string } }>("/api/players/nc-search", { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (request, reply) => {
+    const name = cleanName(request.query.q);
+    if (name === null || !matchEnabled()) {
+      return reply.send({ candidates: [], incomplete: false });
+    }
+    try {
+      return reply.send(await searchNcPlayers(name));
+    } catch (error) {
+      return reply.status(error instanceof NcSearchBusy ? 503 : 502).send({ error: error instanceof NcSearchBusy ? "nc_busy" : "nc_unavailable" });
+    }
+  });
+
+  // The portrait of a character the search listed, fetched from NC by us (the visitor's browser never talks to NC) and kept for an hour.
+  app.get<{ Querystring: { serverId?: string; name?: string } }>("/api/players/nc-portrait", { config: { rateLimit: { max: 200, timeWindow: "1 minute" } } }, async (request, reply) => {
+    const name = cleanName(request.query.name);
+    const serverId = Number(request.query.serverId);
+    if (name === null || !Number.isInteger(serverId) || !matchEnabled()) {
+      return reply.status(404).send();
+    }
+    try {
+      const bytes = await candidatePortrait(serverId, name);
+      if (!bytes) {
+        return reply.status(404).send();
+      }
+      return reply.type(bytes[0] === 0xff ? "image/jpeg" : "image/png").header("Cache-Control", "public, max-age=3600").send(bytes);
+    } catch {
+      return reply.status(404).send();
+    }
+  });
+
+  // The visitor picked one of those characters: NC is asked about exactly that one, then it is filed as a player and its profile page opens.
+  app.post<{ Body: { name?: unknown; serverId?: unknown } }>("/api/players/nc-add", { config: { rateLimit: { max: 30, timeWindow: "1 hour" } } }, async (request, reply) => {
+    const name = cleanName(request.body?.name);
+    const serverId = Number(request.body?.serverId);
+    if (name === null || !Number.isInteger(serverId) || !matchEnabled()) {
+      return reply.status(400).send({ error: "invalid_request" });
+    }
+    try {
+      const added = await addNcPlayer(name, serverId);
+      if (!added) {
+        return reply.status(404).send({ error: "not_found_at_nc" });
+      }
+      const row = db.select({ id: players.id, slug: players.slug }).from(players).where(eq(players.id, added.playerId)).get();
+      return reply.send({ id: row?.id ?? added.playerId, slug: row?.slug ?? null, created: added.created });
+    } catch (error) {
+      return reply.status(error instanceof NcSearchBusy ? 503 : 502).send({ error: error instanceof NcSearchBusy ? "nc_busy" : "nc_unavailable" });
+    }
   });
 
   app.get<{ Params: { id: string } }>("/api/players/:id", async (request, reply) => {

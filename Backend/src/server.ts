@@ -82,7 +82,9 @@ export async function buildServer() {
       !request.url.startsWith("/api/feedback") &&
       !request.url.startsWith("/api/diagnostics") &&
       // thumbs (routes/setups.ts): the writes are limited, reading the thumbs is not
-      !(request.method !== "GET" && request.url.startsWith("/api/setups")),
+      !(request.method !== "GET" && request.url.startsWith("/api/setups")) &&
+      // each of these goes on to NC (routes/players.ts)
+      !request.url.startsWith("/api/players/nc-"),
   });
 
   await app.register(uploadRoutes);

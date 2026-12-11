@@ -5692,17 +5692,104 @@ async function renderSearchResults(query) {
     navigate(gp(`/players/${results[0].slug ?? results[0].id}`), { replace: true });
     return;
   }
-  if (results.length === 0) {
-    app.replaceChildren(el("p", { className: "empty", textContent: t("search.noResults", { query }) }));
+
+  // One list of cards: our own players first (a click opens the profile), then the characters NCSoft lists that we do not hold yet
+  // (a click fetches the character from NCSoft). The NC search takes a few seconds, so it is asked after the page is up.
+  const list = el("div", { className: "nc-list" }, results.map((p) => searchCard(p, { href: gp(`/players/${p.slug ?? p.id}`) })));
+  const head = el("h2", { textContent: results.length > 0 ? t("search.multipleResultsHeading") : t("search.ncHeading") });
+  const note = el("p", { className: "empty", textContent: t("search.ncSearching") });
+  const status = el("p", { className: "empty", textContent: "" });
+  app.replaceChildren(head, list, note, status);
+  addNcCards({ list, head, note, status, query, haveLocal: results.length > 0, localCount: results.length });
+}
+
+const SEARCH_ICONS = {
+  sun: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="5"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></g></svg>',
+  moon: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>',
+  chevron: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+};
+
+/** One result card: portrait, name with the faction sign, class and level, the server (always) and an arrow. A link for our own players, a button for NC's characters. */
+function searchCard(c, { href, portrait }) {
+  const faction = c.faction === "Elyos" || c.faction === "Asmodian" ? c.faction : null;
+  const avatar = el("span", { className: "nc-avatar" });
+  const src = portrait ?? c.portraitUrl;
+  if (src) {
+    // eager: the pictures of a short list are wanted at once, not when the reader scrolls
+    const img = el("img", { alt: "", decoding: "async", src });
+    img.addEventListener("error", () => img.remove());
+    avatar.append(img);
+  }
+  const level = c.level > 0 ? `${t("profile.levelAbbr")} ${c.level}` : null;
+  const children = [
+    avatar,
+    el("span", { className: "nc-main" }, [
+      el("span", { className: "nc-name" }, [
+        el("span", { textContent: c.name }),
+        ...(c.className ? [el("span", { className: "nc-class", style: `color: ${classMeta(c.className).color};`, textContent: classLabel(c.className) })] : []),
+        ...(level ? [el("span", { className: "nc-level", textContent: level })] : []),
+        ...(c.guild ? [el("span", { className: "nc-level", textContent: c.guild })] : []),
+      ]),
+      el("span", { className: "nc-sub" }, [
+        ...serverLabel(c.serverName ?? "").split(" - ").filter(Boolean).map((part) => el("span", { textContent: part })),
+        ...(faction ? [el("span", { className: `nc-faction ${faction === "Elyos" ? "elyos" : "asmodian"}` }, [el("span", { innerHTML: faction === "Elyos" ? SEARCH_ICONS.sun : SEARCH_ICONS.moon }), el("span", { textContent: faction })])] : []),
+      ]),
+    ]),
+    el("span", { className: "nc-chevron", innerHTML: SEARCH_ICONS.chevron }),
+  ];
+  return href ? el("a", { className: "nc-candidate", href }, children) : el("button", { type: "button", className: "nc-candidate" }, children);
+}
+
+/** Asks for the characters NCSoft lists that we do not hold and adds them to the list of cards; a click fetches the character from NCSoft, files it and opens its profile. */
+async function addNcCards({ list, head, note, status, query, haveLocal, localCount }) {
+  const say = (text) => (note.textContent = text);
+  let answer;
+  try {
+    answer = await fetchJson(`/api/players/nc-search?${new URLSearchParams({ q: query })}`);
+  } catch (error) {
+    if (list.isConnected) {
+      // nothing local and NCSoft not reachable: the plain "not found" would claim more than we know
+      say(String(error?.message).startsWith("503") ? t("search.ncBusy") : haveLocal ? t("search.ncFailed") : `${t("search.noResults", { query })} ${t("search.ncFailed")}`);
+    }
     return;
   }
-
-  const list = el(
-    "ul",
-    { className: "plain" },
-    results.map((p) => el("li", {}, [link(p.serverName ? `${p.name} (${serverLabel(p.serverName)})` : p.name, gp(`/players/${p.slug ?? p.id}`))])),
-  );
-  app.replaceChildren(el("h2", { textContent: t("search.multipleResultsHeading") }), list);
+  if (!list.isConnected) {
+    return;
+  }
+  const candidates = answer.candidates ?? [];
+  if (candidates.length === 0) {
+    note.textContent = "";
+    if (!haveLocal) {
+      say(answer.incomplete ? `${t("search.noResults", { query })} ${t("search.ncIncomplete")}` : t("search.noResults", { query }));
+    } else if (answer.incomplete) {
+      say(t("search.ncIncomplete"));
+    }
+    return;
+  }
+  const buttons = [];
+  for (const c of candidates) {
+    const portrait = c.hasPortrait ? `/api/players/nc-portrait?${new URLSearchParams({ serverId: String(c.serverId), name: c.name })}` : null;
+    const button = searchCard(c, { portrait });
+    button.addEventListener("click", async () => {
+      buttons.forEach((b) => (b.disabled = true));
+      status.textContent = t("search.ncAdding", { name: c.name });
+      try {
+        const res = await fetch("/api/players/nc-add", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: c.name, serverId: c.serverId }) });
+        if (!res.ok) {
+          throw new Error(String(res.status));
+        }
+        const added = await res.json();
+        navigate(gp(`/players/${added.slug ?? added.id}`));
+      } catch (error) {
+        status.textContent = error?.message === "503" ? t("search.ncBusy") : t("search.ncAddFailed");
+        buttons.forEach((b) => (b.disabled = false));
+      }
+    });
+    buttons.push(button);
+  }
+  list.append(...buttons);
+  head.textContent = `${t("search.multipleResultsHeading")} (${localCount + candidates.length})`;
+  note.textContent = answer.incomplete ? `${t("search.ncHint")} ${t("search.ncIncomplete")}` : t("search.ncHint");
 }
 
 // ---- Comparisons: two runs of one boss side by side, and two players on one boss. Both are

@@ -5195,3 +5195,116 @@ button.cmp-mem { cursor: pointer; }
 @media(min-width:1101px){#feature-map .fx-stage{flex-direction:column;align-items:flex-end;justify-content:center;padding-right:20px;margin-right:0}#feature-map .fx-win{translate:0 0 !important}#feature-map .fx-win:first-child{--h:320px !important;margin:0}#feature-map .fx-win+.fx-win{--h:230px !important;margin:-30px 170px 0 0}}
 @media(min-width:1101px){#feature-map .fx-win+.fx-win{translate:0 -100px !important}}
 @media(min-width:1101px){#feature-map .fx-stage{padding-right:0}}
+
+/* Search page: characters NCSoft lists that are not in the database yet (renderNcCandidates in app.js). */
+.nc-search {
+  margin-top: 16px;
+}
+
+.nc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nc-candidate {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 8px 14px 8px 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.nc-candidate:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+.nc-candidate:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.nc-avatar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-bg, #0c141c);
+  border: 1px solid var(--color-border);
+}
+
+.nc-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nc-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.nc-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.nc-name .nc-class {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.nc-faction {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nc-level {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.nc-name > span + span::before,
+.nc-sub > span + span::before {
+  content: "·";
+  margin-right: 8px;
+  color: var(--color-text-muted);
+}
+
+.nc-faction.elyos {
+  color: #f2c14e;
+}
+
+.nc-faction.asmodian {
+  color: #9db4ff;
+}
+
+.nc-sub {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.nc-chevron {
+  margin-left: auto;
+  display: inline-flex;
+  color: var(--color-text-muted);
+}
