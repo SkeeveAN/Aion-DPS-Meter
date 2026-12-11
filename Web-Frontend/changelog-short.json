@@ -1078,5 +1078,13 @@
  "the overlays that have nothing of their own to set (loot, dummy test, hotkey list, widgets) show no gear in the Alt mode and in the designer": {
   "en": "Overlays with nothing to set show no gear",
   "de": "Overlays ohne eigene Einstellungen zeigen kein Zahnrad"
+ },
+ "the features page describes the Alt mode, the lock, the gear window in the game, the designer button and the timetable that reads events aloud (all ten languages)": {
+  "en": "Features page: overlays, designer button and read-aloud events",
+  "de": "Funktionen-Seite: Overlays, Designer-Knopf und vorgelesene Events"
+ },
+ "the overlays have an Alt mode with a lock, an eye and a gear that opens a small settings window in the game with only the settings of that overlay, a round button opens the overlay designer, the timetable can read events aloud, the player search asks NCSoft, and the checklist counts the weekly runs": {
+  "en": "Overlays: Alt mode, lock and gear window, designer button; events read aloud",
+  "de": "Overlays: Alt-Modus, Schloss und Zahnrad-Fenster, Designer-Knopf; Events werden vorgelesen"
  }
 }
