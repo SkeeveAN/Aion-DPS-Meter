@@ -60,7 +60,22 @@ for (let i = 0; i < ids.length; i += size) {
       }
     }
   });
-  work();
+  // The running backend writes too: when it holds the lock for longer than the wait, the batch is tried again (it is one transaction, nothing of it is half done).
+  for (let attempt = 1; ; attempt++) {
+    const before = { folded, kept, perCode: new Map(perCode) }; // the report numbers of a failed attempt are taken back
+    try {
+      work();
+      break;
+    } catch (err) {
+      ({ folded, kept } = before);
+      perCode.clear();
+      before.perCode.forEach((n, c) => perCode.set(c, n));
+      if ((err as { code?: string }).code !== "SQLITE_BUSY" || attempt >= 30) {
+        throw err;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+    }
+  }
   if (apply) {
     await new Promise((resolve) => setTimeout(resolve, pause));
   }
