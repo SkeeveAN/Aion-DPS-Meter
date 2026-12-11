@@ -71,6 +71,13 @@
      "Client"
     ],
     "date": "2026-12-11"
+   },
+   {
+    "text": "the timetable has a switch to read an event aloud before it starts (next to the switch that shows it; the voice of the boss casts says the name and the minutes, also without a sound), and the gear windows of the overlays hold only their own settings: the timetable the list of events, the pet information the farm map, the interactive map its map card and the list of pets, the pet list the list of pets",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-11"
    }
   ]
  },
