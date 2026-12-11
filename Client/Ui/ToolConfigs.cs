@@ -157,7 +157,8 @@ public static class ToolConfigs
     // ───────────────────────────── boss fight ─────────────────────────────
 
     /// <summary>Boss cast (which casts, how many, other monsters), the target of the target, and the speech output.</summary>
-    public static UIElement Combat(Action<MeterSettings> applied)
+    /// <summary>The combat page; <paramref name="part"/> "cast" is the boss cast bar's part (its cards and the voice), "target" the target of the target's; null is all of it.</summary>
+    public static UIElement Combat(Action<MeterSettings> applied, string? part = null)
     {
         var loc = LocalizationManager.Instance;
         var c = new ConfigControls(applied);
@@ -173,6 +174,16 @@ public static class ToolConfigs
             c.Switch(loc["Settings.Combat.TargetHpBar"], null, s => s.CombatHealerHpBar, (s, v) => s.CombatHealerHpBar = v),
             c.Switch(loc["Settings.Combat.TargetEffects"], null, s => s.CombatHealerEffects, (s, v) => s.CombatHealerEffects = v),
             ConfigControls.Note(loc["Settings.Combat.TargetHint2"]));
+        if (part == "target")
+        {
+            return Page(target);
+        }
+
+        if (part == "cast")
+        {
+            return Page(cast); // the voice has its own place in the general settings (the overlay's window only points there)
+        }
+
         var sel = new PlaceSelection();
         var places = (FrameworkElement)SpeechPlaces(c, sel);
         places.Margin = new Thickness(0, 0, 0, 12);

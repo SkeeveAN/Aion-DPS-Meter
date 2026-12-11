@@ -31,7 +31,21 @@ internal sealed class HubController
 {
     private readonly AppCore _h;
 
-    public HubController(AppCore host) => _h = host;
+    public HubController(AppCore host)
+    {
+        _h = host;
+        OverlayDesigner.ToolSettings = BuildToolPageContent;
+        OverlayDesigner.OpenSpeechSettings = () =>
+        {
+            ShowHub();
+            if (_hubWindow is { } hub)
+            {
+                hub.GoTo("tools", "combat");
+                hub.SelectToolSettingsForRender();
+            }
+        };
+        OverlayDesigner.RefreshAll = () => ApplySettingsEverywhere(MeterSettings.Load());
+    }
 
     internal DateTime _streamSettingsAt = DateTime.MinValue;
 

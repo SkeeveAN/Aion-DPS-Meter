@@ -126,6 +126,7 @@ public sealed partial class AppCore
     internal bool _showBossHp;
     internal TimetableWindow? _timetable;
     internal HotkeyOverlayWindow? _hotkeyOverlay;
+    internal DesignerEntry? _designerEntry;
     internal WorldBossController? _worldBoss;
     internal AssistController? _assist;
     internal LootOverlayController? _loot;
@@ -627,6 +628,7 @@ public sealed partial class AppCore
         // The timetable overlay always sits above the meter: raised right after it, in the same tick.
         _timetable?.RaiseToFront();
         _hotkeyOverlay?.RaiseToFront();
+        _designerEntry?.RaiseToFront();
         _worldBoss?.RaiseToFront();
         _assist?.RaiseToFront();
         _loot?.RaiseToFront();
@@ -1031,6 +1033,7 @@ public sealed partial class AppCore
         _timetable?.Close();
         _widgetOverlays?.Dispose();
         _hotkeyOverlay?.Close();
+        _designerEntry?.Close();
         _worldBoss?.Dispose();
         _assist?.Dispose();
         _loot?.Dispose();

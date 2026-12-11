@@ -225,6 +225,12 @@ internal sealed class OverlayService
         }
 
         var s = _gateSettings;
+        if (!AppCore.Headless)
+        {
+            _h._designerEntry ??= new DesignerEntry(() => _h.Hub.ToggleOverlayDesigner());
+            _h._designerEntry.Present(s.ShowDesignerButton && !OverlayDesigner.Active && (inGame || AltMode.Held));
+        }
+
         // locked, the timetable steps aside like the other overlays: not while the game is behind another program or a game menu is open
         _h._timetable?.ApplyGate(!s.TimetableLocked || GameWindow.ForegroundClientArea() is not null);
         if (_h._hotkeyOverlay is null)

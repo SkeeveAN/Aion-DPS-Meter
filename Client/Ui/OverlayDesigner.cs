@@ -25,7 +25,7 @@ public static class OverlayDesigner
     private static DesignerBackdrop? _backdrop;
     private static DesignerBar? _bar;
     private static DesignerPlus? _plus;
-    private static OpacityPanel? _panel;
+    private static Window? _panel;
     private static Action? _refresh;
     private static System.Windows.Threading.DispatcherTimer? _tick;
     private static readonly DesignerGroups Groups = new();
@@ -164,7 +164,64 @@ public static class OverlayDesigner
         Groups.RaiseAll();
         _bar?.RaiseToFront();
         _plus?.RaiseToFront();
-        _panel?.RaiseToFront();
+        if (_panel is { IsLoaded: true } p)
+        {
+            NativeOverlay.KeepOnTop(new System.Windows.Interop.WindowInteropHelper(p).Handle);
+        }
+    }
+
+    /// <summary>The name of the settings flag that locks an overlay (null: none known).</summary>
+    private static string? LockFlagOf(string title) => title switch
+    {
+        OverlayPlaces.Assist => "AssistOverlayLocked", OverlayPlaces.Network => "NetworkOverlayLocked", OverlayPlaces.Loot => "LootOverlayLocked", OverlayPlaces.Craft => "CraftOverlayLocked",
+        OverlayPlaces.Dummy => "DummyOverlayLocked", OverlayPlaces.WorldBoss => "BossOverlayLocked", OverlayPlaces.Hotkeys => "HotkeyOverlayLocked", OverlayPlaces.Timetable => "TimetableLocked",
+        OverlayPlaces.PetMap => "PetFarmLocked", OverlayPlaces.PetList => "PetListLocked", OverlayPlaces.PetInfo => "PetInfoLocked", OverlayPlaces.BossCast => "CombatCastOverlayLocked",
+        OverlayPlaces.BossHp => "CombatHpOverlayLocked", OverlayPlaces.TargetOfTarget => "CombatOverlayLocked",
+        _ when WidgetKind.IsOverlayTitle(title) => "WidgetOverlaysLocked",
+        _ => null,
+    };
+
+    /// <summary>Whether the overlay is locked as the player set it (the designer's unlocked reading is not what counts here).</summary>
+    internal static bool GetLocked(string title)
+    {
+        string? flag = LockFlagOf(title);
+        if (flag is null)
+        {
+            return false;
+        }
+
+        int i = Array.IndexOf(LockFlags, flag);
+        MeterSettings s = Active && _saved is not null ? MeterSettings.LoadRaw() : MeterSettings.Load();
+        object? value = Active && _saved is not null && i >= 0 ? _saved[i] : typeof(MeterSettings).GetProperty(flag)!.GetValue(s);
+        if (value is bool b)
+        {
+            return b;
+        }
+
+        // an unset flag follows the one it falls back on
+        string? fallback = flag switch { "HotkeyOverlayLocked" => "PetFarmLocked", "PetListLocked" => "PetFarmLocked", "CombatCastOverlayLocked" or "CombatHpOverlayLocked" => "CombatOverlayLocked", _ => null };
+        return fallback is null || (bool)typeof(MeterSettings).GetProperty(fallback)!.GetValue(s)!;
+    }
+
+    /// <summary>Locks or unlocks an overlay (while the designer is on, the real value waits in the saved ones until it ends).</summary>
+    internal static void SetLocked(string title, bool locked)
+    {
+        string? flag = LockFlagOf(title);
+        if (flag is null)
+        {
+            return;
+        }
+
+        int i = Array.IndexOf(LockFlags, flag);
+        if (Active && _saved is not null && i >= 0)
+        {
+            _saved[i] = locked;
+            return;
+        }
+
+        MeterSettings s = MeterSettings.Load();
+        typeof(MeterSettings).GetProperty(flag)!.SetValue(s, locked);
+        s.Save();
     }
 
     /// <summary>Called by a settings file that was just read: while the mode is on, every overlay reads as unlocked.</summary>
@@ -301,7 +358,7 @@ public static class OverlayDesigner
                     MovableOverlay? added = MovableOverlay.All.FirstOrDefault(w => w.Title == WidgetKind.OverlayPrefix + "meter" && w.IsVisible);
                     if (added is not null)
                     {
-                        ShowOpacityPanel(added);
+                        ShowOverlaySettings(added);
                     }
                 }
             }, group, null));
@@ -337,18 +394,102 @@ public static class OverlayDesigner
 
     // ───────────────────────────── the opacity of one overlay ─────────────────────────────
 
-    internal static void ShowOpacityPanel(Window overlay)
+    /// <summary>The settings of the tool an overlay belongs to as a page (set by the hub controller); null where the tool has none.</summary>
+    internal static Func<string, ToolPage?>? ToolSettings { get; set; }
+
+    /// <summary>Makes every overlay read the settings again (for a change made outside the designer, with Alt held).</summary>
+    internal static Action? RefreshAll { get; set; }
+
+    /// <summary>Opens the general settings of the voice output (the boss cast bar's window points there with an arrow).</summary>
+    internal static Action? OpenSpeechSettings { get; set; }
+
+    private static string? ToolOf(string title) => title switch
     {
-        if (!Active)
+        OverlayPlaces.Network => "network", OverlayPlaces.Craft => "craft", OverlayPlaces.BossCast => "combat.cast", OverlayPlaces.TargetOfTarget => "combat.target",
+        OverlayPlaces.Timetable => "timetable", OverlayPlaces.WorldBoss => "boss", OverlayPlaces.PetMap => "petmap", OverlayPlaces.PetList => "petmap.pets",
+        _ => null,
+    };
+
+    /// <summary>The gear of an overlay: one window of its own with how the overlay looks (clearness, colours, reset, hide) above all the settings of its tool. Opens in the designer and while Alt is held.</summary>
+    internal static void ShowOverlaySettings(Window overlay)
+    {
+        if (!Active && !AltMode.Held)
         {
             return;
         }
 
         _panel?.Close();
-        _panel = new OpacityPanel(overlay.Title, Debounced) { Left = overlay.Left + 12, Top = overlay.Top + 12 };
-        _panel.Closed += (_, _) => _panel = null;
-        _panel.Show();
-        _panel.RaiseToFront();
+        Window win = BuildSettingsWindow(overlay.Title);
+        win.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_panel, win))
+            {
+                _panel = null;
+            }
+        };
+        _panel = win;
+        win.Show();
+        NativeOverlay.KeepOnTop(new System.Windows.Interop.WindowInteropHelper(win).Handle);
+    }
+
+    /// <summary>The window of the gear, built but not shown (also for the pictures).</summary>
+    internal static Window BuildSettingsWindow(string title)
+    {
+        var look = new OpacityPanel(title, Debounced);
+        var card = (Border)look.Content;
+        look.Content = null;
+        card.Margin = new Thickness(0);
+        card.Effect = null;
+        card.CornerRadius = new CornerRadius(0);
+        card.BorderThickness = new Thickness(0, 0, 0, 1);
+        if (card.Child is StackPanel { Children.Count: > 0 } cardStack && cardStack.Children[0] is TextBlock)
+        {
+            cardStack.Children.RemoveAt(0); // the name is in the title bar
+        }
+
+        string? tool = ToolOf(title);
+        ToolPage? page = tool is not null && ToolSettingsPage.HasSettings(tool) ? ToolSettings?.Invoke("hub.cfg." + tool) : null;
+        var dock = new DockPanel();
+        if (title == OverlayPlaces.BossCast)
+        {
+            // the voice output is no part of this window: an arrow at the top right opens its general settings
+            var arrow = Chip(LocalizationManager.Instance["Settings.Speech.Title"] + "  →");
+            arrow.Margin = new Thickness(0);
+            arrow.HorizontalAlignment = HorizontalAlignment.Right;
+            arrow.VerticalAlignment = VerticalAlignment.Bottom;
+            arrow.Click += (_, _) => OpenSpeechSettings?.Invoke();
+            var host = new Grid();
+            host.Children.Add(card);
+            arrow.Margin = new Thickness(0, 0, 14, 14);
+            host.Children.Add(arrow);
+            DockPanel.SetDock(host, Dock.Top);
+            dock.Children.Add(host);
+        }
+        else
+        {
+            DockPanel.SetDock(card, Dock.Top);
+            dock.Children.Add(card);
+        }
+        if (page is not null)
+        {
+            dock.Children.Add(page.Content);
+        }
+
+        var win = new Window
+        {
+            Title = NameOf(title), Topmost = true, ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.CenterScreen, Content = dock,
+            // only as big as the content needs; a little see-through, so it is clear that it belongs to the overlays
+            SizeToContent = page is null ? SizeToContent.WidthAndHeight : SizeToContent.Height, MinWidth = 400, MaxHeight = Math.Max(360, SystemParameters.WorkArea.Height - 80), Opacity = 0.93,
+        };
+        if (page is not null)
+        {
+            win.Width = 540;
+        }
+
+        ThemedChrome.Apply(win);
+        look.Closed += (_, _) => win.Close(); // reset, hide and done of the look part close the whole window
+        win.Closed += (_, _) => page?.Cleanup?.Invoke();
+        return win;
     }
 
     private static System.Windows.Threading.DispatcherTimer? _debounce;
@@ -370,6 +511,10 @@ public static class OverlayDesigner
         {
             _refresh?.Invoke();
             BringToFront();
+        }
+        else
+        {
+            RefreshAll?.Invoke();
         }
     }
 
@@ -815,25 +960,58 @@ internal sealed class DesignerPlus : Window
         _fab = new TextBlock { Text = "+", FontSize = 34, FontWeight = FontWeights.SemiBold, Foreground = OverlayDesigner.Ink, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -4, 0, 0) };
         var fab = new Border
         {
-            Width = 56,
-            Height = 56,
-            CornerRadius = new CornerRadius(28),
+            Width = DesignerEntry.Fab,
+            Height = DesignerEntry.Fab,
+            CornerRadius = new CornerRadius(DesignerEntry.Fab / 2),
             Background = OverlayDesigner.Orange,
             Child = _fab,
-            Cursor = Cursors.Hand,
+            Cursor = Cursors.SizeAll,
             HorizontalAlignment = HorizontalAlignment.Right,
             Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 14, ShadowDepth = 3, Opacity = 0.55 },
         };
-        fab.MouseLeftButtonUp += (_, _) => TogglePalette();
+        // a click opens the list; pulling it moves the button (the same one the normal view shows, there it opens the designer)
+        Point? down = null;
+        bool pulled = false;
+        fab.MouseLeftButtonDown += (_, e) => { down = e.GetPosition(this); pulled = false; fab.CaptureMouse(); };
+        fab.MouseMove += (_, e) =>
+        {
+            if (down is { } d && e.LeftButton == MouseButtonState.Pressed)
+            {
+                Point now = e.GetPosition(this);
+                if (pulled || Math.Abs(now.X - d.X) + Math.Abs(now.Y - d.Y) > 5)
+                {
+                    pulled = true;
+                    Left += now.X - d.X;
+                    Top += now.Y - d.Y;
+                }
+            }
+        };
+        fab.MouseLeftButtonUp += (_, _) =>
+        {
+            fab.ReleaseMouseCapture();
+            down = null;
+            if (pulled)
+            {
+                Point p = FabScreenPosition();
+                DesignerEntry.SavePosition(p.X, p.Y);
+                _anchor = new Point(p.X + DesignerEntry.Fab + DesignerEntry.Pad, p.Y + DesignerEntry.Fab + DesignerEntry.Pad);
+                return;
+            }
+
+            TogglePalette();
+        };
         var root = new StackPanel { Margin = new Thickness(14) };
         root.Children.Add(_palette);
         root.Children.Add(fab);
         Content = root;
-        Rect area = WindowPlacement.Primary();
-        _anchor = new Point(area.Right - 24, area.Bottom - 24);
+        Point start = DesignerEntry.FabPosition(MeterSettings.Load());
+        _anchor = new Point(start.X + DesignerEntry.Fab + DesignerEntry.Pad, start.Y + DesignerEntry.Fab + DesignerEntry.Pad);
         Loaded += (_, _) => Place();
         SizeChanged += (_, _) => Place();
     }
+
+    /// <summary>Where the round button is on the screen now (its window ends 14 below and right of it).</summary>
+    private Point FabScreenPosition() => new(Left + ActualWidth - DesignerEntry.Pad - DesignerEntry.Fab, Top + ActualHeight - DesignerEntry.Pad - DesignerEntry.Fab);
 
     private void Place()
     {

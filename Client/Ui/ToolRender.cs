@@ -490,6 +490,27 @@ public static class ToolRender
     }
 
     /// <summary>A panel of the settings window (the pets, the gathering) as a page takes it, with the styles of the window.</summary>
+    /// <summary>Picture of the window the gear of an overlay opens (the look part above all the settings of its tool); nothing is shown.</summary>
+    internal static void RenderOverlaySettings(string path, string title)
+    {
+        Action<MeterSettings> applied = _ => { };
+        OverlayDesigner.ToolSettings = module => ToolSettingsPage.Build(module["hub.cfg.".Length..], applied, PanelOfSettings, () => null, null);
+        Window win = OverlayDesigner.BuildSettingsWindow(title);
+        var root = (FrameworkElement)win.Content;
+        double width = double.IsNaN(win.Width) ? double.PositiveInfinity : win.Width;
+        root.Measure(new Size(width, win.MaxHeight));
+        double w = Math.Max(Math.Ceiling(root.DesiredSize.Width), win.MinWidth), h = Math.Ceiling(Math.Min(root.DesiredSize.Height, win.MaxHeight));
+        root.Arrange(new Rect(0, 0, w, h));
+        root.UpdateLayout();
+        root.Opacity = win.Opacity;
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)w, (int)h, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(root);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using var file = System.IO.File.Create(path);
+        encoder.Save(file);
+    }
+
     private static UIElement? PanelOfSettings(string name)
     {
         var window = new SettingsWindow(MeterSettings.Load(), null);

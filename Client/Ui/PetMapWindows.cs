@@ -26,6 +26,8 @@ public abstract class MovableOverlay : Window
     private readonly ScaleTransform _scale = new(1, 1);
     private readonly Border _frame;
     private readonly Border _gear;
+    private readonly Border _lock;
+    private readonly TextBlock _lockGlyph;
     private readonly Border _eye;
     private readonly Border _tools;
     private readonly Border _toolsHost;
@@ -39,6 +41,7 @@ public abstract class MovableOverlay : Window
     {
         _gear.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         _eye.Visibility = _gear.Visibility;
+        _lock.Visibility = _gear.Visibility;
         _tools.Visibility = _gear.Visibility;
         if ((_toolsHost.Visibility == Visibility.Visible) != visible)
         {
@@ -96,7 +99,7 @@ public abstract class MovableOverlay : Window
         _gear.MouseLeftButtonDown += (_, e) => e.Handled = true; // not a drag of the overlay
         _gear.MouseLeftButtonUp += (_, e) =>
         {
-            OverlayDesigner.ShowOpacityPanel(this);
+            OverlayDesigner.ShowOverlaySettings(this);
             e.Handled = true;
         };
         // the eye: whether the overlay is drawn over the game at all; closed, it keeps its place (to be shown by something else, like the map for a hidden cube)
@@ -120,10 +123,26 @@ public abstract class MovableOverlay : Window
             ShowEyeState();
             e.Handled = true;
         };
+        // the lock: a locked overlay cannot be moved with Alt (only in the designer); a click takes the lock off or puts it on
+        _lockGlyph = new TextBlock { FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 11, Foreground = ToolInk, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+        _lock = new Border
+        {
+            Width = 19, Height = 19, CornerRadius = new CornerRadius(9.5), Margin = new Thickness(1), Cursor = Cursors.Hand,
+            Background = ToolGold, BorderBrush = ToolInk, BorderThickness = new Thickness(1.5),
+            ToolTip = LocalizationManager.Instance["Designer.LockTip"], Child = _lockGlyph,
+        };
+        _lock.MouseLeftButtonDown += (_, e) => e.Handled = true;
+        _lock.MouseLeftButtonUp += (_, e) =>
+        {
+            OverlayDesigner.SetLocked(Title, !OverlayDesigner.GetLocked(Title));
+            ApplyLocked(OverlayDesigner.Active ? false : OverlayDesigner.GetLocked(Title));
+            e.Handled = true;
+        };
         var layer = new Grid();
         layer.Children.Add(stack);
         // the two buttons sit on a dark pill with a gold rim: they stand out from every ground (the game's bright or dark, the overlay's own colours)
         var toolRow = new StackPanel { Orientation = Orientation.Horizontal };
+        toolRow.Children.Add(_lock);
         toolRow.Children.Add(_eye);
         toolRow.Children.Add(_gear);
         _tools = new Border
@@ -178,17 +197,12 @@ public abstract class MovableOverlay : Window
         OverlayPlaces.WasReset += onReset;
         Closed += (_, _) => OverlayPlaces.WasReset -= onReset;
         OverlayDocking.Attach(this, SavePlace);
+        AltMode.Start();
+        Action onAlt = () => ApplyLocked(_locked);
+        AltMode.Changed += onAlt;
+        Closed += (_, _) => AltMode.Changed -= onAlt;
         Instances.Add(this);
         Closed += (_, _) => Instances.Remove(this);
-        // the overlay designer: a right-click on an overlay opens how clear its content and background are
-        MouseRightButtonUp += (_, e) =>
-        {
-            if (!_locked && OverlayDesigner.Active)
-            {
-                OverlayDesigner.ShowOpacityPanel(this);
-                e.Handled = true;
-            }
-        };
     }
 
     /// <summary>Whether a click lands on something that is clicked, not dragged: a button, a scroll bar, a field, a list, a slider, or anything with the hand cursor (the arrows of the farm map).</summary>
@@ -322,6 +336,9 @@ public abstract class MovableOverlay : Window
 
     public bool IsLocked => _locked;
 
+    /// <summary>The overlay takes clicks: the designer is on, or Alt is held. Otherwise it is click-through.</summary>
+    private static bool Interactive => OverlayDesigner.Active || AltMode.Held;
+
     /// <summary>For the overlay designer's group frame: the scale and the size on the screen.</summary>
     public (double Scale, double Width, double Height) GroupStart() => (_scale.ScaleX, ActualWidth, ActualHeight);
 
@@ -392,7 +409,7 @@ public abstract class MovableOverlay : Window
         }
         else
         {
-            SetTools(!locked && OverlayDesigner.Active); // the designer may have come on with the overlay unlocked already
+            SetTools(Interactive); // the designer may have come on with the overlay unlocked already
             ShowEyeState();
         }
     }
@@ -421,25 +438,26 @@ public abstract class MovableOverlay : Window
     public void ApplyLocked(bool locked)
     {
         _locked = locked;
+        bool edit = Interactive, move = edit && !locked;
         // Unlocked, the frame has the height it was pulled to (the sample rows fill it); locked, that height is only the most it may take,
         // so a short list ends at its last row without empty space below.
-        if (locked && !double.IsNaN(_frame.Height))
+        if (!move && !double.IsNaN(_frame.Height))
         {
             _frame.MaxHeight = _frame.Height;
             _frame.Height = double.NaN;
         }
-        else if (!locked && !double.IsInfinity(_frame.MaxHeight))
+        else if (move && !double.IsInfinity(_frame.MaxHeight))
         {
             _frame.Height = _frame.MaxHeight;
             _frame.MaxHeight = double.PositiveInfinity;
         }
 
-        _edges.Show(!locked);
-        SetTools(!locked && OverlayDesigner.Active);
+        _edges.Show(move);
+        SetTools(edit);
         ShowEyeState();
-        _frame.Cursor = locked ? Cursors.Arrow : Cursors.SizeAll;
-        _frame.BorderBrush = locked ? Brushes.Transparent : new SolidColorBrush(Color.FromRgb(0xFF, 0xBA, 0x42));
-        _frame.Background = locked ? Brushes.Transparent : new SolidColorBrush(Color.FromArgb(0x30, 0, 0, 0));
+        _frame.Cursor = move ? Cursors.SizeAll : Cursors.Arrow;
+        _frame.BorderBrush = move ? new SolidColorBrush(Color.FromRgb(0xFF, 0xBA, 0x42)) : edit ? new SolidColorBrush(Color.FromRgb(0x6A, 0x7A, 0x88)) : Brushes.Transparent;
+        _frame.Background = edit ? new SolidColorBrush(Color.FromArgb(0x30, 0, 0, 0)) : Brushes.Transparent;
         ApplyClickThrough();
     }
 
@@ -449,7 +467,7 @@ public abstract class MovableOverlay : Window
         if (handle != IntPtr.Zero)
         {
             using var native = new NativeOverlay(this);
-            native.SetClickThrough(_locked);
+            native.SetClickThrough(!Interactive);
         }
     }
 
@@ -479,6 +497,7 @@ public abstract class MovableOverlay : Window
     {
         bool off = EyeOff;
         _eyeGlyph.Text = off ? "\uED1A" : "\uE890"; // closed / open eye
+        _lockGlyph.Text = OverlayDesigner.GetLocked(Title) ? "\uE72E" : "\uE785"; // locked / unlocked
         // closed: the button is dark with a gold eye (it looks switched off), open: gold with a dark eye
         _eye.Background = off ? new SolidColorBrush(Color.FromRgb(0x2A, 0x33, 0x3C)) : ToolGold;
         _eye.BorderBrush = off ? ToolGold : ToolInk;

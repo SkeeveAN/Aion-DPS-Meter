@@ -570,6 +570,11 @@ public sealed class MeterSettings
     /// <summary>Switches the overlay designer on and off (all overlays can be moved at once, see OverlayDesigner).</summary>
     public string HotkeyDesigner { get; set; } = "Ctrl+Alt+D";
 
+    /// <summary>The round button of the normal view that opens the overlay designer (see DesignerEntry): shown or not, and where the player put it (null: the lower right corner).</summary>
+    public bool ShowDesignerButton { get; set; } = true;
+    public double? DesignerButtonLeft { get; set; }
+    public double? DesignerButtonTop { get; set; }
+
     /// <summary>How clear the content (text, symbols) of an overlay is, 0 to 1, by the overlay's title; the background has its own value in <see cref="OverlayOpacities"/>. Missing: 1.</summary>
     public Dictionary<string, double> OverlayForegrounds { get; set; } = new();
 

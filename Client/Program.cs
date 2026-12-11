@@ -301,6 +301,18 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "render-overlay-settings")
+        {
+            var app = new System.Windows.Application();
+            app.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+            Ui.LocalizationManager.Instance.Language = Environment.GetEnvironmentVariable("AIONDPS_LANG") ?? "de";
+            Ui.ThemeManager.Apply(app, Ui.MeterSettings.Load());
+            Ui.AppCore.Headless = true;
+            Ui.ToolRender.RenderOverlaySettings(args[1], args.Length > 2 ? args[2] : Ui.OverlayPlaces.BossHp);
+            Console.WriteLine("render-overlay-settings: wrote " + args[1]);
+            Environment.Exit(0);
+        }
+
         if (args.Length > 1 && args[0] == "render-designer-panel")
         {
             RunRenderDesignerPanel(args[1], args.Length > 2 ? args[2] : "meter"); // the right-click panel of the overlay designer (no window)
