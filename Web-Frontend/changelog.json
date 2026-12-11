@@ -38,6 +38,13 @@
      "Backend"
     ],
     "date": "2026-12-11"
+   },
+   {
+    "text": "the learned pace towards NC is saved again over a restart (the file next to the database belonged to root and the service could not write into it, which failed without a sound since 30 November, so every deploy began again at the slow 2 second pause and took half an hour to get back down); it is now written through a new file and a rename",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-11"
    }
   ]
  },

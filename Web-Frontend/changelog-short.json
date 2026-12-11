@@ -1018,5 +1018,9 @@
  "the match check of NC no longer loops endlessly through the verified players (it took five of six requests to NC, 42,000 checks against 8,000 fetches of gear, skills and Daevanion a day, so about 68,000 players waited for their next fetch); a verified player is checked again only when his own date of 30 days comes, and the free requests go to the character fetches": {
   "en": "NC match check no longer loops through verified players, more fetches of gear and skills",
   "de": "NC-Abgleich läuft nicht mehr im Kreis durch bestätigte Spieler, mehr Abrufe von Ausrüstung und Skills"
+ },
+ "the learned pace towards NC is saved again over a restart (the file next to the database belonged to root and the service could not write into it, which failed without a sound since 30 November, so every deploy began again at the slow 2 second pause and took half an hour to get back down); it is now written through a new file and a rename": {
+  "en": "NC pace is kept over a restart again",
+  "de": "NC-Tempo bleibt über einen Neustart wieder erhalten"
  }
 }
