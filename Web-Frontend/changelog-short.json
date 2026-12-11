@@ -1014,5 +1014,9 @@
  "A Fire Wall of one of two Sorcerers in a party goes to the one who cast it (an id reused from an earlier monster kept its old spawn time and stayed a Player #id row); the character chips of the statistics follow the order of the checklist": {
   "en": "Fire Wall goes to the Sorcerer who cast it, statistics chips follow the checklist order",
   "de": "Feuerwand geht an den Zauberer, der sie gewirkt hat; Statistik-Chips in Checklisten-Reihenfolge"
+ },
+ "the match check of NC no longer loops endlessly through the verified players (it took five of six requests to NC, 42,000 checks against 8,000 fetches of gear, skills and Daevanion a day, so about 68,000 players waited for their next fetch); a verified player is checked again only when his own date of 30 days comes, and the free requests go to the character fetches": {
+  "en": "NC match check no longer loops through verified players, more fetches of gear and skills",
+  "de": "NC-Abgleich läuft nicht mehr im Kreis durch bestätigte Spieler, mehr Abrufe von Ausrüstung und Skills"
  }
 }

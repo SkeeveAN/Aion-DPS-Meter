@@ -31,6 +31,13 @@
      "Backend"
     ],
     "date": "2026-12-11"
+   },
+   {
+    "text": "the match check of NC no longer loops endlessly through the verified players (it took five of six requests to NC, 42,000 checks against 8,000 fetches of gear, skills and Daevanion a day, so about 68,000 players waited for their next fetch); a verified player is checked again only when his own date of 30 days comes, and the free requests go to the character fetches",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-11"
    }
   ]
  },
