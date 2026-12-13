@@ -1102,5 +1102,9 @@
  "the server libraries are updated to patched versions (database layer, static file server and others), the dependency audit is clean except for one validation library whose update is larger and follows later": {
   "en": "Server libraries updated to patched versions",
   "de": "Server-Bibliotheken auf gepatchte Versionen aktualisiert"
+ },
+ "a piece put on in the game (a crafted weapon, for example) now replaces the old one in the gear list at once, so the gear calculator and the profile show it without a new login": {
+  "en": "A piece put on in the game shows at once in the gear list",
+  "de": "Ein angelegtes Stück erscheint sofort in der Ausrüstungsliste"
  }
 }

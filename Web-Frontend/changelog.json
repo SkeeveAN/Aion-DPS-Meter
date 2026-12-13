@@ -17,6 +17,13 @@
      "Backend"
     ],
     "date": "2026-12-13"
+   },
+   {
+    "text": "a piece put on in the game (a crafted weapon, for example) now replaces the old one in the gear list at once, so the gear calculator and the profile show it without a new login",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-13"
    }
   ]
  },
