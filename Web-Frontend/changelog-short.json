@@ -1098,5 +1098,9 @@
  "the designer button starts in the upper left corner by default, because the bag and the storage of the game sit lower right (a moved button keeps its place)": {
   "en": "Designer button starts in the upper left corner",
   "de": "Designer-Knopf startet standardmäßig oben links"
+ },
+ "the server libraries are updated to patched versions (database layer, static file server and others), the dependency audit is clean except for one validation library whose update is larger and follows later": {
+  "en": "Server libraries updated to patched versions",
+  "de": "Server-Bibliotheken auf gepatchte Versionen aktualisiert"
  }
 }
