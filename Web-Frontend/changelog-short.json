@@ -1094,5 +1094,9 @@
  "the designer button is easier to recognise in the game (a dark disc with a gold rim and a bigger symbol)": {
   "en": "Designer button easier to recognise in the game",
   "de": "Designer-Knopf im Spiel leichter zu erkennen"
+ },
+ "the designer button starts in the upper left corner by default, because the bag and the storage of the game sit lower right (a moved button keeps its place)": {
+  "en": "Designer button starts in the upper left corner",
+  "de": "Designer-Knopf startet standardmäßig oben links"
  }
 }

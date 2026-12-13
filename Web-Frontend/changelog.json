@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-13",
+  "items": [
+   {
+    "text": "the designer button starts in the upper left corner by default, because the bag and the storage of the game sit lower right (a moved button keeps its place)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-13"
+   }
+  ]
+ },
+ {
   "version": "2.11.1",
   "date": "2026-12-11",
   "items": [
