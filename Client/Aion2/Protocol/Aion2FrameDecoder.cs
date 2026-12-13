@@ -2792,6 +2792,7 @@ public sealed class Aion2FrameDecoder
         }
 
         Aion2Stock.NoteChange(frame, timestamp);
+        DecodeEquipmentChange(frame);
         Aion2Loot.NoteInventory(frame, timestamp);
         int itemId = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[13..]));
         if (Aion2Pets.PetOfSoulItem(itemId) is int pet)
@@ -3247,6 +3248,52 @@ public sealed class Aion2FrameDecoder
     /// </summary>
     private void DecodeEquipment(ReadOnlySpan<byte> frame)
     {
+        List<Aion2EquippedItem> items = ReadWornItems(frame);
+        if (items.Count > 0)
+        {
+            _entities.SetLocalEquipment(items.OrderBy(i => i.SlotIndex).ToList());
+        }
+    }
+
+    /// <summary>
+    /// A change of the worn gear: the game sends the new piece like a login entry inside an inventory change (0x1B56, container 11), when a piece is put on
+    /// (a crafted weapon replaces the old one, which goes back to the inventory in the same breath). The pieces found replace the ones of their slots; the
+    /// rest of the list stays. Without the login list there is nothing to change (a recording that starts later), the login frame brings it.
+    /// </summary>
+    private void DecodeEquipmentChange(ReadOnlySpan<byte> frame)
+    {
+        IReadOnlyList<Aion2EquippedItem> worn = _entities.LocalEquipment;
+        if (worn.Count < 8)
+        {
+            return;
+        }
+
+        List<Aion2EquippedItem> changed = ReadWornItems(frame);
+        if (changed.Count == 0)
+        {
+            return;
+        }
+
+        var bySlot = worn.ToDictionary(i => i.SlotIndex);
+        bool differs = false;
+        foreach (Aion2EquippedItem item in changed)
+        {
+            if (!bySlot.TryGetValue(item.SlotIndex, out Aion2EquippedItem? old) || old.ItemId != item.ItemId || old.Enchant != item.Enchant || old.Uid != item.Uid)
+            {
+                differs = true;
+            }
+
+            bySlot[item.SlotIndex] = item;
+        }
+
+        if (differs)
+        {
+            _entities.SetLocalEquipment(bySlot.Values.OrderBy(i => i.SlotIndex).ToList());
+        }
+    }
+
+    private List<Aion2EquippedItem> ReadWornItems(ReadOnlySpan<byte> frame)
+    {
         var items = new List<Aion2EquippedItem>();
         var seen = new HashSet<int>();
         for (int p = 2; p + 14 < frame.Length; p++)
@@ -3312,10 +3359,7 @@ public sealed class Aion2FrameDecoder
             items.Add(ItemWith(slot, itemId, enchant, details) with { Arcana = arcana, Uid = uid });
         }
 
-        if (items.Count > 0)
-        {
-            _entities.SetLocalEquipment(items.OrderBy(i => i.SlotIndex).ToList());
-        }
+        return items;
     }
 
     /// <summary>

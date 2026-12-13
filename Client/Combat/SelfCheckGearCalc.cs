@@ -65,7 +65,16 @@ public static class SelfCheckGearCalc
             && directory.LocalEquipment[0].Stats is { Count: 4 } after && after[3] is { StatId: 4, Value: 18 } && after[0].Value == 34 && !directory.ReplaceLocalItemStat(helmKey, 41, vitality);
         Console.WriteLine($"  -> a single changed line is read: {lineRead}; it takes the place of the old line and nothing else changes: {lineApplied}");
 
-        ok &= chances && bestGloves && chain && tiers && rolls && rated && wisdom && read && replaced && lineRead && lineApplied;
+        // a piece put on: the frame of 2026-12-13 14:27:06 (a crafted Splendent White Dragon Lord Greatsword goes on slot 1, container 11) replaces the weapon in the list, the rest stays
+        byte[] putOn = Convert.FromHexString("1B560101013304050000C00100B173900601000000000000000B0100000000044161687A000000000000000014000000000000000000000000007E000000010400000000000000000000000000000000000000000000000000000000353B030000001805010300000000000000000000000000041A01AA04000001001E0000008000450000009200FD020000041A010000000001000000000080000000000092000000000001109CA8000101109CA80000000000000007");
+        var worn = new Aion2EntityDirectory();
+        var wornList = Enumerable.Range(2, 9).Select(slot => new Aion2EquippedItem(slot, 210330053 + slot, 16)).Prepend(new Aion2EquippedItem(1, 110130051, 20)).ToList();
+        worn.SetLocalEquipment(wornList);
+        new Aion2.Protocol.Aion2FrameDecoder(Aion2.Protocol.Aion2Protocol.Load(), worn).Decode(putOn, new DateTime(2026, 12, 13, 13, 27, 6, DateTimeKind.Utc)).ToList();
+        bool swapped = worn.LocalEquipment.Count == 10 && worn.LocalEquipment.First(i => i.SlotIndex == 1).ItemId == 110130097 && worn.LocalEquipment.First(i => i.SlotIndex == 2).ItemId == 210330055 && worn.LocalEquipment.First(i => i.SlotIndex == 1).Stats is { Count: > 0 };
+        Console.WriteLine($"  -> a piece put on in the game replaces the one of its slot, the other slots stay: {swapped}");
+
+        ok &= chances && bestGloves && chain && tiers && rolls && rated && wisdom && read && replaced && lineRead && lineApplied && swapped;
         Console.WriteLine($"  -> {(ok ? "OK" : "FAILED")}");
         return ok;
     }
