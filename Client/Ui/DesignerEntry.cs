@@ -69,11 +69,11 @@ internal sealed class DesignerEntry : Window
         };
     }
 
-    /// <summary>The top left corner of the round button on the screen, as the player put it (or the lower right corner by default).</summary>
+    /// <summary>The top left corner of the round button on the screen, as the player put it (or the upper left corner by default).</summary>
     internal static Point FabPosition(MeterSettings s)
     {
         Rect area = WindowPlacement.Primary();
-        double left = s.DesignerButtonLeft ?? area.Right - Fab - Pad - 24, top = s.DesignerButtonTop ?? area.Bottom - Fab - Pad - 24;
+        double left = s.DesignerButtonLeft ?? area.Left + 24, top = s.DesignerButtonTop ?? area.Top + 24; // top left: the bag and the storage of the game are lower right
         return new Point(Math.Clamp(left, area.Left, Math.Max(area.Left, area.Right - Fab)), Math.Clamp(top, area.Top, Math.Max(area.Top, area.Bottom - Fab)));
     }
 
