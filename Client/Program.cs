@@ -4458,7 +4458,7 @@ internal static class Program
             foreach (var item in directory2.LocalEquipment)
             {
                 var info = Aion2.Protocol.Aion2ItemCatalog.Find(item.ItemId);
-                Console.WriteLine($"    slot {item.SlotIndex,2}: {info?.Name ?? item.ItemId.ToString()}{(item.Enchant > 0 ? " +" + item.Enchant : "")} (item level {info?.ItemLevel}, grade {info?.Grade}, tier {info?.Tier})");
+                Console.WriteLine($"    slot {item.SlotIndex,2}: {info?.Name ?? item.ItemId.ToString()}{(item.Enchant > 0 ? " +" + item.Enchant : "")} (item level {info?.ItemLevel}, grade {info?.Grade}, tier {info?.Tier}) lines {string.Join(" ", item.Stats?.Select(k => $"{k.StatId}={k.Value}") ?? Array.Empty<string>())} key {item.Uid:X}");
             }
 
             var skillNames = Aion2.Protocol.Aion2SkillNames.Load();

@@ -119,7 +119,7 @@ public sealed class GearCalcPage : Grid
     private void Poll(bool force = false)
     {
         List<GearChar> chars = LoadCharacters();
-        string signature = string.Join("|", chars.Select(c => $"{c.Name}:{string.Join(',', c.Pieces.Select(p => $"{p.SlotIndex}={p.ItemId}+{p.Enchant}/{p.Stats?.Count}/{p.Skills?.Count}"))}"));
+        string signature = string.Join("|", chars.Select(c => $"{c.Name}:{string.Join(',', c.Pieces.Select(p => $"{p.SlotIndex}={p.ItemId}+{p.Enchant}/{string.Join(' ', p.Stats?.Select(k => $"{k.StatId}:{k.Value}") ?? Array.Empty<string>())}/{p.Skills?.Count}"))}"));
         if (!force && signature == _signature)
         {
             return;

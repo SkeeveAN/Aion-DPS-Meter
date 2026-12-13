@@ -3278,7 +3278,11 @@ public sealed class Aion2FrameDecoder
         bool differs = false;
         foreach (Aion2EquippedItem item in changed)
         {
-            if (!bySlot.TryGetValue(item.SlotIndex, out Aion2EquippedItem? old) || old.ItemId != item.ItemId || old.Enchant != item.Enchant || old.Uid != item.Uid)
+            // the game also sends the whole piece again after a re-roll or a changed line (a new value in the rolled lines, the stones, the godstone)
+            if (!bySlot.TryGetValue(item.SlotIndex, out Aion2EquippedItem? old) || old.ItemId != item.ItemId || old.Enchant != item.Enchant || old.Uid != item.Uid
+                || old.GodstoneId != item.GodstoneId
+                || !(old.Stats ?? Array.Empty<Aion2RolledStat>()).SequenceEqual(item.Stats ?? Array.Empty<Aion2RolledStat>())
+                || !(old.Stones ?? Array.Empty<Aion2Stone>()).SequenceEqual(item.Stones ?? Array.Empty<Aion2Stone>()))
             {
                 differs = true;
             }
