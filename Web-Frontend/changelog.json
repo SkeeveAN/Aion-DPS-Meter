@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-13",
+  "items": [
+   {
+    "text": "a re-rolled line of a worn piece shows in the gear calculator and the profile at once: the gear page also notices changed values (not only a changed number of lines), and a piece sent again after a re-roll replaces the old lines, the purple extra line included",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-13"
+   }
+  ]
+ },
+ {
   "version": "2.11.2",
   "date": "2026-12-13",
   "items": [
