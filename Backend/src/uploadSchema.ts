@@ -80,7 +80,9 @@ export const participantSchema = z.object({
     .trim()
     .max(40)
     .optional()
-    .transform((value) => (value ? value : undefined)),
+    .transform((value) => (value ? value : undefined))
+    // zod 4 types a key behind a transform as required in the result; the trailing optional keeps it optional (an absent key stays absent)
+    .optional(),
   // Optional, Aion 2 only: what the client read about this character (see profile.ts).
   profile: profileSchema.optional(),
   // Mirrors the client's `_chatLogParser.Names.NameFor(id) == "You"` check -
