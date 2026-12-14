@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-14",
+  "items": [
+   {
+    "text": "the upload check of the server is moved to the new major version of its validation library (the last open point of the dependency audit); 7,960 stored real uploads give exactly the same result as before",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-14"
+   }
+  ]
+ },
+ {
   "version": "2.11.3",
   "date": "2026-12-13",
   "items": [

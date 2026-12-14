@@ -1110,5 +1110,9 @@
  "a re-rolled line of a worn piece shows in the gear calculator and the profile at once: the gear page also notices changed values (not only a changed number of lines), and a piece sent again after a re-roll replaces the old lines, the purple extra line included": {
   "en": "A re-rolled line shows in the gear calculator at once",
   "de": "Eine neu gewürfelte Zeile erscheint sofort im Gear-Rechner"
+ },
+ "the upload check of the server is moved to the new major version of its validation library (the last open point of the dependency audit); 7,960 stored real uploads give exactly the same result as before": {
+  "en": "Upload check moved to the new validation library version",
+  "de": "Upload-Prüfung auf neue Version der Prüf-Bibliothek umgestellt"
  }
 }
