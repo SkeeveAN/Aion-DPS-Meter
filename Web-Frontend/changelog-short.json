@@ -1119,5 +1119,5 @@
  "Overlay designer: every overlay has the gear (the loot, the dummy test, the hotkey list and the widgets such as Killed by too), with background, text opacity, colours and Remove in its panel": "Jedes Overlay hat das Zahnrad, „Ausblenden“ heißt „Entfernen“",
  "Overlay designer: the hint line says remove (and names the gear) in every language, as the Remove button does": "Designer-Hinweis sagt in allen Sprachen „entfernen“",
  "Daeva passes: the two new passes of 16 December (Pledge of Dawn and Feast of Plenty) are in the list, so the checklist shows all three, and the end of a pass is on the clock of the game in winter time too (08:00, not 09:00)": "Neue Daeva-Pässe in der Checkliste, Passende in Winterzeit",
- "Designer button: 46 pixels with a thin gold rim, the key centred in the circle below the symbol (the hotkey text of the player's language); the plus of the designer the same": "Designer-Knopf kleiner, schmaler Rand, Taste mittig im Kreis"
+ "Designer button: the key stands between the two lines of the slider symbol, in the middle of the 46 pixel circle (the hotkey text of the player's language); the plus of the designer has the same size": "Designer-Knopf: Taste mittig zwischen den Reglerstrichen"
 }
