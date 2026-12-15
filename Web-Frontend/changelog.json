@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-15",
+  "items": [
+   {
+    "text": "Daeva passes: the two new passes of 16 December (Pledge of Dawn and Feast of Plenty) are in the list, so the checklist shows all three, and the end of a pass is on the clock of the game in winter time too (08:00, not 09:00)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-15"
+   }
+  ]
+ },
+ {
   "version": "2.11.4",
   "date": "2026-12-15",
   "items": [
