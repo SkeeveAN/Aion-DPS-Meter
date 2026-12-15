@@ -14326,14 +14326,14 @@
   "Designer.Hint": {
     "en": "Drag overlays · corners = size · edges = width/height · gear or right-click = opacity, colour, remove",
     "de": "Overlays ziehen · Ecken = Größe · Kanten = Breite/Höhe · Zahnrad oder Rechtsklick = Deckkraft, Farbe, Entfernen",
-    "fr": "Glisser les overlays · coins = taille · bords = largeur/hauteur · clic droit = opacité, masquer",
-    "es": "Arrastra los overlays · esquinas = tamaño · bordes = ancho/alto · clic derecho = opacidad, ocultar",
-    "ru": "Перетаскивайте оверлеи · углы = размер · края = ширина/высота · правый клик = прозрачность, скрыть",
-    "zh": "拖动悬浮窗 · 角 = 大小 · 边 = 宽度/高度 · 右键 = 不透明度、隐藏",
-    "zh-TW": "拖曳浮層 · 角 = 大小 · 邊 = 寬度/高度 · 右鍵 = 不透明度、隱藏",
-    "pt": "Arrasta os overlays · cantos = tamanho · bordas = largura/altura · botão direito = opacidade, ocultar",
-    "ja": "オーバーレイをドラッグ · 角 = サイズ · 辺 = 幅/高さ · 右クリック = 不透明度、非表示",
-    "ko": "오버레이 드래그 · 모서리 = 크기 · 가장자리 = 너비/높이 · 오른쪽 클릭 = 불투명도, 숨기기"
+    "fr": "Glisser les overlays · coins = taille · bords = largeur/hauteur · engrenage ou clic droit = opacité, couleur, retirer",
+    "es": "Arrastra los overlays · esquinas = tamaño · bordes = ancho/alto · engranaje o clic derecho = opacidad, color, quitar",
+    "ru": "Перетаскивайте оверлеи · углы = размер · края = ширина/высота · шестерёнка или правый клик = прозрачность, цвет, убрать",
+    "zh": "拖动悬浮窗 · 角 = 大小 · 边 = 宽度/高度 · 齿轮或右键 = 不透明度、颜色、移除",
+    "zh-TW": "拖曳浮層 · 角 = 大小 · 邊 = 寬度/高度 · 齒輪或右鍵 = 不透明度、顏色、移除",
+    "pt": "Arrasta os overlays · cantos = tamanho · bordas = largura/altura · engrenagem ou botão direito = opacidade, cor, remover",
+    "ja": "オーバーレイをドラッグ · 角 = サイズ · 辺 = 幅/高さ · 歯車または右クリック = 不透明度、色、削除",
+    "ko": "오버레이 드래그 · 모서리 = 크기 · 가장자리 = 너비/높이 · 톱니바퀴 또는 오른쪽 클릭 = 불투명도, 색상, 제거"
   },
   "Designer.PetInfo": {
     "en": "Show pet info",
