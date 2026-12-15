@@ -1118,5 +1118,6 @@
  "Designer plus button: the list opens below the button when the button sits in the upper half of the screen (before it always opened upward and ran off the screen)": "Designer-Plus öffnet die Liste unten, wenn der Knopf oben sitzt",
  "Overlay designer: every overlay has the gear (the loot, the dummy test, the hotkey list and the widgets such as Killed by too), with background, text opacity, colours and Remove in its panel": "Jedes Overlay hat das Zahnrad, „Ausblenden“ heißt „Entfernen“",
  "Overlay designer: the hint line says remove (and names the gear) in every language, as the Remove button does": "Designer-Hinweis sagt in allen Sprachen „entfernen“",
- "Daeva passes: the two new passes of 16 December (Pledge of Dawn and Feast of Plenty) are in the list, so the checklist shows all three, and the end of a pass is on the clock of the game in winter time too (08:00, not 09:00)": "Neue Daeva-Pässe in der Checkliste, Passende in Winterzeit"
+ "Daeva passes: the two new passes of 16 December (Pledge of Dawn and Feast of Plenty) are in the list, so the checklist shows all three, and the end of a pass is on the clock of the game in winter time too (08:00, not 09:00)": "Neue Daeva-Pässe in der Checkliste, Passende in Winterzeit",
+ "Designer button: a quarter smaller (72 to 54 pixels, symbol and key label scaled with it), the plus of the designer the same": "Designer-Knopf ein Viertel kleiner"
 }
