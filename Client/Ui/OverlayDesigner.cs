@@ -989,7 +989,7 @@ internal sealed class DesignerPlus : Window
             Visibility = Visibility.Collapsed,
             HorizontalAlignment = HorizontalAlignment.Right,
         };
-        _fab = new TextBlock { Text = "+", FontSize = 20, FontWeight = FontWeights.SemiBold, Foreground = OverlayDesigner.Orange, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -3, 0, 0) };
+        _fab = new TextBlock { Text = "+", FontSize = 23, FontWeight = FontWeights.SemiBold, Foreground = OverlayDesigner.Orange, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -3, 0, 0) };
         var fab = new Border
         {
             Width = DesignerEntry.Fab,

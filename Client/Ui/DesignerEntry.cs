@@ -11,7 +11,7 @@ namespace AionDPS.Ui;
 /// </summary>
 internal sealed class DesignerEntry : Window
 {
-    public const double Fab = 40, Pad = 14;
+    public const double Fab = 46, Pad = 14;
 
     internal static readonly Brush Disc = new SolidColorBrush(Color.FromArgb(0xF2, 0x0F, 0x1C, 0x27));
 
@@ -50,26 +50,21 @@ internal sealed class DesignerEntry : Window
     /// <summary>The round face: the overlay symbol over the small key label. Shared with the "+" of the designer.</summary>
     internal static Border Face(TextBlock keys, bool hand)
     {
-        // a dark disc with a thin gold rim and a gold symbol (it stands out from the game and looks like the overlays' own buttons); the key stands on a small dark tab above the disc, as the Questlog's button has it
-        var icon = new TextBlock { Text = "\uE9E9", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 18, Foreground = OverlayDesigner.Orange, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        keys.FontSize = 8;
+        // a dark disc with a thin gold rim: the symbol and, centred below it, the key (the text of the hotkey in the player's language)
+        var icon = new TextBlock { Text = "\uE9E9", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 16, Foreground = OverlayDesigner.Orange, HorizontalAlignment = HorizontalAlignment.Center };
+        keys.FontSize = 7;
         keys.FontWeight = FontWeights.SemiBold;
         keys.Foreground = Brushes.White;
+        keys.HorizontalAlignment = HorizontalAlignment.Center;
+        keys.TextAlignment = TextAlignment.Center;
+        keys.Margin = new Thickness(0, 1, 0, 0);
         keys.Text = HotkeyBinding.Parse(MeterSettings.Load().HotkeyDesigner).ToString();
-        var tab = new Border
-        {
-            Child = keys, Background = Disc, CornerRadius = new CornerRadius(3), Padding = new Thickness(3, 0, 3, 1), Margin = new Thickness(0, -13, 0, 0),
-            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false,
-        };
-        // the tab is wider than the disc: it gets the width its text needs (a child of the grid would be cut to the disc)
-        tab.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        tab.Width = Math.Ceiling(tab.DesiredSize.Width);
-        var content = new Grid();
-        content.Children.Add(icon);
-        content.Children.Add(tab);
+        var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+        stack.Children.Add(icon);
+        stack.Children.Add(keys);
         return new Border
         {
-            Width = Fab, Height = Fab, CornerRadius = new CornerRadius(Fab / 2), Background = Disc, BorderBrush = OverlayDesigner.Orange, BorderThickness = new Thickness(1.5), Child = content,
+            Width = Fab, Height = Fab, CornerRadius = new CornerRadius(Fab / 2), Background = Disc, BorderBrush = OverlayDesigner.Orange, BorderThickness = new Thickness(1.5), Child = stack,
             Cursor = hand ? Cursors.Hand : Cursors.Arrow,
             Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 10, ShadowDepth = 2, Opacity = 0.55 },
         };
