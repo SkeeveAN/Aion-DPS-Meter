@@ -496,7 +496,7 @@ public static class ToolRender
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(28) };
         row.Children.Add(new Border { Margin = new Thickness(0, 0, 40, 0), Child = DesignerEntry.Face(new TextBlock(), hand: true) });
         var plus = DesignerEntry.Face(new TextBlock(), hand: true);
-        plus.Child = new TextBlock { Text = "+", FontSize = 34, FontWeight = FontWeights.SemiBold, Foreground = OverlayDesigner.Orange, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -4, 0, 0) };
+        plus.Child = new TextBlock { Text = "+", FontSize = 26, FontWeight = FontWeights.SemiBold, Foreground = OverlayDesigner.Orange, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -3, 0, 0) };
         row.Children.Add(plus);
         var root = new Border { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x24, 0x22, 0x1e)), Child = row };
         root.Measure(new Size(600, 300));

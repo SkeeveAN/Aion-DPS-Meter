@@ -11,7 +11,7 @@ namespace AionDPS.Ui;
 /// </summary>
 internal sealed class DesignerEntry : Window
 {
-    public const double Fab = 72, Pad = 14;
+    public const double Fab = 54, Pad = 14;
 
     internal static readonly Brush Disc = new SolidColorBrush(Color.FromArgb(0xF2, 0x0F, 0x1C, 0x27));
 
@@ -51,8 +51,8 @@ internal sealed class DesignerEntry : Window
     internal static Border Face(TextBlock keys, bool hand)
     {
         // a dark disc with a gold rim and a gold symbol (it stands out from the game and looks like the overlays\' own buttons), the key below the symbol
-        var icon = new TextBlock { Text = "\uE9E9", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 30, Foreground = OverlayDesigner.Orange, HorizontalAlignment = HorizontalAlignment.Center };
-        keys.FontSize = 10;
+        var icon = new TextBlock { Text = "\uE9E9", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 22, Foreground = OverlayDesigner.Orange, HorizontalAlignment = HorizontalAlignment.Center };
+        keys.FontSize = 7.5;
         keys.FontWeight = FontWeights.SemiBold;
         keys.Foreground = Brushes.White;
         keys.HorizontalAlignment = HorizontalAlignment.Center;
@@ -63,7 +63,7 @@ internal sealed class DesignerEntry : Window
         stack.Children.Add(keys);
         return new Border
         {
-            Width = Fab, Height = Fab, CornerRadius = new CornerRadius(Fab / 2), Background = Disc, BorderBrush = OverlayDesigner.Orange, BorderThickness = new Thickness(3), Child = stack,
+            Width = Fab, Height = Fab, CornerRadius = new CornerRadius(Fab / 2), Background = Disc, BorderBrush = OverlayDesigner.Orange, BorderThickness = new Thickness(2.5), Child = stack,
             Cursor = hand ? Cursors.Hand : Cursors.Arrow,
             Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 14, ShadowDepth = 3, Opacity = 0.55 },
         };
