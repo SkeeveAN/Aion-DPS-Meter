@@ -29,7 +29,6 @@ public abstract class MovableOverlay : Window
     private readonly Border _lock;
     private readonly TextBlock _lockGlyph;
     private readonly Border _eye;
-    private readonly Border _remove;
     private readonly Border _tools;
     private readonly Border _toolsHost;
     private const double ToolsHeight = 32;
@@ -41,9 +40,8 @@ public abstract class MovableOverlay : Window
     private void SetTools(bool visible)
     {
         Visibility shown = visible ? Visibility.Visible : Visibility.Collapsed;
-        _gear.Visibility = visible && OverlayDesigner.HasGear(Title) ? Visibility.Visible : Visibility.Collapsed; // an overlay with nothing to set has no gear
+        _gear.Visibility = shown; // every overlay has a gear: its panel sets background, text and colour, and removes the overlay
         _eye.Visibility = shown;
-        _remove.Visibility = visible && !OverlayDesigner.HasGear(Title) ? Visibility.Visible : Visibility.Collapsed; // without a gear its panel (and the remove in it) is not there
         _lock.Visibility = shown;
         _tools.Visibility = shown;
         if ((_toolsHost.Visibility == Visibility.Visible) != visible)
@@ -141,20 +139,6 @@ public abstract class MovableOverlay : Window
             ApplyLocked(OverlayDesigner.Active ? false : OverlayDesigner.GetLocked(Title));
             e.Handled = true;
         };
-        // the remove for an overlay without a gear (the gear's panel carries it for all the others): takes the overlay off the screen; it comes back with the "+"
-        _remove = new Border
-        {
-            Width = 19, Height = 19, CornerRadius = new CornerRadius(9.5), Margin = new Thickness(1), Cursor = Cursors.Hand,
-            Background = ToolGold, BorderBrush = ToolInk, BorderThickness = new Thickness(1.5),
-            ToolTip = LocalizationManager.Instance["Designer.Hide"],
-            Child = new TextBlock { Text = "\uE711", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 10, Foreground = ToolInk, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
-        };
-        _remove.MouseLeftButtonDown += (_, e) => e.Handled = true;
-        _remove.MouseLeftButtonUp += (_, e) =>
-        {
-            OverlayDesigner.Hide(Title);
-            e.Handled = true;
-        };
         var layer = new Grid();
         layer.Children.Add(stack);
         // the two buttons sit on a dark pill with a gold rim: they stand out from every ground (the game's bright or dark, the overlay's own colours)
@@ -162,7 +146,6 @@ public abstract class MovableOverlay : Window
         toolRow.Children.Add(_lock);
         toolRow.Children.Add(_eye);
         toolRow.Children.Add(_gear);
-        toolRow.Children.Add(_remove);
         _tools = new Border
         {
             Child = toolRow, CornerRadius = new CornerRadius(14), Padding = new Thickness(2), Margin = new Thickness(0, 0, 0, 2),
@@ -499,9 +482,8 @@ public abstract class MovableOverlay : Window
     /// <summary>For the pictures of the overlay designer: the window's content with the designer's eye and gear showing, taken out of the (never shown) window.</summary>
     internal FrameworkElement PictureContent()
     {
-        _gear.Visibility = OverlayDesigner.HasGear(Title) ? Visibility.Visible : Visibility.Collapsed;
+        _gear.Visibility = Visibility.Visible;
         _eye.Visibility = Visibility.Visible;
-        _remove.Visibility = OverlayDesigner.HasGear(Title) ? Visibility.Collapsed : Visibility.Visible;
         _tools.Visibility = Visibility.Visible;
         _toolsHost.Visibility = Visibility.Visible;
         _frame.BorderBrush = new SolidColorBrush(Color.FromRgb(0xFF, 0xBA, 0x42));
