@@ -1114,5 +1114,7 @@
  "the upload check of the server is moved to the new major version of its validation library (the last open point of the dependency audit); 7,960 stored real uploads give exactly the same result as before": {
   "en": "Upload check moved to the new validation library version",
   "de": "Upload-Prüfung auf neue Version der Prüf-Bibliothek umgestellt"
- }
+ },
+ "Designer plus button: the list opens below the button when the button sits in the upper half of the screen (before it always opened upward and ran off the screen)": "Designer-Plus öffnet die Liste unten, wenn der Knopf oben sitzt",
+ "Overlay designer: an overlay without a gear (loot, dummy test, hotkey list, the widgets) gets a round remove button next to its eye and lock, and the word \"Hide\" is \"Remove\" everywhere (German: Entfernen)": "Overlays ohne Zahnrad haben einen Entfernen-Knopf, „Ausblenden“ heißt jetzt „Entfernen“"
 }

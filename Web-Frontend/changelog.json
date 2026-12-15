@@ -1,7 +1,7 @@
 [
  {
   "version": "Unreleased",
-  "date": "2026-12-14",
+  "date": "2026-12-15",
   "items": [
    {
     "text": "the upload check of the server is moved to the new major version of its validation library (the last open point of the dependency audit); 7,960 stored real uploads give exactly the same result as before",
@@ -9,6 +9,20 @@
      "Backend"
     ],
     "date": "2026-12-14"
+   },
+   {
+    "text": "Designer plus button: the list opens below the button when the button sits in the upper half of the screen (before it always opened upward and ran off the screen)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-15"
+   },
+   {
+    "text": "Overlay designer: an overlay without a gear (loot, dummy test, hotkey list, the widgets) gets a round remove button next to its eye and lock, and the word \"Hide\" is \"Remove\" everywhere (German: Entfernen)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-15"
    }
   ]
  },
