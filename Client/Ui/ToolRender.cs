@@ -496,10 +496,12 @@ public static class ToolRender
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(28) };
         row.Children.Add(new Border { Margin = new Thickness(0, 0, 40, 0), Child = DesignerEntry.Face(new TextBlock(), hand: true) });
         var plus = DesignerEntry.Face(new TextBlock(), hand: true);
-        plus.Child = new TextBlock { Text = "+", FontSize = 26, FontWeight = FontWeights.SemiBold, Foreground = OverlayDesigner.Orange, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -3, 0, 0) };
+        plus.Child = new TextBlock { Text = "+", FontSize = 20, FontWeight = FontWeights.SemiBold, Foreground = OverlayDesigner.Orange, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -3, 0, 0) };
         row.Children.Add(plus);
-        var root = new Border { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x24, 0x22, 0x1e)), Child = row };
-        root.Measure(new Size(600, 300));
+        // AIONDPS_RENDER_SCALE: the picture magnified (to put it next to a screenshot taken on a high-resolution screen)
+        double scale = double.TryParse(Environment.GetEnvironmentVariable("AIONDPS_RENDER_SCALE"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double sc) && sc > 0 ? sc : 1.0;
+        var root = new Border { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x24, 0x22, 0x1e)), Child = row, LayoutTransform = new ScaleTransform(scale, scale) };
+        root.Measure(new Size(2000, 1000));
         root.Arrange(new Rect(0, 0, root.DesiredSize.Width, root.DesiredSize.Height));
         root.UpdateLayout();
         var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(root.DesiredSize.Width), (int)Math.Ceiling(root.DesiredSize.Height), 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
