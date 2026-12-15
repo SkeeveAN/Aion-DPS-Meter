@@ -50,18 +50,30 @@ internal sealed class DesignerEntry : Window
     /// <summary>The round face: the overlay symbol over the small key label. Shared with the "+" of the designer.</summary>
     internal static Border Face(TextBlock keys, bool hand)
     {
-        // a dark disc with a thin gold rim: the symbol and, centred below it, the key (the text of the hotkey in the player's language)
-        var icon = new TextBlock { Text = "\uE9E9", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 16, Foreground = OverlayDesigner.Orange, HorizontalAlignment = HorizontalAlignment.Center };
+        // a dark disc with a thin gold rim: the two sliders of the overlay symbol with the key (the hotkey text of the player's language) between their lines
+        static Grid Slider(bool knobRight)
+        {
+            var grid = new Grid { Width = 32, Height = 9, HorizontalAlignment = HorizontalAlignment.Center };
+            grid.Children.Add(new Border { Height = 1.5, Background = OverlayDesigner.Orange, VerticalAlignment = VerticalAlignment.Center, CornerRadius = new CornerRadius(1) });
+            grid.Children.Add(new Border
+            {
+                Width = 8, Height = 8, CornerRadius = new CornerRadius(4), Background = Disc, BorderBrush = OverlayDesigner.Orange, BorderThickness = new Thickness(1.5),
+                HorizontalAlignment = knobRight ? HorizontalAlignment.Right : HorizontalAlignment.Left, Margin = new Thickness(knobRight ? 0 : 6, 0, knobRight ? 6 : 0, 0), VerticalAlignment = VerticalAlignment.Center,
+            });
+            return grid;
+        }
+
         keys.FontSize = 7;
         keys.FontWeight = FontWeights.SemiBold;
         keys.Foreground = Brushes.White;
         keys.HorizontalAlignment = HorizontalAlignment.Center;
         keys.TextAlignment = TextAlignment.Center;
-        keys.Margin = new Thickness(0, 1, 0, 0);
+        keys.Margin = new Thickness(0, 1, 0, 1);
         keys.Text = HotkeyBinding.Parse(MeterSettings.Load().HotkeyDesigner).ToString();
         var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
-        stack.Children.Add(icon);
+        stack.Children.Add(Slider(knobRight: true));
         stack.Children.Add(keys);
+        stack.Children.Add(Slider(knobRight: false));
         return new Border
         {
             Width = Fab, Height = Fab, CornerRadius = new CornerRadius(Fab / 2), Background = Disc, BorderBrush = OverlayDesigner.Orange, BorderThickness = new Thickness(1.5), Child = stack,
