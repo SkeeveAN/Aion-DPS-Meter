@@ -1116,5 +1116,6 @@
   "de": "Upload-Prüfung auf neue Version der Prüf-Bibliothek umgestellt"
  },
  "Designer plus button: the list opens below the button when the button sits in the upper half of the screen (before it always opened upward and ran off the screen)": "Designer-Plus öffnet die Liste unten, wenn der Knopf oben sitzt",
- "Overlay designer: every overlay has the gear (the loot, the dummy test, the hotkey list and the widgets such as Killed by too), with background, text opacity, colours and Remove in its panel": "Jedes Overlay hat das Zahnrad, „Ausblenden“ heißt „Entfernen“"
+ "Overlay designer: every overlay has the gear (the loot, the dummy test, the hotkey list and the widgets such as Killed by too), with background, text opacity, colours and Remove in its panel": "Jedes Overlay hat das Zahnrad, „Ausblenden“ heißt „Entfernen“",
+ "Overlay designer: the hint line says remove (and names the gear) in every language, as the Remove button does": "Designer-Hinweis sagt in allen Sprachen „entfernen“"
 }
