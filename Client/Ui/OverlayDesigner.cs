@@ -955,6 +955,9 @@ internal sealed class DesignerPlus : Window
     private readonly TextBlock _fab;
     private readonly Action _refresh;
     private Point _anchor;
+    private StackPanel _root = new();
+    private Border _fabDisc = new();
+    private bool _listBelow;
 
     public DesignerPlus(Action refresh)
     {
@@ -1029,15 +1032,21 @@ internal sealed class DesignerPlus : Window
                 Point p = FabScreenPosition();
                 DesignerEntry.SavePosition(p.X, p.Y);
                 _anchor = new Point(p.X + DesignerEntry.Fab + DesignerEntry.Pad, p.Y + DesignerEntry.Fab + DesignerEntry.Pad);
+                if (_palette.Visibility == Visibility.Visible)
+                {
+                    Arrange();
+                }
+
                 return;
             }
 
             TogglePalette();
         };
-        var root = new StackPanel { Margin = new Thickness(14) };
-        root.Children.Add(_palette);
-        root.Children.Add(fab);
-        Content = root;
+        _fabDisc = fab;
+        _root = new StackPanel { Margin = new Thickness(14) };
+        _root.Children.Add(_palette);
+        _root.Children.Add(fab);
+        Content = _root;
         Point start = DesignerEntry.FabPosition(MeterSettings.Load());
         _anchor = new Point(start.X + DesignerEntry.Fab + DesignerEntry.Pad, start.Y + DesignerEntry.Fab + DesignerEntry.Pad);
         Loaded += (_, _) => Place();
@@ -1045,12 +1054,36 @@ internal sealed class DesignerPlus : Window
     }
 
     /// <summary>Where the round button is on the screen now (its window ends 14 below and right of it).</summary>
-    private Point FabScreenPosition() => new(Left + ActualWidth - DesignerEntry.Pad - DesignerEntry.Fab, Top + ActualHeight - DesignerEntry.Pad - DesignerEntry.Fab);
+    private Point FabScreenPosition() => new(Left + ActualWidth - DesignerEntry.Pad - DesignerEntry.Fab, _listBelow ? Top + DesignerEntry.Pad : Top + ActualHeight - DesignerEntry.Pad - DesignerEntry.Fab);
 
     private void Place()
     {
         Left = _anchor.X - ActualWidth;
-        Top = _anchor.Y - ActualHeight;
+        Top = _listBelow ? _anchor.Y - DesignerEntry.Fab - 2 * DesignerEntry.Pad : _anchor.Y - ActualHeight;
+    }
+
+    /// <summary>The list opens above the button; a button in the upper half of the screen opens it below (else it would run off the screen).</summary>
+    private void Arrange()
+    {
+        Rect area = WindowPlacement.Primary();
+        double fabTop = _anchor.Y - DesignerEntry.Fab - DesignerEntry.Pad;
+        _listBelow = fabTop + DesignerEntry.Fab / 2 < area.Top + area.Height / 2;
+        _root.Children.Clear();
+        if (_listBelow)
+        {
+            _palette.Margin = new Thickness(0, 10, 0, 0);
+            _root.Children.Add(_fabDisc);
+            _root.Children.Add(_palette);
+        }
+        else
+        {
+            _palette.Margin = new Thickness(0, 0, 0, 10);
+            _root.Children.Add(_palette);
+            _root.Children.Add(_fabDisc);
+        }
+
+        UpdateLayout();
+        Place();
     }
 
     /// <summary>For the picture of the designer: the palette of the plus opened.</summary>
@@ -1064,6 +1097,7 @@ internal sealed class DesignerPlus : Window
         if (open)
         {
             Fill();
+            Arrange();
         }
     }
 
