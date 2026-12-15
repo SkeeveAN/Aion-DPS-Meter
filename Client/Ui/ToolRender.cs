@@ -141,6 +141,21 @@ public static class ToolRender
                 break;
             }
 
+            case "designernogear":
+            {
+                // an overlay without a gear in the designer: lock, eye and the remove button instead of the gear
+                var overlay = new HotkeyOverlayWindow();
+                var content = overlay.PictureContent();
+                shown = new Border
+                {
+                    Padding = new Thickness(24), Background = new LinearGradientBrush(Color.FromRgb(0x3a, 0x4a, 0x3a), Color.FromRgb(0x24, 0x30, 0x40), 45),
+                    Child = new Border { Child = content, HorizontalAlignment = HorizontalAlignment.Left },
+                };
+                width = 0;
+                height = 0;
+                break;
+            }
+
             case "designeroverlay":
             {
                 // an overlay in the designer: its frame, the eye and the gear (the Skill Assist overlay with real buffs, on a game-like ground)

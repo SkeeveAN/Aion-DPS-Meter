@@ -14324,8 +14324,8 @@
     "ko": "격자"
   },
   "Designer.Hint": {
-    "en": "Drag overlays · corners = size · edges = width/height · gear or right-click = opacity, colour, hide",
-    "de": "Overlays ziehen · Ecken = Größe · Kanten = Breite/Höhe · Zahnrad oder Rechtsklick = Deckkraft, Farbe, Ausblenden",
+    "en": "Drag overlays · corners = size · edges = width/height · gear or right-click = opacity, colour, remove",
+    "de": "Overlays ziehen · Ecken = Größe · Kanten = Breite/Höhe · Zahnrad oder Rechtsklick = Deckkraft, Farbe, Entfernen",
     "fr": "Glisser les overlays · coins = taille · bords = largeur/hauteur · clic droit = opacité, masquer",
     "es": "Arrastra los overlays · esquinas = tamaño · bordes = ancho/alto · clic derecho = opacidad, ocultar",
     "ru": "Перетаскивайте оверлеи · углы = размер · края = ширина/высота · правый клик = прозрачность, скрыть",
@@ -14492,16 +14492,16 @@
     "ko": "초기화"
   },
   "Designer.Hide": {
-    "en": "Hide",
-    "de": "Ausblenden",
-    "fr": "Masquer",
-    "es": "Ocultar",
-    "ru": "Скрыть",
-    "zh": "隐藏",
-    "zh-TW": "隱藏",
-    "pt": "Ocultar",
-    "ja": "非表示",
-    "ko": "숨기기"
+    "en": "Remove",
+    "de": "Entfernen",
+    "fr": "Retirer",
+    "es": "Quitar",
+    "ru": "Убрать",
+    "zh": "移除",
+    "zh-TW": "移除",
+    "pt": "Remover",
+    "ja": "削除",
+    "ko": "제거"
   },
   "Settings.Hotkey.Designer": {
     "en": "Overlay designer on / off",
