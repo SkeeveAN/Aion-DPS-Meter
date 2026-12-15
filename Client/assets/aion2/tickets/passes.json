@@ -5,7 +5,7 @@
    "light": 10044,
    "dark": 20044,
    "limit": 50000,
-   "end": "2026-12-16T09:00",
+   "end": "2026-12-16T08:00",
    "names": {
     "light": {
      "en": "Dawn Legion",
@@ -73,7 +73,7 @@
    "light": 10046,
    "dark": 20046,
    "limit": 50000,
-   "end": "2027-03-10T09:00",
+   "end": "2027-03-10T08:00",
    "names": {
     "light": {
      "en": "New Tide",
@@ -102,7 +102,7 @@
    "light": 10047,
    "dark": 20047,
    "limit": 15000,
-   "end": "2026-12-02T09:00",
+   "end": "2026-12-02T08:00",
    "names": {
     "light": {
      "en": "Prelude to Flight",
@@ -123,6 +123,64 @@
      "pt": "Prelúdio da Ascensão",
      "ja": "飛翔の序章",
      "ko": "비상의 서막"
+    }
+   }
+  },
+  {
+   "ticket": 99000014,
+   "light": 10048,
+   "dark": 20048,
+   "limit": 15000,
+   "end": "2026-12-16T08:00",
+   "names": {
+    "light": {
+     "en": "Pledge of Dawn",
+     "de": "Schwur der Morgenröte",
+     "fr": "Serment du crépuscule",
+     "es": "Juramento de la Aurora",
+     "ru": "Обет зари",
+     "pt": "Juramento da Aurora",
+     "ja": "黎明の誓約",
+     "ko": "여명의 서약"
+    },
+    "dark": {
+     "en": "Pledge of Dawn",
+     "de": "Schwur der Morgenröte",
+     "fr": "Serment du crépuscule",
+     "es": "Juramento de la Aurora",
+     "ru": "Обет зари",
+     "pt": "Juramento da Aurora",
+     "ja": "黎明の誓約",
+     "ko": "여명의 서약"
+    }
+   }
+  },
+  {
+   "ticket": 99000015,
+   "light": 10049,
+   "dark": 20049,
+   "limit": 15000,
+   "end": "2026-12-16T08:00",
+   "names": {
+    "light": {
+     "en": "Bountiful Feast of Thanks",
+     "de": "Dankesfest der Fülle",
+     "fr": "Festival de l'abondance",
+     "es": "Festival de la Cosecha",
+     "ru": "Щедрая благодарность",
+     "pt": "Festival da Colheita",
+     "ja": "豊穣の感謝祭",
+     "ko": "풍요의 감사제"
+    },
+    "dark": {
+     "en": "Bountiful Feast of Thanks",
+     "de": "Dankesfest der Fülle",
+     "fr": "Festival de l'abondance",
+     "es": "Festival de la Cosecha",
+     "ru": "Щедрая благодарность",
+     "pt": "Festival da Colheita",
+     "ja": "豊穣の感謝祭",
+     "ko": "풍요의 감사제"
     }
    }
   }

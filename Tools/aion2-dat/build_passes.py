@@ -3,7 +3,7 @@
 Usage:  python3 build_passes.py <BattlePassGroup.json (decoded table)> <l10n dir (extract_l10n.py output)> <out.json> [first_id]
 
 One entry per pass of the Elyos side (ids 10xxx) with its Asmodian twin (20xxx): the id of the entry in the pass frame 0x24e3 for both sides,
-the weekly experience limit, the end (on the clock the game shows, 16:00 UTC = 09:00) and the names in every language from the game's own text.
+the weekly experience limit, the end (on the clock the game shows: US west coast time, 16:00 UTC = 09:00 in summer and 08:00 in winter) and the names in every language from the game's own text.
 The ticket id (99000010 + position) is the id of our own ticket that holds the reading; the first two keep the ids they always had.
 Levels: only where the cost of the levels is known (see Aion2Tickets.PassLevelOf); the others show the experience in total.
 Run this after every client patch (new passes show up in BattlePassGroup) and publish the file; clients take it without a release.
@@ -11,6 +11,7 @@ Run this after every client patch (new passes show up in BattlePassGroup) and pu
 import datetime
 import json
 import sys
+import zoneinfo
 
 table_path, l10n_dir, out = sys.argv[1:4]
 first_id = int(sys.argv[4]) if len(sys.argv) > 4 else 10044
@@ -25,7 +26,9 @@ by_id = {r["ID"]["Value"]: r for r in rows}
 
 def end_clock(row):
     utc = datetime.datetime(1, 1, 1) + datetime.timedelta(microseconds=row["EndTime"]["Ticks"] // 10)
-    return (utc - datetime.timedelta(hours=7)).strftime("%Y-%m-%dT%H:%M")
+    # the game shows the time of the US west coast: 7 hours behind in summer time, 8 in winter (Dec 16 2026 16:00 UTC = 08:00)
+    local = utc.replace(tzinfo=datetime.timezone.utc).astimezone(zoneinfo.ZoneInfo("America/Los_Angeles"))
+    return local.strftime("%Y-%m-%dT%H:%M")
 
 def names(row):
     key = "String_" + row["Title"]["Key"] + "_body"
