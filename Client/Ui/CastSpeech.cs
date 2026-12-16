@@ -159,13 +159,20 @@ public sealed class CastSpeech
             bool known;
             lock (_gate)
             {
-                known = !_said.Add(row.Key);
+                known = _said.Contains(row.Key);
             }
 
             // a cast seen only after it ended (the setting was just switched on, or the game window just came forward) is stale
             if (known || row.ElapsedMs > row.CastMs || Sentence(settings, row.Name, row.AtYou, row.All, row.Lethal, words, place) is not { } sentence)
             {
                 continue;
+            }
+
+            // Only a cast that gets a sentence counts as said: one that is not meant yet (aimed at someone else, its area not known) is looked at again
+            // on the next tick, when the game has told more about it.
+            lock (_gate)
+            {
+                _said.Add(row.Key);
             }
 
             fresh.Add(sentence);
@@ -179,7 +186,9 @@ public sealed class CastSpeech
 
         if (fresh.Count > 0)
         {
-            Speak(string.Join(". ", fresh), settings.SpeechVoiceId, volume, AudioOutput.DeviceId);
+            string text = string.Join(". ", fresh);
+            Log($"say ({volume:0.##}): {text}");
+            Speak(text, settings.SpeechVoiceId, volume, AudioOutput.DeviceId);
         }
     }
 
@@ -201,6 +210,7 @@ public sealed class CastSpeech
                 if (mine != Volatile.Read(ref _latest))
                 {
                     stream.Dispose();
+                    Log($"dropped (a newer text came while it was made): {text}");
                     return; // a newer text came while this one was made
                 }
 
@@ -226,8 +236,33 @@ public sealed class CastSpeech
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 // no voice or no audio device: the meter goes on without the announcement
+                Log($"failed ({ex.GetType().Name}: {ex.Message}): {text}");
             }
         });
+    }
+
+    private static readonly object LogGate = new();
+
+    /// <summary>What was said, what was dropped and why a voice failed, in speech.log of the data folder (kept to the last ~200 KB), for a report of "nothing was announced".</summary>
+    private static void Log(string line)
+    {
+        try
+        {
+            string path = System.IO.Path.Combine(MeterSettings.DataDirectory, "speech.log");
+            lock (LogGate)
+            {
+                if (System.IO.File.Exists(path) && new System.IO.FileInfo(path).Length > 200_000)
+                {
+                    System.IO.File.WriteAllText(path, "");
+                }
+
+                System.IO.File.AppendAllText(path, $"{DateTime.Now:HH:mm:ss.fff} {line}{Environment.NewLine}");
+            }
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            // the log is only a help
+        }
     }
 
     private sealed class Playing(MediaPlayer player, MediaSource source, IDisposable stream) : IDisposable
