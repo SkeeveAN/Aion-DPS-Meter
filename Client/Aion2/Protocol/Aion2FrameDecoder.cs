@@ -1561,7 +1561,16 @@ public sealed class Aion2FrameDecoder
             }
         }
 
-        p += 3;
+        // The patch of 16 December 2026 (client 2.0.16) put two more bytes in front of the NPC id (before: type, type, flag; now five
+        // bytes). The NPC table decides when both readings are possible; an id neither reading knows is read the new way.
+        int npcOld = frame.Length >= p + 3 + 4 ? unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 3)..])) : 0;
+        int npcNew = frame.Length >= p + 5 + 4 ? unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 5)..])) : 0;
+        p += npcNew != 0 && (Aion2Npcs.Knows(npcNew) || !Aion2Npcs.Knows(npcOld)) ? 5 : 3;
+        if (frame.Length < p + 7)
+        {
+            return;
+        }
+
         int npcId = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[p..]));
         _entities.NoteSpawned(unchecked((int)entityId));
         _entities.RegisterNpc(unchecked((int)entityId), npcId);

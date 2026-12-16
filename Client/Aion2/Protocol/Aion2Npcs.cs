@@ -47,6 +47,9 @@ public static class Aion2Npcs
         return new HashSet<int>();
     }
 
+    /// <summary>True when the table lists this NPC id (used to tell the two layouts of a spawn frame apart).</summary>
+    public static bool Knows(int npcId) => (_table ??= Load()).ContainsKey(npcId);
+
     /// <summary>The monster's name in a language, else English; null when the NPC id is unknown.</summary>
     public static string? NameOf(int npcId, string language)
     {
