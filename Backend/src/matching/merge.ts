@@ -141,7 +141,7 @@ export function modeFromNpcId(bossId: number, npcId: number, bossLevel?: number)
     .where(eq(bosses.id, bossId))
     .get();
   if (row?.category === "transcendence") {
-    return TRANSCENDENCE_STEPS[row.slug ?? ""]?.[Math.floor(npcId / 1000)] ?? "";
+    return TRANSCENDENCE_STEPS_BY_ID[row.slug ?? ""]?.[npcId] ?? TRANSCENDENCE_STEPS[row.slug ?? ""]?.[Math.floor(npcId / 1000)] ?? "";
   }
   if (row?.category === "ascension") {
     return (bossLevel !== undefined ? ASCENSION_STEP_BY_LEVEL[bossLevel] : undefined) ?? ASCENSION_STEP_BY_NPC[npcId] ?? "";
@@ -184,6 +184,15 @@ const TRANSCENDENCE_STEPS: Readonly<Record<string, Readonly<Record<number, strin
   // Deus Research Base stage 3 is 2343, not 2360 as the +20 pattern guessed: Gelcos 2343616 and Nazmun 2343615 (9.68 M HP each, confirmed by the player
   // 2026-10-14, 1.337 x over stage 2). Stage 4 is 2346 (Atiel 2346601, run by the player 2026-10-25).
   "deus-research-base": { 2320: "1", 2340: "2", 2343: "3", 2346: "4" },
+};
+
+/**
+ * Transcendence step by exact NPC id, for an instance whose ids do not differ by their first four digits. Submerged Life Temple: its three bosses have ten
+ * "grades" each (Submerged Emon 2300000 = grade 2, 2300015 = grade 3, 2300030 = grade 4 ... in steps of 15; Deep Sea Pydeon and Singing Ellyde +1 / +2). Stage 2 of
+ * season 2 spawns grade 3 (Emon 2300015, level 76, run by the player 2026-12-16); stages 1 and 3 are probably grades 2 and 4 (levels 73 and 79) but not confirmed yet.
+ */
+const TRANSCENDENCE_STEPS_BY_ID: Readonly<Record<string, Readonly<Record<number, string>>>> = {
+  "submerged-life-temple": { 2300015: "2", 2300016: "2", 2300017: "2" },
 };
 
 /** The boss a payload names when it is on file (by NPC id, else by name), without creating anything; null for one nobody has catalogued. */
