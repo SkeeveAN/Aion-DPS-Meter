@@ -2698,10 +2698,33 @@ async function nightmarePane(list) {
   };
   const layerOne = entries.filter((e) => !isLayerTwo(e.instance.name));
   const layerTwo = entries.filter((e) => isLayerTwo(e.instance.name));
-  const trees = [buildTree(layerOne)];
+  const treeOne = buildTree(layerOne);
+  const trees = [];
   if (layerTwo.length > 0) {
-    trees.unshift(el("h3", { className: "ip-layer", textContent: t("nm.layer1") }));
-    trees.push(el("h3", { className: "ip-layer", textContent: t("nm.layer2") }), buildTree(layerTwo));
+    // Two buttons on top (Layer I / Layer II), one tree at a time.
+    const treeTwo = buildTree(layerTwo);
+    const tabOne = el("button", { type: "button", className: "ip-tab", textContent: t("nm.layer1") });
+    const tabTwo = el("button", { type: "button", className: "ip-tab", textContent: t("nm.layer2") });
+    const show = (two) => {
+      treeOne.hidden = two;
+      treeTwo.hidden = !two;
+      tabOne.setAttribute("aria-pressed", String(!two));
+      tabTwo.setAttribute("aria-pressed", String(two));
+      const list = two ? layerTwo : layerOne;
+      const first = list.find((x) => x.boss);
+      const tree = two ? treeTwo : treeOne;
+      if (first) {
+        select(first, tree.querySelector(".ip-node"));
+      }
+    };
+    tabOne.addEventListener("click", () => show(false));
+    tabTwo.addEventListener("click", () => show(true));
+    trees.push(el("div", { className: "ip-tabs ip-layer-tabs" }, [tabOne, tabTwo]), treeOne, treeTwo);
+    treeTwo.hidden = true;
+    tabOne.setAttribute("aria-pressed", "true");
+    tabTwo.setAttribute("aria-pressed", "false");
+  } else {
+    trees.push(treeOne);
   }
   const tree = el("div", { className: "ip-trees" }, trees);
   if (nodes.length > 0) {
