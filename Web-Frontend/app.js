@@ -2612,9 +2612,29 @@ function variantCardsPane(list) {
   return el("div", { className: "ip-grid" }, variantGroups(list).map((g) => instanceFactCard(g.lead, { chips: g.members.length > 1 ? g.members.map((m) => variantLabel(variantInfo(m).mode)) : [], label: g.lead.category === "expedition" ? displayName({ name: baseInstanceName(g.lead), nameEn: baseInstanceName(g.lead) }) : undefined, noStage: true })));
 }
 
+// Season 2 (16 December 2026): Arkanis and Deus have stages 1-2, the Submerged Life Temple 1-3.
+const TRANSCENDENCE_STAGES = { "shattered-arkanis": ["1", "2"], "deus-research-base": ["1", "2"], "submerged-life-temple": ["1", "2", "3"] };
+
 function modeCardsPane(list, category) {
-  const chips = CATEGORY_MODE_LIST[category].map(modeLabel);
-  return el("div", { className: "ip-grid" }, list.map((i) => instanceFactCard(i, { chips })));
+  const grid = (season) => el("div", { className: "ip-grid" }, list.map((i) => instanceFactCard(i, { chips: ((category === "transcendence" && season === 2 && TRANSCENDENCE_STAGES[i.slug]) || CATEGORY_MODE_LIST[category]).map(modeLabel) })));
+  if (category !== "transcendence") {
+    return grid(2);
+  }
+  // Transcendence changed with season 2: two buttons (Season 1 / Season 2) like the Nightmare layers.
+  const one = grid(1);
+  const two = grid(2);
+  const tabOne = el("button", { type: "button", className: "ip-tab", textContent: t("season.label", { n: 1 }) });
+  const tabTwo = el("button", { type: "button", className: "ip-tab", textContent: t("season.label", { n: 2 }) });
+  const show = (second) => {
+    one.hidden = second;
+    two.hidden = !second;
+    tabOne.setAttribute("aria-pressed", String(!second));
+    tabTwo.setAttribute("aria-pressed", String(second));
+  };
+  tabOne.addEventListener("click", () => show(false));
+  tabTwo.addEventListener("click", () => show(true));
+  show(true);
+  return el("div", {}, [el("div", { className: "ip-tabs ip-layer-tabs" }, [tabOne, tabTwo]), one, two]);
 }
 
 async function nightmarePane(list) {

@@ -32,6 +32,7 @@ export default {
   "encounter.partialLabel": "Partial fight · boss HP seen",
   "encounter.partialBadge": "Partial",
   "encounter.partialBadgeTip": "Partial fight: the recorder joined late. Not a kill, not ranked.",
+  "season.label": "Season {n}",
   "season.badge1": "S1",
   "season.badge2": "S2",
   "season.tip1": "Season 1: run from before the season 2 patch of 16 December 2026 (skills and their damage changed a lot with it).",

@@ -32,6 +32,7 @@ export default {
   "encounter.partialLabel": "Luta parcial · PV do chefe vistos",
   "encounter.partialBadge": "Parcial",
   "encounter.partialBadgeTip": "Luta parcial: o gravador entrou tarde. Não é um abate, não entra no ranking.",
+  "season.label": "Temporada {n}",
   "season.badge1": "S1",
   "season.badge2": "S2",
   "season.tip1": "Temporada 1: combate de antes do patch da temporada 2 de 16 de dezembro de 2026 (as habilidades e o seu dano mudaram muito).",

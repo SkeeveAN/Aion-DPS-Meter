@@ -32,6 +32,7 @@ export default {
   "encounter.partialLabel": "不完整戰鬥 · 已見首領生命",
   "encounter.partialBadge": "不完整",
   "encounter.partialBadgeTip": "不完整戰鬥：記錄者中途加入。不算擊殺，不計入排名。",
+  "season.label": "賽季 {n}",
   "season.badge1": "S1",
   "season.badge2": "S2",
   "season.tip1": "第1賽季：2026年12月16日第2賽季更新之前的紀錄（技能及其傷害有很大變化）。",

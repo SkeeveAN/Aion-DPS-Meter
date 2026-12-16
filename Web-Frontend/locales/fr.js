@@ -32,6 +32,7 @@ export default {
   "encounter.partialLabel": "Combat partiel · PV du boss vus",
   "encounter.partialBadge": "Partiel",
   "encounter.partialBadgeTip": "Combat partiel : l'enregistreur est arrivé en retard. Pas un kill, non classé.",
+  "season.label": "Saison {n}",
   "season.badge1": "S1",
   "season.badge2": "S2",
   "season.tip1": "Saison 1 : combat d'avant le patch de la saison 2 du 16 décembre 2026 (les compétences et leurs dégâts ont beaucoup changé).",

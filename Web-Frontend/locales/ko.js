@@ -32,6 +32,7 @@ export default {
   "encounter.partialLabel": "부분 전투 · 확인한 보스 HP",
   "encounter.partialBadge": "부분",
   "encounter.partialBadgeTip": "부분 전투: 기록자가 늦게 합류했습니다. 처치로 인정되지 않으며 순위에 반영되지 않습니다.",
+  "season.label": "시즌 {n}",
   "season.badge1": "S1",
   "season.badge2": "S2",
   "season.tip1": "시즌 1: 2026년 12월 16일 시즌 2 패치 이전의 기록 (스킬과 피해량이 크게 바뀌었습니다).",

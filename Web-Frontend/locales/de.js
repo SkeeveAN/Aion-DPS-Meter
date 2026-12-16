@@ -32,6 +32,7 @@ export default {
   "encounter.partialLabel": "Teilkampf · gesehene Boss-LP",
   "encounter.partialBadge": "Teilkampf",
   "encounter.partialBadgeTip": "Teilkampf: Der Aufzeichner kam spät dazu. Kein Kill, nicht gewertet.",
+  "season.label": "Season {n}",
   "season.badge1": "S1",
   "season.badge2": "S2",
   "season.tip1": "Season 1: Run von vor dem Season-2-Patch vom 16. Dezember 2026 (Skills und ihr Schaden haben sich damit stark verändert).",

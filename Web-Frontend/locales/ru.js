@@ -32,6 +32,7 @@ export default {
   "encounter.partialLabel": "Неполный бой · виденное HP босса",
   "encounter.partialBadge": "Неполный",
   "encounter.partialBadgeTip": "Неполный бой: записывающий присоединился поздно. Не убийство, не в рейтинге.",
+  "season.label": "Сезон {n}",
   "season.badge1": "S1",
   "season.badge2": "S2",
   "season.tip1": "Сезон 1: бой до патча сезона 2 от 16 декабря 2026 (умения и их урон сильно изменились).",

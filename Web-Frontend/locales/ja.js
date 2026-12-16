@@ -32,6 +32,7 @@ export default {
   "encounter.partialLabel": "部分的な戦闘 · 確認したボスHP",
   "encounter.partialBadge": "部分",
   "encounter.partialBadgeTip": "部分的な戦闘：記録者が途中参加。討伐扱いではなく、ランキング対象外。",
+  "season.label": "シーズン {n}",
   "season.badge1": "S1",
   "season.badge2": "S2",
   "season.tip1": "シーズン1：2026年12月16日のシーズン2パッチ前の記録（スキルとそのダメージが大きく変わりました）。",

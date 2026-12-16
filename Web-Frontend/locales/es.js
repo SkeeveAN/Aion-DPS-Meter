@@ -32,6 +32,7 @@ export default {
   "encounter.partialLabel": "Combate parcial · PV del jefe vistos",
   "encounter.partialBadge": "Parcial",
   "encounter.partialBadgeTip": "Combate parcial: el grabador llegó tarde. No es una muerte, no puntúa.",
+  "season.label": "Temporada {n}",
   "season.badge1": "S1",
   "season.badge2": "S2",
   "season.tip1": "Temporada 1: combate anterior al parche de la temporada 2 del 16 de diciembre de 2026 (las habilidades y su daño cambiaron mucho).",
