@@ -43,14 +43,29 @@ def name(code, key):
     return texts[code].get(key)
 
 sets = {}
-for number in ("001", "002"):
-    sets[number] = {
-        "name": {c: name(c, f"String_STR_ARCANA_A_SET_{number}_body") for c in locales},
-        "effects": [
-            {"pieces": pieces, "text": {c: name(c, f"SkillAbnormalString_SkillAbnormalString_{key}_desc_effect") for c in locales}}
-            for pieces, key in ((2, f"4000{int(number) * 2 - 1}011"), (4, f"4000{int(number) * 2}011"))
-        ],
-    }
+ABN = "SkillAbnormalString_SkillAbnormalString_{}_desc_{}"
+
+
+def abnormal_key(set_name_en: str, pieces: int):
+    """The SkillAbnormalString number of a set's 2 or 4 piece effect, found by its English title ("Punishing Overture [4 Set]"): the numbering
+    of the effects does not follow the numbering of the sets (Pure Blood, set 004, comes before Frenzy, set 003)."""
+    wanted = f"{set_name_en} [{pieces} Set]"
+    for key, value in texts["en"].items():
+        if value == wanted and key.startswith("SkillAbnormalString_SkillAbnormalString_") and key.endswith("_desc_name"):
+            return key.split("_")[2]
+    return None
+
+
+for number in ("001", "002", "003", "004", "005", "006", "007"):
+    en_name = name("en", f"String_STR_ARCANA_A_SET_{number}_body")
+    if not en_name:
+        continue
+    effects = []
+    for pieces in (2, 4):
+        key = abnormal_key(en_name, pieces)
+        if key:
+            effects.append({"pieces": pieces, "text": {c: name(c, ABN.format(key, "effect")) for c in locales}})
+    sets[number] = {"name": {c: name(c, f"String_STR_ARCANA_A_SET_{number}_body") for c in locales}, "effects": effects}
 
 json.dump({"expPerLevel": caps, "sets": sets}, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(caps)

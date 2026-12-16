@@ -58,7 +58,7 @@
      "text": {
       "de": "Angriffskraft (PvE) +150: Bei LP ≥ 70 %",
       "en": "+150 PvE Attack when HP is 70% or more",
-      "es": "Aumento de Ataque JcE en 150 cuando los Puntos de Vida están al 70% o más",
+      "es": "Aumento de Ataque JcE en 150 cuando los Puntos de Vida están al 70 % o más",
       "fr": "Augmente l'ATQ JcE de 150 si les PV sont à 70 % ou plus.",
       "ja": "HPが70%以上の時にPvE攻撃力150増加",
       "ko": "생명력이 70% 이상일 때 PVE 공격력 150 증가",
@@ -83,10 +83,10 @@
     {
      "pieces": 2,
      "text": {
-      "de": "Stellt 1.500 MP wieder her, wenn die MP 20 % oder weniger betragen [Abklingzeit 30 Sek.]",
+      "de": "Stellt 1.500 MP wieder her, wenn die MP 20 % oder weniger betragen [Abklingzeit 30 Sek.]",
       "en": "Restores 1,500 MP when MP is 20% or less [Cooldown: 30s]",
       "es": "Recupera 1500 Puntos de Maná cuando los Puntos de Maná están al 20 % o menos [Tiempo de Enfriamiento de 30 s]",
-      "fr": "Régénère 1 500 PM si les PM sont inférieurs à 20 % [Temps de recharge : 30 s]",
+      "fr": "Régénère 1 500 PM si les PM sont inférieurs ou égaux à 20 % [Temps de recharge : 30 s]",
       "ja": "MPが20%以下の時にMPを1,500回復[回復の再発動制限時間30秒]",
       "ko": "정신력이 20% 이하일 때 정신력 1500 회복 [재발동 제한 시간 30초]",
       "pt": "Recupera 1.500 PM quando o PM estiver em 20% ou menos [Tempo de Recarga: 30s]",
@@ -98,12 +98,212 @@
      "text": {
       "de": "Verteidigung (PvE) +1000: Bei MP ≥ 50 %",
       "en": "+1,000 PvE Defense when MP is 50% or more",
-      "es": "Aumento de Defensa JcE en 1000 cuando los Puntos de Maná están al 50% o más",
+      "es": "Aumento de Defensa JcE en 1000 cuando los Puntos de Maná están al 50 % o más",
       "fr": "Augmente la DÉF JcE de 1 000 si les PM sont à 50 % ou plus.",
       "ja": "MPが50%以上の時にPvE防御力1,000増加",
       "ko": "정신력이 50% 이상일 때 PVE 방어력 1000 증가",
       "pt": "+1.000 de Defesa em JvA quando PM estiver em 50% ou mais",
       "ru": "ЗЩТ в PvE +1000 при ОМ 50% и выше"
+     }
+    }
+   ]
+  },
+  "003": {
+   "name": {
+    "de": "Toberei",
+    "en": "Frenzy",
+    "es": "Furor",
+    "fr": "Frénésie",
+    "ja": "狂奔",
+    "ko": "광분",
+    "pt": "Furor",
+    "ru": "Буйство"
+   },
+   "effects": [
+    {
+     "pieces": 2,
+     "text": {
+      "de": "Angriffskraft (PvE) +50",
+      "en": "+50 PvE Attack",
+      "es": "Aumento de Ataque JcE en 50",
+      "fr": "ATQ JcE +50",
+      "ja": "PvE攻撃力50増加",
+      "ko": "PVE 공격력 50 증가",
+      "pt": "+50 de Ataque em JvA",
+      "ru": "АТК в PvE +50"
+     }
+    },
+    {
+     "pieces": 4,
+     "text": {
+      "de": "Schadensverstärkung (Boss) +5 %, Schadensresistenz (Boss) +10 %: Bei LP ≤ 70 %",
+      "en": "+5% Boss Damage Boost, +10% Boss Damage Tolerance when HP is 70% or less",
+      "es": "Amplificación de Daño de Jefe 5 %, Aumento de Tolerancia a Daño de Jefe en un 10 % cuando los Puntos de Vida están al 70 % o menos",
+      "fr": "Boost de DGT aux boss 5 %, Tolérance aux DGT de boss +10 % si PV à 70 % ou moins",
+      "ja": "ボス ダメージ増幅5%、HPが70%以下の時にボス ダメージ耐性10%増加",
+      "ko": "보스 피해 증폭 5%, 생명력이 70% 이하일 때 보스 피해 내성 10% 증가",
+      "pt": "5% de Amplificação de Dano contra Chefe e +10% de Tolerância a Dano contra Chefe quando PV estiver em 70% ou menos",
+      "ru": "Увеличение урона по боссу +5%, при оз 70% и ниже стойкость к урону от босса +10%"
+     }
+    }
+   ]
+  },
+  "004": {
+   "name": {
+    "de": "Unverdorbenes Blut",
+    "en": "Pure Blood",
+    "es": "Sangre pura",
+    "fr": "Sang pur",
+    "ja": "純粋な血",
+    "ko": "순수한 피",
+    "pt": "Sangue Puro",
+    "ru": "Чистая кровь"
+   },
+   "effects": [
+    {
+     "pieces": 2,
+     "text": {
+      "de": "Verteidigung (PvE) +500",
+      "en": "+500 PvE Defense",
+      "es": "Aumenta 500 de la Defensa JcE",
+      "fr": "DÉF JcE +500",
+      "ja": "PvE防御力500増加",
+      "ko": "PVE 방어력 500 증가",
+      "pt": "+500 de Defesa em JvA",
+      "ru": "ЗЩТ в PvE +500"
+     }
+    },
+    {
+     "pieces": 4,
+     "text": {
+      "de": "Krit.-Schadensverstärkung +5 %, Verteidigung +1000: Bei LP ≤ 70 %",
+      "en": "+5% Critical Damage Boost, +1,000 Defense when HP is 70% or less",
+      "es": "Amplificación de Daño Crítico 5 %, y Aumento de Defensa en 1000 cuando los Puntos de Vida están al 70 % o menos",
+      "fr": "Booste les DGT CRIT de 5 % et si les PV sont à 70 % ou moins, augmente la DÉF de 1 000.",
+      "ja": "クリティカル ダメージ増幅5%、HPが70%以下の時に防御力1,000増加",
+      "ko": "치명타 피해 증폭 5%, 생명력이 70% 이하일 때 방어력 1000 증가",
+      "pt": "5% de Amplificação de Dano Crítico e +1.000 de Defesa quando PV estiver em 70% ou menos",
+      "ru": "Усиление крит. урона +5%, при ОЗ 70% и ниже ЗЩТ +1000"
+     }
+    }
+   ]
+  },
+  "005": {
+   "name": {
+    "de": "Bestrafende Ouvertüre",
+    "en": "Punishing Overture",
+    "es": "Obertura del castigo",
+    "fr": "Ouverture punitive",
+    "ja": "懲罰の序曲",
+    "ko": "징벌 서곡",
+    "pt": "Prelúdio da Punição",
+    "ru": "Карающая прелюдия"
+   },
+   "effects": [
+    {
+     "pieces": 2,
+     "text": {
+      "de": "Schadensresistenz (PvE) +5 %",
+      "en": "+5% PvE Damage Tolerance",
+      "es": "Aumento de Tolerancia a Daño JcE en un 5 %",
+      "fr": "Tolérance aux DGT JcE +5 %",
+      "ja": "PvEダメージ耐性5%増加",
+      "ko": "PVE 피해 내성 5% 증가",
+      "pt": "+5% de Tolerância a Dano em JvA",
+      "ru": "Стойкость к урону в PvE +5%"
+     }
+    },
+    {
+     "pieces": 4,
+     "text": {
+      "de": "Angriffskraft (PvE) +100, Schadensverstärkung (Boss) +5 % bei mindestens 70 % LP",
+      "en": "+100 PvE Attack, +5% Boss Damage Boost when HP is 70% or more",
+      "es": "Aumento de Ataque JcE en 100, Aumento de Amplificación de Daño de Jefe en un 5 % cuando los Puntos de Vida están al 70 % o más",
+      "fr": "ATQ JcE +100, Boost de DGT contre les boss +5 % lorsque les PV sont à 70 % ou plus",
+      "ja": "PvE攻撃力100増加、HPが70%以上の時にボス ダメージ増幅5%増加",
+      "ko": "PVE 공격력 100 증가, 생명력이 70% 이상일 때 보스 피해 증폭 5% 증가",
+      "pt": "+100 de Ataque em JvA, +5% de Amplificação de Dano de Chefe quando o PV estiver em 70% ou mais",
+      "ru": "АТК PvE +100, усиление урона босса +5%, если ОЗ 70% или выше"
+     }
+    }
+   ]
+  },
+  "006": {
+   "name": {
+    "de": "Geschützte Seele",
+    "en": "Protected Soul",
+    "es": "Alma protegida",
+    "fr": "Âme protégée",
+    "ja": "守護される魂",
+    "ko": "수호받는 영혼",
+    "pt": "Alma Protegida",
+    "ru": "Защищенная душа"
+   },
+   "effects": [
+    {
+     "pieces": 2,
+     "text": {
+      "de": "+5 % Regeneration",
+      "en": "+5% Restoration",
+      "es": "+5 % de recuperación",
+      "fr": "Restauration +5 %",
+      "ja": "再生5%増加",
+      "ko": "재생 5% 증가",
+      "pt": "+5% de Regeneração",
+      "ru": "Восстановление +5%"
+     }
+    },
+    {
+     "pieces": 4,
+     "text": {
+      "de": "Widerstand (Statuseffekte) +10 %, erzeugt bei höchstens 30 % LP einen Schutzschild, der 10.000 Schaden absorbiert, für 5 Sek. [Erneute Auslösung frühestens nach: 2 Min.]",
+      "en": "+10% Status Effect Resist, grants a Protective Shield that blocks 10,000 damage for 5s when HP is 30% or less [Cooldown: 2min]",
+      "es": "Aumento de Resistencia a Efectos de Estado un 10 %, otorga una Barrera que bloquea 10 000 de daño durante 5 s cuando los Puntos de Vida están al 30 % o menos [Tiempo de enfriamiento: 2 min]",
+      "fr": "RÉS aux altérations d'état +10 %, crée un bouclier protecteur qui bloque 10 000 DGT pendant 5 s lorsque les PV sont inférieurs ou égaux à 30 % [Temps de recharge : 2 min]",
+      "ja": "状態異常抵抗10%増加、HPが30%以下の時に5秒間、10,000のダメージを防ぐバリア生成[再発動制限時間2分]",
+      "ko": "상태이상 저항 10% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]",
+      "pt": "+10% de Resistência a Alteração de Estado. Quando o PV estiver em 30% ou menos, cria um Escudo Protetivo que bloqueia 10.000 de dano durante 5s [Tempo de Recarga: 2min]",
+      "ru": "Сопротивление негативным эффектам +10%, создает защитную оболочку, которая блокирует 10 000 урона на 5 сек., если показатель ОЗ составляет 30% или меньше [Время перезарядки: 2 мин.]"
+     }
+    }
+   ]
+  },
+  "007": {
+   "name": {
+    "de": "Unbeugsame Hingabe",
+    "en": "Indomitable Dedication",
+    "es": "Dedicación indomable",
+    "fr": "Dévouement indomptable",
+    "ja": "不屈の執念",
+    "ko": "불굴의 집념",
+    "pt": "Dedicação Indomável",
+    "ru": "Неукротимая преданность"
+   },
+   "effects": [
+    {
+     "pieces": 2,
+     "text": {
+      "de": "Schadensresistenz (PvP) +5 %",
+      "en": "+5% PvP Damage Tolerance",
+      "es": "Aumento de Tolerancia a Daño JcJ en un 5 %",
+      "fr": "Tolérance aux DGT JcJ +5 %",
+      "ja": "PvPダメージ耐性5%増加",
+      "ko": "PVP 피해 내성 5% 증가",
+      "pt": "+5% de Tolerância a Dano em JvJ",
+      "ru": "Стойкость к урону в PvP +5%"
+     }
+    },
+    {
+     "pieces": 4,
+     "text": {
+      "de": "Schadensresistenz (PvP) +50 %, Krit.-Widerstand +1.000 für 5 Sek. bei Betäubung, K. o., Luftbann, Greifen, Einfrieren oder Furcht [Erneute Auslösung frühestens nach: 2 Min. 30 Sek.]",
+      "en": "+50% PvP Damage Tolerance for 5s when afflicted with Stun, Knockdown, Airborne, Grab, Frost, or Fear, +1,000 Critical Hit Resist [Cooldown: 2min 30s]",
+      "es": "Al recibir un ataque con Aturdimiento, Derribo, Atadura Aérea, Agarre, Congelación o Terror, la Tolerancia a Daño JcJ aumenta un 50 %, Resistencia Crítica aumenta en 1000 durante 5 s. [Tiempo de Enfriamiento de 2 min 30 s]",
+      "fr": "Tolérance aux DGT JcJ +50 % et RÉS aux CRIT +1 000 pendant 5 s en cas d'Étourdissement, de Renversement, d'Entrave aérienne, de Grappin, de gel ou de Terreur [Temps de recharge : 2 min 30 s]",
+      "ja": "気絶、転倒、空中束縛、掴み、氷結、恐怖効果を受けた時に5秒間、PvPダメージ耐性50%、クリティカル抵抗1,000増加[再発動制限時間2分30秒]",
+      "ko": "기절, 넘어짐, 공중 속박, 잡기, 빙결, 공포 효과 피격 시 5초 동안 PVP 피해 내성 50%, 치명타 저항 1,000 증가 [재발동 제한 시간 2분30초]",
+      "pt": "+50% de Tolerância a Dano em JvJ por 5s ao ficar em estado de Atordoamento, Derrubada, Contenção Aérea, Agarrão, Congelamento ou Terror, +1000 de Resistência a Acerto Crítico [Tempo de Recarga: 2m30s]",
+      "ru": "Сопротивление крит. ударам +1000, стойкость к урону в PvP +50% на 5 с при получении эффектов Оглушение, Сбивание с ног, Воздушные оковы, захват, Заморозка или Ужас [Время перезарядки: 2 мин. 30 сек.]"
      }
     }
    ]
