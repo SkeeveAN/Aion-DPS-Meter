@@ -2462,6 +2462,286 @@
 "2301038": {
 "name": "Eternal Ludra",
 "instance": "Abyssal Forge: Ludra (Easy)"
+},
+"2980120": {
+"name": "Mutated Ulgorn",
+"instance": "Blades Hideout (Layer II)"
+},
+"2980121": {
+"name": "Mutated Ulgorn",
+"instance": "Blades Hideout (Layer II)"
+},
+"2980122": {
+"name": "Mutated Ulgorn",
+"instance": "Blades Hideout (Layer II)"
+},
+"2980123": {
+"name": "Mutated Ulgorn",
+"instance": "Blades Hideout (Layer II)"
+},
+"2980124": {
+"name": "Mutated Ulgorn",
+"instance": "Blades Hideout (Layer II)"
+},
+"2980125": {
+"name": "Mutated Ulgorn",
+"instance": "Blades Hideout (Layer II)"
+},
+"2980126": {
+"name": "Mutated Ulgorn",
+"instance": "Blades Hideout (Layer II)"
+},
+"2980127": {
+"name": "Mutated Ulgorn",
+"instance": "Blades Hideout (Layer II)"
+},
+"2980128": {
+"name": "Mutated Ulgorn",
+"instance": "Blades Hideout (Layer II)"
+},
+"2980129": {
+"name": "Mutated Ulgorn",
+"instance": "Blades Hideout (Layer II)"
+},
+"2980160": {
+"name": "Soulreaper Rathman",
+"instance": "Collapsed Oracle (Layer II)"
+},
+"2980161": {
+"name": "Soulreaper Rathman",
+"instance": "Collapsed Oracle (Layer II)"
+},
+"2980162": {
+"name": "Soulreaper Rathman",
+"instance": "Collapsed Oracle (Layer II)"
+},
+"2980163": {
+"name": "Soulreaper Rathman",
+"instance": "Collapsed Oracle (Layer II)"
+},
+"2980164": {
+"name": "Soulreaper Rathman",
+"instance": "Collapsed Oracle (Layer II)"
+},
+"2980165": {
+"name": "Soulreaper Rathman",
+"instance": "Collapsed Oracle (Layer II)"
+},
+"2980166": {
+"name": "Soulreaper Rathman",
+"instance": "Collapsed Oracle (Layer II)"
+},
+"2980167": {
+"name": "Soulreaper Rathman",
+"instance": "Collapsed Oracle (Layer II)"
+},
+"2980168": {
+"name": "Soulreaper Rathman",
+"instance": "Collapsed Oracle (Layer II)"
+},
+"2980169": {
+"name": "Soulreaper Rathman",
+"instance": "Collapsed Oracle (Layer II)"
+},
+"2980070": {
+"name": "Sharp Aulak",
+"instance": "Aullaeu Altar (Layer II)"
+},
+"2980071": {
+"name": "Sharp Aulak",
+"instance": "Aullaeu Altar (Layer II)"
+},
+"2980072": {
+"name": "Sharp Aulak",
+"instance": "Aullaeu Altar (Layer II)"
+},
+"2980073": {
+"name": "Sharp Aulak",
+"instance": "Aullaeu Altar (Layer II)"
+},
+"2980074": {
+"name": "Sharp Aulak",
+"instance": "Aullaeu Altar (Layer II)"
+},
+"2980075": {
+"name": "Sharp Aulak",
+"instance": "Aullaeu Altar (Layer II)"
+},
+"2980076": {
+"name": "Sharp Aulak",
+"instance": "Aullaeu Altar (Layer II)"
+},
+"2980077": {
+"name": "Sharp Aulak",
+"instance": "Aullaeu Altar (Layer II)"
+},
+"2980078": {
+"name": "Sharp Aulak",
+"instance": "Aullaeu Altar (Layer II)"
+},
+"2980079": {
+"name": "Sharp Aulak",
+"instance": "Aullaeu Altar (Layer II)"
+},
+"2980010": {
+"name": "Sealed Sura",
+"instance": "Coastal Cave (Layer II)"
+},
+"2980011": {
+"name": "Sealed Sura",
+"instance": "Coastal Cave (Layer II)"
+},
+"2980012": {
+"name": "Sealed Sura",
+"instance": "Coastal Cave (Layer II)"
+},
+"2980013": {
+"name": "Sealed Sura",
+"instance": "Coastal Cave (Layer II)"
+},
+"2980014": {
+"name": "Sealed Sura",
+"instance": "Coastal Cave (Layer II)"
+},
+"2980015": {
+"name": "Sealed Sura",
+"instance": "Coastal Cave (Layer II)"
+},
+"2980016": {
+"name": "Sealed Sura",
+"instance": "Coastal Cave (Layer II)"
+},
+"2980017": {
+"name": "Sealed Sura",
+"instance": "Coastal Cave (Layer II)"
+},
+"2980018": {
+"name": "Sealed Sura",
+"instance": "Coastal Cave (Layer II)"
+},
+"2980019": {
+"name": "Sealed Sura",
+"instance": "Coastal Cave (Layer II)"
+},
+"2980140": {
+"name": "Enraged Reda",
+"instance": "Illusion Hideout (Layer II)"
+},
+"2980141": {
+"name": "Enraged Reda",
+"instance": "Illusion Hideout (Layer II)"
+},
+"2980142": {
+"name": "Enraged Reda",
+"instance": "Illusion Hideout (Layer II)"
+},
+"2980143": {
+"name": "Enraged Reda",
+"instance": "Illusion Hideout (Layer II)"
+},
+"2980144": {
+"name": "Enraged Reda",
+"instance": "Illusion Hideout (Layer II)"
+},
+"2980145": {
+"name": "Enraged Reda",
+"instance": "Illusion Hideout (Layer II)"
+},
+"2980146": {
+"name": "Enraged Reda",
+"instance": "Illusion Hideout (Layer II)"
+},
+"2980147": {
+"name": "Enraged Reda",
+"instance": "Illusion Hideout (Layer II)"
+},
+"2980148": {
+"name": "Enraged Reda",
+"instance": "Illusion Hideout (Layer II)"
+},
+"2980149": {
+"name": "Enraged Reda",
+"instance": "Illusion Hideout (Layer II)"
+},
+"2980180": {
+"name": "Warden Santras",
+"instance": "Dranactus Underkeep (Layer II)"
+},
+"2980181": {
+"name": "Warden Santras",
+"instance": "Dranactus Underkeep (Layer II)"
+},
+"2980182": {
+"name": "Warden Santras",
+"instance": "Dranactus Underkeep (Layer II)"
+},
+"2980183": {
+"name": "Warden Santras",
+"instance": "Dranactus Underkeep (Layer II)"
+},
+"2980184": {
+"name": "Warden Santras",
+"instance": "Dranactus Underkeep (Layer II)"
+},
+"2980185": {
+"name": "Warden Santras",
+"instance": "Dranactus Underkeep (Layer II)"
+},
+"2980186": {
+"name": "Warden Santras",
+"instance": "Dranactus Underkeep (Layer II)"
+},
+"2980187": {
+"name": "Warden Santras",
+"instance": "Dranactus Underkeep (Layer II)"
+},
+"2980188": {
+"name": "Warden Santras",
+"instance": "Dranactus Underkeep (Layer II)"
+},
+"2980189": {
+"name": "Warden Santras",
+"instance": "Dranactus Underkeep (Layer II)"
+},
+"2980130": {
+"name": "Kaisinel's Illusion",
+"instance": "Ardus Shrine (Layer II)"
+},
+"2980131": {
+"name": "Kaisinel's Illusion",
+"instance": "Ardus Shrine (Layer II)"
+},
+"2980132": {
+"name": "Kaisinel's Illusion",
+"instance": "Ardus Shrine (Layer II)"
+},
+"2980133": {
+"name": "Kaisinel's Illusion",
+"instance": "Ardus Shrine (Layer II)"
+},
+"2980134": {
+"name": "Kaisinel's Illusion",
+"instance": "Ardus Shrine (Layer II)"
+},
+"2980135": {
+"name": "Kaisinel's Illusion",
+"instance": "Ardus Shrine (Layer II)"
+},
+"2980136": {
+"name": "Kaisinel's Illusion",
+"instance": "Ardus Shrine (Layer II)"
+},
+"2980137": {
+"name": "Kaisinel's Illusion",
+"instance": "Ardus Shrine (Layer II)"
+},
+"2980138": {
+"name": "Kaisinel's Illusion",
+"instance": "Ardus Shrine (Layer II)"
+},
+"2980139": {
+"name": "Kaisinel's Illusion",
+"instance": "Ardus Shrine (Layer II)"
 }
 }
 }
