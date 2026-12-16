@@ -189,10 +189,12 @@ const TRANSCENDENCE_STEPS: Readonly<Record<string, Readonly<Record<number, strin
 /**
  * Transcendence step by exact NPC id, for an instance whose ids do not differ by their first four digits. Submerged Life Temple: its three bosses have ten
  * "grades" each (Submerged Emon 2300000 = grade 2, 2300015 = grade 3, 2300030 = grade 4 ... in steps of 15; Deep Sea Pydeon and Singing Ellyde +1 / +2). Stage 2 of
- * season 2 spawns grade 3 (Emon 2300015, level 76, run by the player 2026-12-16); stages 1 and 3 are probably grades 2 and 4 (levels 73 and 79) but not confirmed yet.
+ * season 2 spawns grade 3 (Emon 2300015, level 76, run by the player 2026-12-16); stages 1 and 3 are grades 2 and 4 (levels 73 and 79), inferred from the client data (see the map below), not yet seen in a run.
  */
 const TRANSCENDENCE_STEPS_BY_ID: Readonly<Record<string, Readonly<Record<number, string>>>> = {
-  "submerged-life-temple": { 2300015: "2", 2300016: "2", 2300017: "2" },
+  // Stage 2 = grade 3 (confirmed 2026-12-16). The client data holds four grades (1: 2301501-3, level 68; 2: 2300000-2, level 73; 3: 2300015-7, level 76; 4: 2300030-2, level 79)
+  // and the season offers three stages, so stage 1 = grade 2 and stage 3 = grade 4 (inferred: grade 1 would put the confirmed stage 2 on grade 2); grade 1 is not used.
+  "submerged-life-temple": { 2300000: "1", 2300001: "1", 2300002: "1", 2300015: "2", 2300016: "2", 2300017: "2", 2300030: "3", 2300031: "3", 2300032: "3" },
 };
 
 /** The boss a payload names when it is on file (by NPC id, else by name), without creating anything; null for one nobody has catalogued. */
