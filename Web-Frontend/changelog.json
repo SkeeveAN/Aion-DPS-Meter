@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-16",
+  "items": [
+   {
+    "text": "Season marker: every run shows S1 (recorded before the patch of 16 December 2026) or S2 (since), with a tip in all ten languages, in the run lists, the best lists, the player's runs, the comparison and the run page; the rankings still count all runs together",
+    "areas": [
+     "Website"
+    ],
+    "date": "2026-12-16"
+   }
+  ]
+ },
+ {
   "version": "2.11.5",
   "date": "2026-12-15",
   "items": [
