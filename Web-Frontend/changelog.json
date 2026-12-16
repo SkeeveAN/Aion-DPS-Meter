@@ -39,6 +39,14 @@
      "Website"
     ],
     "date": "2026-12-16"
+   },
+   {
+    "text": "Nightmare Layer II (Dream Layer II): the client's boss table now knows the bosses of all seven Layer II instances, so their fights are recognised as boss fights and uploaded (before, they were not listed at all)",
+    "areas": [
+     "Client",
+     "Website"
+    ],
+    "date": "2026-12-16"
    }
   ]
  },
