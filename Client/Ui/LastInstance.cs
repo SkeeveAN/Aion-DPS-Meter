@@ -76,11 +76,13 @@ public sealed class LastInstanceStore
         Changed?.Invoke();
     }
 
-    /// <summary>The upload of a boss fight answered with its number: the fight that started nearest to <paramref name="startedAt"/> (within a minute) gets the link.</summary>
+    /// <summary>The upload of a boss fight answered with its number: the fight that started nearest to <paramref name="startedAt"/> (within five minutes) gets the link.</summary>
     public void SetEncounterId(DateTime startedAt, long id)
     {
-        BossSnapshot? match = Bosses.OrderBy(b => Math.Abs((b.Start - startedAt).TotalSeconds)).FirstOrDefault();
-        if (match is null || Math.Abs((match.Start - startedAt).TotalSeconds) > 60)
+        // the upload names its start in UTC, the card holds the time of the first hit as the meter read it (local time): both in UTC, or the link never found its boss
+        DateTime wanted = startedAt.ToUniversalTime();
+        BossSnapshot? match = Bosses.OrderBy(b => Math.Abs((b.Start.ToUniversalTime() - wanted).TotalSeconds)).FirstOrDefault();
+        if (match is null || Math.Abs((match.Start.ToUniversalTime() - wanted).TotalSeconds) > 300)
         {
             return;
         }
