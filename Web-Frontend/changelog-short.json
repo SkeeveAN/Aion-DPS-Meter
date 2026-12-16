@@ -1136,5 +1136,6 @@
  "Daeva pass rewards per level (free and paid track) of all global passes read from the game data": "Daeva-Pass: Belohnungen pro Stufe ausgelesen",
  "Monsters were no longer named after the patch of 16 December 2026: its spawn frames carry two more bytes before the NPC id, now read in both layouts, so targets, bosses and the world boss damage estimate work again": "Monsternamen und Boss-Erkennung nach dem Patch repariert",
  "Submerged Life Temple: fights against the bosses of stage 2 (Submerged Emon 2300015) are sorted into Stage 2": "Lebenstempel: Stufe 2 wird erkannt",
- "Voice announcements: a boss cast that was not meant at first sight (aimed at someone else, its area not known yet) is looked at again on the next tick instead of being given up, and speech.log in the data folder records what was said, dropped or failed": "Sprachausgabe: Casts werden erneut geprüft, neues Protokoll speech.log"
+ "Voice announcements: a boss cast that was not meant at first sight (aimed at someone else, its area not known yet) is looked at again on the next tick instead of being given up, and speech.log in the data folder records what was said, dropped or failed": "Sprachausgabe: Casts werden erneut geprüft, neues Protokoll speech.log",
+ "Voice announcements and cast bar: the casts of a boss's copies (Singing Ellyde's clones carry her name and use her skills) count as boss casts, which more than doubled the announced casts on the Submerged Life Temple recording": "Ansagen: Skills von Boss-Klonen werden mit angesagt"
 }
