@@ -79,3 +79,13 @@ test("status for the meter icon: running while one is live, the latest start gro
   assert.deepEqual(statusOf(merged, Date.parse("2026-10-20T00:00:00Z")).running, false);
   assert.deepEqual(statusOf([], Date.now()), { running: false, latest: null, endsAt: null });
 });
+
+test("December notice: the period comes from 'PST: ... to ...', and a '30 m' row is a row", () => {
+  const html = "<p>Hello Daevas,</p><p>With Season 2 brawling its way into Atreia, you will have the opportunity to earn in-game rewards by watching participating AION 2 Twitch streams during the event period.</p><p>You can claim and check the progress of ongoing Twitch Drops here.</p><p>\u25a0 Event Schedule</p><p>PST: December 16, 2026 (Wed) at 09:00 to January 5, 2027 (Tue) at 23:59</p><p>CET: December 16, 2026 (Wed) at 18:00 to January 6, 2027 (Wed) at 08:59</p><p>\u25a0 Event Details</p><p>All Channels</p><p>Watch Time</p><p>Reward</p><p>Qty</p><p>30 m</p><p>Resurrection Spiritstone (Bound)</p><p>x15</p><p>1 hr</p><p>Customization Voucher (Bound)</p><p>x3</p><p>2 hr</p><p>Appearance Change Voucher (7 Days) (Bound)</p><p>x1</p><p>4 hr</p><p>Soul Codex: Reset (Bound)</p><p>x6</p><p>6 hr</p><p>Odyle Energy (Bound)</p><p>x8</p><p>8 hr</p><p>Sync Stone (Bound)</p><p>x3</p><p>10 hr</p><p>Frosty Snowman (Shoulder)</p><p>x1</p><p>Check out our Twitch Drops FAQ for more details.</p><p>\u25a0 Important Note:</p><p>\u2022 Claim the Twitch Drops from your inventory before January 19, 2027 at 23:59 PST / January 20, 2027 at 08:59 CET.</p>";
+  const { campaigns } = parseDropsNotice(html, "d", "2026-12-16T15:30:00.000Z", "Twitch Drops: December 16 to January 5 (PST)");
+  assert.equal(campaigns.length, 1);
+  assert.equal(campaigns[0].startAt, "2026-12-16T17:00:00.000Z");
+  assert.equal(campaigns[0].endAt, "2027-01-06T07:59:00.000Z");
+  assert.deepEqual(campaigns[0].rewards[0], { minutes: 30, name: "Resurrection Spiritstone (Bound)", qty: 15 });
+  assert.equal(campaigns[0].rewards.length, 7);
+});

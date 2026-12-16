@@ -413,5 +413,31 @@
    "ru": "Камень гармонии (уникальный)"
   },
   "icon": "images/twitch-drops/sync-stone.png"
+ },
+ "sync stone": {
+  "names": {
+   "en": "Sync Stone",
+   "de": "Konsonanzstein",
+   "es": "Piedra de afinación",
+   "fr": "Pierre d'harmonisation",
+   "ja": "調律石",
+   "ko": "조율석",
+   "pt": "Pedra de Sintonização",
+   "ru": "Камень гармонии"
+  },
+  "icon": "images/twitch-drops/sync-stone.png"
+ },
+ "frosty snowman": {
+  "names": {
+   "en": "Frosty Snowman (Shoulder)",
+   "de": "Schneeflocken-Schneemann (Schulter)",
+   "es": "Muñeco de nieve de copo blanco (hombro)",
+   "fr": "Bonhomme de neige flocon blanc (Épaule)",
+   "ja": "白い雪だるま(肩)",
+   "ko": "흰 눈송이 눈사람 (어깨)",
+   "pt": "Boneco de Neve Floco Branco (Ombro)",
+   "ru": "Снеговик в клетчатом шарфе (плечо)"
+  },
+  "icon": "images/twitch-drops/frosty-snowman.png"
  }
 }

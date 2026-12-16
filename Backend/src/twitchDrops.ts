@@ -85,8 +85,10 @@ function parseDayRange(text: string, year: number): { from: [number, number]; to
   return { from: [monthOf(m[1]), Number(m[2])], to: [m2, Number(m[4])] };
 }
 
-const ROW = /(\d+)\s*(minutes?|mins?|hours?|hrs?)\s+(.+?)\s+x\s?([\d,]+)(?!\d)(?!\s*\()/gi;
+const ROW = /(\d+)\s*(minutes?|mins?|m|hours?|hrs?)\s+(.+?)\s+x\s?([\d,]+)(?!\d)(?!\s*\()/gi;
 const HEADER = /(?:\d+\s*\.\s*)?(?:\[[^\]]+\]\s*)?(?:All\s+)?Channels\s*(?::|(?=Watch Time))/gi; // newer notices write "All Channels" with no colon
+// the newest layout: "PST: December 16, 2026 (Wed) at 09:00 to January 5, 2027 (Tue) at 23:59 CET: ..."
+const SCHEDULE_TO = /Event Schedule\s*(P[DS]T)\s*:\s*(.*?)\s+to\s+(.*?)\s+CET\b/i;
 const SCHEDULE = /Event Schedule\s*(?:PDT\/PST|PST\/PDT|PT)?\s*:?\s*(.*?)\s+-\s+(.*?)(?:\s+CET\b|\s+■|$)/i;
 
 /** All campaigns in one notice. The tables are free text, so this is strict about what counts as a row and returns nothing rather than guesses. */
@@ -98,8 +100,10 @@ export function parseDropsNotice(html: string, noticeId: string, postedAt: strin
 
   // Notices since the Halloween drops give the period once under "Event Schedule" ("PDT/PST: <start> - <end>") instead of per table.
   const schedule = SCHEDULE.exec(flat);
-  const scheduleStart = schedule ? parseDateTime(schedule[1]) : null;
-  const scheduleEnd = schedule ? parseDateTime(schedule[2]) : null;
+  const scheduleTo = SCHEDULE_TO.exec(flat);
+  const withZone = (text: string, zone: string) => parseDateTime(`${text.replace(/\s*\([A-Za-z]+\)/, "")} ${zone}`);
+  const scheduleStart = scheduleTo ? withZone(scheduleTo[2], scheduleTo[1]) : schedule ? parseDateTime(schedule[1]) : null;
+  const scheduleEnd = scheduleTo ? withZone(scheduleTo[3], scheduleTo[1]) : schedule ? parseDateTime(schedule[2]) : null;
   // "Global Halloween Twitch Drops: October 28 - November 3 PT" -> "Halloween"
   const titleName = title.replace(/:.*$/, "").replace(/^Global\s+/i, "").replace(/\s*Twitch Drops\s*/i, " ").trim();
 
