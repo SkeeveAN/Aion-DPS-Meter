@@ -70,6 +70,13 @@
      "Website"
     ],
     "date": "2026-12-16"
+   },
+   {
+    "text": "Ascension Rite: hide the two instances that are not in any season rotation (Forgotten Repository, Chamber of the Dead)",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-16"
    }
   ]
  },
