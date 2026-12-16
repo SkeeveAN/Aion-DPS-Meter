@@ -610,7 +610,7 @@ function buildRecentActivitySection(rows) {
       el("span", { className: "hp-run-mid" }, [
         el("b", {}, [
           displayName({ name: r.bossName, nameEn: r.bossNameEn }),
-          ...[diffPill(r.instanceCategory, r.mode, r.instanceName), partialBadge(r)].filter((x) => x != null).flatMap((p) => [" ", p]),
+          ...[diffPill(r.instanceCategory, r.mode, r.instanceName), seasonBadge(r), partialBadge(r)].filter((x) => x != null).flatMap((p) => [" ", p]),
         ]),
         el("span", { className: "hp-run-sub" }, [
           `${plainInstanceName(r)} · ${formatDuration(r.durationSeconds)} · ${formatRelativeTime(r.createdAt)}`,
@@ -2499,6 +2499,22 @@ function partialBadge(row) {
   return row?.isPartial === true ? el("span", { className: "partial-pill", title: t("encounter.partialBadgeTip"), textContent: t("encounter.partialBadge") }) : null;
 }
 
+// Season 2 began with the patch of 16 December 2026 (00:00 local time of the server's home, 23:00 UTC the day before); every run before it is season 1.
+// Skills and their damage changed a lot with it, so a run carries the season it was recorded in. Rankings still mix the seasons.
+const SEASON2_START = Date.parse("2026-12-15T23:00:00Z");
+function seasonOf(startedAt) {
+  const at = typeof startedAt === "number" ? startedAt : Date.parse(startedAt);
+  return Number.isFinite(at) && at >= SEASON2_START ? 2 : 1;
+}
+function seasonBadge(row) {
+  const when = row?.startedAt ?? row?.createdAt;
+  if (!when) {
+    return null;
+  }
+  const season = seasonOf(when);
+  return el("span", { className: `season-pill season-${season}`, title: t(`season.tip${season}`), textContent: t(`season.badge${season}`) });
+}
+
 function diffPill(category, mode, instanceName) {
   const d = difficultyOf(category, mode, instanceName);
   return d ? el("span", { className: `diff-pill diff-${d.cls}`, textContent: d.text }) : null;
@@ -3232,7 +3248,7 @@ function renderGroupBoard(groups) {
         el("div", { className: "lb-card-head" }, [
           el("b", { className: "lb-rank", textContent: `#${i + 1}` }),
           link(formatDate(new Date(g.startedAt)), gp(`/encounters/${g.encounterId}`), "lb-open"),
-          ...[partialBadge(g)].filter((x) => x != null),
+          ...[seasonBadge(g), partialBadge(g)].filter((x) => x != null),
           el("div", { className: "lb-big" }, [el("strong", { textContent: formatNumber(g.groupIDps) }), el("span", { textContent: t("leaderboard.groupIdps") })]),
         ]),
         el("div", { className: "lb-meta" }, [
@@ -3261,7 +3277,7 @@ function renderGroupBoard(groups) {
           el("b", { textContent: formatNumber(g.groupIDps) }),
           ` ${t("leaderboard.idpsShort")}`,
           el("br"),
-          el("small", {}, [link(`${formatDuration(g.durationSeconds)} · ${new Date(g.startedAt).toLocaleString(undefined, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}`, gp(`/encounters/${g.encounterId}`), "lb-open"), ...[partialBadge(g)].filter((x) => x != null).map((p) => [" ", p]).flat()]),
+          el("small", {}, [link(`${formatDuration(g.durationSeconds)} · ${new Date(g.startedAt).toLocaleString(undefined, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}`, gp(`/encounters/${g.encounterId}`), "lb-open"), ...[seasonBadge(g), partialBadge(g)].filter((x) => x != null).map((p) => [" ", p]).flat()]),
         ]),
         el("span", { className: "lb-totals" }, [`${formatNumber(g.totalDamage)} ${t("leaderboard.dmgShort")}`, el("br"), `${formatNumber(g.totalHealing)} ${t("leaderboard.healShort")}`]),
       ]);
@@ -3843,6 +3859,7 @@ async function renderEncounter(encounterId) {
   const bossName = translateGameName(data.encounter.bossName);
   const pills = [
     el("span", { className: "instance-hero-pill", textContent: formatDate(new Date(data.encounter.startedAt)) }),
+    el("span", { className: "instance-hero-pill", title: t(`season.tip${seasonOf(data.encounter.startedAt)}`), textContent: t(`season.badge${seasonOf(data.encounter.startedAt)}`) }),
     el("span", {
       className: "instance-hero-pill",
       textContent: `${t("encounter.appVersion")} ${data.encounter.appVersion ?? t("encounter.appVersionUnknown")}`,
@@ -4040,7 +4057,7 @@ async function renderParticipant(param) {
     el("span", { className: "pt-emb" }, [classEmblem(p.className, false)]),
     el("h2", {}, [p.playerName, profileIcon({ hasProfile: !p.playerDeleted, playerId: p.playerId, playerSlug: p.playerSlug, profileKind: p.profileKind, profileNc: p.profileNc })]),
     el("div", { className: "pt-tags" }, tags),
-    el("div", { className: "pt-sub" }, [translateGameName(e.bossName), " ", diffPill(e.instanceCategory, e.mode, e.instanceName), ` · ${formatDate(new Date(e.startedAt))} · ${minutes}:${seconds}`].filter((x) => x != null)),
+    el("div", { className: "pt-sub" }, [translateGameName(e.bossName), " ", diffPill(e.instanceCategory, e.mode, e.instanceName), ` · ${formatDate(new Date(e.startedAt))} · ${minutes}:${seconds} · `, seasonBadge(e)].filter((x) => x != null)),
     stat(t("participant.dps"), formatNumber(p.dps), "accent"),
     stat(t("table.damage"), formatNumber(p.totalDamage)),
     stat(t("participant.critRate"), `${p.critRatePercent.toFixed(1)}%`),
@@ -5427,7 +5444,7 @@ function renderRunsTab(history, party = {}, selfId = null) {
     const pct = r.ok ? Math.min(100, (h.idps / best.get(r.key)) * 100) : 0;
     return el("a", { className: `run-tile${r.record ? " record" : ""}${r.ok ? "" : " empty-run"}`, href: participantHref(h.playerSlug, h.participantId), title: `${dayFormat.format(r.t)} ${clockFormat.format(r.t)}` }, [
       r.record ? el("span", { className: "run-star", textContent: "★", title: t("runs.record") }) : null,
-      el("div", { className: "run-boss" }, [translateGameName(h.bossName), ...[partialBadge(h)].filter((x) => x != null).flatMap((p) => [" ", p])]),
+      el("div", { className: "run-boss" }, [translateGameName(h.bossName), ...[seasonBadge(h), partialBadge(h)].filter((x) => x != null).flatMap((p) => [" ", p])]),
       el("div", { className: "run-idps" }, [r.ok ? formatNumber(h.idps) : "–", el("small", { textContent: " iDPS" })]),
       el("div", { className: "run-meter" }, [el("i", { style: `width:${pct}%` })]),
       el("div", { className: "run-meta" }, [
@@ -5948,7 +5965,7 @@ function renderRunPicker(a, first, bossName) {
     const toggle = el("button", { type: "button", className: "cmp-toggle", title: t("compare.showGroup"), "aria-label": t("compare.showGroup"), textContent: "▾", onclick: () => { detail.hidden = !detail.hidden; toggle.textContent = detail.hidden ? "▾" : "▴"; } });
     return el("div", { className: "cmp-run" }, [
       el("div", { className: "cmp-run-head" }, [
-        el("span", { className: "cmp-run-date" }, [formatDate(new Date(r.startedAt)), ...[r.mode ? el("span", { className: "diff-pill cmp-mode", textContent: modeLabel(r.mode) }) : null, partialBadge(r)].filter((x) => x != null).flatMap((p) => [" ", p])]),
+        el("span", { className: "cmp-run-date" }, [formatDate(new Date(r.startedAt)), ...[r.mode ? el("span", { className: "diff-pill cmp-mode", textContent: modeLabel(r.mode) }) : null, seasonBadge(r), partialBadge(r)].filter((x) => x != null).flatMap((p) => [" ", p])]),
         el("span", { className: "cmp-run-idps", textContent: formatNumber(r.groupIDps) }),
         el("span", { className: diff === 0 ? "cmp-delta" : diff > 0 ? "cmp-up" : "cmp-down", textContent: baseIdps > 0 ? `${diff > 0 ? "▲" : diff < 0 ? "▼" : ""} ${formatDelta(r.groupIDps, baseIdps)}`.trim() : "–" }),
         el("span", { className: "cmp-run-dur", textContent: formatDuration(r.durationSeconds) }),

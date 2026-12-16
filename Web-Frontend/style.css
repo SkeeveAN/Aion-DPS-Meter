@@ -1251,6 +1251,14 @@ a.star-link:hover {
 :root[data-theme="light"] .stat-card.partial { background: rgba(255, 150, 40, 0.16); }
 :root[data-theme="light"] .stat-card.partial .stat-card-value { color: #c25e00; }
 :root[data-theme="light"] .stat-card.partial .stat-card-label { color: #9a4a00; }
+.season-pill {
+  display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 99px; white-space: nowrap; vertical-align: middle;
+  font-size: 0.72rem; font-weight: 700; line-height: 1.5; border: 1px solid rgba(120, 170, 255, 0.5);
+  color: #9cc0ff; background: rgba(90, 140, 255, 0.14);
+}
+.season-pill.season-2 { border-color: rgba(70, 210, 150, 0.55); color: #6fe0ae; background: rgba(60, 200, 140, 0.14); }
+:root[data-theme="light"] .season-pill { color: #1f4fa8; background: rgba(60, 110, 220, 0.12); border-color: rgba(31, 79, 168, 0.45); }
+:root[data-theme="light"] .season-pill.season-2 { color: #0f7a4a; background: rgba(30, 160, 100, 0.14); border-color: rgba(15, 122, 74, 0.45); }
 .partial-pill {
   display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 99px; white-space: nowrap; vertical-align: middle;
   font-size: 0.72rem; font-weight: 600; line-height: 1.5; border: 1px solid rgba(255, 154, 40, 0.55);
