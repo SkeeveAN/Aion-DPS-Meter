@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-16",
+  "items": [
+   {
+    "text": "Submerged Life Temple: fights against the bosses of stage 2 (Submerged Emon 2300015) are sorted into Stage 2",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-16"
+   }
+  ]
+ },
+ {
   "version": "2.11.7",
   "date": "2026-12-16",
   "items": [

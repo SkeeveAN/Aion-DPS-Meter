@@ -1134,5 +1134,6 @@
  "Nightmare Layer II: portraits for Mutated Ulgorn, Soulreaper Rathman, Sharp Aulak and Sealed Sura (cut from the in-game boss list)": "Traumebene II: erste Boss-Porträts",
  "Season schedule of the client 2.0.16 decoded (seasons 1-4 and the two Abyss halves) as data for later use": "Season-Zeitplan ausgelesen (Datengrundlage)",
  "Daeva pass rewards per level (free and paid track) of all global passes read from the game data": "Daeva-Pass: Belohnungen pro Stufe ausgelesen",
- "Monsters were no longer named after the patch of 16 December 2026: its spawn frames carry two more bytes before the NPC id, now read in both layouts, so targets, bosses and the world boss damage estimate work again": "Monsternamen und Boss-Erkennung nach dem Patch repariert"
+ "Monsters were no longer named after the patch of 16 December 2026: its spawn frames carry two more bytes before the NPC id, now read in both layouts, so targets, bosses and the world boss damage estimate work again": "Monsternamen und Boss-Erkennung nach dem Patch repariert",
+ "Submerged Life Temple: fights against the bosses of stage 2 (Submerged Emon 2300015) are sorted into Stage 2": "Lebenstempel: Stufe 2 wird erkannt"
 }
