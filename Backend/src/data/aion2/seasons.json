@@ -1,0 +1,839 @@
+{
+ "_note": "SeasonSchedule of the client 2.0.16 (2026-12-16), times in UTC. 16:00 UTC = 08:00 Pacific. Read by Tools/aion2-dat/decode_season_schedule.py.",
+ "seasons": [
+  {
+   "season": 1,
+   "start": "2026-09-30T16:00:00Z",
+   "end": "2026-12-16T16:00:00Z"
+  },
+  {
+   "season": 2,
+   "start": "2026-12-16T16:00:00Z",
+   "end": "2027-03-10T16:00:00Z"
+  },
+  {
+   "season": 3,
+   "start": "2027-03-10T16:00:00Z",
+   "end": "2027-06-02T16:00:00Z"
+  },
+  {
+   "season": 4,
+   "start": "2027-06-02T16:00:00Z",
+   "end": "2027-08-25T16:00:00Z"
+  }
+ ],
+ "abyssHalves": [
+  {
+   "half": 1,
+   "start": "2026-12-16T16:00:00Z",
+   "end": "2027-01-27T16:00:00Z"
+  },
+  {
+   "half": 2,
+   "start": "2027-01-27T16:00:00Z",
+   "end": "2027-03-10T16:00:00Z"
+  }
+ ],
+ "all": [
+  {
+   "id": 1,
+   "group": "Season_Main",
+   "number": 1,
+   "start": "2026-07-15T16:00:00Z",
+   "end": "2026-09-30T16:00:00Z",
+   "showUntil": "2026-12-16T16:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 101,
+   "group": "Onboarding_Test",
+   "number": 1,
+   "start": "2026-03-30T15:00:00Z",
+   "end": "2026-04-08T05:00:00Z",
+   "showUntil": "2026-04-08T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 102,
+   "group": "Onboarding_S4_Test",
+   "number": 1,
+   "start": "2026-05-27T05:00:00Z",
+   "end": "2026-07-01T05:00:00Z",
+   "showUntil": "2026-07-01T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 100001,
+   "group": "Season_Main_Live",
+   "number": 1,
+   "start": "2026-09-30T16:00:00Z",
+   "end": "2026-12-16T16:00:00Z",
+   "showUntil": "2027-03-10T16:00:00Z",
+   "title": "UI_SEASON_TITLE",
+   "subTitle": "None"
+  },
+  {
+   "id": 100002,
+   "group": "Season_Main_Live",
+   "number": 2,
+   "start": "2026-12-16T16:00:00Z",
+   "end": "2027-03-10T16:00:00Z",
+   "showUntil": "2027-06-02T16:00:00Z",
+   "title": "UI_SEASON_TITLE",
+   "subTitle": "None"
+  },
+  {
+   "id": 100003,
+   "group": "Season_Main_Live",
+   "number": 3,
+   "start": "2027-03-10T16:00:00Z",
+   "end": "2027-06-02T16:00:00Z",
+   "showUntil": "2027-08-25T16:00:00Z",
+   "title": "UI_SEASON_TITLE",
+   "subTitle": "None"
+  },
+  {
+   "id": 100004,
+   "group": "Season_Main_Live",
+   "number": 4,
+   "start": "2027-06-02T16:00:00Z",
+   "end": "2027-08-25T16:00:00Z",
+   "showUntil": "2027-11-17T16:00:00Z",
+   "title": "UI_SEASON_TITLE",
+   "subTitle": "None"
+  },
+  {
+   "id": 200001,
+   "group": "Abyss_Season",
+   "number": 1,
+   "start": "2026-12-16T16:00:00Z",
+   "end": "2027-01-27T16:00:00Z",
+   "showUntil": "2027-03-10T16:00:00Z",
+   "title": "UI_SEASON_TITLE",
+   "subTitle": "UI_SEASON_SUB_TITLE_1"
+  },
+  {
+   "id": 200002,
+   "group": "Abyss_Season",
+   "number": 2,
+   "start": "2027-01-27T16:00:00Z",
+   "end": "2027-03-10T16:00:00Z",
+   "showUntil": "2027-06-02T16:00:00Z",
+   "title": "UI_SEASON_TITLE",
+   "subTitle": "UI_SEASON_SUB_TITLE_2"
+  },
+  {
+   "id": 500001,
+   "group": "Attendance_Group_1",
+   "number": 1,
+   "start": "2025-10-09T05:00:00Z",
+   "end": "2026-01-07T05:00:00Z",
+   "showUntil": "2026-01-31T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 500002,
+   "group": "Attendance_Group_1",
+   "number": 2,
+   "start": "2026-01-21T05:00:00Z",
+   "end": "2026-02-25T05:00:00Z",
+   "showUntil": "2026-03-25T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 500003,
+   "group": "Attendance_Group_1",
+   "number": 3,
+   "start": "2026-04-08T05:00:00Z",
+   "end": "2026-04-29T05:00:00Z",
+   "showUntil": "2026-04-29T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 500004,
+   "group": "Attendance_Group_1",
+   "number": 4,
+   "start": "2028-11-25T05:00:00Z",
+   "end": "2028-12-25T05:00:00Z",
+   "showUntil": "2029-03-01T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 500005,
+   "group": "Attendance_Group_1",
+   "number": 5,
+   "start": "2029-11-25T05:00:00Z",
+   "end": "2029-12-25T05:00:00Z",
+   "showUntil": "2030-03-01T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 500006,
+   "group": "Global_Attendance_Group_1",
+   "number": 1,
+   "start": "2026-09-30T16:00:00Z",
+   "end": "2026-12-16T16:00:00Z",
+   "showUntil": "2026-12-16T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 500007,
+   "group": "Global_Attendance_Group_1",
+   "number": 2,
+   "start": "2026-12-16T16:00:00Z",
+   "end": "2027-03-10T16:00:00Z",
+   "showUntil": "2027-03-10T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 510001,
+   "group": "Attendance_Group_2",
+   "number": 1,
+   "start": "2025-10-09T05:00:00Z",
+   "end": "2025-12-17T05:00:00Z",
+   "showUntil": "2025-12-31T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 510002,
+   "group": "Attendance_Group_2",
+   "number": 2,
+   "start": "2025-12-24T05:00:00Z",
+   "end": "2026-01-21T05:00:00Z",
+   "showUntil": "2026-02-28T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 510003,
+   "group": "Attendance_Group_2",
+   "number": 3,
+   "start": "2026-02-25T05:00:00Z",
+   "end": "2026-03-18T05:00:00Z",
+   "showUntil": "2026-03-18T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 510004,
+   "group": "Attendance_Group_2",
+   "number": 4,
+   "start": "2026-04-08T05:00:00Z",
+   "end": "2026-05-13T05:00:00Z",
+   "showUntil": "2026-05-13T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 510005,
+   "group": "Attendance_Group_2",
+   "number": 5,
+   "start": "2026-07-01T05:00:00Z",
+   "end": "2026-07-22T05:00:00Z",
+   "showUntil": "2026-07-22T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 510006,
+   "group": "Global_Attendance_Group_2",
+   "number": 1,
+   "start": "2026-09-30T16:00:00Z",
+   "end": "2026-12-16T16:00:00Z",
+   "showUntil": "2026-12-16T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 510007,
+   "group": "Global_Attendance_Group_2",
+   "number": 2,
+   "start": "2026-12-16T16:00:00Z",
+   "end": "2027-01-06T16:00:00Z",
+   "showUntil": "2027-01-06T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 520001,
+   "group": "Attendance_Group_3",
+   "number": 1,
+   "start": "2025-12-10T05:00:00Z",
+   "end": "2026-01-14T05:00:00Z",
+   "showUntil": "2026-01-31T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 520002,
+   "group": "Attendance_Group_3",
+   "number": 2,
+   "start": "2026-02-11T05:00:00Z",
+   "end": "2026-03-18T05:00:00Z",
+   "showUntil": "2026-03-25T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 520003,
+   "group": "Attendance_Group_3",
+   "number": 3,
+   "start": "2026-05-27T05:00:00Z",
+   "end": "2026-06-17T05:00:00Z",
+   "showUntil": "2026-06-17T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 520004,
+   "group": "Attendance_Group_3",
+   "number": 4,
+   "start": "2026-07-01T05:00:00Z",
+   "end": "2026-08-05T05:00:00Z",
+   "showUntil": "2026-08-05T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 520005,
+   "group": "Global_Attendance_Group_3",
+   "number": 1,
+   "start": "2026-10-14T16:00:00Z",
+   "end": "2026-11-04T16:00:00Z",
+   "showUntil": "2026-11-04T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 520006,
+   "group": "Global_Attendance_Group_3",
+   "number": 2,
+   "start": "2026-11-04T16:00:00Z",
+   "end": "2026-11-17T16:00:00Z",
+   "showUntil": "2026-11-17T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 520007,
+   "group": "Global_Attendance_Group_3",
+   "number": 3,
+   "start": "2026-12-16T16:00:00Z",
+   "end": "2026-12-30T16:00:00Z",
+   "showUntil": "2026-12-30T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 530001,
+   "group": "Attendance_Group_4",
+   "number": 1,
+   "start": "2025-12-10T05:00:00Z",
+   "end": "2025-12-24T05:00:00Z",
+   "showUntil": "2025-12-31T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 530002,
+   "group": "Attendance_Group_4",
+   "number": 2,
+   "start": "2025-12-24T05:00:00Z",
+   "end": "2026-02-04T05:00:00Z",
+   "showUntil": "2026-02-28T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 530003,
+   "group": "Attendance_Group_4",
+   "number": 3,
+   "start": "2026-02-11T05:00:00Z",
+   "end": "2026-03-04T05:00:00Z",
+   "showUntil": "2026-03-04T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 530004,
+   "group": "Attendance_Group_4",
+   "number": 4,
+   "start": "2026-03-18T05:00:00Z",
+   "end": "2026-04-22T05:00:00Z",
+   "showUntil": "2026-04-22T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 530005,
+   "group": "Attendance_Group_4",
+   "number": 5,
+   "start": "2026-05-27T05:00:00Z",
+   "end": "2026-07-01T05:00:00Z",
+   "showUntil": "2026-07-01T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 530006,
+   "group": "Global_Attendance_Group_4",
+   "number": 1,
+   "start": "2026-10-28T16:00:00Z",
+   "end": "2026-12-02T16:00:00Z",
+   "showUntil": "2026-12-02T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 530007,
+   "group": "Global_Attendance_Group_4",
+   "number": 2,
+   "start": "2026-12-16T16:00:00Z",
+   "end": "2027-01-20T16:00:00Z",
+   "showUntil": "2027-01-20T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 530025,
+   "group": "Global_Schedule_NovAttendance26",
+   "number": 1,
+   "start": "2026-11-25T16:00:00Z",
+   "end": "2026-12-16T16:00:00Z",
+   "showUntil": "2026-12-16T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 540001,
+   "group": "Attendance_Group_5",
+   "number": 1,
+   "start": "2025-12-17T05:00:00Z",
+   "end": "2026-01-07T05:00:00Z",
+   "showUntil": "2026-01-31T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 540002,
+   "group": "Attendance_Group_5",
+   "number": 2,
+   "start": "2026-01-21T05:00:00Z",
+   "end": "2026-02-11T05:00:00Z",
+   "showUntil": "2026-02-25T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 540003,
+   "group": "Attendance_Group_5",
+   "number": 3,
+   "start": "2026-04-29T05:00:00Z",
+   "end": "2026-06-03T05:00:00Z",
+   "showUntil": "2026-06-03T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 600001,
+   "group": "ArenaStrategy_Season",
+   "number": 1,
+   "start": "2025-10-23T05:30:00Z",
+   "end": "2025-10-27T05:00:00Z",
+   "showUntil": "2025-11-18T09:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 600002,
+   "group": "ArenaStrategy_Season",
+   "number": 2,
+   "start": "2025-10-27T05:00:00Z",
+   "end": "2025-11-18T08:00:00Z",
+   "showUntil": "2026-05-19T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 600003,
+   "group": "ArenaStrategy_Season",
+   "number": 3,
+   "start": "2025-11-18T09:00:00Z",
+   "end": "2026-01-21T05:00:00Z",
+   "showUntil": "2026-04-08T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 600004,
+   "group": "ArenaStrategy_Season",
+   "number": 4,
+   "start": "2026-01-21T05:00:00Z",
+   "end": "2026-04-08T05:00:00Z",
+   "showUntil": "2026-07-01T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 600005,
+   "group": "ArenaStrategy_Season",
+   "number": 5,
+   "start": "2026-04-08T05:00:00Z",
+   "end": "2026-07-01T05:00:00Z",
+   "showUntil": "2026-09-30T16:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 600006,
+   "group": "ArenaStrategy_Season",
+   "number": 6,
+   "start": "2026-07-15T09:00:00Z",
+   "end": "2026-09-30T16:00:00Z",
+   "showUntil": "2026-12-16T16:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 600007,
+   "group": "ArenaStrategy_Season",
+   "number": 7,
+   "start": "2026-09-30T16:00:00Z",
+   "end": "2026-12-16T16:00:00Z",
+   "showUntil": "2027-03-10T16:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 600008,
+   "group": "ArenaStrategy_Season",
+   "number": 8,
+   "start": "2026-12-16T16:00:00Z",
+   "end": "2027-03-10T16:00:00Z",
+   "showUntil": "2027-06-02T16:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 700001,
+   "group": "Onboarding_Season3_1",
+   "number": 1,
+   "start": "2025-12-10T05:00:00Z",
+   "end": "2025-12-24T05:00:00Z",
+   "showUntil": "2025-12-31T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 700002,
+   "group": "Onboarding_Season4_1",
+   "number": 1,
+   "start": "2025-12-24T05:00:00Z",
+   "end": "2026-02-04T05:00:00Z",
+   "showUntil": "2026-02-28T05:00:00Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 700003,
+   "group": "Onboarding_Season4_2",
+   "number": 1,
+   "start": "2026-02-11T05:00:00Z",
+   "end": "2026-03-04T05:00:00Z",
+   "showUntil": "2026-03-04T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 700004,
+   "group": "Onboarding_Season4_3",
+   "number": 1,
+   "start": "2026-03-18T05:00:00Z",
+   "end": "2026-04-22T05:00:00Z",
+   "showUntil": "2026-04-22T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 700005,
+   "group": "Onboarding_Season4_4",
+   "number": 1,
+   "start": "2026-05-27T05:00:00Z",
+   "end": "2026-07-01T05:00:00Z",
+   "showUntil": "2026-07-01T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 700006,
+   "group": "Global_Onboarding_Season2_1",
+   "number": 1,
+   "start": "2026-12-16T16:00:00Z",
+   "end": "2027-03-10T16:00:00Z",
+   "showUntil": "2027-03-10T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 700007,
+   "group": "Global_Onboarding_Season2_2",
+   "number": 1,
+   "start": "2026-12-16T16:00:00Z",
+   "end": "2027-03-10T16:00:00Z",
+   "showUntil": "2027-03-10T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 700008,
+   "group": "Global_Onboarding_Season2_3",
+   "number": 1,
+   "start": "2026-12-16T16:00:00Z",
+   "end": "2027-03-10T16:00:00Z",
+   "showUntil": "2027-03-10T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 900001,
+   "group": "battlepass_season",
+   "number": 1,
+   "start": "2025-11-19T00:00:00Z",
+   "end": "2026-01-28T05:00:00Z",
+   "showUntil": "2026-01-28T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 900002,
+   "group": "battlepass_season_2",
+   "number": 1,
+   "start": "2026-01-28T05:00:00Z",
+   "end": "2026-01-29T05:00:00Z",
+   "showUntil": "2026-01-29T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 900003,
+   "group": "battlepass_season_2",
+   "number": 2,
+   "start": "2026-01-29T05:00:00Z",
+   "end": "2026-01-30T05:00:00Z",
+   "showUntil": "2026-01-30T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 900004,
+   "group": "battlepass_season_2",
+   "number": 3,
+   "start": "2026-01-30T05:00:00Z",
+   "end": "2026-01-31T05:00:00Z",
+   "showUntil": "2026-01-31T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 900005,
+   "group": "battlepass_season2",
+   "number": 1,
+   "start": "2026-01-21T05:00:00Z",
+   "end": "2026-04-08T05:00:00Z",
+   "showUntil": "2026-04-08T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 900006,
+   "group": "battlepass_season2_Event",
+   "number": 1,
+   "start": "2026-02-25T05:00:00Z",
+   "end": "2026-04-08T05:00:00Z",
+   "showUntil": "2026-04-08T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 900007,
+   "group": "battlepass_season2_Event_2",
+   "number": 1,
+   "start": "2026-03-11T05:00:00Z",
+   "end": "2026-04-08T05:00:00Z",
+   "showUntil": "2026-04-08T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 900008,
+   "group": "battlepass_season3_1",
+   "number": 1,
+   "start": "2026-04-08T05:00:00Z",
+   "end": "2026-07-01T05:00:00Z",
+   "showUntil": "2026-07-01T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 900009,
+   "group": "battlepass_season3_2",
+   "number": 1,
+   "start": "2026-04-08T05:00:00Z",
+   "end": "2026-05-06T05:00:00Z",
+   "showUntil": "2026-05-06T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 900010,
+   "group": "battlepass_season3_3",
+   "number": 1,
+   "start": "2026-04-22T05:00:00Z",
+   "end": "2026-05-06T05:00:00Z",
+   "showUntil": "2026-05-06T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 900011,
+   "group": "battlepass_season3_Event",
+   "number": 1,
+   "start": "2026-04-29T05:00:00Z",
+   "end": "2026-05-20T05:00:00Z",
+   "showUntil": "2026-05-20T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 900012,
+   "group": "battlepass_season3_4",
+   "number": 1,
+   "start": "2026-05-06T05:00:00Z",
+   "end": "2026-06-03T05:00:00Z",
+   "showUntil": "2026-06-03T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 900013,
+   "group": "battlepass_season4_1",
+   "number": 1,
+   "start": "2026-07-01T05:00:00Z",
+   "end": "2026-08-01T05:00:00Z",
+   "showUntil": "2026-08-01T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 900014,
+   "group": "battlepass_season4_2",
+   "number": 1,
+   "start": "2026-07-01T05:00:00Z",
+   "end": "2026-07-29T05:00:00Z",
+   "showUntil": "2026-07-29T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 900015,
+   "group": "Global_battlepass_season",
+   "number": 1,
+   "start": "2026-09-30T16:00:00Z",
+   "end": "2026-12-16T16:00:00Z",
+   "showUntil": "2026-12-16T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 900016,
+   "group": "Global_battlepass_season",
+   "number": 2,
+   "start": "2026-12-16T16:00:00Z",
+   "end": "2027-03-10T16:00:00Z",
+   "showUntil": "2027-03-10T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 910001,
+   "group": "battlepass_event_1",
+   "number": 1,
+   "start": "2025-12-10T05:00:00Z",
+   "end": "2026-01-07T05:00:00Z",
+   "showUntil": "2026-01-07T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 910002,
+   "group": "battlepass_event_2",
+   "number": 1,
+   "start": "2025-12-24T05:00:00Z",
+   "end": "2026-01-21T05:00:00Z",
+   "showUntil": "2026-01-21T05:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 910003,
+   "group": "Global_battlepass_event_1",
+   "number": 1,
+   "start": "2026-09-30T16:00:00Z",
+   "end": "2026-10-28T16:00:00Z",
+   "showUntil": "2026-10-28T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 910004,
+   "group": "Global_battlepass_event_1",
+   "number": 2,
+   "start": "2026-10-28T16:00:00Z",
+   "end": "2026-12-02T16:00:00Z",
+   "showUntil": "2026-12-02T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 910005,
+   "group": "Global_battlepass_event_1",
+   "number": 3,
+   "start": "2026-12-16T16:00:00Z",
+   "end": "2027-01-13T16:00:00Z",
+   "showUntil": "2027-01-13T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 910025,
+   "group": "Global_Schedule_NovMonthly26",
+   "number": 1,
+   "start": "2026-12-02T16:00:00Z",
+   "end": "2026-12-16T16:00:00Z",
+   "showUntil": "2026-12-16T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  },
+  {
+   "id": 910026,
+   "group": "Global_Schedule_BlackFriday26",
+   "number": 1,
+   "start": "2026-11-25T16:00:00Z",
+   "end": "2026-12-16T16:00:00Z",
+   "showUntil": "2026-12-16T16:00:02Z",
+   "title": "None",
+   "subTitle": "None"
+  }
+ ]
+}
