@@ -194,7 +194,7 @@ test("the route: not built, bad request, answer, optimal; no player appears in i
   assert.ok(!/Bt\d+|playerId|player_id/.test(text), "no character name or id in a group result");
 
   const index = (await app.inject("/api/build-stats")).json() as { classes: unknown[]; groups: string[]; meta: { classId: number }[] };
-  assert.equal(index.classes.length, 8);
+  assert.equal(index.classes.length, 9);
   assert.ok(index.meta.some((m) => m.classId === 3));
 });
 

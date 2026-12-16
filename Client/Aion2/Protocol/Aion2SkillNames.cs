@@ -162,7 +162,7 @@ public static class Aion2SkillNames
 
     private static readonly string[] ClassById =
     {
-        "Gladiator", "Templar", "Ranger", "Assassin", "Spiritmaster", "Sorcerer", "Cleric", "Chanter",
+        "Gladiator", "Templar", "Ranger", "Assassin", "Spiritmaster", "Sorcerer", "Cleric", "Chanter", "Brawler", // 9: the next number after Chanter (the Brawler came with the patch of 2026-12-16; not yet seen in a character record)
     };
 
     /// <summary>
@@ -207,7 +207,7 @@ public static class Aion2SkillNames
     {
         // 4 * class id + 1..4: the last part is faction and sex (1, 2 Elyos; 3, 4 Asmodian), so the class id is (code - 1) / 4 for all of them.
         int id = (classCode - 1) / 4;
-        return classCode >= 1 && id is >= 1 and <= 8 ? ClassById[id - 1] : null;
+        return classCode >= 1 && id is >= 1 and <= 9 ? ClassById[id - 1] : null;
     }
 
     /// <summary>
@@ -219,7 +219,7 @@ public static class Aion2SkillNames
     public static string? ClassFromRosterCode(int code)
     {
         int id = (code - 1) / 4;
-        return code >= 1 && id is >= 1 and <= 8 ? ClassById[id - 1] : null;
+        return code >= 1 && id is >= 1 and <= 9 ? ClassById[id - 1] : null;
     }
 
     private static readonly string LocalizedPath = AssetStore.Path("aion2", "skills", "skill_names_i18n.json");

@@ -17,8 +17,8 @@ test("servers: a live server of ours with another name, and a server we have no 
 
 test("classes: the formula (pcId - 1) / 4 and our names against NC's list", () => {
   assert.deepEqual(compareClasses([{ id: 5, classText: "Gladiator" }, { id: 8, classText: "Gladiator" }, { id: 21, classText: "Spiritmaster" }]), []);
-  assert.deepEqual(compareClasses([{ id: 37, classText: "Aethertech" }, { id: 9, classText: "Ranger" }]), [
-    'pcId 37 is "Aethertech" at NC, unknown in our table',
+  assert.deepEqual(compareClasses([{ id: 41, classText: "Aethertech" }, { id: 9, classText: "Ranger" }]), [
+    'pcId 41 is "Aethertech" at NC, unknown in our table',
     'pcId 9 is "Ranger" at NC, "Templar" in our table',
   ]);
 });

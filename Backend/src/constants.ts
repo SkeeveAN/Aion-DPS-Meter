@@ -48,6 +48,8 @@ export const AION2_CLASS_BY_ID: Readonly<Record<number, string>> = {
   6: "Sorcerer",
   7: "Cleric",
   8: "Chanter",
+  // The Brawler comes next (new with the patch of 2026-12-16); the number follows the sequence, no character record with it was seen yet.
+  9: "Brawler",
 };
 
 export const AION2_CLASSES = [
