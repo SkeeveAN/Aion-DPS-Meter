@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-16",
+  "items": [
+   {
+    "text": "Monsters were no longer named after the patch of 16 December 2026: its spawn frames carry two more bytes before the NPC id, now read in both layouts, so targets, bosses and the world boss damage estimate work again",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-16"
+   }
+  ]
+ },
+ {
   "version": "2.11.6",
   "date": "2026-12-16",
   "items": [
