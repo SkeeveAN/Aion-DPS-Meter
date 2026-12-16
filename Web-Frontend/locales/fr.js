@@ -406,6 +406,8 @@ export default {
   "mode.heading": "Difficulté",
   "nm.challenge": "Niveau de défi – chaque niveau a son propre classement",
   "nm.pickLevel": "Choisir un niveau",
+  "nm.layer1": "Strate du Cauchemar I",
+  "nm.layer2": "Strate du Cauchemar II",
   "nm.runs": "Parties",
   "nm.bestIdps": "Meilleur iDPS de groupe",
   "nm.avgTime": "Durée moy.",

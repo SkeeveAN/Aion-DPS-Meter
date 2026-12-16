@@ -2467,11 +2467,16 @@ function plainInstanceName(row) {
   return conquest ? displayName({ name: conquest.base }) : displayName({ name: row.instanceName, nameEn: row.instanceNameEn });
 }
 
+/** The Nightmare instances of Layer II (season 2) carry "(Layer II)" behind their English name. */
+function isLayerTwo(instanceName) {
+  return typeof instanceName === "string" && instanceName.endsWith("(Layer II)");
+}
+
 /** A fight's difficulty label ("Nightmare 10", "Conquest 3", "Ascension Hard", "World Boss") with its colour class; null for none (plain exploration). */
 function difficultyOf(category, mode, instanceName) {
   const stage = /^\d+$/.test(mode ?? "") ? Number(mode) : 0;
   if (category === "nightmare" && stage > 0) {
-    return { text: `${t("category.nightmare")} ${stage}`, cls: "nm" };
+    return { text: isLayerTwo(instanceName) ? `${t("nm.layer2")} · ${stage}` : `${t("category.nightmare")} ${stage}`, cls: "nm" };
   }
   if (category === "transcendence" && stage > 0) {
     return { text: `${t("category.transcendence")} ${stage}`, cls: "tr" };
@@ -2671,23 +2676,34 @@ async function nightmarePane(list) {
     );
   }
 
-  const treeChildren = [];
-  entries.forEach((entry, idx) => {
-    if (!entry.boss) {
-      return;
-    }
-    const photo = BOSS_IMAGES[entry.boss.name] ?? INSTANCE_IMAGES[entry.instance.name];
-    const node = el("button", { type: "button", className: `ip-node ${slots[idx] ?? ""}` }, [
-      el("span", { className: "ip-node-text" }, [el("small", { textContent: displayName(entry.instance) }), el("b", { textContent: displayName(entry.boss) })]),
-      el("span", { className: "ip-node-pt", style: photo ? `background-image:url(${smallPhoto(photo)})` : "" }),
-    ]);
-    node.addEventListener("click", () => select(entry, node));
-    nodes.push(node);
-    treeChildren.push(node);
-  });
-  treeChildren.splice(4, 0, lines("l1", ["M0 48H55V103H110M0 158H55V103", "M0 268H55V323H110M0 378H55V323"]));
-  treeChildren.push(lines("l2", ["M0 103H55V213H110M0 323H55V213"]));
-  const tree = el("div", { className: "ip-tree" }, treeChildren);
+  // Layer I (the seven bosses since the beginning) and, since season 2, Layer II (seven more): each has its own tree.
+  const buildTree = (tierEntries) => {
+    const treeChildren = [];
+    tierEntries.forEach((entry, idx) => {
+      if (!entry.boss) {
+        return;
+      }
+      const photo = BOSS_IMAGES[entry.boss.name] ?? INSTANCE_IMAGES[entry.instance.name];
+      const node = el("button", { type: "button", className: `ip-node ${slots[idx] ?? ""}` }, [
+        el("span", { className: "ip-node-text" }, [el("small", { textContent: displayName(entry.instance) }), el("b", { textContent: displayName(entry.boss) })]),
+        el("span", { className: "ip-node-pt", style: photo ? `background-image:url(${smallPhoto(photo)})` : "" }),
+      ]);
+      node.addEventListener("click", () => select(entry, node));
+      nodes.push(node);
+      treeChildren.push(node);
+    });
+    treeChildren.splice(4, 0, lines("l1", ["M0 48H55V103H110M0 158H55V103", "M0 268H55V323H110M0 378H55V323"]));
+    treeChildren.push(lines("l2", ["M0 103H55V213H110M0 323H55V213"]));
+    return el("div", { className: "ip-tree" }, treeChildren);
+  };
+  const layerOne = entries.filter((e) => !isLayerTwo(e.instance.name));
+  const layerTwo = entries.filter((e) => isLayerTwo(e.instance.name));
+  const trees = [buildTree(layerOne)];
+  if (layerTwo.length > 0) {
+    trees.unshift(el("h3", { className: "ip-layer", textContent: t("nm.layer1") }));
+    trees.push(el("h3", { className: "ip-layer", textContent: t("nm.layer2") }), buildTree(layerTwo));
+  }
+  const tree = el("div", { className: "ip-trees" }, trees);
   if (nodes.length > 0) {
     select(entries.find((e) => e.boss), nodes[0]);
   }

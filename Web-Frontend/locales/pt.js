@@ -284,6 +284,8 @@ export default {
   "mode.heading": "Dificuldade",
   "nm.challenge": "Nível de desafio – cada nível tem o seu próprio ranking",
   "nm.pickLevel": "Escolha um nível",
+  "nm.layer1": "Camada Onírica I",
+  "nm.layer2": "Camada Onírica II",
   "nm.runs": "Runs",
   "nm.bestIdps": "Melhor iDPS do grupo",
   "nm.avgTime": "Duração média",

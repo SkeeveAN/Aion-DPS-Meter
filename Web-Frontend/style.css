@@ -3108,6 +3108,9 @@ button.cmp-mem { cursor: pointer; }
 .ip-pill { background: rgba(255, 255, 255, 0.14); border-radius: 99px; padding: 1px 8px; color: #c9d6de; }
 .ip-chip { border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 6px; padding: 1px 8px; color: #fff; }
 .ip-nightmare { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 28px; align-items: start; }
+.ip-trees { min-width: 0; }
+.ip-layer { margin: 0 0 10px; font-size: 15px; color: var(--color-text-muted, inherit); }
+.ip-trees .ip-tree + .ip-layer { margin-top: 26px; }
 .ip-tree { display: grid; grid-template-columns: minmax(0, 1.15fr) 110px minmax(0, 1fr) 110px minmax(0, 1fr); grid-template-rows: repeat(4, 96px); gap: 14px 0; align-items: center; }
 .ip-node { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 170px; align-items: center; height: 84px; border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 6px; overflow: hidden; cursor: pointer; color: var(--color-text); text-align: left; font: inherit; padding: 0; }
 .ip-node:hover { border-color: var(--color-primary); }

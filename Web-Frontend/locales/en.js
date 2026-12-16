@@ -295,6 +295,8 @@ export default {
   "mode.all": "All",
   "nm.challenge": "Challenge level – every level has its own ranking",
   "nm.pickLevel": "Pick a level",
+  "nm.layer1": "Layer I",
+  "nm.layer2": "Layer II",
   "nm.runs": "Runs",
   "nm.bestIdps": "Best group iDPS",
   "nm.avgTime": "Avg. duration",

@@ -406,6 +406,8 @@ export default {
   "mode.heading": "Dificultad",
   "nm.challenge": "Nivel de desafío – cada nivel tiene su propia clasificación",
   "nm.pickLevel": "Elegir nivel",
+  "nm.layer1": "Cámara onírica I",
+  "nm.layer2": "Cámara onírica II",
   "nm.runs": "Partidas",
   "nm.bestIdps": "Mejor iDPS de grupo",
   "nm.avgTime": "Duración media",

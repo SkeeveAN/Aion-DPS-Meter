@@ -401,6 +401,8 @@ export default {
   "mode.heading": "難度",
   "nm.challenge": "挑戰等級 – 每個等級有獨立排行榜",
   "nm.pickLevel": "選擇等級",
+  "nm.layer1": "梦境层 I",
+  "nm.layer2": "梦境层 II",
   "nm.runs": "次數",
   "nm.bestIdps": "最佳團隊 iDPS",
   "nm.avgTime": "平均時長",

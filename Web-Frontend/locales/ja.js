@@ -284,6 +284,8 @@ export default {
   "mode.heading": "難易度",
   "nm.challenge": "挑戦レベル – レベルごとに独自のランキングがあります",
   "nm.pickLevel": "レベルを選択",
+  "nm.layer1": "夢層I",
+  "nm.layer2": "夢層II",
   "nm.runs": "ラン",
   "nm.bestIdps": "最高グループ iDPS",
   "nm.avgTime": "平均所要時間",

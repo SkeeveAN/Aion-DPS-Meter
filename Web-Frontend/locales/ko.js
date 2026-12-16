@@ -284,6 +284,8 @@ export default {
   "mode.heading": "난이도",
   "nm.challenge": "도전 레벨 – 레벨마다 별도의 순위가 있습니다",
   "nm.pickLevel": "레벨 선택",
+  "nm.layer1": "몽층 I",
+  "nm.layer2": "몽층 II",
   "nm.runs": "런",
   "nm.bestIdps": "최고 그룹 iDPS",
   "nm.avgTime": "평균 소요 시간",

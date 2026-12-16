@@ -158,6 +158,7 @@
       "variant": "explore",
       "modes": {
         "explore": {
+          "minLevel": 45,
           "players": "1-5",
           "combatPower": 180000
         }
@@ -237,10 +238,10 @@
       "modes": {
         "normal": {
           "minLevel": 45,
-          "itemLevel": 2800,
           "players": "10",
           "timeLimitMinutes": 120,
-          "weeklyTries": 4
+          "weeklyTries": 4,
+          "combatPower": 180000
         }
       }
     },
@@ -264,10 +265,10 @@
       "modes": {
         "advanced": {
           "minLevel": 45,
-          "itemLevel": 3000,
           "players": "10",
           "timeLimitMinutes": 120,
-          "weeklyTries": 4
+          "weeklyTries": 4,
+          "combatPower": 200000
         }
       },
       "variant": "advanced"
@@ -292,10 +293,10 @@
       "modes": {
         "easy": {
           "minLevel": 45,
-          "itemLevel": 2800,
           "players": "10",
           "timeLimitMinutes": 120,
-          "weeklyTries": 4
+          "weeklyTries": 4,
+          "combatPower": 160000
         }
       }
     },
@@ -1281,6 +1282,7 @@
       "sortOrder": 208,
       "modes": {
         "conquest": {
+          "minLevel": 45,
           "players": "2-5",
           "combatPower": 180000
         }
@@ -1305,11 +1307,131 @@
       "sortOrder": 308,
       "modes": {
         "advanced": {
+          "minLevel": 45,
           "players": "2-5",
           "combatPower": 220000
         }
       },
       "variant": "advanced",
+      "hidden": false
+    },
+    {
+      "key": "Albtraum:blades-hideout-layer-ii",
+      "slug": "blades-hideout-layer-ii",
+      "name": {
+        "en": "Blades Hideout (Layer II)",
+        "de": "Versteck der Klingenlegion (Traumebene II)",
+        "fr": "Repaire du Clan des Lames (Strate du Cauchemar II)",
+        "es": "Escondite de la Legión de la Cuchilla (Cámara onírica II)",
+        "ru": "Убежище клинков (Ярус Кошмара II)",
+        "pt": "Esconderijo das Lâminas (Camada Onírica II)",
+        "ja": "ブレイド団の隠れ家 (夢層II)",
+        "ko": "칼날단 은신처 (몽층 II)"
+      },
+      "category": "nightmare",
+      "sortOrder": 401,
+      "hidden": false
+    },
+    {
+      "key": "Albtraum:collapsed-oracle-layer-ii",
+      "slug": "collapsed-oracle-layer-ii",
+      "name": {
+        "en": "Collapsed Oracle (Layer II)",
+        "de": "Eingestürzte Orakelstätte (Traumebene II)",
+        "fr": "Oracle Effondré (Strate du Cauchemar II)",
+        "es": "Oráculo Derrumbado (Cámara onírica II)",
+        "ru": "Рухнувший оракул (Ярус Кошмара II)",
+        "pt": "Oráculo Desmoronado (Camada Onírica II)",
+        "ja": "崩れた神託所 (夢層II)",
+        "ko": "무너진 신탁소 (몽층 II)"
+      },
+      "category": "nightmare",
+      "sortOrder": 402,
+      "hidden": false
+    },
+    {
+      "key": "Albtraum:aullaeu-altar-layer-ii",
+      "slug": "aullaeu-altar-layer-ii",
+      "name": {
+        "en": "Aullaeu Altar (Layer II)",
+        "de": "Aulaualtar (Traumebene II)",
+        "fr": "Autel d'Aullaeu (Strate du Cauchemar II)",
+        "es": "Altar de Aullaeu (Cámara onírica II)",
+        "ru": "Алтарь ауллау (Ярус Кошмара II)",
+        "pt": "Altar Aullaeu (Camada Onírica II)",
+        "ja": "アウルラウ祭壇 (夢層II)",
+        "ko": "아울라우 제단 (몽층 II)"
+      },
+      "category": "nightmare",
+      "sortOrder": 403,
+      "hidden": false
+    },
+    {
+      "key": "Albtraum:coastal-cave-layer-ii",
+      "slug": "coastal-cave-layer-ii",
+      "name": {
+        "en": "Coastal Cave (Layer II)",
+        "de": "Küstenhöhle (Traumebene II)",
+        "fr": "Grotte Côtière (Strate du Cauchemar II)",
+        "es": "Cueva Costera (Cámara onírica II)",
+        "ru": "Прибрежная пещера (Ярус Кошмара II)",
+        "pt": "Caverna Costeira (Camada Onírica II)",
+        "ja": "海岸洞窟 (夢層II)",
+        "ko": "해안 동굴 (몽층 II)"
+      },
+      "category": "nightmare",
+      "sortOrder": 404,
+      "hidden": false
+    },
+    {
+      "key": "Albtraum:illusion-hideout-layer-ii",
+      "slug": "illusion-hideout-layer-ii",
+      "name": {
+        "en": "Illusion Hideout (Layer II)",
+        "de": "Versteck der Illusion (Traumebene II)",
+        "fr": "Repaire des Illusions (Strate du Cauchemar II)",
+        "es": "Escondite Ilusorio (Cámara onírica II)",
+        "ru": "Убежище иллюзий (Ярус Кошмара II)",
+        "pt": "Esconderijo da Ilusão (Camada Onírica II)",
+        "ja": "幻影の隠れ家 (夢層II)",
+        "ko": "환영의 은신처 (몽층 II)"
+      },
+      "category": "nightmare",
+      "sortOrder": 405,
+      "hidden": false
+    },
+    {
+      "key": "Albtraum:dranactus-underkeep-layer-ii",
+      "slug": "dranactus-underkeep-layer-ii",
+      "name": {
+        "en": "Dranactus Underkeep (Layer II)",
+        "de": "Verlies von Dranactus (Traumebene II)",
+        "fr": "Prison Souterraine de Dranactus (Strate du Cauchemar II)",
+        "es": "Prisión Subterránea de Dranactus (Cámara onírica II)",
+        "ru": "Подземная тюрьма Дранактуса (Ярус Кошмара II)",
+        "pt": "Calabouço de Dranactus (Camada Onírica II)",
+        "ja": "ドラナクタスの地下牢獄 (夢層II)",
+        "ko": "드라낙투스 지하감옥 (몽층 II)"
+      },
+      "category": "nightmare",
+      "sortOrder": 406,
+      "hidden": false
+    },
+    {
+      "key": "Albtraum:ardus-shrine-layer-ii",
+      "slug": "ardus-shrine-layer-ii",
+      "name": {
+        "en": "Ardus Shrine (Layer II)",
+        "de": "Ardustempel (Traumebene II)",
+        "fr": "Temple Divin d'Ardus (Strate du Cauchemar II)",
+        "es": "Templo Divino de Ardus (Cámara onírica II)",
+        "ru": "Храм Элдес (Ярус Кошмара II)",
+        "pt": "Templo Divino de Ardus (Camada Onírica II)",
+        "ja": "エルデス神殿 (夢層II)",
+        "ko": "엘데스 신전 (몽층 II)"
+      },
+      "category": "nightmare",
+      "sortOrder": 407,
       "hidden": false
     }
   ]

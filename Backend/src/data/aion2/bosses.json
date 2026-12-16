@@ -4746,6 +4746,216 @@
       "level": 70,
       "internalName": "M_PD_CradleNihility_BeritraC_08_V01_001_hard",
       "hasMechanics": true
+    },
+    {
+      "key": "Albtraum:blades-hideout-layer-ii/mutated-ulgorn",
+      "instanceKey": "Albtraum:blades-hideout-layer-ii",
+      "slug": "mutated-ulgorn",
+      "name": {
+        "en": "Mutated Ulgorn",
+        "de": "Mutierter Ulgorn",
+        "fr": "Ulgorn muté",
+        "es": "Ulgorn mutado",
+        "ru": "Мутировавший Ульгорн",
+        "pt": "Ulgorn Aberrante",
+        "ja": "変異したウルゴルン",
+        "ko": "변이된 울고른"
+      },
+      "npcIds": [
+        2980120,
+        2980121,
+        2980122,
+        2980123,
+        2980124,
+        2980125,
+        2980126,
+        2980127,
+        2980128,
+        2980129
+      ],
+      "level": 70,
+      "internalName": "NightMare_Ulgorn_01",
+      "hasMechanics": false
+    },
+    {
+      "key": "Albtraum:collapsed-oracle-layer-ii/soulreaper-rathman",
+      "instanceKey": "Albtraum:collapsed-oracle-layer-ii",
+      "slug": "soulreaper-rathman",
+      "name": {
+        "en": "Soulreaper Rathman",
+        "de": "Seelenernter Rathman",
+        "fr": "Rathman le faucheur d'âmes",
+        "es": "Segador de almas Rathman",
+        "ru": "Пожинатель душ Ратман",
+        "pt": "Ceifador de Almas Rathman",
+        "ja": "魂の収穫者ラトマン",
+        "ko": "영혼수확자 라트만"
+      },
+      "npcIds": [
+        2980160,
+        2980161,
+        2980162,
+        2980163,
+        2980164,
+        2980165,
+        2980166,
+        2980167,
+        2980168,
+        2980169
+      ],
+      "level": 70,
+      "internalName": "NightMare_Rathman_01",
+      "hasMechanics": false
+    },
+    {
+      "key": "Albtraum:aullaeu-altar-layer-ii/sharp-aulak",
+      "instanceKey": "Albtraum:aullaeu-altar-layer-ii",
+      "slug": "sharp-aulak",
+      "name": {
+        "en": "Sharp Aulak",
+        "de": "Scharfaulak",
+        "fr": "Aulak tranchant",
+        "es": "Aulak afilado",
+        "ru": "Острый Улак",
+        "pt": "Aulak Pontudo",
+        "ja": "鋭いウラク",
+        "ko": "날카로운 울라크"
+      },
+      "npcIds": [
+        2980070,
+        2980071,
+        2980072,
+        2980073,
+        2980074,
+        2980075,
+        2980076,
+        2980077,
+        2980078,
+        2980079
+      ],
+      "level": 70,
+      "internalName": "NightMare_Owlac_01",
+      "hasMechanics": false
+    },
+    {
+      "key": "Albtraum:coastal-cave-layer-ii/sealed-sura",
+      "instanceKey": "Albtraum:coastal-cave-layer-ii",
+      "slug": "sealed-sura",
+      "name": {
+        "en": "Sealed Sura",
+        "de": "Versiegelter Sura",
+        "fr": "Sura scellé",
+        "es": "Sura sellado",
+        "ru": "Запечатанный сура",
+        "pt": "Sura Selado",
+        "ja": "封印された修羅",
+        "ko": "봉인된 수라"
+      },
+      "npcIds": [
+        2980010,
+        2980011,
+        2980012,
+        2980013,
+        2980014,
+        2980015,
+        2980016,
+        2980017,
+        2980018,
+        2980019
+      ],
+      "level": 70,
+      "internalName": "NightMare_Perion_01",
+      "hasMechanics": false
+    },
+    {
+      "key": "Albtraum:illusion-hideout-layer-ii/enraged-reda",
+      "instanceKey": "Albtraum:illusion-hideout-layer-ii",
+      "slug": "enraged-reda",
+      "name": {
+        "en": "Enraged Reda",
+        "de": "Wütende Reda",
+        "fr": "Reda enragée",
+        "es": "Reda iracunda",
+        "ru": "Разъяренная Леда",
+        "pt": "Reda Furiosa",
+        "ja": "怒りのレダ",
+        "ko": "분노한 레다"
+      },
+      "npcIds": [
+        2980140,
+        2980141,
+        2980142,
+        2980143,
+        2980144,
+        2980145,
+        2980146,
+        2980147,
+        2980148,
+        2980149
+      ],
+      "level": 75,
+      "internalName": "NightMare_DarkLeda_02",
+      "hasMechanics": false
+    },
+    {
+      "key": "Albtraum:dranactus-underkeep-layer-ii/warden-santras",
+      "instanceKey": "Albtraum:dranactus-underkeep-layer-ii",
+      "slug": "warden-santras",
+      "name": {
+        "en": "Warden Santras",
+        "de": "Gefängniswärter Santras",
+        "fr": "Santras le gardien de prison",
+        "es": "Alcaide Santras",
+        "ru": "Тюремщик Сантрас",
+        "pt": "Carcereiro Santras",
+        "ja": "刑務官サントラス",
+        "ko": "교도관 산트라스"
+      },
+      "npcIds": [
+        2980180,
+        2980181,
+        2980182,
+        2980183,
+        2980184,
+        2980185,
+        2980186,
+        2980187,
+        2980188,
+        2980189
+      ],
+      "level": 75,
+      "internalName": "NightMare_Santras_01",
+      "hasMechanics": false
+    },
+    {
+      "key": "Albtraum:ardus-shrine-layer-ii/kaisinel-s-illusion",
+      "instanceKey": "Albtraum:ardus-shrine-layer-ii",
+      "slug": "kaisinel-s-illusion",
+      "name": {
+        "en": "Kaisinel's Illusion",
+        "de": "Kaisinels Illusion",
+        "fr": "Illusion de Kaisinel",
+        "es": "Ilusión de Kaisinel",
+        "ru": "Иллюзия Кайсинеля",
+        "pt": "Ilusão de Kaisinel",
+        "ja": "カイジネルの幻影",
+        "ko": "카이시넬의 환영"
+      },
+      "npcIds": [
+        2980130,
+        2980131,
+        2980132,
+        2980133,
+        2980134,
+        2980135,
+        2980136,
+        2980137,
+        2980138,
+        2980139
+      ],
+      "level": 80,
+      "internalName": "NightMare_Kaisinel_01",
+      "hasMechanics": false
     }
   ]
 }

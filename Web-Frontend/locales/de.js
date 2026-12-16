@@ -295,6 +295,8 @@ export default {
   "mode.all": "Alle",
   "nm.challenge": "Herausforderungsstufe – jede Stufe hat ihre eigene Rangliste",
   "nm.pickLevel": "Stufe wählen",
+  "nm.layer1": "Traumebene I",
+  "nm.layer2": "Traumebene II",
   "nm.runs": "Läufe",
   "nm.bestIdps": "Bester Gruppen-iDPS",
   "nm.avgTime": "Ø Dauer",

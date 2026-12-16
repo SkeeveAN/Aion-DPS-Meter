@@ -406,6 +406,8 @@ export default {
   "mode.heading": "Сложность",
   "nm.challenge": "Уровень испытания – у каждого уровня свой рейтинг",
   "nm.pickLevel": "Выберите уровень",
+  "nm.layer1": "Ярус Кошмара I",
+  "nm.layer2": "Ярус Кошмара II",
   "nm.runs": "Забегов",
   "nm.bestIdps": "Лучший iDPS группы",
   "nm.avgTime": "Ср. длительность",
