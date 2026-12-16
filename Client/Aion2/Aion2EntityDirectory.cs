@@ -3701,6 +3701,13 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             // a player the game announced ("player appeared" frame) came with his class code, exact too
             if (_seen.TryGetValue(id, out Aion2SeenProfile? seen) && seen.ClassId is int seenClass && Aion2SkillNames.ClassFromCode(seenClass * 4 + 1) is string announced)
             {
+                // the skills a player really cast outweigh the announcement when they clearly disagree (the own Gladiator Aahz was announced as a Chanter on 2026-12-16 and
+                // cast 2300 Gladiator skills, none of a Chanter): a class with no vote at all against a leader of 30 or more casts
+                if (_classVotes.TryGetValue(id, out var cast) && !cast.ContainsKey(announced) && cast.MaxBy(v => v.Value) is { Value: >= 30 } leader)
+                {
+                    return leader.Key;
+                }
+
                 return announced;
             }
 
