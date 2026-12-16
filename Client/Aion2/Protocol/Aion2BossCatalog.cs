@@ -21,7 +21,11 @@ public static class Aion2BossCatalog
     private static IReadOnlyDictionary<int, BossInfo>? _cache;
 
     /// <summary>Forgets the table read so far, so the next lookup reads the file again (after the data delivery took a newer one).</summary>
-    public static void Reload() => _cache = null;
+    public static void Reload()
+    {
+        _cache = null;
+        _names = null;
+    }
 
     /// <summary>The instances the meter offers (those that have bosses in the table), each once, in the table's order.</summary>
     public static IReadOnlyList<string> Instances() => Load().Values.Select(b => b.Instance).Where(i => i.Length > 0).Distinct().ToList();
@@ -31,6 +35,16 @@ public static class Aion2BossCatalog
         Load().Values.Where(b => b.Name == bossName && Aion2Zones.BaseName(b.Instance) == instanceBase).Select(b => b.NpcId).FirstOrDefault();
 
     public static BossInfo? Find(int npcId) => Load().GetValueOrDefault(npcId);
+
+    private static HashSet<string>? _names;
+
+    /// <summary>True when a monster of this NPC id carries the (English) name of a boss of the table without being one: a copy a boss makes of itself (Singing Ellyde's
+    /// clones use her skills) has an NPC id of its own and is no entry of the table, but what it casts is the boss's.</summary>
+    public static bool IsBossNamed(int npcId)
+    {
+        _names ??= Load().Values.Select(b => b.Name).Where(n => n.Length > 0).ToHashSet(StringComparer.Ordinal);
+        return Aion2Npcs.NameOf(npcId, "en") is { Length: > 0 } name && _names.Contains(name);
+    }
 
     private static IReadOnlyDictionary<int, BossInfo> Load()
     {

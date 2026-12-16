@@ -119,7 +119,7 @@ public static class CombatOverlayData
             }
 
             BossGuide? castGuide = BossGuides.ForCast(dir, cast.Actor, cast.SkillId);
-            bool boss = IsBoss(dir, cast.Actor) || (castGuide is not null && BossGuides.MechanicOf(castGuide, cast.SkillId) is not null);
+            bool boss = IsBoss(dir, cast.Actor) || (dir.NpcIdOf(cast.Actor) is int cloneOf && Aion2BossCatalog.IsBossNamed(cloneOf)) || (castGuide is not null && BossGuides.MechanicOf(castGuide, cast.SkillId) is not null);
             if (!boss && !settings.CombatCastsOfAllMonsters)
             {
                 continue;
