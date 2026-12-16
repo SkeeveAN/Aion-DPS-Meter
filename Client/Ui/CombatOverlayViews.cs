@@ -361,6 +361,11 @@ public sealed class HpBarView : Border
 
     public static Brush ElapsedBrush(TimeSpan elapsed, int rageSeconds = AionDPS.Aion2.Protocol.Aion2BossRage.DefaultSeconds)
     {
+        if (rageSeconds <= 0)
+        {
+            return OverlayPictures.Muted; // a boss that does not rage
+        }
+
         var rage = TimeSpan.FromSeconds(rageSeconds);
         return elapsed >= rage - RageSoonBefore ? OverlayPictures.Red : elapsed >= rage - RageWarnBefore ? OverlayPictures.Amber : OverlayPictures.Muted;
     }

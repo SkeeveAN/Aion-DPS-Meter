@@ -158,7 +158,7 @@ public sealed class Aion2FrameDecoder
 
         int entity = unchecked((int)id);
         uint value = BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 3)..]);
-        if (value >= 5000 && _engaged.TryGetValue(entity, out DateTime start) && timestamp - start >= TimeSpan.FromSeconds(Aion2BossRage.SecondsFor(_entities.BossNpcIdOf(entity))) - RageTolerance && _enraged.Add(entity))
+        if (value >= 5000 && Aion2BossRage.SecondsFor(_entities.BossNpcIdOf(entity)) > 0 && _engaged.TryGetValue(entity, out DateTime start) && timestamp - start >= TimeSpan.FromSeconds(Aion2BossRage.SecondsFor(_entities.BossNpcIdOf(entity))) - RageTolerance && _enraged.Add(entity))
         {
             _enrages.Add(new EnrageMark(timestamp, entity, start));
         }
