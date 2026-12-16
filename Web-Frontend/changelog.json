@@ -23,6 +23,14 @@
      "Client"
     ],
     "date": "2026-12-16"
+   },
+   {
+    "text": "Twitch Drops page: the new December campaign now shows its period (16 December 18:00 to 6 January 08:59 CET, from the new 'PST: ... to ...' layout of the notice) and its 30-minute reward, and the Sync Stone (Konsonanzstein) and Frosty Snowman rewards show their pictures and the game's own names in every language",
+    "areas": [
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-16"
    }
   ]
  },
