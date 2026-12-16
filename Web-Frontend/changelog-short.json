@@ -1132,5 +1132,6 @@
  "Ascension Rite: hide the two instances that are not in any season rotation (Forgotten Repository, Chamber of the Dead)": "Aszensusritus: zwei ungenutzte Instanzen ausgeblendet",
  "Transcendence page: Season 1 / Season 2 buttons; season 2 shows stages 1-2 for Arkanis and Deus and 1-3 for the Submerged Life Temple": "Transzendenz: Season-1/2-Knöpfe, neue Stufenzahl",
  "Nightmare Layer II: portraits for Mutated Ulgorn, Soulreaper Rathman, Sharp Aulak and Sealed Sura (cut from the in-game boss list)": "Traumebene II: erste Boss-Porträts",
- "Season schedule of the client 2.0.16 decoded (seasons 1-4 and the two Abyss halves) as data for later use": "Season-Zeitplan ausgelesen (Datengrundlage)"
+ "Season schedule of the client 2.0.16 decoded (seasons 1-4 and the two Abyss halves) as data for later use": "Season-Zeitplan ausgelesen (Datengrundlage)",
+ "Daeva pass rewards per level (free and paid track) of all global passes read from the game data": "Daeva-Pass: Belohnungen pro Stufe ausgelesen"
 }

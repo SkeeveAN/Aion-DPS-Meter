@@ -98,6 +98,13 @@
      "Backend"
     ],
     "date": "2026-12-16"
+   },
+   {
+    "text": "Daeva pass rewards per level (free and paid track) of all global passes read from the game data",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-16"
    }
   ]
  },
