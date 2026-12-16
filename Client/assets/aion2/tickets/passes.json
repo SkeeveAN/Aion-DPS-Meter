@@ -183,6 +183,35 @@
      "ko": "풍요의 감사제"
     }
    }
+  },
+  {
+   "ticket": 99000016,
+   "light": 10050,
+   "dark": 20050,
+   "limit": 15000,
+   "end": "2027-01-13T08:00",
+   "names": {
+    "light": {
+     "en": "AION's Call",
+     "de": "Ruf von Aion",
+     "fr": "Appel d'AION",
+     "es": "Llamado de AION",
+     "ru": "Зов Айона",
+     "pt": "Chamado de AION",
+     "ja": "アイオンの呼びかけ",
+     "ko": "아이온의 부름"
+    },
+    "dark": {
+     "en": "AION's Call",
+     "de": "Ruf von Aion",
+     "fr": "Appel d'AION",
+     "es": "Llamado de AION",
+     "ru": "Зов Айона",
+     "pt": "Chamado de AION",
+     "ja": "アイオンの呼びかけ",
+     "ko": "아이온의 부름"
+    }
+   }
   }
  ]
 }
