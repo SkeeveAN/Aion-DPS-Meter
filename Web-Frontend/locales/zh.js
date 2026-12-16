@@ -410,6 +410,7 @@ export default {
   "instances.levelFrom": "{n} 級起",
   "instances.playersRange": "{n} 名玩家",
   "instances.itemLevelPill": "裝備等級 {n}",
+  "instances.combatPowerPill": "战斗力 {n}",
   "category.other": "其他",
   "aion2.derivedNote": "副本、首领和触发条件数据来自游戏数据；描述由社区编写，目前仍不完整。",
   "serverIndicator.number": "服务器 #{id}",

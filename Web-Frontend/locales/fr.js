@@ -415,6 +415,7 @@ export default {
   "instances.levelFrom": "dès le niveau {n}",
   "instances.playersRange": "{n} joueurs",
   "instances.itemLevelPill": "Niveau d'objet {n}",
+  "instances.combatPowerPill": "Puissance de combat {n}",
   "category.other": "Autre",
   "aion2.derivedNote": "Les données d'instances, de boss et de déclencheurs proviennent des données du jeu ; les descriptions sont rédigées par la communauté et restent encore incomplètes.",
   "serverIndicator.number": "Serveur #{id}",

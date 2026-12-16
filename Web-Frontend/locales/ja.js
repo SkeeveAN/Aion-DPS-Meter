@@ -293,6 +293,7 @@ export default {
   "instances.levelFrom": "レベル {n} から",
   "instances.playersRange": "{n} 人",
   "instances.itemLevelPill": "アイテムレベル {n}",
+  "instances.combatPowerPill": "戦闘力 {n}",
   "category.other": "その他",
   "mechanics.heading": "ボスのギミック",
   "mechanics.instanceWide": "ダンジョン全体",

@@ -293,6 +293,7 @@ export default {
   "instances.levelFrom": "a partir do nível {n}",
   "instances.playersRange": "{n} jogadores",
   "instances.itemLevelPill": "Nível de item {n}",
+  "instances.combatPowerPill": "Poder de Combate {n}",
   "category.other": "Outros",
   "mechanics.heading": "Mecânicas do chefe",
   "mechanics.instanceWide": "Em toda a masmorra",

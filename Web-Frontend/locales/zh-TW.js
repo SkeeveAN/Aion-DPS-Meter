@@ -293,6 +293,7 @@ export default {
   "instances.levelFrom": "{n} 級起",
   "instances.playersRange": "{n} 名玩家",
   "instances.itemLevelPill": "裝備等級 {n}",
+  "instances.combatPowerPill": "戰鬥力 {n}",
   "category.other": "其他",
   "mechanics.heading": "首領機制",
   "mechanics.instanceWide": "整個副本範圍",

@@ -415,6 +415,7 @@ export default {
   "instances.levelFrom": "от {n} уровня",
   "instances.playersRange": "{n} игроков",
   "instances.itemLevelPill": "Уровень предметов {n}",
+  "instances.combatPowerPill": "Боеспособность {n}",
   "category.other": "Другое",
   "aion2.derivedNote": "Данные об инстансах, боссах и триггерах получены из игровых данных; описания пишет сообщество, и они пока неполные.",
   "serverIndicator.number": "Сервер #{id}",

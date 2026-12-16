@@ -304,6 +304,7 @@ export default {
   "instances.levelFrom": "ab Stufe {n}",
   "instances.playersRange": "{n} Spieler",
   "instances.itemLevelPill": "Gegenstandsstufe {n}",
+  "instances.combatPowerPill": "Kampfkraft {n}",
   "category.other": "Weitere",
   "mechanics.heading": "Boss-Mechaniken",
   "mechanics.instanceWide": "In der gesamten Instanz",

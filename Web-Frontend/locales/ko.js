@@ -293,6 +293,7 @@ export default {
   "instances.levelFrom": "레벨 {n}부터",
   "instances.playersRange": "{n}인",
   "instances.itemLevelPill": "아이템 레벨 {n}",
+  "instances.combatPowerPill": "전투력 {n}",
   "category.other": "기타",
   "mechanics.heading": "보스 메커니즘",
   "mechanics.instanceWide": "던전 전체",

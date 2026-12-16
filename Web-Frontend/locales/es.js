@@ -415,6 +415,7 @@ export default {
   "instances.levelFrom": "desde el nivel {n}",
   "instances.playersRange": "{n} jugadores",
   "instances.itemLevelPill": "Nivel de objeto {n}",
+  "instances.combatPowerPill": "Poder de combate {n}",
   "category.other": "Otros",
   "aion2.derivedNote": "Los datos de instancias, jefes y detonantes proceden de los datos del juego; las descripciones las escribe la comunidad y aún están incompletas.",
   "serverIndicator.number": "Servidor #{id}",

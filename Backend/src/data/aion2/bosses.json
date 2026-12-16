@@ -361,9 +361,7 @@
         "ru": "Мучающийся Бакрам"
       },
       "npcIds": [
-        2301301,
-        2311301,
-        2321301
+        2301301
       ],
       "level": 70,
       "internalName": "M_PD_CradleNihility_Bakarma_01_V01_001_easy",
@@ -385,9 +383,7 @@
         "ru": "Белтирас иных измерений"
       },
       "npcIds": [
-        2301302,
-        2311302,
-        2321302
+        2301302
       ],
       "level": 70,
       "internalName": "M_PD_CradleNihility_Radvima_01_V03_001_easy",
@@ -409,9 +405,7 @@
         "ru": "Суровый Валкан"
       },
       "npcIds": [
-        2301303,
-        2311303,
-        2321303
+        2301303
       ],
       "level": 70,
       "internalName": "M_PD_CradleNihility_BeritraC_08_V01_001_easy",
@@ -4619,6 +4613,138 @@
       ],
       "level": 72,
       "internalName": "M_PD_FierceHornCave_KalnifElite_01_V02_001_hard",
+      "hasMechanics": true
+    },
+    {
+      "key": "CradleNihility/afflicted-bakarma:conquest",
+      "instanceKey": "CradleNihility:conquest",
+      "slug": "afflicted-bakarma-cradle-of-nihility-conquest",
+      "name": {
+        "en": "Afflicted Bakarma",
+        "ko": "고뇌하는 바카르마",
+        "zh": "苦惱的巴卡爾摩",
+        "de": "Gequälter Bakarma",
+        "es": "Bakarma agonizante",
+        "fr": "Bakarma tourmenté",
+        "ja": "苦悩するヴォカルマ",
+        "pt": "Bakarma Agonizado",
+        "ru": "Мучающийся Бакрам"
+      },
+      "npcIds": [
+        2311301
+      ],
+      "level": 70,
+      "internalName": "M_PD_CradleNihility_Bakarma_01_V01_001",
+      "hasMechanics": true
+    },
+    {
+      "key": "CradleNihility/afflicted-bakarma:hard",
+      "instanceKey": "CradleNihility:hard",
+      "slug": "afflicted-bakarma-cradle-of-nihility-conquest-hard",
+      "name": {
+        "en": "Afflicted Bakarma",
+        "ko": "고뇌하는 바카르마",
+        "zh": "苦惱的巴卡爾摩",
+        "de": "Gequälter Bakarma",
+        "es": "Bakarma agonizante",
+        "fr": "Bakarma tourmenté",
+        "ja": "苦悩するヴォカルマ",
+        "pt": "Bakarma Agonizado",
+        "ru": "Мучающийся Бакрам"
+      },
+      "npcIds": [
+        2321301
+      ],
+      "level": 70,
+      "internalName": "M_PD_CradleNihility_Bakarma_01_V01_001_hard",
+      "hasMechanics": true
+    },
+    {
+      "key": "CradleNihility/multiverse-veltiras:conquest",
+      "instanceKey": "CradleNihility:conquest",
+      "slug": "multiverse-veltiras-conquest",
+      "name": {
+        "en": "Multiverse Veltiras",
+        "ko": "다차원의 벨티라스",
+        "zh": "多次元貝提拉斯",
+        "de": "Veltiras der Multidimension",
+        "es": "Veltiras multidimensional",
+        "fr": "Veltiras multidimensionnelle",
+        "ja": "多次元のベルティラス",
+        "pt": "Veltiras Multidimensional",
+        "ru": "Белтирас иных измерений"
+      },
+      "npcIds": [
+        2311302
+      ],
+      "level": 70,
+      "internalName": "M_PD_CradleNihility_Radvima_01_V03_001",
+      "hasMechanics": true
+    },
+    {
+      "key": "CradleNihility/multiverse-veltiras:hard",
+      "instanceKey": "CradleNihility:hard",
+      "slug": "multiverse-veltiras-conquest-hard",
+      "name": {
+        "en": "Multiverse Veltiras",
+        "ko": "다차원의 벨티라스",
+        "zh": "多次元貝提拉斯",
+        "de": "Veltiras der Multidimension",
+        "es": "Veltiras multidimensional",
+        "fr": "Veltiras multidimensionnelle",
+        "ja": "多次元のベルティラス",
+        "pt": "Veltiras Multidimensional",
+        "ru": "Белтирас иных измерений"
+      },
+      "npcIds": [
+        2321302
+      ],
+      "level": 70,
+      "internalName": "M_PD_CradleNihility_Radvima_01_V03_001_hard",
+      "hasMechanics": true
+    },
+    {
+      "key": "CradleNihility/solemn-valkan:conquest",
+      "instanceKey": "CradleNihility:conquest",
+      "slug": "solemn-valkan-conquest",
+      "name": {
+        "en": "Solemn Valkan",
+        "ko": "엄숙한 발칸",
+        "zh": "嚴肅的巴爾坎",
+        "de": "Ehrwürdiger Valkan",
+        "es": "Valkan solemne",
+        "fr": "Balkan solennel",
+        "ja": "厳粛なバルカン",
+        "pt": "Valkan Solene",
+        "ru": "Суровый Валкан"
+      },
+      "npcIds": [
+        2311303
+      ],
+      "level": 70,
+      "internalName": "M_PD_CradleNihility_BeritraC_08_V01_001",
+      "hasMechanics": true
+    },
+    {
+      "key": "CradleNihility/solemn-valkan:hard",
+      "instanceKey": "CradleNihility:hard",
+      "slug": "solemn-valkan-conquest-hard",
+      "name": {
+        "en": "Solemn Valkan",
+        "ko": "엄숙한 발칸",
+        "zh": "嚴肅的巴爾坎",
+        "de": "Ehrwürdiger Valkan",
+        "es": "Valkan solemne",
+        "fr": "Balkan solennel",
+        "ja": "厳粛なバルカン",
+        "pt": "Valkan Solene",
+        "ru": "Суровый Валкан"
+      },
+      "npcIds": [
+        2321303
+      ],
+      "level": 70,
+      "internalName": "M_PD_CradleNihility_BeritraC_08_V01_001_hard",
       "hasMechanics": true
     }
   ]

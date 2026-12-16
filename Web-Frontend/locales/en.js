@@ -304,6 +304,7 @@ export default {
   "instances.levelFrom": "from level {n}",
   "instances.playersRange": "{n} players",
   "instances.itemLevelPill": "Item level {n}",
+  "instances.combatPowerPill": "Combat power {n}",
   "category.other": "Other",
   "mechanics.heading": "Boss mechanics",
   "mechanics.instanceWide": "Throughout the dungeon",

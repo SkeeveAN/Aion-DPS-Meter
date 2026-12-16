@@ -2428,7 +2428,12 @@ function instanceFactCard(i, { chips = [], label, noStage = false } = {}) {
   if (facts.players && chips.length === 0) {
     pills.push(t("instances.playersRange", { n: facts.players.replace("-", "–") }));
   }
-  if (facts.itemLevel && chips.length === 0) {
+  // Since season 2 the expeditions ask for combat power instead of item level (0 = nothing required).
+  if (facts.combatPower !== undefined) {
+    if (facts.combatPower > 0 && chips.length === 0) {
+      pills.push(t("instances.combatPowerPill", { n: formatNumber(facts.combatPower) }));
+    }
+  } else if (facts.itemLevel && chips.length === 0) {
     pills.push(t("instances.itemLevelPill", { n: formatNumber(facts.itemLevel) }));
   }
   const title = [document.createTextNode(label ?? displayName(i))];

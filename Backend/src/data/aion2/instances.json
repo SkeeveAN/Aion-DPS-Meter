@@ -29,7 +29,8 @@
           "minLevel": 20,
           "itemLevel": 200,
           "players": "1-5",
-          "weeklyTries": 6
+          "weeklyTries": 6,
+          "combatPower": 0
         }
       },
       "variant": "explore",
@@ -74,7 +75,8 @@
           "minLevel": 35,
           "itemLevel": 500,
           "players": "1-5",
-          "weeklyTries": 6
+          "weeklyTries": 6,
+          "combatPower": 0
         }
       },
       "variant": "explore",
@@ -101,7 +103,8 @@
           "minLevel": 45,
           "itemLevel": 700,
           "players": "1-5",
-          "weeklyTries": 6
+          "weeklyTries": 6,
+          "combatPower": 40000
         }
       },
       "variant": "explore",
@@ -128,7 +131,8 @@
           "minLevel": 45,
           "itemLevel": 1400,
           "players": "2-5",
-          "weeklyTries": 6
+          "weeklyTries": 6,
+          "combatPower": 60000
         }
       },
       "variant": "explore",
@@ -139,18 +143,25 @@
       "slug": "cradle-of-nihility",
       "name": {
         "en": "Cradle of Nihility",
-        "ko": "허무의 요람",
+        "ko": "무의 요람",
         "zh": "虛無搖籃",
         "de": "Wiege des Nichts",
-        "ru": "Колыбель пустоты",
+        "ru": "Колыбель небытия",
         "es": "Cuna de la Nada",
         "fr": "Berceau du Néant",
-        "ja": "武の揺りかご",
+        "ja": "無の揺りかご",
         "pt": "Berço do Vazio"
       },
       "category": "expedition",
       "sortOrder": 8,
-      "hidden": true
+      "hidden": false,
+      "variant": "explore",
+      "modes": {
+        "explore": {
+          "players": "1-5",
+          "combatPower": 180000
+        }
+      }
     },
     {
       "key": "SunkenTemple",
@@ -168,7 +179,7 @@
       },
       "category": "transcendence",
       "sortOrder": 4,
-      "hidden": true
+      "hidden": false
     },
     {
       "key": "Arkanis",
@@ -369,7 +380,8 @@
           "minLevel": 28,
           "itemLevel": 300,
           "players": "2-5",
-          "weeklyTries": 6
+          "weeklyTries": 6,
+          "combatPower": 0
         }
       },
       "variant": "explore",
@@ -396,7 +408,8 @@
           "minLevel": 45,
           "itemLevel": 2100,
           "players": "1-5",
-          "weeklyTries": 6
+          "weeklyTries": 6,
+          "combatPower": 80000
         }
       },
       "variant": "explore",
@@ -754,7 +767,8 @@
           "minLevel": 45,
           "itemLevel": 700,
           "players": "1-5",
-          "weeklyTries": 10
+          "weeklyTries": 10,
+          "combatPower": 40000
         }
       },
       "variant": "conquest",
@@ -782,7 +796,8 @@
           "minLevel": 45,
           "itemLevel": 1400,
           "players": "2-5",
-          "weeklyTries": 10
+          "weeklyTries": 10,
+          "combatPower": 60000
         }
       },
       "variant": "conquest",
@@ -810,7 +825,8 @@
           "minLevel": 45,
           "itemLevel": 2100,
           "players": "1-5",
-          "weeklyTries": 10
+          "weeklyTries": 10,
+          "combatPower": 80000
         }
       },
       "variant": "conquest",
@@ -838,7 +854,8 @@
           "minLevel": 45,
           "itemLevel": 700,
           "players": "1-5",
-          "weeklyTries": 10
+          "weeklyTries": 10,
+          "combatPower": 40000
         }
       },
       "variant": "conquest",
@@ -866,7 +883,8 @@
           "minLevel": 45,
           "itemLevel": 1400,
           "players": "2-5",
-          "weeklyTries": 10
+          "weeklyTries": 10,
+          "combatPower": 60000
         }
       },
       "variant": "conquest",
@@ -894,7 +912,8 @@
           "minLevel": 45,
           "itemLevel": 2100,
           "players": "1-5",
-          "weeklyTries": 10
+          "weeklyTries": 10,
+          "combatPower": 80000
         }
       },
       "variant": "conquest",
@@ -1089,7 +1108,8 @@
         "advanced": {
           "minLevel": 45,
           "players": "1-5",
-          "itemLevel": 2600
+          "itemLevel": 2600,
+          "combatPower": 120000
         }
       },
       "variant": "advanced",
@@ -1117,7 +1137,8 @@
         "advanced": {
           "minLevel": 45,
           "players": "1-5",
-          "itemLevel": 2600
+          "itemLevel": 2600,
+          "combatPower": 120000
         }
       },
       "variant": "advanced",
@@ -1145,7 +1166,8 @@
         "advanced": {
           "minLevel": 45,
           "players": "2-5",
-          "itemLevel": 2700
+          "itemLevel": 2700,
+          "combatPower": 120000
         }
       },
       "variant": "advanced",
@@ -1173,7 +1195,8 @@
         "advanced": {
           "minLevel": 45,
           "players": "1-5",
-          "itemLevel": 2800
+          "itemLevel": 2800,
+          "combatPower": 120000
         }
       },
       "variant": "advanced",
@@ -1201,7 +1224,8 @@
         "advanced": {
           "minLevel": 45,
           "players": "2-5",
-          "itemLevel": 2700
+          "itemLevel": 2700,
+          "combatPower": 120000
         }
       },
       "variant": "advanced",
@@ -1229,7 +1253,8 @@
         "advanced": {
           "minLevel": 45,
           "players": "1-5",
-          "itemLevel": 2800
+          "itemLevel": 2800,
+          "combatPower": 120000
         }
       },
       "variant": "advanced",
@@ -1237,6 +1262,55 @@
       "legacyNames": [
         "Ferocious Horn Den (Conquest [Hard])"
       ]
+    },
+    {
+      "key": "CradleNihility:conquest",
+      "slug": "cradle-of-nihility-conquest",
+      "name": {
+        "en": "Cradle of Nihility (Conquest)",
+        "ko": "무의 요람 (정복)",
+        "zh": "虛無搖籃 (征服)",
+        "de": "Wiege des Nichts (Eroberung)",
+        "fr": "Berceau du Néant (Conquête)",
+        "es": "Cuna de la Nada (Conquista)",
+        "ja": "無の揺りかご (征服)",
+        "pt": "Berço do Vazio (Conquista)",
+        "ru": "Колыбель небытия (Завоевание)"
+      },
+      "category": "expedition",
+      "sortOrder": 208,
+      "modes": {
+        "conquest": {
+          "players": "2-5",
+          "combatPower": 180000
+        }
+      },
+      "variant": "conquest",
+      "hidden": false
+    },
+    {
+      "key": "CradleNihility:hard",
+      "slug": "cradle-of-nihility-conquest-hard",
+      "name": {
+        "en": "Cradle of Nihility (Conquest, Hard)",
+        "de": "Wiege des Nichts (Eroberung, Schwer)",
+        "fr": "Berceau du Néant (Conquête, Difficile)",
+        "es": "Cuna de la Nada (Conquista, Difícil)",
+        "ja": "無の揺りかご (征服, 難しい)",
+        "pt": "Berço do Vazio (Conquista, Difícil)",
+        "ru": "Колыбель небытия (Завоевание, Сложный)",
+        "ko": "무의 요람 (정복, 어려움)"
+      },
+      "category": "expedition",
+      "sortOrder": 308,
+      "modes": {
+        "advanced": {
+          "players": "2-5",
+          "combatPower": 220000
+        }
+      },
+      "variant": "advanced",
+      "hidden": false
     }
   ]
 }
