@@ -384,6 +384,10 @@ export const BOSS_CARDS = {
   "Central Abyss Fusion Reactor": "/images/aion2/bosses/cards/central-abyss-fusion-reactor.webp",
   "Arbellun": "/images/aion2/bosses/cards/arbellun.webp",
   "Gatekeeper Pinopi": "/images/aion2/bosses/cards/torwaechter-pinopi.webp",
+  "Mutated Ulgorn": "/images/aion2/bosses/cards/mutated-ulgorn.webp",
+  "Soulreaper Rathman": "/images/aion2/bosses/cards/soulreaper-rathman.webp",
+  "Sharp Aulak": "/images/aion2/bosses/cards/sharp-aulak.webp",
+  "Sealed Sura": "/images/aion2/bosses/cards/sealed-sura.webp",
   "Furious Feruk": "/images/aion2/bosses/cards/rasender-feruk.webp",
   "Fafnir's Poison Blood": "/images/aion2/bosses/cards/fafnirs-giftblut.webp",
   "Wraith Giselle": "/images/aion2/bosses/cards/geist-giselle.webp",
@@ -421,6 +425,10 @@ export const BOSS_CARDS = {
 // Per-boss art (Nightmare bosses so far, cut from the in-game boss list); a boss without an entry falls back to its instance's photo.
 export const BOSS_IMAGES = {
   "Gatekeeper Pinopi": "/images/aion2/bosses/pinopi.webp",
+  "Mutated Ulgorn": "/images/aion2/bosses/mutated-ulgorn.webp",
+  "Soulreaper Rathman": "/images/aion2/bosses/soulreaper-rathman.webp",
+  "Sharp Aulak": "/images/aion2/bosses/sharp-aulak.webp",
+  "Sealed Sura": "/images/aion2/bosses/sealed-sura.webp",
   "Furious Feruk": "/images/aion2/bosses/feruk.webp",
   "Fafnir's Poison Blood": "/images/aion2/bosses/fafnirs-giftblut.webp",
   "Wraith Giselle": "/images/aion2/bosses/geist-giselle.webp",
