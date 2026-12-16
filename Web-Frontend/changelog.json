@@ -91,6 +91,13 @@
      "Website"
     ],
     "date": "2026-12-16"
+   },
+   {
+    "text": "Season schedule of the client 2.0.16 decoded (seasons 1-4 and the two Abyss halves) as data for later use",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-16"
    }
   ]
  },
