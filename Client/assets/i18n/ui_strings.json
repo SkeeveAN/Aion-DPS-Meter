@@ -22002,5 +22002,17 @@
     "pt": "Dizer",
     "ja": "読上げ",
     "ko": "음성"
+  },
+  "Checklist.ScrollOuter": {
+    "en": "Outer Abyss scroll (bought this week, per server)",
+    "de": "Schriftrolle Äußerer Abyss (diese Woche gekauft, pro Server)",
+    "fr": "Parchemin de l'Abysse extérieur (acheté cette semaine, par serveur)",
+    "es": "Pergamino del Abismo exterior (comprado esta semana, por servidor)",
+    "ru": "Свиток внешней Бездны (куплено на этой неделе, на сервер)",
+    "zh": "外层深渊卷轴（本周已购买，每服务器）",
+    "zh-TW": "外層深淵卷軸（本週已購買，每伺服器）",
+    "pt": "Pergaminho do Abismo exterior (comprado nesta semana, por servidor)",
+    "ja": "外部アビスのスクロール（今週購入済み、サーバーごと）",
+    "ko": "외부 어비스 두루마리 (이번 주 구매, 서버별)"
   }
 }

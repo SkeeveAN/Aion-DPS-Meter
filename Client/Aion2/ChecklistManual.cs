@@ -15,6 +15,8 @@ public static class ChecklistManual
 
     public const int VerteronMax = 12;
     public const int AbyssMax = 20;
+    /// <summary>The scroll merchant of the Outer Abyss (patch of 16 December 2026): one scroll per side, 12 a week and server account.</summary>
+    public const int OuterMax = 12;
 
     /// <summary>The two weekly conversions of Odyle energy (x16 and x4): the meter has not found their frame yet, so they are a note ticked by hand.</summary>
     public const int ConvertBigMax = 16;
@@ -277,6 +279,12 @@ public static class ChecklistManual
 
     private const int AbyssPerTier = 5;
 
+    /// <summary>The goods of the Outer Abyss scroll merchant (GameShopGoods: Elyos 142019901/2, Asmodians 242019901/2; each side's shop shows only the goods of its own race, so one scroll).</summary>
+    private static readonly uint[] OuterGoods = { 142019901, 142019902, 242019901, 242019902 };
+
+    /// <summary>The Outer Abyss scrolls bought this week: what the shop's purchase counter said.</summary>
+    public static int OuterCount(State state) => Math.Clamp(GameSum(state, OuterGoods), 0, OuterMax);
+
     private static int GameSum(State state, uint[] goods)
     {
         int sum = 0;
@@ -315,7 +323,7 @@ public static class ChecklistManual
             State state = Get(SharedKey, now);
             foreach ((uint goods, int bought) in list)
             {
-                if (Array.IndexOf(VerteronGoods, goods) < 0 && !AbyssTiers.Any(t => Array.IndexOf(t, goods) >= 0))
+                if (Array.IndexOf(VerteronGoods, goods) < 0 && Array.IndexOf(OuterGoods, goods) < 0 && !AbyssTiers.Any(t => Array.IndexOf(t, goods) >= 0))
                 {
                     continue;
                 }

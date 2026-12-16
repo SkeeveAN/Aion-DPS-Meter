@@ -148,6 +148,12 @@ public static class ChecklistRows
         {
             rows.Add(new ChecklistRow("weekly:abyss", ChecklistGroup.Weekly, ChecklistWindow.ScrollName("abyss", language, loc["Checklist.ScrollAbyss"]), Aion2.ChecklistManual.AbyssCount(shared), Aion2.ChecklistManual.AbyssMax, false, true));
         }
+        if (character.Level == 0 || character.Level >= Aion2.Aion2Tickets.CorridorMinLevel)
+        {
+            // the scroll merchant of the Outer Abyss: each side sells one scroll (Elyos: Dukysas Fortress, Asmodians: Krotan Fortress), 12 a week
+            bool asmodianSide = character.ServerId / 1000 == 2;
+            rows.Add(new ChecklistRow("weekly:outer", ChecklistGroup.Weekly, ChecklistWindow.ScrollName(asmodianSide ? "outer_asmodian" : "outer_elyos", language, loc["Checklist.ScrollOuter"]), Aion2.ChecklistManual.OuterCount(shared), Aion2.ChecklistManual.OuterMax, false, true));
+        }
         // 4 a week per character and 16 per server, 20 together; each counts only while its reset time lies ahead
         long nowMs = new DateTimeOffset(DateTime.UtcNow, TimeSpan.Zero).ToUnixTimeMilliseconds();
         int bought = 0;

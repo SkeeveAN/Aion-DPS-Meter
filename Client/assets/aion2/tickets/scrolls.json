@@ -18,5 +18,25 @@
   "pt": "Pergaminho de Ordem da Raiz do Oeste de Latesran",
   "ja": "西ラテスランの根の指令書",
   "ko": "라테스란의 서쪽 뿌리 지령서"
+ },
+ "outer_elyos": {
+  "en": "Dukysas Fortress Command",
+  "de": "Schriftrolle der Dukysas-Feste",
+  "fr": "Parchemin de la Forteresse de Dukysas",
+  "es": "Pergamino de la Fortaleza Dukysas",
+  "ru": "Свиток приказа Крепости Дукисас",
+  "pt": "Pergaminhos de Ordem da Fortaleza Dukysas",
+  "ja": "ドキサス要塞の指令書",
+  "ko": "드키사스 요새 지령서"
+ },
+ "outer_asmodian": {
+  "en": "Krotan Fortress Command",
+  "de": "Schriftrolle der Krotan-Feste",
+  "fr": "Parchemin de consigne de la Forteresse de Krotan",
+  "es": "Pergamino de la Fortaleza de Krotan",
+  "ru": "Свиток приказа крепости Кротан",
+  "pt": "Pergaminhos de Ordem da Fortaleza de Krotan",
+  "ja": "クロタン要塞の指令書",
+  "ko": "크로탄 요새 지령서"
  }
 }

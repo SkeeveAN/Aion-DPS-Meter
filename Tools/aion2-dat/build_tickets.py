@@ -73,6 +73,8 @@ print(len(result), "tickets ->", out)
 # the two mandatory scrolls the NPC sells every week (the checklist counts the purchases by hand): the item names of the client in every language
 SCROLLS = {
     "verteron": "String_STR_ITEM_QUESTSCROLL_DUTY_L1_VERTERON_01_body",
+    "outer_elyos": "String_STR_ITEM_G_QUESTSCROLL_DUTY_L1_ABYSS_RARE_01_body",  # the Outer Abyss scroll merchant (16 Dec 2026): 12 a week, each side sells one scroll
+    "outer_asmodian": "String_STR_ITEM_G_QUESTSCROLL_DUTY_D1_ABYSS_RARE_01_body",
     "abyss": "String_STR_ITEM_QUESTSCROLL_DUTY_L1_ABYSS_COMMON_01_body",  # the four kinds (common to unique) are named "<name>", ": Veteran", ": Elite", ": Special Mission"
 }
 import re
