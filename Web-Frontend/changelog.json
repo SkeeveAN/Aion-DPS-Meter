@@ -16,6 +16,22 @@
      "Client"
     ],
     "date": "2026-12-16"
+   },
+   {
+    "text": "Patch of 16 December 2026: Cradle of Nihility is listed in all three modes (Exploration, Conquest, Hard) with its three bosses, Submerged Life Temple is listed, the expedition cards show the combat power they ask for since season 2 instead of an item level",
+    "areas": [
+     "Client",
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-16"
+   },
+   {
+    "text": "Brawler is offered in Europe and North America again: the class picker no longer hides it there",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-16"
    }
   ]
  },
