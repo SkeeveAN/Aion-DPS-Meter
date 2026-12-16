@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-16",
+  "items": [
+   {
+    "text": "Last instance card: the link of an uploaded fight now appears (the fight's UTC start was compared with the card's local start, an hour apart, so the link never found its boss)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-16"
+   }
+  ]
+ },
+ {
   "version": "2.11.8",
   "date": "2026-12-16",
   "items": [
