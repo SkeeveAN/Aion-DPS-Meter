@@ -29,17 +29,11 @@ export function isGame(value: unknown): value is Game {
 // Spiritmaster (a name the game does not use).
 export const AION2_CLASS_ALIASES: Record<string, string> = { Fighter: "Brawler", Elementalist: "Spiritmaster" };
 
-// Which classes a server does NOT offer, by server_catalog region (Aion 2) - per the user, Europe
-// and North America launched with the eight base classes; Korea and Taiwan already have Brawler.
-// Asia and LATAM are unknown so far and therefore offer everything. Empty/missing = every class of
-// the game (see ClassCatalog on the client for the game's roster).
-export const REGION_EXCLUDED_CLASSES: Record<string, readonly string[]> = {
-  Europe: ["Brawler"],
-  "NA West": ["Brawler"],
-  "NA East": ["Brawler"],
-  // Legacy region rows from before the per-server catalog (migration 0026 deactivates them).
-  "North America": ["Brawler"],
-};
+// Which classes a server does NOT offer, by server_catalog region (Aion 2). Empty since the patch of
+// 16 December 2026 brought Brawler to Europe and North America (before, those regions had the eight
+// base classes only). Asia and LATAM are unknown and offer everything. Kept as a hook: a region listed
+// here has its classes hidden in the client's class picker.
+export const REGION_EXCLUDED_CLASSES: Record<string, readonly string[]> = {};
 
 
 // Aion 2 class id (the numbering the game's own tables use: 1 = Gladiator ... 8 = Chanter), as the
