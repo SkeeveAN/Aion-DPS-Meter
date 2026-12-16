@@ -9,6 +9,13 @@
      "Backend"
     ],
     "date": "2026-12-16"
+   },
+   {
+    "text": "Voice announcements: a boss cast that was not meant at first sight (aimed at someone else, its area not known yet) is looked at again on the next tick instead of being given up, and speech.log in the data folder records what was said, dropped or failed",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-16"
    }
   ]
  },
