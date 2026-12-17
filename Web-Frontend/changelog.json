@@ -1,5 +1,20 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-17",
+  "items": [
+   {
+    "text": "Arcana of level 90 (Scales of Indomitability) shown like the older ones: picture, two god stats (the client reads them, the profile and the NC fallback carry them), reinforcement; arcana slot 46 asked at NC; player search as cards with the faction's own emblem and the class emblem",
+    "areas": [
+     "Client",
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-17"
+   }
+  ]
+ },
+ {
   "version": "2.11.10",
   "date": "2026-12-16",
   "items": [
