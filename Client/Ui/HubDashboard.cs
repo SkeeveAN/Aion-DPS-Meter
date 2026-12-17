@@ -913,6 +913,16 @@ public static class HubDashboard
         buttons.Children.Add(changelog);
         stack.Children.Add(buttons);
         stack.Children.Add(changesHost);
+        // the page looks by itself when it is opened: a version the top bar already announces is shown at once with what it changes and the install button
+        bool looked = false;
+        stack.Loaded += (_, _) =>
+        {
+            if (!looked && UpdateService.CanUpdate)
+            {
+                looked = true;
+                check.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            }
+        };
         return stack;
     }
 
