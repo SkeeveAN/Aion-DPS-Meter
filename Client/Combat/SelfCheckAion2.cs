@@ -1696,7 +1696,28 @@ public static class SelfCheckAion2
         bool upload = sent.Contains("\"arcana\":{\"exp\":600,\"god\":8,\"godValue\":22,\"skillBonuses\":[{\"skill\":11280000,\"level\":1},{\"skill\":11260000,\"level\":2},{\"skill\":11010000,\"level\":1},{\"skill\":11050000,\"level\":2}]}")
             && !plainSent.Contains("arcana");
         Console.WriteLine($"  -> the profile upload carries experience, god stat and skill bonuses of an arcana piece, and nothing for other pieces: {upload}");
-        return compassOk && mirrorOk && shiftedOk && disk && upload;
+
+        // the pieces of level 90 carry two god stats (cut out of the login of 2026-12-16): Waage der Unbeugsamkeit +5, Leben 15 and Zerstoerung 15, four skill bonuses
+        byte[] libraBody = Convert.FromHexString("1156" + "773b513001000000000000000b2e00000000000000000000000005000000000000000000000000005f000000002e0000000000000000000003000000000000000000000000020a000f0000000d000f000000000004d0ffa70001b0e6b3000140d5b2000130aeb2000104d0ffa70002b0e6b3000140d5b2000030aeb200020000000032271400000d0000e2b5793131000000000000000e0000000000000000000000000000a53e0700002e0000f152fc1f0100000000000000124400000000000000000000000000");
+        var libraWire = new List<byte>();
+        int libraLength = libraBody.Length + 4;
+        while (libraLength >= 0x80)
+        {
+            libraWire.Add((byte)(libraLength & 0x7f | 0x80));
+            libraLength >>= 7;
+        }
+
+        libraWire.Add((byte)libraLength);
+        libraWire.AddRange(libraBody);
+        using var libraSource = new Aion2PacketCombatSource(Aion2Protocol.Load());
+        libraSource.Ingest(Segment(500, libraWire.ToArray()));
+        Aion2EquippedItem? libra = ((Aion2EntityDirectory)libraSource.Entities).LocalEquipment.FirstOrDefault(i => i.SlotIndex == 46);
+        bool libraOk = libra is { ItemId: 810630007, Enchant: 5, Arcana: { GodStatId: 10, GodValue: 15, ExtraGods: { Count: 1 } } }
+            && libra.Arcana.ExtraGods![0] is { Id: 13, Value: 15 } && Bonuses(libra) == "11010000+3 11790000+2 11720000+1 11710000+3";
+        string libraSent = JsonSerializer.Serialize(AionDPS.Ui.UploadCoordinator.GearUpload(libra!), uploadJson);
+        bool libraUp = libraSent.Contains("\"god\":10,\"godValue\":15") && libraSent.Contains("\"extraGods\":[{\"god\":13,\"value\":15}]");
+        Console.WriteLine($"  -> Waage der Unbeugsamkeit (Stufe 90): two god stats Leben 15 and Zerstoerung 15, four skill bonuses: {libraOk}; the upload carries both: {libraUp}");
+        return compassOk && mirrorOk && shiftedOk && disk && upload && libraOk && libraUp;
     }
 
     /// <summary>The Pantheon of the login, cut out of the real frames of 2026-10-27 (Nunzio, checked against the Pantheon window): preset 1 holds eight decorations

@@ -4631,6 +4631,11 @@ function renderArcanaTab(profile) {
   return body;
 }
 
+/** Every god stat of an arcana piece, the first first: [{ god, value }]. */
+function arcanaGods(a) {
+  return [{ god: a.god, value: a.godValue }, ...(a.extraGods ?? [])];
+}
+
 function arcanaBlocks(profile, list) {
   const locale = getLocale();
   const tables = arcanaTables.data;
@@ -4680,7 +4685,7 @@ function arcanaBlocks(profile, list) {
 
   const expLimit = (g) => {
     const card = Math.floor(g.itemId / 100000) % 100;
-    if (!tables || Math.floor(g.itemId / 10_000_000) !== 81 || card < 1 || card > 5) {
+    if (!tables || Math.floor(g.itemId / 10_000_000) !== 81 || card < 1 || card > 10) {
       return { limit: null, maxed: false };
     }
     const row = tables.expPerLevel?.[String(g.grade)];
@@ -4712,14 +4717,17 @@ function arcanaBlocks(profile, list) {
       if (limit && a.exp !== null) {
         card.append(el("div", { className: "pf-arc-bar" }, [el("i", { style: `width:${Math.min(100, (a.exp / limit) * 100)}%` })]));
       }
-      const lord = LORD_KEYS[a.god];
-      if (lord) {
-        card.append(
-          el("div", { className: "pf-arc-god" }, [
-            el("span", {}, [el("strong", { textContent: t(`attr.${lord}`) }), el("small", { textContent: ` [${t(`lord.${lord}`)}]` })]),
-            el("strong", { textContent: String(a.godValue) }),
-          ]),
-        );
+      // one line per god stat (the pieces of level 90 carry two)
+      for (const [i, gs] of arcanaGods(a).entries()) {
+        const lord = LORD_KEYS[gs.god];
+        if (lord) {
+          card.append(
+            el("div", { className: `pf-arc-god${i > 0 ? " next" : ""}` }, [
+              el("span", {}, [el("strong", { textContent: t(`attr.${lord}`) }), el("small", { textContent: ` [${t(`lord.${lord}`)}]` })]),
+              el("strong", { textContent: String(gs.value) }),
+            ]),
+          );
+        }
       }
       card.append(...a.skillBonuses.map((b) => skillRow(b, b.level)));
     }
@@ -4743,15 +4751,15 @@ function arcanaBlocks(profile, list) {
         ),
       ]),
     );
-  const lords = list.filter((g) => g.arcana && LORD_KEYS[g.arcana.god]);
+  const lords = list.filter((g) => g.arcana).flatMap((g) => arcanaGods(g.arcana).filter((gs) => LORD_KEYS[gs.god]));
   const top = el("div", { className: `pf-arc-top${setCards.length > 1 ? " three" : ""}` }, [
     ...setCards,
     lords.length > 0
       ? el("div", { className: "pf-card pf-arc-lords" }, [
           el("h4", { textContent: t("profile.attrLords") }),
           el("div", { className: "pf-arc-lordrow" }, lords.map((g) => {
-            const key = LORD_KEYS[g.arcana.god];
-            return el("div", { title: `${t(`attr.${key}`)} [${t(`lord.${key}`)}]` }, [el("div", { className: "pf-arc-lord-ib" }, [attrIcon(key, true), el("strong", { textContent: String(g.arcana.godValue) })]), el("small", { textContent: t(`attr.${key}`) })]);
+            const key = LORD_KEYS[g.god];
+            return el("div", { title: `${t(`attr.${key}`)} [${t(`lord.${key}`)}]` }, [el("div", { className: "pf-arc-lord-ib" }, [attrIcon(key, true), el("strong", { textContent: String(g.value) })]), el("small", { textContent: t(`attr.${key}`) })]);
           })),
         ])
       : null,
@@ -5783,8 +5791,6 @@ async function renderSearchResults(query) {
 }
 
 const SEARCH_ICONS = {
-  sun: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="5"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></g></svg>',
-  moon: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>',
   chevron: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
 };
 
@@ -5800,23 +5806,41 @@ function searchCard(c, { href, portrait }) {
     avatar.append(img);
   }
   const level = c.level > 0 ? `${t("profile.levelAbbr")} ${c.level}` : null;
+  // the faction has its own emblem (the same as on the profile), no sun or moon stands in for it
+  const mark = faction ? factionIcon(faction) : null;
+  if (mark) {
+    mark.title = faction;
+    mark.alt = faction;
+  }
+  const classMark = c.className ? classIcon(c.className) : null;
+  // a short list is looked at at once: its emblems are not loaded lazily
+  for (const img of [mark, classMark]) {
+    if (img instanceof HTMLImageElement) {
+      img.loading = "eager";
+    }
+  }
+  const classColor = c.className ? classMeta(c.className).color : "inherit";
   const children = [
     avatar,
     el("span", { className: "nc-main" }, [
       el("span", { className: "nc-name" }, [
-        el("span", { textContent: c.name }),
-        ...(c.className ? [el("span", { className: "nc-class", style: `color: ${classMeta(c.className).color};`, textContent: classLabel(c.className) })] : []),
+        el("span", { className: "nc-name-text", textContent: c.name }),
         ...(level ? [el("span", { className: "nc-level", textContent: level })] : []),
-        ...(c.guild ? [el("span", { className: "nc-level", textContent: c.guild })] : []),
       ]),
+      ...(c.className ? [el("span", { className: "nc-classline", style: `color: ${classColor};` }, [classMark, el("span", { textContent: classLabel(c.className) })])] : []),
       el("span", { className: "nc-sub" }, [
+        ...(mark ? [mark] : []),
         ...serverLabel(c.serverName ?? "").split(" - ").filter(Boolean).map((part) => el("span", { textContent: part })),
-        ...(faction ? [el("span", { className: `nc-faction ${faction === "Elyos" ? "elyos" : "asmodian"}` }, [el("span", { innerHTML: faction === "Elyos" ? SEARCH_ICONS.sun : SEARCH_ICONS.moon }), el("span", { textContent: faction })])] : []),
+        ...(c.guild ? [el("span", { className: "nc-guild", textContent: c.guild })] : []),
       ]),
     ]),
     el("span", { className: "nc-chevron", innerHTML: SEARCH_ICONS.chevron }),
   ];
-  return href ? el("a", { className: "nc-candidate", href }, children) : el("button", { type: "button", className: "nc-candidate" }, children);
+  const card = href ? el("a", { className: "nc-candidate", href }, children) : el("button", { type: "button", className: "nc-candidate" }, children);
+  if (faction) {
+    card.classList.add(faction === "Elyos" ? "elyos" : "asmodian");
+  }
+  return card;
 }
 
 /** Asks for the characters NCSoft lists that we do not hold and adds them to the list of cards; a click fetches the character from NCSoft, files it and opens its profile. */

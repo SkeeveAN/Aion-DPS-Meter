@@ -3473,6 +3473,7 @@ button.cmp-mem { cursor: pointer; }
 .pf-arc-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f0b030, #ffe08a); }
 .pf-arc-god { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); font-weight: 600; }
 .pf-arc-god small { color: var(--color-text-muted); font-weight: 500; }
+.pf-arc-god.next { border-top: 0; }
 .pf-arc-skill { display: flex; justify-content: space-between; gap: 8px; font-size: 0.88rem; cursor: default; }
 .pf-arc-skname { color: #6fe3f0; text-decoration: underline; text-underline-offset: 3px; }
 .pf-arc-skill strong { flex: none; font-weight: 400; white-space: nowrap; color: var(--color-text-muted); }
@@ -5214,31 +5215,43 @@ button.cmp-mem { cursor: pointer; }
 }
 
 .nc-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 12px;
 }
 
 .nc-candidate {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   width: 100%;
-  padding: 8px 14px 8px 10px;
+  padding: 12px 16px 12px 14px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-left: 4px solid var(--color-border);
+  border-radius: 10px;
   color: var(--color-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
   text-decoration: none;
   box-sizing: border-box;
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
 }
+
+/* the colour at the left edge is the faction's: gold for Elyos, blue for Asmodian */
+.nc-candidate.elyos { border-left-color: #f2c14e; }
+.nc-candidate.asmodian { border-left-color: #7d96ff; }
 
 .nc-candidate:hover:not(:disabled) {
   border-color: var(--color-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
+
+.nc-candidate.elyos:hover:not(:disabled) { border-left-color: #f2c14e; }
+.nc-candidate.asmodian:hover:not(:disabled) { border-left-color: #7d96ff; }
 
 .nc-candidate:disabled {
   opacity: 0.6;
@@ -5247,9 +5260,9 @@ button.cmp-mem { cursor: pointer; }
 
 .nc-avatar {
   flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
   overflow: hidden;
   background: var(--color-bg, #0c141c);
   border: 1px solid var(--color-border);
@@ -5265,54 +5278,72 @@ button.cmp-mem { cursor: pointer; }
 .nc-main {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
 .nc-name {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-weight: 700;
+  font-size: 17px;
+  min-width: 0;
 }
 
-.nc-name .nc-class {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.nc-faction {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.nc-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .nc-level {
-  font-weight: 400;
-  font-size: 13px;
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--color-bg, #0c141c);
+  border: 1px solid var(--color-border);
+  font-weight: 600;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 
-.nc-name > span + span::before,
-.nc-sub > span + span::before {
-  content: "·";
-  margin-right: 8px;
-  color: var(--color-text-muted);
+.nc-classline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-.nc-faction.elyos {
-  color: #f2c14e;
-}
-
-.nc-faction.asmodian {
-  color: #9db4ff;
+.nc-classline .class-emblem,
+.nc-classline .class-badge {
+  width: 20px;
+  height: 20px;
 }
 
 .nc-sub {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-text-muted);
+}
+
+.nc-sub .faction-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.nc-sub > span + span::before {
+  content: "·";
+  margin-right: 8px;
+}
+
+.nc-guild {
+  color: var(--color-text);
+  opacity: 0.8;
 }
 
 .nc-chevron {

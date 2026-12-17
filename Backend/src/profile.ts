@@ -61,6 +61,8 @@ export const profileSchema = z.object({
             exp: z.number().int().min(0).max(100_000_000),
             god: z.number().int().min(0).max(100),
             godValue: z.number().int().min(0).max(100_000),
+            // the pieces of level 90 carry a second god stat
+            extraGods: z.array(z.object({ god: z.number().int().min(0).max(100), value: z.number().int().min(0).max(100_000) })).max(3).optional(),
             skillBonuses: z.array(z.object({ skill: z.number().int().min(1).max(2_000_000_000), level: z.number().int().min(1).max(40) })).max(8),
           })
           .optional(),
@@ -685,7 +687,7 @@ export type ProfileView = {
     /** Skill level bonuses of the piece ("Abwärtsschlag +1"). */
     skillBonuses: { skill: number; name: string; names?: Record<string, string>; level: number }[] | null;
     /** Arcana pieces of the own character: experience towards the next level, god stat id and value, skill levels of the piece; null when not read. */
-    arcana: { exp: number; god: number; godValue: number; skillBonuses: { skill: number; name: string; names?: Record<string, string>; level: number }[] } | null;
+    arcana: { exp: number; god: number; godValue: number; extraGods?: { god: number; value: number }[]; skillBonuses: { skill: number; name: string; names?: Record<string, string>; level: number }[] } | null;
   }[];
   averageItemLevel: number | null;
   skills: ProfileSkill[];
@@ -839,7 +841,7 @@ export function buildProfileView(playerId: number, override?: { daevanionJson?: 
     const known = itemStats![String(stat)];
     return { name: known?.names.en ?? `Stat ${stat}`, names: known?.names };
   };
-  const gear = (JSON.parse(row.gearJson) as { slot: number; itemId: number; enchant: number; stones?: { stat: number; tier: number }[]; stats?: { stat: number; value: number }[]; godstone?: number; skillBonuses?: { skill: number; level: number }[]; arcana?: { exp: number; god: number; godValue: number; skillBonuses: { skill: number; level: number }[] } }[])
+  const gear = (JSON.parse(row.gearJson) as { slot: number; itemId: number; enchant: number; stones?: { stat: number; tier: number }[]; stats?: { stat: number; value: number }[]; godstone?: number; skillBonuses?: { skill: number; level: number }[]; arcana?: { exp: number; god: number; godValue: number; extraGods?: { god: number; value: number }[]; skillBonuses: { skill: number; level: number }[] } }[])
     .map((g) => {
       const info = itemInfo![String(g.itemId)];
       return {
@@ -860,7 +862,7 @@ export function buildProfileView(playerId: number, override?: { daevanionJson?: 
         godstone: g.godstone ? { itemId: g.godstone, name: godstones![String(g.godstone)]?.en ?? `Item ${g.godstone}`, names: godstones![String(g.godstone)] } : null,
         skillBonuses: g.skillBonuses ? g.skillBonuses.map((k) => ({ skill: k.skill, name: skillNames![String(k.skill)] ?? String(k.skill), names: skillNamesI18n![String(k.skill)], level: k.level })) : null,
         arcana: g.arcana
-          ? { exp: g.arcana.exp, god: g.arcana.god, godValue: g.arcana.godValue, skillBonuses: g.arcana.skillBonuses.map((k) => ({ skill: k.skill, name: skillNames![String(k.skill)] ?? String(k.skill), names: skillNamesI18n![String(k.skill)], level: k.level })) }
+          ? { exp: g.arcana.exp, god: g.arcana.god, godValue: g.arcana.godValue, ...(g.arcana.extraGods?.length ? { extraGods: g.arcana.extraGods } : {}), skillBonuses: g.arcana.skillBonuses.map((k) => ({ skill: k.skill, name: skillNames![String(k.skill)] ?? String(k.skill), names: skillNamesI18n![String(k.skill)], level: k.level })) }
           : null,
       };
     })

@@ -16,8 +16,17 @@ public sealed record Aion2Stone(int StatId, int Tier);
 
 /// <summary>What an arcana piece carries besides its level (login list; read for the screen only, never uploaded): the experience
 /// collected towards the next level, the god stat (the game's god id 7 Nezekan, 8 Vaizel, 9 Kaisinel, 10 Yustiel, 11 Siel, and its value)
-/// and the skill levels the piece adds (the piece's own bonus and the rolled extra levels added up per skill).</summary>
-public sealed record Aion2ArcanaDetails(int EnchantExp, int GodStatId, int GodValue, IReadOnlyList<Aion2SkillBonus> SkillBonuses);
+/// and the skill levels the piece adds (the piece's own bonus and the rolled extra levels added up per skill).
+/// A piece of level 90 (the newer generation) carries a second god stat: <c>ExtraGods</c> holds it (null for the older pieces with one).</summary>
+public sealed record Aion2ArcanaDetails(int EnchantExp, int GodStatId, int GodValue, IReadOnlyList<Aion2SkillBonus> SkillBonuses, IReadOnlyList<Aion2GodStat>? ExtraGods = null)
+{
+    /// <summary>Every god stat of the piece, the first one first.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public IEnumerable<Aion2GodStat> Gods => new[] { new Aion2GodStat(GodStatId, GodValue) }.Concat(ExtraGods ?? Array.Empty<Aion2GodStat>());
+}
+
+/// <summary>One god stat of an arcana piece: the lord's id (7-11, 13-17) and its value.</summary>
+public sealed record Aion2GodStat(int Id, int Value);
 
 /// <summary>A skill level bonus on an item ("Abwärtsschlag St. +1").</summary>
 public sealed record Aion2SkillBonus(int SkillId, int Level);

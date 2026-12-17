@@ -1624,28 +1624,34 @@ public sealed class CharacterWindow : Window
                     stack.Children.Add(bar);
                 }
 
-                var lord = Lords.FirstOrDefault(l => l.Id == d.GodStatId);
-                if (lord.Key is not null)
+                List<Aion2GodStat> godList = d.Gods.ToList();
+                for (int godAt = 0; godAt < godList.Count; godAt++)
                 {
-                    var god = new Grid();
-                    god.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                    god.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                    var label = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
-                    label.Inlines.Add(new System.Windows.Documents.Run(Loc("Character.Attr." + lord.Key)) { FontWeight = FontWeights.SemiBold, FontSize = 13 });
-                    label.Inlines.Add(new System.Windows.Documents.Run($" [{Loc("Character.Lord." + lord.Key)}]") { Foreground = Res("Brush.TextMuted"), FontSize = 11.5 });
-                    label.Foreground = Res("Brush.Text");
-                    TextBlock value = Text(d.GodValue.ToString(CultureInfo.CurrentCulture), 13, FontWeights.SemiBold);
-                    Grid.SetColumn(value, 1);
-                    god.Children.Add(label);
-                    god.Children.Add(value);
-                    stack.Children.Add(new Border
+                    Aion2GodStat godStat = godList[godAt];
+                    bool firstGod = godAt == 0, lastGod = godAt == godList.Count - 1;
+                    var lord = Lords.FirstOrDefault(l => l.Id == godStat.Id);
+                    if (lord.Key is not null)
                     {
-                        BorderBrush = Res("Brush.Border"),
-                        BorderThickness = new Thickness(0, 1, 0, 1),
-                        Padding = new Thickness(0, 7, 0, 7),
-                        Margin = new Thickness(0, 12, 0, 10),
-                        Child = god,
-                    });
+                        var god = new Grid();
+                        god.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                        god.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                        var label = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
+                        label.Inlines.Add(new System.Windows.Documents.Run(Loc("Character.Attr." + lord.Key)) { FontWeight = FontWeights.SemiBold, FontSize = 13 });
+                        label.Inlines.Add(new System.Windows.Documents.Run($" [{Loc("Character.Lord." + lord.Key)}]") { Foreground = Res("Brush.TextMuted"), FontSize = 11.5 });
+                        label.Foreground = Res("Brush.Text");
+                        TextBlock value = Text(godStat.Value.ToString(CultureInfo.CurrentCulture), 13, FontWeights.SemiBold);
+                        Grid.SetColumn(value, 1);
+                        god.Children.Add(label);
+                        god.Children.Add(value);
+                        stack.Children.Add(new Border
+                        {
+                            BorderBrush = Res("Brush.Border"),
+                            BorderThickness = new Thickness(0, firstGod ? 1 : 0, 0, 1),
+                            Padding = new Thickness(0, 7, 0, 7),
+                            Margin = new Thickness(0, firstGod ? 12 : 0, 0, lastGod ? 10 : 0),
+                            Child = god,
+                        });
+                    }
                 }
 
                 foreach (Aion2SkillBonus bonus in d.SkillBonuses)
@@ -1717,9 +1723,9 @@ public sealed class CharacterWindow : Window
         }
 
         var gods = new UniformGrid { Rows = 1 };
-        foreach (GearRow g in arcana)
+        foreach ((GearRow g, Aion2GodStat godStat) in arcana.Where(r => r.Item.Arcana is not null).SelectMany(r => r.Item.Arcana!.Gods.Select(x => (r, x))))
         {
-            var lord = Lords.FirstOrDefault(l => l.Id == g.Item.Arcana?.GodStatId);
+            var lord = Lords.FirstOrDefault(l => l.Id == godStat.Id);
             if (lord.Key is null || g.Item.Arcana is null)
             {
                 continue;
@@ -1730,7 +1736,7 @@ public sealed class CharacterWindow : Window
             var icon = (FrameworkElement)AttrIcon(lord.Key, true, 34);
             icon.HorizontalAlignment = HorizontalAlignment.Center;
             cell.Children.Add(icon);
-            TextBlock value = Text(g.Item.Arcana.GodValue.ToString(CultureInfo.CurrentCulture), 15, FontWeights.Bold, margin: new Thickness(0, 4, 0, 0));
+            TextBlock value = Text(godStat.Value.ToString(CultureInfo.CurrentCulture), 15, FontWeights.Bold, margin: new Thickness(0, 4, 0, 0));
             value.HorizontalAlignment = HorizontalAlignment.Center;
             cell.Children.Add(value);
             TextBlock caption = Text(Loc("Character.Attr." + lord.Key), 11, brush: Res("Brush.TextMuted"));

@@ -3462,7 +3462,7 @@ public sealed class Aion2FrameDecoder
 
     private static Aion2ArcanaDetails? ReadArcanaAt(ReadOnlySpan<byte> frame, int sizePos, int shift, bool strict)
     {
-        if (sizePos < 14 || sizePos + 38 + shift > frame.Length || frame[sizePos + 1] != 0 || frame[sizePos + 2] != 0 || frame[sizePos + 3] != 0 || frame[sizePos + 28 + shift] != 1)
+        if (sizePos < 14 || sizePos + 38 + shift > frame.Length || frame[sizePos + 1] != 0 || frame[sizePos + 2] != 0 || frame[sizePos + 3] != 0 || frame[sizePos + 28 + shift] is not (1 or 2))
         {
             return null;
         }
@@ -3473,9 +3473,25 @@ public sealed class Aion2FrameDecoder
         }
 
         int exp = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(sizePos - 13)..]));
+        // behind the count (1; the pieces of level 90 carry 2 god stats) come the god stats: id (u8), 00, value (u32)
+        int godCount = frame[sizePos + 28 + shift];
         int godStat = frame[sizePos + 29 + shift];
         int godValue = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(sizePos + 31 + shift)..]));
         int at = sizePos + 37 + shift;
+        List<Aion2GodStat>? extra = null;
+        if (godCount == 2)
+        {
+            // the second god stat follows the first one directly; the two bytes before the skill lists come behind the last one
+            int second = sizePos + 35 + shift;
+            if (second + 6 > frame.Length || frame[second + 1] != 0 || frame[second] is < 7 or > 17)
+            {
+                return null;
+            }
+
+            extra = new List<Aion2GodStat> { new Aion2GodStat(frame[second], unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(second + 2)..]))) };
+            at += 6;
+        }
+
         if (!TryReadSkillLevels(frame, ref at, out var given) || !TryReadSkillLevels(frame, ref at, out var rolled))
         {
             return null;
@@ -3487,7 +3503,7 @@ public sealed class Aion2FrameDecoder
             sum.Add(new Aion2SkillBonus(g.SkillId, g.Level + rolled.Where(r => r.SkillId == g.SkillId).Sum(r => r.Level)));
         }
 
-        return new Aion2ArcanaDetails(exp, godStat, godValue, sum);
+        return new Aion2ArcanaDetails(exp, godStat, godValue, sum, extra);
     }
 
     /// <summary>A list of skill levels: count (u8, at most 8), per entry skill id (u32) and levels (u8). Advances <paramref name="at"/>.</summary>

@@ -78,3 +78,14 @@ test("an arcana piece of NC's answer comes out in the shape the client uploads: 
   assert.deepEqual(piece?.arcana.skillBonuses.map((s) => [s.skill, s.level]), [[11170000, 4], [11100000, 2], [11020000, 1], [11280000, 2]]);
   assert.equal(mapNcArcana(41, { id: 1, name: "x", mainStats: [], subSkills: [] }), null);
 });
+
+test("an arcana piece of level 90 lists two god stats: the first is the main one, the second goes into extraGods", () => {
+  const piece = mapNcArcana(46, {
+    id: 810630007, name: "Scales of Indomitability",
+    mainStats: [{ id: "Life", name: "Life [Yustiel]", value: "15", extra: "0" }, { id: "Destruction", name: "Destruction [Zikel]", value: "15", extra: "0" }],
+    subSkills: [{ id: 11010000, level: 3 }],
+  });
+  assert.equal(piece?.arcana.god, 10);
+  assert.equal(piece?.arcana.godValue, 15);
+  assert.deepEqual(piece?.arcana.extraGods, [{ god: 13, value: 15 }]);
+});

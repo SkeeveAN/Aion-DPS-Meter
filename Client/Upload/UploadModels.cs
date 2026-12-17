@@ -195,7 +195,10 @@ public sealed record ProfileGearUpload(int Slot, int ItemId, int Enchant, IReadO
 
 /// <summary>What an arcana piece carries besides its level (own character only, from the login list): the experience collected towards the next level, the god stat id
 /// and its value, and the skill level bonuses of the piece (own and rolled levels added up).</summary>
-public sealed record ProfileArcanaUpload(int Exp, int God, int GodValue, IReadOnlyList<ProfileSkillBonusUpload> SkillBonuses);
+public sealed record ProfileArcanaUpload(int Exp, int God, int GodValue, IReadOnlyList<ProfileSkillBonusUpload> SkillBonuses, IReadOnlyList<ProfileGodUpload>? ExtraGods = null);
+
+/// <summary>The second god stat of an arcana piece of level 90 (lord id and value).</summary>
+public sealed record ProfileGodUpload(int God, int Value);
 
 /// <summary>A skill level bonus on an item (skill id, bonus levels).</summary>
 public sealed record ProfileSkillBonusUpload(int Skill, int Level);
