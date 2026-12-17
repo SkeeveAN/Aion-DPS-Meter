@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-17",
+  "items": [
+   {
+    "text": "Update page looks for a new version by itself when it is opened: the offered version, what it changes and the install button show at once",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-17"
+   }
+  ]
+ },
+ {
   "version": "2.11.11",
   "date": "2026-12-17",
   "items": [
