@@ -203,6 +203,23 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "render-drops")
+        {
+            var dropsApp = new System.Windows.Application();
+            var dropsSettings = Ui.MeterSettings.Load();
+            if (dropsSettings.Language.Length > 0)
+            {
+                Ui.LocalizationManager.Instance.Language = dropsSettings.Language;
+            }
+
+            Ui.ThemeManager.Apply(dropsApp, dropsSettings);
+            Ui.AppCore.Headless = true;
+            dropsApp.Resources.MergedDictionaries.Add((System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+            Ui.NewsWindow.RenderDrops(args[1]);
+            Console.WriteLine("render-drops: wrote " + args[1]);
+            return;
+        }
+
         if (args.Length > 1 && args[0] == "render-ownrows")
         {
             RunRenderOwnRowsMode(args[1], Environment.GetEnvironmentVariable("AIONDPS_TEMPLATE") is { Length: > 0 } fromEnv ? fromEnv : Ui.OverlayTemplate.DefaultText);
@@ -4663,7 +4680,7 @@ internal static class Program
             foreach (var item in directory2.LocalEquipment)
             {
                 var info = Aion2.Protocol.Aion2ItemCatalog.Find(item.ItemId);
-                Console.WriteLine($"    slot {item.SlotIndex,2}: {info?.Name ?? item.ItemId.ToString()}{(item.Enchant > 0 ? " +" + item.Enchant : "")} (item level {info?.ItemLevel}, grade {info?.Grade}, tier {info?.Tier}) lines {string.Join(" ", item.Stats?.Select(k => $"{k.StatId}={k.Value}") ?? Array.Empty<string>())} key {item.Uid:X}");
+                Console.WriteLine($"    slot {item.SlotIndex,2}: {info?.Name ?? item.ItemId.ToString()}{(item.Enchant > 0 ? " +" + item.Enchant : "")} (item level {info?.ItemLevel}{(item.ItemLevel > 0 ? $" shown {item.ItemLevel}" : "")}, grade {info?.Grade}, tier {info?.Tier}) lines {string.Join(" ", item.Stats?.Select(k => $"{k.StatId}={k.Value}") ?? Array.Empty<string>())} key {item.Uid:X}");
             }
 
             var skillNames = Aion2.Protocol.Aion2SkillNames.Load();
