@@ -1144,5 +1144,17 @@
  "Submerged Life Temple: stages 1 and 3 are recognised too (grades 2 and 4 of the bosses, taken from the game's data around the confirmed stage 2)": "Lebenstempel: Stufe 1 und 3 werden erkannt",
  "Last instance card: the link of an uploaded fight now appears (the fight's UTC start was compared with the card's local start, an hour apart, so the link never found its boss)": "Last instance card shows the link after the upload",
  "Arcana of level 90 (Scales of Indomitability) shown like the older ones: picture, two god stats (the client reads them, the profile and the NC fallback carry them), reinforcement; arcana slot 46 asked at NC; player search as cards with the faction's own emblem and the class emblem": "Level 90 arcana shown with picture and both lord values; nicer player search",
- "Update page looks for a new version by itself when it is opened: the offered version, what it changes and the install button show at once": "Update page checks for updates when opened"
+ "Update page looks for a new version by itself when it is opened: the offered version, what it changes and the install button show at once": "Update page checks for updates when opened",
+ "Deaths reach the website again: a fight slice read the deaths only for the replay, so every uploaded timeline and analysis showed nobody dead": {
+  "en": "Deaths show up on the website again",
+  "de": "Tode erscheinen wieder auf der Webseite"
+ },
+ "Deaths and activity in the DPS list: the chips show a skull with the number behind the name and a bar with the share of the fight the player was active in (pauses over 3 seconds, dead or running about count as inactive, a healer who keeps healing stays active); the own look gets %ACTIVE% and %INACTIVE%, %DEATHS% now works in every mode": {
+  "en": "Skull and activity bar in the DPS chips; %ACTIVE% for the own look",
+  "de": "Totenkopf und Aktiv-Balken in den DPS-Chips; %ACTIVE% für den eigenen Stil"
+ },
+ "Pictures for 423 newer items (armour, rings, weapons) in the character window and on the player pages: they showed only a letter before": {
+  "en": "Pictures for 423 newer items",
+  "de": "Bilder für 423 neuere Gegenstände"
+ }
 }

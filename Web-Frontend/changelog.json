@@ -1,5 +1,34 @@
 [
  {
+  "version": "2.12.0",
+  "date": "2026-12-18",
+  "items": [
+   {
+    "text": "Deaths reach the website again: a fight slice read the deaths only for the replay, so every uploaded timeline and analysis showed nobody dead",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-18"
+   },
+   {
+    "text": "Deaths and activity in the DPS list: the chips show a skull with the number behind the name and a bar with the share of the fight the player was active in (pauses over 3 seconds, dead or running about count as inactive, a healer who keeps healing stays active); the own look gets %ACTIVE% and %INACTIVE%, %DEATHS% now works in every mode",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-18"
+   },
+   {
+    "text": "Pictures for 423 newer items (armour, rings, weapons) in the character window and on the player pages: they showed only a letter before",
+    "areas": [
+     "Client",
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-18"
+   }
+  ]
+ },
+ {
   "version": "2.11.12",
   "date": "2026-12-17",
   "items": [
