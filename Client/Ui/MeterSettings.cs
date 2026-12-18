@@ -331,6 +331,9 @@ public sealed class MeterSettings
     /// <summary>The overlays step aside while a game menu is open (the game shows the mouse cursor then). Only works in the control mode that hides the cursor while playing; off until switched on.</summary>
     public bool HideDuringMenus { get; set; }
 
+    /// <summary>The intro window AION 2 shows while it starts (class NCGIF, always on top, about 30 s) is put behind all other windows (see IntroWindowWatcher). Off until switched on.</summary>
+    public bool IntroWindowBehind { get; set; }
+
     /// <summary>The table follows the boss being fought: only its damage is shown while it is attacked, for 10 s after its death, then everything again (see AppCore.FollowBossAutomatically). The whole fight is recorded either way. Off until switched on.</summary>
     public bool AutoBossView { get; set; }
 

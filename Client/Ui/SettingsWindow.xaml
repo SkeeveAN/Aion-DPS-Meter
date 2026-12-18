@@ -521,6 +521,8 @@
                             <StackPanel>
                                 <TextBlock Style="{StaticResource CardTitle}" Text="{local:Loc Settings.Card.Behavior}"/>
                                 <CheckBox x:Name="StartWithWindowsBox" Content="{local:Loc Settings.StartWithWindows}" Checked="OnStartWithWindowsChanged" Unchecked="OnStartWithWindowsChanged"/>
+                                <CheckBox x:Name="IntroWindowBehindBox" Content="{local:Loc Settings.IntroBehind}" Margin="0,6,0,0"/>
+                                <TextBlock Style="{StaticResource CardHint}" Text="{local:Loc Settings.IntroBehind.Hint}" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Border>
 <Border Style="{StaticResource SettingsCard}">

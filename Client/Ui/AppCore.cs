@@ -133,6 +133,8 @@ public sealed partial class AppCore
     internal CraftOverlayController? _craft;
     internal CombatOverlayController? _combat;
     internal MenuWatcher? _menuWatcher;
+
+    internal IntroWindowWatcher? _introWatcher;
     internal Streaming.StreamOverlayServer? _streamServer;
     internal readonly DispatcherTimer _streamTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     internal NetworkOverlayController? _network;
@@ -1041,6 +1043,7 @@ public sealed partial class AppCore
         Aion2Loot.Flush();
         _combat?.Dispose();
         _menuWatcher?.Dispose();
+        _introWatcher?.Dispose();
         _streamTimer.Stop();
         _streamServer?.Dispose();
         _network?.Dispose();
@@ -1375,6 +1378,7 @@ public sealed partial class AppCore
             _loot ??= new LootOverlayController();
             _craft ??= new CraftOverlayController(() => _liveSource?.Entities as Aion2.Aion2EntityDirectory);
             _menuWatcher ??= new MenuWatcher();
+            _introWatcher ??= new IntroWindowWatcher();
             _streamTimer.Tick += (_, _) => Stream.StreamTick();
             _streamTimer.Start();
             MeterSettings.BackupOnStart(); // after the first Load of this start, which restores a damaged file from the last copy
