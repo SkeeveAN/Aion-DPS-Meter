@@ -824,7 +824,8 @@ public sealed class Aion2CombatState
             // the replay: the places of the entities that matter (the group, the bosses), their windups, deaths and the bosses' health
             List<PositionTrack>? tracks = null;
             List<WindupRecord>? windups = null;
-            List<DeathRecord>? deaths = null;
+            // The deaths go with every slice (the upload reads them too, and it passes no filter): only the replay asks for the places and the windups.
+            List<DeathRecord>? deaths = DeathsIn(from, to, keep);
             List<HpSeries>? hp = null;
             if (keep is not null)
             {
@@ -851,7 +852,6 @@ public sealed class Aion2CombatState
                 }
 
                 windups = _windupLog.Where(w => w.At >= from && w.At <= to && keep(w.Actor)).ToList();
-                deaths = DeathsIn(from, to, keep);
                 if (hpOf is not null)
                 {
                     hp = tracks.Select(t => hpOf(t.Entity, from, to)).Where(h => h is not null).Select(h => h!).ToList();
