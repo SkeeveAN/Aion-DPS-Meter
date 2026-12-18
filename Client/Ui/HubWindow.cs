@@ -90,6 +90,7 @@ public sealed class HubWindow : Window
         MinWidth = 1000;
         MinHeight = 560;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        RestorePlace();
         FontSize = 13;
         SetResourceReference(ForegroundProperty, "Brush.Text");
 
@@ -138,6 +139,95 @@ public sealed class HubWindow : Window
     /// <summary>Asked when the window is to close: false keeps it open (the main window answers, with the question "close or into the tray").</summary>
     public Func<bool>? ConfirmClose { get; set; }
 
+    private System.Windows.Threading.DispatcherTimer? _placeTimer;
+    private bool _placeReady;
+
+    /// <summary>The size, place and maximized state of the last start (within the monitors that are there now).</summary>
+    private void RestorePlace()
+    {
+        if (AppCore.Headless)
+        {
+            return;
+        }
+
+        MeterSettings saved = MeterSettings.Load();
+        if (saved.HubWindowWidth is > 0 && saved.HubWindowHeight is > 0)
+        {
+            Rect want = new(saved.HubWindowLeft ?? 0, saved.HubWindowTop ?? 0, Math.Max(MinWidth, saved.HubWindowWidth.Value), Math.Max(MinHeight, saved.HubWindowHeight.Value));
+            if (saved.HubWindowLeft is { } l && saved.HubWindowTop is { } t)
+            {
+                Rect place = WindowPlacement.Resolve(want, out bool moved);
+                Rect area = WindowPlacement.WorkAreaOf(place);
+                Width = Math.Min(place.Width, area.Width);
+                Height = Math.Min(place.Height, area.Height);
+                Left = Math.Max(area.Left, Math.Min(place.Left, area.Right - Width));
+                Top = Math.Max(area.Top, Math.Min(place.Top, area.Bottom - Height));
+                WindowStartupLocation = WindowStartupLocation.Manual;
+                _ = (l, t, moved);
+            }
+            else
+            {
+                Width = want.Width;
+                Height = want.Height;
+            }
+        }
+
+        if (saved.HubWindowMaximized)
+        {
+            WindowState = WindowState.Maximized;
+        }
+
+        Loaded += (_, _) =>
+        {
+            _placeReady = true;
+            SizeChanged += (_, _) => PlaceChanged();
+            LocationChanged += (_, _) => PlaceChanged();
+            StateChanged += (_, _) => PlaceChanged();
+        };
+    }
+
+    private void PlaceChanged()
+    {
+        if (!_placeReady)
+        {
+            return;
+        }
+
+        _placeTimer ??= new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+        _placeTimer.Tick -= SavePlaceTick;
+        _placeTimer.Tick += SavePlaceTick;
+        _placeTimer.Stop();
+        _placeTimer.Start();
+    }
+
+    private void SavePlaceTick(object? sender, EventArgs e)
+    {
+        _placeTimer?.Stop();
+        SavePlace();
+    }
+
+    private void SavePlace()
+    {
+        if (AppCore.Headless || !_placeReady || !WindowPlacement.CanSave || WindowState == WindowState.Minimized)
+        {
+            return;
+        }
+
+        Rect bounds = WindowState == WindowState.Normal ? new Rect(Left, Top, ActualWidth, ActualHeight) : RestoreBounds;
+        if (bounds.IsEmpty || bounds.Width < 200 || bounds.Height < 200)
+        {
+            return;
+        }
+
+        MeterSettings s = MeterSettings.Load();
+        s.HubWindowLeft = bounds.Left;
+        s.HubWindowTop = bounds.Top;
+        s.HubWindowWidth = Math.Round(bounds.Width);
+        s.HubWindowHeight = Math.Round(bounds.Height);
+        s.HubWindowMaximized = WindowState == WindowState.Maximized;
+        s.Save();
+    }
+
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
         if (ConfirmClose is { } confirm && !confirm())
@@ -146,6 +236,8 @@ public sealed class HubWindow : Window
             return;
         }
 
+        _placeTimer?.Stop();
+        SavePlace();
         base.OnClosing(e);
     }
 

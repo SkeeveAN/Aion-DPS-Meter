@@ -864,6 +864,11 @@ public partial class SettingsWindow : Window
         _settings.ToolsWindowLeft = onDisk.ToolsWindowLeft;
         _settings.ToolsWindowTop = onDisk.ToolsWindowTop;
         _settings.ToolsWindowHeight = onDisk.ToolsWindowHeight;
+        _settings.HubWindowLeft = onDisk.HubWindowLeft;
+        _settings.HubWindowTop = onDisk.HubWindowTop;
+        _settings.HubWindowWidth = onDisk.HubWindowWidth;
+        _settings.HubWindowHeight = onDisk.HubWindowHeight;
+        _settings.HubWindowMaximized = onDisk.HubWindowMaximized;
         _settings.PopOuts = onDisk.PopOuts;
         _settings.TimetableLeft = onDisk.TimetableLeft;
         _settings.TimetableTop = onDisk.TimetableTop;

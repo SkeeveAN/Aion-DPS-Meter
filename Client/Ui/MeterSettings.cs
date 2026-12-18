@@ -209,6 +209,17 @@ public sealed class MeterSettings
 
     public double? ToolsWindowHeight { get; set; }
 
+    /// <summary>Where the main window (Daevas Power Suite) was left, how big it is, and whether it was maximized.</summary>
+    public double? HubWindowLeft { get; set; }
+
+    public double? HubWindowTop { get; set; }
+
+    public double? HubWindowWidth { get; set; }
+
+    public double? HubWindowHeight { get; set; }
+
+    public bool HubWindowMaximized { get; set; }
+
     /// <summary>The tools the user switched off ("Tool inactive" in the settings), by the tool's id. A switched-off tool is not in the Tools menu, its overlays are off and its hotkey does nothing; its settings are kept.</summary>
     public List<string> DisabledTools { get; set; } = new();
 
