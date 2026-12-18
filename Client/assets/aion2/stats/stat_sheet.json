@@ -90,7 +90,7 @@
       "de": "Ausweichen",
       "fr": "Esquive",
       "es": "Evasión",
-      "ru": "УКЛ",
+      "ru": "Уклонение",
       "pt": "Evasão",
       "ja": "回避",
       "ko": "회피"
@@ -470,7 +470,7 @@
    "rows": [
     {
      "names": {
-      "en": "Multi-hit Chance",
+      "en": "Multi-Hit Chance",
       "de": "Mehrfachtreffer",
       "fr": "Taux multi-coups",
       "es": "Acierto de Multigolpe",
@@ -484,7 +484,7 @@
     },
     {
      "names": {
-      "en": "Multi-hit Resist",
+      "en": "Multi-Hit Resist",
       "de": "Widerstand (Mehrfachtreffer)",
       "fr": "RÉS multi-coups",
       "es": "Resistencia a Multigolpe",
@@ -502,7 +502,7 @@
       "de": "Krit.-Treffer (Rückseitig)",
       "fr": "CRIT dans le dos",
       "es": "Ataque Crítico por la Espalda",
-      "ru": "Крит. удар с тыла",
+      "ru": "Крит. удар сзади",
       "pt": "Acerto Crítico pela Retaguarda",
       "ja": "後方クリティカル",
       "ko": "후방 치명타"
@@ -529,7 +529,7 @@
       "en": "Front Attack Critical Hit",
       "de": "Kritischer Treffer (Frontal)",
       "fr": "CRIT frontal",
-      "es": "Ataque Crítico Frontal",
+      "es": "Ataque Crítico frontal",
       "ru": "Крит. удар спереди",
       "pt": "Acerto Crítico Frontal",
       "ja": "前方クリティカル",
@@ -556,7 +556,7 @@
      "names": {
       "en": "Block Penetration",
       "de": "Penetration (Block)",
-      "fr": "Perforation Blocage",
+      "fr": "Perforation du Blocage",
       "es": "Penetración de Bloqueo",
       "ru": "Пробитие блока",
       "pt": "Penetração de Bloqueio",
@@ -616,7 +616,7 @@
     },
     {
      "names": {
-      "en": "Regeneration Penetration",
+      "en": "Restoration Penetration",
       "de": "Regenerations-Penetration",
       "fr": "Perforation de la restauration",
       "es": "Penetración de Recuperación",
@@ -630,12 +630,12 @@
     },
     {
      "names": {
-      "en": "Regeneration",
+      "en": "Restoration",
       "de": "Regeneration",
       "fr": "Restauration",
-      "es": "Recuperación",
+      "es": "Regeneración",
       "ru": "Регенерация",
-      "pt": "Recuperação",
+      "pt": "Regeneração",
       "ja": "再生",
       "ko": "재생"
      },
@@ -961,7 +961,7 @@
       "de": "Schadensverstärkung (PvE)",
       "fr": "Boost de DGT JcE",
       "es": "Amplificación de Daño de JcE",
-      "ru": "Увеличение урона в PvE",
+      "ru": "Усиление урона в PvE",
       "pt": "Amplificação de Dano em JvA",
       "ja": "PvEダメージ増幅",
       "ko": "PVE 피해 증폭"

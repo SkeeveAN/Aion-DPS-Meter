@@ -61,8 +61,12 @@ def unit(token):
     return "percent" if token in PERCENT else "hundredths" if token in HUNDREDTHS else "flat"
 
 
+try:  # ids already in the output stay (e.g. Ludra items given on the command line earlier, no longer in boss_loot.json)
+    PREVIOUS = {int(i) for i in json.load(open(OUT, encoding="utf-8"))["items"]}
+except (OSError, ValueError, KeyError):
+    PREVIOUS = set()
 rows = {r["ID"]["Value"]: r for r in table("Item")}
-ids = sorted({int(i) for i in json.load(open(os.path.join(ROOT, "Backend", "src", "data", "aion2", "boss_loot.json"), encoding="utf-8"))["items"]} | {int(a) for a in sys.argv[1:]})
+ids = sorted({int(i) for i in json.load(open(os.path.join(ROOT, "Backend", "src", "data", "aion2", "boss_loot.json"), encoding="utf-8"))["items"]} | {int(a) for a in sys.argv[1:]} | PREVIOUS)
 
 stats = {}  # token -> names
 
@@ -108,7 +112,7 @@ for item_id in ids:
             "firstBindStats": r.get("SoulbindRandomStatCount") or 0,
             "firstBindSkills": r.get("SoulbindRandomSkillCountMax") or 0,
             "pool": pool,
-        } if r.get("SoulbindRandomStat") else None
+        } if pool and r.get("SoulbindRandomStatCount") else None  # 2.0.16: SoulbindRandomStat is always an empty list now; the pool (SubStats) + count decide
         entry["soulFuse"] = bool(enum(r.get("SoulAddGroup")))
         entry["manaStoneSlots"] = r.get("MagicStoneSlotCount") or 0
         entry["godStoneSlots"] = r.get("GodStoneSlotCount") or 0

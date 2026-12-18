@@ -55,9 +55,9 @@
   "6": {
    "key": "specia",
    "names": {
-    "de": "Specia",
+    "de": "Spezial",
     "en": "Special",
-    "es": "Especiales",
+    "es": "Especial",
     "fr": "Spéciaux",
     "ru": "Специальное",
     "pt": "Especial",
@@ -121,7 +121,7 @@
     "en": "Back Attack Critical Hit",
     "es": "Ataque Crítico por la Espalda",
     "fr": "CRIT dans le dos",
-    "ru": "Крит. удар с тыла",
+    "ru": "Крит. удар сзади",
     "pt": "Acerto Crítico pela Retaguarda",
     "ja": "後方クリティカル",
     "ko": "후방 치명타"
@@ -193,7 +193,7 @@
     "de": "Krit.-Widerstand (Fera)",
     "en": "Fera Critical Hit Resist",
     "es": "Resistencia Crítica de Feras",
-    "fr": "RÉS aux CRIT Bestia",
+    "fr": "RÉS CRIT Bestia",
     "ru": "Сопротивление крит. удару от диких",
     "pt": "Resistência a Acerto Crítico contra Ferais",
     "ja": "野性族クリティカル抵抗",
@@ -205,7 +205,7 @@
     "de": "Krit.-Widerstand (Varia)",
     "en": "Varian Critical Hit Resist",
     "es": "Resistencia Crítica de Varians",
-    "fr": "RÉS aux CRIT Varius",
+    "fr": "RÉS CRIT Varius",
     "ru": "Сопротивление крит. удару от мутантов",
     "pt": "Resistência a Acerto Crítico contra Variantes",
     "ja": "変形族クリティカル抵抗",
@@ -374,7 +374,7 @@
     "de": "Krit.-Widerstand (Cognia)",
     "en": "Cogni Critical Hit Resist",
     "es": "Resistencia Crítica de Cognis",
-    "fr": "RÉS aux CRIT Intellia",
+    "fr": "RÉS CRIT Intellia",
     "ru": "Сопротивление крит. удару от разумных",
     "pt": "Resistência a Acerto Crítico contra Intelectuais",
     "ja": "知性族クリティカル抵抗",
@@ -434,7 +434,7 @@
     "de": "Krit.-Widerstand (Natura)",
     "en": "Natura Critical Hit Resist",
     "es": "Resistencia Crítica de Naturas",
-    "fr": "RÉS aux CRIT Natura",
+    "fr": "RÉS CRIT Natura",
     "ru": "Сопротивление крит. удару от природных монстров",
     "pt": "Resistência a Acerto Crítico contra Naturais",
     "ja": "自然族クリティカル抵抗",
@@ -749,7 +749,7 @@
     "de": "Krit.-Widerstand (Rückseitig)",
     "en": "Back Attack Critical Hit Resist",
     "es": "Resistencia a Ataque Crítico por la Espalda",
-    "fr": "RÉS aux CRIT dans le dos",
+    "fr": "RÉS CRIT dans le dos",
     "ru": "Сопротивление крит. удару с тыла",
     "pt": "Resistência a Acerto Crítico pela Retaguarda",
     "ja": "後方クリティカル抵抗",
@@ -787,7 +787,7 @@
     "en": "PvE Damage Boost",
     "es": "Amplificación de Daño de JcE",
     "fr": "Boost de DGT JcE",
-    "ru": "Увеличение урона в PvE",
+    "ru": "Усиление урона в PvE",
     "pt": "Amplificação de Dano em JvA",
     "ja": "PvEダメージ増幅",
     "ko": "PVE 피해 증폭"
@@ -903,42 +903,6 @@
     "ko": "후방 피해 내성"
    }
   },
-  "587": {
-   "names": {
-    "de": "Angriffskraft (Frontal)",
-    "en": "Front Attack",
-    "es": "Ataque Frontal",
-    "fr": "ATQ frontale",
-    "ru": "АТК спереди",
-    "pt": "Ataque Frontal",
-    "ja": "前方攻撃力",
-    "ko": "전방 공격력"
-   }
-  },
-  "591": {
-   "names": {
-    "de": "Kritischer Treffer (Frontal)",
-    "en": "Front Attack Critical Hit",
-    "es": "Ataque Crítico Frontal",
-    "fr": "CRIT frontal",
-    "ru": "Крит. удар спереди",
-    "pt": "Acerto Crítico Frontal",
-    "ja": "前方クリティカル",
-    "ko": "전방 치명타"
-   }
-  },
-  "592": {
-   "names": {
-    "de": "Widerstand (Kritischer Treffer Frontal)",
-    "en": "Front Attack Critical Hit Resist",
-    "es": "Resistencia Crítica frontal",
-    "fr": "RÉS aux CRIT frontaux",
-    "ru": "Сопротивление крит. удару спереди",
-    "pt": "Resistência a Acerto Crítico Frontal",
-    "ja": "前方クリティカル抵抗",
-    "ko": "전방 치명타 저항"
-   }
-  },
   "442": {
    "names": {
     "de": "Perfektion",
@@ -955,11 +919,11 @@
   "444": {
    "names": {
     "de": "Regeneration",
-    "en": "Regeneration",
-    "es": "Recuperación",
+    "en": "Restoration",
+    "es": "Regeneración",
     "fr": "Restauration",
     "ru": "Регенерация",
-    "pt": "Recuperação",
+    "pt": "Regeneração",
     "ja": "再生",
     "ko": "재생"
    },
@@ -994,7 +958,7 @@
   "448": {
    "names": {
     "de": "Regenerations-Penetration",
-    "en": "Regeneration Penetration",
+    "en": "Restoration Penetration",
     "es": "Penetración de Recuperación",
     "fr": "Perforation de la restauration",
     "ru": "Пробитие Регенерации",
@@ -1003,6 +967,42 @@
     "ko": "재생 관통"
    },
    "percent": true
+  },
+  "587": {
+   "names": {
+    "de": "Angriffskraft (Frontal)",
+    "en": "Front Attack",
+    "es": "Ataque Frontal",
+    "fr": "ATQ frontale",
+    "ru": "АТК спереди",
+    "pt": "Ataque Frontal",
+    "ja": "前方攻撃力",
+    "ko": "전방 공격력"
+   }
+  },
+  "591": {
+   "names": {
+    "de": "Kritischer Treffer (Frontal)",
+    "en": "Front Attack Critical Hit",
+    "es": "Ataque Crítico frontal",
+    "fr": "CRIT frontal",
+    "ru": "Крит. удар спереди",
+    "pt": "Acerto Crítico Frontal",
+    "ja": "前方クリティカル",
+    "ko": "전방 치명타"
+   }
+  },
+  "592": {
+   "names": {
+    "de": "Widerstand (Kritischer Treffer Frontal)",
+    "en": "Front Attack Critical Hit Resist",
+    "es": "Resistencia Crítica frontal",
+    "fr": "RÉS CRIT frontal",
+    "ru": "Сопротивление крит. удару спереди",
+    "pt": "Resistência a Acerto Crítico Frontal",
+    "ja": "前方クリティカル抵抗",
+    "ko": "전방 치명타 저항"
+   }
   }
  }
 }

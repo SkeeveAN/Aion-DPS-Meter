@@ -62,7 +62,7 @@ Braucht Daten, die im Branch `feature/combat-overlay-cast-target` (Phase 0 und 1
 
 ## Datenquellen
 
-- **Desktop-Mitschnitte:** `C:\Users\ralf\Desktop\aion2\json\aion2-*.jsonl` (5.–11.10., rund 40 Dateien, 2,7 GB).
+- **Desktop-Mitschnitte:** `D:\AionDPS\Aufnahmen\2026-10-Desktop-Recorder\aion2-*.jsonl` (5.–11.10., rund 40 Dateien, 2,7 GB).
 - **Debug-Aufnahmen des Clients:** `%APPDATA%\Aion DPS Meter\Debug\aion2-<Datum>-<Charakter>.jsonl` (22 Dateien, 540 MB, 11./12.10.). Gleiches Format: ein JSON pro TCP-Segment `{"T","From","To","Seq","Server","Data":base64}`, Server-Port 13328.
 - **Gespeicherte Kämpfe:** `%APPDATA%\Aion DPS Meter\fights.db` (`events_gz`).
 - Nur lesen, nie verändern; große Dateien streamen.

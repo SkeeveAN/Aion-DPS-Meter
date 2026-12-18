@@ -466,7 +466,7 @@
  "146": {
   "names": {
    "de": "Mehrfachtreffer",
-   "en": "Multi-hit Chance",
+   "en": "Multi-Hit Chance",
    "es": "Acierto de Multigolpe",
    "fr": "Taux multi-coups",
    "ru": "Попадание мультиударом",
@@ -479,7 +479,7 @@
  "147": {
   "names": {
    "de": "Widerstand (Mehrfachtreffer)",
-   "en": "Multi-hit Resist",
+   "en": "Multi-Hit Resist",
    "es": "Resistencia a Multigolpe",
    "fr": "RÉS multi-coups",
    "ru": "Сопротивление мультиудару",
@@ -649,11 +649,11 @@
  "444": {
   "names": {
    "de": "Regeneration",
-   "en": "Regeneration",
-   "es": "Recuperación",
+   "en": "Restoration",
+   "es": "Regeneración",
    "fr": "Restauration",
    "ru": "Регенерация",
-   "pt": "Recuperação",
+   "pt": "Regeneração",
    "ja": "再生",
    "ko": "재생"
   },
@@ -688,7 +688,7 @@
  "448": {
   "names": {
    "de": "Regenerations-Penetration",
-   "en": "Regeneration Penetration",
+   "en": "Restoration Penetration",
    "es": "Penetración de Recuperación",
    "fr": "Perforation de la restauration",
    "ru": "Пробитие Регенерации",
@@ -747,7 +747,7 @@
    "en": "Evasion",
    "es": "Evasión",
    "fr": "Esquive",
-   "ru": "УКЛ",
+   "ru": "Уклонение",
    "pt": "Evasão",
    "ja": "回避",
    "ko": "회피"

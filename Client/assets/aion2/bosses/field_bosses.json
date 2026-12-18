@@ -36,7 +36,7 @@
      "names": {
       "en": "Rotten Kutar",
       "de": "Verfaulter Kutar",
-      "fr": "Kutar le Putréfié",
+      "fr": "Kutar le putréfié",
       "es": "Kutar podrido",
       "ru": "Гнилой Кутар",
       "pt": "Kutar Putrefato",
@@ -69,7 +69,7 @@
       "fr": "Kusan le Berserker",
       "es": "Gladiador frenético Kusan",
       "ru": "Безумный берсерк Кусан",
-      "pt": "Combatente Insano Kusan",
+      "pt": "Kusan, Combatente Insano",
       "ja": "狂闘士クサン",
       "ko": "광투사 쿠산"
      }
@@ -81,7 +81,7 @@
      "names": {
       "en": "Ritualist Garshim",
       "de": "Erzpriester Garshim",
-      "fr": "Garshim le Ritualiste",
+      "fr": "Garshim le ritualiste",
       "es": "Ritualista Garshim",
       "ru": "Ритуалист Гаршим",
       "pt": "Sacerdote-Mor Garshim",
@@ -171,7 +171,7 @@
      "names": {
       "en": "Black Tentacle Lawa",
       "de": "Schwarztentakel Lawa",
-      "fr": "Lawa aux tentacules noires",
+      "fr": "Lawa aux tentacules noirs",
       "es": "Lawa del tentáculo negro",
       "ru": "Черное щупальце Лава",
       "pt": "Lawa dos Tentáculos Negros",
@@ -188,7 +188,7 @@
       "de": "Traumtrug Kasia",
       "fr": "Kasia du rêve illusoire",
       "es": "Kasia de ensoñación",
-      "ru": "Касия фантазии",
+      "ru": "Касия Грез",
       "pt": "Kasia do Sonho Ilusório",
       "ja": "幻夢のカシア",
       "ko": "환몽의 카시아"
@@ -337,9 +337,9 @@
      "names": {
       "en": "Silent Dartan",
       "de": "Schweigender Dartan",
-      "fr": "Dartan la Silencieuse",
+      "fr": "Dartan la silencieuse",
       "es": "Dartan del silencio",
-      "ru": "Немая Тартан",
+      "ru": "Молчаливая Тартана",
       "pt": "Dartan do Silêncio",
       "ja": "沈黙のタルタン",
       "ko": "침묵의 타르탄"
@@ -369,7 +369,7 @@
       "de": "Legat Lagta",
       "fr": "Haut Commandant Lagta",
       "es": "Comandante de Lagta",
-      "ru": "Глава армии Рагт",
+      "ru": "Генерал Рагта",
       "pt": "Brigadeiro Lagta",
       "ja": "軍団長ラグタ",
       "ko": "군단장 라그타"
@@ -414,7 +414,7 @@
      "names": {
       "en": "Old Boss Vigor",
       "de": "Alter Boss Vigor",
-      "fr": "Ancien chef Vigor",
+      "fr": "Vigor l'ancien chef",
       "es": "Antiguo Jefe Vigor",
       "ru": "Древний босс Вигор",
       "pt": "Vigor, Antigo Chefe",
@@ -444,9 +444,9 @@
      "names": {
       "en": "Gluttonous Egetis",
       "de": "Fressgieriger Egetis",
-      "fr": "Egetis vorace",
+      "fr": "Igétis le cupide",
       "es": "Egetis, el Glotón",
-      "ru": "Обжорливый Эгетис",
+      "ru": "Алчный Эгетис",
       "pt": "Iguetis da Ganância",
       "ja": "貪欲のイゲティス",
       "ko": "탐욕의 이게티스"
@@ -474,10 +474,10 @@
      "names": {
       "en": "Rotten Root Meltlim",
       "de": "Faulwurzel Meltlim",
-      "fr": "Racine pourrie de Meltlim",
+      "fr": "Meltlim la racine pourrie",
       "es": "Meltlim de las Raíces Podridas",
       "ru": "Мелтрим Гнилой Корень",
-      "pt": "Meltim da Raiz Podre",
+      "pt": "Meltlim da Raiz Podre",
       "ja": "腐根のメルトリム",
       "ko": "썩은 뿌리 멜트림"
      }
@@ -504,7 +504,7 @@
      "names": {
       "en": "First Test Subject K'tima",
       "de": "Erstes Versuchssubjekt K'tima",
-      "fr": "K'tima premier cobaye",
+      "fr": "K'tima le premier cobaye",
       "es": "Primer sujeto de prueba K'tima",
       "ru": "Первый подопытный Ктима",
       "pt": "K'tima, Primeira Cobaia",
@@ -550,7 +550,7 @@
       "en": "Third Unit Captain Karkoti",
       "de": "Kommandant der dritten Einheit Karkoti",
       "fr": "Commandant Karkoti de la troisième unité",
-      "es": "Comandante de la Tercera Unidad Karkoti",
+      "es": "Capitana de la Tercera Unidad Karkoti",
       "ru": "Командир третьего отряда Каркоти",
       "pt": "Karkoti, Subcomandante da Terceira Unidade",
       "ja": "第三部隊長カルコティ",
@@ -566,7 +566,7 @@
       "de": "Legionsvogt Vivajra",
       "fr": "Vice-commandant Vivajra",
       "es": "Subcomandante Vivajra",
-      "ru": "Младший глава армии Виважра",
+      "ru": "Военачальник Виватра",
       "pt": "Subcomandante Vivajra",
       "ja": "副軍団長ビバツラ",
       "ko": "부군단장 비바츠라"
@@ -612,7 +612,7 @@
       "de": "Dunkelkrieger Aed",
       "fr": "Aed le guerrier noir",
       "es": "Guerrero negro Aed",
-      "ru": "Черный воин Аэд",
+      "ru": "Темный Воин Аэд",
       "pt": "Guerreiro Negro Aed",
       "ja": "黒き戦士アエド",
       "ko": "검은 전사 아에드"
@@ -655,7 +655,7 @@
      "names": {
       "en": "Predator Garsan",
       "de": "Verschlinger Garsan",
-      "fr": "Garsan le Prédateur",
+      "fr": "Garsan le prédateur",
       "es": "Garsan depredador",
       "ru": "Хищник Гарсан",
       "pt": "Predador Garsan",
@@ -685,7 +685,7 @@
      "names": {
       "en": "Deceiver Trid",
       "de": "Täuscherin Trid",
-      "fr": "Trid la Trompeuse",
+      "fr": "Trid la trompeuse",
       "es": "Impostora Trid",
       "ru": "Притворщица Трида",
       "pt": "Trid Enganadora",
@@ -700,7 +700,7 @@
      "names": {
       "en": "Blue Wave Kelpina",
       "de": "Blauwelle Kelpina",
-      "fr": "Kelpina la Vague bleue",
+      "fr": "Kelpina la vague bleue",
       "es": "Kelpina de onda azul",
       "ru": "Келпина лазурной волны",
       "pt": "Kelpina da Onda Azul",
@@ -715,9 +715,9 @@
      "names": {
       "en": "High Overseer Nutah",
       "de": "Hauptaufseher Nutah",
-      "fr": "Nutah le Chef superviseur",
+      "fr": "Nutah le chef superviseur",
       "es": "Nutah supervisor jefe",
-      "ru": "Главный надзиратель Нута",
+      "ru": "Надзиратель Нута",
       "pt": "Supervisor Geral Nutah",
       "ja": "総監督官ヌタ",
       "ko": "총감독관 누타"
@@ -730,9 +730,9 @@
      "names": {
       "en": "Advisor Resana",
       "de": "Berater Resana",
-      "fr": "Resana le Conseiller",
+      "fr": "Resana le conseiller",
       "es": "Consejero Resana",
-      "ru": "Советник Рсан",
+      "ru": "Советник Рсана",
       "pt": "Assessor Resana",
       "ja": "参謀官ルサナ",
       "ko": "참모관 르사나"
@@ -745,7 +745,7 @@
      "names": {
       "en": "Special Operations Leader Linx",
       "de": "Sondereinsatzhauptmann Linx",
-      "fr": "Linx le Chef des opérations spéciales",
+      "fr": "Linx le chef des opérations spéciales",
       "es": "Líder de operaciones especiales Linx",
       "ru": "Капитан спецотряда Линкс",
       "pt": "Capitão de Operações Especiais Linx",
@@ -760,7 +760,7 @@
      "names": {
       "en": "Desecrator Newbold",
       "de": "Schänder Newbold",
-      "fr": "Newbold le Profanateur",
+      "fr": "Newbold le profanateur",
       "es": "Profanador Newbold",
       "ru": "Осквернитель Ноблуд",
       "pt": "Profanador Newbold",
@@ -775,7 +775,7 @@
      "names": {
       "en": "Specter Archon Axios",
       "de": "Schattenarchon Axios",
-      "fr": "Axios l'Archon des âmes égarées",
+      "fr": "Axios l'archon des âmes égarées",
       "es": "Akan de ánimas perdidas Axios",
       "ru": "Акан потерянных душ Аксиос",
       "pt": "Arconte da Alma Perdida Axios",
@@ -805,9 +805,9 @@
      "names": {
       "en": "Executioner Barthien",
       "de": "Henker Barthien",
-      "fr": "Barthien le Bourreau",
-      "es": "Barthien verdugo",
-      "ru": "Эмиссар Варсиен",
+      "fr": "Barthien le bourreau",
+      "es": "Verdugo Barthien",
+      "ru": "Безжалостная Варсиенна",
       "pt": "Carrasco Barthien",
       "ja": "処刑者バルシエン",
       "ko": "처형자 바르시엔"
@@ -835,7 +835,7 @@
      "names": {
       "en": "Veteran Shujakan",
       "de": "Veteran Shujakan",
-      "fr": "Shujakan le Vétéran",
+      "fr": "Shujakan le vétéran",
       "es": "Veterano Shujakan",
       "ru": "Ветеран Шужакан",
       "pt": "Veterano Shujakan",
@@ -850,9 +850,9 @@
      "names": {
       "en": "Visionary Karuka",
       "de": "Visionärer Karuka",
-      "fr": "Karuka le Visionnaire",
+      "fr": "Karuka le visionnaire",
       "es": "Karuka visionario",
-      "ru": "Визионер Карука",
+      "ru": "Всевидящая Карука",
       "pt": "Visionário Karuka",
       "ja": "秘伝のカルカ",
       "ko": "비전의 카루카"
@@ -865,7 +865,7 @@
      "names": {
       "en": "Dark Shadow Vishwada",
       "de": "Dunkelschatten Vishwada",
-      "fr": "Vishwada le Ténébreux",
+      "fr": "Vishwada le ténébreux",
       "es": "Vishwada de oscuridad",
       "ru": "Вишвада темной тени",
       "pt": "Vishwada da Escuridão",
@@ -880,7 +880,7 @@
      "names": {
       "en": "Sharp Shylak",
       "de": "Scharfer Shylak",
-      "fr": "Shylak l'Acéré",
+      "fr": "Shylak l'acéré",
       "es": "Shylak agudo",
       "ru": "Острый Шурак",
       "pt": "Shylak Afiado",
@@ -913,7 +913,7 @@
       "de": "Legat Lagta",
       "fr": "Haut Commandant Lagta",
       "es": "Comandante de Lagta",
-      "ru": "Глава армии Рагт",
+      "ru": "Генерал Рагта",
       "pt": "Brigadeiro Lagta",
       "ja": "軍団長ラグタ",
       "ko": "군단장 라그타"
@@ -942,9 +942,9 @@
      "names": {
       "en": "Silent Dartan",
       "de": "Schweigender Dartan",
-      "fr": "Dartan la Silencieuse",
+      "fr": "Dartan la silencieuse",
       "es": "Dartan del silencio",
-      "ru": "Немая Тартан",
+      "ru": "Молчаливая Тартана",
       "pt": "Dartan do Silêncio",
       "ja": "沈黙のタルタン",
       "ko": "침묵의 타르탄"
@@ -975,7 +975,7 @@
       "de": "Grenzläufer Pargon",
       "fr": "Pargon le vagabond des frontières",
       "es": "Pargon, el Caminante del Filo",
-      "ru": "Странник пограничья Паргон",
+      "ru": "Скиталец миров Паргон",
       "pt": "Pargon, Andarilho das Fronteiras",
       "ja": "境界の放浪者パルゴン",
       "ko": "경계의 방랑자 파르곤"
@@ -1036,7 +1036,7 @@
       "fr": "Glacia aux larmes azur",
       "es": "Glacia de la Lágrima Azul",
       "ru": "Лазурная слеза Гласия",
-      "pt": "Glacia das Nuvens Azuis",
+      "pt": "Glacia das Lágrimas Azuis",
       "ja": "青い涙グレイシア",
       "ko": "푸른 눈물 글레이시아"
      }
@@ -1063,7 +1063,7 @@
      "names": {
       "en": "Lava Heart Batu",
       "de": "Lavaherz Batu",
-      "fr": "Batu le cœur de la lave",
+      "fr": "Batu le cœur de lave",
       "es": "Batu del Corazón de Lava",
       "ru": "Бату с лавовым сердцем",
       "pt": "Batu do Coração de Lava",
@@ -1080,7 +1080,7 @@
       "de": "Elite-Inquisitor Verant",
       "fr": "Verant l'inquisiteur d'élite",
       "es": "Verant, el Inquisidor de Élite",
-      "ru": "Элитный инквизитор Верант",
+      "ru": "Истязатель Верант",
       "pt": "Verant Inquisidor de Elite",
       "ja": "精鋭尋問官ブラント",
       "ko": "정예 심문관 브란트"
@@ -1111,7 +1111,7 @@
       "fr": "Grymnir Volcandarche",
       "es": "Vulcanarca Grymnir",
       "ru": "Вулканарх Гримнир",
-      "pt": "Vulcanarch Grymnir",
+      "pt": "Grymnir, Soberano Vulcânico",
       "ja": "火山の君主グリムニル",
       "ko": "화산 군주 그림니르"
      }
@@ -1124,8 +1124,8 @@
       "en": "Third Unit Captain Minasara",
       "de": "Kommandant der dritten Einheit Minasara",
       "fr": "Commandant Minasara de la troisième unité",
-      "es": "Comandante de la Tercera Unidad Minasara",
-      "ru": "Командир третьего отряда Минасара",
+      "es": "Capitana de la Tercera Unidad Minasara",
+      "ru": "Третий командир Минасара",
       "pt": "Minasara, Comandante da Terceira Unidade",
       "ja": "第三部隊長ミナサラ",
       "ko": "3부대장 미나사라"
@@ -1140,7 +1140,7 @@
       "de": "Legionsvogt Sarvakha",
       "fr": "Vice-commandant Sarvakha",
       "es": "Subcomandante Sarvakha",
-      "ru": "Младший глава армии Сарваха",
+      "ru": "Военачальник Сарваха",
       "pt": "Subcomandante Sarvakha",
       "ja": "副軍団長サルバカ",
       "ko": "부군단장 사르바카"
@@ -1155,7 +1155,7 @@
     "en": "Chaotic Lower Reshanta",
     "de": "Chaotische Untere Ebene von Reshanta",
     "fr": "Reshanta Inférieur du Chaos",
-    "es": "Reshanta Inferior del Caos",
+    "es": "Piso Inferior de la Reshanta del Caos",
     "ru": "Нижний уровень Арэшурата хаоса",
     "pt": "Piso Inferior de Reshanta do Caos",
     "ja": "混沌のエレシュランタ下層",
@@ -1170,9 +1170,9 @@
       "en": "Argo, the Spirit King",
       "de": "Geisterfürst Agro",
       "fr": "Agro le roi des esprits",
-      "es": "Rey Espíritu Agro",
+      "es": "Agro, el Rey Espíritu",
       "ru": "Король духов Агро",
-      "pt": "Rei dos Espíritos Argo",
+      "pt": "Argo, Rei dos Espíritos",
       "ja": "精霊王アグロ",
       "ko": "정령왕 아그로"
      },
@@ -1192,7 +1192,7 @@
       "de": "Wächtergott Nahma",
       "fr": "Nahma le seigneur gardien",
       "es": "Gran Vigía Nahma",
-      "ru": "Лорд-хранитель Нахма",
+      "ru": "Страж Нахма",
       "pt": "Senhor Guardião Nahma",
       "ja": "守護神将ナフマ",
       "ko": "수호신장 나흐마"
@@ -1215,8 +1215,8 @@
       "en": "Watcher Kaira",
       "de": "Aufseherin Kaira",
       "fr": "Kaira la veilleuse",
-      "es": "Velador Kaira",
-      "ru": "Дозорщик Кайра",
+      "es": "Kaira, la Vigilante",
+      "ru": "Дозорный Кайра",
       "pt": "Vigilante Kairah",
       "ja": "監視者カイラ",
       "ko": "감시자 카이라"
@@ -1237,7 +1237,7 @@
       "de": "Wächtergott Nahma",
       "fr": "Nahma le seigneur gardien",
       "es": "Gran Vigía Nahma",
-      "ru": "Лорд-хранитель Нахма",
+      "ru": "Страж Нахма",
       "pt": "Senhor Guardião Nahma",
       "ja": "守護神将ナフマ",
       "ko": "수호신장 나흐마"
@@ -1261,7 +1261,7 @@
       "de": "Wächtergott Nahma",
       "fr": "Nahma le seigneur gardien",
       "es": "Gran Vigía Nahma",
-      "ru": "Лорд-хранитель Нахма",
+      "ru": "Страж Нахма",
       "pt": "Senhor Guardião Nahma",
       "ja": "守護神将ナフマ",
       "ko": "수호신장 나흐마"
@@ -1357,7 +1357,7 @@
     "en": "Chaotic Middle Reshanta",
     "de": "Chaotische Mittlere Ebene von Reshanta",
     "fr": "Reshanta Intermédiaire du Chaos",
-    "es": "Reshanta Intermedia del Caos",
+    "es": "Piso Intermedio de la Reshanta del Caos",
     "ru": "Средний уровень Арэшурата хаоса",
     "pt": "Piso Intermediário de Reshanta do Caos",
     "ja": "混沌のエレシュランタ中層",
@@ -1373,7 +1373,7 @@
       "de": "Wütender Wächtergott Nahma",
       "fr": "Nahma le seigneur gardien enragé",
       "es": "Gran Vigía Nahma iracundo",
-      "ru": "Разъяренный лорд-хранитель Нахма",
+      "ru": "Разъяренный страж Нахма",
       "pt": "Senhor Guardião Nahma Furioso",
       "ja": "怒りの守護神将ナフマ",
       "ko": "분노한 수호신장 나흐마"
@@ -1397,7 +1397,7 @@
       "de": "Wütender Wächtergott Nahma",
       "fr": "Nahma le seigneur gardien enragé",
       "es": "Gran Vigía Nahma iracundo",
-      "ru": "Разъяренный лорд-хранитель Нахма",
+      "ru": "Разъяренный страж Нахма",
       "pt": "Senhor Guardião Nahma Furioso",
       "ja": "怒りの守護神将ナフマ",
       "ko": "분노한 수호신장 나흐마"
@@ -1446,7 +1446,7 @@
       "de": "Verräter Ducal",
       "fr": "Ducal le traître",
       "es": "Desleal Ducal",
-      "ru": "Изменник Дюкаль",
+      "ru": "Изменник Дюгал",
       "pt": "Traidor Ducal",
       "ja": "反逆者デュカル",
       "ko": "반역자 듀칼"

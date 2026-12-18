@@ -123,6 +123,7 @@ def lz4_payload(plain: bytes, packed: int, raw: int) -> bytes:
     """The LZ4 block inside a decrypted payload. The block follows a prefix of random bytes: 0x20 long up to client 2.0.13, 0x30 for 2.0.14, 0x10 from 2.0.15 on (patch of 2026-12-09); the length is
     not written anywhere, so the prefix lengths that fit the aligned size are tried (the one that expands to exactly `raw` bytes is the right one)."""
     last = None
+    found = []
     for prefix in range(0x10, max(0x30, len(plain) - packed) + 1, 4):
         try:
             body = lz4_block(plain[prefix:prefix + packed], raw)
@@ -130,7 +131,13 @@ def lz4_payload(plain: bytes, packed: int, raw: int) -> bytes:
             last = exc
             continue
         if len(body) == raw:
-            return body
+            found.append(body)
+    if found:
+        # a wrong prefix can also expand to `raw` bytes (2026-12-18: three small tables, off by 4 bytes): a data table starts with its version 13
+        for body in found:
+            if body[:4] == b"\x0d\0\0\0":
+                return body
+        return found[0]
     raise ValueError(f"no payload prefix gives {raw} bytes ({last})")
 
 

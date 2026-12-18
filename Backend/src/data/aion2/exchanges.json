@@ -23,14 +23,14 @@
     {
      "itemId": 602500002,
      "names": {
-      "en": "Gear Change Voucher: Ludra [Hard] (Bound)",
-      "de": "Ticket: Ausrüstungswechsel – Ludra [Schwer] (Gebunden)",
-      "fr": "Ticket de changement d'équipement : Ludra [Difficile] (lié)",
-      "es": "Tique de cambio de armamento: Ludra [Difícil] (vinculado)",
-      "ru": "Купон на смену снаряжения: Рудра [сложн.] (привяз.)",
-      "pt": "Bilhete de Troca de Equipamento: Ludra [Difícil] (Vinculado)",
-      "ja": "装備変更券：ルドラ[難しい](刻印)",
-      "ko": "장비 변경권: 루드라 [어려움] (각인)"
+      "en": "Substance Change Voucher: Ludra (Bound)",
+      "de": "Konvertierungsänderungsticket: Ludra (Gebunden)",
+      "fr": "Ticket de transmutation : Ludra (lié)",
+      "es": "Tique de cambio de material: Ludra (vinculado)",
+      "ru": "Сертификат преобразования: Рудра (привяз.)",
+      "pt": "Bilhete de Transmutação: Ludra (Vinculado)",
+      "ja": "物質変更券：ルドラ(刻印)",
+      "ko": "물질 변경권: 루드라 (각인)"
      },
      "count": 3
     }
@@ -56,14 +56,14 @@
     {
      "itemId": 602500001,
      "names": {
-      "en": "Gear Change Voucher: Ludra (Bound)",
-      "de": "Ticket: Ausrüstungswechsel – Ludra (Gebunden)",
-      "fr": "Ticket de changement d'équipement : Ludra (lié)",
-      "es": "Tique de cambio de armamento: Ludra (vinculado)",
-      "ru": "Купон на смену снаряжения: Рудра (привяз.)",
-      "pt": "Bilhete de Troca de Equipamento: Ludra (Vinculado)",
-      "ja": "装備変更券：ルドラ(刻印)",
-      "ko": "장비 변경권: 루드라 (각인)"
+      "en": "Substance Change Voucher: Ludra [Normal] (Bound)",
+      "de": "Konvertierungsänderungsticket: Ludra [Normal] (Gebunden)",
+      "fr": "Ticket de transmutation : Ludra [Normal] (lié)",
+      "es": "Tique de cambio de material: Ludra [Normal] (vinculado)",
+      "ru": "Сертификат преобразования: Рудра [обычн.] (привяз.)",
+      "pt": "Bilhete de Transmutação: Ludra [Normal] (Vinculado)",
+      "ja": "物質変更券：ルドラ[普通](刻印)",
+      "ko": "물질 변경권: 루드라 [보통] (각인)"
      },
      "count": 6
     }
@@ -103,19 +103,19 @@
     {
      "itemId": 602500002,
      "names": {
-      "en": "Gear Change Voucher: Ludra [Hard] (Bound)",
-      "de": "Ticket: Ausrüstungswechsel – Ludra [Schwer] (Gebunden)",
-      "fr": "Ticket de changement d'équipement : Ludra [Difficile] (lié)",
-      "es": "Tique de cambio de armamento: Ludra [Difícil] (vinculado)",
-      "ru": "Купон на смену снаряжения: Рудра [сложн.] (привяз.)",
-      "pt": "Bilhete de Troca de Equipamento: Ludra [Difícil] (Vinculado)",
-      "ja": "装備変更券：ルドラ[難しい](刻印)",
-      "ko": "장비 변경권: 루드라 [어려움] (각인)"
+      "en": "Substance Change Voucher: Ludra (Bound)",
+      "de": "Konvertierungsänderungsticket: Ludra (Gebunden)",
+      "fr": "Ticket de transmutation : Ludra (lié)",
+      "es": "Tique de cambio de material: Ludra (vinculado)",
+      "ru": "Сертификат преобразования: Рудра (привяз.)",
+      "pt": "Bilhete de Transmutação: Ludra (Vinculado)",
+      "ja": "物質変更券：ルドラ(刻印)",
+      "ko": "물질 변경권: 루드라 (각인)"
      },
-     "count": 2
+     "count": 1
     }
    ],
-   "kina": 10000000
+   "kina": 5000000
   },
   {
    "product": {
@@ -150,32 +150,32 @@
     {
      "itemId": 602500001,
      "names": {
-      "en": "Gear Change Voucher: Ludra (Bound)",
-      "de": "Ticket: Ausrüstungswechsel – Ludra (Gebunden)",
-      "fr": "Ticket de changement d'équipement : Ludra (lié)",
-      "es": "Tique de cambio de armamento: Ludra (vinculado)",
-      "ru": "Купон на смену снаряжения: Рудра (привяз.)",
-      "pt": "Bilhete de Troca de Equipamento: Ludra (Vinculado)",
-      "ja": "装備変更券：ルドラ(刻印)",
-      "ko": "장비 변경권: 루드라 (각인)"
+      "en": "Substance Change Voucher: Ludra [Normal] (Bound)",
+      "de": "Konvertierungsänderungsticket: Ludra [Normal] (Gebunden)",
+      "fr": "Ticket de transmutation : Ludra [Normal] (lié)",
+      "es": "Tique de cambio de material: Ludra [Normal] (vinculado)",
+      "ru": "Сертификат преобразования: Рудра [обычн.] (привяз.)",
+      "pt": "Bilhete de Transmutação: Ludra [Normal] (Vinculado)",
+      "ja": "物質変更券：ルドラ[普通](刻印)",
+      "ko": "물질 변경권: 루드라 [보통] (각인)"
      },
-     "count": 4
+     "count": 2
     }
    ],
-   "kina": 10000000
+   "kina": 5000000
   },
   {
    "product": {
     "itemId": 602500002,
     "names": {
-     "en": "Gear Change Voucher: Ludra [Hard] (Bound)",
-     "de": "Ticket: Ausrüstungswechsel – Ludra [Schwer] (Gebunden)",
-     "fr": "Ticket de changement d'équipement : Ludra [Difficile] (lié)",
-     "es": "Tique de cambio de armamento: Ludra [Difícil] (vinculado)",
-     "ru": "Купон на смену снаряжения: Рудра [сложн.] (привяз.)",
-     "pt": "Bilhete de Troca de Equipamento: Ludra [Difícil] (Vinculado)",
-     "ja": "装備変更券：ルドラ[難しい](刻印)",
-     "ko": "장비 변경권: 루드라 [어려움] (각인)"
+     "en": "Substance Change Voucher: Ludra (Bound)",
+     "de": "Konvertierungsänderungsticket: Ludra (Gebunden)",
+     "fr": "Ticket de transmutation : Ludra (lié)",
+     "es": "Tique de cambio de material: Ludra (vinculado)",
+     "ru": "Сертификат преобразования: Рудра (привяз.)",
+     "pt": "Bilhete de Transmutação: Ludra (Vinculado)",
+     "ja": "物質変更券：ルドラ(刻印)",
+     "ko": "물질 변경권: 루드라 (각인)"
     },
     "count": 1
    },
@@ -183,16 +183,129 @@
     {
      "itemId": 602500001,
      "names": {
-      "en": "Gear Change Voucher: Ludra (Bound)",
-      "de": "Ticket: Ausrüstungswechsel – Ludra (Gebunden)",
-      "fr": "Ticket de changement d'équipement : Ludra (lié)",
-      "es": "Tique de cambio de armamento: Ludra (vinculado)",
-      "ru": "Купон на смену снаряжения: Рудра (привяз.)",
-      "pt": "Bilhete de Troca de Equipamento: Ludra (Vinculado)",
-      "ja": "装備変更券：ルドラ(刻印)",
-      "ko": "장비 변경권: 루드라 (각인)"
+      "en": "Substance Change Voucher: Ludra [Normal] (Bound)",
+      "de": "Konvertierungsänderungsticket: Ludra [Normal] (Gebunden)",
+      "fr": "Ticket de transmutation : Ludra [Normal] (lié)",
+      "es": "Tique de cambio de material: Ludra [Normal] (vinculado)",
+      "ru": "Сертификат преобразования: Рудра [обычн.] (привяз.)",
+      "pt": "Bilhete de Transmutação: Ludra [Normal] (Vinculado)",
+      "ja": "物質変更券：ルドラ[普通](刻印)",
+      "ko": "물질 변경권: 루드라 [보통] (각인)"
      },
      "count": 2
+    }
+   ],
+   "kina": 0
+  },
+  {
+   "product": {
+    "itemId": 533700175,
+    "names": {
+     "en": "Abyssal Forge: Weapon Selection Chest (Bound)",
+     "de": "Waffen-Auswahltruhe: Abgrundsveredelung (Gebunden)",
+     "fr": "Forge abyssale : Coffre de sélection d'arme (lié)",
+     "es": "Forja Abismal: Cofre de selección de arma (vinculado)",
+     "ru": "Плавильня Бездны: сундук выбора оружия (привяз.)",
+     "pt": "Reforja Abissal: Baú de Seleção de Arma (Vinculado)",
+     "ja": "深淵の再錬：武器選択箱(刻印)",
+     "ko": "심연의 재련: 무기 선택 상자 (각인)"
+    },
+    "count": 1
+   },
+   "cost": [
+    {
+     "itemId": 110120003,
+     "names": {
+      "en": "Ludra's Blade of Extinction",
+      "de": "Ludras Vernichtungsklinge",
+      "fr": "Sabre d'extermination de Ludra",
+      "es": "Cuchilla aniquiladora de Ludra",
+      "ru": "Истребляющий клинок Рудры",
+      "pt": "Lâmina da Extinção de Ludra",
+      "ja": "ルドラの絶滅刀",
+      "ko": "루드라의 절멸도"
+     },
+     "count": 1
+    },
+    {
+     "itemId": 602500003,
+     "names": {
+      "en": "Substance Change Voucher: Ludra [Easy] (Bound)",
+      "de": "Konvertierungsänderungsticket: Ludra [Einfach] (Gebunden)",
+      "fr": "Ticket de transmutation : Ludra [Facile] (lié)",
+      "es": "Tique de cambio de material: Ludra [Fácil] (vinculado)",
+      "ru": "Сертификат преобразования: Рудра [легкий] (привяз.)",
+      "pt": "Bilhete de Transmutação: Ludra [Fácil] (Vinculado)",
+      "ja": "物質変更券：ルドラ[簡単](刻印)",
+      "ko": "물질 변경권: 루드라 [쉬움] (각인)"
+     },
+     "count": 4
+    }
+   ],
+   "kina": 5000000
+  },
+  {
+   "product": {
+    "itemId": 602500001,
+    "names": {
+     "en": "Substance Change Voucher: Ludra [Normal] (Bound)",
+     "de": "Konvertierungsänderungsticket: Ludra [Normal] (Gebunden)",
+     "fr": "Ticket de transmutation : Ludra [Normal] (lié)",
+     "es": "Tique de cambio de material: Ludra [Normal] (vinculado)",
+     "ru": "Сертификат преобразования: Рудра [обычн.] (привяз.)",
+     "pt": "Bilhete de Transmutação: Ludra [Normal] (Vinculado)",
+     "ja": "物質変更券：ルドラ[普通](刻印)",
+     "ko": "물질 변경권: 루드라 [보통] (각인)"
+    },
+    "count": 1
+   },
+   "cost": [
+    {
+     "itemId": 602500003,
+     "names": {
+      "en": "Substance Change Voucher: Ludra [Easy] (Bound)",
+      "de": "Konvertierungsänderungsticket: Ludra [Einfach] (Gebunden)",
+      "fr": "Ticket de transmutation : Ludra [Facile] (lié)",
+      "es": "Tique de cambio de material: Ludra [Fácil] (vinculado)",
+      "ru": "Сертификат преобразования: Рудра [легкий] (привяз.)",
+      "pt": "Bilhete de Transmutação: Ludra [Fácil] (Vinculado)",
+      "ja": "物質変更券：ルドラ[簡単](刻印)",
+      "ko": "물질 변경권: 루드라 [쉬움] (각인)"
+     },
+     "count": 2
+    }
+   ],
+   "kina": 0
+  },
+  {
+   "product": {
+    "itemId": 503700160,
+    "names": {
+     "en": "Abyssal Forge Condensed Cube Energy Bonus Voucher (Bound)",
+     "de": "Abgrundsveredelungswürfel: Ticket für zusätzliche konzentrierte Kubusenergie (Gebunden)",
+     "fr": "Ticket d'ajout d'Énergie condensée du cube de la Forge abyssale (lié)",
+     "es": "Tique de ampliación de Energía condensada del Cubo de Forja Abismal (vinculado)",
+     "ru": "Купон Концентрированной энергии куба Плавильни Бездны (привяз.)",
+     "pt": "Bilhete de Energia de Condensação do Cubo da Reforja Abissal (Vinculado)",
+     "ja": "深淵の再錬キューブ凝縮エネルギー追加券(刻印)",
+     "ko": "심연의 재련 큐브 응축 에너지 추가권 (각인)"
+    },
+    "count": 4
+   },
+   "cost": [
+    {
+     "itemId": 602500001,
+     "names": {
+      "en": "Substance Change Voucher: Ludra [Normal] (Bound)",
+      "de": "Konvertierungsänderungsticket: Ludra [Normal] (Gebunden)",
+      "fr": "Ticket de transmutation : Ludra [Normal] (lié)",
+      "es": "Tique de cambio de material: Ludra [Normal] (vinculado)",
+      "ru": "Сертификат преобразования: Рудра [обычн.] (привяз.)",
+      "pt": "Bilhete de Transmutação: Ludra [Normal] (Vinculado)",
+      "ja": "物質変更券：ルドラ[普通](刻印)",
+      "ko": "물질 변경권: 루드라 [보통] (각인)"
+     },
+     "count": 1
     }
    ],
    "kina": 0
@@ -301,6 +414,19 @@
     "pt": "Cajado do Mandato do Céu de Ludra",
     "ja": "ルドラのデスティニースタッフ",
     "ko": "루드라의 천명장"
+   }
+  },
+  {
+   "itemId": 110920003,
+   "names": {
+    "en": "Ludra's Fist of Extinction",
+    "de": "Ludras Faust der Auslöschung",
+    "fr": "Poing de l'extinction de Ludra",
+    "es": "Puño de la extinción de Ludra",
+    "ru": "Кулак истребления Рудры",
+    "pt": "Punho da Extinção de Ludra",
+    "ja": "ルドラの絶滅拳",
+    "ko": "루드라의 절멸권"
    }
   },
   {

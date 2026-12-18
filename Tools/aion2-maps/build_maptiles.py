@@ -1,7 +1,7 @@
 """Builds the transparent map tiles in native resolution: python3 maptiles.py"""
 import struct,io,os,json,collections,sys
 from PIL import Image,ImageFilter,ImageChops,ImageDraw
-OUT='/mnt/c/Users/ralf/Desktop/aion2/Maps'
+OUT='/home/ralf/aion2-data/material/Maps'
 def dds(w,h,fc,data):
     hdr=struct.pack('<4sIIIIIII44sII4sIIIII',b'DDS ',124,0x81007,h,w,len(data),0,1,b'\0'*44,32,4,fc,0,0,0,0,0)
     return hdr+struct.pack('<IIIII',0x1000,0,0,0,0)+data
@@ -111,5 +111,5 @@ def build(name,dirn,prefix,grid,vmin=150,hmin=128,minhalo=350,erode=0,band=0,sth
     print(name,'tiles with land',kept,'of',grid*grid,'tile px',T,'->',size,'MB',flush=True)
     bg=Image.new('RGBA',(4096,4096),(30,40,44,255));bg.alpha_composite(full);bg=bg.convert('RGB');bg.thumbnail((1000,1000));bg.save(f'trans_{name}.jpg',quality=85)
 which=sys.argv[1:] or ['Verteron','Altgard','Abyss']
-cfg={'Verteron':('/mnt/d/tmp_aion2_work/maptiles2','World_L_A',8,95,100,350,1,28,40),'Altgard':('/mnt/d/tmp_aion2_work/maptiles3','World_D_A',8,95,100,350,1,28),'Abyss':('/mnt/d/tmp_aion2_work/maptiles3','Abyss_Reshanta_A',4,70,92,40,3)}
+cfg={'Verteron':('/home/ralf/aion2-data/work/tmp_aion2_work/maptiles2','World_L_A',8,95,100,350,1,28,40),'Altgard':('/home/ralf/aion2-data/work/tmp_aion2_work/maptiles3','World_D_A',8,95,100,350,1,28),'Abyss':('/home/ralf/aion2-data/work/tmp_aion2_work/maptiles3','Abyss_Reshanta_A',4,70,92,40,3)}
 for n in which: build(n,*cfg[n])

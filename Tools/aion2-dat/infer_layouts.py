@@ -27,6 +27,12 @@ def base_schema():
     extra = os.path.join(HERE, "layouts-2.0.16.json")
     if os.path.exists(extra) and not os.environ.get("INFER_FRESH"):
         merged["structs"].update(json.load(open(extra))["structs"])
+    extra_b = os.path.join(HERE, "layouts-2.0.16b.json")
+    if os.path.exists(extra_b) and not os.environ.get("INFER_FRESH"):
+        merged["structs"].update(json.load(open(extra_b))["structs"])
+    extra_c = os.path.join(HERE, "layouts-2.0.16c.json")  # patch of 2026-12-16, second round (ItemGetRoute, WorldMapFieldNamed)
+    if os.path.exists(extra_c) and not os.environ.get("INFER_FRESH"):
+        merged["structs"].update(json.load(open(extra_c))["structs"])
     tmp = "/tmp/_infer_schema.json"
     json.dump(merged, open(tmp, "w"))
     sc = D.Schema(SEMA + "/dependencies/AION2-5.3.2.0.usmap", tmp)

@@ -30,7 +30,7 @@ Ein einziges Overlay-Fenster, das im Kampf drei Elemente zeigt. Jedes Element l�
 
 ## Phase 0 – Protokoll in den Mitschnitten prüfen (Voraussetzung für alles andere)
 
-Mitschnitte (siehe Abschnitt „Datenquellen“ unten): `C:\Users\ralf\Desktop\aion2\json` (rund 40 Dateien, 2,7 GB) und die Debug-Aufnahmen des Clients unter `%APPDATA%\Aion DPS Meter\Debug` (22 Dateien, 540 MB, 11./12.10.). Werkzeug: `Aion DPS.dll aion2-replay <jsonl>` und ein neuer Dump-Befehl.
+Mitschnitte (siehe Abschnitt „Datenquellen“ unten): `D:\AionDPS\Aufnahmen\2026-10-Desktop-Recorder` (rund 40 Dateien, 2,7 GB) und die Debug-Aufnahmen des Clients unter `%APPDATA%\Aion DPS Meter\Debug` (22 Dateien, 540 MB, 11./12.10.). Werkzeug: `Aion DPS.dll aion2-replay <jsonl>` und ein neuer Dump-Befehl.
 
 Kandidaten aus der Analyse des DaevaMeter (Protokoll-Fakten, kein Code übernommen; ihre Schreibweise „04 38“ = unser `0438`). Jeder Wert ist **zu verifizieren**, bevor er im Decoder landet:
 
@@ -107,7 +107,7 @@ Ergebnis von Phase 0: eine kurze Datei `docs/protocol/combat-frames.md` mit bele
 
 ## Datenquellen (für alle Phasen)
 
-- **Desktop-Mitschnitte:** `C:\Users\ralf\Desktop\aion2\json\aion2-*.jsonl`, 5.–11.10., rund 40 Dateien, 2,7 GB; dazu `aion2-alleports-*` und `aion2-lobby-*`.
+- **Desktop-Mitschnitte:** `D:\AionDPS\Aufnahmen\2026-10-Desktop-Recorder\aion2-*.jsonl`, 5.–11.10., rund 40 Dateien, 2,7 GB; dazu `aion2-alleports-*` und `aion2-lobby-*`.
 - **Debug-Aufnahmen des Clients:** `%APPDATA%\Aion DPS Meter\Debug\aion2-<Datum>-<Charakter>.jsonl` (Einstellungen → Debug-Aufnahme, [DebugRecording.cs](../../Client/Aion2/Capture)); 22 Dateien, 540 MB, 11./12.10., überwiegend Charakter „Aahz“. Gleiches Format wie die Desktop-Mitschnitte: ein JSON pro TCP-Segment `{"T","From","To","Seq","Server","Data":base64}`, Server-Port 13328.
 - **Gespeicherte Kämpfe:** `%APPDATA%\Aion DPS Meter\fights.db` (`events_gz` = gzip-JSON der Schadensereignisse).
 - Alle Dateien nur lesen, nie verändern; große Dateien streamen, nicht komplett laden.

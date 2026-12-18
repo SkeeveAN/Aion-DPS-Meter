@@ -108,3 +108,6 @@ PvE, +5 % PvP"): 472 of 473 placeholders resolve. The tables are decrypted by `d
 The pet window of the game: "Odspinnen-Abart" (soul only from chests) is pet 1021, level 2 5/75; "Mutierte Odspinnen-Abart" (its soul drops from the Odyle spiders, listed under Fundorte) is pet 1025, level 3 max. The server credits the soul
 of the mutated spider to 1025 (progress messages of the kills). build_pets.py named them the other way round (by the model key), so `pets.json` (names/keys, souls, monsters) and `regions.json` were swapped for these two ids by hand.
 Run build_pets.py again only with this swap in its extra.json, or the names go back.
+
+## Pets 1021 / 1025 checked against the client tables (2026-12-18)
+Names, souls and monsters above are right: VehicleList row 1025 (Name OdSpider_04_V01, text "Mutated Aberrant Odyle Spider") has the soul item 534660020, and ItemGetRoute gives that soul to the spiders (NPC 2100030, 2100663, 2100745, 2400744); the soul of row 1021 (534660024) has no monster route, only a chest. The keys (pictures) follow the table rows again: 1021 = OdSpider_04 (dark red), 1025 = OdSpider_04_V01 (yellow-orange); the 15 November swap had moved them along with the names.
