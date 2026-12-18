@@ -4956,6 +4956,9 @@ button.cmp-mem { cursor: pointer; }
 
 /* Banner slider: pictures fade into each other, the squares jump to a picture, the arrows go on or back */
 .home-banner{position:relative}
+/* one fixed height for every slide: the pictures and the window mock-ups differ in size, so the content below jumped at each change */
+.home-banner{min-height:0;height:326px}
+@media(max-width:1100px){.home-banner{height:auto;min-height:300px}}
 .home-banner:focus-visible{outline:2px solid #ffba42;outline-offset:-4px}
 .home-banner-bgimg{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:0;transition:opacity .6s ease}
 .home-banner-bgimg.is-on{opacity:1}

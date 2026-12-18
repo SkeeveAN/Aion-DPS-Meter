@@ -566,7 +566,7 @@ const CATEGORY_INTRO: Record<string, string> = {
 };
 
 /** One category of the instance overview (/instances/nightmare, /instances/expedition/hard ...) - its own address so it can be found and shared. */
-export function instanceCategoryPage(game: Game, category: string, variant: "normal" | "conquest" | "conquest-hard" | null): Page | null {
+export function instanceCategoryPage(game: Game, category: string, variant: "normal" | "conquest" | "conquest-hard" | null, layerTwo = false): Page | null {
   if (!(INSTANCE_CATEGORY_SLUGS as readonly string[]).includes(category)) {
     return null;
   }
@@ -578,11 +578,15 @@ export function instanceCategoryPage(game: Game, category: string, variant: "nor
     .where(and(eq(instances.game, game), eq(instances.category, category as never), eq(instances.hidden, false)))
     .orderBy(asc(instances.sortOrder))
     .all()
-    .filter((r) => wanted === null || r.variant === wanted);
+    .filter((r) => wanted === null || r.variant === wanted)
+    .filter((r) => !layerTwo || (category === "nightmare" && /-layer-ii$/.test(r.slug ?? "")));
+  if (layerTwo && rows.length === 0) {
+    return null;
+  }
   const items = rows.map((r) => ({ name: displayName(r), path: `/instances/${r.slug}` }));
   const catLabel = CATEGORY_LABEL[category];
-  const modeText = wanted === "advanced" ? " – Conquest, Hard" : wanted === "conquest" ? " – Conquest, Normal" : wanted === "explore" ? " – Exploration" : "";
-  const path = `/instances/${category}${wanted === "advanced" ? "/conquest/hard" : wanted === "conquest" ? "/conquest" : ""}`;
+  const modeText = layerTwo ? " – Layer II" : wanted === "advanced" ? " – Conquest, Hard" : wanted === "conquest" ? " – Conquest, Normal" : wanted === "explore" ? " – Exploration" : "";
+  const path = `/instances/${category}${layerTwo ? "/layer-2" : ""}${wanted === "advanced" ? "/conquest/hard" : wanted === "conquest" ? "/conquest" : ""}`;
   return {
     status: 200,
     meta: {
@@ -987,7 +991,7 @@ export function playerPage(game: Game, idOrSlug: string): Page | null {
       ${gear.length > 0
         ? html`<h2>Equipment</h2>
             <ul class="plain">
-              ${gear.map((g) => html`<li>${g.slotName ? `${g.slotName}: ` : ""}${g.name}${g.itemLevel ? ` (item level ${g.itemLevel})` : ""}${g.enchant > 0 ? ` +${Math.min(g.enchant, 15)}` : ""}${g.zenit > 0 ? ` Zenit ${g.zenit}` : ""}${g.godstone ? ` · ${g.godstone.name}` : ""}</li>`)}
+              ${gear.map((g) => html`<li>${g.slotName ? `${g.slotName}: ` : ""}${g.name}${g.itemLevel ? ` (item level ${g.itemLevel})` : ""}${g.enchant > 0 ? ` +${g.plain ?? Math.min(g.enchant, 15)}` : ""}${g.zenit > 0 ? ` Zenit ${g.zenit}` : ""}${g.godstone ? ` · ${g.godstone.name}` : ""}</li>`)}
             </ul>`
         : html``}
       ${attributes.length > 0

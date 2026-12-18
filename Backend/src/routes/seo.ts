@@ -206,7 +206,7 @@ function buildSitemap(): string {
       }
     }
 
-    for (const p of ["/instances", "/instances/expedition", "/instances/expedition/conquest", "/instances/expedition/conquest/hard", "/instances/nightmare", "/instances/ascension", "/instances/transcendence", "/instances/sanctuary", "/instances/event", "/worldbosses"]) {
+    for (const p of ["/instances", "/instances/expedition", "/instances/expedition/conquest", "/instances/expedition/conquest/hard", "/instances/nightmare", "/instances/nightmare/layer-2", "/instances/ascension", "/instances/transcendence", "/instances/sanctuary", "/instances/event", "/worldbosses"]) {
       urls.push({ path: p, lastmod: newest });
     }
     for (const i of instanceRows) {

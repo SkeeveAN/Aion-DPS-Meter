@@ -182,6 +182,12 @@ export async function pageRoutes(app: FastifyInstance) {
     }),
   );
 
+  // The second layer of the Nightmare tree has an address of its own, so it survives a reload and can be linked.
+  app.get<GameParams>("/instances/nightmare/layer-2", withGame((game, request, reply) => {
+    const page = instanceCategoryPage(game, "nightmare", null, true);
+    return page ? send(reply, render(page, requestPath(request))) : sendNotFound(request, reply);
+  }));
+
   app.get<GameParams>("/instances/expedition/conquest/:step", withGame((game, request, reply) => {
     const step = (request.params as { step: string }).step;
     const page = step === "hard" ? instanceCategoryPage(game, "expedition", "conquest-hard") : null;

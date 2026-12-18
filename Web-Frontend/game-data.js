@@ -272,6 +272,9 @@ export const INSTANCE_FOCUS = {
 
 // Boss cards (360x200 / 720x400 for the older ones): the boss model standing in the instance scene. Conquest runs use the same names.
 export const BOSS_CARDS = {
+  "Warden Santras": "/images/aion2/bosses/cards/warden-santras.webp",
+  "Kaisinel's Illusion": "/images/aion2/bosses/cards/kaisinels-illusion.webp",
+  "Enraged Reda": "/images/aion2/bosses/cards/enraged-reda.webp",
   "Afflicted Bakarma": "/images/aion2/bosses/cards/afflicted-bakarma.webp",
   "Phantasmal Lakshmi": "/images/aion2/bosses/cards/phantasmal-lakshmi.webp",
   "Predator Saraswati": "/images/aion2/bosses/cards/predator-saraswati.webp",
@@ -424,6 +427,9 @@ export const BOSS_CARDS = {
 
 // Per-boss art (Nightmare bosses so far, cut from the in-game boss list); a boss without an entry falls back to its instance's photo.
 export const BOSS_IMAGES = {
+  "Warden Santras": "/images/aion2/bosses/warden-santras.webp",
+  "Kaisinel's Illusion": "/images/aion2/bosses/kaisinels-illusion.webp",
+  "Enraged Reda": "/images/aion2/bosses/enraged-reda.webp",
   "Gatekeeper Pinopi": "/images/aion2/bosses/pinopi.webp",
   "Mutated Ulgorn": "/images/aion2/bosses/mutated-ulgorn.webp",
   "Soulreaper Rathman": "/images/aion2/bosses/soulreaper-rathman.webp",

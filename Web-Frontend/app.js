@@ -318,11 +318,11 @@ const BANNER_WIN_SIZE = {
 // "bare" is a window that already carries its own frame and fade (timetable-hero), "over" lays the second window over the first.
 const HOME_SLIDES = [
   { key: "suite", bg: "/images/ui/banner-bg-1920.webp", wins: [["meter", 250], ["map-crop", 220]], link: "/features" },
-  { key: "stats", bg: "/images/ui/hero/colosseum.webp", pos: "-470px 18%", size: "125% auto", wins: [["meter", 250], ["overlay-chips", 140]], link: "/features#feature-meter" },
+  { key: "stats", bg: "/images/ui/hero/colosseum.webp", pos: "100% 18%", size: "125% auto", wins: [["meter", 250], ["overlay-chips", 140]], link: "/features#feature-meter" },
   { key: "boss", bg: "/images/features/scene-bossfight.webp", wins: [["bossfight", 130, "dark"], ["analyzer", 225]], link: "/features#feature-bossfight" },
   { key: "craft", bg: "/images/features/scene-craft.webp", wins: [["craft", 210], ["craft-overlay", 175, "dark over"]], link: "/features#feature-craft" },
   { key: "character", bg: "/images/features/scene-character.webp", wins: [["character-gear", 250], ["character-skills", 210]], link: "/features#feature-character" },
-  { key: "event", bg: "/images/ui/hero/sundial.webp", pos: "-497px 18%", size: "110% auto", wins: [["timetable-hero", 250, "bare"]], link: "/features#feature-timetable" },
+  { key: "event", bg: "/images/ui/hero/sundial.webp", pos: "100% 18%", size: "110% auto", wins: [["timetable-hero", 250, "bare"]], link: "/features#feature-timetable" },
 ];
 const HOME_SLIDE_SECONDS = 7;
 
@@ -2637,7 +2637,7 @@ function modeCardsPane(list, category) {
   return el("div", {}, [el("div", { className: "ip-tabs ip-layer-tabs" }, [tabOne, tabTwo]), one, two]);
 }
 
-async function nightmarePane(list) {
+async function nightmarePane(list, startLayerTwo = false) {
   const entries = await Promise.all(
     list.map(async (instance) => {
       const bosses = await fetchJson(`/api/instances/${encodeURIComponent(instance.slug)}/bosses?game=${currentGame}`).catch(() => []);
@@ -2737,17 +2737,25 @@ async function nightmarePane(list) {
         select(first, tree.querySelector(".ip-node"));
       }
     };
-    tabOne.addEventListener("click", () => show(false));
-    tabTwo.addEventListener("click", () => show(true));
+    // each layer has its own address (/instances/nightmare, /instances/nightmare/layer-2): it survives a reload and can be linked
+    const go = (two) => {
+      show(two);
+      history.replaceState(null, "", gp(two ? "/instances/nightmare/layer-2" : "/instances/nightmare"));
+    };
+    tabOne.addEventListener("click", () => go(false));
+    tabTwo.addEventListener("click", () => go(true));
     trees.push(el("div", { className: "ip-tabs ip-layer-tabs" }, [tabOne, tabTwo]), treeOne, treeTwo);
     treeTwo.hidden = true;
     tabOne.setAttribute("aria-pressed", "true");
     tabTwo.setAttribute("aria-pressed", "false");
+    if (startLayerTwo) {
+      show(true);
+    }
   } else {
     trees.push(treeOne);
   }
   const tree = el("div", { className: "ip-trees" }, trees);
-  if (nodes.length > 0) {
+  if (nodes.length > 0 && !(startLayerTwo && layerTwo.length > 0)) {
     select(entries.find((e) => e.boss), nodes[0]);
   }
   return el("div", { className: "ip-nightmare" }, [tree, detail]);
@@ -2794,7 +2802,7 @@ async function renderInstances(categoryParam, variantParam, stepParam) {
   const list = [...groups.get(current)].sort((a, b) => a.sortOrder - b.sortOrder);
   let pane;
   if (current === "nightmare") {
-    pane = await nightmarePane(list);
+    pane = await nightmarePane(list, variantParam === "layer-2");
   } else if (VARIANT_CATEGORIES.includes(current)) {
     pane = variantCardsPane(list);
   } else if (CATEGORY_MODE_LIST[current]) {
@@ -4247,9 +4255,9 @@ function attachTooltip(target, build, enhance) {
   });
 }
 
-// Zenit: an enchant byte of 16..20 is +15 with 1..5 Zenit stages (the backend sends `zenit`); the plain level is capped at 15 then.
+// Zenit: the stages above the plain level of the piece (+15 for gold pieces, +20 for Epic ones); the backend sends `zenit` and `plain` (the level without the stages).
 function shownEnchant(g) {
-  return g.zenit > 0 ? 15 : g.enchant;
+  return typeof g.plain === "number" ? g.plain : g.zenit > 0 ? 15 : g.enchant;
 }
 
 function gearTip(g) {
@@ -4259,7 +4267,7 @@ function gearTip(g) {
     el("div", { className: "pf-tip-head", style: `--ico-color:${color}` }, [
       el("div", { className: "pf-tip-title", textContent: name + (g.enchant > 0 ? ` +${shownEnchant(g)}` : "") }),
       el("div", { className: "pf-tip-sub" }, [el("span", { style: `color:${color}`, textContent: `${GRADE_NAME[g.grade] ?? ""}${g.tier > 0 ? ` · ${t("profile.tier")} ${g.tier}` : ""}` }), ` ${g.slotName ? t(`slot.${g.slotName}`) : ""}`]),
-      g.itemLevel > 0 ? el("div", { className: "pf-tip-il", textContent: `${t("profile.itemLevel")} ${g.itemLevel}` }) : null,
+      g.itemLevel > 0 ? el("div", { className: "pf-tip-il", textContent: `${t("profile.itemLevel")} ${g.itemLevel}${g.shownLevel > g.itemLevel ? ` (+${g.shownLevel - g.itemLevel})` : ""}` }) : null,
     ].filter((x) => x != null)),
     ...zenitTip(g),
     ...gearTipDetails(g),
@@ -4420,7 +4428,7 @@ function gearSlot(g) {
     iconTile("item", g.icon, name, { color, badge: g.enchant > 0 ? `+${shownEnchant(g)}` : "", zenit: g.zenit }),
     el("div", {}, [
       el("div", { className: "pf-slot-name", textContent: name }),
-      el("div", { className: "pf-slot-sub", textContent: `${g.slotName ? t(`slot.${g.slotName}`) : `#${g.slot}`}${g.itemLevel > 0 ? ` · ${t("profile.itemLevelShort")} ${g.itemLevel}` : ""}` }),
+      el("div", { className: "pf-slot-sub", textContent: `${g.slotName ? t(`slot.${g.slotName}`) : `#${g.slot}`}${g.itemLevel > 0 ? ` · ${t("profile.itemLevelShort")} ${g.itemLevel}${g.shownLevel > g.itemLevel ? ` (+${g.shownLevel - g.itemLevel})` : ""}` : ""}` }),
       g.grade >= 4 && g.tier > 0 ? el("span", { className: "pf-tier", textContent: `${GRADE_NAME[g.grade] ?? ""} ${t("profile.tier")} ${g.tier}` }) : null,
     ].filter((x) => x != null)),
   ]);
