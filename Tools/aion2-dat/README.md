@@ -111,3 +111,6 @@ Run build_pets.py again only with this swap in its extra.json, or the names go b
 
 ## Pets 1021 / 1025 checked against the client tables (2026-12-18)
 Names, souls and monsters above are right: VehicleList row 1025 (Name OdSpider_04_V01, text "Mutated Aberrant Odyle Spider") has the soul item 534660020, and ItemGetRoute gives that soul to the spiders (NPC 2100030, 2100663, 2100745, 2400744); the soul of row 1021 (534660024) has no monster route, only a chest. The keys (pictures) follow the table rows again: 1021 = OdSpider_04 (dark red), 1025 = OdSpider_04_V01 (yellow-orange); the 15 November swap had moved them along with the names.
+
+## build_pets.py keeps the spider fix (2026-12-18)
+`extra_pets.json` now holds `itemNames` (the two spiders take their name from each other's pet item), `souls` (soul 534660020 -> OdSpider_04_V01, 534660024 -> OdSpider_04, from ItemGetRoute) and the model rule OdSpider_04_V01 <- OdSpider_04. A rebuild with Item.bin and NpcLoot.bin gives pets, souls and shop identical to the live `pets.json`; only monster 2090446 (-> pet 1026 in the live file) is not produced by the script.

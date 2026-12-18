@@ -6,7 +6,8 @@ VehicleList.bin and NpcData.bin are the decrypted tables (dectable.py, from pakc
 output of extract_l10n.py. A pet row is `[i32 petId][str_veh_<key>]...`; a monster row is `[i32 npcId]...[MOB_<model>]`. The game
 names a pet after the model of the monsters that drop its soul (Cherubim_02 <- MOB_Cherubim_02), which was checked against
 1,022 soul drops in real captures (59 of 63 souls: the monster killed right before the drop had exactly that model). The few
-that do not follow the rule live in `extra.json` ({"models": {"<pet key>": "<model>"}, "npcs": {"<npc id>": "<pet key>"}}).
+that do not follow the rule live in `extra.json` ({"models": {"<pet key>": "<model>"}, "npcs": {"<npc id>": "<pet key>"}, "itemNames": {"<pet key>": "<pet key whose item carries its name>"}, "souls": {"<soul item id>": "<pet key>"}}).
+`itemNames` and `souls` fix the two Odyle spiders (Aberrant 1021 / Mutated 1025): their pet items and soul items are named after each other's key in the client; the pet window's own row strings and ItemGetRoute give the right side (checked 2026-12-18).
 """
 import bisect
 import json
@@ -75,6 +76,9 @@ def main():
     for pet_id, key in sorted(pets.items()):
         # the pet item "<key>_A_01_B_body", else the shop variant, else the pet's own string "str_veh_<key>"
         spellings = [key] + ([alias[key.lower()]] if key.lower() in alias else [])
+        if key in extra.get("itemNames", {}):
+            # the client's pet items of these two are named the other way round (item OdSpider_04 reads "Mutated ..."): take the name from the partner's item
+            spellings = [extra["itemNames"][key]]
         candidates = [f"String_STR_ITEM_{prefix}VEHICLE_{k}_A_01_B_body" for k in spellings for prefix in ("", "BM_")] + [f"String_str_veh_{key}_body"]
         names = {}
         for lang, table in folded.items():
@@ -115,6 +119,9 @@ def main():
         for offset, s in strings(items):
             if s.startswith("VehicleSoul_") and s.endswith("_A_01_b") and s[12:-7].lower() in by_key:
                 souls[str(struct.unpack_from("<I", items, offset - 4)[0])] = by_key[s[12:-7].lower()]
+    # souls whose item is named after the other pet (OdSpider_04 / OdSpider_04_V01): item id -> pet key, from the client's own route list (ItemGetRoute)
+    for item_id, key in extra.get("souls", {}).items():
+        souls[str(item_id)] = by_key[key.lower()]
     # NpcLoot rows are [id][npc id][item id]: the monsters the client itself lists as dropping a pet soul
     loot_routes = 0
     if len(sys.argv) > 8 and souls:

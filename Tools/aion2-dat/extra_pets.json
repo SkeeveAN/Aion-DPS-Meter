@@ -1,4 +1,18 @@
 {
-  "models": {"Beritra03": "BeritraC_03", "Beritra06": "BeritraC_06"},
-  "npcs": {"2920100": "Rafflesia_01"}
+  "models": {
+    "Beritra03": "BeritraC_03",
+    "Beritra06": "BeritraC_06",
+    "OdSpider_04_V01": "OdSpider_04"
+  },
+  "npcs": {
+    "2920100": "Rafflesia_01"
+  },
+  "souls": {
+    "534660020": "OdSpider_04_V01",
+    "534660024": "OdSpider_04"
+  },
+  "itemNames": {
+    "OdSpider_04": "OdSpider_04_V01",
+    "OdSpider_04_V01": "OdSpider_04"
+  }
 }
