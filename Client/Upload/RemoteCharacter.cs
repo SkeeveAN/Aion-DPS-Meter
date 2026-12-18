@@ -109,7 +109,7 @@ public static class RemoteCharacterClient
             {
                 if (Int(item, "slot") is int slot && Int(item, "itemId") is int itemId and > 0)
                 {
-                    gear.Add(new Aion2EquippedItem(slot, itemId, Int(item, "enchant") ?? 0, Stones(item), Stats(item), Godstone(item), Bonuses(item)));
+                    gear.Add(new Aion2EquippedItem(slot, itemId, Int(item, "enchant") ?? 0, Stones(item), Stats(item), Godstone(item), Bonuses(item), ItemLevel: Int(item, "itemLevel") ?? 0));
                 }
             }
         }

@@ -107,7 +107,8 @@ internal sealed class UploadCoordinator
         i.Stats?.Select(k => new ProfileStatUpload(k.StatId, k.Value)).ToList(),
         i.GodstoneId > 0 ? i.GodstoneId : null,
         i.SkillBonuses?.Select(k => new ProfileSkillBonusUpload(k.SkillId, k.Level)).ToList(),
-        i.Arcana is { } a ? new ProfileArcanaUpload(a.EnchantExp, a.GodStatId, a.GodValue, a.SkillBonuses.Where(k => k.Level > 0).Select(k => new ProfileSkillBonusUpload(k.SkillId, k.Level)).ToList(), a.ExtraGods?.Select(k => new ProfileGodUpload(k.Id, k.Value)).ToList()) : null);
+        i.Arcana is { } a ? new ProfileArcanaUpload(a.EnchantExp, a.GodStatId, a.GodValue, a.SkillBonuses.Where(k => k.Level > 0).Select(k => new ProfileSkillBonusUpload(k.SkillId, k.Level)).ToList(), a.ExtraGods?.Select(k => new ProfileGodUpload(k.Id, k.Value)).ToList()) : null,
+        i.ItemLevel > 0 ? i.ItemLevel : null);
 
     /// <summary>
     /// Per the user: the upload entry points (the Session menu's two items, and the Damage view's

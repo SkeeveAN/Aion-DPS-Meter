@@ -15,7 +15,7 @@ after(() => sqlite.close());
 
 const { processUpload } = await import("./matching/merge.js");
 const { players, playerProfiles, playerNcCharacter } = await import("./db/schema.js");
-const { buildProfileView, buildCharacterView, mergeCharacter, upsertProfile, upsertNcProfile, profileSchema, zenitStage } = await import("./profile.js");
+const { buildProfileView, buildCharacterView, mergeCharacter, upsertProfile, upsertNcProfile, profileSchema, zenitStage, plainEnchantCapOf } = await import("./profile.js");
 const { uploadSchema } = await import("./uploadSchema.js");
 const { eq } = await import("drizzle-orm");
 
@@ -109,7 +109,7 @@ test("the profile resolves item names, enchants, skill levels and Daevanion effe
   const belt = view.gear.find((g) => g.name === "Noble Belt");
   assert.deepEqual([belt?.enchant, belt?.slotName], [4, "Belt"]);
   assert.equal(view.gear.find((g) => g.name === "Revelation Amulet")?.enchant, 3);
-  assert.equal(view.gear.find((g) => g.name === "Wind Breeze Greatsword")?.itemLevel, 32);
+  assert.equal(view.gear.find((g) => g.name === "Wind Breeze Greatsword")?.itemLevel, 26);
   assert.ok(view.averageItemLevel && view.averageItemLevel > 0);
 
   // Base entries only: the variant 11010340 would repeat "Rending Blow".
@@ -781,4 +781,12 @@ test("a rank movement beyond a million and a title slot without an id no longer 
   assert.ok(parsed.success);
   assert.deepEqual(parsed.data.ranks.map((r) => r.change), [0, -16]);
   assert.deepEqual(parsed.data.titles, [{ slot: 2, titleId: 12030003 }]);
+});
+
+test("an Epic piece is plain up to +20, the Zenit stages sit above that; gold pieces stop at +15", () => {
+  // Epic (grade 5): +19 is a plain +19, 22 is +20 with two stages; gold (grade 4): 19 is +15 with four stages
+  assert.deepEqual([zenitStage(19, 5), zenitStage(20, 5), zenitStage(22, 5), zenitStage(26, 5)], [0, 0, 2, 0]);
+  assert.deepEqual([zenitStage(19, 4), zenitStage(15, 4), zenitStage(20, 4)], [4, 0, 5]);
+  assert.equal(plainEnchantCapOf(210120011), 20); // Ancient Spirit Breastplate, Epic
+  assert.equal(plainEnchantCapOf(210330051), 15); // Nuakum Helm, gold
 });

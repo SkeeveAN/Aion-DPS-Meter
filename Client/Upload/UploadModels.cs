@@ -191,7 +191,7 @@ public sealed record ProfilePetUpload(int Species, int Level, IReadOnlyList<int>
 
 public sealed record ProfileBoardCountUpload(int Board, int Count);
 
-public sealed record ProfileGearUpload(int Slot, int ItemId, int Enchant, IReadOnlyList<ProfileStoneUpload>? Stones = null, IReadOnlyList<ProfileStatUpload>? Stats = null, int? Godstone = null, IReadOnlyList<ProfileSkillBonusUpload>? SkillBonuses = null, ProfileArcanaUpload? Arcana = null);
+public sealed record ProfileGearUpload(int Slot, int ItemId, int Enchant, IReadOnlyList<ProfileStoneUpload>? Stones = null, IReadOnlyList<ProfileStatUpload>? Stats = null, int? Godstone = null, IReadOnlyList<ProfileSkillBonusUpload>? SkillBonuses = null, ProfileArcanaUpload? Arcana = null, int? ItemLevel = null);
 
 /// <summary>What an arcana piece carries besides its level (own character only, from the login list): the experience collected towards the next level, the god stat id
 /// and its value, and the skill level bonuses of the piece (own and rolled levels added up).</summary>

@@ -8,7 +8,7 @@ namespace AionDPS.Aion2;
 /// where the frame carries them, the mana stones set into it and the rolled stats of the piece (null = not read).</summary>
 /// <summary><paramref name="Uid"/>: the 8 byte key the game gives the piece (read at login, 0 = not known); a later frame names the piece by it.
 /// <paramref name="BaseStatCount"/>: how many of the <paramref name="Stats"/> are the rolled lines (the ones behind are the purple extra line of the Philosopher's Stone), -1 = not known.</summary>
-public sealed record Aion2EquippedItem(int SlotIndex, int ItemId, int Enchant = 0, IReadOnlyList<Aion2Stone>? Stones = null, IReadOnlyList<Aion2RolledStat>? Stats = null, int GodstoneId = 0, IReadOnlyList<Aion2SkillBonus>? SkillBonuses = null, Aion2ArcanaDetails? Arcana = null, long Uid = 0, int BaseStatCount = -1);
+public sealed record Aion2EquippedItem(int SlotIndex, int ItemId, int Enchant = 0, IReadOnlyList<Aion2Stone>? Stones = null, IReadOnlyList<Aion2RolledStat>? Stats = null, int GodstoneId = 0, IReadOnlyList<Aion2SkillBonus>? SkillBonuses = null, Aion2ArcanaDetails? Arcana = null, long Uid = 0, int BaseStatCount = -1, int ItemLevel = 0);
 
 /// <summary>A mana stone slot of an item: the stat the stone gives (the game's stat id, 0 = empty slot) and its tier
 /// (1 white, 2 green, 3 blue; the amount the stone adds is not in the frame).</summary>
@@ -32,7 +32,7 @@ public sealed record Aion2GodStat(int Id, int Value);
 public sealed record Aion2SkillBonus(int SkillId, int Level);
 
 /// <summary>What an equipment entry carries behind the enchant level (see Aion2FrameDecoder.TryReadItemDetails).</summary>
-public sealed record Aion2ItemDetails(IReadOnlyList<Aion2Stone> Stones, IReadOnlyList<Aion2RolledStat>? Stats, int GodstoneId, IReadOnlyList<Aion2SkillBonus>? SkillBonuses, int BaseStatCount = -1);
+public sealed record Aion2ItemDetails(IReadOnlyList<Aion2Stone> Stones, IReadOnlyList<Aion2RolledStat>? Stats, int GodstoneId, IReadOnlyList<Aion2SkillBonus>? SkillBonuses, int BaseStatCount = -1, int ItemLevel = 0);
 
 /// <summary>A stat that was rolled on the item itself (stat id and its value, in the game's own units).</summary>
 public sealed record Aion2RolledStat(int StatId, long Value);
@@ -326,7 +326,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 return; // fresh data already arrived
             }
 
-            var equipment = saved.Equipment.Select(i => new Aion2EquippedItem(i.Slot, i.ItemId, i.Enchant, i.Stones, i.Stats, i.GodstoneId, i.SkillBonuses, i.Arcana)).ToList();
+            var equipment = saved.Equipment.Select(i => new Aion2EquippedItem(i.Slot, i.ItemId, i.Enchant, i.Stones, i.Stats, i.GodstoneId, i.SkillBonuses, i.Arcana, ItemLevel: i.ItemLevel)).ToList();
             _character = new Aion2CharacterInfo(-1, saved.Name, saved.ClassCode, saved.Level, equipment, saved.SavedAt, Restored: true, ServerId: saved.ServerId);
             _fullEquipment = equipment;
             _skills = saved.Skills.Select(s => new Aion2SkillEntry(s.Id, s.Level, s.BaseLevel, s.Stigma, s.Equipped, s.Stones)).ToList();
@@ -441,7 +441,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 Level = c.Level,
                 ServerId = c.ServerId,
                 SavedAt = DateTime.Now,
-                Equipment = (_fullEquipment ?? c.Equipment).Select(i => new Aion2SavedCharacter.SavedItem(i.SlotIndex, i.ItemId, i.Enchant, i.Stones, i.Stats, i.GodstoneId, i.SkillBonuses, i.Arcana)).ToList(),
+                Equipment = (_fullEquipment ?? c.Equipment).Select(i => new Aion2SavedCharacter.SavedItem(i.SlotIndex, i.ItemId, i.Enchant, i.Stones, i.Stats, i.GodstoneId, i.SkillBonuses, i.Arcana, i.ItemLevel)).ToList(),
                 Skills = (_skills ?? Array.Empty<Aion2SkillEntry>()).Select(s => new Aion2SavedCharacter.SavedSkill(s.SkillId, s.Level, s.BaseLevel, s.Stigma, s.Equipped, s.Stones?.ToArray())).ToList(),
                 ActivePreset = _activePreset,
                 Presets = PresetsLocked().Select(x => new Aion2SavedCharacter.SavedPreset(x.Index, x.SeenAt,

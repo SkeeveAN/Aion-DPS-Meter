@@ -3527,7 +3527,7 @@ public sealed class Aion2FrameDecoder
     }
 
     private static Aion2EquippedItem ItemWith(int slot, int itemId, int enchant, Aion2ItemDetails? d) =>
-        d is null ? new Aion2EquippedItem(slot, itemId, enchant) : new Aion2EquippedItem(slot, itemId, enchant, d.Stones, d.Stats, d.GodstoneId, d.SkillBonuses, BaseStatCount: d.BaseStatCount);
+        d is null ? new Aion2EquippedItem(slot, itemId, enchant) : new Aion2EquippedItem(slot, itemId, enchant, d.Stones, d.Stats, d.GodstoneId, d.SkillBonuses, BaseStatCount: d.BaseStatCount, ItemLevel: d.ItemLevel);
 
     /// <summary>
     /// The frame of a re-roll (0x3056): opcode, 00 00, the piece's key (8 bytes, the same ones that stand in front of its item id in the login list), one flag byte, then the new
@@ -3657,7 +3657,9 @@ public sealed class Aion2FrameDecoder
                 }
             }
 
-            details = new Aion2ItemDetails(list, rolled, godstone, bonuses, baseCount);
+            // the u32 at the entry's first non-zero byte is the item level the tooltip shows, the enchant, crystal and stone bonus included (102 (+42) shows 144)
+            int shownLevel = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[sizePos..]));
+            details = new Aion2ItemDetails(list, rolled, godstone, bonuses, baseCount, shownLevel is > 0 and < 5000 ? shownLevel : 0);
             return true;
         }
 

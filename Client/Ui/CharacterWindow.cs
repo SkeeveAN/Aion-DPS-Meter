@@ -201,10 +201,13 @@ public sealed class CharacterWindow : Window
 
     /// <summary>A square item / skill tile like the website's: the game's icon over a rarity-coloured backdrop,
     /// the initials when there is no icon, and a small number in the corner (enchant, skill level).</summary>
-    /// <summary>Enchant byte 16..20 is +15 with 1..5 Zenit ("Amplify") stages; anything else is the plain level.</summary>
-    private static int ZenitStage(int enchant) => enchant is > 15 and <= 20 ? enchant - 15 : 0;
+    /// <summary>The plain enchant of a piece: +15 for the gold ones (Unique), +20 for the Epic ones (grade 5 and above).</summary>
+    private static int PlainCap(int grade) => grade >= 5 ? 20 : 15;
 
-    private static string EnchantBadge(int enchant) => ZenitStage(enchant) > 0 ? $"+15 \u25C6{ZenitStage(enchant)}" : $"+{enchant}";
+    /// <summary>The 1..5 Zenit ("Amplify") stages above the plain cap of the piece's grade; anything else is the plain level.</summary>
+    private static int ZenitStage(int enchant, int grade) => enchant > PlainCap(grade) && enchant <= PlainCap(grade) + 5 ? enchant - PlainCap(grade) : 0;
+
+    private static string EnchantBadge(int enchant, int grade) => ZenitStage(enchant, grade) > 0 ? $"+{PlainCap(grade)} \u25C6{ZenitStage(enchant, grade)}" : $"+{enchant}";
 
     private FrameworkElement IconTile(string? iconPath, string name, Color color, double size, string? badge = null, bool bonusBadge = false)
     {
@@ -1588,7 +1591,7 @@ public sealed class CharacterWindow : Window
             var head = new Grid { Height = 56 };
             head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            FrameworkElement icon = IconTile(Aion2Artwork.ItemIconPath(g.Item.ItemId), name, color, 56, g.Item.Enchant > 0 ? EnchantBadge(g.Item.Enchant) : null);
+            FrameworkElement icon = IconTile(Aion2Artwork.ItemIconPath(g.Item.ItemId), name, color, 56, g.Item.Enchant > 0 ? EnchantBadge(g.Item.Enchant, g.Info?.Grade ?? 0) : null);
             var titles = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
             titles.Children.Add(Text(name, 13, FontWeights.SemiBold, wrap: TextWrapping.Wrap));
             titles.Children.Add(Text(info is { ItemLevel: > 0 } ? $"{info.Slot} \u00B7 IL {info.ItemLevel}" : info?.Slot ?? "", 11.5, brush: Res("Brush.TextMuted")));
@@ -1919,14 +1922,14 @@ public sealed class CharacterWindow : Window
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-        FrameworkElement icon = IconTile(Aion2Artwork.ItemIconPath(g.Item.ItemId), name, color, 56, g.Item.Enchant > 0 ? EnchantBadge(g.Item.Enchant) : null);
+        FrameworkElement icon = IconTile(Aion2Artwork.ItemIconPath(g.Item.ItemId), name, color, 56, g.Item.Enchant > 0 ? EnchantBadge(g.Item.Enchant, g.Info?.Grade ?? 0) : null);
         Grid.SetColumn(icon, 0);
         grid.Children.Add(icon);
 
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
         text.Children.Add(Text(name, 13, FontWeights.SemiBold, wrap: TextWrapping.Wrap));
         string slotName = info?.Slot is { Length: > 0 } s ? s : $"#{g.Item.SlotIndex}";
-        text.Children.Add(Text(info is { ItemLevel: > 0 } ? $"{slotName} · IL {info.ItemLevel}" : slotName, 11.5, brush: Res("Brush.TextMuted")));
+        text.Children.Add(Text(info is { ItemLevel: > 0 } ? $"{slotName} · IL {info.ItemLevel}{ItemLevelBonus(g.Item, info)}" : slotName, 11.5, brush: Res("Brush.TextMuted")));
         if (info is { Grade: >= 4, Tier: > 0 })
         {
             text.Children.Add(new Border
@@ -1971,13 +1974,16 @@ public sealed class CharacterWindow : Window
         return (value > 0 ? "+" : "") + text + " %";
     }
 
+    /// <summary>The bonus the game shows behind the item level, " (+42)": what the entry carries as the shown level minus the piece's own level; empty when it was not read.</summary>
+    private static string ItemLevelBonus(Aion2EquippedItem item, Aion2ItemInfo info) => item.ItemLevel > info.ItemLevel ? $" (+{item.ItemLevel - info.ItemLevel})" : "";
+
     /// <summary>The tooltip of a worn piece, as on the website: name with enchant, grade, item level, then the rolled stats with the skill bonuses, the stones and the god stone.</summary>
     private UIElement ItemTooltip(GearRow g, string name, Aion2ItemInfo? info)
     {
         string language = LocalizationManager.Instance.Language;
         var tip = new StackPanel { MaxWidth = 340 };
-        int stage = ZenitStage(g.Item.Enchant);
-        tip.Children.Add(new TextBlock { Text = $"{name}{(g.Item.Enchant > 0 ? $" +{(stage > 0 ? 15 : g.Item.Enchant)}" : "")}", FontWeight = FontWeights.SemiBold, FontSize = 13, TextWrapping = TextWrapping.Wrap });
+        int stage = ZenitStage(g.Item.Enchant, info?.Grade ?? 0);
+        tip.Children.Add(new TextBlock { Text = $"{name}{(g.Item.Enchant > 0 ? $" +{(stage > 0 ? PlainCap(info?.Grade ?? 0) : g.Item.Enchant)}" : "")}", FontWeight = FontWeights.SemiBold, FontSize = 13, TextWrapping = TextWrapping.Wrap });
         var sub = new List<string>();
         if (stage > 0)
         {
@@ -1989,7 +1995,7 @@ public sealed class CharacterWindow : Window
             sub.Add($"{GradeNames[Math.Clamp(info.Grade, 0, GradeNames.Length - 1)]}{(info.Tier > 0 ? $" \u00B7 Tier {info.Tier}" : "")}  {info.Slot}");
             if (info.ItemLevel > 0)
             {
-                sub.Add($"Item level {info.ItemLevel}");
+                sub.Add($"Item level {info.ItemLevel}{ItemLevelBonus(g.Item, info)}");
             }
         }
 

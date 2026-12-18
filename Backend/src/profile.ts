@@ -53,6 +53,8 @@ export const profileSchema = z.object({
         stats: z.array(z.object({ stat: z.number().int().min(0).max(100_000), value: z.number().int().min(0).max(4_000_000_000) })).max(12).optional(),
         // The godstone set into the piece (its item id) and the skill level bonuses the piece gives.
         godstone: z.number().int().min(1).max(2_000_000_000).optional(),
+        // The item level as the tooltip shows it: the piece's own level plus enchant, crystals and mana stones (102 (+42) = 144). Read from the equipment entry.
+        itemLevel: z.number().int().min(1).max(5000).optional(),
         skillBonuses: z.array(z.object({ skill: z.number().int().min(1).max(2_000_000_000), level: z.number().int().min(1).max(20) })).max(8).optional(),
         // An arcana piece of the own character (login list): the experience collected towards the next level, the god stat (id 7-11 and 13-17 = the ten lords: Nezekan,
         // Vaizel, Kaisinel, Yustiel, Siel) with its value, and the skill levels the piece gives (own and rolled levels added up).
@@ -673,8 +675,10 @@ export type ProfileView = {
     tier: number;
     /** The raw enchant byte of the piece (15 plus the Zenit stages above +15). */
     enchant: number;
-    /** Zenit stage 0..5 = enchant - 15 (the game shows +15 and up to five diamonds; seen 16/18/20 on real pieces); 0 for anything else, including implausible values above 20. */
+    /** Zenit stage 0..5 = the enchant above the plain cap of the piece (15 for gold pieces, 20 for Epic ones; the game shows the plain level and up to five diamonds); 0 for anything else. */
     zenit: number;
+    /** The enchant without the Zenit stages: the "+n" the piece shows. */
+    plain: number;
     /** Orange extra values of a weapon from its Zenit stage - DERIVED, not read: the amplify window showed stage 1 -> 2 as Attack 10 -> 20 and Damage Boost 1 % -> 2 %, higher stages are extrapolated linearly. */
     zenitBonus: { attack: number; damageBoostPercent: number } | null;
     /** Mana stone slots (stat 0 = empty); null when the uploader's client did not read them. value is the amount the stone adds
@@ -682,6 +686,8 @@ export type ProfileView = {
     stones: { stat: number; name: string; names?: Record<string, string>; tier: number; value: number | null }[] | null;
     /** Stats rolled on the piece; percent values are in hundredths. Null when not read. */
     stats: { stat: number; name: string; names?: Record<string, string>; value: number; percent: boolean }[] | null;
+    /** The item level the game shows with the bonus of enchant, crystals and stones (144 for "102 (+42)"); null when the uploader's client did not read it. The bonus is shownLevel - itemLevel. */
+    shownLevel: number | null;
     /** The godstone set into the piece (null = none or not read). */
     godstone: { itemId: number; name: string; names?: Record<string, string> } | null;
     /** Skill level bonuses of the piece ("Abwärtsschlag +1"). */
@@ -752,9 +758,21 @@ const LORD_ATTRIBUTES: [number, string][] = [[7, "justice"], [13, "destruction"]
 let wingData: Record<string, { names?: Record<string, string>; icon?: string; grade?: string | null }> | null = null;
 let petInfo: Record<string, { k: string; n: Record<string, string> }> | null = null;
 
-/** Zenit stage of an enchant byte: 1..5 for 16..20, else 0 (+15 is the plain enchant cap; above 20 is not plausible and is left as is). */
-export function zenitStage(enchant: number): number {
-  return enchant > 15 && enchant <= 20 ? enchant - 15 : 0;
+/** The plain enchant a piece reaches with Kinah and enchant stones: +15 for the gold (Unique) pieces, +20 for the Epic ones (grade 5 and above). Above it come the Zenit stages. */
+export function plainEnchantCap(grade: number): number {
+  return grade >= 5 ? 20 : 15;
+}
+
+/** Zenit stage of an enchant byte: 1..5 above the plain cap of the piece's grade (15 for gold, 20 for Epic), else 0 (more than five stages is not plausible and is left as is). */
+export function zenitStage(enchant: number, grade = 4): number {
+  const cap = plainEnchantCap(grade);
+  return enchant > cap && enchant <= cap + 5 ? enchant - cap : 0;
+}
+
+/** The plain enchant cap of an item by id, from the item table. */
+export function plainEnchantCapOf(itemId: number): number {
+  itemInfo ??= loadJson("item_info.json", {});
+  return plainEnchantCap(itemInfo![String(itemId)]?.[2] ?? 0);
 }
 
 /** Average item level of the worn pieces whose level is known; null when none is. */
@@ -841,7 +859,7 @@ export function buildProfileView(playerId: number, override?: { daevanionJson?: 
     const known = itemStats![String(stat)];
     return { name: known?.names.en ?? `Stat ${stat}`, names: known?.names };
   };
-  const gear = (JSON.parse(row.gearJson) as { slot: number; itemId: number; enchant: number; stones?: { stat: number; tier: number }[]; stats?: { stat: number; value: number }[]; godstone?: number; skillBonuses?: { skill: number; level: number }[]; arcana?: { exp: number; god: number; godValue: number; extraGods?: { god: number; value: number }[]; skillBonuses: { skill: number; level: number }[] } }[])
+  const gear = (JSON.parse(row.gearJson) as { slot: number; itemId: number; enchant: number; stones?: { stat: number; tier: number }[]; stats?: { stat: number; value: number }[]; godstone?: number; itemLevel?: number; skillBonuses?: { skill: number; level: number }[]; arcana?: { exp: number; god: number; godValue: number; extraGods?: { god: number; value: number }[]; skillBonuses: { skill: number; level: number }[] } }[])
     .map((g) => {
       const info = itemInfo![String(g.itemId)];
       return {
@@ -855,10 +873,13 @@ export function buildProfileView(playerId: number, override?: { daevanionJson?: 
         grade: info?.[2] ?? 0,
         tier: info?.[3] ?? 0,
         enchant: g.enchant,
-        zenit: zenitStage(g.enchant),
-        zenitBonus: info?.[1] === "MainHand" && zenitStage(g.enchant) > 0 ? { attack: 10 * zenitStage(g.enchant), damageBoostPercent: zenitStage(g.enchant) } : null,
+        zenit: zenitStage(g.enchant, info?.[2] ?? 0),
+        /** The enchant without the Zenit stages: what the piece shows as "+n" (15 for gold pieces with stages, up to 20 for Epic ones). */
+        plain: g.enchant - zenitStage(g.enchant, info?.[2] ?? 0),
+        zenitBonus: info?.[1] === "MainHand" && zenitStage(g.enchant, info?.[2] ?? 0) > 0 ? { attack: 10 * zenitStage(g.enchant, info?.[2] ?? 0), damageBoostPercent: zenitStage(g.enchant, info?.[2] ?? 0) } : null,
         stones: g.stones ? g.stones.map((k) => ({ stat: k.stat, ...(k.stat > 0 ? statName(k.stat) : { name: "" }), tier: k.tier, value: (info?.[4] ?? 0) > 0 && info![4] <= LOW_STONE_LEVEL ? itemStats![String(k.stat)]?.stone?.[String(k.tier)] ?? null : null })) : null,
         stats: g.stats ? g.stats.map((k) => ({ stat: k.stat, ...statName(k.stat), value: itemStats![String(k.stat)]?.hundredths === true ? Math.round(k.value / 100) : k.value, percent: itemStats![String(k.stat)]?.percent === true })) : null,
+        shownLevel: g.itemLevel ?? null,
         godstone: g.godstone ? { itemId: g.godstone, name: godstones![String(g.godstone)]?.en ?? `Item ${g.godstone}`, names: godstones![String(g.godstone)] } : null,
         skillBonuses: g.skillBonuses ? g.skillBonuses.map((k) => ({ skill: k.skill, name: skillNames![String(k.skill)] ?? String(k.skill), names: skillNamesI18n![String(k.skill)], level: k.level })) : null,
         arcana: g.arcana

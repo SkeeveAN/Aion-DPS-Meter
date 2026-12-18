@@ -3,7 +3,7 @@ import { db } from "./db/client.js";
 import { playerNcCharacter, playerNcMatch, playerProfiles } from "./db/schema.js";
 import { getNc, ncFetch, withinBudget, DAY, HOUR } from "./portraitService.js";
 import { PRIORITY } from "./refreshPolicy.js";
-import { skillInfoById } from "./profile.js";
+import { plainEnchantCapOf, skillInfoById } from "./profile.js";
 
 // The item tooltip of the player page, filled from NC's own item pages: what a worn piece really is (base stats with the enchant
 // bonus, rolled stats with their range, stone values, the god stone's text, where the piece drops). Asked for only when somebody
@@ -191,7 +191,7 @@ async function definitionOf(fetchFn: FetchFn, itemId: number, lang: string, now:
 
 export type GearEntry = { slot: number; itemId: number; enchant: number; exceed: number };
 
-/** The worn piece of a slot from a stored profile; the enchant byte 16..20 is +15 with Zenit stages, NC's own enchantLevel stops at 15. */
+/** The worn piece of a slot from a stored profile; the enchant above the plain cap of the piece (15 for gold, 20 for Epic) is Zenit stages; NC's own enchantLevel stops at that cap. */
 export function gearOfSlot(gearJson: string, slot: number): GearEntry | null {
   let gear: unknown;
   try {
@@ -205,7 +205,8 @@ export function gearOfSlot(gearJson: string, slot: number): GearEntry | null {
     return null;
   }
   const total = Math.max(0, num(hit.enchant) ?? 0);
-  return { slot, itemId, enchant: Math.min(15, total), exceed: Math.max(0, total - 15) };
+  const cap = plainEnchantCapOf(itemId);
+  return { slot, itemId, enchant: Math.min(cap, total), exceed: Math.max(0, total - cap) };
 }
 
 export type TipOutcome = { status: "ok"; tip: NcItemTip } | { status: "none" } | { status: "busy" };

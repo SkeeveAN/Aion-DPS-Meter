@@ -23,7 +23,7 @@ public sealed class OwnMode
 }
 
 /// <summary>The variables of a template (English).</summary>
-public enum TemplateVar { Rank, Name, Class, Faction, Level, Damage, Dps, Share, Taken, Heal, Power, Deaths, Active, Inactive }
+public enum TemplateVar { Rank, Name, Class, Faction, Level, Damage, Dps, Share, Taken, Heal, Power, Deaths, Active }
 
 /// <summary>A variable of a template with its options, and where it stands in the text.</summary>
 public sealed class TemplateField
@@ -150,15 +150,15 @@ public static class OverlayTemplate
         ["HEAL"] = TemplateVar.Heal,
         ["POWER"] = TemplateVar.Power,
         ["DEATHS"] = TemplateVar.Deaths,
+        ["DEATH"] = TemplateVar.Deaths, // the singular works too, as it is the name people write first
         ["ACTIVE"] = TemplateVar.Active,
-        ["INACTIVE"] = TemplateVar.Inactive,
     };
 
     /// <summary>Variables that show a number (they stand on the right, so the numbers of all rows end under each other).</summary>
     public static bool IsNumber(TemplateVar v) => v is not (TemplateVar.Name or TemplateVar.Class or TemplateVar.Faction);
 
     /// <summary>The variables as they are offered to the player (English in every language).</summary>
-    public static readonly string[] Offered = { "RANK", "NAME", "CLASS", "FACTION", "LEVEL", "DAMAGE", "DPS", "PERCENT", "TAKEN", "HEAL", "POWER", "DEATHS", "ACTIVE", "INACTIVE" };
+    public static readonly string[] Offered = { "RANK", "NAME", "CLASS", "FACTION", "LEVEL", "DAMAGE", "DPS", "PERCENT", "TAKEN", "HEAL", "POWER", "DEATHS", "ACTIVE" };
 
     /// <summary>The sort keys of a mode: the key as it is saved and the property of the row it means.</summary>
     public static readonly (string Key, string Property)[] SortKeys =
@@ -413,8 +413,6 @@ public static class OverlayTemplate
                 return row.Deaths > 0 ? symbol("☠ ") + row.Deaths.ToString(CultureInfo.CurrentCulture) : "";
             case TemplateVar.Active:
                 return row.ActivePercent is double active ? Math.Round(active).ToString("0", CultureInfo.CurrentCulture) + " %" : "";
-            case TemplateVar.Inactive:
-                return row.ActivePercent is double idle ? Math.Round(100 - idle).ToString("0", CultureInfo.CurrentCulture) + " %" : "";
             default:
                 return "";
         }
