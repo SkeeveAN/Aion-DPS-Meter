@@ -58,7 +58,28 @@ public static class Aion2Missions
 
     public const int TranscendenceCap = 10, ShugoFestivalCap = 9;
 
-    public static bool IsChecklistCounter(int id) => id is TranscendenceElyos or TranscendenceAsmodian or ShugoFestivalElyos or ShugoFestivalAsmodian;
+    public static bool IsChecklistCounter(int id) => id is TranscendenceElyos or TranscendenceAsmodian or ShugoFestivalElyos or ShugoFestivalAsmodian || EventIndex(id) >= 0;
+
+    /// <summary>The ten weekly missions of the "Event" tab of the season missions window (Group_Season_G2_*_Event, no season points): the first id of each side, the step between them,
+    /// and the target of each (Abyss 10, Transcendence, Expedition, Ascension Trial, Nightmare, Login 3, Obtain Gear, Use Scrolls 5, Dimensional Invasion, Shugo Festival).</summary>
+    public const int EventFirstElyos = 239242400, EventFirstAsmodian = 249242400, EventStep = 100;
+
+    public static readonly int[] EventTargets = { 10, 1, 1, 1, 1, 3, 1, 5, 1, 1 };
+
+    /// <summary>The place of an achievement id in the event tab (0..9), or -1.</summary>
+    public static int EventIndex(int id)
+    {
+        foreach (int first in new[] { EventFirstElyos, EventFirstAsmodian })
+        {
+            int d = id - first;
+            if (d >= 0 && d % EventStep == 0 && d / EventStep < EventTargets.Length)
+            {
+                return d / EventStep;
+            }
+        }
+
+        return -1;
+    }
 
     public static WeeklyMission? Find(int id) => Load().Missions.FirstOrDefault(m => m.Id == id);
 

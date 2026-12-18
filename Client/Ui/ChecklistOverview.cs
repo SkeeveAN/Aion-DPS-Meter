@@ -153,9 +153,16 @@ internal static class ChecklistOverview
             new(Short(4, "Nightmare"), (_, r) => Ticket(r, "ticket:4", loc), 84),
             new(Short(1, "Shugofesta"), (_, r) => Ticket(r, "ticket:1", loc), 84),
             new(Short(8, "Dimensional Invasion"), (_, r) => Ticket(r, "ticket:8", loc), 84),
+            new(loc["Checklist.EventAll"], (_, r) => EventMissions(r, loc), 96),
             new(CubeName(loc), (c, _) => (Aion2CubeKeys.Get(c.Name) is { } k ? (k.Valid + k.Storage).ToString("N0", CultureInfo.CurrentCulture) : "–", Aion2CubeKeys.Get(c.Name) is { } k2 && k2.Valid + k2.Storage == 0 ? "Brush.Danger" : "Brush.Text"), 70),
             new(Aion2.Protocol.Aion2ItemNames.NameOf(Aion2Kinah.UnboundId, language) ?? "Kinah", (c, _) => (Aion2Kinah.Get(c.Name) is { } k ? (k.Inventory.Bound + k.Inventory.Unbound + k.CharacterStorage.Bound + k.CharacterStorage.Unbound).ToString("N0", CultureInfo.CurrentCulture) : "–", "Brush.Text"), 110),
         };
+        // the event missions only while the game lists them for a character; the widget shows the column only when it is switched on
+        if (!rows.Values.Any(r => r.Any(x => x.Key.StartsWith("weekly:event", StringComparison.Ordinal))) || (compact && !ChecklistRows.IsPicked(ChecklistRows.EventPickKey)))
+        {
+            columns.RemoveAll(c => c.Heading == loc["Checklist.EventAll"]);
+        }
+
         // no empty column: a content none of the characters has (an older client's list)
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 120 });
@@ -176,6 +183,7 @@ internal static class ChecklistOverview
             grid.Children.Add(head);
         }
 
+        int firstPlain = columns.FindIndex(c => c.Heading == CubeName(loc)); // from the Hidden Cube keys on the columns are plain numbers
         int row = 1;
         foreach (TicketCharacter c in characters)
         {
@@ -207,7 +215,7 @@ internal static class ChecklistOverview
             for (int i = 0; i < columns.Count; i++)
             {
                 (string text, string brush) = columns[i].Cell(c, rows[c.Name]);
-                UIElement cell = brush is "Brush.Text" or "Brush.Danger" && i >= 6 ? Text(text, brush, size, bold: true) : Chip(text, brush, compact);
+                UIElement cell = brush is "Brush.Text" or "Brush.Danger" && i >= firstPlain ? Text(text, brush, size, bold: true) : Chip(text, brush, compact);
                 if (cell is FrameworkElement fe)
                 {
                     fe.VerticalAlignment = VerticalAlignment.Center;
@@ -246,6 +254,19 @@ internal static class ChecklistOverview
         int done = counted.Sum(r => r.Used);
         int all = counted.Sum(r => r.Cap);
         return (done >= all ? loc["Checklist.AllDone"] : done + " / " + all, done >= all ? "Brush.Heal" : done > 0 ? "Brush.Accent" : "Brush.Danger");
+    }
+
+    /// <summary>The event missions of the week: how many of the ten are done.</summary>
+    private static (string, string) EventMissions(IReadOnlyList<ChecklistRow> rows, LocalizationManager loc)
+    {
+        List<ChecklistRow> events = rows.Where(r => r.Key.StartsWith("weekly:event", StringComparison.Ordinal)).ToList();
+        if (events.Count == 0)
+        {
+            return (loc["Checklist.AllLocked"], "locked");
+        }
+
+        int done = events.Count(r => r.Used >= r.Cap);
+        return (done + " / " + events.Count, done >= events.Count ? "Brush.Heal" : done > 0 ? "Brush.Accent" : "Brush.Danger");
     }
 
     private static (string, string) Ticket(IReadOnlyList<ChecklistRow> rows, string key, LocalizationManager loc)

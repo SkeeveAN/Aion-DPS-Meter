@@ -329,7 +329,8 @@ public sealed class ChecklistWindow : Window
         ChecklistRow[] entries = rows.Where(r => r.Group == ChecklistGroup.Overview && !r.Key.StartsWith("corridor:", StringComparison.Ordinal)).ToArray();
         ChecklistRow[] corridors = rows.Where(r => r.Key.StartsWith("corridor:", StringComparison.Ordinal)).ToArray();
         ChecklistRow[] daily = rows.Where(r => r.Group == ChecklistGroup.Daily).ToArray();
-        ChecklistRow[] weekly = rows.Where(r => r.Group == ChecklistGroup.Weekly && !odyleRows.Contains(r)).ToArray();
+        ChecklistRow[] eventRows = rows.Where(r => r.Key.StartsWith("weekly:event", StringComparison.Ordinal)).ToArray();
+        ChecklistRow[] weekly = rows.Where(r => r.Group == ChecklistGroup.Weekly && !odyleRows.Contains(r) && !eventRows.Contains(r)).ToArray();
 
         // the numbers of the left halves (entries, daily) and of the right halves (corridors, weekly) share their column widths, so the slashes stand under each other in both cards
         RowLook left = Look(entries.Concat(daily), bar: true, warnColumn: true);
@@ -407,6 +408,14 @@ public sealed class ChecklistWindow : Window
         if (daily.Length + weekly.Length > 0)
         {
             _body.Children.Add(SplitCard(null, (loc["Checklist.Daily"], daily, left), (loc["Checklist.Weekly"], weekly, right), character));
+        }
+
+        if (eventRows.Length > 0)
+        {
+            // the weekly missions of the event tab get a card of their own, in two halves, so the weekly list above stays short
+            int half = (eventRows.Length + 1) / 2;
+            RowLook eventLook = Look(eventRows, bar: true, warnColumn: true);
+            _body.Children.Add(SplitCard(loc["Checklist.EventWeekly"], (null, eventRows.Take(half).ToArray(), eventLook), (null, eventRows.Skip(half).ToArray(), eventLook), character, ChecklistRows.EventPickKey));
         }
 
         _body.Children.Add(Legend(loc));
@@ -674,12 +683,12 @@ public sealed class ChecklistWindow : Window
     };
 
     /// <summary>One counter row: switch, name, a small bar, where there is one the warning of a refill that would run over the cap or the tick of a finished day, and the number.</summary>
-    private UIElement Row(ChecklistRow r, TicketCharacter character, RowLook look, bool withTopLine = false)
+    private UIElement Row(ChecklistRow r, TicketCharacter character, RowLook look, bool withTopLine = false, bool withPick = true)
     {
         LocalizationManager loc = LocalizationManager.Instance;
         bool open = r.State == ChecklistState.Open;
         var grid = new Grid { MinHeight = 27 };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(32) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(withPick ? 32 : 0) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         int col = 2;
         int barColumn = -1, warnColumn = -1;
@@ -700,8 +709,11 @@ public sealed class ChecklistWindow : Window
         int extraColumn = col;
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(look.ExtraWidth + 8) });
 
-        CheckBox pick = Pick(r.Key);
-        grid.Children.Add(pick);
+        if (withPick)
+        {
+            grid.Children.Add(Pick(r.Key));
+        }
+
         var name = new WrapPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 6, 2) };
         TextBlock title = Label(r.Label, open ? "Brush.Text" : "Brush.TextSubtle", 13);
         title.TextWrapping = TextWrapping.Wrap;
@@ -793,7 +805,7 @@ public sealed class ChecklistWindow : Window
     }
 
     /// <summary>A card with two equal halves (so what is on the right stands in one line in every such card), each with its own rows and, where given, a heading.</summary>
-    private UIElement SplitCard(string? title, (string? Heading, ChecklistRow[] Rows, RowLook Look) left, (string? Heading, ChecklistRow[] Rows, RowLook Look) right, TicketCharacter character)
+    private UIElement SplitCard(string? title, (string? Heading, ChecklistRow[] Rows, RowLook Look) left, (string? Heading, ChecklistRow[] Rows, RowLook Look) right, TicketCharacter character, string? pickKey = null)
     {
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -813,7 +825,7 @@ public sealed class ChecklistWindow : Window
             bool first = true;
             foreach (ChecklistRow r in rows)
             {
-                half.Children.Add(Row(r, character, look, withTopLine: !first));
+                half.Children.Add(Row(r, character, look, withTopLine: !first, withPick: pickKey is null));
                 first = false;
             }
 
@@ -826,8 +838,22 @@ public sealed class ChecklistWindow : Window
         if (title is not null)
         {
             TextBlock t = Label(title, "Brush.Text", 14, bold: true);
-            t.Margin = new Thickness(0, 0, 0, 4);
-            card.Children.Add(t);
+            if (pickKey is not null)
+            {
+                // one switch in front of the title for all rows of the card: all or none in the widget
+                var head = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
+                CheckBox pick = Pick(pickKey);
+                pick.Margin = new Thickness(0, 0, 10, 0);
+                DockPanel.SetDock(pick, Dock.Left);
+                head.Children.Add(pick);
+                head.Children.Add(t);
+                card.Children.Add(head);
+            }
+            else
+            {
+                t.Margin = new Thickness(0, 0, 0, 4);
+                card.Children.Add(t);
+            }
         }
 
         card.Children.Add(grid);

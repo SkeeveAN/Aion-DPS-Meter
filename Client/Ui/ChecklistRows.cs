@@ -33,14 +33,21 @@ public static class ChecklistRows
     /// <summary>What the widget shows as long as the player has not chosen: the Odyle energy and the four entry counters, as it always was.</summary>
     private static readonly string[] DefaultKeys = { "odyle", "ticket:1", "ticket:4", "ticket:8", "ticket:101" };
 
+    /// <summary>The ten event missions of the season missions are one switch for the widget (all or none): their rows share the key "event".</summary>
+    public const string EventPickKey = "event";
+
+    private static string PickKeyOf(string key) => key.StartsWith("weekly:event", StringComparison.Ordinal) ? EventPickKey : key;
+
     public static bool IsPicked(string key)
     {
+        key = PickKeyOf(key);
         List<string>? chosen = MeterSettings.Load().ChecklistWidgetItems;
         return (chosen ?? DefaultKeys.ToList()).Contains(key);
     }
 
     public static void SetPicked(string key, bool on)
     {
+        key = PickKeyOf(key);
         MeterSettings settings = MeterSettings.Load();
         List<string> chosen = settings.ChecklistWidgetItems ?? DefaultKeys.ToList();
         chosen.Remove(key);
@@ -184,6 +191,17 @@ public static class ChecklistRows
             if (character.Tickets.TryGetValue(id, out Aion2.TicketValue runs))
             {
                 rows.Add(new ChecklistRow(key, ChecklistGroup.Weekly, label, runs.TimeMs >= weeklyResetMs ? Math.Min(runs.Count, cap) : 0, cap, false, true));
+            }
+        }
+
+        // the weekly missions of the "Event" tab of the season missions: a row each while the game lists them for this character; a stand from before the last weekly reset is last week's
+        int eventFirst = asmodian ? Aion2.Aion2Missions.EventFirstAsmodian : Aion2.Aion2Missions.EventFirstElyos;
+        for (int i = 0; i < Aion2.Aion2Missions.EventTargets.Length; i++)
+        {
+            if (character.Tickets.TryGetValue(eventFirst + i * Aion2.Aion2Missions.EventStep, out Aion2.TicketValue eventRuns))
+            {
+                int cap = Aion2.Aion2Missions.EventTargets[i];
+                rows.Add(new ChecklistRow("weekly:event" + i, ChecklistGroup.Weekly, loc["Checklist.Event." + i], eventRuns.TimeMs >= weeklyResetMs ? Math.Min(eventRuns.Count, cap) : 0, cap, false, true));
             }
         }
 

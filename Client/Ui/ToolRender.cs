@@ -567,16 +567,28 @@ public static class ToolRender
             // the saved tickets of the data folder (AIONDPS_DATA_DIR holds a copy of the real ones) and the character named: the real numbers instead of the made-up ones
             Aion2.Aion2Tickets.EnablePersistence();
             Aion2.Aion2Tickets.NoteCharacter(real, 1304, DateTime.Now);
-            return new ToolPage { Content = ThemedChrome.TakeContent(new ChecklistWindow()) ?? new Grid() };
+            return new ToolPage { Content = ThemedChrome.TakeContent(SampleChecklistWindow()) ?? new Grid() };
         }
 
         Aion2.Aion2Tickets.Reset();
         Aion2.Aion2Tickets.TryParseList(Convert.FromHexString(Combat.SelfCheckTickets.SampleLogin), out var entries);
         var t0 = DateTime.Now;
+        AddSampleEventMissions(entries, t0);
         AddAccountCharacters(entries, t0);
         Aion2.Aion2Tickets.ReceiveList(entries, t0);
         Aion2.Aion2Tickets.NoteCharacter("Veyra", 1304, t0.AddSeconds(4), level: 45); // the character shown: level 45, the others of the account have their tabs too
-        return new ToolPage { Content = ThemedChrome.TakeContent(new ChecklistWindow()) ?? new Grid() };
+        return new ToolPage { Content = ThemedChrome.TakeContent(SampleChecklistWindow()) ?? new Grid() };
+    }
+
+    /// <summary>The event tab of the season missions with a part done (Elyos ids).</summary>
+    private static void AddSampleEventMissions(List<Aion2.TicketReading> entries, DateTime t0)
+    {
+        long nowMs = new DateTimeOffset(t0).ToUnixTimeMilliseconds();
+        int[] counts = { 4, 1, 0, 0, 1, 2, 0, 3, 0, 1 };
+        for (int i = 0; i < counts.Length; i++)
+        {
+            entries.Add(new Aion2.TicketReading(Aion2.Aion2Missions.EventFirstElyos + i * Aion2.Aion2Missions.EventStep, new Aion2.TicketValue(counts[i], 0, nowMs)));
+        }
     }
 
     /// <summary>The other characters of the made-up account (mock names), logged in before the one that is shown, so their tabs stand next to it in the pictures.</summary>
@@ -590,6 +602,18 @@ public static class ToolRender
             Aion2.Aion2Tickets.NoteCharacter(name, 1304, at.AddSeconds(4), level: level);
             minutes -= 10;
         }
+    }
+
+    /// <summary>The checklist window; AIONDPS_CHECKLIST_ALL=1 opens it on the entry "all characters".</summary>
+    private static ChecklistWindow SampleChecklistWindow()
+    {
+        var window = new ChecklistWindow();
+        if (Environment.GetEnvironmentVariable("AIONDPS_CHECKLIST_ALL") == "1")
+        {
+            window.ShowAll();
+        }
+
+        return window;
     }
 
     private static AppCore? _pageHost;
@@ -621,6 +645,7 @@ public static class ToolRender
         Aion2.Aion2Tickets.Reset();
         Aion2.Aion2Tickets.TryParseList(Convert.FromHexString(Combat.SelfCheckTickets.SampleLogin), out var entries);
         var t0 = DateTime.Now;
+        AddSampleEventMissions(entries, t0);
         AddAccountCharacters(entries, t0);
         Aion2.Aion2Tickets.ReceiveList(entries, t0);
         Aion2.Aion2Tickets.NoteCharacter("Veyra", 1304, t0.AddSeconds(4), level: 45);

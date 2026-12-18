@@ -1184,5 +1184,9 @@
  "Nightmare Layer II has its own address, the Nightmare page keeps the chosen layer after a reload and shows pictures for the new bosses; the home banner has one fixed height and no gap at the right edge": {
   "en": "Nightmare Layer II link, fixed home banner",
   "de": "Albtraum-Ebene II verlinkbar, fester Banner"
+ },
+ "Checklist: the ten weekly event missions of the season missions (own card with one switch for the widget, a column in the all-characters view, texts from the client in ten languages); the Akatsuki settings card has one hint per switch": {
+  "en": "Event missions in the checklist",
+  "de": "Event-Missionen in der Checkliste"
  }
 }
