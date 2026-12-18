@@ -583,6 +583,11 @@ public static class ToolRender
     /// <summary>The event tab of the season missions with a part done (Elyos ids).</summary>
     private static void AddSampleEventMissions(List<Aion2.TicketReading> entries, DateTime t0)
     {
+        if (Environment.GetEnvironmentVariable("AIONDPS_NO_EVENT_SAMPLE") == "1")
+        {
+            return; // the picture of a character whose counters no login has brought yet
+        }
+
         long nowMs = new DateTimeOffset(t0).ToUnixTimeMilliseconds();
         int[] counts = { 4, 1, 0, 0, 1, 2, 0, 3, 0, 1 };
         for (int i = 0; i < counts.Length; i++)

@@ -194,12 +194,14 @@ public static class ChecklistRows
             }
         }
 
-        // the weekly missions of the "Event" tab of the season missions: a row each while the game lists them for this character; a stand from before the last weekly reset is last week's
+        // the weekly missions of the "Event" tab of the season missions: a row each while the event runs; a stand from before the last weekly reset is last week's
         int eventFirst = asmodian ? Aion2.Aion2Missions.EventFirstAsmodian : Aion2.Aion2Missions.EventFirstElyos;
         for (int i = 0; i < Aion2.Aion2Missions.EventTargets.Length; i++)
         {
-            if (character.Tickets.TryGetValue(eventFirst + i * Aion2.Aion2Missions.EventStep, out Aion2.TicketValue eventRuns))
+            // while the event runs every character has the ten (open until a login brought the counters); after its end none
+            if (Aion2.Aion2Missions.EventRunning(DateTime.UtcNow))
             {
+                character.Tickets.TryGetValue(eventFirst + i * Aion2.Aion2Missions.EventStep, out Aion2.TicketValue eventRuns);
                 int cap = Aion2.Aion2Missions.EventTargets[i];
                 rows.Add(new ChecklistRow("weekly:event" + i, ChecklistGroup.Weekly, loc["Checklist.Event." + i], eventRuns.TimeMs >= weeklyResetMs ? Math.Min(eventRuns.Count, cap) : 0, cap, false, true));
             }

@@ -64,6 +64,12 @@ public static class Aion2Missions
     /// and the target of each (Abyss 10, Transcendence, Expedition, Ascension Trial, Nightmare, Login 3, Obtain Gear, Use Scrolls 5, Dimensional Invasion, Shugo Festival).</summary>
     public const int EventFirstElyos = 239242400, EventFirstAsmodian = 249242400, EventStep = 100;
 
+    /// <summary>The run of the event missions (EventMission table, "Global_EventMission_S2_261216"): 16 Dec 2026 16:00 to 30 Dec 2026 16:00 on the game's clock (Korean time, UTC+9). Within it the checklist lists the ten missions
+    /// even before a login has brought their counters (all open); after it they are gone.</summary>
+    public static readonly DateTime EventStartUtc = new(2026, 12, 16, 7, 0, 0, DateTimeKind.Utc), EventEndUtc = new(2026, 12, 30, 7, 0, 0, DateTimeKind.Utc);
+
+    public static bool EventRunning(DateTime utcNow) => utcNow >= EventStartUtc && utcNow < EventEndUtc;
+
     public static readonly int[] EventTargets = { 10, 1, 1, 1, 1, 3, 1, 5, 1, 1 };
 
     /// <summary>The place of an achievement id in the event tab (0..9), or -1.</summary>

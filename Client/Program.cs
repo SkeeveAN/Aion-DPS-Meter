@@ -4512,7 +4512,7 @@ internal static class Program
             ticketed.Tickets.TryGetValue(Aion2.Aion2Tickets.OdyleId, out Aion2.TicketValue odyle);
             ticketed.Tickets.TryGetValue(Aion2.Aion2Tickets.MissionsId, out Aion2.TicketValue missions);
             ticketed.Tickets.TryGetValue(Aion2.Aion2Tickets.PremiumId, out Aion2.TicketValue premium);
-            Console.WriteLine($"aion2-replay: tickets of {ticketed.Name} (server {ticketed.ServerId}): Odyle {odyle.Count} + {odyle.Bonus}, missions {missions.Count} handed in, premium until {(premium.TimeMs > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(premium.TimeMs).ToLocalTime().ToString("g") : "none")}");
+            Console.WriteLine($"aion2-replay: tickets of {ticketed.Name} (server {ticketed.ServerId}): Odyle {odyle.Count} + {odyle.Bonus}, missions {missions.Count} handed in, premium until {(premium.TimeMs > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(premium.TimeMs).ToLocalTime().ToString("g") : "none")}, event missions read {ticketed.Tickets.Keys.Count(k => Aion2.Aion2Missions.EventIndex(k) >= 0)}, corridor times {string.Join("/", new[] { 10000001, 10000002, 10000003 }.Select(i => ticketed.Tickets.TryGetValue(i, out Aion2.TicketValue ct) ? ct.TimeMs.ToString() : "-"))}");
         }
 
         if (events.Count > 0)

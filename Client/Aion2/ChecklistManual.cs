@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.IO;
 using System.Text.Json;
 
@@ -47,6 +48,21 @@ public static class ChecklistManual
 
         /// <summary>The side (1 or 2) this character's server fights on, learned from a corridor that was open to it (0 = not known yet); the corridors of the artifacts the other side holds are unavailable.</summary>
         public int OurSide { get; set; }
+
+        /// <summary>The side came from the character's server (not guessed): then visits never change it.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool SideFixed { get; set; }
+    }
+
+    private static readonly ConcurrentDictionary<string, int> ServerSides = new();
+
+    /// <summary>The server of a character tells its side (1xxx Elyos, 2xxx Asmodians). Lock-free: the ticket store calls it while it holds its own lock.</summary>
+    public static void NoteServer(string character, int serverId)
+    {
+        if (serverId / 1000 is 1 or 2)
+        {
+            ServerSides[character] = serverId / 1000;
+        }
     }
 
     /// <summary>One visit of an Abyss Corridor: when (Unix ms) and which one (zone id 503001 and up).</summary>
@@ -176,7 +192,7 @@ public static class ChecklistManual
     {
         int artifact = ArtifactOfZone(zone);
         OwnerEntry? owner = state.CorridorOwners.FirstOrDefault(o => o.Artifact == artifact && o.Ms >= Ms(LastCorridorReset(now)));
-        if (owner is null || owner.Side == state.OurSide)
+        if (state.SideFixed || owner is null || owner.Side == state.OurSide)
         {
             return false;
         }
@@ -436,6 +452,12 @@ public static class ChecklistManual
             }
 
             ApplyResets(state, now);
+            if (ServerSides.TryGetValue(character, out int side))
+            {
+                state.OurSide = side;
+                state.SideFixed = true;
+            }
+
             return state;
         }
     }

@@ -258,6 +258,7 @@ public static class Aion2Tickets
         FlushEarly(default, true);
         lock (Gate)
         {
+            PublishSides();
             return Characters.Values.OrderByDescending(c => c.Tickets.Count > 0).ThenByDescending(c => c.SavedAt).ThenBy(c => c.Name, StringComparer.Ordinal).ToList();
         }
     }
@@ -1125,6 +1126,15 @@ public static class Aion2Tickets
     /// <summary>No Abyss (so no corridors and no Abyss scrolls) below this level.</summary>
     public const int CorridorMinLevel = 45;
 
+    /// <summary>The side of each character (1 Elyos, 2 Asmodians) is the one of its server: the checklist's corridors take it from here instead of guessing it from visits.</summary>
+    private static void PublishSides()
+    {
+        foreach (TicketCharacter c in Characters.Values)
+        {
+            ChecklistManual.NoteServer(c.Name, c.ServerId);
+        }
+    }
+
     private static int _likelyServerId;
 
     /// <summary>The character most likely in game when the meter starts while one already is (its last saved record): the changes that come
@@ -1205,11 +1215,13 @@ public static class Aion2Tickets
                 _dirty = true;
                 changed = true;
                 Trim();
+                PublishSides();
             }
             else if (Characters.TryGetValue(name, out TicketCharacter? known) && ((serverId > 0 && known.ServerId != serverId) || (level > 0 && known.Level != level)))
             {
                 Characters[name] = known with { ServerId = serverId > 0 ? serverId : known.ServerId, Level = level > 0 ? level : known.Level };
                 _dirty = true;
+                PublishSides();
             }
         }
 
