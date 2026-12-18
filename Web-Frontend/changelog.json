@@ -1,5 +1,19 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-18",
+  "items": [
+   {
+    "text": "Checklist: the ten weekly event missions of the season missions (own card with one switch for the widget, a column in the all-characters view, texts from the client in ten languages); the Akatsuki settings card has one hint per switch",
+    "areas": [
+     "Client",
+     "Website"
+    ],
+    "date": "2026-12-18"
+   }
+  ]
+ },
+ {
   "version": "2.13.0",
   "date": "2026-12-18",
   "items": [
