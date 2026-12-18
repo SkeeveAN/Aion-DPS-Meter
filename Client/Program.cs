@@ -203,6 +203,12 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "render-ownrows")
+        {
+            RunRenderOwnRowsMode(args[1], Environment.GetEnvironmentVariable("AIONDPS_TEMPLATE") is { Length: > 0 } fromEnv ? fromEnv : Ui.OverlayTemplate.DefaultText);
+            return;
+        }
+
         if (args.Length > 1 && args[0] == "render-themeeditor")
         {
             RunRenderThemeEditorMode(args[1]);
@@ -1446,6 +1452,172 @@ internal static class Program
 
     /// <summary>Renders the Settings window's content (a tab of it) to a PNG without showing a window:
     /// the way to look at a layout change without opening anything on the player's screen.</summary>
+    /// <summary>Draws a few rows of the look "Own" (never shown) with a template: <c>render-ownrows &lt;png&gt;</c>, the template in the variable AIONDPS_TEMPLATE.</summary>
+    private static void RunRenderOwnRowsMode(string path, string template)
+    {
+        var app = new System.Windows.Application();
+        app.Resources.MergedDictionaries.Add(
+            (System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+        var settings = Ui.MeterSettings.Load();
+        Ui.ThemeManager.Apply(app, settings);
+        Ui.AppCore.Headless = true;
+        var parsed = Ui.OverlayTemplate.Parse(template.Replace("\\n", "\n"));
+        var stack = new System.Windows.Controls.StackPanel { Margin = new System.Windows.Thickness(8) };
+        var samples = new (string Name, string Class, long Damage, double Dps, int Deaths, double Active)[]
+        {
+            ("Aahz", "Gladiator", 2_514_236, 35_700, 5, 66.4), ("Jiggsaw", "Gladiator", 2_168_400, 88_100, 3, 73.6),
+            ("Houfik", "Cleric", 934_200, 12_900, 9, 67.7), ("KoJIxo3n1k", "Ranger", 1_904_100, 61_800, 0, 97.7),
+        };
+        int rank = 0;
+        var chipRows = new List<Ui.PlayerRow>();
+        long top = samples.Max(x => x.Damage);
+        foreach (var x in samples)
+        {
+            var row = new Ui.PlayerRow(++rank)
+            {
+                Name = x.Name, ClassName = x.Class, Level = 55, Damage = x.Damage, Dps = x.Dps, SharePercent = 100.0 * x.Damage / samples.Sum(y => y.Damage), FillPercent = 100.0 * x.Damage / top, Rank = rank,
+                Deaths = x.Deaths, ActivePercent = x.Active, ShowCombatPower = true, CombatPower = 240_000 + rank * 3000, Faction = rank % 2 == 1 ? "Elyos" : "Asmodian",
+            };
+            if (Environment.GetEnvironmentVariable("AIONDPS_CHIPS") == "1")
+            {
+                chipRows.Add(row);
+                continue;
+            }
+
+            var view = new Ui.OwnRowView { DataContext = row, Template = parsed, ShareBars = true };
+            view.Redraw();
+            stack.Children.Add(view);
+        }
+
+        if (chipRows.Count > 0)
+        {
+            string variant = Environment.GetEnvironmentVariable("AIONDPS_VARIANT") ?? "";
+            string[] captions =
+            {
+                "Variant A: skull behind the name, Active in the second line",
+                "Variant B: red death badge behind the name, thin activity bar along the bottom edge",
+                "Variant C: own column left of the share: skull and deaths over Active %",
+            };
+            int which = variant is "B" ? 1 : variant is "C" ? 2 : 0;
+            var caption = new System.Windows.Controls.TextBlock { Text = captions[which], FontSize = 13, FontWeight = System.Windows.FontWeights.SemiBold, Margin = new System.Windows.Thickness(2, 0, 0, 6) };
+            caption.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Brush.OverlayText");
+            if (variant.Length > 0)
+            {
+                stack.Children.Add(caption);
+            }
+
+            var red = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xE8, 0x6A, 0x6A));
+            System.Windows.Controls.TextBlock Text(string text, double size, System.Windows.Media.Brush? brush = null, bool bold = false, double opacity = 1)
+            {
+                var t = new System.Windows.Controls.TextBlock { Text = text, FontSize = size, FontFamily = new System.Windows.Media.FontFamily("Segoe UI, Segoe UI Symbol"), Opacity = opacity, FontWeight = bold ? System.Windows.FontWeights.SemiBold : System.Windows.FontWeights.Normal };
+                if (brush is null)
+                {
+                    t.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "Brush.OverlayText");
+                }
+                else
+                {
+                    t.Foreground = brush;
+                }
+
+                return t;
+            }
+
+            foreach (Ui.PlayerRow row in chipRows)
+            {
+                var cell = new System.Windows.Controls.Grid();
+                cell.Children.Add(new System.Windows.Controls.ContentControl { Content = row, ContentTemplate = Ui.MeterRowTemplates.Chip });
+                if (variant.Length == 0)
+                {
+                    stack.Children.Add(cell); // the real chip: nothing laid over it
+                    continue;
+                }
+
+                string skull = row.Deaths > 0 ? "☠ " + row.Deaths : "";
+                string active = row.ActivePercent is double ap ? Math.Round(ap).ToString("0") + " %" : "";
+                if (which < 2)
+                {
+                    // the name's own width is kept by an invisible copy of it, the skull stands behind it
+                    var nameLine = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, Margin = new System.Windows.Thickness(60, 4, 0, 0), VerticalAlignment = System.Windows.VerticalAlignment.Top, HorizontalAlignment = System.Windows.HorizontalAlignment.Left };
+                    var hiddenName = Text(row.Name, 12, null, true);
+                    hiddenName.Visibility = System.Windows.Visibility.Hidden;
+                    nameLine.Children.Add(hiddenName);
+                    if (which == 1 && skull.Length > 0)
+                    {
+                        // a red badge with white text: seen at a glance, also on the coloured bars
+                        var badge = new System.Windows.Controls.Border { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0xC6, 0x28, 0x28)), CornerRadius = new System.Windows.CornerRadius(8), Padding = new System.Windows.Thickness(6, 0, 6, 1), Margin = new System.Windows.Thickness(8, 0, 0, 0), Child = Text(skull, 12, System.Windows.Media.Brushes.White, true) };
+                        nameLine.Children.Add(badge);
+                    }
+                    else
+                    {
+                        nameLine.Children.Add(Text("  " + skull, 12, red, true));
+                    }
+                    cell.Children.Add(nameLine);
+                }
+
+                if (which == 0)
+                {
+                    var power = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, Margin = new System.Windows.Thickness(60, 22, 0, 0), VerticalAlignment = System.Windows.VerticalAlignment.Top, HorizontalAlignment = System.Windows.HorizontalAlignment.Left };
+                    var hiddenPower = Text(row.CombatPowerLine, 10);
+                    hiddenPower.Visibility = System.Windows.Visibility.Hidden;
+                    power.Children.Add(hiddenPower);
+                    power.Children.Add(Text("   Active " + active, 10, null, false, 0.85));
+                    cell.Children.Add(power);
+                }
+                else if (which == 1)
+                {
+                    double share = row.ActivePercent ?? 0;
+                    var track = new System.Windows.Controls.Grid { Height = 3, VerticalAlignment = System.Windows.VerticalAlignment.Bottom, Margin = new System.Windows.Thickness(0, 0, 0, 1) };
+                    track.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(70, 255, 80, 80));
+                    track.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = new System.Windows.GridLength(share, System.Windows.GridUnitType.Star) });
+                    track.ColumnDefinitions.Add(new System.Windows.Controls.ColumnDefinition { Width = new System.Windows.GridLength(100 - share, System.Windows.GridUnitType.Star) });
+                    track.Children.Add(new System.Windows.Controls.Border { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x5F, 0xD0, 0x7A)) });
+                    cell.Children.Add(track);
+                    var tag = Text("Active " + active, 9, null, false, 0.8);
+                    tag.HorizontalAlignment = System.Windows.HorizontalAlignment.Right;
+                    tag.VerticalAlignment = System.Windows.VerticalAlignment.Bottom;
+                    tag.Margin = new System.Windows.Thickness(0, 0, 190, 5);
+                    cell.Children.Add(tag);
+                }
+                else
+                {
+                    var column = new System.Windows.Controls.StackPanel { HorizontalAlignment = System.Windows.HorizontalAlignment.Right, VerticalAlignment = System.Windows.VerticalAlignment.Center, Margin = new System.Windows.Thickness(0, 0, 190, 0) };
+                    var upper = Text(skull.Length > 0 ? skull : "–", 12, skull.Length > 0 ? red : null, true, skull.Length > 0 ? 1 : 0.4);
+                    upper.HorizontalAlignment = System.Windows.HorizontalAlignment.Right;
+                    var bottom = Text(active, 10, null, false, 0.85);
+                    bottom.HorizontalAlignment = System.Windows.HorizontalAlignment.Right;
+                    column.Children.Add(upper);
+                    column.Children.Add(bottom);
+                    cell.Children.Add(column);
+                }
+
+                stack.Children.Add(cell);
+            }
+        }
+
+        var card = new System.Windows.Controls.Border { Width = 520, Child = stack };
+        card.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, "Brush.Window");
+        card.Measure(new System.Windows.Size(520, 2000));
+        int w = 520, h = (int)Math.Ceiling(card.DesiredSize.Height);
+        card.Arrange(new System.Windows.Rect(0, 0, w, h));
+        card.UpdateLayout();
+        System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+        card.Measure(new System.Windows.Size(w, 2000));
+        h = (int)Math.Ceiling(card.DesiredSize.Height);
+        card.Arrange(new System.Windows.Rect(0, 0, w, h));
+        card.UpdateLayout();
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(w, h, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(card);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using (var file = File.Create(path))
+        {
+            encoder.Save(file);
+        }
+
+        Console.WriteLine("render-ownrows: wrote " + path);
+        Environment.Exit(0);
+    }
+
     /// <summary>Draws the theme editor into a picture; no window is ever shown.</summary>
     private static void RunRenderThemeEditorMode(string path)
     {
@@ -2703,6 +2875,39 @@ internal static class Program
                     Console.WriteLine($"        kill example: victim {stay.Names.GetValueOrDefault(kill.VictimObjectId) ?? "#" + kill.VictimObjectId} by {stay.Names.GetValueOrDefault(kill.KillerObjectId!.Value) ?? "#" + kill.KillerObjectId} with {Aion2.Protocol.Aion2SkillNames.NameOf(kill.SkillId)}");
                 }
             }
+            if (Environment.GetEnvironmentVariable("AIONDPS_LIST_DEATHS") == "1")
+            {
+                // Debug listing: every player death the stream announced and every death the hit-point log holds for a player.
+                foreach (var kill in stay.Kills.Where(k => k.VictimIsPlayer))
+                {
+                    Console.WriteLine($"      TOD-MELDUNG {kill.Timestamp:HH:mm:ss} {stay.Names.GetValueOrDefault(kill.VictimObjectId) ?? "#" + kill.VictimObjectId} durch {(kill.KillerObjectId is int ko ? stay.Names.GetValueOrDefault(ko) ?? "#" + ko : "?")} mit {Aion2.Protocol.Aion2SkillNames.NameOf(kill.SkillId)}");
+                }
+
+                // Debug listing: the active share the overlay shows, per player of this stay.
+                var activityMeter = new Combat.ActivityMeter();
+                foreach (var ev in stay.Data.Events.OrderBy(e => e.Timestamp))
+                {
+                    activityMeter.Add(ev.SourceObjectId, ev.Timestamp);
+                }
+
+                foreach (int who in stay.Kills.Where(k => k.VictimIsPlayer).Select(k => k.VictimObjectId).Concat(stay.Data.Events.Select(e => e.SourceObjectId)).Distinct().Where(stay.Names.ContainsKey))
+                {
+                    if (activityMeter.ActivePercentOf(who) is double share)
+                    {
+                        Console.WriteLine($"      AKTIV {stay.Names[who],-14} {share,5:0.0} % (group active {activityMeter.GroupSeconds:0} s)");
+                    }
+                }
+
+                if (extrasFor.Invoke(window.SessionData, new object?[] { stay }) is Combat.FightExtras { Deaths: { Count: > 0 } hpDeaths })
+                {
+                    var playerNames = stay.Kills.Where(k => k.VictimIsPlayer).Select(k => k.VictimObjectId).ToHashSet();
+                    foreach (var d in hpDeaths.Where(d => stay.Names.ContainsKey(d.Entity) && playerNames.Contains(d.Entity)))
+                    {
+                        Console.WriteLine($"      HP-0-LOG    {d.At:HH:mm:ss} {stay.Names[d.Entity]} (revive {(d.RevivedAt is DateTime rv ? rv.ToString("HH:mm:ss") : "-")})");
+                    }
+                }
+            }
+
             if (extrasFor.Invoke(window.SessionData, new object?[] { stay }) is Combat.FightExtras { Cooldowns: { Count: > 0 } marks })
             {
                 var usedSkills = marks.Where(m => !m.Ready).GroupBy(m => Aion2.Protocol.Aion2SkillNames.NameOf(m.SkillId)).OrderByDescending(g => g.Count()).Take(6).Select(g => $"{g.Key} x{g.Count()}");

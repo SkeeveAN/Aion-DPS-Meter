@@ -70,12 +70,35 @@ public sealed class PlayerRow : INotifyPropertyChanged
 
     private int _deaths;
 
-    /// <summary>Deaths in the fight shown, in the damage-taken mode (0 elsewhere).</summary>
+    /// <summary>Deaths in the fight shown.</summary>
     public int Deaths
     {
         get => _deaths;
-        set { if (_deaths == value) { return; } _deaths = value; OnPropertyChanged(); OnPropertyChanged(nameof(NameDisplay)); }
+        set { if (_deaths == value) { return; } _deaths = value; OnPropertyChanged(); OnPropertyChanged(nameof(NameDisplay)); OnPropertyChanged(nameof(DeathsDisplay)); OnPropertyChanged(nameof(HasDeaths)); }
     }
+
+    private double? _activePercent;
+
+    /// <summary>The share of the fight this player was active in (hitting or healing), 0 to 100; null while it is not known. Dead and running about count as inactive.</summary>
+    public double? ActivePercent
+    {
+        get => _activePercent;
+        set { if (_activePercent == value) { return; } _activePercent = value; OnPropertyChanged(); OnPropertyChanged(nameof(ActiveDisplay)); OnPropertyChanged(nameof(ActiveValue)); OnPropertyChanged(nameof(HasActive)); }
+    }
+
+    /// <summary>Whether the share of activity is known (the chip shows its bar and text then).</summary>
+    public bool HasActive => ActivePercent is not null;
+
+    /// <summary>The share for a bar, 0 to 100.</summary>
+    public double ActiveValue => ActivePercent ?? 0;
+
+    /// <summary>"Active 66 %" for the second line of a chip.</summary>
+    public string ActiveDisplay => ActivePercent is double share ? LocalizationManager.Instance["Meter.Active"] + " " + Math.Round(share).ToString("0", System.Globalization.CultureInfo.CurrentCulture) + " %" : "";
+
+    /// <summary>"☠ 5" behind the name of a chip; empty without a death.</summary>
+    public string DeathsDisplay => Deaths > 0 ? "☠ " + Deaths : "";
+
+    public bool HasDeaths => Deaths > 0;
 
     /// <summary>The name, followed by a skull and the count when the player died.</summary>
     public string NameDisplay => Deaths > 0 ? $"{Name}  ☠{(Deaths > 1 ? Deaths.ToString() : "")}" : Name;

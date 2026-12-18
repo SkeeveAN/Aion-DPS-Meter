@@ -885,7 +885,7 @@ public sealed class OwnLookEditor : StackPanel
             var row = new PlayerRow(++rank)
             {
                 Name = s.Name, ClassName = s.Class, Level = 55, Damage = s.Damage, Dps = s.Dps, SharePercent = 100.0 * s.Damage / total, FillPercent = 100.0 * s.Damage / Sample[0].Damage, Rank = rank,
-                DamageTaken = s.Taken, Healing = s.Heal, ShowCombatPower = true, CombatPower = s.Power, Deaths = s.Deaths, Faction = rank % 2 == 1 ? "Elyos" : "Asmodian",
+                DamageTaken = s.Taken, Healing = s.Heal, ShowCombatPower = true, CombatPower = s.Power, Deaths = s.Deaths, ActivePercent = new[] { 97.0, 91.0, 84.0, 88.0, 72.0 }[(rank - 1) % 5], Faction = rank % 2 == 1 ? "Elyos" : "Asmodian",
             };
             _preview.Children.Add(new OwnRowView { DataContext = row, Template = _parsed.Items.Count == 0 ? OverlayTemplate.Parse(OverlayTemplate.DefaultText) : _parsed, Marked = marked, ShareBars = true, RightBlock = Current?.RightBlock == true });
         }

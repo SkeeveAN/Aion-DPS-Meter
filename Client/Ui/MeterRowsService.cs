@@ -321,6 +321,8 @@ internal sealed class MeterRowsService
         var directory = _h._source?.Entities as Aion2.Aion2EntityDirectory;
         var heals = HealsInSpan(span);
         double? spanSeconds = span is (DateTime a, DateTime b) && b > a ? (b - a).TotalSeconds : null;
+        var deathCounts = DeathCounts(span);
+        ActivityMeter activity = ActivityOf(span, null);
 
         var sourceIds = heals.Select(ev => ev.SourceObjectId).Distinct().ToList();
         foreach (int staleId in _h._rowsByObjectId.Keys.Except(sourceIds).ToList())
@@ -349,11 +351,61 @@ internal sealed class MeterRowsService
             row.AllMode = false;
             row.AllCompact = false;
             row.Healing = 0;
-            row.Deaths = 0;
+            row.Deaths = deathCounts.GetValueOrDefault(sourceId);
+            row.ActivePercent = activity.ActivePercentOf(sourceId);
             row.ShowShareBar = _h._showShareBars;
             row.ShowDamageTaken = false;
             row.Faction = directory?.FactionOf(sourceId) ?? "";
         }
+    }
+
+    /// <summary>The deaths of each player inside a span, from the log the hit points feed (the one the upload tells the website's timelines from).</summary>
+    internal Dictionary<int, int> DeathCounts((DateTime Start, DateTime End)? span)
+    {
+        if ((_h._liveSource?.Entities ?? _h._source?.Entities) is not Aion2.Aion2EntityDirectory directory || span is not (DateTime from, DateTime to))
+        {
+            return new Dictionary<int, int>();
+        }
+
+        // a little past the last hit: the blow that kills the last one standing is the last hit
+        return directory.Combat.DeathsIn(from, to.AddSeconds(5), directory.IsKnownPlayer)
+            .GroupBy(d => d.Entity).ToDictionary(g => g.Key, g => g.Count());
+    }
+
+    /// <summary>When each player was active (hits and heals) over the fight on screen: the running index, or a count of the events given when the list is
+    /// not taken from the index (a boss picked: only the hits on it, plus the heals).</summary>
+    internal ActivityMeter ActivityOf((DateTime Start, DateTime End)? span, IEnumerable<DamageEvent>? hits)
+    {
+        if (hits is null && !_h.ForceFullRefresh)
+        {
+            return _h._index.Activity;
+        }
+
+        var meter = new ActivityMeter();
+        if (hits is not null)
+        {
+            foreach (DamageEvent hit in hits)
+            {
+                meter.Add(hit.SourceObjectId, hit.Timestamp);
+            }
+
+            foreach (DamageEvent heal in HealsInSpan(span))
+            {
+                meter.Add(heal.SourceObjectId, heal.Timestamp);
+            }
+        }
+        else
+        {
+            foreach (DamageEvent ev in _h._aggregator.Events)
+            {
+                if (span is not (DateTime from, DateTime to) || (ev.Timestamp >= from && ev.Timestamp <= to))
+                {
+                    meter.Add(ev.SourceObjectId, ev.Timestamp);
+                }
+            }
+        }
+
+        return meter;
     }
 
     /// <summary>The heals by players inside a span, without those on summoned spirits (see <see cref="RefreshHealRows"/>).</summary>
@@ -400,6 +452,7 @@ internal sealed class MeterRowsService
 
         _deathsById.Clear();
         _takenSpan = span;
+        ActivityMeter takenActivity = ActivityOf(span, null);
         foreach (int targetId in targetIds)
         {
             if (!_h._rowsByObjectId.TryGetValue(targetId, out var row))
@@ -426,6 +479,7 @@ internal sealed class MeterRowsService
             var deaths = Deaths.Find(targetId, readings, mine, credits);
             _deathsById[targetId] = deaths;
             row.Deaths = deaths.Count;
+            row.ActivePercent = takenActivity.ActivePercentOf(targetId);
             row.DamageTaken = 0;
             row.Absorbed = 0;
             row.AllMode = false;

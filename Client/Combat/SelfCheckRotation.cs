@@ -73,6 +73,34 @@ public static class SelfCheckRotation
         Console.WriteLine($"  -> a death is counted once with its revive and the time dead (25 s), the file keeps it: {deathsOk && logOk}");
         ok &= deathsOk && logOk;
 
+        // the upload slices the log with no replay filter and still has to get the deaths (they went missing for weeks: every timeline said nobody died)
+        FightExtras sliced = state.Slice(t0, t0.AddMinutes(2), _ => "x");
+        var sliceTimeline = TimelineBuilder.For(sliced with { Uses = new List<SkillUse> { new(t0.AddSeconds(1), 7, 11010000) } }, 7, t0, t0.AddMinutes(2), _ => "x");
+        bool sliceOk = sliced.Deaths is { Count: 2 } && sliceTimeline is not null && sliceTimeline.Deaths.SequenceEqual(new[] { 50, 600 });
+        Console.WriteLine($"  -> a slice without a replay filter still holds the deaths, so the upload tells when a player died: {sliceOk}");
+        ok &= sliceOk;
+
+        // the active share: A hits every second for 40 s; B hits for 10 s, stands still for 20 s (a pause), then hits for 10 s; C only heals, once a second, from second 5 to 40
+        var meter = new ActivityMeter();
+        for (int sec = 0; sec <= 40; sec++)
+        {
+            meter.Add(1, t0.AddSeconds(sec));
+            if (sec <= 10 || sec >= 30)
+            {
+                meter.Add(2, t0.AddSeconds(sec));
+            }
+
+            if (sec >= 5)
+            {
+                meter.Add(3, t0.AddSeconds(sec));
+            }
+        }
+
+        double a = meter.ActivePercentOf(1) ?? -1, b = meter.ActivePercentOf(2) ?? -1, c = meter.ActivePercentOf(3) ?? -1;
+        bool activeOk = a > 99 && b is > 55 and < 70 && c is > 85 and < 90 && meter.ActivePercentOf(9) is null;
+        Console.WriteLine($"  -> the active share: always hitting {a:0} %, a 20 s pause {b:0} %, healing only {c:0} %: {activeOk}");
+        ok &= activeOk;
+
         // the killing blow: the death frame names the skill, so the latest hit with it counts, not the last hit of the seconds before
         var onePlayer = new List<(DateTime, long)> { (t0, 100), (t0.AddSeconds(5), 0) };
         var twoHits = new List<DamageEvent> { new(t0.AddSeconds(3), 100, 7, 500, false, "Smash", SkillId: 222), new(t0.AddSeconds(4.5), 100, 7, 40, false, "Poke", SkillId: 111) };

@@ -1239,6 +1239,9 @@ public sealed partial class AppCore
         // worked out once here and not by a pass over all the hits for every row.
         double targetSeconds = _selectedTargetId is int spanTarget && !damageIndexed ? BossFight.SecondsOnTarget(filtered, spanTarget) : 0;
 
+        var deathCounts = MeterRows.DeathCounts(filteredSpan);
+        ActivityMeter activity = damageIndexed ? _index.Activity : MeterRows.ActivityOf(filteredSpan, filtered);
+
         // Rows are added before the values are set: the sorted view cannot be held back while the list itself changes.
         foreach (int sourceId in sourceIds)
         {
@@ -1283,7 +1286,8 @@ public sealed partial class AppCore
             row.Healing = healingById.GetValueOrDefault(sourceId);
             row.Absorbed = absorbedById.GetValueOrDefault(sourceId);
             row.DamageTaken = _allData ? hostileTakenById.GetValueOrDefault(sourceId) : TakenOf(sourceId);
-            row.Deaths = 0;
+            row.Deaths = deathCounts.GetValueOrDefault(sourceId);
+            row.ActivePercent = activity.ActivePercentOf(sourceId);
             row.ShowShareBar = _showShareBars;
             row.ShowDamageTaken = _showDamageTaken;
 

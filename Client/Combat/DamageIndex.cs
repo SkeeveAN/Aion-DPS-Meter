@@ -68,6 +68,9 @@ public sealed class DamageIndex
     /// <summary>Heals, in arrival order (they are few next to the hits).</summary>
     public readonly List<DamageEvent> Heals = new();
 
+    /// <summary>When each player was active (hits and heals): the base of the active share.</summary>
+    public readonly ActivityMeter Activity = new();
+
     /// <summary>The distinct targets of damage so far.</summary>
     public readonly HashSet<int> Targets = new();
 
@@ -85,6 +88,7 @@ public sealed class DamageIndex
         for (; _consumed < events.Count; _consumed++)
         {
             DamageEvent ev = events[_consumed];
+            Activity.Add(ev.SourceObjectId, ev.Timestamp);
             if (ev.IsHeal)
             {
                 Heals.Add(ev);
@@ -112,6 +116,7 @@ public sealed class DamageIndex
         TakenByTarget.Clear();
         Targets.Clear();
         Heals.Clear();
+        Activity.Clear();
         DamageCount = 0;
         DamageFirst = DateTime.MaxValue;
         DamageLast = DateTime.MinValue;

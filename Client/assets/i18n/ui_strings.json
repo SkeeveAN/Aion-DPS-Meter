@@ -19447,6 +19447,42 @@
     "ja": "死亡回数（先頭に ☠、死亡なしなら空）",
     "ko": "사망 횟수(앞에 ☠, 사망이 없으면 비어 있음)"
   },
+  "Own.Info.ACTIVE": {
+    "en": "Share of the fight the player was active in, hitting or healing (dead or running about count as inactive; a pause of over 3 seconds is inactive)",
+    "de": "Anteil des Kampfes, in dem der Spieler aktiv war, mit Treffern oder Heilung (tot oder herumlaufen zählt als inaktiv; eine Pause über 3 Sekunden ist inaktiv)",
+    "fr": "Part du combat pendant laquelle le joueur était actif, en frappant ou en soignant (mort ou en train de courir compte comme inactif ; une pause de plus de 3 secondes est inactive)",
+    "es": "Parte del combate en la que el jugador estuvo activo, golpeando o curando (muerto o corriendo cuenta como inactivo; una pausa de más de 3 segundos es inactiva)",
+    "ru": "Доля боя, в которой игрок был активен: бил или лечил (мёртвый или бегающий считается неактивным; пауза дольше 3 секунд — неактивность)",
+    "zh": "玩家在战斗中处于活跃状态（攻击或治疗）的时间占比（死亡或四处跑动算不活跃；超过 3 秒的停顿算不活跃）",
+    "zh-TW": "玩家在戰鬥中處於活躍狀態（攻擊或治療）的時間占比（死亡或四處跑動算不活躍；超過 3 秒的停頓算不活躍）",
+    "pt": "Parte da luta em que o jogador esteve ativo, atacando ou curando (morto ou correndo conta como inativo; uma pausa de mais de 3 segundos é inativa)",
+    "ja": "戦闘中にプレイヤーが活動していた割合（攻撃または回復。死亡や移動のみは非活動、3秒を超える間は非活動）",
+    "ko": "플레이어가 공격하거나 치유하며 활동한 전투 시간의 비율(사망하거나 뛰어다니면 비활동, 3초를 넘는 공백은 비활동)"
+  },
+  "Own.Info.INACTIVE": {
+    "en": "Share of the fight the player was inactive in: dead, running about or pausing for over 3 seconds (the rest of %ACTIVE%)",
+    "de": "Anteil des Kampfes, in dem der Spieler inaktiv war: tot, herumlaufen oder Pause über 3 Sekunden (der Rest von %ACTIVE%)",
+    "fr": "Part du combat pendant laquelle le joueur était inactif : mort, en train de courir ou en pause de plus de 3 secondes (le reste de %ACTIVE%)",
+    "es": "Parte del combate en la que el jugador estuvo inactivo: muerto, corriendo o en pausa de más de 3 segundos (el resto de %ACTIVE%)",
+    "ru": "Доля боя, в которой игрок был неактивен: мёртв, бегал или делал паузу дольше 3 секунд (остаток от %ACTIVE%)",
+    "zh": "玩家在战斗中不活跃的时间占比：死亡、四处跑动或停顿超过 3 秒（即 %ACTIVE% 之外的部分）",
+    "zh-TW": "玩家在戰鬥中不活躍的時間占比：死亡、四處跑動或停頓超過 3 秒（即 %ACTIVE% 之外的部分）",
+    "pt": "Parte da luta em que o jogador esteve inativo: morto, correndo ou parado por mais de 3 segundos (o resto de %ACTIVE%)",
+    "ja": "戦闘中にプレイヤーが非活動だった割合：死亡、移動のみ、または3秒を超える間（%ACTIVE% の残り）",
+    "ko": "플레이어가 비활동이던 전투 시간의 비율: 사망, 뛰어다님 또는 3초를 넘는 공백(%ACTIVE%의 나머지)"
+  },
+  "Meter.Active": {
+    "en": "Active",
+    "de": "Aktiv",
+    "fr": "Actif",
+    "es": "Activo",
+    "ru": "Активен",
+    "zh": "活跃",
+    "zh-TW": "活躍",
+    "pt": "Ativo",
+    "ja": "稼働",
+    "ko": "활동"
+  },
   "Own.Info.Options": {
     "en": "Options in brackets behind a variable, separated by commas, for example %NAME%(16,b)",
     "de": "Optionen in Klammern hinter einer Variablen, mit Komma getrennt, zum Beispiel %NAME%(16,b)",
