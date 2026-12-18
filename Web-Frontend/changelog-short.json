@@ -1192,5 +1192,9 @@
  "Checklist: the event missions are listed for every character while the event runs (open until a login brings the counters); the Abyss corridors take the side of a character from its server, a wrong visit can no longer turn an Elyos character into an Asmodian": {
   "en": "Event missions always listed, corridors use the server's side",
   "de": "Event-Missionen immer sichtbar, Korridore nutzen die Seite des Servers"
+ },
+ "Main window: remembers its size, position and maximized state between starts": {
+  "en": "The main window remembers its size and place.",
+  "de": "Das Hauptfenster merkt sich Größe und Position."
  }
 }

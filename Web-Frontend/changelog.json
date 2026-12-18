@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-18",
+  "items": [
+   {
+    "text": "Main window: remembers its size, position and maximized state between starts",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-18"
+   }
+  ]
+ },
+ {
   "version": "2.13.2",
   "date": "2026-12-18",
   "items": [
