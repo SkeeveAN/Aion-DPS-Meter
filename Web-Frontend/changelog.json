@@ -1,5 +1,19 @@
 [
  {
+  "version": "2.13.2",
+  "date": "2026-12-18",
+  "items": [
+   {
+    "text": "Checklist: the event missions are listed for every character while the event runs (open until a login brings the counters); the Abyss corridors take the side of a character from its server, a wrong visit can no longer turn an Elyos character into an Asmodian",
+    "areas": [
+     "Client",
+     "Website"
+    ],
+    "date": "2026-12-18"
+   }
+  ]
+ },
+ {
   "version": "2.13.1",
   "date": "2026-12-18",
   "items": [
