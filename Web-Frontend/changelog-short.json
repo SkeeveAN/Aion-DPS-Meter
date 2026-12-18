@@ -1160,5 +1160,29 @@
  "Daevanion board Marchutan is shown: its nodes were missing from the node table (0 of ? and an empty grid), the table is rebuilt from the game's newest data, which also corrects the boards of the ninth class": {
   "en": "Daevanion board Marchutan is shown",
   "de": "Daevanion-Board Marchutan wird angezeigt"
+ },
+ "Abyss Corridors are read again: the entrance from the safe zone carries its own zone id (504013/504014), the visit counts for the corridor of the character's own side, Chumley and the others keep their item level gate": {
+  "en": "Abyss Corridors read again",
+  "de": "Abyss-Korridore werden wieder gelesen"
+ },
+ "Item level with its bonus, 102 (+42), is read from the game and shown in the character window and on the player pages; plus levels, crystals and base item levels of worn pieces follow the game's tables (Epic pieces up to +20, gold pieces +15 and crystals)": {
+  "en": "Item level with bonus, 102 (+42)",
+  "de": "Gegenstandsstufe mit Bonus, 102 (+42)"
+ },
+ "Settings: the intro window AION 2 shows while it starts (about 30 seconds, always on top) can be put behind all other windows; off until switched on": {
+  "en": "Switch: put the AION 2 intro window behind",
+  "de": "Schalter: AION-2-Intro-Fenster nach hinten"
+ },
+ "Twitch Drops window rebuilt like the website: live streamers, campaigns with their rewards, time left and what each chest contains": {
+  "en": "Twitch Drops window like the website",
+  "de": "Twitch-Drops-Fenster wie die Webseite"
+ },
+ "Game data of Season 2 (16 December patch) read again from the client files: items, craft recipes (162 more), gear calculator, pets (5 new, 275 spawn maps), titles, wings, skill chains, Pantheon, field bosses, Daevanion nodes, kibelisk names; names follow the game client text": {
+  "en": "Season 2 game data from the client files",
+  "de": "Season-2-Spieldaten aus den Client-Dateien"
+ },
+ "Nightmare Layer II has its own address, the Nightmare page keeps the chosen layer after a reload and shows pictures for the new bosses; the home banner has one fixed height and no gap at the right edge": {
+  "en": "Nightmare Layer II link, fixed home banner",
+  "de": "Albtraum-Ebene II verlinkbar, fester Banner"
  }
 }

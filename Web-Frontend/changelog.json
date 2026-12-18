@@ -1,11 +1,57 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.13.0",
   "date": "2026-12-18",
   "items": [
    {
     "text": "Daevanion board Marchutan is shown: its nodes were missing from the node table (0 of ? and an empty grid), the table is rebuilt from the game's newest data, which also corrects the boards of the ninth class",
     "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-18"
+   },
+   {
+    "text": "Abyss Corridors are read again: the entrance from the safe zone carries its own zone id (504013/504014), the visit counts for the corridor of the character's own side, Chumley and the others keep their item level gate",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-18"
+   },
+   {
+    "text": "Item level with its bonus, 102 (+42), is read from the game and shown in the character window and on the player pages; plus levels, crystals and base item levels of worn pieces follow the game's tables (Epic pieces up to +20, gold pieces +15 and crystals)",
+    "areas": [
+     "Client",
+     "Backend"
+    ],
+    "date": "2026-12-18"
+   },
+   {
+    "text": "Settings: the intro window AION 2 shows while it starts (about 30 seconds, always on top) can be put behind all other windows; off until switched on",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-18"
+   },
+   {
+    "text": "Twitch Drops window rebuilt like the website: live streamers, campaigns with their rewards, time left and what each chest contains",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-18"
+   },
+   {
+    "text": "Game data of Season 2 (16 December patch) read again from the client files: items, craft recipes (162 more), gear calculator, pets (5 new, 275 spawn maps), titles, wings, skill chains, Pantheon, field bosses, Daevanion nodes, kibelisk names; names follow the game client text",
+    "areas": [
+     "Client",
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-18"
+   },
+   {
+    "text": "Nightmare Layer II has its own address, the Nightmare page keeps the chosen layer after a reload and shows pictures for the new bosses; the home banner has one fixed height and no gap at the right edge",
+    "areas": [
+     "Website",
      "Backend"
     ],
     "date": "2026-12-18"
