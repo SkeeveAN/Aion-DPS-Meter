@@ -1156,5 +1156,9 @@
  "Pictures for 423 newer items (armour, rings, weapons) in the character window and on the player pages: they showed only a letter before": {
   "en": "Pictures for 423 newer items",
   "de": "Bilder für 423 neuere Gegenstände"
+ },
+ "Daevanion board Marchutan is shown: its nodes were missing from the node table (0 of ? and an empty grid), the table is rebuilt from the game's newest data, which also corrects the boards of the ninth class": {
+  "en": "Daevanion board Marchutan is shown",
+  "de": "Daevanion-Board Marchutan wird angezeigt"
  }
 }
