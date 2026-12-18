@@ -335,7 +335,10 @@ public static class SelfCheckTickets
         ChecklistManual.NoteCorridorTime("Chumley", 10000002, 130000, thu.AddHours(3));
         ChecklistManual.NoteCorridorOwners("Chumley", owners, new Dictionary<int, long>(), thu.AddHours(3));
         bool ownerClosed = ChecklistManual.CorridorClosed("Chumley", 503003, thu.AddHours(3)) && !ChecklistManual.CorridorClosed("Chumley", 503001, thu.AddHours(3)) && !ChecklistManual.CorridorClosed("Chumley", 503002, thu.AddHours(3));
-        corridorKept = corridorKept && ownersRead && ownerClosed && closedAtJoin && openNotEntered && usedUp && zeroAlone && partUsed;
+        // the entrance from the safe zone (18 December): one visit id (504013) for every corridor counts as an entry into the corridor of the own side
+        ChecklistManual.NoteCorridorEntry("Skeeve", 504013, thu.AddHours(3)); ChecklistManual.NoteCorridorEntry("Nunzio", 504014, thu.AddHours(3));
+        bool safeZoneEntry = ChecklistManual.CorridorEntered("Skeeve", 503001, thu.AddHours(3)) && Aion2.Protocol.Aion2Zones.IsAbyssCorridor(504013);
+        corridorKept = corridorKept && safeZoneEntry && ownersRead && ownerClosed && closedAtJoin && openNotEntered && usedUp && zeroAlone && partUsed;
         Console.WriteLine($"  -> abyss corridor entries per character, kept after reload={corridorKept}");
         ChecklistManual.PathOverride = null;
         ChecklistManual.Reset();

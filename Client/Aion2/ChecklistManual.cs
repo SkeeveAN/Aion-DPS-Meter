@@ -79,12 +79,42 @@ public static class ChecklistManual
             State state = Get(character, now);
             long ms = Ms(now);
             state.CorridorEntries.RemoveAll(e => e.Ms < ms - (long)CorridorKeep.TotalMilliseconds);
+            zone = CorridorOfVisit(state, zone, now);
             state.CorridorEntries.Add(new CorridorEntry { Ms = ms, Zone = zone });
             Calibrate(state, zone, now);
             Save();
         }
 
         Changed?.Invoke();
+    }
+
+    /// <summary>Since the entrance from the safe zone (18 December) the corridor visit has an id of its own (504013 for all three characters, every one of them in the corridor of its side), which
+    /// does not name the corridor. Then the corridor is the one of the character's own side: the one whose artifact the own side holds (else the first).</summary>
+    private static int CorridorOfVisit(State state, int zone, DateTime now)
+    {
+        if (zone is >= 503001 and <= 503003)
+        {
+            return zone;
+        }
+
+        // the corridors of the own side, in the order of the list: the game's tables name two artifact dungeons (504013 = A_01, 504014 = A_02); one side holds one or two artifacts
+        long from = Ms(LastCorridorReset(now));
+        var own = new List<int>();
+        foreach ((int corridor, _) in Corridors)
+        {
+            OwnerEntry? owner = state.CorridorOwners.FirstOrDefault(o => o.Artifact == ArtifactOfZone(corridor) && o.Ms >= from);
+            if (owner is not null && state.OurSide != 0 && owner.Side == state.OurSide)
+            {
+                own.Add(corridor);
+            }
+        }
+
+        if (own.Count > 0)
+        {
+            return own[Math.Min(zone == 504014 ? 1 : 0, own.Count - 1)];
+        }
+
+        return Corridors[0].Zone;
     }
 
     /// <summary>The three corridors of the lower level: zone id and the artifact each is named after (the client's own texts, per language; other languages use English). The zone frames
