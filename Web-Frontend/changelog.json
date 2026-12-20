@@ -1,5 +1,18 @@
 [
  {
+  "version": "2.13.8",
+  "date": "2026-12-20",
+  "items": [
+   {
+    "text": "Audio restart button in the general settings: stops all sounds, drops the players, reads the output devices anew and plays a short chime, so a program restart is no longer needed when sound stops or comes out on the wrong device",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-20"
+   }
+  ]
+ },
+ {
   "version": "2.13.7",
   "date": "2026-12-20",
   "items": [
