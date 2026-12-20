@@ -1,5 +1,18 @@
 [
  {
+  "version": "2.13.7",
+  "date": "2026-12-20",
+  "items": [
+   {
+    "text": "Voice page play buttons use the output device as chosen right now: switching to the Windows default device no longer keeps playing on the previously saved device until you save",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-20"
+   }
+  ]
+ },
+ {
   "version": "2.13.6",
   "date": "2026-12-20",
   "items": [
