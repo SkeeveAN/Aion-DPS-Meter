@@ -50,7 +50,7 @@ public static class AccountCharacterList
             }
 
             uint code = BinaryPrimitives.ReadUInt32LittleEndian(frame[after..]);
-            if (code < 1 || (code - 1) / 4 is < 1 or > 9 || frame[after + 4] is not (1 or 2) || frame[after + 6] is < 1 or > 200)
+            if (Protocol.Aion2SkillNames.ClassFromCode((int)code) is null || frame[after + 4] is not (1 or 2) || frame[after + 6] is < 1 or > 200)
             {
                 continue;
             }

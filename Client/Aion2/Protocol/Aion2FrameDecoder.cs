@@ -3124,7 +3124,7 @@ public sealed class Aion2FrameDecoder
             // be 18 05, so the own record of anyone not on Kaisinel was never read; a plausible class
             // code (4 * class + faction bit, see Aion2SkillNames.ClassFromCode) checks the match instead.
             int classCode = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(after + 2)..]));
-            if (classCode < 1 || (classCode - 1) / 4 is < 1 or > 9)
+            if (Aion2SkillNames.ClassFromCode(classCode) is null)
             {
                 continue;
             }
@@ -4095,7 +4095,7 @@ public sealed class Aion2FrameDecoder
         int classCode = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[after..]));
         int level = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(after + 6)..]));
         int gearScore = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(after + 14)..]));
-        if (classCode < 1 || (classCode - 1) / 4 is < 1 or > 9 || level is < 1 or > 200)
+        if (Aion2SkillNames.ClassFromCode(classCode) is null || level is < 1 or > 200)
         {
             return;
         }

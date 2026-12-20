@@ -160,9 +160,10 @@ public static class Aion2SkillNames
         return skillId >= 10000000 && prefix is >= 11 and <= 19 ? ClassByPrefix[prefix - 11] : null;
     }
 
-    private static readonly string[] ClassById =
+    /// <summary>The class by class id (code = 4 * id + 1..4). The Brawler is id 11 (codes 45 to 48): seen on a new character (code 46, 20 December 2026) and in NC's class list; ids 9 and 10 are not used (yet).</summary>
+    private static readonly Dictionary<int, string> ClassById = new()
     {
-        "Gladiator", "Templar", "Ranger", "Assassin", "Spiritmaster", "Sorcerer", "Cleric", "Chanter", "Brawler", // 9: the next number after Chanter (the Brawler came with the patch of 2026-12-16; not yet seen in a character record)
+        [1] = "Gladiator", [2] = "Templar", [3] = "Ranger", [4] = "Assassin", [5] = "Spiritmaster", [6] = "Sorcerer", [7] = "Cleric", [8] = "Chanter", [11] = "Brawler",
     };
 
     /// <summary>
@@ -207,7 +208,7 @@ public static class Aion2SkillNames
     {
         // 4 * class id + 1..4: the last part is faction and sex (1, 2 Elyos; 3, 4 Asmodian), so the class id is (code - 1) / 4 for all of them.
         int id = (classCode - 1) / 4;
-        return classCode >= 1 && id is >= 1 and <= 9 ? ClassById[id - 1] : null;
+        return classCode >= 1 && ClassById.TryGetValue(id, out string? name) ? name : null;
     }
 
     /// <summary>
@@ -219,7 +220,7 @@ public static class Aion2SkillNames
     public static string? ClassFromRosterCode(int code)
     {
         int id = (code - 1) / 4;
-        return code >= 1 && id is >= 1 and <= 9 ? ClassById[id - 1] : null;
+        return code >= 1 && ClassById.TryGetValue(id, out string? name) ? name : null;
     }
 
     private static readonly string LocalizedPath = AssetStore.Path("aion2", "skills", "skill_names_i18n.json");
