@@ -459,7 +459,7 @@ public sealed class CharacterWindow : Window
 
         if (character.ServerId > 0)
         {
-            meta.Children.Add(Text(Aion2Servers.NameOf(character.ServerId), 12, brush: Res("Brush.TextMuted")));
+            meta.Children.Add(Text(Aion2Servers.LocalizedNameOf(character.ServerId, LocalizationManager.Instance.Language), 12, brush: Res("Brush.TextMuted")));
         }
 
         if (meta.Children.Count > 0)
@@ -809,7 +809,7 @@ public sealed class CharacterWindow : Window
 
         if (basics.ServerId > 0)
         {
-            meta.Children.Add(Text(Aion2Servers.NameOf(basics.ServerId), 12, brush: Res("Brush.TextMuted")));
+            meta.Children.Add(Text(Aion2Servers.LocalizedNameOf(basics.ServerId, LocalizationManager.Instance.Language), 12, brush: Res("Brush.TextMuted")));
         }
 
         if (meta.Children.Count > 0)

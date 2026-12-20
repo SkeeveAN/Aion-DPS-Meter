@@ -34,6 +34,14 @@ public static class SelfCheckPlacement
         // a window with a few pixels of its title strip still on the monitor can be grabbed; one with none cannot
         bool edge = WindowPlacement.IsOnScreen(new Rect(first.Right - 150, first.Top + 10, 800, 600)) && !WindowPlacement.IsOnScreen(new Rect(first.Right - 5, first.Top + 10, 800, 600));
         Console.WriteLine($"  -> the title strip decides whether a window can still be grabbed: {edge}");
-        return here && offScreen && onFirstNow && held && fits && edge;
+        // the server names as the game's own text spells them: English Tahavatha, French Tahabata, German Hogalum for Tsenka; Chinese has no texts and shows English; ids and keys stay English
+        bool serverNames = Aion2.Protocol.Aion2Servers.NameOf(1311) == "Europe - Tahavatha"
+            && Aion2.Protocol.Aion2Servers.LocalizedNameOf(1311, "fr") == "Europe - Tahabata"
+            && Aion2.Protocol.Aion2Servers.LocalizedNameOf(1311, "en") == "Europe - Tahavatha"
+            && Aion2.Protocol.Aion2Servers.LocalizedNameOf(1317, "de") == "Europe - Hogalum"
+            && Aion2.Protocol.Aion2Servers.LocalizedNameOf(1315, "zh") == "Europe - Kasaka"
+            && Aion2.Protocol.Aion2Servers.LocalizedNameOf(2311, "fr") == "Europe - Eldra";
+        Console.WriteLine($"  -> server names per language from the game's texts: {serverNames}");
+        return here && offScreen && onFirstNow && held && fits && edge && serverNames;
     }
 }

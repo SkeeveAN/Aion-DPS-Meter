@@ -201,7 +201,7 @@ public partial class WizardWindow : Window
             row.Children.Add(block);
         }
 
-        Cell(1, c.ServerId > 0 ? Aion2Servers.NameOf(c.ServerId).Replace("Europe - ", "", StringComparison.Ordinal) : "", null, "Brush.TextMuted");
+        Cell(1, c.ServerId > 0 ? Aion2Servers.LocalizedNameOf(c.ServerId, LocalizationManager.Instance.Language).Replace("Europe - ", "", StringComparison.Ordinal) : "", null, "Brush.TextMuted");
         Cell(2, c.Name, className is not null ? ClassBrushes.Solid(className) : null, "Brush.Text", bold: true);
         Cell(3, className is not null ? ClassCatalog.DisplayName(className, loc.Language) : "", null, "Brush.TextSubtle");
         Cell(4, c.Level > 0 ? string.Format(CultureInfo.CurrentCulture, loc["Checklist.Level"], c.Level) : "", null, "Brush.TextSubtle");

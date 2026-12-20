@@ -191,7 +191,7 @@ export async function refreshMatchmaking(fetchFn: FetchFn = fetch, now = Date.no
 }
 
 // Older notices spell some servers differently (Tahavata, Rudra); mapped to the names we use, or those pairs get no server id and the world boss rule cannot find their partner.
-const NOTICE_SPELLING: Record<string, string> = { Tahavata: "Tahabata", Tahavatha: "Tahabata", Kasaka: "Kasika", Rudra: "Ludra" };
+const NOTICE_SPELLING: Record<string, string> = { Tahavata: "Tahavatha", Tahabata: "Tahavatha", Kasika: "Kasaka", Rudra: "Ludra" };
 const clientName = (name: string) => NOTICE_SPELLING[name] ?? name;
 /** A server's faction is fixed by its id; a faction cell that disagrees (the notice of 2026-11-11 lists Marchutan as Elyos) is a typo of NC's. */
 const factionFor = (region: string | null, name: string, given: AbyssPair["faction1"]): AbyssPair["faction1"] => serverOfName(`${region} - ${name}`)?.faction ?? given;

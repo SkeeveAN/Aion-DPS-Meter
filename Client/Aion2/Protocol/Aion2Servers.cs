@@ -11,8 +11,8 @@ namespace AionDPS.Aion2.Protocol;
 /// </summary>
 public static class Aion2Servers
 {
-    private static readonly string[] Elyos13 = { "Siel", "Nezekan", "Vaizel", "Kaisinel", "Yustiel", "Ariel", "Fregion", "Meslamtaeda", "Hithanya", "Nania", "Tahabata", "Luteros", "Phernos", "Daminu", "Kasika", "Bakarma", "Tsenka", "Kochi", "Ishtar", "Tiamat", "Gauss", "Lamuatan", "Nathara", "Talisra", "Zumion", "Nahid", "Asahr", "Caelid", "Laveis", "Perion", "Dramata", "Reda", "Auldor", "Vakron", "Narun", "Gartua", "Chloris", "Ione", "Teina", "Dymones", "Bargott", "Atheron", "Ruthilis", "Siliator", "Idris", "Satia", "Estian", "Rahu", "Rhanman", "Hebran", "Urahum", "Lakshmi", "Thamon", "Tiere", "Duduri", "Derkos", "Dundu", "Holyaul", "Poeta", "Verteron" };
-    private static readonly string[] Elyos10 = { "Siel", "Nezekan", "Vaizel", "Kaisinel", "Yustiel", "Ariel", "Fregion", "Meslamtaeda", "Hithanya", "Nania", "Tahabata", "Luteros", "Phernos", "Daminu", "Kasika", "Bakarma", "Tsenka", "Kochi", "Ishtar", "Tiamat", "Poeta", "Verteron", "Nathara", "Talisra", "Zumion", "Nahid", "Asahr", "Caelid", "Laveis", "Perion", "Dramata", "Reda", "Auldor", "Vakron", "Narun", "Gartua", "Chloris", "Ione", "Teina", "Dymones", "Bargott", "Atheron", "Ruthilis", "Siliator", "Idris", "Satia", "Estian", "Rahu", "Rhanman", "Hebran", "Urahum", "Lakshmi", "Thamon", "Tiere", "Duduri", "Derkos", "Dundu", "Holyaul" };
+    private static readonly string[] Elyos13 = { "Siel", "Nezekan", "Vaizel", "Kaisinel", "Yustiel", "Ariel", "Fregion", "Meslamtaeda", "Hithanya", "Nania", "Tahavatha", "Luteros", "Phernos", "Daminu", "Kasaka", "Bakarma", "Tsenka", "Kochi", "Ishtar", "Tiamat", "Gauss", "Lamuatan", "Nathara", "Talisra", "Zumion", "Nahid", "Asahr", "Caelid", "Laveis", "Perion", "Dramata", "Reda", "Auldor", "Vakron", "Narun", "Gartua", "Chloris", "Ione", "Teina", "Dymones", "Bargott", "Atheron", "Ruthilis", "Siliator", "Idris", "Satia", "Estian", "Rahu", "Rhanman", "Hebran", "Urahum", "Lakshmi", "Thamon", "Tiere", "Duduri", "Derkos", "Dundu", "Holyaul", "Poeta", "Verteron" };
+    private static readonly string[] Elyos10 = { "Siel", "Nezekan", "Vaizel", "Kaisinel", "Yustiel", "Ariel", "Fregion", "Meslamtaeda", "Hithanya", "Nania", "Tahavatha", "Luteros", "Phernos", "Daminu", "Kasaka", "Bakarma", "Tsenka", "Kochi", "Ishtar", "Tiamat", "Poeta", "Verteron", "Nathara", "Talisra", "Zumion", "Nahid", "Asahr", "Caelid", "Laveis", "Perion", "Dramata", "Reda", "Auldor", "Vakron", "Narun", "Gartua", "Chloris", "Ione", "Teina", "Dymones", "Bargott", "Atheron", "Ruthilis", "Siliator", "Idris", "Satia", "Estian", "Rahu", "Rhanman", "Hebran", "Urahum", "Lakshmi", "Thamon", "Tiere", "Duduri", "Derkos", "Dundu", "Holyaul" };
     private static readonly string[] Asmo23 = { "Israphel", "Zikel", "Triniel", "Lumiel", "Marchutan", "Azphel", "Ereshkigal", "Beritra", "Nemon", "Hadala", "Ludra", "Ulgorn", "Munin", "Odar", "Zemurru", "Kromede", "Quai", "Baba", "Fafnir", "Indnath", "Agnita", "Atiel", "Tassin", "Heladrir", "Valdemar", "Lagta", "Gerod", "Urd", "Ecco", "Giselle", "Kashapa", "Stof", "Berk", "Nuakum", "Grisilla", "Santras", "Reuben", "Hugo", "Kraki", "Hystan", "Rathman", "Sigebert", "Nazmun", "Gelcos", "Paton", "Pelleir", "Elvida", "Ketu", "Pydeon", "Notun", "Murute", "Rotan", "Kwapo", "Duanka", "Brok", "Valter", "Purakhi", "Ignus", "Ishalgen", "Altgard" };
     private static readonly string[] Asmo20 = { "Israphel", "Zikel", "Triniel", "Lumiel", "Marchutan", "Azphel", "Ereshkigal", "Beritra", "Nemon", "Hadala", "Ludra", "Ulgorn", "Munin", "Odar", "Zemurru", "Kromede", "Quai", "Baba", "Fafnir", "Indnath", "Ishalgen", "Altgard", "Agnita", "Atiel", "Valdemar", "Lagta", "Gerod", "Urd", "Ecco", "Giselle", "Kashapa", "Stof", "Berk", "Nuakum", "Grisilla", "Santras", "Reuben", "Hugo", "Kraki", "Hystan", "Rathman", "Sigebert", "Nazmun", "Gelcos", "Paton", "Pelleir", "Elvida", "Ketu", "Pydeon", "Notun", "Murute", "Rotan", "Kwapo", "Duanka", "Brok", "Valter", "Purakhi", "Ignus" };
 
@@ -66,5 +66,43 @@ public static class Aion2Servers
         return Regions.TryGetValue(block, out var region) && index < region.PerFaction
             ? $"{region.Name} - {names[index]}"
             : $"{names[index]} [{serverId}]";
+    }
+
+    private static Dictionary<string, Dictionary<string, string>>? _localNames;
+
+    /// <summary>
+    /// The name of the server in the player's language as the game's own text spells it (assets/i18n/server_names.json, made by Tools/aion2-dat/build_server_names.py from
+    /// ServerName_&lt;id&gt;_desc): "Hogalum" for Tsenka in German, "Tahabata" for Tahavatha in French. The English name is the key of the database and the uploads
+    /// (<see cref="NameOf"/>); this one is for what a window shows. The client has no texts for Chinese: English.
+    /// </summary>
+    public static string LocalizedNameOf(int serverId, string language)
+    {
+        string name = NameOf(serverId);
+        int cut = name.LastIndexOf(" - ", StringComparison.Ordinal);
+        string head = cut >= 0 ? name[..(cut + 3)] : "";
+        string rest = cut >= 0 ? name[(cut + 3)..] : name;
+        int bracket = rest.IndexOf(" [", StringComparison.Ordinal);
+        string baseName = bracket >= 0 ? rest[..bracket] : rest;
+        string tail = bracket >= 0 ? rest[bracket..] : "";
+        _localNames ??= LoadLocalNames();
+        return _localNames.TryGetValue(baseName, out var byLanguage) && byLanguage.TryGetValue(language, out string? local) ? head + local + tail : name;
+    }
+
+    private static Dictionary<string, Dictionary<string, string>> LoadLocalNames()
+    {
+        try
+        {
+            string path = System.IO.Path.Combine(AionDPS.Update.AssetStore.ShippedRoot, "i18n", "server_names.json");
+            if (System.IO.File.Exists(path))
+            {
+                return System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(System.IO.File.ReadAllText(path)) ?? new();
+            }
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or System.Text.Json.JsonException or UnauthorizedAccessException)
+        {
+            // a convenience: the English names are shown then
+        }
+
+        return new();
     }
 }

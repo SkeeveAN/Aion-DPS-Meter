@@ -219,7 +219,7 @@ public sealed class ChecklistWindow : Window
 
         if (c.ServerId > 0)
         {
-            parts.Add(Aion2.Protocol.Aion2Servers.NameOf(c.ServerId).Replace("Europe - ", "", StringComparison.Ordinal));
+            parts.Add(Aion2.Protocol.Aion2Servers.LocalizedNameOf(c.ServerId, LocalizationManager.Instance.Language).Replace("Europe - ", "", StringComparison.Ordinal));
         }
 
         if (parts.Count > 0)
