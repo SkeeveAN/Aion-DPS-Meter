@@ -1196,5 +1196,9 @@
  "Main window: remembers its size, position and maximized state between starts": {
   "en": "The main window remembers its size and place.",
   "de": "Das Hauptfenster merkt sich Größe und Position."
+ },
+ "Checklist: the Abyss Corridor entries are one row, as many entries as artifacts the own side holds (1 to 3, 1 with none), without artifact names; the entries card is split evenly": {
+  "en": "Corridor entries: one row, one entry per artifact held.",
+  "de": "Korridor-Eintritte: eine Zeile, ein Eintritt je gehaltenem Artefakt."
  }
 }
