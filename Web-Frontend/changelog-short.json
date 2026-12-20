@@ -1216,5 +1216,9 @@
  "Audio restart button in the general settings: stops all sounds, drops the players, reads the output devices anew and plays a short chime, so a program restart is no longer needed when sound stops or comes out on the wrong device": {
   "en": "Restart audio button: no program restart needed when sound fails or plays on the wrong device",
   "de": "Knopf „Audio neu starten“: kein Programmneustart nötig, wenn der Ton ausbleibt oder auf dem falschen Gerät kommt"
+ },
+ "Server names in Traditional Chinese (zh-TW) from NC Taiwan's server list for ten servers (Tahavatha, Kasaka, Israphel, Ludra, Zikel, Siel, Nezekan, Vaizel, Ariel, Azphel), site and client; the other servers keep the English name": {
+  "en": "Ten server names in Traditional Chinese (zh-TW)",
+  "de": "Zehn Servernamen auf Traditionell-Chinesisch (zh-TW)"
  }
 }

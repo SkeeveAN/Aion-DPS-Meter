@@ -1,5 +1,19 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-20",
+  "items": [
+   {
+    "text": "Server names in Traditional Chinese (zh-TW) from NC Taiwan's server list for ten servers (Tahavatha, Kasaka, Israphel, Ludra, Zikel, Siel, Nezekan, Vaizel, Ariel, Azphel), site and client; the other servers keep the English name",
+    "areas": [
+     "Client",
+     "Website"
+    ],
+    "date": "2026-12-20"
+   }
+  ]
+ },
+ {
   "version": "2.13.8",
   "date": "2026-12-20",
   "items": [
