@@ -1200,5 +1200,9 @@
  "Checklist: the Abyss Corridor entries are one row, as many entries as artifacts the own side holds (1 to 3, 1 with none), without artifact names; the entries card is split evenly": {
   "en": "Corridor entries: one row, one entry per artifact held.",
   "de": "Korridor-Eintritte: eine Zeile, ein Eintritt je gehaltenem Artefakt."
+ },
+ "Brawler characters are recognised: the Brawler has class number 11 (it was taken for 9 and the character was dropped from the character list and as own character)": {
+  "en": "Brawler characters are recognised again.",
+  "de": "Faustkämpfer werden wieder erkannt."
  }
 }
