@@ -1471,6 +1471,26 @@ public partial class SettingsWindow : Window
         AudioDeviceCombo.SelectionChanged += (_, _) => AudioOutput.DeviceId = Chosen(AudioDeviceCombo, "");
     }
 
+    /// <summary>"Restart audio": all players stop and are dropped, the device list is read anew (a headset plugged in later, the Windows default changed) and the
+    /// device chosen stays if it is there, else the Windows default; a short chime on the result shows where it plays now.</summary>
+    private void OnAudioResetClicked(object sender, RoutedEventArgs e)
+    {
+        string wanted = Chosen(AudioDeviceCombo, "");
+        AudioOutput.Reset();
+        InitAudioDevices(new MeterSettings { AudioDeviceId = wanted });
+        AudioOutput.DeviceId = Chosen(AudioDeviceCombo, "");
+        var loc = LocalizationManager.Instance;
+        AudioResetButton.Content = loc["Settings.Audio.ResetDone"];
+        var back = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2.5) };
+        back.Tick += (_, _) =>
+        {
+            back.Stop();
+            AudioResetButton.Content = loc["Settings.Audio.Reset"];
+        };
+        back.Start();
+        NotifySounds.Play("chime", 40);
+    }
+
     private readonly CastSpeech _speech = new();
     private IReadOnlyList<SpeechVoice> _voices = Array.Empty<SpeechVoice>();
     private bool _speechLoading;

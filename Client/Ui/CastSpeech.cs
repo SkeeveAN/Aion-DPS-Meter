@@ -22,6 +22,33 @@ public sealed class CastSpeech
     private MediaPlayer? _player;
     private IDisposable? _playing;
 
+    public CastSpeech() => AudioOutput.Resetting += StopAll;
+
+    /// <summary>The audio restart: what is spoken or being made is cut off and the player is dropped.</summary>
+    private void StopAll()
+    {
+        Interlocked.Increment(ref _latest); // a text that is still being made is dropped
+        MediaPlayer? old;
+        IDisposable? oldPlaying;
+        lock (_gate)
+        {
+            old = _player;
+            oldPlaying = _playing;
+            _player = null;
+            _playing = null;
+        }
+
+        try
+        {
+            old?.Pause();
+            oldPlaying?.Dispose();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // already gone
+        }
+    }
+
     /// <summary>The voices the system has, by language and name; empty when the speech engine is not there.</summary>
     public static IReadOnlyList<SpeechVoice> Voices()
     {

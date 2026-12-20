@@ -12,6 +12,31 @@ public static class NotifySounds
 
     private static readonly List<MediaPlayer> Playing = new();
 
+    static NotifySounds() => AudioOutput.Resetting += StopAll;
+
+    private static void StopAll()
+    {
+        MediaPlayer[] all;
+        lock (Playing)
+        {
+            all = Playing.ToArray();
+            Playing.Clear();
+        }
+
+        foreach (var player in all)
+        {
+            try
+            {
+                player.Pause();
+                player.Dispose();
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                // already gone
+            }
+        }
+    }
+
     /// <summary>Plays a sound (volume 0 to 100); an unknown id plays nothing.</summary>
     public static void Play(string id, int volume)
     {

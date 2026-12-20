@@ -506,6 +506,11 @@
                                     <TextBlock Text="{local:Loc Settings.Audio.Device}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,0"/>
                                     <ComboBox Grid.Column="1" x:Name="AudioDeviceCombo" Margin="0,2" HorizontalAlignment="Stretch"/>
                                 </Grid>
+                                <Grid Margin="0,6,0,2">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="300"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="{local:Loc Settings.Audio.ResetHint}" Style="{StaticResource CardHint}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <Button Grid.Column="1" x:Name="AudioResetButton" Content="{local:Loc Settings.Audio.Reset}" Click="OnAudioResetClicked" HorizontalAlignment="Stretch" Margin="0,2"/>
+                                </Grid>
                             </StackPanel>
                         </Border>
 <Border Style="{StaticResource SettingsCard}">

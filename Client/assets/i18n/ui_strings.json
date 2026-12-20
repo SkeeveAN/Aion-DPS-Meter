@@ -11077,6 +11077,24 @@
     "de": "Wo die Töne des Meters laufen: Sprachausgabe und Hinweistöne. Das kann ein anderes Gerät sein als das des Spiels, etwa das Headset, während das Spiel über die Boxen spielt. Ist das Gerät nicht angeschlossen, nimmt der Meter das Windows-Standardgerät.",
     "fr": "Où sont lus les sons du compteur : la sortie vocale et les sons de notification. Ce peut être un autre appareil que celui du jeu, par exemple le casque pendant que le jeu sort sur les enceintes. Un appareil non connecté revient au périphérique par défaut de Windows."
   },
+  "Settings.Audio.Reset": {
+    "en": "Restart audio",
+    "de": "Audio neu starten",
+    "fr": "Redémarrer l'audio",
+    "es": "Reiniciar el audio"
+  },
+  "Settings.Audio.ResetDone": {
+    "en": "Audio restarted",
+    "de": "Audio neu gestartet",
+    "fr": "Audio redémarré",
+    "es": "Audio reiniciado"
+  },
+  "Settings.Audio.ResetHint": {
+    "en": "If sounds stop or come out on the wrong device (headset plugged in later, Windows default changed): stops all sounds, reads the devices anew and plays a short chime. No restart of the program needed.",
+    "de": "Wenn Töne ausbleiben oder auf dem falschen Gerät kommen (Headset später angesteckt, Windows-Standard gewechselt): stoppt alle Töne, liest die Geräte neu ein und spielt einen kurzen Ton. Ein Neustart des Programms ist nicht nötig.",
+    "fr": "Si les sons s'arrêtent ou sortent sur le mauvais appareil (casque branché plus tard, périphérique par défaut changé) : arrête tous les sons, relit les appareils et joue un court signal. Pas besoin de redémarrer le programme.",
+    "es": "Si los sonidos se detienen o salen por el dispositivo equivocado (auriculares conectados después, cambio del predeterminado de Windows): detiene todos los sonidos, vuelve a leer los dispositivos y reproduce un tono corto. No hace falta reiniciar el programa."
+  },
   "Settings.Audio.Device": {
     "en": "Output device",
     "de": "Ausgabegerät",
