@@ -1,5 +1,18 @@
 [
  {
+  "version": "2.13.4",
+  "date": "2026-12-20",
+  "items": [
+   {
+    "text": "Checklist: the Abyss Corridor entries are one row, as many entries as artifacts the own side holds (1 to 3, 1 with none), without artifact names; the entries card is split evenly",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-20"
+   }
+  ]
+ },
+ {
   "version": "2.13.3",
   "date": "2026-12-18",
   "items": [
