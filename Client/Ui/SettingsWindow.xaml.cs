@@ -1099,7 +1099,11 @@ public partial class SettingsWindow : Window
         BuildBossPage();
         _bossTimer.Tick += (_, _) => RefreshBossTimes();
         _bossTimer.Start();
-        Closed += (_, _) => _bossTimer.Stop();
+        Closed += (_, _) =>
+        {
+            _bossTimer.Stop();
+            AudioOutput.DeviceId = MeterSettings.Load().AudioDeviceId; // an unsaved device choice does not stay
+        };
         OnBossNotifyChanged(null, null);
     }
 
@@ -1463,6 +1467,8 @@ public partial class SettingsWindow : Window
 
         devices.Insert(0, ("", loc["Settings.Audio.DeviceDefault"]));
         FillChoice(AudioDeviceCombo, devices, settings.AudioDeviceId);
+        // the sample buttons of the voice pages (ToolConfigs) read AudioOutput.DeviceId: follow the choice at once, not only after saving
+        AudioDeviceCombo.SelectionChanged += (_, _) => AudioOutput.DeviceId = Chosen(AudioDeviceCombo, "");
     }
 
     private readonly CastSpeech _speech = new();
