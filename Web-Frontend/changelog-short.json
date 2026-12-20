@@ -1212,5 +1212,9 @@
  "Voice page play buttons use the output device as chosen right now: switching to the Windows default device no longer keeps playing on the previously saved device until you save": {
   "en": "Voice test buttons follow the chosen output device at once",
   "de": "Test-Knöpfe der Sprachausgabe folgen sofort dem gewählten Ausgabegerät"
+ },
+ "Audio restart button in the general settings: stops all sounds, drops the players, reads the output devices anew and plays a short chime, so a program restart is no longer needed when sound stops or comes out on the wrong device": {
+  "en": "Restart audio button: no program restart needed when sound fails or plays on the wrong device",
+  "de": "Knopf „Audio neu starten“: kein Programmneustart nötig, wenn der Ton ausbleibt oder auf dem falschen Gerät kommt"
  }
 }
