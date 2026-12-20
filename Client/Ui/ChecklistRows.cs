@@ -110,29 +110,12 @@ public static class ChecklistRows
         // or the game's usage time of the corridor is used in part, or it is 0 after the full time was seen (see ChecklistManual.NoteCorridorTime).
         if (character.Level == 0 || character.Level >= Aion2.Aion2Tickets.CorridorMinLevel)
         {
-            // the word "corridor" alone (the client's zone name is "Abyss Corridor": Abysskorridor, Corridor d'Abysse, Corredor del Abismo, ...)
-            string corridorName = language switch { "de" => "Korridor", "fr" => "Corridor", "es" or "pt" => "Corredor", "ru" => "Галерея", "ja" => "回廊", "ko" => "회랑", _ => "Corridor" };
-            foreach ((int zone, Dictionary<string, string> names) in Aion2.ChecklistManual.Corridors)
-            {
-                string artifact = names.GetValueOrDefault(language) ?? names["en"];
-                bool entered = Aion2.ChecklistManual.CorridorEntered(character.Name, zone, now);
-                int ticket = zone switch { 503001 => 10000002, 503002 => 10000003, _ => 10000001 };
-                if (!entered && character.Tickets.TryGetValue(ticket, out Aion2.TicketValue time))
-                {
-                    entered = time.TimeMs is > 0 and < Aion2.ChecklistManual.CorridorFullMs
-                        || (time.TimeMs == 0 && Aion2.ChecklistManual.CorridorGranted(character.Name, zone, now));
-                }
-
-                if (!entered && Aion2.ChecklistManual.CorridorClosed(character.Name, zone, now))
-                {
-                    // the game gave no time for this corridor at the Abyss join: it says "Unavailable" there as well
-                    string closed = language switch { "de" => "Nicht verfügbar", "fr" => "Indisponible", "es" => "No disponible", "ru" => "Недоступно", "pt" => "Uso Indisponível", "ja" => "利用不可", "ko" => "이용 불가", _ => "Unavailable" };
-                    rows.Add(new ChecklistRow("corridor:" + zone, ChecklistGroup.Overview, corridorName + ": " + artifact + " (" + closed + ")", 0, 0, false, true));
-                    continue;
-                }
-
-                rows.Add(new ChecklistRow("corridor:" + zone, ChecklistGroup.Overview, corridorName + ": " + artifact, entered ? 1 : 0, 1, false, true));
-            }
+            // one row for the entries of the Abyss Corridors: as many as artifacts the own side holds (1 to 3; 1 when it holds none, the game still opens a corridor map). The game no longer says
+            // which corridor a visit was (one zone id for all, no usage time per corridor), so the artifacts are not named.
+            int limit = Aion2.ChecklistManual.CorridorEntryLimit(character.Name, now);
+            int visits = Aion2.ChecklistManual.CorridorEntryCount(character.Name, now);
+            int cap = limit > 0 ? limit : Math.Max(1, visits);
+            rows.Add(new ChecklistRow("corridor:entries", ChecklistGroup.Overview, loc["Checklist.CorridorEntries"], Math.Min(visits, cap), cap, false, true));
         }
 
         // the mandatory tasks of the home region as one counter of five (the count read last, or 0 as an estimate when a daily reset came since)

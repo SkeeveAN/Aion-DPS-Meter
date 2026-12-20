@@ -577,6 +577,22 @@ public static class ToolRender
         AddAccountCharacters(entries, t0);
         Aion2.Aion2Tickets.ReceiveList(entries, t0);
         Aion2.Aion2Tickets.NoteCharacter("Veyra", 1304, t0.AddSeconds(4), level: 45); // the character shown: level 45, the others of the account have their tabs too
+        if (Environment.GetEnvironmentVariable("AIONDPS_CORRIDOR_OWN") is { Length: > 0 } ownList)
+        {
+            // the artifacts the Elyos side holds (e.g. "1002,1003"); the Asmodians hold the rest
+            var mine = ownList.Split(',').Select(int.Parse).ToHashSet();
+            Aion2.ChecklistManual.NoteServer("Veyra", 1304);
+            Aion2.ChecklistManual.NoteCorridorOwners("Veyra", new[] { 1001, 1002, 1003 }.Select(a => (a, mine.Contains(a) ? 1 : 2)).ToArray(), new Dictionary<int, long>(), t0);
+        }
+
+        if (int.TryParse(Environment.GetEnvironmentVariable("AIONDPS_CORRIDOR_VISITS"), out int visits))
+        {
+            for (int i = 0; i < visits; i++)
+            {
+                Aion2.ChecklistManual.NoteCorridorEntry("Veyra", 504013, t0.AddSeconds(i));
+            }
+        }
+
         return new ToolPage { Content = ThemedChrome.TakeContent(SampleChecklistWindow()) ?? new Grid() };
     }
 

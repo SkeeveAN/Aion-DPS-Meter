@@ -300,6 +300,43 @@ public static class ChecklistManual
         }
     }
 
+    /// <summary>
+    /// How many corridor entries the character has this period: one per artifact the own side holds (1 to 3), one when it holds none (the game then still opens a corridor map, zone 504013 as
+    /// with an artifact, seen 20 December). Known from the holders the game sent at the last entry of the lower Abyss (frame 0xe305); a character without a fresh answer takes the one of a
+    /// character of the same side. 0 = not known.
+    /// </summary>
+    public static int CorridorEntryLimit(string character, DateTime now)
+    {
+        lock (Gate)
+        {
+            long from = Ms(LastCorridorReset(now));
+            State state = Get(character, now);
+            int side = state.OurSide;
+            if (side == 0)
+            {
+                return 0;
+            }
+
+            List<OwnerEntry> owners = state.CorridorOwners.Where(o => o.Ms >= from).ToList();
+            if (owners.Count < Corridors.Length)
+            {
+                owners = Load().Values.Where(c => c.OurSide == side).SelectMany(c => c.CorridorOwners).Where(o => o.Ms >= from).GroupBy(o => o.Artifact).Select(g => g.OrderByDescending(o => o.Ms).First()).ToList();
+            }
+
+            return owners.Count < Corridors.Length ? 0 : Math.Max(1, owners.Count(o => o.Side == side));
+        }
+    }
+
+    /// <summary>How many corridors the character has entered since the last reset (each visit counts, the game does not say which corridor it was).</summary>
+    public static int CorridorEntryCount(string character, DateTime now)
+    {
+        lock (Gate)
+        {
+            long from = Ms(LastCorridorReset(now));
+            return Get(character, now).CorridorEntries.Count(e => e.Ms >= from);
+        }
+    }
+
     /// <summary>Whether the character has entered this corridor since the last reset.</summary>
     public static bool CorridorEntered(string character, int zone, DateTime now)
     {

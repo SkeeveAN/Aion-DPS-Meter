@@ -333,8 +333,10 @@ public sealed class ChecklistWindow : Window
         ChecklistRow[] weekly = rows.Where(r => r.Group == ChecklistGroup.Weekly && !odyleRows.Contains(r) && !eventRows.Contains(r)).ToArray();
 
         // the numbers of the left halves (entries, daily) and of the right halves (corridors, weekly) share their column widths, so the slashes stand under each other in both cards
-        RowLook left = Look(entries.Concat(daily), bar: true, warnColumn: true);
-        RowLook right = Look(corridors.Concat(weekly), bar: true, warnColumn: true);
+        ChecklistRow[] entryRows = entries.Concat(corridors).ToArray();
+        int entryHalf = (entryRows.Length + 1) / 2;
+        RowLook left = Look(entryRows.Take(entryHalf).Concat(daily), bar: true, warnColumn: true);
+        RowLook right = Look(entryRows.Skip(entryHalf).Concat(weekly), bar: true, warnColumn: true);
         RowLook plain = Look(odyleRows, bar: false, warnColumn: false, minValue: 46, minCap: 34);
 
         // the top row: Odyle energy, subscriptions and tickets, Daeva passes
@@ -402,7 +404,8 @@ public sealed class ChecklistWindow : Window
 
         if (entries.Length + corridors.Length > 0)
         {
-            _body.Children.Add(SplitCard(loc["Checklist.Entries"], (null, entries, left), (null, corridors, right), character));
+            // the entries and the corridor row in two halves of the same length (the list of entries is longer than the corridor row alone)
+            _body.Children.Add(SplitCard(loc["Checklist.Entries"], (null, entryRows.Take(entryHalf).ToArray(), left), (null, entryRows.Skip(entryHalf).ToArray(), right), character));
         }
 
         if (daily.Length + weekly.Length > 0)

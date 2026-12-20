@@ -22434,5 +22434,17 @@
     "pt": "Missões de evento",
     "ja": "イベントミッション",
     "ko": "이벤트 미션"
+  },
+  "Checklist.CorridorEntries": {
+    "en": "Corridor entries",
+    "de": "Korridor-Eintritte",
+    "fr": "Entrées du corridor",
+    "es": "Entradas al corredor",
+    "ru": "Входы в галерею",
+    "zh": "回廊入场",
+    "zh-TW": "迴廊入場",
+    "pt": "Entradas no corredor",
+    "ja": "回廊の入場",
+    "ko": "회랑 입장"
   }
 }
