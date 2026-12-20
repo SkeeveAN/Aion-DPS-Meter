@@ -1208,5 +1208,9 @@
  "Server names: Tahavatha and Kasaka (the game's English text) instead of Tahabata and Kasika, every language shows the name the game uses for it (site and client); older uploads under the old names land on the right server": {
   "en": "Server names as in the game, in every language.",
   "de": "Servernamen wie im Spiel, in jeder Sprache."
+ },
+ "Voice page play buttons use the output device as chosen right now: switching to the Windows default device no longer keeps playing on the previously saved device until you save": {
+  "en": "Voice test buttons follow the chosen output device at once",
+  "de": "Test-Knöpfe der Sprachausgabe folgen sofort dem gewählten Ausgabegerät"
  }
 }
