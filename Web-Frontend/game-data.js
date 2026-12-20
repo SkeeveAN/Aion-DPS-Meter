@@ -629,17 +629,20 @@ export const SERVER_NAMES = {
   "Siel": {
     "ru": "Сиэль",
     "ja": "シエル",
-    "ko": "시엘"
+    "ko": "시엘",
+    "zh-TW": "希埃爾"
   },
   "Nezekan": {
     "ru": "Неджакан",
     "ja": "ネザカン",
-    "ko": "네자칸"
+    "ko": "네자칸",
+    "zh-TW": "奈薩肯"
   },
   "Vaizel": {
     "ru": "Байзел",
     "ja": "バイゼル",
-    "ko": "바이젤"
+    "ko": "바이젤",
+    "zh-TW": "白傑爾"
   },
   "Kaisinel": {
     "ru": "Кайсинель",
@@ -654,7 +657,8 @@ export const SERVER_NAMES = {
   "Ariel": {
     "ru": "Ариэль",
     "ja": "アリエル",
-    "ko": "아리엘"
+    "ko": "아리엘",
+    "zh-TW": "艾瑞爾"
   },
   "Fregion": {
     "ru": "Фрегион",
@@ -680,7 +684,8 @@ export const SERVER_NAMES = {
     "fr": "Tahabata",
     "ru": "Тахабата",
     "ja": "タハバタ",
-    "ko": "타하바타"
+    "ko": "타하바타",
+    "zh-TW": "塔哈巴達"
   },
   "Luteros": {
     "ru": "Лутерс",
@@ -702,7 +707,8 @@ export const SERVER_NAMES = {
     "pt": "Kassaka",
     "ru": "Касака",
     "ja": "カザク",
-    "ko": "카사카"
+    "ko": "카사카",
+    "zh-TW": "卡薩卡"
   },
   "Bakarma": {
     "ru": "Бакрама",
@@ -940,12 +946,14 @@ export const SERVER_NAMES = {
   "Israphel": {
     "ru": "Израфель",
     "ja": "イズラフェル",
-    "ko": "이스라펠"
+    "ko": "이스라펠",
+    "zh-TW": "伊斯拉佩爾"
   },
   "Zikel": {
     "ru": "Джикел",
     "ja": "ジケル",
-    "ko": "지켈"
+    "ko": "지켈",
+    "zh-TW": "吉凱爾"
   },
   "Triniel": {
     "ru": "Триниэль",
@@ -965,7 +973,8 @@ export const SERVER_NAMES = {
   "Azphel": {
     "ru": "Асфель",
     "ja": "アスフェル",
-    "ko": "아스펠"
+    "ko": "아스펠",
+    "zh-TW": "阿斯佩爾"
   },
   "Ereshkigal": {
     "ru": "Эрискаль",
@@ -991,7 +1000,8 @@ export const SERVER_NAMES = {
     "fr": "Eldra",
     "ru": "Рудра",
     "ja": "ルドラ",
-    "ko": "루드라"
+    "ko": "루드라",
+    "zh-TW": "盧德萊"
   },
   "Ulgorn": {
     "ru": "Ульгорн",
