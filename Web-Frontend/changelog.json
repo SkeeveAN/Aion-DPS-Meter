@@ -1,5 +1,19 @@
 [
  {
+  "version": "2.13.5",
+  "date": "2026-12-20",
+  "items": [
+   {
+    "text": "Brawler characters are recognised: the Brawler has class number 11 (it was taken for 9 and the character was dropped from the character list and as own character)",
+    "areas": [
+     "Client",
+     "Backend"
+    ],
+    "date": "2026-12-20"
+   }
+  ]
+ },
+ {
   "version": "2.13.4",
   "date": "2026-12-20",
   "items": [
