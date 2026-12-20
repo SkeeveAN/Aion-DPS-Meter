@@ -1,5 +1,21 @@
 [
  {
+  "version": "2.13.6",
+  "date": "2026-12-20",
+  "items": [
+   {
+    "text": "Server names: Tahavatha and Kasaka (the game's English text) instead of Tahabata and Kasika, every language shows the name the game uses for it (site and client); older uploads under the old names land on the right server",
+    "areas": [
+     "Client",
+     "Website",
+     "Backend",
+     "Database"
+    ],
+    "date": "2026-12-20"
+   }
+  ]
+ },
+ {
   "version": "2.13.5",
   "date": "2026-12-20",
   "items": [
