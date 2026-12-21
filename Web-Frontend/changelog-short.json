@@ -1224,5 +1224,9 @@
  "Brawler class name as the game spells it: Faustkämpfer (German), Pugiliste (French), Кулачник (Russian) instead of Raufbold, Bagarreur, Боец": {
   "en": "Brawler class name as the game spells it (de, fr, ru)",
   "de": "Klassenname des Faustkämpfers wie im Spiel (de, fr, ru)"
+ },
+ "Login list no longer lost: the first frame of a connection (the 0x2024 greeting) is known to the stream synchronisation, so a capture that starts with it begins at that frame and no longer locks onto random bytes of the first compressed bundle, which cost the character list (a new character such as the Brawler stayed out of the checklist until the next login)": {
+  "en": "The character list of the login is no longer lost at the start of a connection",
+  "de": "Die Charakterliste beim Einloggen geht am Verbindungsanfang nicht mehr verloren"
  }
 }

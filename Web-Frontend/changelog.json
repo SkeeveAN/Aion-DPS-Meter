@@ -18,6 +18,13 @@
      "Website"
     ],
     "date": "2026-12-21"
+   },
+   {
+    "text": "Login list no longer lost: the first frame of a connection (the 0x2024 greeting) is known to the stream synchronisation, so a capture that starts with it begins at that frame and no longer locks onto random bytes of the first compressed bundle, which cost the character list (a new character such as the Brawler stayed out of the checklist until the next login)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-21"
    }
   ]
  },
