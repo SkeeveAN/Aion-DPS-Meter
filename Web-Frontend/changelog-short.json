@@ -1220,5 +1220,9 @@
  "Server names in Traditional Chinese (zh-TW) from NC Taiwan's server list for ten servers (Tahavatha, Kasaka, Israphel, Ludra, Zikel, Siel, Nezekan, Vaizel, Ariel, Azphel), site and client; the other servers keep the English name": {
   "en": "Ten server names in Traditional Chinese (zh-TW)",
   "de": "Zehn Servernamen auf Traditionell-Chinesisch (zh-TW)"
+ },
+ "Brawler class name as the game spells it: Faustkämpfer (German), Pugiliste (French), Кулачник (Russian) instead of Raufbold, Bagarreur, Боец": {
+  "en": "Brawler class name as the game spells it (de, fr, ru)",
+  "de": "Klassenname des Faustkämpfers wie im Spiel (de, fr, ru)"
  }
 }

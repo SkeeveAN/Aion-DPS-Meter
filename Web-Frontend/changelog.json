@@ -1,7 +1,7 @@
 [
  {
   "version": "Unreleased",
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "items": [
    {
     "text": "Server names in Traditional Chinese (zh-TW) from NC Taiwan's server list for ten servers (Tahavatha, Kasaka, Israphel, Ludra, Zikel, Siel, Nezekan, Vaizel, Ariel, Azphel), site and client; the other servers keep the English name",
@@ -10,6 +10,14 @@
      "Website"
     ],
     "date": "2026-12-20"
+   },
+   {
+    "text": "Brawler class name as the game spells it: Faustkämpfer (German), Pugiliste (French), Кулачник (Russian) instead of Raufbold, Bagarreur, Боец",
+    "areas": [
+     "Client",
+     "Website"
+    ],
+    "date": "2026-12-21"
    }
   ]
  },
