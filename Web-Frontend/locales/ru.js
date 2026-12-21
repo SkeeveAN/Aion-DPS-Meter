@@ -18,7 +18,7 @@ export default {
   "class.Spiritmaster": "Заклинатель",
   "class.Cleric": "Целитель",
   "class.Chanter": "Чародей",
-  "class.Brawler": "Боец",
+  "class.Brawler": "Кулачник",
   "region.Europe": "Европа",
   "region.Asia": "Азия",
   "region.Taiwan": "Тайвань",

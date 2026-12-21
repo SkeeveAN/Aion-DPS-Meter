@@ -18,7 +18,7 @@ export default {
   "class.Spiritmaster": "Beschwörer",
   "class.Cleric": "Kleriker",
   "class.Chanter": "Kantor",
-  "class.Brawler": "Raufbold",
+  "class.Brawler": "Faustkämpfer",
   "region.Europe": "Europa",
   "region.Asia": "Asien",
   "region.Taiwan": "Taiwan",
