@@ -4507,6 +4507,7 @@ internal static class Program
         }
 
         Console.WriteLine($"aion2-replay: tickets belong now to {Aion2.Aion2Tickets.CurrentName ?? "nobody"}");
+        Console.WriteLine($"aion2-replay: characters the login list gave: {string.Join(", ", Aion2.Aion2Tickets.Snapshot().Select(c => $"{c.Name} (class {c.ClassCode}, level {c.Level})"))}");
         foreach (Aion2.TicketCharacter ticketed in Aion2.Aion2Tickets.Snapshot())
         {
             ticketed.Tickets.TryGetValue(Aion2.Aion2Tickets.OdyleId, out Aion2.TicketValue odyle);
