@@ -1284,5 +1284,9 @@
  "Backend: a read thread that would have to write (a legion or player link, chain counts) hands the request to the main thread, and a new legion gets its link when it is created": {
   "en": "Read threads hand over requests that need to write",
   "de": "Lese-Threads geben Anfragen, die schreiben müssen, weiter"
+ },
+ "Backend: uploads, the NC side, the background runs and every route that writes run in a thread of their own with its own port (nginx sends them there and falls back to the main port), so a slow upload or NC run no longer stops the pages, and the other way round": {
+  "en": "Uploads run in a thread of their own, so they no longer slow down the pages",
+  "de": "Uploads laufen in einem eigenen Thread und bremsen die Seiten nicht mehr"
  }
 }

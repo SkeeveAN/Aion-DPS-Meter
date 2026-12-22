@@ -24,6 +24,13 @@
      "Backend"
     ],
     "date": "2026-12-22"
+   },
+   {
+    "text": "Backend: uploads, the NC side, the background runs and every route that writes run in a thread of their own with its own port (nginx sends them there and falls back to the main port), so a slow upload or NC run no longer stops the pages, and the other way round",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-22"
    }
   ]
  },
