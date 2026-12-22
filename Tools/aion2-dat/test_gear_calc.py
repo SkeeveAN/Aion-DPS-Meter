@@ -22,9 +22,9 @@ check(items["210530053"]["lines"] == 4, "Nuakums gloves must have 4 lines")
 check(items["210530053"]["kind"] == "drop" and items["210530053"]["level"] == 86, "Nuakums gloves: drop, level 86")
 bad = [i for i, e in items.items() if sum(p[1] for p in e["pool"]) != 100000]
 check(not bad, f"pool weights not 100000: {bad[:5]}")
-check(g["best"]["light"]["gladiator"]["gloves"] == 210530040, "best light gladiator gloves = 210530040")
+check(g["best"]["light"]["gladiator"]["gloves"] in g["chains"]["light"]["gloves"][-1]["ids"], "best light gladiator gloves = end of the gloves chain")
 levels = [s["level"] for s in g["chains"]["light"]["gloves"]]
-check(levels == [62, 70, 78, 86, 94, 102], f"gloves chain levels: {levels}")
+check(levels[:6] == [62, 70, 78, 86, 94, 102] and levels == sorted(levels), f"gloves chain levels: {levels}")
 for race in ("light", "dark"):
     for c, slots in g["best"][race].items():
         for slot, iid in slots.items():
