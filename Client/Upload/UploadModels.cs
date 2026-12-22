@@ -53,8 +53,7 @@ public sealed record FocusUpload(int OnBoss, int OnOthers, int Switches);
 
 /// <summary>One player's contribution to an encounter. <see cref="IsSelf"/> mirrors the client's own
 /// "You" check (see AppCore.ResolveDisplayName) - the backend trusts THIS row's crit rate for
-/// this player permanently once received, since the game only flags crits reliably on the scorer's own
-/// side (see Combat/CritEstimator.cs). Per the user: AP/Kinah/EXP/loot are never part of this payload
+/// this player permanently once received, since it is the player's own exact value. Per the user: AP/Kinah/EXP/loot are never part of this payload
 /// -- only combat performance (damage AND heal) is - so there is deliberately no ApTotal field here
 /// anymore.</summary>
 public sealed record ParticipantUpload(

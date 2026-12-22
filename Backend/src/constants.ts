@@ -9,8 +9,7 @@ export const UNASSIGNED_INSTANCE_NAME = "Unbekannt / nicht zugeordnet";
 // physical install (bin64 vs bin32), so picking either one as the "real" historical fingerprint
 // risked silently splitting that server's own future uploads into two buckets, or worse, colliding
 // with a genuinely different server that happens to reuse an IP. This placeholder can never equal a
-// real detected fingerprint (see Server/ServerIdentity.cs on the client: a real one is always
-// "IP:PORT"), so it can only ever match itself.
+// real detected fingerprint (a real one is always "IP:PORT"), so it can only ever match itself.
 export const UNKNOWN_SERVER_FINGERPRINT = "unattributed-pre-server-tracking";
 
 // Which game a server/instance belongs to. The column and the `?game=` parameter stay (URLs and

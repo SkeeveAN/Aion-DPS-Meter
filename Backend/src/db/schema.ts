@@ -65,9 +65,8 @@ export const serverCatalog = sqliteTable("server_catalog", {
 // serverCatalogInstances below): per the user, Origin Aion and EuroAion (both 4.6) share one list,
 // while Aion Riftshade (4.8) has a wider one, and a level-65 server has no reason to show a
 // level-40-ish instance from a much earlier patch either.
-// The client's own bin64\config.ini [ServerAddr] BIND_ADDR:BIND_PORT (see the client's
-// Server/ServerIdentity.cs) turned out NOT to be unique per private-server operator despite
-// ServerIdentity's own docstring claiming so - a real incident had Aion Riftshade and Origin Aion
+// The old client's own bin64\config.ini [ServerAddr] BIND_ADDR:BIND_PORT turned out NOT to be
+// unique per private-server operator despite its docstring claiming so - a real incident had Aion Riftshade and Origin Aion
 // resolve to the exact same "70.0.0.150:10241" (both reachable through the same gateway), which
 // under the old `fingerprint.unique()` made the second server's every upload silently reuse -
 // and relabel - the first server's own row (see matching/merge.ts's own remarks on upsertServer).
@@ -294,7 +293,7 @@ export const players = sqliteTable(
     // URL segment ("aahz-kaisinel"): name plus server, since a name is only unique per server.
     // Assigned once and then stable, even if the character is renamed (links must not rot).
     slug: text("slug"),
-    // When NC no longer knows the character (deleted in the game; see ncCleanup.ts): the row stays because fights refer to it, but no page, search or list shows him
+    // When NC no longer knows the character (deleted in the game; see ncMatch.ts): the row stays because fights refer to it, but no page, search or list shows him
     // and a fight roster does not link to a profile. Null = alive. A fight he is seen in after that date clears it again (a new character took the name).
     deletedAt: text("deleted_at"),
     // The guild the player was last seen in, as the uploader's client reported it (Aion 2's
@@ -492,10 +491,9 @@ export const encounterParticipants = sqliteTable(
     combatPower: integer("combat_power"),
     shieldsGiven: text("shields_given", { mode: "json" }).$type<{ playerName: string; amount: number }[]>().notNull().default(sql`'[]'`),
     critRatePercent: real("crit_rate_percent").notNull(),
-    // True once this participant's own upload (isSelf) supplied the crit rate -
-    // Aion only flags crits reliably in the scorer's own log (see the client's
-    // Combat/CritEstimator.cs), so a self-reported value always wins over an
-    // estimate from someone else's log and is never downgraded again.
+    // True once this participant's own upload (isSelf) supplied the crit rate,
+    // so that value always wins over an estimate from someone else's upload and is never
+    // downgraded again.
     isCritRateAuthoritative: integer("is_crit_rate_authoritative", { mode: "boolean" })
       .notNull()
       .default(false),

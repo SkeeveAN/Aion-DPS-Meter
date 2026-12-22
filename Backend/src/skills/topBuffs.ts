@@ -13,7 +13,7 @@ export interface TopBuff {
  * The web frontend's "Buffs" column - real reinforcements a participant RECEIVED (the client sends them when it can read them), ranked by count. A Cleric/Chanter's group-wide buff is attributed to
  * every party member it landed on, not only whoever cast it. Replaces an earlier version of this
  * column that
- * showed top DAMAGE skills instead (see topSkills.ts, now unused) - the user pointed out that a
+ * showed top DAMAGE skills instead (since removed) - the user pointed out that a
  * damage/heal skill breakdown already has its own place (the roster table itself) and isn't what
  * "Buffs" should mean.
  */
