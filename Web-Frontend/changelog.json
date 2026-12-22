@@ -38,6 +38,13 @@
      "Backend"
     ],
     "date": "2026-12-22"
+   },
+   {
+    "text": "Backend: the number of NC requests of the last hour in the private statistics comes from the ingest thread again (it showed 0 since the counter moved there)",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-22"
    }
   ]
  },

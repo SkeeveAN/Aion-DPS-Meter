@@ -1292,5 +1292,9 @@
  "Backend: the pages that are rendered from the database (statistics, bosses, players, legions), the sitemap and the preview pictures are built in the read threads too (the statistics page of a dungeon held the whole site for 1.4 s)": {
   "en": "Statistics, boss, player and legion pages no longer hold up the rest of the site",
   "de": "Statistik-, Boss-, Spieler- und Legionsseiten halten den Rest der Seite nicht mehr auf"
+ },
+ "Backend: the number of NC requests of the last hour in the private statistics comes from the ingest thread again (it showed 0 since the counter moved there)": {
+  "en": "Internal counter of requests to the game's website repaired",
+  "de": "Interner Zähler für Anfragen an die Spielwebseite repariert"
  }
 }
