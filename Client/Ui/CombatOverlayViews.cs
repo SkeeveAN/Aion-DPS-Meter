@@ -192,7 +192,6 @@ public sealed class BossCastView : Border
         private readonly Border _fill = new() { HorizontalAlignment = HorizontalAlignment.Stretch, RenderTransformOrigin = new Point(0, 0.5), RenderTransform = new ScaleTransform(0, 1) };
         private readonly Border _castTrack = new() { Background = OverlayPictures.Track };
         private readonly Border _landTrack = new() { Background = OverlayPictures.TrackLand };
-        private readonly Border _edge = new() { BorderThickness = new Thickness(0) };
 
         public CastRow()
         {

@@ -106,19 +106,4 @@ internal static class SingleInstance
         }
     }
 
-    private static void BringWindowToFront(Window window)
-    {
-        if (window.WindowState == WindowState.Minimized)
-        {
-            window.WindowState = WindowState.Normal;
-        }
-
-        window.Show();
-        window.Activate();
-        // Activate alone only flashes the taskbar button when another program (the game) is in front.
-        bool topmost = window.Topmost;
-        window.Topmost = true;
-        window.Topmost = topmost;
-        window.Focus();
-    }
 }

@@ -428,32 +428,6 @@ public static class HubDashboard
 
     // ───────────────────────────── fights, best ─────────────────────────────
 
-    private static IReadOnlyList<BossAttempt> AttemptsOf(SessionInfo session)
-    {
-        // an open stay is not analysed (it is still growing); a closed one once
-        if (session.IsOpen)
-        {
-            return Array.Empty<BossAttempt>();
-        }
-
-        var key = (session.Number, session.End);
-        if (!Attempts.TryGetValue(key, out var list))
-        {
-            try
-            {
-                list = SessionAnalyzer.Analyze(session).Attempts;
-            }
-            catch (Exception ex) when (ex is not OutOfMemoryException)
-            {
-                list = Array.Empty<BossAttempt>();
-            }
-
-            Attempts[key] = list;
-        }
-
-        return list;
-    }
-
     private static void Fights(WrapPanel wrap, DashboardSources src, DateTime now)
     {
         var loc = LocalizationManager.Instance;
@@ -924,19 +898,6 @@ public static class HubDashboard
             }
         };
         return stack;
-    }
-
-    private static async Task CheckUpdateAsync(TextBlock status, LocalizationManager loc)
-    {
-        try
-        {
-            var info = await UpdateService.CheckAsync();
-            status.Text = info is null ? loc["Hub.Dash.UpToDate"] : string.Format(loc["Hub.Dash.Available"], info.TargetFullRelease.Version);
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            status.Text = loc["Hub.Dash.CheckFailed"];
-        }
     }
 
     private static void News(WrapPanel wrap, DashboardSources src)

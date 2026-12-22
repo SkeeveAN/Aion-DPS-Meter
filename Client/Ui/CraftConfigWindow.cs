@@ -608,41 +608,6 @@ public sealed class CraftConfigWindow : Window
         return card;
     }
 
-    private UIElement LinesBox()
-    {
-        var box = new ComboBox { Width = 74, Height = 24 };
-        foreach (int lines in new[] { 3, 5, 8, 10, 15, 20, 30 })
-        {
-            box.Items.Add(new ComboBoxItem { Content = lines.ToString(), Tag = lines, IsSelected = lines == _lines });
-        }
-
-        if (box.SelectedItem is null)
-        {
-            box.SelectedIndex = 3;
-        }
-
-        box.SelectionChanged += (_, _) => _lines = box.SelectedItem is ComboBoxItem { Tag: int lines } ? lines : _lines;
-        return box;
-    }
-
-    private UIElement OpacityBox()
-    {
-        var box = new ComboBox { Width = 74, Height = 24 };
-        double nearest = Math.Round(_opacity * 10) / 10;
-        foreach (int percent in new[] { 20, 30, 40, 50, 60, 70, 80, 90, 100 })
-        {
-            box.Items.Add(new ComboBoxItem { Content = percent + " %", Tag = percent / 100.0, IsSelected = Math.Abs(percent / 100.0 - nearest) < 0.01 });
-        }
-
-        if (box.SelectedItem is null)
-        {
-            box.SelectedIndex = 4;
-        }
-
-        box.SelectionChanged += (_, _) => _opacity = box.SelectedItem is ComboBoxItem { Tag: double fraction } ? fraction : _opacity;
-        return box;
-    }
-
     private static CheckBox SwitchBox(bool on, Action<bool> set)
     {
         var box = new CheckBox { IsChecked = on, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Width = 46 };

@@ -268,8 +268,6 @@ public sealed class CombatOverlayWindow : MovableOverlay
     public const string BossCastId = "BossCast",
         BossHpId = "BossHp", TargetBlockId = "TargetBlock", TargetIconId = "TargetIcon", TargetNameId = "TargetName", TargetHpId = "TargetHp", TargetEffectsId = "TargetEffects";
 
-    private static readonly string[] TargetParts = { TargetIconId, TargetNameId, TargetHpId, TargetEffectsId };
-
     private static CombatStage? _building;
     private static readonly List<CombatOverlayWindow> Instances = new();
 

@@ -20,11 +20,6 @@ public sealed class ChecklistWindow : Window
     private readonly StackPanel _characters = new();
     private readonly TextBlock _seen = new();
     private readonly StackPanel _body = new();
-    /// <summary>Not in the daily list (the user's choice): the reward counts of the conquest dungeons (alone and in pairs) and the Shugofesta keys.</summary>
-    private static readonly HashSet<int> NotDaily = new()
-    {
-        60000003, 60000004, 60000005, 60000101, 60001201, 60002201, 60003201, 60007201, 60009201, 1, 7,
-    };
 
     /// <summary>The overview (the user's list, in this order): the instances and mini events with the number left, by their short names.</summary>
     private static readonly int[] Overview = { 1, 8, 4, 80000001 };

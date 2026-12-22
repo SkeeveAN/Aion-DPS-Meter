@@ -2207,8 +2207,6 @@ public sealed class CharacterWindow : Window
         return null;
     }
 
-    private static bool SlotShut(Aion2SkillEntry skill, int index) => index == 2 && skill.Level < 20 && (skill.Stones is null || skill.Stones.Count <= 2 || skill.Stones[2] == 0);
-
     /// <summary>The three slots of an active skill as small shields under its icon: a stone, an empty slot or (the third) a shut one.</summary>
     private UIElement StoneRow(Aion2SkillEntry skill)
     {
