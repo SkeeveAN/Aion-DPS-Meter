@@ -59,7 +59,12 @@ export function cachedBuffer(key: string, ttlMs: number, compute: () => Buffer |
   return value;
 }
 
+let version = 0;
+/** Changes with every accepted upload: whatever was kept under an older number is out of date. */
+export const pageCacheVersion = (): number => version;
+
 export function clearPageCache(): void {
+  version += 1;
   for (const entry of entries.values()) {
     entry.stale = true;
   }
@@ -68,6 +73,7 @@ export function clearPageCache(): void {
 
 /** Drops everything at once (tests, and anything that must never be served stale). */
 export function dropPageCache(): void {
+  version += 1;
   entries.clear();
   bufferEntries.clear();
 }

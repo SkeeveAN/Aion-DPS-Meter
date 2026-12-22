@@ -1,4 +1,5 @@
 import { and, asc, count, desc, eq, inArray, or, sql, type SQL } from "drizzle-orm";
+import { jsonAnswerCache } from "../responseCache.js";
 import { withServerFaction } from "../factions.js";
 import type { FastifyInstance } from "fastify";
 import { db } from "../db/client.js";
@@ -465,6 +466,7 @@ export function selectServer(
 export async function bossRoutes(app: FastifyInstance) {
   app.get<{ Params: { id: string }; Querystring: { serverId?: string; server?: string; game?: string; mode?: string; gear?: string } }>(
     "/api/bosses/:id/leaderboard",
+    jsonAnswerCache(60_000),
     async (request, reply) => {
       const game = gameFromQuery(request.query.game, reply);
       if (game === null) {
@@ -543,6 +545,7 @@ export async function bossRoutes(app: FastifyInstance) {
   // Statistics view of the boss page: the spread of the iDPS per class (box plot) and the top 10 of each class. Scoped like the leaderboard.
   app.get<{ Params: { id: string }; Querystring: { serverId?: string; server?: string; game?: string; mode?: string; gear?: string } }>(
     "/api/bosses/:id/stats",
+    jsonAnswerCache(60_000),
     async (request, reply) => {
       const game = gameFromQuery(request.query.game, reply);
       if (game === null) {
