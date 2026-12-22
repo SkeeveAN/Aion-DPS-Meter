@@ -1354,7 +1354,7 @@ async function renderDownload() {
 // Legions: every legion the uploads have shown. A sidebar of regions (collapsible) and servers, the larger legions as cards with
 // their class mix, the small ones as a quiet list; everything in alphabetical order.
 const guildUi = { q: "", server: "", closed: new Set() };
-const GUILD_CLASSES = ["Gladiator", "Templar", "Assassin", "Ranger", "Sorcerer", "Spiritmaster", "Cleric", "Chanter"];
+const GUILD_CLASSES = ["Gladiator", "Templar", "Assassin", "Ranger", "Sorcerer", "Spiritmaster", "Cleric", "Chanter", "Brawler"];
 
 function guildRegionOf(g) {
   const cut = g.serverName.indexOf(" - ");

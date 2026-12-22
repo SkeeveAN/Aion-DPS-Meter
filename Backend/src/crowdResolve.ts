@@ -3,6 +3,7 @@ import { db } from "./db/client.js";
 import { uploads } from "./db/schema.js";
 import { turnAwayWaiting } from "./rejectedCounts.js";
 import { serverOfName } from "./content/aion2Servers.js";
+import { AION2_CLASS_BY_ID } from "./constants.js";
 import { searchHits } from "./ncMatch.js";
 import { shardOf } from "./ncMatch.js";
 import { ncFetch, portraitQueue } from "./portraitService.js";
@@ -120,8 +121,6 @@ export const CROWD_UNRESOLVED = "?";
 export type CrowdVerdict = { serverId: number; faction: "Elyos" | "Asmodian" };
 type FetchFn = typeof fetch;
 
-const CLASS_OF_ID = ["", "Gladiator", "Templar", "Ranger", "Assassin", "Spiritmaster", "Sorcerer", "Cleric", "Chanter"];
-
 /** Off under tests unless a test sets CROWD_LOOKUP=on (no NC there). */
 export const crowdLookupEnabled = () => (process.env.CROWD_LOOKUP ?? (process.env.NODE_TEST_CONTEXT ? "off" : "on")).toLowerCase() !== "off";
 
@@ -165,7 +164,7 @@ export async function resolveName(fetchFn: FetchFn, name: string, className: str
   for (const serverId of candidates) {
     hits.push(...(await searchHits(fetchFn, name, shard, { serverId })).filter((h) => h.serverId === serverId && h.name.toLowerCase() === lower));
   }
-  const one = hits.length === 1 ? hits : hits.filter((h) => h.classId !== null && CLASS_OF_ID[h.classId] === className);
+  const one = hits.length === 1 ? hits : hits.filter((h) => h.classId !== null && AION2_CLASS_BY_ID[h.classId] === className);
   return one.length === 1 ? { serverId: one[0].serverId, faction: one[0].race === 1 ? "Elyos" : "Asmodian" } : null;
 }
 
