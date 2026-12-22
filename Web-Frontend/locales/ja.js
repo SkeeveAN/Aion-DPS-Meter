@@ -8,6 +8,7 @@ export default {
   "guild.bigCount": "{count} 軍団（五十音・ABC順）",
   "guild.smallHeading": "小さな軍団",
   "guild.smallCount": "メンバー1〜2人の {count} 軍団（五十音・ABC順）",
+  "guild.more": "さらに{count}件を表示（残り{left}件）",
   "guild.noBig": "大きな軍団はありません。",
   "guild.noClasses": "クラス不明",
   "class.Gladiator": "グラディエーター",

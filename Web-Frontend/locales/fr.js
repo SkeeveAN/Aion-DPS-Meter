@@ -8,6 +8,7 @@ export default {
   "guild.bigCount": "{count} légions, A–Z",
   "guild.smallHeading": "Petites légions",
   "guild.smallCount": "{count} avec 1 à 2 membres, A–Z",
+  "guild.more": "Afficher {count} de plus ({left} restants)",
   "guild.noBig": "Aucune légion plus grande.",
   "guild.noClasses": "Classes inconnues",
   "class.Gladiator": "Gladiateur",

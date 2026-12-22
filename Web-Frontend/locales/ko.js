@@ -8,6 +8,7 @@ export default {
   "guild.bigCount": "군단 {count}개, 가나다순",
   "guild.smallHeading": "소규모 군단",
   "guild.smallCount": "멤버 1–2명 군단 {count}개, 가나다순",
+  "guild.more": "{count}개 더 보기 (남은 {left}개)",
   "guild.noBig": "더 큰 군단이 없습니다.",
   "guild.noClasses": "클래스 알 수 없음",
   "class.Gladiator": "검성",

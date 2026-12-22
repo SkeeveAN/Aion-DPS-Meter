@@ -11,10 +11,12 @@ import { startPatchnotes } from "./patchnotes.js";
 import { startTwitchDrops } from "./twitchDrops.js";
 import { startMatchmaking } from "./serverMatchmakingDb.js";
 import { dataManifest } from "./dataPack.js";
+import { warmGuildList } from "./routes/guilds.js";
 
 async function main() {
   const app = await buildServer();
   await app.listen({ port: env.PORT, host: env.HOST });
+  warmGuildList();
   startStatusProbe();
   startMatchSweep();
   startEnrichSweep();

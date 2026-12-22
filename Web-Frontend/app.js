@@ -1378,8 +1378,14 @@ function guildMixBar(g) {
 async function renderGuilds() {
   setBreadcrumb([link(t("breadcrumb.home"), "/"), t("guild.listTitle")]);
   showLoading(t("loading.search"));
-  const guilds = await fetchJson("/api/guilds");
-  const byName = (x, y) => x.name.localeCompare(y.name, getLocale(), { sensitivity: "base", numeric: true });
+  // Sorted once with one collator (15,000+ legions: a localeCompare with options per comparison took longer than the whole request); the filters keep the order.
+  const collator = new Intl.Collator(getLocale(), { sensitivity: "base", numeric: true });
+  const guilds = (await fetchJson("/api/guilds")).sort((x, y) => collator.compare(x.name, y.name));
+  // Only the first cards are drawn (5,000 cards are 60,000 elements); "Show more" adds the next ones.
+  const PAGE_BIG = 48;
+  const PAGE_SMALL = 120;
+  let bigLimit = PAGE_BIG;
+  let smallLimit = PAGE_SMALL;
   const filter = el("input", { type: "search", className: "guild-filter", placeholder: t("guild.filter"), autocomplete: "off", value: guildUi.q, "aria-label": t("guild.filter") });
   const side = el("nav", { className: "guild-servers", "aria-label": t("guild.servers") });
   const main = el("div", { className: "guild-main" });
@@ -1396,7 +1402,7 @@ async function renderGuilds() {
       regions.set(region, servers);
     }
     const pick = (key, label, count, faction) => el("button", { type: "button", className: "guild-server", "aria-pressed": String(guildUi.server === key),
-      onclick: () => { guildUi.server = key; drawSide(); drawMain(); } }, [factionDot(faction), el("span", { textContent: label }), el("small", { textContent: String(count) })]);
+      onclick: () => { guildUi.server = key; drawSide(); drawMain(true); } }, [factionDot(faction), el("span", { textContent: label }), el("small", { textContent: String(count) })]);
     const nodes = [pick("", t("guild.allServers"), guilds.length, "")];
     for (const [region, servers] of [...regions].sort((x, y) => (x[0] === "" ? 1 : y[0] === "" ? -1 : x[0].localeCompare(y[0])))) {
       const list = [...servers.values()].sort((x, y) => y.count - x.count || x.label.localeCompare(y.label, getLocale()));
@@ -1422,9 +1428,17 @@ async function renderGuilds() {
     el("div", { className: "guild-card-foot" }, [el("span", { textContent: t("guild.avgItemLevel") }), el("b", { textContent: g.avgItemLevel ? formatNumber(g.avgItemLevel) : "–" })]),
   ]);
 
-  const drawMain = () => {
+  const more = (drawn, total, step) => (drawn < total
+    ? el("button", { type: "button", className: "btn guild-more", textContent: t("guild.more", { count: Math.min(step, total - drawn), left: total - drawn }), onclick: () => { if (step === PAGE_BIG) bigLimit += PAGE_BIG; else smallLimit += PAGE_SMALL; drawMain(false); } })
+    : null);
+
+  const drawMain = (reset = true) => {
+    if (reset) {
+      bigLimit = PAGE_BIG;
+      smallLimit = PAGE_SMALL;
+    }
     const q = guildUi.q.trim().toLowerCase();
-    const shown = guilds.filter((g) => (!q || g.name.toLowerCase().includes(q) || serverLabel(g.serverName).toLowerCase().includes(q)) && (!guildUi.server || g.serverName === guildUi.server)).sort(byName);
+    const shown = guilds.filter((g) => (!q || g.name.toLowerCase().includes(q) || serverLabel(g.serverName).toLowerCase().includes(q)) && (!guildUi.server || g.serverName === guildUi.server));
     const big = shown.filter((g) => g.memberCount >= 3);
     const small = shown.filter((g) => g.memberCount < 3);
     const scope = guildUi.server ? serverLabel(guildUi.server) : t("guild.allServers");
@@ -1437,15 +1451,17 @@ async function renderGuilds() {
       filter,
       el("div", { className: "guild-sec" }, [el("h3", { textContent: t("guild.bigHeading", { server: scope }) }), el("span", { textContent: t("guild.bigCount", { count: big.length }) })]),
       legend,
-      big.length ? el("div", { className: "guild-cards" }, big.map(card)) : el("p", { className: "empty", textContent: t("guild.noBig") }),
+      big.length ? el("div", { className: "guild-cards" }, big.slice(0, bigLimit).map(card)) : el("p", { className: "empty", textContent: t("guild.noBig") }),
+      more(bigLimit, big.length, PAGE_BIG),
       el("div", { className: "guild-sec" }, [el("h3", { textContent: t("guild.smallHeading") }), el("span", { textContent: t("guild.smallCount", { count: small.length }) })]),
-      el("div", { className: "guild-small" }, small.map((g) => el("a", { href: `/legions/${g.slug}` }, [el("span", { textContent: g.name }), el("small", { textContent: `${g.memberCount} · ${guildServerOf(g)}` })]))),
+      el("div", { className: "guild-small" }, small.slice(0, smallLimit).map((g) => el("a", { href: `/legions/${g.slug}` }, [el("span", { textContent: g.name }), el("small", { textContent: `${g.memberCount} · ${guildServerOf(g)}` })]))),
+      more(smallLimit, small.length, PAGE_SMALL),
     );
   };
   filter.addEventListener("input", () => {
     guildUi.q = filter.value;
     const at = filter.selectionStart;
-    drawMain();
+    drawMain(true);
     filter.focus();
     filter.setSelectionRange(at, at);
   });

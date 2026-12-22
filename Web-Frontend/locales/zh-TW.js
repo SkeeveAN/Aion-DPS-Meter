@@ -8,6 +8,7 @@ export default {
   "guild.bigCount": "{count} 個軍團，依字母排序",
   "guild.smallHeading": "小型軍團",
   "guild.smallCount": "{count} 個 1–2 名成員的軍團，依字母排序",
+  "guild.more": "再顯示 {count} 個（還剩 {left} 個）",
   "guild.noBig": "沒有更大的軍團。",
   "guild.noClasses": "職業未知",
   "class.Gladiator": "劍星",

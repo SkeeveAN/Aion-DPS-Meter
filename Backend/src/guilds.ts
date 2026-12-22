@@ -180,6 +180,26 @@ export function assignGuildSlugs(): number {
 
 /** Every legion that has members, with its stored slug. */
 export function listGuilds(options: { stats?: boolean } = {}): GuildInfo[] {
+  const steps = listGuildsSteps(options);
+  let step = steps.next();
+  while (!step.done) {
+    step = steps.next();
+  }
+  return step.value;
+}
+
+/** The same list for the website's big list: it gives the event loop a turn between the chunks, so reading every member's gear (about a second) no longer stalls uploads and other pages. */
+export async function listGuildsAsync(options: { stats?: boolean } = {}): Promise<GuildInfo[]> {
+  const steps = listGuildsSteps(options);
+  let step = steps.next();
+  while (!step.done) {
+    await new Promise((resolve) => setImmediate(resolve));
+    step = steps.next();
+  }
+  return step.value;
+}
+
+function* listGuildsSteps(options: { stats?: boolean }): Generator<void, GuildInfo[]> {
   assignGuildSlugs();
   const rows = db
     .select({
@@ -201,7 +221,11 @@ export function listGuilds(options: { stats?: boolean } = {}): GuildInfo[] {
     .all();
 
   const counts = new Map<number, { slug: string; name: string; serverId: number; serverName: string; count: number; classes: Record<string, number>; levels: number[] }>();
+  let seen = 0;
   for (const r of rows) {
+    if (++seen % 2000 === 0) {
+      yield;
+    }
     const entry = counts.get(r.gid) ?? { slug: r.slug ?? "", name: r.name, serverId: r.serverId, serverName: r.serverName ?? "", count: 0, classes: {}, levels: [] };
     entry.count += 1;
     if (options.stats) {

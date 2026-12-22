@@ -8,6 +8,7 @@ export default {
   "guild.bigCount": "{count} 个军团，按字母排序",
   "guild.smallHeading": "小型军团",
   "guild.smallCount": "{count} 个 1–2 名成员的军团，按字母排序",
+  "guild.more": "再显示 {count} 个（还剩 {left} 个）",
   "guild.noBig": "没有更大的军团。",
   "guild.noClasses": "职业未知",
   "class.Gladiator": "角斗士",

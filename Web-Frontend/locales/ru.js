@@ -8,6 +8,7 @@ export default {
   "guild.bigCount": "Легионов: {count}, А–Я",
   "guild.smallHeading": "Малые легионы",
   "guild.smallCount": "{count} с 1–2 участниками, А–Я",
+  "guild.more": "Показать ещё {count} (осталось {left})",
   "guild.noBig": "Крупных легионов нет.",
   "guild.noClasses": "Классы неизвестны",
   "class.Gladiator": "Гладиатор",
