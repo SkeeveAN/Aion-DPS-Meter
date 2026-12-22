@@ -129,8 +129,7 @@ function assignRoles(roster) {
   }
 }
 
-// Aion 2's nine classes have no icon files yet - a short text badge stands in until we have our
-// own artwork (mirrors src/data/aion2/classes.json).
+// The short text badge of each of Aion 2's nine classes, the fallback where there is no emblem (mirrors src/data/aion2/classes.json).
 const AION2_CLASS_ABBREVIATIONS = {
   Assassin: "ASN",
   Chanter: "CHA",
@@ -177,7 +176,7 @@ function classLabel(className) {
   return text === key ? className : text;
 }
 
-// Aion 2's nine classes have no icon files - a short text badge stands in.
+// The emblem of a class (CLASS_EMBLEM), a short text badge where there is none.
 function classIcon(className) {
   const file = CLASS_EMBLEM[className];
   if (file) {
@@ -980,7 +979,7 @@ const FEATURE_CARDS = [
   ["craft", '<path d="m14 4 6 6-3 3-6-6zM11.500 7.500 4 15l-1 5 5-1 7.500-7.500"/>'],
 ];
 const FEATURE_TINTS = { meter: "#ff8a3d", modes: "#4fb4ff", overlay: "#ffc55a", details: "#34d3c0", sessions: "#e0a04a", character: "#ffc55a", map: "#3ee0b0", timetable: "#ffb347", worldboss: "#ff5a4f", hotkeys: "#b08cff", announcements: "#4fd1c5", twitchdrops: "#9146ff", network: "#4fb4ff", bossfight: "#ff5a4f", assist: "#6fb8ff", checklist: "#ffc55a", petlevel: "#7bd88f", craft: "#ff9a55", newui: "#ffb347", creative: "#ff8a3d", dashboard: "#4fb4ff", designer: "#ffba42", weekpoints: "#ffc55a", farmmap: "#7bd88f" };
-// Icons of the nine "And more" cards (shield, upload, clock, refresh, globe, code, target, broadcast, lock).
+// Icons of the "And more" cards (shield, upload, clock, refresh, globe, code, target, broadcast, lock).
 const FEATURE_MORE_ICONS = [
   '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
   '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/>',

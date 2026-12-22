@@ -299,7 +299,7 @@ export function featuresPage(): Page {
       <h2>Your character</h2>
       <p>Gear with item level and enchant (including the Amplify stage), arcana, species knowledge, all skills and the full Daevanion boards. Aion DPS keeps your last login, so the window is never empty.</p>
       <h2>Interactive map: pets and gathering</h2>
-      <p>A map overlay with your position, the spawn points of the pets you are after, and the gathering spots you switch on – herbs, ores, wood, gems and more – for Verteron, Altgard and the Abyss. Edge arrows point to the nearest pet or gatherable, and a Rare tab lists pets with few spawn points.</p>
+      <p>A map overlay with your position, the spawn points of the pets you are after, and the gathering spots you switch on – herbs, ores, wood, gems and more – for Verteron, Altgard and the Lower and Outer Abyss. Edge arrows point to the nearest pet or gatherable, and a Rare tab lists pets with few spawn points.</p>
       <h2>Event timetable and world boss timers</h2>
       <p>An overlay lists the next events – Battlefield, Abyss sieges, Shugo Festival, Beritra Air Raid, Spacetime Rift and more – with a sound and volume per event and a reminder minutes before the start. A second overlay shows when each field boss is back, taken from the game itself, with its own sound.</p>
       <h2>Network overlay</h2>
@@ -307,7 +307,7 @@ export function featuresPage(): Page {
       <h2>Announcements and Twitch Drops</h2>
       <p>One click from Aion DPS: the official AION 2 announcements and patch notes with kind filters, and while a campaign runs, the Twitch Drops rewards, watch times and the streams with Drops enabled right now.</p>
       <h2>Aion 2 checklist</h2>
-      <p>Per character, read from the game at login: the Odyle energy (basic and charged), the entries and attempts of Shugo Festival, Nightmare, Ascension rite, Dimensional Invasion and the daily dungeon, the three Abyss Corridors, the five mandatory daily tasks and the time left in the lower Abyss. Counters you have not reached the level for are greyed out at 0.</p>
+      <p>Per character, read from the game at login: the Odyle energy (basic and charged), the entries and attempts of Shugo Festival, Nightmare, Ascension rite, Dimensional Invasion and the daily dungeon, the three Abyss Corridors, the five mandatory daily tasks and the time left in the lower Abyss. Counters you have not reached the level for are greyed out at 0. It also tracks the Daeva Pass, Kinah, Enhance Stones, Hidden Cube keys and the weekly event missions, and an all-characters overview shows what every character still has left.</p>
       <h2>Dashboard, overlay designer and statistics</h2>
       <p>The dashboard is a board you arrange yourself, with widgets that can also stand over the game as overlays; the overlay designer (Ctrl+Alt+D) places and sizes every overlay. Your fights, characters and checklist counters are kept in a database on your PC, and the Character tab shows instances, boss kills, best DPS and a time line of gear score and combat power.</p>
       <h2>Design editor</h2>
@@ -317,7 +317,7 @@ export function featuresPage(): Page {
       <h2>Network report</h2>
       <p>Save the last 15 minutes of your connection as a JSON file, or send it: ping, packet loss, pauses and what caused them, without IP address or names. You see exactly what is sent before it goes out.</p>
       <h2>Hotkeys, languages and updates</h2>
-      <p>Six system-wide hotkeys (overlay designer, overlays on and off, pause, clear, upload, copy) that work while the game has focus, all rebindable. Many languages including English, German, French, Spanish, Russian, Chinese, Portuguese, Japanese and Korean, dark and light look, and automatic background updates without an installer or admin rights.</p>
+      <p>Six system-wide hotkeys (overlay designer, overlays on and off, pause, clear, upload, copy) that work while the game has focus, all rebindable. Ten languages (English, German, French, Spanish, Russian, Chinese in simplified and traditional, Portuguese, Japanese and Korean), 11 ready-made looks, and automatic background updates without an installer or admin rights.</p>
       <h2>Community leaderboards and profiles</h2>
       <p>Uploads are optional and off by default. If you switch them on, your boss fights feed the <a href="/instances">boss leaderboards</a> and your character gets a public profile; <a href="/legions">legions</a> list their members per server.</p>
       <p><a class="download-cta" href="/download">Download the Windows client</a></p>`,
