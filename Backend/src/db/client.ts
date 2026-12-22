@@ -13,8 +13,12 @@ mkdirSync(dirname(env.DATABASE_PATH), { recursive: true });
 // Exported so tests can close the handle before the process exits: better-sqlite3 statements that
 // are still alive at environment teardown trip a native assertion on recent Node versions.
 export const sqlite = new Database(env.DATABASE_PATH);
-sqlite.pragma("journal_mode = WAL");
-// The production server has about 200 disk operations per second for everything on it, so the database is set up to ask the disk as little as possible:
+// A read thread (readPool.ts) opens the same file for reading only: it never writes, so it skips the set-up and keeps a smaller cache.
+const reader = process.env.DPS_READER === "1";
+if (!reader) {
+  sqlite.pragma("journal_mode = WAL");
+}
+// The production server has about 800 disk operations per second for everything on it (200 until 11.12.2026), so the database is set up to ask the disk as little as possible:
 // - synchronous NORMAL: in WAL mode the log is synced at checkpoints, not at every commit (an NC answer, an upload, ... each used to wait for an fsync); a
 //   power loss can cost the last moments but never corrupts the file.
 // - cache_size 256 MB (negative = KiB): pages stay in the process instead of in the file cache of the system, which a memory shortage empties (2.11.2026:
@@ -59,13 +63,21 @@ if (slowMs > 0) {
 // A commit that touches both files is not atomic across them, so the archive code writes the archive first and empties the main table only afterwards.
 // It is read rarely, so its cache stays small.
 sqlite.prepare("attach database ? as arch").run(env.ARCHIVE_DATABASE_PATH);
-sqlite.pragma("arch.journal_mode = WAL");
+if (!reader) {
+  sqlite.pragma("arch.journal_mode = WAL");
+}
 sqlite.pragma("arch.synchronous = NORMAL");
 sqlite.pragma("arch.cache_size = -8192");
-sqlite.exec("create table if not exists arch.payloads (upload_id integer primary key, gz blob not null)");
+if (!reader) {
+  sqlite.exec("create table if not exists arch.payloads (upload_id integer primary key, gz blob not null)");
+}
 
 // SQL side of the packed JSON columns (packedJson.ts): `unpack_json(col)` gives the text of a column whether it is stored plain or gzipped, for the few
 // raw queries that read inside such a column (json_each over the skill lists).
 sqlite.function("unpack_json", { deterministic: true }, (value) => (value === null ? null : unpackJson(value as string | Buffer)));
+
+if (reader) {
+  sqlite.pragma("query_only = 1");
+}
 
 export const db = drizzle(sqlite, { schema });

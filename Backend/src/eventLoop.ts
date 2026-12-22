@@ -7,3 +7,18 @@
  * filings the memory stayed flat at 430 MB.
  */
 export const yieldToEventLoop = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
+
+/** Writes one line whenever the event loop stood still for 200 ms or more (it answers every visitor, so each stop is a slow page for all of them): with the "slow sql" lines it shows what held it. */
+export function watchEventLoop(log: (line: string) => void, thresholdMs = 200): NodeJS.Timeout {
+  let last = Date.now();
+  const timer = setInterval(() => {
+    const now = Date.now();
+    const stalled = now - last - 50;
+    last = now;
+    if (stalled >= thresholdMs) {
+      log(JSON.stringify({ level: 40, msg: "event loop stalled", ms: stalled }));
+    }
+  }, 50);
+  timer.unref();
+  return timer;
+}

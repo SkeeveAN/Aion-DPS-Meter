@@ -40,6 +40,7 @@ import { guildRoutes } from "./routes/guilds.js";
 import { devFeatureLayoutRoutes } from "./routes/devFeatureLayout.js";
 import { seoRoutes } from "./routes/seo.js";
 import { pageRoutes, sendNotFound } from "./routes/pages.js";
+import { startReadPool } from "./readPool.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -85,6 +86,12 @@ export async function buildServer() {
       // each of these goes on to NC (routes/players.ts)
       !request.url.startsWith("/api/players/nc-"),
   });
+
+  // Before any route, so the hook sees every request; the pure read routes are answered by the read threads.
+  if (env.READ_THREADS > 0) {
+    const pool = startReadPool(app, env.READ_THREADS);
+    app.addHook("onClose", () => pool.close());
+  }
 
   await app.register(uploadRoutes);
   await app.register(loginDumpRoutes);

@@ -63,8 +63,15 @@ let version = 0;
 /** Changes with every accepted upload: whatever was kept under an older number is out of date. */
 export const pageCacheVersion = (): number => version;
 
+const clearListeners: (() => void)[] = [];
+/** Called after every clearPageCache (the read threads keep caches of their own). */
+export const onPageCacheClear = (listener: () => void): number => clearListeners.push(listener);
+
 export function clearPageCache(): void {
   version += 1;
+  for (const listener of clearListeners) {
+    listener();
+  }
   for (const entry of entries.values()) {
     entry.stale = true;
   }

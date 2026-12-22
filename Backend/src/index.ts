@@ -12,11 +12,15 @@ import { startTwitchDrops } from "./twitchDrops.js";
 import { startMatchmaking } from "./serverMatchmakingDb.js";
 import { dataManifest } from "./dataPack.js";
 import { warmGuildList } from "./routes/guilds.js";
+import { watchEventLoop } from "./eventLoop.js";
 
 async function main() {
   const app = await buildServer();
   await app.listen({ port: env.PORT, host: env.HOST });
-  warmGuildList();
+  if (env.READ_THREADS === 0) {
+    warmGuildList();
+  }
+  watchEventLoop((line) => console.warn(line));
   startStatusProbe();
   startMatchSweep();
   startEnrichSweep();

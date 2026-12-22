@@ -1,6 +1,6 @@
 /**
  * One-off: gzips the profile columns that still hold plain JSON text (player_profiles: skills, daevanion, gear; profile_setups: data), in small
- * batches with pauses so the live server (about 200 disk operations per second) keeps room. Safe to stop and start again (it only touches rows that are
+ * batches with pauses so the live server (about 800 disk operations per second) keeps room. Safe to stop and start again (it only touches rows that are
  * still plain text), and every row is read back and compared with its original before the batch is committed. The file only gets smaller after a VACUUM
  * (the weekly cron job does it when more than a fifth of the pages are free).
  *

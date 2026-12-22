@@ -3,6 +3,8 @@ import "dotenv/config";
 
 export const env = {
   PORT: Number(process.env.PORT ?? 4000),
+  // Threads that answer the heavy read routes (readPool.ts); 0 = everything in the main thread (tests, and the way back should a thread misbehave).
+  READ_THREADS: process.env.NODE_TEST_CONTEXT ? 0 : Number(process.env.READ_THREADS ?? 3),
   HOST: process.env.HOST ?? "127.0.0.1",
   DATABASE_PATH: process.env.DATABASE_PATH ?? "./data/dpsmeter.sqlite",
   // The gzipped raw payloads of settled uploads live in a second file next to the main database (see uploadArchive.ts): it only grows and is almost never read.

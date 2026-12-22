@@ -1,6 +1,6 @@
 /**
  * One-off: moves the gzipped raw payloads that still sit in the uploads table into the archive file (uploads-archive.sqlite next to the database),
- * in small batches with pauses, so the live server (about 200 disk operations per second) keeps room. Safe to stop and start again: each batch is
+ * in small batches with pauses, so the live server (about 800 disk operations per second) keeps room. Safe to stop and start again: each batch is
  * written to the archive and read back before the row is emptied. The main file only gets smaller after a VACUUM (the weekly cron job does it
  * when more than a fifth of the pages are free).
  *
