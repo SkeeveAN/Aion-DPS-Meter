@@ -7,10 +7,8 @@ sowie Spielerprofile an.
 
 ## Stack
 
-TypeScript + Fastify + better-sqlite3 + drizzle-orm + zod - bewusst identisch zum Schwesterprojekt
-`../../timetable/apps/backend`, um Deployment-/Wartungswissen wiederzuverwenden. Kein Postgres:
-bei den erwarteten Upload-Mengen (siehe Projekt-Notizen) ist SQLite/WAL im selben Prozess klar
-ausreichend, siehe die Diskussion, die dieser Entscheidung vorausging.
+TypeScript + Fastify + better-sqlite3 + drizzle-orm + zod. Kein Postgres: bei den erwarteten
+Upload-Mengen ist SQLite/WAL im selben Prozess klar ausreichend.
 
 Frontend: reines Vanilla-JS/HTML/CSS unter `../Web-Frontend/`, kein Build-Schritt. Die HTML-Seiten
 kommen aus `src/routes/pages.ts` (Shell = `../Web-Frontend/index.html` mit pro Seite gefülltem `<head>` und einem
@@ -26,7 +24,8 @@ pnpm run db:migrate     # Migrationen + Slug-Backfill (src/db/backfill.ts)
 pnpm run db:seed        # "Unbekannt"-Bucket
 pnpm run content:sync   # Aion-2-Referenzdaten aus src/data/aion2 in die DB
 pnpm run dev            # http://127.0.0.1:4000
-pnpm run test           # Matching- und Slug-Tests, node:test
+pnpm test               # alle Backend-Tests (node:test, Glob src/**/*.test.ts)
+npx tsc --noEmit        # Typprüfung
 ```
 
 ## Spiel: nur `aion2`
@@ -47,9 +46,10 @@ in der Datenbank liegen und werden nie ausgeliefert. Konsequenzen:
 
 ## URLs, Slugs und SEO
 
-Jede Seite hat eine echte Adresse: `/`, `/download`, `/{game}/instances`,
-`/{game}/instances/{slug}`, `/{game}/bosses/{slug}[?server={server-slug}]`, `/{game}/players/{id}`
-(noindex). Slugs (`instances.slug`, `bosses.slug`, `server_catalog.slug`) werden nie von Hand
+Jede Seite hat eine echte Adresse: `/`, `/download`, `/instances`, `/instances/{slug}`,
+`/bosses/{slug}[?server={server-slug}]`, `/players/{id}` (noindex), dazu `/features`, `/stats`,
+`/status`, `/legions` (`/guilds` leitet um), `/announcements`, `/patchnotes`, `/twitch-drops`,
+`/compare/…` und `/search`; alte `/aion2/…`-Adressen antworten mit 301. Slugs (`instances.slug`, `bosses.slug`, `server_catalog.slug`) werden nie von Hand
 gesetzt: `src/db/backfill.ts` füllt sie nach jeder Migration aus dem englischen Namen
 (`../Web-Frontend/game-data.js`, Fallback Rohname), Bosse mit gleichem Namen im selben Spiel bekommen den
 Instanz-Slug angehängt. Ein einmal vergebener Slug bleibt auch bei Umbenennung stehen (URLs dürfen
@@ -79,9 +79,8 @@ werden **nicht** kopiert - die Felder `trigger.label`, `action`, `detail` starte
 Review-Datei außerhalb des Repos dient nur als Lesestoff für eigene Formulierungen. Eigene Texte
 und Übersetzungen (`name.de`/`name.fr`) direkt in den JSONs pflegen; ein erneuter `content:derive`
 behält sie und aktualisiert nur die abgeleiteten Felder. Alle so entstandenen DB-Zeilen tragen
-`source = 'derived'`; das Frontend blendet dazu einen Herkunftshinweis ein. Sobald eigene
-Client-Daten verfügbar sind (EU/NA-Start), ersetzt ein eigener Extraktor den Drittanbieter-Input,
-das Zielschema bleibt.
+`source = 'derived'`; das Frontend blendet dazu einen Herkunftshinweis ein. Die Daten kommen
+inzwischen aus dem eigenen Client (`../Tools/aion2-dat`).
 
 `better-sqlite3` braucht zum Kompilieren entweder einen vorgebauten Binary (üblich für
 LTS-Node-Versionen wie 22) oder `make`/`gcc`/`python3` lokal installiert.
@@ -100,9 +99,9 @@ UPDATE bosses SET instance_id = <echte instance id> WHERE name = '<Bossname>';
 
 **Nie zwei `bosses`-Zeilen mit demselben `name` in verschiedenen Instanzen desselben Spiels
 anlegen** - `resolveBossId` (`src/matching/merge.ts`) matcht innerhalb eines Spiels rein über den
-Namen, ohne Zonen-/Instanz-Kontext (der klassische Client lädt keinen hoch) - bei zwei gleichnamigen
+Namen, ohne Zonen-/Instanz-Kontext - bei zwei gleichnamigen
 Zeilen landet JEDER Upload undeterministisch bei der ersten gefundenen, nie bei der "richtigen".
-(Für Aion 2 gilt das nur für Uploads ohne `bossNpcId`, siehe "Spiele" oben.) Real passiert bei "Brigade
+(Für Aion 2 gilt das nur für Uploads ohne `bossNpcId`, siehe "Spiel: nur `aion2`" oben.) Real passiert bei "Brigade
 General Vasharti" (Rentus-Basis vs. Lost Rentus Base, siehe Migration 0022) - der Name existiert im
 Spiel für beide Instanzen identisch, die App kann sie serverseitig nicht auseinanderhalten. Teilen
 sich zwei Instanzen denselben Boss wirklich, gehört er in EINE `bosses`-Zeile (Instanz-Zuordnung so
@@ -153,8 +152,8 @@ WHERE name = '<Aktueller Name>' AND server_id = <ServerId>;
 ```
 
 Mehrere alte Namen sind ein JSON-Array mit mehreren Einträgen. Ein Alias-Treffer aktualisiert nie
-`name`/`name_normalized` der Zielzeile zurück auf den alten Namen - ein später erneut hochgeladenes
-altes Chat.log darf den aktuellen Anzeigenamen nicht wieder zurückdrehen. Innerhalb EINES einzelnen
+`name`/`name_normalized` der Zielzeile zurück auf den alten Namen - ein später erneut hochgeladener
+Upload mit altem Namen darf den aktuellen Anzeigenamen nicht wieder zurückdrehen. Innerhalb EINES einzelnen
 Uploads werden zwei Teilnehmer, die auf dieselbe `players`-Zeile auflösen (direkter Name-Treffer
 oder Alias), automatisch zu einem einzigen Eintrag zusammengeführt (Schaden/Heilung addiert,
 Skill-Listen gemerged) - siehe `mergeDuplicateParticipants` in `src/matching/merge.ts`.
@@ -162,8 +161,7 @@ Skill-Listen gemerged) - siehe `mergeDuplicateParticipants` in `src/matching/mer
 ## Deployment (alfahosting)
 
 nginx ist bereits fertig konfiguriert: `aiondps.com` (Port 443) proxied auf
-`127.0.0.1:4000`, inklusive `/ws`. Deployment folgt exakt dem Muster von
-`../../timetable/deploy/`:
+`127.0.0.1:4000`. Deployment:
 
 ```bash
 # einmalig, als root auf dem Server:
@@ -191,14 +189,3 @@ fastest known one, a class far above its median, a boss nobody has catalogued. I
   all with `Authorization: Bearer <ADMIN_TOKEN>`.
 - Dates that cannot be a fight (end before start, shorter than 3 s, longer than 6 h, in the future) are always turned away (400) and kept with their reason in `uploads`.
 - Thresholds: `src/constants.ts` (`MAX_KILL_DAMAGE_SHARE`, `HP_REFERENCE_TOLERANCE`, `FASTEST_KILL_FACTOR`, `CLASS_DPS_FACTOR`, `MIN_REFERENCE_RUNS`, `MIN_CLASS_SAMPLES`).
-
-## Partner API
-
-A read-only API for other community sites: the game's static data (names, places, times) plus the site's statistics, announcements, patch notes and Twitch drops. No players, characters, fights or uploads. The routes the website itself uses stay open; this part needs a key.
-
-- Base: `/api/partner/v1/`, key in the `X-API-Key` header (call it from your server, not from a visitor's browser, or the key is public).
-- Language: `?lang=en|de|fr|es|ru|pt|ja|ko|zh`, English by default; a name the game has not in that language comes in English. An unknown language answers 400 and names the ones there are. Announcements and patch notes exist at NC in en, de, fr, es, pt and ja only; the answer's `lang` says which was used.
-- Resources: `classes`, `instances`, `bosses` (`?instance=<slug>`, add `&loot=1` for the loot lists), `bosses/:slug` (loot per dungeon mode, each drop with its `itemId`), `worldbosses`, `maps`, `events` (days 0 = Sunday, times UTC), `pets` (`?category=`), `pets/:id` (monsters, soul and shop item ids, places with the game's coordinates), `items/:id` (the in-game tooltip of an item: base stats, soul binding, sockets, required level), `titles`, `wings`, `stats`, `announcements`, `patchnotes`, `twitch-drops`. `GET /api/partner/v1` lists them. The OpenAPI (Swagger) file is open at `GET /api/partner/v1/openapi.json` (no key).
-- Limits: each key has its own requests-per-minute (60 by default); over it the answer is 429 with `Retry-After`. 401 for a missing, wrong or revoked key.
-- Keys: a text screen with `pnpm partner-keys` (over SSH with `ssh -t`; arrows, `n` new, `r` revoke, `l` limit, `q` quit), or on the command line `pnpm tsx scripts/partner-key.ts create "<partner>" [per minute]` (the key is shown once, only its SHA-256 is stored), `list`, `revoke <id>`.
-- Code: `src/routes/partner.ts`, `src/partnerApi.ts` (data), `src/partnerKeys.ts` (keys and limits); the data files are `src/data/aion2/*.json` and `Client/assets/aion2/*`.
