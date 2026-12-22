@@ -44,3 +44,14 @@ test("the big list comes ready-compressed, small legions carry no class mix, an 
   assert.equal(again.statusCode, 304);
   await app.close();
 });
+
+test("a legion whose members span several read pages is counted whole", () => {
+  sqlite.transaction(() => {
+    for (let i = 0; i < 3100; i++) {
+      const name = `Mass${i}`;
+      const id = Number(db.insert(players).values({ name, nameNormalized: name.toLowerCase(), serverId, guild: "Viele", slug: `mass-${i}` }).run().lastInsertRowid);
+      linkPlayerGuild(id);
+    }
+  })();
+  assert.equal(listGuilds().find((g) => g.name === "Viele")?.memberCount, 3100);
+});

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, asc, eq, isNull, like, sql } from "drizzle-orm";
+import { and, asc, eq, gt, isNull, like, sql } from "drizzle-orm";
 import { db } from "./db/client.js";
 import { guilds, playerNcCharacter, playerNcMatch, playerProfiles, players, servers } from "./db/schema.js";
 import { AION2_CLASS_BY_ID } from "./constants.js";
@@ -201,44 +201,49 @@ export async function listGuildsAsync(options: { stats?: boolean } = {}): Promis
 
 function* listGuildsSteps(options: { stats?: boolean }): Generator<void, GuildInfo[]> {
   assignGuildSlugs();
-  const rows = db
-    .select({
-      gid: guilds.id,
-      slug: guilds.slug,
-      name: guilds.name,
-      serverId: guilds.serverId,
-      serverName: servers.displayName,
-      classId: playerProfiles.classId,
-      // The gear lists are the heavy column and only the stats view reads them; the member count alone (a player profile asks for it on
-      // every visit) must not drag every member's gear out of the database.
-      gearJson: options.stats ? playerProfiles.gearJson : sql<string | null>`null`,
-    })
-    .from(players)
-    .innerJoin(guilds, eq(players.guildId, guilds.id))
-    .innerJoin(servers, eq(guilds.serverId, servers.id))
-    .leftJoin(playerProfiles, eq(playerProfiles.playerId, players.id))
-    .where(and(like(servers.fingerprint, "aion2:%"), isNull(players.deletedAt)))
-    .all();
+  // Read in pages by player id: one query over every member (gear included) kept the event loop busy for 0.7 s, a page of 3000 for about 40 ms.
+  const readPage = (after: number) =>
+    db
+      .select({
+        pid: players.id,
+        gid: guilds.id,
+        slug: guilds.slug,
+        name: guilds.name,
+        serverId: guilds.serverId,
+        serverName: servers.displayName,
+        classId: playerProfiles.classId,
+        // The gear lists are the heavy column and only the stats view reads them; the member count alone (a player profile asks for it on
+        // every visit) must not drag every member's gear out of the database.
+        gearJson: options.stats ? playerProfiles.gearJson : sql<string | null>`null`,
+      })
+      .from(players)
+      .innerJoin(guilds, eq(players.guildId, guilds.id))
+      .innerJoin(servers, eq(guilds.serverId, servers.id))
+      .leftJoin(playerProfiles, eq(playerProfiles.playerId, players.id))
+      .where(and(gt(players.id, after), like(servers.fingerprint, "aion2:%"), isNull(players.deletedAt)))
+      .orderBy(asc(players.id))
+      .limit(3000)
+      .all();
 
   const counts = new Map<number, { slug: string; name: string; serverId: number; serverName: string; count: number; classes: Record<string, number>; levels: number[] }>();
-  let seen = 0;
-  for (const r of rows) {
-    if (++seen % 2000 === 0) {
-      yield;
-    }
-    const entry = counts.get(r.gid) ?? { slug: r.slug ?? "", name: r.name, serverId: r.serverId, serverName: r.serverName ?? "", count: 0, classes: {}, levels: [] };
-    entry.count += 1;
-    if (options.stats) {
-      const cls = r.classId ? AION2_CLASS_BY_ID[r.classId] : undefined;
-      if (cls) {
-        entry.classes[cls] = (entry.classes[cls] ?? 0) + 1;
+  for (let after = 0, page = readPage(after); page.length > 0; page = readPage(after)) {
+    yield;
+    after = page[page.length - 1]!.pid;
+    for (const r of page) {
+      const entry = counts.get(r.gid) ?? { slug: r.slug ?? "", name: r.name, serverId: r.serverId, serverName: r.serverName ?? "", count: 0, classes: {}, levels: [] };
+      entry.count += 1;
+      if (options.stats) {
+        const cls = r.classId ? AION2_CLASS_BY_ID[r.classId] : undefined;
+        if (cls) {
+          entry.classes[cls] = (entry.classes[cls] ?? 0) + 1;
+        }
+        const level = r.gearJson ? averageItemLevelOf(r.gearJson) : null;
+        if (level) {
+          entry.levels.push(level);
+        }
       }
-      const level = r.gearJson ? averageItemLevelOf(r.gearJson) : null;
-      if (level) {
-        entry.levels.push(level);
-      }
+      counts.set(r.gid, entry);
     }
-    counts.set(r.gid, entry);
   }
 
   return [...counts.values()]
