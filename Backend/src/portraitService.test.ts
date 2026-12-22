@@ -1,14 +1,8 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { openTestDb } from "./testDb.js";
 
-process.env.DATABASE_PATH = path.join(mkdtempSync(path.join(tmpdir(), "dpsmeter-portrait-test-")), "test.sqlite");
-const { migrate } = await import("drizzle-orm/better-sqlite3/migrator");
-const { db, sqlite } = await import("./db/client.js");
-migrate(db, { migrationsFolder: path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "drizzle") });
+const { db, sqlite } = await openTestDb();
 after(() => sqlite.close());
 
 const { pickCharacter, searchCharacter, downloadPortrait, fetchPortrait, isFresh, PortraitQueue, portraitUrlFor, RETRY_AFTER, CHARACTER_RETRY_AFTER, HOUR, DAY, fetchPlayer, pacedFetch, processPlayer, decodeCharacterId, isArenaEqualized, keepClientStats, searchUrlOf, fetchCharacterProfile } = await import("./portraitService.js");

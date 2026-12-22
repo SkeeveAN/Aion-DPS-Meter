@@ -3,16 +3,13 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { openTestDb } from "./testDb.js";
 
-process.env.DATABASE_PATH = path.join(mkdtempSync(path.join(tmpdir(), "dpsmeter-bosshp-")), "test.sqlite");
 process.env.UPLOAD_REVIEW = "on";
 process.env.ADMIN_TOKEN = "secret-token-for-the-test";
 process.env.CLIENT_UPDATE_ENFORCE = "off";
 
-const { migrate } = await import("drizzle-orm/better-sqlite3/migrator");
-const { db, sqlite } = await import("./db/client.js");
-migrate(db, { migrationsFolder: path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "drizzle") });
+const { db, sqlite } = await openTestDb();
 const { default: Fastify } = await import("fastify");
 const { uploadRoutes } = await import("./routes/uploads.js");
 const { encounterRoutes } = await import("./routes/encounters.js");

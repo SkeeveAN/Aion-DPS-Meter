@@ -1,15 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { openTestDb } from "./testDb.js";
 
 process.env.CLIENT_UPDATE_ENFORCE = "on";
-process.env.DATABASE_PATH = path.join(mkdtempSync(path.join(tmpdir(), "dpsmeter-policy-")), "test.sqlite");
-const { migrate } = await import("drizzle-orm/better-sqlite3/migrator");
-const { db, sqlite } = await import("./db/client.js");
-migrate(db, { migrationsFolder: path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "drizzle") });
+const { db, sqlite } = await openTestDb();
 
 const { judgeClient, parseVersion, compareVersions, loadReleases, OUTDATED_MESSAGE } = await import("./clientPolicy.js");
 const { uploadRoutes } = await import("./routes/uploads.js");

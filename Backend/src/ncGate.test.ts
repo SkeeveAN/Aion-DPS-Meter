@@ -1,18 +1,12 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { openTestDb } from "./testDb.js";
 
-process.env.DATABASE_PATH = path.join(mkdtempSync(path.join(tmpdir(), "dpsmeter-ncgate-")), "test.sqlite");
 process.env.UPLOAD_REVIEW = "off";
 process.env.CLIENT_UPDATE_ENFORCE = "off";
 process.env.NC_GATE = "on";
 
-const { migrate } = await import("drizzle-orm/better-sqlite3/migrator");
-const { db, sqlite } = await import("./db/client.js");
-migrate(db, { migrationsFolder: path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "drizzle") });
+const { db, sqlite } = await openTestDb();
 const { default: Fastify } = await import("fastify");
 const { uploadRoutes } = await import("./routes/uploads.js");
 const { uploads, encounters, players, playerNcMatch } = await import("./db/schema.js");
