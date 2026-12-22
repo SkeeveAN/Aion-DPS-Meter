@@ -2,6 +2,8 @@
 // text the server sends to crawlers (Backend/src/seo/pages.ts guidePage). Facts come from each project's own README or
 // website, checked 2026-11-06; a cell says "Not stated" when its source says nothing, never "No".
 //
+// The GitHub stars were read again on 2026-12-22 (Daevalog's repository no longer answers: kept as it was, to be checked).
+//
 // A cell is either a literal ("GPL-3.0", "59") or "$name", which stands for the translated text guide.c.name.
 
 export const GUIDE_ASOF = "2026-11-06";
@@ -15,7 +17,7 @@ const OURS = {
   name: "Aion DPS Meter",
   ours: true,
   cells: {
-    license: "MIT", stars: "6", usage: "$usageOurs", price: "$free", platform: "$windows", reads: "$passiveNpcap", driver: "$npcapSeparate",
+    license: "MIT", stars: "9", usage: "$usageOurs", price: "$free", platform: "$windows", reads: "$passiveNpcap", driver: "$npcapSeparate",
     regions: "$regionsOurs", overlay: "$overlayClick", skills: "$skillsOurs", cooldown: "$cooldownOurs", history: "$historyOurs",
     rankings: "$rankOurs", obs: "$yes", update: "$updateNoAdmin", languages: "10", rdps: "$rdpsOurs", extras: "$extrasOurs",
   },
@@ -33,7 +35,7 @@ const NOIA2 = {
 const ALETHEIA = {
   name: "aletheia", url: "https://github.com/p62003/aletheia_AION2_DPS_Meter",
   cells: {
-    license: "$licenseNotNamed", stars: "37", price: "$freeSponsor", platform: "$windows", reads: "$passiveNpcap", driver: "$npcap",
+    license: "$licenseNotNamed", stars: "36", price: "$freeSponsor", platform: "$windows", reads: "$passiveNpcap", driver: "$npcap",
     regions: "$regionsAletheia", overlay: "$overlayModes", skills: "$skillsAletheia", cooldown: "$na", history: "$historyAletheia",
     rankings: "$rankAletheia", obs: "$na", update: "$yes", languages: "3", rdps: "$na", extras: "$extrasAletheia",
   },
@@ -60,7 +62,7 @@ const AION2FLOW = {
 const A2TOOLS = {
   name: "A2Tools", url: "https://github.com/taengu/A2Tools-DPS-Meter",
   cells: {
-    license: "GPL-3.0", stars: "98", price: "$freeDonate", platform: "$windowsLinux", reads: "$passiveNpcap", driver: "$npcapCompat",
+    license: "GPL-3.0", stars: "104", price: "$freeDonate", platform: "$windowsLinux", reads: "$passiveNpcap", driver: "$npcapCompat",
     regions: "$regionsA2", overlay: "$yes", skills: "$skillsTimeline", cooldown: "$cooldownA2", history: "$yes",
     rankings: "$rankA2", obs: "$yes", update: "$yes", languages: "10", rdps: "$na", extras: "$extrasA2",
   },
