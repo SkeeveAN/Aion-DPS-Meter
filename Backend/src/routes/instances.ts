@@ -8,6 +8,7 @@ import { parseIdOrSlug } from "../seo/slug.js";
 import { parseGearRange } from "../gearFilter.js";
 import { WHOLE_FIGHT } from "../estimated.js";
 import { selectServer, serversWithEncountersForBossIds, statsForBossIds } from "./bosses.js";
+import { cached } from "../seo/cache.js";
 
 /** `?game=` is optional everywhere - absent means aion2, the only game served. */
 export function gameFromQuery(raw: string | undefined, reply: FastifyReply): Game | null {
@@ -118,7 +119,11 @@ export async function instanceRoutes(app: FastifyInstance) {
       return reply.status(404).send({ error: "instance_not_found" });
     }
     const mode = request.query.mode === undefined ? null : request.query.mode === "unknown" ? "" : request.query.mode;
-    return reply.send({ instance: { id: instance.id, slug: instance.slug, name: instance.name, nameEn: instance.nameEn, category: instance.category }, ...instanceStatistics(instance.id, null, mode, parseGearRange(request.query.gear)) });
+    // Up to a second of work per call and the same figures for everyone: kept for a minute (and rebuilt in the background after an upload, see seo/cache.ts).
+    const gear = parseGearRange(request.query.gear);
+    const json = cached(`instance:statistics:${instance.id}:${(mode ?? "-").slice(0, 40)}:${JSON.stringify(gear)}`, 60_000, () =>
+      JSON.stringify({ instance: { id: instance.id, slug: instance.slug, name: instance.name, nameEn: instance.nameEn, category: instance.category }, ...instanceStatistics(instance.id, null, mode, gear) }));
+    return reply.type("application/json; charset=utf-8").send(json);
   });
 
   // Best group iDPS / average kill time / run count across every one of this instance's real
@@ -197,17 +202,19 @@ export async function instanceRoutes(app: FastifyInstance) {
     }
     const limit = Math.min(Math.max(Number(request.query.limit ?? 8) || 8, 1), 50);
 
-    const rows = db
-      .select({ ...instanceColumns, runCount: count(encounters.id) })
-      .from(instances)
-      .innerJoin(bosses, eq(bosses.instanceId, instances.id))
-      .innerJoin(encounters, eq(encounters.bossId, bosses.id))
-      .where(and(eq(instances.game, game), ne(instances.name, UNASSIGNED_INSTANCE_NAME), eq(instances.hidden, false), WHOLE_FIGHT))
-      .groupBy(instances.id)
-      .orderBy(desc(count(encounters.id)))
-      .limit(limit)
-      .all();
-
-    return reply.send(rows);
+    const json = cached(`instances:top:${game}:${limit}`, 60_000, () =>
+      JSON.stringify(
+        db
+          .select({ ...instanceColumns, runCount: count(encounters.id) })
+          .from(instances)
+          .innerJoin(bosses, eq(bosses.instanceId, instances.id))
+          .innerJoin(encounters, eq(encounters.bossId, bosses.id))
+          .where(and(eq(instances.game, game), ne(instances.name, UNASSIGNED_INSTANCE_NAME), eq(instances.hidden, false), WHOLE_FIGHT))
+          .groupBy(instances.id)
+          .orderBy(desc(count(encounters.id)))
+          .limit(limit)
+          .all(),
+      ));
+    return reply.type("application/json; charset=utf-8").send(json);
   });
 }
