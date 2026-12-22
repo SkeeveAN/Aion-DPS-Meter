@@ -157,8 +157,8 @@ public sealed partial class AppCore
     // group's: the group scope has to keep showing them.
     internal readonly HashSet<string> _groupNames = new(StringComparer.Ordinal);
 
-    /// <summary>What the rows show: damage dealt, healing done, or damage taken (with deaths) -
-    /// the Mode menu, the compact overlay's badge or the mode hotkey go round the three.</summary>
+    /// <summary>What the rows show: damage dealt, healing done, damage taken (with deaths) or the two all-in-one views -
+    /// the Mode menu and the compact overlay's badge go round them.</summary>
     internal enum MeterMode { Damage, Heal, Taken, All, AllCompact }
 
     internal MeterMode _mode;

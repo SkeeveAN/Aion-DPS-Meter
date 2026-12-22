@@ -25,7 +25,7 @@ Contents: [Window and layout](#window-and-layout) · [Live meter](#live-meter) �
 
 - Every player of your group or raid: rank, class and faction icons, name, share bar, DPS, total damage and share. Filters: class, group, target; scope Self / Group / Alliance / Legion / Elyos / Asmodians. A **Mob/Boss** filter switches between overall DPS and per-target **iDPS** (damage ÷ time from first to last hit, pauses included); bosses are recognised from the game's own data and shown by name.
 - **PvE / PvP** switch. A wipe on a boss gets an entry of its own (a skull marks an attempt after which the boss went back to full health). In the 10-against-10 arena, rows are coloured by the game's team colour (Team RED / Team BLUE) and all twenty players show from the start.
-- **Five modes:** Damage, Heal, Damage taken, All in One, All in One Compact (heal and damage taken as a second line under the name). Switch with the mode chips on the live-meter page, by clicking the mode label of the overlay or with the mode hotkey (cycles all five).
+- **Five modes:** Damage, Heal, Damage taken, All in One, All in One Compact (heal and damage taken as a second line under the name). Switch with the mode chips on the live-meter page, or by clicking the mode label of the overlay.
 - **Three looks** (per overlay; the widget follows the overlay until you pick one): **Chips** (one click-through chip per player, default), **Compact** (one transparent panel with header, the fought boss and a dense line per player; takes clicks for drag/scale/open player unless *Click-through panel* is on) and **Own**.
 - **Own look:** you build the rows yourself from a template and keep your own list of modes (create, rename, delete; sort by Damage, DPS, Healing, Taken or Power). Template variables: RANK, NAME, CLASS, LEVEL, DAMAGE, DPS, PERCENT/SHARE, TAKEN, HEAL, POWER, DEATHS, FACTION; options in brackets (width, bold, size, long/short, alignment, no symbol), tab stops and line breaks, live preview, changes apply on Save. In Own the five standard modes do not apply – the hotkey cycles your own modes.
 - **Copy** puts a one-line chat ranking on the clipboard; **Copy All** gives a Discord markdown table. Pause discards (events during a pause are skipped for good); Clear empties the session.
@@ -50,7 +50,7 @@ Contents: [Window and layout](#window-and-layout) · [Live meter](#live-meter) �
 - **Boss cast bar:** the moment a boss starts a skill: name, a bar running down, whom it is aimed at (you in red). **AREA** marks a skill that hit several players; **LETHAL** means the highest hit you took from it is at least your current health. The meter learns each skill and remembers it.
 - **Boss HP bar** with fight time and HP check; **target of the target** (boss with picture and name, player with class emblem and name) with an optional healer bar (health, debuffs or buffs).
 - **Ludra guide:** names each attack of Eternal Ludra and what to do (Tail, Breath, Stomp, Orbs, Bingo, Pizza, Colors, Acid Rain …; five attacks are still unnamed), with a forecast of the attack before, the current one and the next three (countdown or HP-percent trigger). Only Ludra has a guide; the forecast comes from guide data, the game never announces the next skill. Mechanics of Ketu (Abyssal Forge) are named from a fork and not yet checked against own recordings.
-- **Boss enrage:** the 300-second timer from combat entry; the cast bar changes colour as the enrage phase nears.
+- **Boss enrage:** the timer per boss from the game's own table (most bosses 300 seconds, a few more or less, none for a boss that does not rage, such as Eternal Ludra on Easy); the cast bar changes colour as the enrage phase nears.
 - **Voice output:** a chosen Windows voice announces boss casts once each (with or without the skill name, at you, at everyone, lethal), also with the overlay off while AION is in front; per-instance overrides; example sentences to listen to. The audio output device for all sounds is selectable.
 - **PvP alert:** in the Abyss (lower, middle and upper Reshanta) a sound when the first enemy comes into view and a sound when an enemy targets you (both on by default, volume adjustable; a player alerts at most every 10 s, overall at most one sound per 3 s). Audio only, no visual alert.
 
@@ -99,7 +99,7 @@ Contents: [Window and layout](#window-and-layout) · [Live meter](#live-meter) �
 
 ## Hotkeys
 
-System-wide, changeable under Tools → Client → Hotkeys (needs Ctrl, Alt, Shift or Win). Exactly six exist:
+System-wide, changeable under Tools → Client → Hotkeys (needs Ctrl, Alt, Shift or Win). Six exist (a seventh, the upload of the network report, only while sharing it is switched on):
 
 | Default | Action |
 |---|---|

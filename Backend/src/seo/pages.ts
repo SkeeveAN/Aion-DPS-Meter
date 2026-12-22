@@ -283,7 +283,7 @@ export function featuresPage(): Page {
       <h2>Live damage and healing meter</h2>
       <p>Every player in your group or raid with name, total damage, DPS and a share bar; faction and class as icons. Filter by class, group or target. The Mob/Boss filter switches between overall DPS and true per-target iDPS, a PvE/PvP switch separates the two, and every wipe on a boss gets an entry of its own.</p>
       <h3>Five views</h3>
-      <p>Damage, Heal, Damage taken and two All in One views, switched by hotkey or click.</p>
+      <p>Damage, Heal, Damage taken and two All in One views, switched with one click.</p>
       <h3>Skill breakdown and DPS curve</h3>
       <p>Double-click a player to see every skill with hits, crit rate, total, min, max and average, split by target, plus a DPS curve over the whole fight. A rotation tab shows the skills on a timeline with the DPS behind them, the uptime of every effect and the stagger phases, and back, front, perfect, double and multi hits are counted per skill.</p>
       <h3>Copy to chat or Discord</h3>

@@ -263,27 +263,6 @@ internal sealed class MeterRowsService
         }
     }
 
-    /// <summary>The look "Own": the next mode of the player, round and round (the mode hotkey and the mode button of the overlay).</summary>
-    internal void NextOwnMode()
-    {
-        MeterSettings settings = MeterSettings.Load();
-        if (settings.OwnModes.Count < 2)
-        {
-            return;
-        }
-
-        int at = settings.OwnModes.FindIndex(m => m.Id == (OwnModeIn(settings)?.Id ?? ""));
-        settings.OwnModeId = settings.OwnModes[(at + 1) % settings.OwnModes.Count].Id;
-        if (!AppCore.Headless)
-        {
-            settings.Save();
-        }
-
-        ApplyOwnLook(settings);
-        _h.RefreshRows();
-        WidgetKind.RaiseMeterModeChanged();
-    }
-
     internal void RankRows()
     {
         // Live sorting alone left the list in the previous mode's order after a switch (PVE -> PVP kept the

@@ -248,26 +248,5 @@ public partial class AppCore
         }
     }
 
-    /// <summary>Damage, then heal, taken, all in one, all in one compact, then damage again.</summary>
-    internal void NextMode()
-    {
-        if (_ownLook)
-        {
-            MeterRows.NextOwnMode();
-            return;
-        }
-
-        NextStandardMode();
-    }
-
-    internal void NextStandardMode() => SetMode(_mode switch
-    {
-        MeterMode.Damage => MeterMode.Heal,
-        MeterMode.Heal => MeterMode.Taken,
-        MeterMode.Taken => MeterMode.All,
-        MeterMode.All => MeterMode.AllCompact,
-        _ => MeterMode.Damage,
-    });
-
 
 }
