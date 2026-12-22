@@ -47,3 +47,6 @@ Tools/translations/export/
 # Pictures of the Daevanion board comparison (name other players, own characters) - never commit
 Tools/aion2-dat/guide/board_compare/
 Tools/aion2-dat/guide/__pycache__/
+
+# napkin skill: per-project notes of the agent, not part of the repo
+.claude/napkin.md
