@@ -247,19 +247,7 @@ header .site-title a {
   font-weight: 700;
 }
 
-.game-card {
-  text-decoration: none;
-  color: inherit;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
 
-.category-heading {
-  margin: 18px 0 4px;
-  font-size: 14px;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
 
 /* Aion 2 class stand-in until real icons exist (see app.js classIcon). */
 .class-badge {
@@ -280,39 +268,12 @@ header .site-title a {
   vertical-align: top;
 }
 
-.mechanics-table tr.sev-wipe td:first-child {
-  border-left: 3px solid var(--color-danger);
-}
 
-.mechanics-table tr.sev-wipe-avoidable td:first-child {
-  border-left: 3px solid var(--color-warning);
-}
 
-.mechanics-table tr.sev-mechanic td:first-child {
-  border-left: 3px solid var(--color-info);
-}
 
-.trigger-badge,
-.severity-badge {
-  display: inline-block;
-  padding: 1px 6px;
-  border: 1px solid var(--color-border);
-  border-radius: 3px;
-  font-size: 12px;
-  white-space: nowrap;
-}
 
-.sev-wipe .severity-badge {
-  color: var(--color-danger);
-}
 
-.sev-wipe-avoidable .severity-badge {
-  color: var(--color-warning);
-}
 
-.sev-mechanic .severity-badge {
-  color: var(--color-info);
-}
 
 .mechanics-table details {
   margin-top: 4px;
@@ -341,10 +302,6 @@ header .site-title a {
   font-style: italic;
 }
 
-.game-card:hover {
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-card), 0 0 0 1px var(--glow-primary), 0 0 24px var(--glow-primary);
-}
 
 
 /* Appearance controls (theme + language) - grouped on the right of the header via this one auto
@@ -601,25 +558,7 @@ th {
   line-height: 1;
 }
 
-.btn-orange {
-  --btn-color-top: #ffd96a;
-  --btn-color-bottom: #ffb51b;
-  --btn-edge: #c77c00;
-  --btn-shadow: rgba(120, 70, 0, 0.38);
-  --btn-rim: rgba(255, 226, 168, 0.6);
-  --btn-glow: rgba(255, 181, 27, 0.55);
-  color: #111827;
-}
 
-.btn-blue {
-  --btn-color-top: #72c1ff;
-  --btn-color-bottom: #3196e8;
-  --btn-edge: #176bb3;
-  --btn-shadow: rgba(0, 55, 110, 0.4);
-  --btn-rim: rgba(173, 220, 255, 0.6);
-  --btn-glow: rgba(49, 150, 232, 0.55);
-  color: #08213d;
-}
 
 /* Floating glass card overlapping up into the hero photo's bottom edge (aiondps_claude_design_pack
    prototype comparison, index-3.html), replacing the plain stats-row strip below the hero. */
@@ -803,12 +742,6 @@ a.star-link:hover {
   font-variant-numeric: tabular-nums;
 }
 
-.star-note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
 
 .home-footer-social {
   display: flex;
@@ -943,27 +876,11 @@ a.star-link:hover {
 /* Homepage "recent activity" feed (see app.js buildRecentActivitySection) - a real table with a
    header row now, matching the leaderboard table next to it; base table/th/td rules already cover
    borders and header color, this just adds the feed-specific bits. */
-.activity-table {
-  font-size: 13px;
-}
 
-.activity-row a {
-  color: var(--color-primary);
-  text-decoration: none;
-}
 
-.activity-row a:hover {
-  text-decoration: underline;
-}
 
-.activity-time {
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
 
 /* The installer's SHA-256 and the VirusTotal report under the download button. */
-.download-copy { margin-left: 6px; padding: 2px 10px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 0.85em; cursor: pointer; }
-.download-copy:hover { border-color: var(--color-primary); }
 
 .download-meta {
   color: var(--color-text-muted);
@@ -1342,12 +1259,6 @@ a.star-link:hover {
   flex-shrink: 0;
 }
 
-.skill-icon {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-  border-radius: 3px;
-}
 
 h3 .icon-label {
   gap: 8px;
@@ -2751,11 +2662,6 @@ header .wordmark {
   font-size: 0.8em;
   margin: 0.5rem 0 0;
 }
-.profile-section > summary {
-  cursor: pointer;
-  font-weight: 600;
-  margin: 0.6rem 0 0.3rem;
-}
 
 .site-disclaimer {
   max-width: 900px;
@@ -2930,35 +2836,17 @@ body:has(.dl-page) .nav-download-link:hover,
 .hp-run-score span { font-size: 0.7rem; color: var(--color-text-muted); }
 
 /* ---- Participant page (one player in one fight): hero, key figures, ranked skill rows ---- */
-.pt-hero { display: flex; gap: 20px; align-items: center; padding: 22px; border-radius: 16px; border: 1px solid var(--color-border); background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 14%, var(--color-surface)), var(--color-surface) 60%); }
 .pt-emb { flex: none; width: 84px; height: 84px; border-radius: 50%; border: 3px solid var(--color-primary); background: #0b1218; display: grid; place-items: center; overflow: hidden; }
 .pt-emb img { width: 100%; height: 100%; object-fit: contain; }
-.pt-hero h2 { margin: 0; font-size: 30px; }
 .pt-sub { color: var(--color-text-muted); margin-top: 2px; }
 .pt-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .pt-tag { display: inline-flex; gap: 6px; align-items: center; padding: 3px 10px; border-radius: 99px; background: var(--color-surface2); border: 1px solid var(--color-border); font-size: 13px; }
 .pt-tag img { width: 16px; height: 16px; }
-.pt-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0 10px; }
-.pt-kpi { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 14px 16px; }
-.pt-kpi small { color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; }
-.pt-kpi b { display: block; font-size: 26px; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.pt-kpi b.accent { color: var(--color-primary); }
-.pt-kpi b.heal { color: var(--color-success); }
-.pt-h { display: flex; align-items: center; gap: 10px; font-size: 18px; margin: 26px 0 12px; }
-.pt-h::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--color-primary); }
-.pt-h.heal::before { background: var(--color-success); }
-.pt-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 14px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); margin-bottom: 8px; }
-.pt-row:hover { border-color: var(--color-primary); }
 .pt-ico { width: 44px; height: 44px; border-radius: 9px; border: 1px solid var(--color-border); background: var(--color-surface2); display: grid; place-items: center; overflow: hidden; color: var(--color-text-muted); font-weight: 700; font-size: 13px; }
 .pt-ico img { width: 100%; height: 100%; display: block; }
-.pt-name { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; }
-.pt-share, .pt-total { font-variant-numeric: tabular-nums; }
 .pt-bar { height: 8px; border-radius: 99px; background: var(--color-surface2); margin: 7px 0 5px; overflow: hidden; }
 .pt-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 55%, #ff6a3d)); }
 .pt-bar.heal i { background: linear-gradient(90deg, var(--color-success), color-mix(in srgb, var(--color-success) 60%, var(--color-info))); }
-.pt-meta { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--color-text-muted); }
-.pt-total { font-size: 18px; font-weight: 700; text-align: right; }
-@media (max-width: 600px) { .pt-hero { flex-direction: column; align-items: flex-start; } .pt-row { grid-template-columns: 44px minmax(0, 1fr); } .pt-total { grid-column: 1 / -1; text-align: left; } }
 
 /* ---- Comparisons (runs / players) ---- */
 .cmp-cta { margin: 4px 0 18px; }
@@ -3030,10 +2918,6 @@ button.cmp-mem { cursor: pointer; }
   .cmp-run-actions { justify-content: flex-start; }
   .cmp-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.pt-hero h2 a { color: inherit; text-decoration: none; }
-.pt-hero h2 a:hover { color: var(--color-primary); }
-.pt-hero h2 .profile-link { width: 26px; height: 26px; margin-left: 10px; }
-.pt-hero h2 .profile-link svg { width: 15px; height: 15px; }
 /* Participant page: player card on the left, skill tables on the right; both columns start with a heading row so the blocks line up. */
 .pt-lay { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 18px; align-items: start; }
 .pt-sidecol { position: sticky; top: 12px; }
@@ -3091,9 +2975,6 @@ button.cmp-mem { cursor: pointer; }
 .ip-tab:hover { border-color: var(--color-primary); }
 .ip-tab[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: #1a1205; font-weight: 700; }
 .ip-tab[aria-pressed="true"] small { color: #3a2a08; }
-.ip-seg { display: inline-flex; border: 1px solid var(--color-border); border-radius: 99px; overflow: hidden; margin: 0 0 16px; }
-.ip-seg button { font: inherit; background: transparent; color: var(--color-text); border: 0; padding: 7px 18px; cursor: pointer; }
-.ip-seg button[aria-pressed="true"] { background: var(--color-surface2); font-weight: 700; color: var(--color-primary); }
 .ip-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 @media (max-width: 1100px) { .ip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .ip-grid { grid-template-columns: 1fr; } }
@@ -3157,9 +3038,6 @@ button.cmp-mem { cursor: pointer; }
 .mode-chip:hover { border-color: var(--color-primary); }
 .mode-chip.active { background: var(--color-primary); border-color: var(--color-primary); color: #1a1205; font-weight: 700; }
 .mode-chip.active small { color: #3a2a08; }
-.ip-seg-step { margin-left: 10px; }
-.ip-seg a { font: inherit; background: transparent; color: var(--color-text); border: 0; padding: 7px 18px; text-decoration: none; display: inline-block; }
-.ip-seg a[aria-pressed="true"] { background: var(--color-surface2); font-weight: 700; color: var(--color-primary); }
 
 /* Feedback link in the header (left of the theme switch) and the /feedback form page. */
 .nav-feedback-link {
@@ -3494,7 +3372,7 @@ button.cmp-mem { cursor: pointer; }
    from the theme variables; text on the pictures stays light in both themes. Desktop positions are tuned for 1920px; below 1101px it is one column. */
 /* Features-Seite: Szenen im Seiten-Container (1872 px bei 1920), Farben der Seite über --color-*, Text auf Bildern bleibt hell in Dark UND Light */
 .fx-page{--fx-on:#f4f7fa;--fx-muted:#c3cdd6;--fx-accent:#ffba42}
-.fx-scene,.fx-hero{position:relative;overflow:hidden;isolation:isolate;border:1px solid var(--color-border);border-radius:var(--radius-card);margin-bottom:16px;color:var(--fx-on)}
+.fx-scene {position:relative;overflow:hidden;isolation:isolate;border:1px solid var(--color-border);border-radius:var(--radius-card);margin-bottom:16px;color:var(--fx-on)}
 .fx-bg{position:absolute;inset:0;overflow:hidden;z-index:0}.fx-bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 .fx-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,13,18,.9),rgba(9,13,18,.55) 50%,rgba(9,13,18,.3))}
 .fx-scene.flip .fx-bg::after{background:linear-gradient(270deg,rgba(9,13,18,.9),rgba(9,13,18,.55) 50%,rgba(9,13,18,.3))}
@@ -3512,15 +3390,7 @@ button.cmp-mem { cursor: pointer; }
  background:linear-gradient(135deg,#ffe2a0 0%,#ffba42 28%,#e8731c 62%,#7f3512 100%) border-box;
  transform:perspective(calc(var(--h) * 3.8)) rotateY(var(--a));
  box-shadow:0 0 0 1px rgba(0,0,0,.55),0 40px 70px -20px rgba(0,0,0,.8),0 0 70px -8px color-mix(in srgb,var(--tint) 55%,transparent)}
-.fx-scene .fx-win{--a:-16deg}.fx-scene.flip .fx-win{--a:16deg}.fx-hero .fx-win{--a:-16deg}
-.fx-stage .fx-win+.fx-win{margin-left:-70px;margin-top:70px}
-.fx-hero .fx-inner{padding-block:40px}
-.fx-hero .fx-win+.fx-win{margin-top:0;margin-left:-110px}
-.fx-hero h1{margin:0 0 14px;font-size:54px;line-height:1.03;letter-spacing:-.02em;color:var(--fx-on)}
-.fx-hero h1 span{color:var(--fx-accent)}
-.fx-hero .tag{margin:0 0 10px;font-size:20px;color:var(--fx-on)}
-.fx-hero .intro{margin:0;max-width:560px;color:var(--fx-muted)}
-.fx-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.fx-scene .fx-win{--a:-16deg}.fx-scene.flip .fx-win{--a:16deg}.fx-stage .fx-win+.fx-win{margin-left:-70px;margin-top:70px}
 .fx-jump{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px 16px;margin-bottom:16px;background:color-mix(in srgb,var(--color-background) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--color-border)}
 .fx-jump a{color:var(--color-text-muted);text-decoration:none;font-size:13px;padding:5px 11px;border:1px solid var(--color-border);border-radius:7px;background:var(--color-surface)}
 .fx-jump a:hover,.fx-jump a.on{border-color:var(--color-primary);color:var(--color-primary)}
@@ -3538,12 +3408,11 @@ button.cmp-mem { cursor: pointer; }
  .fx-bg::after,.fx-scene.flip .fx-bg::after{background:linear-gradient(180deg,rgba(9,13,18,.82),rgba(9,13,18,.64) 55%,rgba(9,13,18,.82))}
  .fx-win{height:auto;width:min(100%,var(--w));--pw:min(88vw,var(--w))}
  .fx-stage{flex-direction:column;gap:0}
- .fx-stage .fx-win+.fx-win,.fx-hero .fx-win+.fx-win{margin:-24px 0 0}
- .fx-hero h1{font-size:38px}
- .fx-jump{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;-webkit-overflow-scrolling:touch}.fx-jump a{white-space:nowrap;flex:none}
+ .fx-stage .fx-win+.fx-win {margin:-24px 0 0}
+  .fx-jump{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;-webkit-overflow-scrolling:touch}.fx-jump a{white-space:nowrap;flex:none}
  .fx-mores{grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:600px){.fx-copy h2{font-size:26px}.fx-hero h1{font-size:34px}.fx-inner,.fx-scene.flip .fx-inner{padding:24px 16px}}
+@media(max-width:600px){.fx-copy h2{font-size:26px}.fx-inner,.fx-scene.flip .fx-inner{padding:24px 16px}}
 /* alle Szenen exakt gleich hoch (Desktop) */
 @media(min-width:1101px){.fx-scene{height:560px}.fx-scene .fx-inner{height:100%;padding-block:32px}.fx-copy li{font-size:15.5px}.fx-copy h2{font-size:40px}}
 
@@ -3662,7 +3531,6 @@ button.cmp-mem { cursor: pointer; }
 .home-banner-bg{position:absolute;inset:0;z-index:-1;background:#0b1117}
 .home-banner-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(9,13,18,.9),rgba(9,13,18,.6) 45%,rgba(9,13,18,.3))}
 .home-banner-copy{padding-left:50px}
-.home-banner-eyebrow{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#ffba42}
 .home-banner h1{margin:0 0 10px;font-size:38px;line-height:1.05;letter-spacing:-.02em;color:#f4f7fa}
 .home-banner h1 span{color:#ffba42}
 .home-banner-tag{margin:0 0 8px;font-size:17px;color:#f4f7fa}
@@ -3696,7 +3564,6 @@ button.cmp-mem { cursor: pointer; }
 /* Quiet dark-glass buttons for the banner's three areas: no loud colour, the banner art and the gold download stay the accent. */
 .btn.btn-ghost{min-height:48px;padding:0 24px;border:1px solid rgba(255,255,255,.2);border-radius:8px;font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:#e8eef5;
  background:rgba(10,18,28,.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none;text-shadow:none;transition:border-color .15s,background .15s,color .15s,transform .12s}
-.btn.btn-ghost-main{border-color:rgba(255,186,66,.6);color:#ffd98a}
 .btn.btn-ghost:hover{background:rgba(24,38,56,.92);border-color:rgba(255,186,66,.85);color:#fff;transform:translateY(-1px);filter:none;box-shadow:none}
 .btn.btn-ghost:active{transform:translateY(1px)}
 /* Header download: same calm gold as the footer button, just smaller. */
@@ -4215,7 +4082,6 @@ button.cmp-mem { cursor: pointer; }
 .td-head { display: flex; gap: 18px; align-items: center; margin-bottom: 12px; }
 .td-head h3 { margin: 0 0 4px; }
 .td-head p { margin: 2px 0; }
-.td-banner { width: 96px; height: 96px; object-fit: contain; flex: none; border-radius: 8px; }
 .td-badge { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; vertical-align: middle; border: 1px solid var(--color-border); }
 .td-badge--live { background: #1f7a3d; border-color: #1f7a3d; color: #fff; }
 .td-badge--upcoming { background: #8a6d1a; border-color: #8a6d1a; color: #fff; }
