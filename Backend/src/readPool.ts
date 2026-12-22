@@ -118,6 +118,9 @@ export function startReadPool(app: FastifyInstance, size: number): { close: () =
       }
       return undefined; // the thread ended under the request: the main thread answers it
     }
+    if (answer.headers["x-read-fallback"]) {
+      return undefined;
+    }
     for (const [k, v] of Object.entries(answer.headers)) {
       if (v !== undefined && !DROP_HEADERS.has(k)) {
         reply.header(k, v);

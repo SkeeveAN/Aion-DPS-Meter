@@ -57,7 +57,10 @@ export function ensureGuild(name: string, serverId: number): number {
   if (found) {
     return found.id;
   }
-  return Number(db.insert(guilds).values({ name: trimmed, nameNormalized: norm, serverId }).run().lastInsertRowid);
+  const id = Number(db.insert(guilds).values({ name: trimmed, nameNormalized: norm, serverId }).run().lastInsertRowid);
+  // The link is made right away: the read threads cannot write, and the lists they build need every legion to have one.
+  assignGuildSlugs();
+  return id;
 }
 
 /**

@@ -20,6 +20,14 @@ const app = Fastify({ logger: false, trustProxy: true });
 for (const routes of [instanceRoutes, bossRoutes, encounterRoutes, playerRoutes, compareRoutes, buildStatsRoutes, serverRoutes, serverCatalogRoutes, statsRoutes, siteStatsRoutes, guildRoutes]) {
   await app.register(routes);
 }
+// Some read routes fill in a missing value the first time they are asked (a legion's link, a player's link, the chain counts of a fight): the write fails on this
+// read-only connection. That answer is not given to the visitor; the main thread, which may write, runs the route instead (readPool.ts).
+app.setErrorHandler((err, _request, reply) => {
+  if (/readonly database/i.test(String((err as Error).message))) {
+    return reply.status(599).header("x-read-fallback", "1").send("");
+  }
+  return reply.send(err);
+});
 await app.ready();
 
 port.on("message", async (msg: { type: "get"; id: number; url: string; headers: Record<string, string>; ip: string } | { type: "clear" }) => {

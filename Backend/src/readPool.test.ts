@@ -15,6 +15,11 @@ for (let i = 0; i < 3; i++) {
   linkPlayerGuild(id);
 }
 
+// A legion without a link (older data): the thread cannot write it, so its first answer comes from the main thread, which does.
+const lone = Number(db.insert(players).values({ name: "Neu", nameNormalized: "neu", serverId, guild: "Frisch", slug: "neu" }).run().lastInsertRowid);
+linkPlayerGuild(lone);
+sqlite.prepare("update guilds set slug = null where name = 'Frisch'").run();
+
 const app = Fastify();
 const pool = startReadPool(app, 1);
 await app.register(guildRoutes);
@@ -42,12 +47,14 @@ test("only the heavy pure-read routes go to a read thread", () => {
 });
 
 test("a read thread answers like the main thread, a route outside the list stays in the main thread", async () => {
-  const direct = JSON.parse((await Fastify().register(guildRoutes).inject({ url: "/api/guilds" })).payload);
+  const first = await app.inject({ url: "/api/guilds", headers: { "accept-encoding": "identity" } });
+  assert.equal(first.statusCode, 200);
+  assert.equal(first.headers["x-read-thread"], undefined, "the main thread answers while a legion has no link");
+  assert.ok(JSON.parse(first.payload).some((g: { name: string }) => g.name === "Frisch"));
   await ready();
   const viaThread = await app.inject({ url: "/api/guilds", headers: { "accept-encoding": "identity" } });
   assert.equal(viaThread.statusCode, 200);
-  assert.deepEqual(JSON.parse(viaThread.payload), direct);
-  assert.equal(direct[0].memberCount, 3);
+  assert.deepEqual(JSON.parse(viaThread.payload), JSON.parse(first.payload));
   assert.equal((await app.inject({ url: "/api/servers" })).headers["x-read-thread"], undefined);
   assert.equal((await app.inject({ url: "/api/guilds", headers: { "if-none-match": String(viaThread.headers.etag) } })).statusCode, 304);
 });
