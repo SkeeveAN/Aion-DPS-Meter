@@ -9,6 +9,14 @@
      "Backend"
     ],
     "date": "2026-12-22"
+   },
+   {
+    "text": "Backend: three read threads answer the heavy read routes (legions, statistics, leaderboards, player lists) with their own read-only database connection, so a slow query no longer stops the whole site (18 heavy requests at once: fast pages waited 2.2 s before, 10 ms now); a line is written when the server stood still for 200 ms; the disk comments are updated to the current server",
+    "areas": [
+     "Backend",
+     "Database"
+    ],
+    "date": "2026-12-22"
    }
   ]
  },
