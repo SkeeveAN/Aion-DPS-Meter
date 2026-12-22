@@ -1288,5 +1288,9 @@
  "Backend: uploads, the NC side, the background runs and every route that writes run in a thread of their own with its own port (nginx sends them there and falls back to the main port), so a slow upload or NC run no longer stops the pages, and the other way round": {
   "en": "Uploads run in a thread of their own, so they no longer slow down the pages",
   "de": "Uploads laufen in einem eigenen Thread und bremsen die Seiten nicht mehr"
+ },
+ "Backend: the pages that are rendered from the database (statistics, bosses, players, legions), the sitemap and the preview pictures are built in the read threads too (the statistics page of a dungeon held the whole site for 1.4 s)": {
+  "en": "Statistics, boss, player and legion pages no longer hold up the rest of the site",
+  "de": "Statistik-, Boss-, Spieler- und Legionsseiten halten den Rest der Seite nicht mehr auf"
  }
 }
