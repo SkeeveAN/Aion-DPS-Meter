@@ -1,7 +1,7 @@
 [
  {
   "version": "Unreleased",
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "items": [
    {
     "text": "Server names in Traditional Chinese (zh-TW) from NC Taiwan's server list for ten servers (Tahavatha, Kasaka, Israphel, Ludra, Zikel, Siel, Nezekan, Vaizel, Ariel, Azphel), site and client; the other servers keep the English name",
@@ -25,6 +25,59 @@
      "Client"
     ],
     "date": "2026-12-21"
+   },
+   {
+    "text": "Brawler on the legion page (class bars and legend) and in the name lookup of the crowd resolver, which now uses the one class table of the backend",
+    "areas": [
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-22"
+   },
+   {
+    "text": "Docs: no hotkey for the meter mode (it never existed: the dead mode-cycling methods removed, FEATURES.md, llms-full and the crawler page corrected); enrage timer per boss, seventh hotkey (network report) named",
+    "areas": [
+     "Client",
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-22"
+   },
+   {
+    "text": "FEATURES.md and llms-full: Alt mode and designer button, deaths and activity chips, window memory, audio restart, weekly event missions, read-aloud timetable",
+    "areas": [
+     "Website"
+    ],
+    "date": "2026-12-22"
+   },
+   {
+    "text": "FEATURES.md and llms-full: the offered template variables as the client lists them",
+    "areas": [
+     "Website"
+    ],
+    "date": "2026-12-22"
+   },
+   {
+    "text": "Website texts: over 40,000 fights, 11 looks, ten languages and the Lower and Outer Abyss in the crawler pages, the checklist text names the event missions and the all-characters view (ten languages); frontend comments corrected",
+    "areas": [
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-22"
+   },
+   {
+    "text": "Guide comparison: the GitHub stars read again (ours 9, aletheia 36, A2Tools 104)",
+    "areas": [
+     "Website"
+    ],
+    "date": "2026-12-22"
+   },
+   {
+    "text": "Sitemap: privacy, terms and feedback pages listed",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-22"
    }
   ]
  },

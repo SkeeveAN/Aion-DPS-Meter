@@ -1228,5 +1228,33 @@
  "Login list no longer lost: the first frame of a connection (the 0x2024 greeting) is known to the stream synchronisation, so a capture that starts with it begins at that frame and no longer locks onto random bytes of the first compressed bundle, which cost the character list (a new character such as the Brawler stayed out of the checklist until the next login)": {
   "en": "The character list of the login is no longer lost at the start of a connection",
   "de": "Die Charakterliste beim Einloggen geht am Verbindungsanfang nicht mehr verloren"
+ },
+ "Brawler on the legion page (class bars and legend) and in the name lookup of the crowd resolver, which now uses the one class table of the backend": {
+  "en": "Brawler on the legion page and in the player name lookup",
+  "de": "Faustkämpfer auf der Legionsseite und in der Spielernamen-Auflösung"
+ },
+ "Docs: no hotkey for the meter mode (it never existed: the dead mode-cycling methods removed, FEATURES.md, llms-full and the crawler page corrected); enrage timer per boss, seventh hotkey (network report) named": {
+  "en": "Feature list corrected: no mode hotkey, enrage timer per boss",
+  "de": "Funktionsliste korrigiert: kein Modus-Hotkey, Wut-Timer je Boss"
+ },
+ "FEATURES.md and llms-full: Alt mode and designer button, deaths and activity chips, window memory, audio restart, weekly event missions, read-aloud timetable": {
+  "en": "Feature list brought up to date (Alt mode, deaths and activity, audio restart and more)",
+  "de": "Funktionsliste aktualisiert (Alt-Modus, Tode und Aktivität, Audio-Neustart und mehr)"
+ },
+ "FEATURES.md and llms-full: the offered template variables as the client lists them": {
+  "en": "Template variables listed as in the client",
+  "de": "Vorlagen-Variablen wie im Client aufgelistet"
+ },
+ "Website texts: over 40,000 fights, 11 looks, ten languages and the Lower and Outer Abyss in the crawler pages, the checklist text names the event missions and the all-characters view (ten languages); frontend comments corrected": {
+  "en": "Website texts updated: over 40,000 fights, 11 looks, checklist text",
+  "de": "Webseitentexte aktualisiert: über 40.000 Kämpfe, 11 Looks, Checklisten-Text"
+ },
+ "Guide comparison: the GitHub stars read again (ours 9, aletheia 36, A2Tools 104)": {
+  "en": "Comparison table: GitHub stars updated",
+  "de": "Vergleichstabelle: GitHub-Sterne aktualisiert"
+ },
+ "Sitemap: privacy, terms and feedback pages listed": {
+  "en": "Sitemap now lists the privacy, terms and feedback pages",
+  "de": "Sitemap listet jetzt Datenschutz, Nutzungsbedingungen und Feedback"
  }
 }
