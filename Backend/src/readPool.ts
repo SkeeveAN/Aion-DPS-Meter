@@ -10,6 +10,9 @@ const FORWARDED = [
   /^\/api\/(guilds|bosses|encounters|participants|activity|compare|build-stats\/)/,
   /^\/api\/instances\/(top|[^/]+\/statistics)$/,
   /^\/api\/stats\/(summary|daily|overview)$/,
+  // the pages of the site that are rendered from the database (the shells with a fixed text stay here), the sitemap and the preview pictures
+  /^\/(aion2|instances|bosses|players|legions|guilds|compare|encounters|search)(\/|$)/,
+  /^\/(sitemap\.xml|og\/.+)$/,
   /^\/api\/players\/(top|search|(?!nc-)[^/]+|[^/]+\/(bosses|build-compare))$/,
 ];
 export const isForwarded = (url: string): boolean => {

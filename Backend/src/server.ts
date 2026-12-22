@@ -39,7 +39,7 @@ import { downloadRoutes } from "./routes/downloads.js";
 import { guildRoutes } from "./routes/guilds.js";
 import { devFeatureLayoutRoutes } from "./routes/devFeatureLayout.js";
 import { seoRoutes } from "./routes/seo.js";
-import { pageRoutes, sendNotFound } from "./routes/pages.js";
+import { notFoundHandler, pageRoutes } from "./routes/pages.js";
 import { startReadPool } from "./readPool.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -189,18 +189,7 @@ export async function buildServer(role: "main" | "ingest" = "main") {
 
   // A wrong address must answer 404 with a real page, never 200 with an empty app shell - crawlers
   // would otherwise index every typo as a page. API callers keep getting JSON.
-  app.setNotFoundHandler((request, reply) => {
-    if (request.url.startsWith("/api/")) {
-      return reply.status(404).send({ error: "not_found" });
-    }
-    // /changelog/ and /bosses/<boss>/ are the same page as without the slash; send crawlers and
-    // old links there instead of a 404 (an unknown path then still ends in the real 404 page).
-    const [urlPath, query] = request.url.split("?", 2);
-    if ((request.method === "GET" || request.method === "HEAD") && urlPath.length > 1 && urlPath.endsWith("/") && !urlPath.endsWith("//")) {
-      return reply.redirect(`${urlPath.replace(/\/+$/, "")}${query ? `?${query}` : ""}`, 301);
-    }
-    return sendNotFound(request, reply);
-  });
+  app.setNotFoundHandler(notFoundHandler);
 
   return app;
 }

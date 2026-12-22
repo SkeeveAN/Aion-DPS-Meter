@@ -304,3 +304,17 @@ export async function pageRoutes(app: FastifyInstance) {
     }),
   );
 }
+
+/** A wrong address answers 404 with a real page, never 200 with an empty app shell - crawlers would otherwise index every typo as a page. API callers keep getting JSON. */
+export function notFoundHandler(request: FastifyRequest, reply: FastifyReply): FastifyReply {
+  if (request.url.startsWith("/api/")) {
+    return reply.status(404).send({ error: "not_found" });
+  }
+  // /changelog/ and /bosses/<boss>/ are the same page as without the slash; send crawlers and
+  // old links there instead of a 404 (an unknown path then still ends in the real 404 page).
+  const [urlPath, query] = request.url.split("?", 2);
+  if ((request.method === "GET" || request.method === "HEAD") && urlPath.length > 1 && urlPath.endsWith("/") && !urlPath.endsWith("//")) {
+    return reply.redirect(`${urlPath.replace(/\/+$/, "")}${query ? `?${query}` : ""}`, 301);
+  }
+  return sendNotFound(request, reply);
+}
