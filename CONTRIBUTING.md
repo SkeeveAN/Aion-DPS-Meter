@@ -12,7 +12,7 @@ Thanks for helping! The meter is a passive packet reader for AION 2: it never to
 
 ## Building
 
-See [Building from source](README.md#building-from-source) (`dotnet build` in `Client`). The client is C# / WPF on .NET; run `dotnet run -- selftest` in `Client` before you open a pull request.
+See [Building from source](README.md#building-from-source). The client is C# / WPF on .NET 10 (Windows only): `dotnet build` and `dotnet run -- selftest` in `Client`. The backend (`Backend/`, TypeScript, pnpm): `pnpm install`, `npx tsc --noEmit`, `pnpm test`. `Tools/run-all-tests.sh` runs everything in one go (backend tests in three time zones, gear calculator check, client build and self-test); run it before you open a pull request.
 
 ## Pull requests
 

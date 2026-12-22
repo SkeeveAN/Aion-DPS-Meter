@@ -11,7 +11,7 @@ public sealed class Rule
 
 public sealed class Settings
 {
-    public static readonly string[] Classes = { "Gladiator", "Templar", "Ranger", "Assassin", "Spiritmaster", "Sorcerer", "Cleric", "Chanter" };
+    public static readonly string[] Classes = { "Gladiator", "Templar", "Ranger", "Assassin", "Spiritmaster", "Sorcerer", "Cleric", "Chanter", "Brawler" };
 
     public string Link { get; set; } = "";
     public Dictionary<string, Rule> Rules { get; set; } = new();

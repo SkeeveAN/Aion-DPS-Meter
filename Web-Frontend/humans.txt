@@ -8,7 +8,7 @@ Stacy: ideas and code from her fork of the meter (MIT)
 The players who test, report problems and send recordings
 
 /* SITE */
-Last update: 2026/12/09
+Last update: 2026/12/22
 Standards: HTML5, CSS3, JavaScript (no framework)
 Server: Node.js, Fastify, SQLite
 Client: .NET 10 (WPF), Npcap

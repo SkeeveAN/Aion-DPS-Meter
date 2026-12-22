@@ -14,7 +14,7 @@ Der Client bringt einen vollständigen Grunddatensatz mit (`Client/assets`) und 
 ## Eine Änderung ausliefern
 
 1. Die Dateien unter `Client/assets/aion2/...` (oder `i18n`) ändern bzw. hinzufügen, committen, pushen.
-2. `ssh alfahosting dpsmeter_install` – der Server kennt die neue Liste nach spätestens 30 s, die Clients holen sie innerhalb von zwei Stunden.
+2. `ssh alfahosting dpsmeter_install` – der Server kennt die neue Liste nach dem Neustart durch `dpsmeter_install` sofort (sonst nach spätestens 10 Minuten), die Clients holen sie innerhalb von zwei Stunden.
 3. Der Webseiten-Changelog bekommt wie immer seinen Eintrag.
 
 **Neue Karte**: Eintrag in `aion2/maps/maps.json` (`title`, optional `names` je Sprache, `table`, `tile`, `grid`, `scale`, `offsetX/Y`, optional `openZones` mit den Zonen-IDs der Karte), Kacheln unter `aion2/maps/<key>/`, Spawns in `aion2/pets/spawns.json`, Regionen in `aion2/pets/regions.json`. Die Karte erscheint in der Haustier-Einstellung als eigene Gruppe, der Name kommt aus `names`/`title`.

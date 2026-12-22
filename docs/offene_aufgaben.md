@@ -1,6 +1,6 @@
 # Offene Aufgaben und Vorhaben
 
-Stand 23.10.2026 (abgeglichen am Abend, siehe 0b). Gesammelt aus der Login-Dump-Analyse, den Fenster-Aufnahmen und den Wünschen des Projektleiters. Die Erkenntnisse zu den einzelnen Frames stehen in [protocol/](protocol/) (Einstieg: [protocol/opcode-katalog.md](protocol/opcode-katalog.md)). **Nichts davon ist gebaut oder veröffentlicht, solange hier nicht "umgesetzt" steht.** Releases macht der Projektleiter selbst frei; gebündelt, nicht einzeln.
+**Historischer Stand 23.10.2026, nicht mehr gepflegt: die Punkte unten sind längst released (aktuell 2.13.8), die Liste ist keine Quelle für den heutigen Stand.** Stand 23.10.2026 (abgeglichen am Abend, siehe 0b). Gesammelt aus der Login-Dump-Analyse, den Fenster-Aufnahmen und den Wünschen des Projektleiters. Die Erkenntnisse zu den einzelnen Frames stehen in [protocol/](protocol/) (Einstieg: [protocol/opcode-katalog.md](protocol/opcode-katalog.md)). **Nichts davon ist gebaut oder veröffentlicht, solange hier nicht "umgesetzt" steht.** Releases macht der Projektleiter selbst frei; gebündelt, nicht einzeln.
 
 ## 0. Gesammelter Stand für das nächste Release (lokal gebaut, nicht committet)
 
