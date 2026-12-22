@@ -66,7 +66,7 @@ version plus récente existe et peut être désactivée ; voir [Mises à jour](#
 
 ### L'interface 2.0 : tableau de bord, widgets et concepteur d'overlays
 
-Le programme s'ouvre dans une seule fenêtre avec les onglets **Tableau de bord**, **Combat & analyse** et **Personnage**, et les outils regroupés sous **Outils** (Monde, Combat & streaming et **Client** pour les réglages du programme lui-même). Planification (Liste de contrôle, Stats principales, Calculateur de stats) se trouve dans l'onglet Personnage. Chaque page d'outil a un onglet **Affichage** et un onglet **Configuration**. Le **tableau de bord** est un plateau que vous disposez vous-même : déplacez un widget par son titre, redimensionnez-le par le coin, retirez-le avec la croix et remettez-le avec le plus ; la checklist, les boss mondiaux, les chiffres clés, le dernier combat de boss, la mise à jour, les annonces et les Twitch Drops sont des widgets, et chaque page de l'application peut en devenir un. Vous pouvez garder plusieurs tableaux de bord. Chaque widget peut aussi se poser sur le jeu comme overlay.
+Le programme s'ouvre dans une seule fenêtre avec les onglets **Tableau de bord**, **Combat & analyse** et **Personnage**, et les outils regroupés sous **Outils** (Monde, Combat & streaming et **Client** pour les réglages du programme lui-même). Planification (Liste de contrôle, Points de la semaine, Stats principales, Calculateur de stats) se trouve dans l'onglet Personnage. Chaque page d'outil a un onglet **Affichage** et un onglet **Configuration**. Le **tableau de bord** est un plateau que vous disposez vous-même : déplacez un widget par son titre, redimensionnez-le par le coin, retirez-le avec la croix et remettez-le avec le plus ; la checklist, les boss mondiaux, les chiffres clés, le dernier combat de boss, la mise à jour, les annonces et les Twitch Drops sont des widgets, et chaque page de l'application peut en devenir un. Vous pouvez garder plusieurs tableaux de bord. Chaque widget peut aussi se poser sur le jeu comme overlay.
 
 Appuyez sur **Ctrl+Alt+D** pour ouvrir le **concepteur d'overlays** : il assombrit l'écran et vous laisse glisser, redimensionner et ancrer chaque overlay et chaque widget (commutateurs de grille et d'ancrage dans sa barre), et un engrenage sur chaque overlay ouvre sa couleur de fond, son opacité de fond et son opacité de texte. **Échap** le quitte.
 
@@ -150,7 +150,7 @@ récolte que vous avez activés — herbes, minerais, bois, gemmes et plus — s
 que votre propre faction peut utiliser est listé, et la dernière position connue reste sur la carte tant que le
 jeu est fermé. Les réglages des pets listent chaque région de Verteron, d'Altgard et de l'Abysse avec ses pets et
 votre propre niveau de pet, plus un onglet **Rares** pour les pets ayant peu de points d'apparition. Des flèches
-au bord indiquent le pet ou la ressource la plus proche. Dans un donjon ou une instance de groupe, la carte bascule sur cette instance (25 cartes tirées des images du jeu, pour les instances qui ont des monstres pets) et montre ses monstres pets.
+au bord indiquent le pet ou la ressource la plus proche. Dans un donjon ou une instance de groupe, la carte bascule sur cette instance (26 cartes tirées des images du jeu, pour les instances qui ont des monstres pets) et montre ses monstres pets.
 
 <p align="center">
   <img src="Web-Frontend/images/features/map@2x.webp" width="520" alt="La carte interactive avec points d'apparition de pets et liste des pets">
@@ -195,7 +195,7 @@ Voyez ce qu'un changement de stats donne sur vos dégâts avant de remplacer une
 
 ### Rapport réseau
 
-Sous **Outils → Réseau** : **Enregistrer le rapport** écrit les 15 dernières minutes de votre connexion (ping, gigue, pertes de paquets, temps de réponse du routeur, d'internet et du serveur de jeu, coupures et leur cause, type d'adaptateur) dans un fichier JSON formaté nommé `aiondps_VERSION_DATE_HEURE.json`, à l'endroit de votre choix ; **Envoyer le rapport** transmet le même rapport au développeur. Il ne contient aucune adresse IP de votre part ni aucun nom (ni du PC, du compte Windows, d'un adaptateur, d'un personnage ou d'une légion) ; avant l'envoi, une fenêtre liste ce qu'il contient et ce qu'il ne contient pas. L'idée d'un rapport de diagnostic enregistré vient du diagnostic d'environnement du meter Aletheia.
+Sous **Outils → Combat & streaming → Analyse réseau** : **Enregistrer le rapport** écrit les 15 dernières minutes de votre connexion (ping, gigue, pertes de paquets, temps de réponse du routeur, d'internet et du serveur de jeu, coupures et leur cause, type d'adaptateur) dans un fichier JSON formaté nommé `aiondps_VERSION_DATE_HEURE.json`, à l'endroit de votre choix ; **Envoyer le rapport** transmet le même rapport au développeur. Il ne contient aucune adresse IP de votre part ni aucun nom (ni du PC, du compte Windows, d'un adaptateur, d'un personnage ou d'une légion) ; avant l'envoi, une fenêtre liste ce qu'il contient et ce qu'il ne contient pas. L'idée d'un rapport de diagnostic enregistré vient du diagnostic d'environnement du meter Aletheia.
 
 ### Overlay de combat
 
@@ -229,7 +229,7 @@ La liste complète et vérifiée de toutes les fonctions se trouve dans [FEATURE
 
 ### Butin, attributs et checklist quotidienne
 
-Ce sont des outils sous **Outils**. L'outil **Butin** montre ce que tu ramasses au sol, par session et par carte, sous forme de page et d'overlay. L'outil **Attributs** montre l'anneau des attributs avec tes points, ce que fait chaque attribut et chaque valeur de Seigneur (0,1 % par point), tous les bonus additionnés, et un onglet de statistiques qui explique chaque statistique avec sa part venant de l'anneau. La **checklist** garde tes tâches quotidiennes et hebdomadaires, lit dans le jeu les quêtes quotidiennes obligatoires et l'achat hebdomadaire d'énergie d'Odyle, et laisse le reste à cocher à la main. Chaque outil mémorise sa propre largeur et sa propre hauteur.
+Ce sont des outils sous **Outils**. L'outil **Butin** montre ce que tu ramasses au sol, par session et par carte, sous forme de page et d'overlay. L'outil **Stats principales** montre l'anneau des attributs avec tes points, ce que fait chaque attribut et chaque valeur de Seigneur (0,1 % par point), tous les bonus additionnés, et un onglet de statistiques qui explique chaque statistique avec sa part venant de l'anneau. La **checklist** garde tes tâches quotidiennes et hebdomadaires, lit dans le jeu les quêtes quotidiennes obligatoires et l'achat hebdomadaire d'énergie d'Odyle, et laisse le reste à cocher à la main. Chaque outil mémorise sa propre largeur et sa propre hauteur.
 
 ### Calculateur de craft
 

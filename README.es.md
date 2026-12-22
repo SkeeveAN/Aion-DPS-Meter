@@ -64,7 +64,7 @@ una versión más reciente y se puede desactivar; ver [Actualizaciones](#actuali
 
 ### La interfaz 2.0: panel, widgets y diseñador de overlays
 
-El programa se abre como una sola ventana con las pestañas **Panel**, **Combate y análisis** y **Personaje**, y las herramientas agrupadas en **Herramientas** (Mundo, Combate y streaming y **Cliente** para los ajustes del propio programa). Planificación (Lista de control, Atributos principales, Calculadora de stats) está en la pestaña Personaje. Cada página de herramienta tiene una pestaña **Vista** y una pestaña **Configuración**. El **panel** es un tablero que organizas tú mismo: mueve un widget por su título, cambia su tamaño por la esquina, quítalo con la cruz y vuelve a ponerlo con el más; la lista de tareas, los jefes mundiales, las cifras clave, el último combate contra un jefe, la actualización, los anuncios y los Twitch Drops son widgets, y cada página de la aplicación puede convertirse en uno. Puedes tener varios paneles. Cada widget también puede colocarse sobre el juego como overlay.
+El programa se abre como una sola ventana con las pestañas **Panel**, **Combate y análisis** y **Personaje**, y las herramientas agrupadas en **Herramientas** (Mundo, Combate y streaming y **Cliente** para los ajustes del propio programa). Planificación (Lista de control, Puntos semanales, Atributos principales, Calculadora de stats) está en la pestaña Personaje. Cada página de herramienta tiene una pestaña **Vista** y una pestaña **Configuración**. El **panel** es un tablero que organizas tú mismo: mueve un widget por su título, cambia su tamaño por la esquina, quítalo con la cruz y vuelve a ponerlo con el más; la lista de tareas, los jefes mundiales, las cifras clave, el último combate contra un jefe, la actualización, los anuncios y los Twitch Drops son widgets, y cada página de la aplicación puede convertirse en uno. Puedes tener varios paneles. Cada widget también puede colocarse sobre el juego como overlay.
 
 Pulsa **Ctrl+Alt+D** para abrir el **diseñador de overlays**: oscurece la pantalla y te permite arrastrar, escalar y acoplar cada overlay y widget (interruptores de cuadrícula y acoplamiento en su barra), y un engranaje en cada overlay abre su color de fondo, opacidad de fondo y opacidad del texto. **Esc** lo cierra.
 
@@ -148,7 +148,7 @@ recolección que activaste — hierbas, minerales, madera, gemas y más — sin 
 listan los recursos que puede usar tu propia facción, y la última posición conocida permanece en el mapa mientras el
 juego está cerrado. Los ajustes de mascotas listan cada región de Verteron, Altgard y el Abismo con sus mascotas y tu
 propio nivel de mascota, además de una pestaña **Raros** para mascotas con pocos puntos de aparición. Unas flechas en
-el borde señalan la mascota o el recurso recolectable más cercano. Dentro de una mazmorra o instancia de grupo, el mapa cambia a esa instancia (25 mapas a partir de las imágenes del propio juego, para las instancias que tienen monstruos de mascota) y muestra sus monstruos de mascota.
+el borde señalan la mascota o el recurso recolectable más cercano. Dentro de una mazmorra o instancia de grupo, el mapa cambia a esa instancia (26 mapas a partir de las imágenes del propio juego, para las instancias que tienen monstruos de mascota) y muestra sus monstruos de mascota.
 
 <p align="center">
   <img src="Web-Frontend/images/features/map@2x.webp" width="520" alt="El mapa interactivo con puntos de aparición de mascotas y la lista de mascotas">
@@ -193,7 +193,7 @@ Mira qué efecto tiene un cambio de stats en tu daño antes de cambiar una pieza
 
 ### Informe de red
 
-En **Herramientas → Red**: **Guardar informe** escribe los últimos 15 minutos de tu conexión (ping, jitter, pérdida de paquetes, tiempos de respuesta del router, internet y servidor del juego, pausas y su causa, tipo de adaptador) en un archivo JSON con formato llamado `aiondps_VERSION_FECHA_HORA.json` donde elijas; **Enviar informe** envía el mismo informe al desarrollador. No contiene ninguna dirección IP tuya ni nombres (ni del PC, la cuenta de Windows, un adaptador, un personaje o una legión); antes de enviar, un cuadro enumera qué contiene y qué no. La idea de un informe de diagnóstico guardado viene del diagnóstico de entorno del medidor Aletheia.
+En **Herramientas → Combate y streaming → Análisis de red**: **Guardar informe** escribe los últimos 15 minutos de tu conexión (ping, jitter, pérdida de paquetes, tiempos de respuesta del router, internet y servidor del juego, pausas y su causa, tipo de adaptador) en un archivo JSON con formato llamado `aiondps_VERSION_FECHA_HORA.json` donde elijas; **Enviar informe** envía el mismo informe al desarrollador. No contiene ninguna dirección IP tuya ni nombres (ni del PC, la cuenta de Windows, un adaptador, un personaje o una legión); antes de enviar, un cuadro enumera qué contiene y qué no. La idea de un informe de diagnóstico guardado viene del diagnóstico de entorno del medidor Aletheia.
 
 ### Overlay de combate
 
@@ -227,7 +227,7 @@ La lista completa y verificada de todas las funciones está en [FEATURES.md](FEA
 
 ### Botín, atributos y la lista de tareas diarias
 
-Son herramientas de **Herramientas**. La herramienta **Botín** muestra lo que recoges del suelo, por sesión y mapa, como página y como overlay. La herramienta **Atributos** muestra el anillo de atributos con tus puntos, lo que hace cada atributo y valor de Señor (0,1 % por punto), todas las bonificaciones sumadas, y una pestaña de estadísticas que explica cada estadística con su parte procedente del anillo. La **lista de tareas** guarda tus tareas diarias y semanales, lee del juego las misiones diarias obligatorias y la compra semanal de energía de Odyle, y deja el resto para marcar a mano. Cada herramienta recuerda su propio ancho y alto.
+Son herramientas de **Herramientas**. La herramienta **Botín** muestra lo que recoges del suelo, por sesión y mapa, como página y como overlay. La herramienta **Atributos principales** muestra el anillo de atributos con tus puntos, lo que hace cada atributo y valor de Señor (0,1 % por punto), todas las bonificaciones sumadas, y una pestaña de estadísticas que explica cada estadística con su parte procedente del anillo. La **lista de tareas** guarda tus tareas diarias y semanales, lee del juego las misiones diarias obligatorias y la compra semanal de energía de Odyle, y deja el resto para marcar a mano. Cada herramienta recuerda su propio ancho y alto.
 
 ### Calculadora de crafteo
 

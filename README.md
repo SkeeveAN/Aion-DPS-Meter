@@ -31,7 +31,7 @@
 - Skill breakdown with crit rates and a DPS curve
 - Boss leaderboards and public character profiles on aiondps.com (optional upload, off by default)
 - Interactive map, event timetable, world boss timers and a network overlay
-- Boss casts announced by voice, a loot log, an attributes tool, a crafting calculator and a daily checklist
+- Boss casts announced by voice, a loot log, a Main Stats tool, a crafting calculator and a daily checklist
 - Passive: packet capture only, no memory reading, no injection, no game data sent to the game
 - Free, open source (MIT) and updates itself
 
@@ -65,7 +65,7 @@ release exists and can be switched off; see [Updates](#updates).
 
 ### The 2.0 interface: dashboard, widgets and overlay designer
 
-The program opens as one window with the tabs **Dashboard**, **Combat & Analysis** and **Character**, and the tools grouped under **Tools** (World, Combat & streaming and **Client** for the program's own settings). Planning (Checklist, Main Stats, Stat calculator) sits in the Character tab. Every tool page has a **Display** and a **Configuration** tab. The **dashboard** is a board you arrange yourself: move a widget by its title, size it by the corner, take it off with the cross and put it back with the plus; the checklist, world bosses, key figures, the last boss fight, update, announcements and Twitch drops are widgets, and every page of the app can become one. You can keep several dashboards. Every widget can also stand over the game as an overlay.
+The program opens as one window with the tabs **Dashboard**, **Combat & Analysis** and **Character**, and the tools grouped under **Tools** (World, Combat & streaming and **Client** for the program's own settings). Planning (Checklist, Week points, Main Stats, Stat calculator) sits in the Character tab. Every tool page has a **Display** and a **Configuration** tab. The **dashboard** is a board you arrange yourself: move a widget by its title, size it by the corner, take it off with the cross and put it back with the plus; the checklist, world bosses, key figures, the last boss fight, update, announcements and Twitch drops are widgets, and every page of the app can become one. You can keep several dashboards. Every widget can also stand over the game as an overlay.
 
 Press **Ctrl+Alt+D** to open the **overlay designer**: it dims the screen and lets you drag, scale and dock every overlay and widget (grid and docking switches in its bar), and a gear on each overlay opens its background colour, background opacity and text opacity. **Esc** leaves it.
 
@@ -147,7 +147,7 @@ A map overlay shows your position, the spawn points of the pets you are after an
 switched on — herbs, ores, wood, gems and more — without alt-tabbing to a website. Only what your own
 faction can use is listed, and the last known position stays on the map while the game is closed. The pet
 settings list every region of Verteron, Altgard and the Abyss with its pets and your own pet level, plus a
-**Rare** tab for pets with few spawn points. Edge arrows point to the nearest pet or gatherable. Inside a dungeon or party instance the map switches to that instance (25 maps from the game's own pictures, for the instances that have pet monsters) and shows its pet monsters.
+**Rare** tab for pets with few spawn points. Edge arrows point to the nearest pet or gatherable. Inside a dungeon or party instance the map switches to that instance (26 maps from the game's own pictures, for the instances that have pet monsters) and shows its pet monsters.
 
 <p align="center">
   <img src="Web-Frontend/images/features/map@2x.webp" width="520" alt="The interactive map with pet spawn points and the pet list">
@@ -193,7 +193,7 @@ See what a change of stats does to your damage before you swap a piece. It start
 
 ### Network report
 
-Under **Tools → Network**: **Save report** writes the last 15 minutes of your connection (ping, jitter, packet loss, the answer times of your router, the internet and the game server, pauses and what caused them, the kind of adapter) as a formatted JSON file named `aiondps_VERSION_DATE_TIME.json` where you choose; **Send report** sends the same report to the developer. It holds no IP address of yours and no names (not of the PC, the Windows account, an adapter, a character or a legion); before sending, a box lists what is in it and what is not. The idea of a saved diagnostic report comes from the environment diagnostics of the Aletheia meter.
+Under **Tools → Combat & streaming → Network analysis**: **Save report** writes the last 15 minutes of your connection (ping, jitter, packet loss, the answer times of your router, the internet and the game server, pauses and what caused them, the kind of adapter) as a formatted JSON file named `aiondps_VERSION_DATE_TIME.json` where you choose; **Send report** sends the same report to the developer. It holds no IP address of yours and no names (not of the PC, the Windows account, an adapter, a character or a legion); before sending, a box lists what is in it and what is not. The idea of a saved diagnostic report comes from the environment diagnostics of the Aletheia meter.
 
 ### Combat overlay
 
@@ -227,7 +227,7 @@ The complete, checked list of every feature is in [FEATURES.md](FEATURES.md).
 
 ### Loot, attributes and the daily checklist
 
-These are tools under **Tools**. The **Loot** tool shows what you pick up from the ground, by session and map, as a page and as an overlay. The **Attributes** tool shows the attribute ring with your points, what each attribute and Lord value does (0.1 % per point), all bonuses added up, and a stat tab that explains every stat with its share from the ring. The **checklist** keeps your daily and weekly tasks, reads the mandatory daily quests and the weekly Odyle energy purchase from the game, and leaves the rest to tick by hand. Every tool remembers its own width and height.
+These are tools under **Tools**. The **Loot** tool shows what you pick up from the ground, by session and map, as a page and as an overlay. The **Main Stats** tool shows the attribute ring with your points, what each attribute and Lord value does (0.1 % per point), all bonuses added up, and a stat tab that explains every stat with its share from the ring. The **checklist** keeps your daily and weekly tasks, reads the mandatory daily quests and the weekly Odyle energy purchase from the game, and leaves the rest to tick by hand. Every tool remembers its own width and height.
 
 ### Crafting calculator
 

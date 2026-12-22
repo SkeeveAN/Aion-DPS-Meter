@@ -64,7 +64,7 @@ Version existiert, und die sich abschalten lässt; siehe [Updates](#updates).
 
 ### Die 2.0-Oberfläche: Dashboard, Widgets und Overlay-Designer
 
-Das Programm öffnet sich als ein Fenster mit den Reitern **Dashboard**, **Kampf & Analyse** und **Charakter**; die Tools sind unter **Tools** gruppiert (Welt, Kampf & Streaming und **Client** für die Einstellungen des Programms selbst). Planung (Checkliste, Attribute, Stat-Rechner) liegt im Reiter Charakter. Jede Tool-Seite hat einen Reiter **Darstellung** und einen Reiter **Konfiguration**. Das **Dashboard** ist ein Board, das du selbst anordnest: Verschiebe ein Widget an seinem Titel, ändere die Größe an der Ecke, nimm es mit dem Kreuz weg und hol es mit dem Plus zurück; die Checkliste, Weltbosse, Kennzahlen, der letzte Bosskampf, Update, Ankündigungen und Twitch Drops sind Widgets, und jede Seite der App kann eines werden. Du kannst mehrere Dashboards führen. Jedes Widget kann auch als Overlay über dem Spiel stehen.
+Das Programm öffnet sich als ein Fenster mit den Reitern **Dashboard**, **Kampf & Analyse** und **Charakter**; die Tools sind unter **Tools** gruppiert (Welt, Kampf & Streaming und **Client** für die Einstellungen des Programms selbst). Planung (Checkliste, Wochenpunkte, Attribute, Stat-Rechner) liegt im Reiter Charakter. Jede Tool-Seite hat einen Reiter **Darstellung** und einen Reiter **Konfiguration**. Das **Dashboard** ist ein Board, das du selbst anordnest: Verschiebe ein Widget an seinem Titel, ändere die Größe an der Ecke, nimm es mit dem Kreuz weg und hol es mit dem Plus zurück; die Checkliste, Weltbosse, Kennzahlen, der letzte Bosskampf, Update, Ankündigungen und Twitch Drops sind Widgets, und jede Seite der App kann eines werden. Du kannst mehrere Dashboards führen. Jedes Widget kann auch als Overlay über dem Spiel stehen.
 
 Drücke **Ctrl+Alt+D**, um den **Overlay-Designer** zu öffnen: Er dunkelt den Bildschirm ab und lässt dich jedes Overlay und jedes Widget ziehen, skalieren und andocken (Schalter für Raster und Andocken in seiner Leiste); ein Zahnrad an jedem Overlay öffnet dessen Hintergrundfarbe, Hintergrund-Deckkraft und Text-Deckkraft. **Esc** verlässt ihn.
 
@@ -146,7 +146,7 @@ Ein Karten-Overlay zeigt deine Position, die Spawnpunkte der Pets, hinter denen 
 eingeschaltet hast — Kräuter, Erze, Holz, Edelsteine und mehr — ohne per Alt-Tab auf eine Webseite zu wechseln. Aufgelistet wird nur, was deine eigene
 Fraktion nutzen kann, und die zuletzt bekannte Position bleibt auf der Karte, während das Spiel geschlossen ist. Die Pet-
 Einstellungen listen jede Region von Verteron, Altgard und dem Abyss mit ihren Pets und deinem eigenen Pet-Level auf, dazu einen
-**Selten**-Tab für Pets mit wenigen Spawnpunkten. Pfeile am Rand zeigen auf das nächste Pet oder Sammelobjekt. In einem Dungeon oder einer Gruppeninstanz wechselt die Karte zu dieser Instanz (25 Karten aus den eigenen Bildern des Spiels, für die Instanzen mit Pet-Monstern) und zeigt deren Pet-Monster.
+**Selten**-Tab für Pets mit wenigen Spawnpunkten. Pfeile am Rand zeigen auf das nächste Pet oder Sammelobjekt. In einem Dungeon oder einer Gruppeninstanz wechselt die Karte zu dieser Instanz (26 Karten aus den eigenen Bildern des Spiels, für die Instanzen mit Pet-Monstern) und zeigt deren Pet-Monster.
 
 <p align="center">
   <img src="Web-Frontend/images/features/map@2x.webp" width="520" alt="Die interaktive Karte mit Pet-Spawnpunkten und der Pet-Liste">
@@ -191,7 +191,7 @@ Sieh, was eine Änderung der Werte für deinen Schaden bedeutet, bevor du ein Te
 
 ### Netzwerk-Bericht
 
-Unter **Tools → Netzwerk**: **Bericht speichern** schreibt die letzten 15 Minuten deiner Verbindung (Ping, Jitter, Paketverlust, die Antwortzeiten von Router, Internet und Spielserver, Aussetzer und ihre Ursache, die Art des Adapters) als formatierte JSON-Datei namens `aiondps_VERSION_DATUM_UHRZEIT.json` dorthin, wo du es auswählst; **Bericht senden** schickt denselben Bericht an den Entwickler. Er enthält keine IP-Adresse von dir und keine Namen (nicht von PC, Windows-Konto, Adapter, Charakter oder Legion); vor dem Senden listet ein Fenster auf, was enthalten ist und was nicht. Die Idee eines gespeicherten Diagnose-Berichts stammt von der Umgebungs-Diagnose des Aletheia-Meters.
+Unter **Tools → Kampf & Streaming → Netzwerk-Analyse**: **Bericht speichern** schreibt die letzten 15 Minuten deiner Verbindung (Ping, Jitter, Paketverlust, die Antwortzeiten von Router, Internet und Spielserver, Aussetzer und ihre Ursache, die Art des Adapters) als formatierte JSON-Datei namens `aiondps_VERSION_DATUM_UHRZEIT.json` dorthin, wo du es auswählst; **Bericht senden** schickt denselben Bericht an den Entwickler. Er enthält keine IP-Adresse von dir und keine Namen (nicht von PC, Windows-Konto, Adapter, Charakter oder Legion); vor dem Senden listet ein Fenster auf, was enthalten ist und was nicht. Die Idee eines gespeicherten Diagnose-Berichts stammt von der Umgebungs-Diagnose des Aletheia-Meters.
 
 ### Kampf-Overlay
 
