@@ -17,6 +17,13 @@
      "Database"
     ],
     "date": "2026-12-22"
+   },
+   {
+    "text": "Backend: a read thread that would have to write (a legion or player link, chain counts) hands the request to the main thread, and a new legion gets its link when it is created",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-22"
    }
   ]
  },
