@@ -22,7 +22,55 @@ internal static class CrashLog
         if (app is not null)
         {
             // Only noted here: whether the error is handled is decided by whoever else listens (see Program.Main).
-            app.DispatcherUnhandledException += (_, e) => Write("error in the window thread", e.Exception);
+            // A timer tick that fails every 100 ms must not rewrite the log ten times a second: one note per kind of error and place a minute.
+            app.DispatcherUnhandledException += (_, e) =>
+            {
+                if (e.Exception is OutOfMemoryException)
+                {
+                    Write("error in the window thread", e.Exception);
+                    return;
+                }
+
+                Skipped("the window thread (" + e.Exception.GetType().Name + " in " + (e.Exception.TargetSite?.DeclaringType?.Name ?? "?") + "." + e.Exception.TargetSite?.Name + ")", e.Exception);
+            };
+        }
+    }
+
+    private static readonly Dictionary<string, long> LastGuarded = new();
+
+    /// <summary>
+    /// Runs work on a thread or timer that nothing else guards: an error there is noted in crash.log (each place at most once a minute) and the
+    /// work simply goes on with the next call, instead of the unhandled exception ending the whole process.
+    /// </summary>
+    public static void Guard(string place, Action work)
+    {
+        try
+        {
+            work();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Skipped(place, ex);
+        }
+    }
+
+    /// <summary>The note of an error that was skipped on purpose (see <see cref="Guard"/>), for the places that cannot use a lambda.</summary>
+    public static void Skipped(string place, Exception ex)
+    {
+        bool note;
+        lock (LastGuarded)
+        {
+            long now = Environment.TickCount64;
+            note = !LastGuarded.TryGetValue(place, out long last) || now - last > 60_000;
+            if (note)
+            {
+                LastGuarded[place] = now;
+            }
+        }
+
+        if (note)
+        {
+            Write("error in " + place + ", skipped - the meter keeps running", ex);
         }
     }
 

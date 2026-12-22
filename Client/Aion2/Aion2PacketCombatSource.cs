@@ -136,7 +136,7 @@ public sealed class Aion2PacketCombatSource : ICombatSource
             }
 
             _saveDirty = true;
-            _saveTimer ??= new System.Threading.Timer(_ => FlushCharacterSave(), null, System.Threading.Timeout.InfiniteTimeSpan, System.Threading.Timeout.InfiniteTimeSpan);
+            _saveTimer ??= new System.Threading.Timer(_ => CrashLog.Guard("character save", FlushCharacterSave), null, System.Threading.Timeout.InfiniteTimeSpan, System.Threading.Timeout.InfiniteTimeSpan);
             _saveTimer.Change(CharacterSaveDelay, System.Threading.Timeout.InfiniteTimeSpan);
         }
     }

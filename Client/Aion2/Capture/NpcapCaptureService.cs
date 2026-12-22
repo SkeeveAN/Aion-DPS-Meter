@@ -118,7 +118,7 @@ public sealed class NpcapCaptureService : IDisposable
                 return;
             }
 
-            _discoveryTimer = new Timer(DiscoveryTick, null, TimeSpan.FromSeconds(DiscoveryAfterSeconds), TimeSpan.FromSeconds(DiscoveryAfterSeconds));
+            _discoveryTimer = new Timer(state => CrashLog.Guard("game port discovery", () => DiscoveryTick(state)), null, TimeSpan.FromSeconds(DiscoveryAfterSeconds), TimeSpan.FromSeconds(DiscoveryAfterSeconds));
             _onStatus(SourceState.Waiting, $"Capturing on {opened} adapter(s), filter \"{Filter}\" - waiting for game traffic." + (selectionNote is null ? "" : $" ({selectionNote})"));
         }
         catch (Exception ex) when (ex is DllNotFoundException or TypeInitializationException or PcapException)
@@ -127,7 +127,20 @@ public sealed class NpcapCaptureService : IDisposable
         }
     }
 
+    // Runs on SharpPcap's own thread: an exception nobody catches there ends the whole process.
     private void OnPacketArrival(object sender, PacketCapture e)
+    {
+        try
+        {
+            HandlePacket(e);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            CrashLog.Skipped("packet capture", ex);
+        }
+    }
+
+    private void HandlePacket(PacketCapture e)
     {
         RawCapture raw = e.GetPacket();
         Packet packet;

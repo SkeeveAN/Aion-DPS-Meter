@@ -157,7 +157,7 @@ public static class DebugRecording
             {
                 if (_enabled)
                 {
-                    Record(segment);
+                    CrashLog.Guard("debug recording", () => Record(segment));
                 }
             }
         })

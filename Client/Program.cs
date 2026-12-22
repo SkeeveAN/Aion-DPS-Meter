@@ -858,6 +858,15 @@ internal static class Program
                 if (e.Exception is NullReferenceException && e.Exception.StackTrace?.Contains("AutomationPeer", StringComparison.Ordinal) == true)
                 {
                     e.Handled = true;
+                    return;
+                }
+
+                // Every other error of a window, a timer tick or an event handler: noted in crash.log (see CrashLog.Hook) and skipped. The meter is a
+                // helper next to a game; a failed refresh of one widget must not take the whole program, the running fight and the unsent uploads with it.
+                // Only running out of memory still ends it: nothing can go on from there.
+                if (e.Exception is not OutOfMemoryException)
+                {
+                    e.Handled = true;
                 }
             };
             try

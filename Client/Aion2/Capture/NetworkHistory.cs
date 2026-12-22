@@ -19,7 +19,7 @@ public static class NetworkHistory
     {
         lock (Gate)
         {
-            _timer ??= new Timer(_ => Sample(), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+            _timer ??= new Timer(_ => CrashLog.Guard("network history", Sample), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
         }
     }
 
