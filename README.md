@@ -67,7 +67,7 @@ release exists and can be switched off; see [Updates](#updates).
 
 The program opens as one window with the tabs **Dashboard**, **Combat & Analysis** and **Character**, and the tools grouped under **Tools** (World, Combat & streaming and **Client** for the program's own settings). Planning (Checklist, Week points, Main Stats, Stat calculator) sits in the Character tab. Every tool page has a **Display** and a **Configuration** tab. The **dashboard** is a board you arrange yourself: move a widget by its title, size it by the corner, take it off with the cross and put it back with the plus; the checklist, world bosses, key figures, the last boss fight, update, announcements and Twitch drops are widgets, and every page of the app can become one. You can keep several dashboards. Every widget can also stand over the game as an overlay.
 
-Press **Ctrl+Alt+D** to open the **overlay designer**: it dims the screen and lets you drag, scale and dock every overlay and widget (grid and docking switches in its bar), and a gear on each overlay opens its background colour, background opacity and text opacity. **Esc** leaves it.
+Press **Ctrl+Alt+D** to open the **overlay designer**: it dims the screen and lets you drag, scale and dock every overlay and widget (grid and docking switches in its bar), and a gear on each overlay opens its background colour, background opacity and text opacity. **Esc** leaves it. Hold **Alt** and every overlay takes clicks and shows a lock, an eye and a gear; the gear opens a small settings window in the game with only that overlay's settings. A round button in the game (top left by default, it takes clicks only while Alt is held) opens the designer too.
 
 ### Live damage and healing for everyone
 
@@ -274,6 +274,7 @@ during a pause are skipped for good, so resuming never replays a fight you sat o
 - **Copy** puts a one-line, chat-ready ranking on the clipboard (`Name 1.234.567 (890), …`); **Copy All**
   gives you a Discord markdown table.
 - Appearance is set under **Tools → Client → General**: one of 11 themes (or your own design in the design editor), font size, language, start with Windows; each overlay's look and opacity are set in the overlay designer.
+- The main window remembers its size, position and maximized state. The chips of the live meter show a skull with the number of deaths and a bar with the share of the fight the player was active in; the checklist has the ten weekly event missions; timetable events can be read aloud. If sound stops or comes out of the wrong device, **Tools → Client → General → Restart audio** reads the output devices anew, no program restart needed.
 - Your settings survive a crash: the settings file is written in one go, and a copy of the last start is kept next to it. If the file is ever damaged, that copy is restored (the damaged file is kept beside it). **Tools → Client → System → Reset all settings to defaults** asks twice and can be undone for 30 seconds; your upload and privacy choices, the update check and your character stay as they are.
 
 <p align="center">
