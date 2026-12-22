@@ -21,14 +21,8 @@ public sealed class ChecklistWindow : Window
     private readonly TextBlock _seen = new();
     private readonly StackPanel _body = new();
 
-    /// <summary>The overview (the user's list, in this order): the instances and mini events with the number left, by their short names.</summary>
-    private static readonly int[] Overview = { 1, 8, 4, 80000001 };
-
     /// <summary>The access times shown (the user's choice): the lower level of the Abyss.</summary>
     private static readonly int[] TimeTickets = { 3 };
-
-    /// <summary>The weekly counter of the daily dungeon (the unknown fissure's entry count).</summary>
-    private const int DailyDungeonTicket = 101;
 
     private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromSeconds(30) };
     private string? _selected;
@@ -905,9 +899,6 @@ public sealed class ChecklistWindow : Window
         Render();
     }
 
-    /// <summary>The cap the game shows: the subscriber's one where there is one (Shugo Festival keys 12, with the subscription 21), else the plain one.</summary>
-    private int CapOf(TicketDef def) => _premium && def.SubscribeMax > def.Max ? def.SubscribeMax : def.Max;
-
     /// <summary>How soon a membership or ticket counts as "runs out soon" (red or amber with a warning triangle).</summary>
     private static readonly TimeSpan SoonLeft = TimeSpan.FromDays(3);
 
@@ -1177,16 +1168,6 @@ public sealed class ChecklistWindow : Window
         return _scrollNames.TryGetValue(kind, out Dictionary<string, string>? names) && names.TryGetValue(language, out string? name) ? name : fallback;
     }
 
-
-    /// <summary>One line of a section: name, number, next refill - the same column widths in every section, so the numbers stand under each other.</summary>
-    private static Grid RowGrid()
-    {
-        var grid = new Grid { Margin = new Thickness(0, 1, 0, 1) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(90) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(190) });
-        return grid;
-    }
 
     private static TextBlock Label(string text, string brush, double size, bool bold = false)
     {

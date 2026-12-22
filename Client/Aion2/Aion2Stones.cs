@@ -1,5 +1,4 @@
 using System.IO;
-using System.Text.Json;
 
 namespace AionDPS.Aion2;
 
@@ -68,35 +67,7 @@ public static class Aion2Stones
         }
     }
 
-    private static void Load()
-    {
-        if (_all is not null)
-        {
-            return;
-        }
+    private static void Load() => _all ??= ReadingFile.Read<Reading>(StorePath);
 
-        try
-        {
-            _all = File.Exists(StorePath)
-                ? JsonSerializer.Deserialize<Dictionary<string, Reading>>(File.ReadAllText(StorePath)) ?? new()
-                : new();
-        }
-        catch (Exception)
-        {
-            _all = new();
-        }
-    }
-
-    private static void Save()
-    {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(StorePath)!);
-            File.WriteAllText(StorePath, JsonSerializer.Serialize(_all));
-        }
-        catch (Exception)
-        {
-            // a read-only profile folder: the numbers stay in memory
-        }
-    }
+    private static void Save() => ReadingFile.Write(StorePath, _all);
 }

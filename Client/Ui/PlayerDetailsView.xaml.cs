@@ -524,7 +524,6 @@ public partial class PlayerDetailsView : UserControl
 
     private double[] _curve = Array.Empty<double>();
     private double _curveStep = 1;
-    private DateTime _curveStart;
 
     /// <summary>The damage per second (per few seconds over a long span) from the first to the last
     /// event: the data for the curve under the tables.</summary>
@@ -552,7 +551,6 @@ public partial class PlayerDetailsView : UserControl
         }
 
         _curve = buckets;
-        _curveStart = first;
         CurveTitle.Text = LocalizationManager.Instance["Details.Curve"];
         CurveStartText.Text = "00:00";
         CurveEndText.Text = TimeSpan.FromSeconds(span).ToString(span >= 3600 ? @"h\:mm\:ss" : @"mm\:ss");

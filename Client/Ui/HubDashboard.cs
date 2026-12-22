@@ -22,7 +22,6 @@ public sealed record DashboardSources(Func<HubStatus> Status, Action<string> Ope
 /// </summary>
 public static class HubDashboard
 {
-    private static readonly Dictionary<(int Number, DateTime? End), IReadOnlyList<BossAttempt>> Attempts = new();
 
     public static ToolPage Build(string page, DashboardSources src)
     {

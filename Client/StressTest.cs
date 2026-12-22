@@ -14,7 +14,6 @@ namespace AionDPS;
 /// </summary>
 internal static class StressTest
 {
-    private const int ServerPort = 13328;
     private const string ServerEndpoint = "193.202.112.97:13328";
     private const string ClientEndpoint = "10.0.0.5:51000";
     private const int Mss = 1400;
