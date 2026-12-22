@@ -3144,9 +3144,7 @@ function buffsCell(buffs) {
 //
 // showBuffs defaults to true but every call site currently passes false, hiding the column
 // everywhere (leaderboards, and the encounter roster table it used to show on) - per the user, buff
-// tracking doesn't work reliably enough yet (real Chat.log limitations: e.g. another player's own
-// item-based transformation is never narrated at all, only their skill-based ones are) to keep
-// showing it. Flip a call site back to true (or drop this default) once that's solid again -
+// tracking is not reliable enough yet to keep showing it. Flip a call site back to true (or drop this default) once that's solid again -
 // buffsCell/topBuffs/groupBuffs themselves are untouched, this only stops rendering the column.
 function rankedRow(rank, playerCellNode, dps, dmg, heal, buffs, showBuffs = true) {
   return el("tr", {}, [

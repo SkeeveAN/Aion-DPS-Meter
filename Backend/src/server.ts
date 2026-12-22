@@ -69,11 +69,9 @@ export async function buildServer() {
   registerGzipBodies(app);
   await app.register(cors, { origin: env.CORS_ORIGIN });
   await app.register(rateLimit, {
-    // 30/min looked generous until a real client hit it: "Upload last run"/"Reload from
-    // Chat.log" (see the client's MainWindow.xaml.cs) can legitimately fire dozens of uploads in
-    // one burst - a full-file reload surfaces every distinct boss/mob across however many real
-    // sessions the log spans, and the client sends them back-to-back with no delay. 120/min gives
-    // real headroom for that while still bounding a single IP.
+    // 30/min was too tight for a real client: it sends the fights of a session back to back, so
+    // dozens of uploads can come in one burst. 120/min gives real headroom for that while still
+    // bounding a single IP.
     max: 120,
     timeWindow: "1 minute",
     // Only the upload endpoint needs protecting - the read-only leaderboard

@@ -1045,9 +1045,8 @@ export function encounterPage(game: Game, id: string): Page | null {
     return null;
   }
 
-  // Excludes pets/summons (Water Spirit, Coyote, ...) - Chat.log never narrates who owns someone
-  // ELSE's pet, so the client uploads them as their own participant row with className "?" (a
-  // real player's class is always resolved by upload time).
+  // Excludes pets/summons (Water Spirit, Coyote, ...) - the client uploads them as their own
+  // participant row with className "?" (a real player's class is always resolved by upload time).
   const roster = db
     .select({ name: players.name, className: encounterParticipants.className, damage: encounterParticipants.totalDamage, estimated: encounterParticipants.estimated, healing: encounterParticipants.totalHealing })
     .from(encounterParticipants)

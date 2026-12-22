@@ -406,7 +406,7 @@ function upsertPlayerRow(name: string, serverId: number, guild?: string, faction
   }
 
   // Per the user: a renamed character otherwise gets a brand new `players` row every time its OLD
-  // name resurfaces (a late/replayed upload of an older Chat.log) - see
+  // name resurfaces (a late or replayed upload of an older fight) - see
   // players.aliasNamesNormalized's own remarks. Checked only once the direct lookup above has
   // already missed, and deliberately never touches `name`/`nameNormalized` on a match: an old
   // aliased name showing up again must not regress the player's current display name backward.
@@ -1068,7 +1068,7 @@ export function mergeBuffLists(a: ParticipantUpload["buffs"], b: ParticipantUplo
 
 /**
  * Per the user: a real character rename otherwise splits one person across two participant rows
- * in the SAME upload forever, since the client's own Chat.log parsing has no way to know
+ * in the SAME upload forever, since the client has no way to know
  * "Alhamdulilah" and "Hidan" are the same real person - only a manually curated alias (see
  * players.aliasNamesNormalized) can say so. Runs once, before anything else touches
  * payload.participants, so every downstream step (self-participant count check, boss/roster

@@ -502,7 +502,7 @@ export async function bossRoutes(app: FastifyInstance) {
       const serverList = serversWithEncounters(boss.id);
       // Aion 2 runs official, same-standard servers and its groups can span them, so its
       // ranking is one list across every server unless one is asked for explicitly. Classic
-      // Aion's private servers are never merged (see selectServer).
+      // retired classic Aion's servers are never merged (see selectServer).
       const explicitServer = request.query.serverId !== undefined || request.query.server !== undefined;
       const combined = found.game === "aion2" && !explicitServer;
       const selected = combined ? null : selectServer(serverList, request.query);

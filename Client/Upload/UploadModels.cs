@@ -221,9 +221,8 @@ public sealed record ProfileSpeciesEffectUpload(int Page, int Slot, int Stat, lo
 /// <summary>One boss encounter, as sent to POST /api/uploads. The backend recognizes the same real
 /// fight across several independent uploads (one per group member) by boss + time window + roster
 /// overlap WITHIN one server - see Backend/src/matching/merge.ts. <see cref="ServerFingerprint"/> is
-/// what makes "within one server" possible at all: two private servers can have completely
-/// different gear/rate standards (per the user: EuroAion's gear level is nothing like this app's
-/// home server's), so runs from different servers must never merge or share a leaderboard even if
+/// what makes "within one server" possible at all: servers can have different gear and
+/// rate standards, so runs from different servers must never merge or share a leaderboard even if
 /// boss name, timing and roster happen to coincide.</summary>
 public sealed record EncounterUploadRequest(
     string ClientVersion,

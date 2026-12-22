@@ -13,8 +13,8 @@ import { packedJson } from "./packedJson.js";
 
 // Defined here rather than imported from constants.ts: drizzle-kit loads this file through its
 // own bundler, which cannot resolve project-local ".js" imports. constants.ts re-exports these.
-// "aion" is the classic client (4.x private servers, Chat.log-based meter); "aion2" the UE5 client
-// with entirely separate content, classes and capture path.
+// "aion" only labels old rows of the retired first game that may still sit in the database; "aion2"
+// is the product (UE5 client, its own content, classes and capture path).
 export const GAMES = ["aion", "aion2"] as const;
 export const INSTANCE_CATEGORIES = ["expedition", "transcendence", "sanctuary", "hideout", "stronghold", "awakening", "nightmare", "ascension", "worldboss", "event"] as const;
 
@@ -302,7 +302,7 @@ export const players = sqliteTable(
     // an upload carries one, and an upload WITHOUT one never clears it.
     guild: text("guild"),
     // Old names this same real character used to go by, normalized the same way nameNormalized
-    // is - manually curated (never inferred: Aion's Chat.log never announces a rename, so there is
+    // is - manually curated (never inferred: nothing in the data announces a rename, so there is
     // no automatic signal to detect one from). Same "mark, never guess" pattern as bosses'
     // npc_name_aliases. Exists because a rename otherwise splits one real person across two
     // `players` rows forever - found from a real report: "Alhamdulilah" and "Hidan" are the same
