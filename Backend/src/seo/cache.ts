@@ -67,10 +67,13 @@ const clearListeners: (() => void)[] = [];
 /** Called after every clearPageCache (the read threads keep caches of their own). */
 export const onPageCacheClear = (listener: () => void): number => clearListeners.push(listener);
 
-export function clearPageCache(): void {
+/** `propagate` false: the clear came from another thread, which already told the others. */
+export function clearPageCache(propagate = true): void {
   version += 1;
-  for (const listener of clearListeners) {
-    listener();
+  if (propagate) {
+    for (const listener of clearListeners) {
+      listener();
+    }
   }
   for (const entry of entries.values()) {
     entry.stale = true;

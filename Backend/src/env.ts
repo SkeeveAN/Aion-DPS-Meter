@@ -3,6 +3,9 @@ import "dotenv/config";
 
 export const env = {
   PORT: Number(process.env.PORT ?? 4000),
+  // The second thread (ingestThread.ts) takes the uploads, the NC side and the writing routes on this port; INGEST_THREAD=0 keeps all of it in the main thread.
+  INGEST_THREAD: !process.env.NODE_TEST_CONTEXT && process.env.INGEST_THREAD !== "0",
+  INGEST_PORT: Number(process.env.INGEST_PORT ?? 4001),
   // Threads that answer the heavy read routes (readPool.ts); 0 = everything in the main thread (tests, and the way back should a thread misbehave).
   READ_THREADS: process.env.NODE_TEST_CONTEXT ? 0 : Number(process.env.READ_THREADS ?? 3),
   HOST: process.env.HOST ?? "127.0.0.1",

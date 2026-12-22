@@ -1,0 +1,47 @@
+import { Worker } from "node:worker_threads";
+import { clearPageCache, onPageCacheClear } from "./seo/cache.js";
+
+type Log = { info: (o: object, m: string) => void; warn: (o: object, m: string) => void; error: (o: object, m: string) => void };
+
+/**
+ * Starts the ingest thread (ingestWorker.ts) and keeps it running. nginx sends the uploads and the NC routes to its port and falls back to the main thread's
+ * port while it is down, so a restart of the thread costs nothing but a short wait for the background runs.
+ */
+export function startIngestThread(log: Log): { close: () => Promise<void> } {
+  let worker: Worker | null = null;
+  let deaths: number[] = [];
+  let closing = false;
+
+  const spawn = (): void => {
+    const w = new Worker(new URL("./ingestWorker.ts", import.meta.url));
+    worker = w;
+    w.on("message", (msg: { type: string }) => {
+      if (msg.type === "clear") {
+        clearPageCache();
+      } else if (msg.type === "ready") {
+        log.info({}, "ingest thread ready");
+      }
+    });
+    w.on("error", (err) => log.error({ err: String(err) }, "ingest thread failed"));
+    w.on("exit", () => {
+      worker = null;
+      if (closing) {
+        return;
+      }
+      const now = Date.now();
+      deaths = [...deaths.filter((t) => now - t < 60_000), now];
+      log.warn({ deaths: deaths.length }, "ingest thread ended, starting it again");
+      setTimeout(spawn, deaths.length >= 5 ? 300_000 : 1000).unref();
+    });
+  };
+  spawn();
+  // A clear that starts here (the main thread answered an upload itself, or a read) is told to the ingest thread, which holds caches of its own.
+  onPageCacheClear(() => worker?.postMessage({ type: "clear" }));
+
+  return {
+    close: async () => {
+      closing = true;
+      await worker?.terminate();
+    },
+  };
+}

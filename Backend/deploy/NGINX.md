@@ -13,6 +13,16 @@ Google ankommt. Nach jeder Änderung mit `nginx -t` prüfen und mit `curl -I` na
 - Prüfen: `curl -I http://aiondps.com/`, `curl -I https://www.aiondps.com/` → jeweils `301`
   mit `Location: https://aiondps.com/...`.
 
+## Zwei Ports (Annahme-Thread)
+
+- Das Backend läuft als ein Prozess mit zwei Servern: Port 4000 (Seiten, Lesen) und Port 4001 (Annahme-Thread: Uploads, NC-Teil,
+  alles was schreibt). `deploy/aiondps_ingest.conf` gehört nach `/etc/nginx/conf.d/`; sie wählt per `map` den Upstream
+  (`$aiondps_api_upstream`), und `location ^~ /api/`, `location /api/feedback` und `= /download/latest` nutzen
+  `proxy_pass http://$aiondps_api_upstream;` bzw. `http://aiondps_ingest;`.
+- Der Upstream `aiondps_ingest` hat Port 4000 als `backup`: fällt der Thread aus, antwortet nginx mit dem Hauptport.
+  Header `x-ingest-thread: 1` zeigt, dass der Annahme-Thread geantwortet hat (`x-read-thread: 1` für die Lese-Threads).
+- Abschalten: `INGEST_THREAD=0` in der `.env` (alles wieder im Hauptprozess), nginx muss dafür nicht geändert werden.
+
 ## Proxy
 
 - `proxy_set_header Host $host;`, `X-Forwarded-Proto $scheme`, `X-Forwarded-For` - das Backend

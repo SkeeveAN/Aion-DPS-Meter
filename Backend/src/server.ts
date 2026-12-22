@@ -44,7 +44,11 @@ import { startReadPool } from "./readPool.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export async function buildServer() {
+/**
+ * The site's server. Role "main" answers everything; role "ingest" is the second thread (ingestThread.ts): the uploads, the NC side and the routes that write,
+ * on a port of their own that nginx sends those requests to, with the main one as its fallback.
+ */
+export async function buildServer(role: "main" | "ingest" = "main") {
   const app = Fastify({
     logger: true,
     // The two default lines per request (with the whole request object) came to about 3 GB a day in the journal on a server with
@@ -88,7 +92,7 @@ export async function buildServer() {
   });
 
   // Before any route, so the hook sees every request; the pure read routes are answered by the read threads.
-  if (env.READ_THREADS > 0) {
+  if (role === "main" && env.READ_THREADS > 0) {
     const pool = startReadPool(app, env.READ_THREADS);
     app.addHook("onClose", () => pool.close());
   }
@@ -98,12 +102,25 @@ export async function buildServer() {
   await app.register(networkLogRoutes);
   await app.register(statRecordingRoutes);
   await app.register(networkReportRoutes);
-  startLoginDumpPurge();
-  startNetworkLogPurge();
-  startUploadArchive(app.log);
-  startBuildStats(sqlite, app.log);
+  if (role === "ingest" || !env.INGEST_THREAD) {
+    startLoginDumpPurge();
+    startNetworkLogPurge();
+    startUploadArchive(app.log);
+    startBuildStats(sqlite, app.log);
+  }
   await app.register(adminUploadRoutes);
   await app.register(feedbackRoutes);
+  if (role === "ingest") {
+    await app.register(playerRoutes);
+    await app.register(setupRoutes);
+    await app.register(downloadRoutes);
+    await app.register(devFeatureLayoutRoutes);
+    app.addHook("onSend", async (_request, reply) => {
+      reply.header("x-ingest-thread", "1");
+    });
+    app.setNotFoundHandler((_request, reply) => reply.status(404).send({ error: "not_found" }));
+    return app;
+  }
   await app.register(instanceRoutes);
   await app.register(bossRoutes);
   await app.register(encounterRoutes);

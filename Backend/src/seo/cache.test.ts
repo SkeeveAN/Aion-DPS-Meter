@@ -34,3 +34,13 @@ test("a rebuild that fails keeps the old value and is tried again by the next vi
   await turn();
   assert.equal(cached("k", 60_000, () => "new"), "new");
 });
+
+test("a clear that came from another thread is not passed on again", async () => {
+  const { onPageCacheClear, clearPageCache } = await import("./cache.js");
+  let calls = 0;
+  onPageCacheClear(() => calls++);
+  clearPageCache(false);
+  assert.equal(calls, 0);
+  clearPageCache();
+  assert.equal(calls, 1);
+});
