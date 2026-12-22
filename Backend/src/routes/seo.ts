@@ -176,6 +176,9 @@ function buildSitemap(): string {
     { path: "/announcements" },
     { path: "/patchnotes" },
     { path: "/legions", lastmod: lastFightAll },
+    { path: "/privacy" },
+    { path: "/terms" },
+    { path: "/feedback" },
   ];
 
   for (const game of [DEFAULT_GAME]) {
