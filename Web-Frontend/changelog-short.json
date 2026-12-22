@@ -1256,5 +1256,21 @@
  "Sitemap: privacy, terms and feedback pages listed": {
   "en": "Sitemap now lists the privacy, terms and feedback pages",
   "de": "Sitemap listet jetzt Datenschutz, Nutzungsbedingungen und Feedback"
+ },
+ "Legions page: the big list is built once in the background and kept as ready-compressed bytes (3.4 s and 3 MB per visit before; now a few ms and about 270 KB), small legions carry no class mix, the page draws the first cards and shows more on a click, one collator sorts the 15,000 names": {
+  "en": "Legions page loads in a fraction of the time (3.4 s before)",
+  "de": "Legionsseite lädt in einem Bruchteil der Zeit (vorher 3,4 s)"
+ },
+ "Backend: figures that an upload invalidates are rebuilt in the background while the visitor gets the previous value (a rebuild cost up to a second per visit after every upload); the dungeon statistics and the top dungeons are cached like the other statistics": {
+  "en": "Statistics are rebuilt in the background after an upload, so pages no longer wait",
+  "de": "Statistiken werden nach einem Upload im Hintergrund neu berechnet, Seiten warten nicht mehr"
+ },
+ "Backend: the boss leaderboard and statistics answers are kept for a minute per address and dropped by every accepted upload (300 ms of queries per visit before)": {
+  "en": "Boss leaderboard and statistics answer faster",
+  "de": "Boss-Rangliste und -Statistik antworten schneller"
+ },
+ "Client: errors in window events, timer ticks and the capture thread are noted in crash.log (once a minute per place) and skipped instead of ending the meter": {
+  "en": "Fewer crashes: errors in windows, timers and capture are logged and skipped",
+  "de": "Weniger Abstürze: Fehler in Fenstern, Timern und Erfassung werden protokolliert und übersprungen"
  }
 }
