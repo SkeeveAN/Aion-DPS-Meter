@@ -3,6 +3,10 @@ import { clearPageCache, onPageCacheClear } from "./seo/cache.js";
 
 type Log = { info: (o: object, m: string) => void; warn: (o: object, m: string) => void; error: (o: object, m: string) => void };
 
+let ncRequests = 0;
+/** NC requests of the last hour, as the ingest thread last reported them (its counter is the real one while that thread runs). */
+export const ncRequestsFromIngest = (): number => ncRequests;
+
 /**
  * Starts the ingest thread (ingestWorker.ts) and keeps it running. nginx sends the uploads and the NC routes to its port and falls back to the main thread's
  * port while it is down, so a restart of the thread costs nothing but a short wait for the background runs.
@@ -15,9 +19,11 @@ export function startIngestThread(log: Log): { close: () => Promise<void> } {
   const spawn = (): void => {
     const w = new Worker(new URL("./ingestWorker.ts", import.meta.url));
     worker = w;
-    w.on("message", (msg: { type: string }) => {
+    w.on("message", (msg: { type: string; requestsLastHour?: number }) => {
       if (msg.type === "clear") {
         clearPageCache();
+      } else if (msg.type === "nc") {
+        ncRequests = msg.requestsLastHour ?? 0;
       } else if (msg.type === "ready") {
         log.info({}, "ingest thread ready");
       }

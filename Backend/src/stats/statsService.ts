@@ -2,6 +2,8 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { lastReport } from "../ncReference.js";
 import { requestsLastHour } from "../portraitService.js";
+import { ncRequestsFromIngest } from "../ingestThread.js";
+import { env } from "../env.js";
 import { metricsTextFor, type PrivateStats } from "./collect.js";
 
 /**
@@ -92,7 +94,7 @@ export function currentMetricsText(): string {
   return metricsTextFor(latest.stats, {
     serverProblems: lastReport ? lastReport.serverProblems.length : -1,
     classProblems: lastReport ? lastReport.classProblems.length : -1,
-    ncRequestsLastHour: requestsLastHour(),
+    ncRequestsLastHour: env.INGEST_THREAD ? ncRequestsFromIngest() : requestsLastHour(),
   });
 }
 
