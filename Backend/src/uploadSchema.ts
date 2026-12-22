@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { profileSchema } from "./profile.js";
-import { AION2_CLASS_ALIASES, AION2_CLASSES, GAMES } from "./constants.js";
+import { AION2_CLASS_ALIASES, AION2_CLASSES } from "./constants.js";
 import { nameOf } from "./content/aion2Servers.js";
 
 // Generous but real ceilings - these guard against garbage/abuse, not against

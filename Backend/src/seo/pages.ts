@@ -1,5 +1,5 @@
 import { findGuild } from "../guilds.js";
-import { and, asc, count, desc, eq, ne } from "drizzle-orm";
+import { and, asc, desc, eq, ne } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { ESTIMATED_NOTE } from "../estimated.js";
 import { bosses, encounterParticipants, encounterSkillUsage, encounters, instances, players, servers } from "../db/schema.js";

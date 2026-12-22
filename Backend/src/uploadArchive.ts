@@ -1,7 +1,5 @@
 import { gunzipSync, gzipSync } from "node:zlib";
-import { sql } from "drizzle-orm";
-import { db, sqlite } from "./db/client.js";
-import { uploads } from "./db/schema.js";
+import { sqlite } from "./db/client.js";
 import { backfillChainUsage } from "./chainUsage.js";
 
 /**
