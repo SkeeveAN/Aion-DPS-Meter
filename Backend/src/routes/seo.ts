@@ -177,6 +177,7 @@ function buildSitemap(): string {
     { path: "/announcements" },
     { path: "/patchnotes" },
     { path: "/legions", lastmod: lastFightAll },
+    { path: "/about", lastmod: release },
     { path: "/privacy" },
     { path: "/terms" },
     { path: "/feedback" },

@@ -21,11 +21,11 @@ const LANGS = "(de|fr|es|ru|zh|zh-tw|pt|ja|ko)";
 const MAIN_THREAD: RegExp[] = [
   // the shells of the site with a fixed text, the files and the machine-readable bits: no database work behind them
   /^\/(\*|robots\.txt|opensearch\.xml|site\.webmanifest|\.well-known\/(abuse|security)\.txt)$/,
-  new RegExp(`^(/${LANGS})?(/(aion-2-dps-meter|announcements|changelog|download|features|feedback|how-it-works|patchnotes|privacy|stats|status|terms|twitch-drops))?$`),
+  new RegExp(`^(/${LANGS})?(/(about|aion-2-dps-meter|announcements|changelog|download|features|feedback|how-it-works|patchnotes|privacy|stats|status|terms|twitch-drops))?$`),
   /^\/$/,
   /^\/(download\/latest|metrics|p\/:secret)$/,
   // the feeds the main thread keeps in memory (the status probe, the announcements, the patch notes, the Twitch drops, the schedule) and the data pack
-  /^\/api\/(announcements|announcements\/latest|patchnotes|twitch-drops|twitch-drops\/latest|schedule|server-status|server-status\/live|changelog|client-policy|data\/file|data\/manifest)$/,
+  /^\/api\/(announcements|announcements\/latest|patchnotes|twitch-drops|twitch-drops\/latest|schedule|server-status|server-status\/live|changelog|site-changelog|client-policy|data\/file|data\/manifest)$/,
   // the partner side and the admin side have their own checks and never ran in a thread
   /^\/api\/(partner\/v1.*|admin\/uploads\/(pending|rejected)|private-stats\/:secret)$/,
   // uploads and the NC side: they write, or they ask NC (the ingest thread answers them when it runs)

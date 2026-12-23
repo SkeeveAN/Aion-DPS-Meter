@@ -13,6 +13,7 @@
     "partner-keys": "tsx scripts/partner-keys-tui.ts",
     "content:derive": "tsx scripts/derive-aion2-content.ts",
     "content:sync": "tsx src/content/syncAion2.ts",
+    "web-smoke": "tsx scripts/web-smoke.ts",
     "test": "node --import tsx --test \"src/**/*.test.ts\"",
     "lint": "biome lint ."
   },
@@ -33,6 +34,7 @@
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^24.19.5",
     "drizzle-kit": "^0.31.11",
+    "playwright": "^1.66.1",
     "tsx": "^4.23.16",
     "typescript": "^5.6.3"
   },

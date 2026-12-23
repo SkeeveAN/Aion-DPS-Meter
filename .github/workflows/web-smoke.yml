@@ -1,0 +1,45 @@
+name: Website smoke test
+
+# Starts the backend on a free port with an empty database, opens the main pages in a real browser (Chromium) and fails on a
+# console error, a page wider than a 390 px phone, a page without exactly one h1 or a page that shows "undefined" or a raw id.
+# Nothing of the live server is touched. Locally: cd Backend && pnpm web-smoke
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Web-Frontend/**"
+      - "Backend/**"
+      - ".github/workflows/web-smoke.yml"
+  pull_request:
+    paths:
+      - "Web-Frontend/**"
+      - "Backend/**"
+      - ".github/workflows/web-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Main pages in Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: Backend/pnpm-lock.yaml
+      - name: Install the dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Smoke test
+        run: pnpm web-smoke

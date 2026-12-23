@@ -1,4 +1,4 @@
-import { localizeMeta } from "../seo/lang.js";
+import { localizeMeta, stringsFor } from "../seo/lang.js";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { renderShell } from "../seo/shell.js";
 import { renderHead } from "../seo/meta.js";
@@ -37,6 +37,7 @@ import {
   gonePage,
   playerPage,
   privacyPage,
+  aboutPage,
   termsPage,
   type Page,
 } from "../seo/pages.js";
@@ -60,10 +61,12 @@ function requestPath(request: FastifyRequest): string {
 }
 
 function render(page: Page, ssrPath: string): Rendered {
-  const app = `<div data-ssr="${ssrPath.replace(/"/g, "&quot;")}">${page.body.value}</div>`;
+  // The banner of the home page stays visible while the fragment is hidden (style.css .js [data-ssr]): the largest element of the page needs no script.
+  const banner = page.banner ? page.banner(stringsFor(ssrPath) ?? {}).value : "";
+  const app = `${banner}<div data-ssr="${ssrPath.replace(/"/g, "&quot;")}">${page.body.value}</div>`;
   // Under a language address (/de/features) the head says so: language, title, canonical address and hreflang (see seo/lang.ts).
   const meta = localizeMeta(page.meta, ssrPath);
-  return { status: page.status, html: renderShell({ head: renderHead(meta), app, lang: meta.htmlLang }) };
+  return { status: page.status, html: renderShell({ head: renderHead(meta), app, lang: meta.htmlLang, preloadBanner: page.banner !== undefined }) };
 }
 
 /** og:url and the preview pictures carry the address the page was opened on (the website answers under three);
@@ -124,6 +127,7 @@ export async function pageRoutes(app: FastifyInstance) {
     });
   }
   app.get("/feedback", async (request, reply) => send(reply, render(feedbackPage(), requestPath(request))));
+  app.get("/about", async (request, reply) => send(reply, render(aboutPage(), requestPath(request))));
   app.get("/privacy", async (request, reply) => send(reply, render(privacyPage(), requestPath(request))));
   app.get("/terms", async (request, reply) => send(reply, render(termsPage(), requestPath(request))));
 

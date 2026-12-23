@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildChangelogFeed, changelogFeed, isVersion, shortenText } from "./changelogFeed.js";
+import { buildChangelogFeed, changelogFeed, groupReleases, isVersion, shortenText, siteChangelogPage } from "./changelogFeed.js";
 
 const releases = [
   { version: "Unreleased", date: "2026-11-01", items: [{ text: "Client: something not out yet", areas: ["Client"] }] },
@@ -60,4 +60,16 @@ test("feed: the site's own files give the 1.18.2 changes with short lines", () =
   assert.equal(feed[0].version, "1.18.2");
   assert.ok(feed[0].items.length >= 5);
   assert.ok(feed[0].items.every((line) => line.length <= 110));
+});
+
+test("the website's changelog comes in pages of groups: Unreleased and the old days on their own, the rest per minor version", () => {
+  const rel = (version: string) => ({ version, date: "2026-01-01", items: [{ text: `item ${version}`, areas: ["Client"] }] });
+  const releases = [rel("Unreleased"), rel("2.13.2"), rel("2.13.1"), rel("2.12.0"), rel("0.4.0"), rel("Before 0.4.0")];
+  assert.deepEqual(groupReleases(releases).map((g) => [g.minor, g.releases.length]), [["Unreleased", 1], ["2.13.x", 2], ["2.12.x", 1], ["0.4.x", 1], ["Before 0.4.0", 1]]);
+  const page = siteChangelogPage(releases, { "item 2.13.2": "Punkt 2.13.2", "item 0.4.0": "Punkt 0.4.0" }, 1, 2, "de");
+  assert.equal(page.total, 5);
+  assert.deepEqual(page.groups.map((g) => g.minor), ["2.13.x", "2.12.x"]);
+  assert.deepEqual(page.german, { "item 2.13.2": "Punkt 2.13.2" }, "only the German texts of the groups on this page");
+  assert.deepEqual(siteChangelogPage(releases, { "item 2.13.2": "x" }, 0, 1, "en").german, {});
+  assert.deepEqual(siteChangelogPage(releases, {}, 9, 3, "en").groups, []);
 });

@@ -1,5 +1,5 @@
 import { ARTICLE_DE } from "../../../Web-Frontend/article-data.js";
-import { LOCALIZED_HOME, LOCALIZED_DOWNLOAD, LOCALIZED_FEATURES, type LangText } from "./localizedMeta.js";
+import { LOCALIZED_HOME, LOCALIZED_DOWNLOAD, LOCALIZED_FEATURES, LOCALIZED_ABOUT, type LangText } from "./localizedMeta.js";
 import type { PageMeta } from "./meta.js";
 
 /**
@@ -46,8 +46,10 @@ export function splitLang(path: string): { lang: UrlLang | null; base: string } 
 // The guide's title and description and the article's come from the translations the website already has (read once at start).
 const GUIDE: Record<string, LangText> = {};
 const HOW_IT_WORKS: Record<string, LangText> = {};
+const STRINGS: Record<string, Record<string, string>> = {};
 for (const l of URL_LANGS) {
   const strings = (await import(`../../../Web-Frontend/locales/${l.locale}.js`)).default as Record<string, string>;
+  STRINGS[l.url] = strings;
   if (strings["guide.title"] && strings["guide.metaDesc"]) {
     GUIDE[l.url] = { title: strings["guide.title"], description: strings["guide.metaDesc"] };
   }
@@ -63,9 +65,16 @@ const TEXTS: Record<string, Record<string, LangText>> = {
   "/": LOCALIZED_HOME,
   "/download": LOCALIZED_DOWNLOAD,
   "/features": LOCALIZED_FEATURES,
+  "/about": LOCALIZED_ABOUT,
   "/aion-2-dps-meter": GUIDE,
   "/how-it-works": HOW_IT_WORKS,
 };
+
+/** The interface texts of the website in the language of an address (null: English), for the parts of a page the server draws itself. */
+export function stringsFor(requestedPath: string): Record<string, string> | null {
+  const { lang } = splitLang(requestedPath);
+  return lang ? (STRINGS[lang.url] ?? null) : null;
+}
 
 export function langPath(lang: UrlLang | null, base: string): string {
   if (!lang) {

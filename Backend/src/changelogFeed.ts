@@ -73,7 +73,7 @@ export function buildChangelogFeed(releases: Release[], german: Record<string, s
 type Loaded<T> = { mtime: number; value: T };
 const cache = new Map<string, Loaded<unknown>>();
 
-function loadJson<T>(file: string, fallback: T): T {
+export function loadJson<T>(file: string, fallback: T): T {
   const full = path.join(WEB_FRONTEND, file);
   try {
     const mtime = statSync(full).mtimeMs;
@@ -100,4 +100,37 @@ export function changelogFeed(from: string, to: string | undefined, lang: string
     to,
     lang,
   );
+}
+
+// ---- the changelog page of the website: groups of releases (one per minor version) in pages, so the page does not open with the whole 500 kB file ----
+
+export const CHANGELOG_PRE_VERSION = "Before 0.4.0";
+export type SiteChangelogGroup = { minor: string; releases: Release[] };
+export type SiteChangelogPage = { total: number; groups: SiteChangelogGroup[]; german: Record<string, string> };
+
+/** The release list grouped as the page shows it: "Unreleased" and the days before 0.4.0 each on their own, every other release under its minor version ("2.13.x"). */
+export function groupReleases(releases: Release[]): SiteChangelogGroup[] {
+  const groups = new Map<string, Release[]>();
+  for (const r of releases) {
+    const minor = r.version === "Unreleased" || r.version === CHANGELOG_PRE_VERSION ? r.version : `${r.version.split(".").slice(0, 2).join(".")}.x`;
+    const list = groups.get(minor);
+    if (list) list.push(r);
+    else groups.set(minor, [r]);
+  }
+  return [...groups].map(([minor, list]) => ({ minor, releases: list }));
+}
+
+/** `limit` groups from group number `offset` on; with lang "de" also the German texts of exactly these entries. */
+export function siteChangelogPage(releases: Release[], germanAll: Record<string, string>, offset: number, limit: number, lang: string): SiteChangelogPage {
+  const all = groupReleases(releases);
+  const groups = all.slice(offset, offset + limit);
+  const german: Record<string, string> = {};
+  if (lang === "de") {
+    for (const g of groups) for (const r of g.releases) for (const item of r.items) if (germanAll[item.text] !== undefined) german[item.text] = germanAll[item.text]!;
+  }
+  return { total: all.length, groups, german };
+}
+
+export function siteChangelog(offset: number, limit: number, lang: string): SiteChangelogPage {
+  return siteChangelogPage(loadJson<Release[]>("changelog.json", []), lang === "de" ? loadJson<Record<string, string>>("changelog.de.json", {}) : {}, offset, limit, lang);
 }

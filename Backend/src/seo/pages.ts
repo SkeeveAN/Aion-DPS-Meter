@@ -13,7 +13,7 @@ import { ARTICLE, articleSegments, flowStep } from "../../../Web-Frontend/articl
 import { GUIDE_ASOF, GUIDE_FAQ, GUIDE_OSS, GUIDE_ROWS, GUIDE_STRONG, GUIDE_TABLES, GUIDE_WEAK, GUIDE_WHAT } from "../../../Web-Frontend/guide-data.js";
 import enStrings from "../../../Web-Frontend/locales/en.js";
 import { parseIdOrSlug } from "./slug.js";
-import { formatInt, html, Raw } from "./html.js";
+import { formatInt, html, Raw, raw } from "./html.js";
 import { HOME_FAQ, breadcrumbJsonLd, faqJsonLd, itemListJsonLd, profileJsonLd, softwareApplicationJsonLd, websiteJsonLd, type PageMeta } from "./meta.js";
 
 /**
@@ -26,6 +26,8 @@ export interface Page {
   status: number;
   meta: PageMeta;
   body: Raw;
+  /** Drawn next to the (hidden) fragment and visible at once, before app.js has run: the home banner, whose picture is the page's largest element (see homeBanner). */
+  banner?: (strings: Record<string, string>) => Raw;
 }
 
 const GAME_LABEL: Record<Game, string> = { aion: "Aion", aion2: "Aion 2" }; // "aion" only labels rows of the retired classic version
@@ -70,6 +72,14 @@ function minutes(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
 }
 
+/** The first of the candidates (longest first) that fits `max` characters; the last one is cut at a word when even it is too long. */
+export function fitText(candidates: string[], max: number): string {
+  const fit = candidates.find((c) => c.length <= max);
+  if (fit !== undefined) return fit;
+  const last = candidates[candidates.length - 1]!;
+  return `${last.slice(0, max - 1).replace(/[\s,;:(\[-]+\S*$/, "")}…`;
+}
+
 /** 1,479,654 -> "1.48M" - compact numbers for the short preview texts. */
 function compact(n: number): string {
   return n >= 1_000_000 ? `${(n / 1_000_000).toFixed(2)}M` : n >= 10_000 ? `${(n / 1000).toFixed(1)}k` : formatInt(n);
@@ -87,8 +97,30 @@ function pageCard(slug: string): Pick<PageMeta, "ogImage" | "ogImageSize" | "ogI
   return { ogImage: `/og/pages/${slug}.png?v=20261031`, ogImageSize: { width: 1200, height: 630 }, ogImageAlt: "Aion DPS" };
 }
 
+// The same three icons and the arrow as the banner the app draws (Web-Frontend/app-common.js BANNER_ICON_*): the server draws the first picture of the
+// banner itself, so that the largest element of the home page is in the HTML and does not wait for app.js. The app takes this element over (renderHome).
+const BANNER_SVG = (paths: string, size: number, stroke = 1.8) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+const BANNER_CTAS: [string, string, string, string, boolean][] = [
+  ["/features", '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 14l3-4 3 3 4-6M8 21h8"/>', "home.bannerFeatures", "home.bannerFeaturesSub", true],
+  ["/instances", '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>', "home.bannerInstances", "home.bannerInstancesSub", false],
+  ["/worldbosses", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M12 3v2M21 12h-2M12 21v-2M3 12h2"/>', "home.bannerWorldbosses", "home.bannerWorldbossesSub", false],
+];
+const BANNER_NAME: [string, string][] = [["D", "aevas "], ["P", "ower "], ["S", "uite"]];
+
+/** The first picture of the home banner: background image (a real <img> with high priority), the title, the three entry buttons. */
+export function homeBanner(strings: Record<string, string>): Raw {
+  const s = (key: string) => strings[key] ?? en[key] ?? key;
+  return html`<section class="home-banner" data-ssr-banner tabindex="0" aria-roledescription="carousel">
+<div class="home-banner-bg"><img class="home-banner-bgimg is-on" src="/images/ui/banner-bg-1920.webp" alt="" width="1920" height="326" fetchpriority="high" decoding="async"></div>
+<div class="home-banner-stage"></div>
+<div class="home-banner-copy"><h1 class="home-banner-name">${BANNER_NAME.map(([initial, rest]) => html`<span><b>${initial}</b>${rest}</span>`)}</h1><p class="home-banner-tag">${s("home.heroTagline")}</p><p class="home-banner-intro">${s("home.bannerIntro")}</p><a class="home-slide-more" href="/features">${s("home.slideAll")} \u2192</a></div>
+<div class="home-banner-ctas">${BANNER_CTAS.map(([href, icon, title, sub, main]) => html`<a class="home-cta${main ? " home-cta-main" : ""}" href="${href}"><span class="home-cta-ico" aria-hidden="true">${raw(BANNER_SVG(icon, 30))}</span><span class="home-cta-text"><b>${s(title)}</b><small>${s(sub)}</small></span><span class="home-cta-arrow" aria-hidden="true">${raw(BANNER_SVG('<path d="M5 12h14M13 6l6 6-6 6"/>', 22, 2.2))}</span></a>`)}</div>
+</section>`;
+}
+
 export function homePage(): Page {
   return {
+    banner: homeBanner,
     status: 200,
     meta: {
       title: "Aion DPS – Daevas Power Suite | AION 2 Companion App & DPS Meter",
@@ -99,20 +131,19 @@ export function homePage(): Page {
       jsonLd: [websiteJsonLd(), softwareApplicationJsonLd(), faqJsonLd(HOME_FAQ)],
     },
     body: html`
-      <h1>Aion DPS – Daevas Power Suite</h1>
       <p><strong>Aion DPS, short for Daevas Power Suite, is a free, open-source companion app for AION 2: live combat stats for your whole group, boss leaderboards, character profiles, an interactive map, event and world boss timers, and more. It works by passive packet capture and never reads game memory.</strong></p>
-      <h3>What it does</h3>
+      <h2>What it does</h2>
       <p>Aion DPS shows live damage and healing per second for every player in your party or raid while you play. It runs beside the game as its own window or as a transparent click-through overlay, and keeps a full log of each fight so you can review skill breakdowns and group composition afterwards.</p>
       <p>Aion DPS works by passive packet capture: it only reads the network traffic your own computer already receives. It never reads game memory, never injects code and never hooks the game client.</p>
-      <h3>More than combat stats</h3>
+      <h2>More than combat stats</h2>
       <p>Besides DPS and HPS the app brings an interactive map with pet spawns and gathering spots, an event timetable and world boss timers with sound reminders, a network overlay with ping and packet loss, your character with gear and Daevanion boards, and shortcuts to the official AION 2 announcements and Twitch Drops. <a href="/features">See all features</a>.</p>
-      <h3>Boss leaderboards and guides</h3>
+      <h2>Boss leaderboards and guides</h2>
       <p>Players can optionally upload their encounters. The site turns them into community leaderboards for every instance, boss and difficulty step, from Expeditions and Nightmare levels to Ascension Rite and Transcendence stages. Each boss page also lists its mechanics, the fastest clears, the strongest groups, the best results per class and the skills each class uses, which you can narrow by gear score. A single run shows the buffs on every player and, from client 1.9.0 on, a group timeline of every skill use and which effects ran at each one, so you can compare your own run with what others achieve.</p>
-      <h3>Character profiles</h3>
+      <h2>Character profiles</h2>
       <p>Every uploading character gets a public profile with gear, skills, stigmas and recent encounters. Legions have their own pages that list their members on each server. Uploads are off by default and you decide what is shared.</p>
-      <h3>Frequently asked questions</h3>
-      ${HOME_FAQ.map((f) => html`<h4>${f.q}</h4><p>${f.a}</p>`)}
-      <h3>Get started</h3>
+      <h2>Frequently asked questions</h2>
+      ${HOME_FAQ.map((f) => html`<h3>${f.q}</h3><p>${f.a}</p>`)}
+      <h2>Get started</h2>
       <p>Install the Windows client, start Aion 2 and Aion DPS picks up your fights automatically. It works with the global release of AION 2; Korea and Taiwan run a few versions ahead, so skill recognition may be incomplete there. Updates are installed by the client itself, and every release is documented in the changelog.</p>
       <ul class="plain">
         ${[DEFAULT_GAME].map((g) => html`<li><a href="/instances">${GAME_LABEL[g]} – instances &amp; boss leaderboards</a></li>`)}
@@ -488,6 +519,33 @@ export function privacyPage(): Page {
   };
 }
 
+export function aboutPage(): Page {
+  return {
+    status: 200,
+    meta: {
+      title: "About Aion DPS – Open-Source AION 2 Companion App",
+      description: "What Aion DPS is: a free, open-source (MIT) AION 2 companion app and website. Passive packet capture, no memory reading, opt-in uploads, no accounts.",
+      canonicalPath: "/about",
+      jsonLd: [breadcrumbJsonLd([{ name: SITE, path: "/" }, { name: "About", path: "/about" }])],
+    },
+    body: html`
+      <h1>About Aion DPS</h1>
+      <p>Aion DPS, short for Daevas Power Suite, is a free companion app for AION 2 and the website that goes with it.</p>
+      <h2>What it is</h2>
+      <p>A Windows app that runs beside AION 2. It shows live damage and healing for your group, keeps a log of every fight and adds tools such as an event and world boss timetable, a map, and your character with its gear, skills and Daevanion boards. The website shows community boss leaderboards, class statistics, legions and character profiles built from the fights players chose to upload.</p>
+      <h2>How it works</h2>
+      <p>The app only reads the network traffic your own computer already receives from the game (passive packet capture). It never reads the game's memory, never injects code and never hooks the game client.</p>
+      <h2>Open source</h2>
+      <p>The source code is public on GitHub and released under the MIT License: <a href="https://github.com/SkeeveAN/Aion-DPS-Meter">Aion-DPS-Meter on GitHub</a>.</p>
+      <h2>Your data, your choice</h2>
+      <p>Uploading fights to the leaderboards is off by default. There are no accounts, no advertising and no tracking. Details are in the <a href="/privacy">Privacy Policy</a>.</p>
+      <h2>A fan project</h2>
+      <p>Aion DPS is an independent, fan-made hobby project. It is not affiliated with or endorsed by NCSOFT; AION 2 and all related names and artwork are the property of NCSOFT. See the <a href="/terms">Terms of Service</a>.</p>
+      <h2>Feedback</h2>
+      <p>Found a bug or have an idea? Use the <a href="/feedback">feedback form</a> or open an issue on GitHub. Every release is listed in the <a href="/changelog">changelog</a>.</p>`,
+  };
+}
+
 export function feedbackPage(): Page {
   return {
     status: 200,
@@ -725,7 +783,7 @@ export function bossPage(game: Game, idOrSlug: string, query: { server?: string;
       ${classes.map((c) => html`<tr><td>${c}</td><td>${tag(byClass[c][0])}</td><td>${formatInt(byClass[c][0].idps)}</td><td>${formatInt(byClass[c][0].totalDamage)}</td></tr>`)}
     </tbody></table>`;
     summary = `Best solo iDPS per class against ${name} on ${scopeLabel}: ${classes
-      .slice(0, 4)
+      .slice(0, 3)
       .map((c) => `${c} ${formatInt(byClass[c][0].idps)}`)
       .join(", ")}.`;
   } else {
@@ -736,16 +794,18 @@ export function bossPage(game: Game, idOrSlug: string, query: { server?: string;
     </tbody></table>`;
     const top = groups[0];
     summary = top
-      ? `${name} (${instanceName}${modeText ? `, ${modeText}` : ""}): ${stats.runCount} community run${stats.runCount === 1 ? "" : "s"}, best group iDPS ${formatInt(top.groupIDps)} by ${top.roster.map(tag).join(", ")}${stats.avgDurationSeconds ? `, average kill time ${minutes(stats.avgDurationSeconds)}` : ""} (${scopeLabel}).`
+      ? `${name} (${instanceName}${modeText ? `, ${modeText}` : ""}): ${stats.runCount} community run${stats.runCount === 1 ? "" : "s"}, best group iDPS ${formatInt(top.groupIDps)}${stats.avgDurationSeconds ? `, average kill time ${minutes(stats.avgDurationSeconds)}` : ""} (${scopeLabel}).`
       : `${name} (${instanceName}${modeText ? `, ${modeText}` : ""}) – community DPS leaderboard on ${scopeLabel}.`;
   }
 
-  // Aion 2 bosses double as mechanics guides - the guide is the part worth ranking for while no
-  // leaderboard data exists yet, so it leads the title and the fragment.
-  const { instanceWide, mechanics } = mechanicsFor(boss.id, boss.instanceId);
+  // A mechanics row without an action text is only the skeleton the derivation script made (trigger and severity, see the schema's remarks): it is left out, a row
+  // saying "in progress" is no text for a reader or a search engine. Title and description speak of a guide only when there are described rows.
+  const { instanceWide: allInstanceWide, mechanics: allMechanics } = mechanicsFor(boss.id, boss.instanceId);
+  const instanceWide = allInstanceWide.filter((m) => m.action);
+  const mechanics = allMechanics.filter((m) => m.action);
   const severityLabel: Record<string, string> = { wipe: "Wipe", wipe_avoidable: "Wipe (avoidable)", mechanic: "Mechanic" };
   const mechanicsRow = (m: (typeof mechanics)[number]) =>
-    html`<tr><td>${m.triggerType === "hp" && m.triggerPct !== null ? `${m.triggerPct}% HP` : "Phase"}${m.triggerLabel ? ` ${m.triggerLabel}` : ""}</td><td>${severityLabel[m.severity]}</td><td>${m.action || html`<span class="empty">Description in progress</span>`}</td></tr>`;
+    html`<tr><td>${m.triggerType === "hp" && m.triggerPct !== null ? `${m.triggerPct}% HP` : "Phase"}${m.triggerLabel ? ` ${m.triggerLabel}` : ""}</td><td>${severityLabel[m.severity]}</td><td>${m.action}</td></tr>`;
   const mechanicsBlock =
     mechanics.length > 0
       ? html`<h3>Boss mechanics</h3>
@@ -753,17 +813,24 @@ export function bossPage(game: Game, idOrSlug: string, query: { server?: string;
       <table class="mechanics-table"><thead><tr><th>Trigger</th><th>Severity</th><th>What to do</th></tr></thead><tbody>${mechanics.map(mechanicsRow)}</tbody></table>`
       : html``;
   const wipes = mechanics.filter((m) => m.severity !== "mechanic").length;
-  const title =
+  const stepText = modeText ? ` (${modeText})` : "";
+  const serverText = server ? ` (${server.name})` : "";
+  const SUFFIX = ` | ${SITE}`;
+  const title = fitText(
     mechanics.length > 0
-      ? `${name} Mechanics Guide & DPS Leaderboard – ${instanceName}${modeText ? ` (${modeText})` : ""} | ${SITE}`
-      : `${name} DPS Leaderboard – ${instanceName}${modeText ? ` (${modeText})` : ""}${server ? ` (${server.name})` : ""} | ${SITE}`;
-  const description =
+      ? [`${name} Mechanics Guide & DPS Leaderboard – ${instanceName}${stepText}${SUFFIX}`, `${name} Mechanics Guide & DPS Leaderboard${stepText}${SUFFIX}`, `${name} Mechanics Guide & DPS${SUFFIX}`]
+      : [`${name} DPS Leaderboard – ${instanceName}${stepText}${serverText}${SUFFIX}`, `${name} DPS Leaderboard – ${instanceName}${stepText}${SUFFIX}`, `${name} DPS Leaderboard${stepText}${SUFFIX}`, `${name} DPS Leaderboard${SUFFIX}`, `${name} DPS${SUFFIX}`],
+    60,
+  );
+  const description = fitText(
     mechanics.length > 0
-      ? `How to beat ${name} in ${instanceName}${modeText ? ` (${modeText})` : ""} (${label}): ${mechanics.length} mechanics, ${wipes} of them wipe-critical. ${summary}`
-      : summary;
+      ? [`How to beat ${name} in ${instanceName}${stepText}: ${mechanics.length} mechanics, ${wipes} wipe-critical. ${summary}`, `How to beat ${name}: ${mechanics.length} mechanics, ${wipes} wipe-critical. ${summary}`, summary]
+      : [summary, summary.replace(/ \((?:all servers|[^()]*)\)\.$/, "."), `${name} (${instanceName}${stepText}) – community DPS leaderboard.`],
+    155,
+  );
   const photo = bossImage(boss.name, found.instanceName);
-  // No fight and no mechanics guide: Google rates the page a soft 404, so it stays out of the index until there is something to show.
-  const thin = serverList.length === 0 && mechanics.length === 0;
+  // No fight and no mechanics rows at all (counted with the empty ones, so the indexing of these pages is as it was): Google rates the page a soft 404, so it stays out of the index until there is something to show.
+  const thin = serverList.length === 0 && allMechanics.length === 0;
 
   return {
     status: 200,
@@ -784,7 +851,7 @@ export function bossPage(game: Game, idOrSlug: string, query: { server?: string;
       ],
     },
     body: html`
-      <h1>${name}</h1>
+      <h1>${name}${modeText ? html` – ${modeText}` : ""}</h1>
       <p>${instanceName} · ${label}${modeText ? ` · ${modeText}` : ""}${server ? html` · Leaderboard for <strong>${server.name}</strong>` : combined && scope === null ? html` · Leaderboard across all servers` : ""}</p>
       ${modes.length > 0 ? html`<p>Difficulty: ${modes.map((m) => html`<a href="${basePath}?mode=${m.mode}">${modeLabelEn(found.instanceCategory, m.mode)}</a> `)}</p>` : ""}
       ${mechanicsBlock}
@@ -814,16 +881,23 @@ export function bossStatisticsPage(game: Game, idOrSlug: string, query: { server
   const boxes = classBoxes(boss.id, null, mode);
   const stats = statsForBossIds([boss.id], null, mode);
   const top = boxes.slice(0, 4).map((b) => `${b.className} ${formatInt(b.median)}`).join(", ");
-  const description =
+  const stepText = modeText ? ` (${modeText})` : "";
+  const description = fitText(
     boxes.length > 0
-      ? `${name} (${instanceName}${modeText ? `, ${modeText}` : ""}, ${label}): how the iDPS spreads per class over ${stats.runCount} community run${stats.runCount === 1 ? "" : "s"} – median iDPS ${top}${boxes.length > 4 ? " and more" : ""}${stats.avgDurationSeconds ? `, average kill time ${minutes(stats.avgDurationSeconds)}` : ""}.`
-      : `${name} (${instanceName}${modeText ? `, ${modeText}` : ""}, ${label}) – iDPS statistics per class. No fights uploaded yet.`;
+      ? [
+          `${name} (${instanceName}${modeText ? `, ${modeText}` : ""}): how the iDPS spreads per class over ${stats.runCount} community run${stats.runCount === 1 ? "" : "s"} – median iDPS ${top}${boxes.length > 4 ? " and more" : ""}${stats.avgDurationSeconds ? `, average kill time ${minutes(stats.avgDurationSeconds)}` : ""}.`,
+          `${name} (${instanceName}${modeText ? `, ${modeText}` : ""}): iDPS per class over ${stats.runCount} community run${stats.runCount === 1 ? "" : "s"} – median ${top}${boxes.length > 4 ? " and more" : ""}.`,
+          `${name} (${instanceName}${modeText ? `, ${modeText}` : ""}): iDPS per class over ${stats.runCount} community run${stats.runCount === 1 ? "" : "s"}, median ${boxes.slice(0, 2).map((b) => `${b.className} ${formatInt(b.median)}`).join(", ")} and more.`,
+        ]
+      : [`${name} (${instanceName}${modeText ? `, ${modeText}` : ""}) – iDPS statistics per class. No fights uploaded yet.`],
+    155,
+  );
   const photo = bossImage(boss.name, found.instanceName);
   const worldBoss = found.instanceCategory === "worldboss";
   return {
     status: 200,
     meta: {
-      title: `${name} iDPS Statistics per Class – ${instanceName}${modeText ? ` (${modeText})` : ""} | ${SITE}`,
+      title: fitText([`${name} iDPS Statistics per Class – ${instanceName}${stepText} | ${SITE}`, `${name} iDPS Statistics per Class${stepText} | ${SITE}`, `${name} iDPS Statistics per Class | ${SITE}`, `${name} iDPS Statistics | ${SITE}`], 60),
       description,
       canonicalPath,
       ogImage: photo,
@@ -839,7 +913,7 @@ export function bossStatisticsPage(game: Game, idOrSlug: string, query: { server
       ],
     },
     body: html`
-      <h1>${name} – iDPS statistics per class</h1>
+      <h1>${name} – iDPS statistics per class${modeText ? ` (${modeText})` : ""}</h1>
       <p>${instanceName} · ${label}${modeText ? ` · ${modeText}` : ""} · all servers · <a href="${basePath}">Leaderboard</a></p>
       ${boxes.length === 0
         ? html`<p class="empty">No fights uploaded for this boss yet.</p>`
