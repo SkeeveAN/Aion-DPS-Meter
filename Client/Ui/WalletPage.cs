@@ -29,7 +29,7 @@ public sealed class WalletPage : Grid
     private static readonly Color Gold = Color.FromRgb(0xFF, 0xC9, 0x48), Blue = Color.FromRgb(0x4B, 0x92, 0xC4), Green = Color.FromRgb(0x5F, 0xD3, 0x9A),
         Good = Color.FromRgb(0x6F, 0xCF, 0x8E), Bad = Color.FromRgb(0xE8, 0x80, 0x6F), Warn = Color.FromRgb(0xFF, 0x93, 0x3B);
 
-    private const int MaxRows = 400;
+    private const int PageRows = 25;
 
     private readonly Func<Aion2EntityDirectory?>? _directory;
     private readonly SharedTimer _refresh = new() { Interval = TimeSpan.FromSeconds(5) };
@@ -43,6 +43,7 @@ public sealed class WalletPage : Grid
     private string _source = "";
     private int _currency = -1;
     private long _min;
+    private int _eventPage; // page of the event list, 0 = the newest
     private Canvas? _chart;
     private Action? _drawChart;
 
@@ -177,6 +178,7 @@ public sealed class WalletPage : Grid
             chip.Click += (_, _) =>
             {
                 _charId = chosen.CharId;
+                _eventPage = 0;
                 _data = null;
                 _signature = "";
                 _ = Reload();
@@ -544,47 +546,90 @@ public sealed class WalletPage : Grid
                 h.HorizontalAlignment = HorizontalAlignment.Right;
             }
 
-            Grid.SetColumn(h, col);
-            header.Children.Add(h);
+            Put(header, h, col);
         }
 
         stack.Children.Add(header);
-        foreach (WalletRow r in shown.Take(MaxRows))
-        {
-            var grid = new Grid();
-            AddColumns(grid);
-            bool unknown = r.SourceKey is WalletModel.UnknownKey or WalletModel.GapKey;
-            Put(grid, Text(r.Time.ToString("dd.MM. HH:mm:ss", CultureInfo.CurrentCulture), 12, Res("Brush.TextSubtle")), 0);
-            Put(grid, Text(CurrencyName(r.Currency), 12, Res("Brush.Text")), 1);
-            TextBlock delta = Text(r.SourceKey == WalletModel.StartKey ? "–" : Signed(r.Delta), 12, r.Delta >= 0 ? Solid(Good) : Solid(Bad), bold: true);
-            delta.HorizontalAlignment = HorizontalAlignment.Right;
-            Put(grid, delta, 2);
-            TextBlock balance = Text(Num(r.Balance), 12, Res("Brush.TextSubtle"));
-            balance.HorizontalAlignment = HorizontalAlignment.Right;
-            Put(grid, balance, 3);
-            var source = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
-            source.Children.Add(Text(SourceName(r.SourceKey) + (r.Star ? "*" : ""), 12, unknown ? Solid(Warn) : Res("Brush.Text")));
-            string extra = (r.Count > 1 ? $"  ×{r.Count}" : "") + (r.Detail.Length > 0 ? "  " + r.Detail : "");
-            if (extra.Length > 0)
-            {
-                source.Children.Add(Text(extra, 11, Res("Brush.TextSubtle")));
-            }
-
-            Put(grid, source, 4);
-            stack.Children.Add(Row(grid));
-        }
-
         if (shown.Count == 0)
         {
             stack.Children.Add(Muted(Loc("Wallet.NoRows"), 12));
-        }
-        else if (shown.Count > MaxRows)
-        {
-            TextBlock more = Muted(string.Format(Loc("Wallet.Newest"), MaxRows, shown.Count), 11);
-            more.Margin = new Thickness(0, 8, 0, 0);
-            stack.Children.Add(more);
+            return Card(stack);
         }
 
+        var list = new StackPanel();
+        stack.Children.Add(list);
+        int pages = (shown.Count + PageRows - 1) / PageRows;
+        TextBlock range = Muted("", 11), number = Text("", 12, Res("Brush.Text"), bold: true);
+        number.MinWidth = 70;
+        number.TextAlignment = TextAlignment.Center;
+        Button first = Chip("«", false), previous = Chip("‹", false), next = Chip("›", false), last = Chip("»", false);
+
+        // only the rows change with the page, the rest of the window stays as it is
+        void ShowPage(int page)
+        {
+            _eventPage = Math.Clamp(page, 0, pages - 1);
+            list.Children.Clear();
+            foreach (WalletRow r in shown.Skip(_eventPage * PageRows).Take(PageRows))
+            {
+                var grid = new Grid();
+                AddColumns(grid);
+                bool unknown = r.SourceKey is WalletModel.UnknownKey or WalletModel.GapKey;
+                Put(grid, Text(r.Time.ToString("dd.MM. HH:mm:ss", CultureInfo.CurrentCulture), 12, Res("Brush.TextSubtle")), 0);
+                Put(grid, Text(CurrencyName(r.Currency), 12, Res("Brush.Text")), 1);
+                TextBlock delta = Text(r.SourceKey == WalletModel.StartKey ? "–" : Signed(r.Delta), 12, r.Delta >= 0 ? Solid(Good) : Solid(Bad), bold: true);
+                delta.HorizontalAlignment = HorizontalAlignment.Right;
+                Put(grid, delta, 2);
+                TextBlock balance = Text(Num(r.Balance), 12, Res("Brush.TextSubtle"));
+                balance.HorizontalAlignment = HorizontalAlignment.Right;
+                Put(grid, balance, 3);
+                var source = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+                source.Children.Add(Text(SourceName(r.SourceKey) + (r.Star ? "*" : ""), 12, unknown ? Solid(Warn) : Res("Brush.Text")));
+                string extra = (r.Count > 1 ? $"  ×{r.Count}" : "") + (r.Detail.Length > 0 ? "  " + r.Detail : "");
+                if (extra.Length > 0)
+                {
+                    source.Children.Add(Text(extra, 11, Res("Brush.TextSubtle")));
+                }
+
+                Put(grid, source, 4);
+                list.Children.Add(Row(grid));
+            }
+
+            range.Text = string.Format(Loc("Wallet.PageRange"), Num(_eventPage * PageRows + 1), Num(Math.Min(shown.Count, (_eventPage + 1) * PageRows)), Num(shown.Count));
+            number.Text = $"{Num(_eventPage + 1)} / {Num(pages)}";
+            foreach ((Button button, bool on) in new[] { (first, _eventPage > 0), (previous, _eventPage > 0), (next, _eventPage < pages - 1), (last, _eventPage < pages - 1) })
+            {
+                button.IsEnabled = on;
+            }
+        }
+
+        foreach (Button button in new[] { first, previous, next, last })
+        {
+            button.FontSize = 16;
+            button.Padding = new Thickness(12, 0, 12, 3);
+            button.Margin = new Thickness(3, 0, 3, 0);
+        }
+
+        first.Click += (_, _) => ShowPage(0);
+        previous.Click += (_, _) => ShowPage(_eventPage - 1);
+        next.Click += (_, _) => ShowPage(_eventPage + 1);
+        last.Click += (_, _) => ShowPage(pages - 1);
+        ShowPage(_eventPage);
+
+        var pager = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
+        if (pages > 1)
+        {
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal };
+            foreach (UIElement part in new UIElement[] { first, previous, number, next, last })
+            {
+                buttons.Children.Add(part);
+            }
+
+            DockPanel.SetDock(buttons, Dock.Right);
+            pager.Children.Add(buttons);
+        }
+
+        pager.Children.Add(range);
+        stack.Children.Add(pager);
         return Card(stack);
     }
 
@@ -631,6 +676,7 @@ public sealed class WalletPage : Grid
             if (box.SelectedItem is Choice c && !Equals(c.Value, selected))
             {
                 set(c.Value);
+                _eventPage = 0;
                 Dispatcher.BeginInvoke(() => Render());
             }
         };

@@ -276,6 +276,12 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "render-wallet")
+        {
+            RunRenderWalletMode(args[1], args.Length > 2 && int.TryParse(args[2], out int walletPage) ? walletPage : 1, args.Length > 3 ? args[3] : "");
+            return;
+        }
+
         if (args.Length > 1 && args[0] == "render-attributes")
         {
             RunRenderAttributesMode(args[1], args.Length > 2 && args[2] == "stats", args.Length > 3 ? args[3] : "");
@@ -2114,6 +2120,65 @@ internal static class Program
 
         page.Stop();
         Console.WriteLine("render-attributes: wrote " + path);
+        Environment.Exit(0);
+    }
+
+    /// <summary>The Kinah page with the ledger of this PC drawn into a picture (no window), the event list on the given page (1 = the newest; reached by clicking the pager).</summary>
+    private static void RunRenderWalletMode(string path, int eventPage, string language)
+    {
+        var app = new System.Windows.Application();
+        app.Resources.MergedDictionaries.Add(
+            (System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
+        var settings = Ui.MeterSettings.Load();
+        Ui.LocalizationManager.Instance.Language = language.Length > 0 ? language : settings.Language.Length > 0 ? settings.Language : "en";
+        Ui.ThemeManager.Apply(app, settings);
+        Ui.AppCore.Headless = true;
+        SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext(app.Dispatcher)); // the load comes back to this thread
+        var page = new Ui.WalletPage();
+        var scroll = page.Children.OfType<System.Windows.Controls.ScrollViewer>().First();
+        var body = (System.Windows.Controls.StackPanel)scroll.Content;
+        var host = new System.Windows.Controls.Border { Width = 1400, Child = page, Background = (System.Windows.Media.Brush)app.Resources["Brush.Window"] ?? System.Windows.Media.Brushes.Black };
+
+        if (Ui.ControlStyles.Of(typeof(System.Windows.Controls.Button)) is { } buttonStyle)
+        {
+            host.Resources[typeof(System.Windows.Controls.Button)] = buttonStyle; // as the main window does for its pages
+        }
+
+        // the page reads the database on a worker thread and comes back over the dispatcher
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (body.Children.Count == 0 && clock.Elapsed < TimeSpan.FromSeconds(10))
+        {
+            app.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            Thread.Sleep(20);
+        }
+
+        void Layout()
+        {
+            host.Measure(new System.Windows.Size(1400, double.PositiveInfinity));
+            host.Arrange(new System.Windows.Rect(host.DesiredSize));
+            host.UpdateLayout();
+        }
+
+        static IEnumerable<System.Windows.Controls.Button> Buttons(System.Windows.DependencyObject o) => System.Windows.LogicalTreeHelper.GetChildren(o).OfType<System.Windows.DependencyObject>()
+            .SelectMany(c => c is System.Windows.Controls.Button b ? new[] { b } : Buttons(c));
+        Layout();
+        for (int i = 1; i < eventPage; i++)
+        {
+            Buttons(body).First(b => b.Content is "›").RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        }
+
+        Layout();
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)host.ActualWidth, (int)host.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(host);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using (var file = File.Create(path))
+        {
+            encoder.Save(file);
+        }
+
+        page.Stop();
+        Console.WriteLine("render-wallet: wrote " + path);
         Environment.Exit(0);
     }
 

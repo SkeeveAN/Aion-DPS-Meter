@@ -22885,17 +22885,17 @@
     "ja": "ソース",
     "ko": "출처"
   },
-  "Wallet.Newest": {
-    "en": "Showing the newest {0} of {1} events.",
-    "de": "Zeige die neuesten {0} von {1} Ereignissen.",
-    "fr": "Affichage des {0} plus récents sur {1} événements.",
-    "es": "Mostrando los {0} más recientes de {1} eventos.",
-    "ru": "Показаны последние {0} из {1} событий.",
-    "zh": "显示最新 {0} 条，共 {1} 条事件。",
-    "zh-TW": "顯示最新 {0} 筆，共 {1} 筆事件。",
-    "pt": "A mostrar os {0} mais recentes de {1} eventos.",
-    "ja": "{1}件中、最新の{0}件を表示しています。",
-    "ko": "{1}개 중 최신 {0}개를 표시합니다."
+  "Wallet.PageRange": {
+    "en": "{0}–{1} of {2} events",
+    "de": "{0}–{1} von {2} Ereignissen",
+    "fr": "{0}–{1} sur {2} événements",
+    "es": "{0}–{1} de {2} eventos",
+    "ru": "{0}–{1} из {2} событий",
+    "zh": "第 {0}–{1} 条，共 {2} 条事件",
+    "zh-TW": "第 {0}–{1} 筆，共 {2} 筆事件",
+    "pt": "{0}–{1} de {2} eventos",
+    "ja": "{2}件中 {0}～{1}件",
+    "ko": "{2}개 중 {0}–{1}"
   },
   "Wallet.Src.kill": {
     "en": "Kill",
