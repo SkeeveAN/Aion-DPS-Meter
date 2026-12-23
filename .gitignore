@@ -50,3 +50,7 @@ Tools/aion2-dat/guide/__pycache__/
 
 # napkin skill: per-project notes of the agent, not part of the repo
 .claude/napkin.md
+
+# Python bytecode (a .pyc was tracked by mistake) and the empty packaging build folder
+*.pyc
+Packaging/obj/

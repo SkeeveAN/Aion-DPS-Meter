@@ -1,2 +1,5 @@
 bin/
 obj/
+
+# The built ZIP is a release file (see README), not part of the repository
+download/*.zip

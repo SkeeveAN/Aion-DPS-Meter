@@ -24,7 +24,7 @@ public sealed class DummyTestWindow : Window
 
     private readonly DummyTestController _controller;
     private readonly Action _toggleAllOverlays;
-    private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromMilliseconds(200) };
+    private readonly SharedTimer _tick = new() { Interval = TimeSpan.FromMilliseconds(200) };
     private readonly Border _captureTab = new(), _analyseTab = new();
     private readonly Grid _capturePage = new(), _analysePage = new();
 

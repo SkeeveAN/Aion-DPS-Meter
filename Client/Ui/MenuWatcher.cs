@@ -9,7 +9,7 @@ namespace AionDPS.Ui;
 /// </summary>
 public sealed class MenuWatcher : IDisposable
 {
-    private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(50) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private readonly MenuDetector _detector = new();
     private readonly ControlModeLearner _learner = new();
     private MeterSettings _settings = MeterSettings.Load();

@@ -175,7 +175,9 @@ public sealed class CompareWindow : Window
         Render();
     }
 
-    private async void OnAddOnline(object sender, RoutedEventArgs e)
+    private async void OnAddOnline(object sender, RoutedEventArgs e) => await CrashLog.GuardAsync("OnAddOnline", () => OnAddOnlineCore(sender, e));
+
+    private async Task OnAddOnlineCore(object sender, RoutedEventArgs e)
     {
         LocalizationManager loc = LocalizationManager.Instance;
         var box = new TextBox { MinWidth = 520, Margin = new Thickness(0, 6, 0, 8) };

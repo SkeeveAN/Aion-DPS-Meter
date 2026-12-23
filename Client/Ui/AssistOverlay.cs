@@ -54,7 +54,7 @@ public sealed class AssistOverlayWindow : MovableOverlay
 /// <summary>Runs the assist overlay: four times a second it refreshes it, and shows it only while the game is in front (or while it is unlocked, so it can be placed).</summary>
 public sealed class AssistController : IDisposable
 {
-    private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private readonly Func<Aion2EntityDirectory?> _directory;
     private AssistOverlayWindow? _overlay;
     private MeterSettings _settings = MeterSettings.Load();

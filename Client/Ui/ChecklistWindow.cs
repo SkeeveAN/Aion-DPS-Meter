@@ -24,7 +24,7 @@ public sealed class ChecklistWindow : Window
     /// <summary>The access times shown (the user's choice): the lower level of the Abyss.</summary>
     private static readonly int[] TimeTickets = { 3 };
 
-    private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromSeconds(30) };
+    private readonly SharedTimer _tick = new() { Interval = TimeSpan.FromSeconds(30) };
     private string? _selected;
 
     /// <summary>Whether the shown character has the Quai premium membership (true when it is not known: the caps then are the member's, as before).</summary>

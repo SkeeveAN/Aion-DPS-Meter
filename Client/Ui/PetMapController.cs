@@ -15,7 +15,7 @@ public sealed class PetMapController : IDisposable
     private readonly PetMapWindow _map = new();
     private readonly PetListWindow _list = new();
     private readonly Func<Aion2EntityDirectory?> _directory;
-    private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(50) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private Aion2MapInfo? _current;
     private double _x, _y;
     private bool _haveView;

@@ -54,6 +54,22 @@ internal static class CrashLog
         }
     }
 
+    /// <summary>
+    /// The body of an <c>async void</c> event handler: an error in it would reach the window thread as an unhandled exception (nothing can await a void
+    /// method), so it is noted here (see <see cref="Skipped"/>) and the handler simply ends; the meter keeps running.
+    /// </summary>
+    public static async Task GuardAsync(string place, Func<Task> work)
+    {
+        try
+        {
+            await work();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Skipped(place, ex);
+        }
+    }
+
     /// <summary>The note of an error that was skipped on purpose (see <see cref="Guard"/>), for the places that cannot use a lambda.</summary>
     public static void Skipped(string place, Exception ex)
     {

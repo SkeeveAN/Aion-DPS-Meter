@@ -37,7 +37,7 @@ public static class HubDashboard
         }
 
         var wrap = new WrapPanel { Margin = new Thickness(8, 8, 8, 20) };
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(page is "updates" or "news" ? 5 : 1) };
+        var timer = new SharedTimer { Interval = TimeSpan.FromSeconds(page is "updates" or "news" ? 5 : 1) };
         bool built = false;
         void Refresh()
         {

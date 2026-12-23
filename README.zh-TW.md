@@ -305,3 +305,5 @@ NCSOFT 並未批准本工具。其營運政策對「未經授權的程式」予�
 ## 免責聲明與授權
 
 Aion 2 及所有相關名稱、文字與美術作品均為 NCSOFT 的財產。本專案與 NCSOFT 無任何隸屬、背書或關聯；遊戲內容仍屬其所有者。原始碼依 [MIT License](LICENSE) 釋出——該授權僅涵蓋程式碼，不含任何遊戲內容。
+
+`assets/` 資料夾中的遊戲資料、圖示與地圖取自遊戲，以便工具顯示；它們歸 NCSOFT 所有，不適用 MIT 授權。第三方元件及其授權列於 [THIRD_PARTY.md](THIRD_PARTY.md)。回報安全性問題請參閱 [SECURITY.md](SECURITY.md)。

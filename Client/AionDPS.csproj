@@ -71,7 +71,7 @@
     <PackageReference Include="PacketDotNet" Version="1.4.7" />
     <!-- Local fight history (History/FightStore.cs): one SQLite file under %AppData%, so past
          fights survive restarts and can be searched. Bundled native SQLite, no system install. -->
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.9" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
     <!-- the native SQLite that Microsoft.Data.Sqlite brings is 2.1.10, which has a known vulnerability (GHSA-2m69-gcr7-jv3q, up to 2.1.11): a newer one is named here and wins -->
     <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
   </ItemGroup>

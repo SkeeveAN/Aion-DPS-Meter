@@ -318,7 +318,7 @@ public sealed class NetworkOverlayWindow : MovableOverlay
 /// (or while the overlays are unlocked so it can be placed).</summary>
 public sealed class NetworkOverlayController : IDisposable
 {
-    private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private NetworkOverlayWindow? _overlay;
     private readonly List<NetworkOverlayWindow> _views = new();
 

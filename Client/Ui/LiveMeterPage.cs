@@ -114,7 +114,7 @@ public static class LiveMeterPage
 
         Show();
         rows.CollectionChanged += (_, _) => Show();
-        var gameTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        var gameTimer = new SharedTimer { Interval = TimeSpan.FromSeconds(2) };
         gameTimer.Tick += (_, _) => Show();
         gameTimer.Start();
         var card = new Border { Padding = new Thickness(16, 10, 16, 12), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Margin = new Thickness(14, 10, 14, 14), VerticalAlignment = VerticalAlignment.Top, Child = list };

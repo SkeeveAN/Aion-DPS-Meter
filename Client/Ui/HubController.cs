@@ -674,7 +674,7 @@ internal sealed class HubController
         }
 
         ApplyStyle();
-        var styleTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        var styleTimer = new SharedTimer { Interval = TimeSpan.FromSeconds(1) };
         styleTimer.Tick += (_, _) =>
         {
             ApplyStyle();

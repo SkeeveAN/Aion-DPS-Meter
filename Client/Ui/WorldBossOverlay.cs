@@ -134,7 +134,7 @@ public sealed class WorldBossOverlayWindow : MovableOverlay
 /// </summary>
 public sealed class WorldBossController : IDisposable
 {
-    private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly Dictionary<int, BossPhase> _phases = new();
     private readonly Dictionary<int, long> _announcedFor = new(); // per boss: the return time (ticks) the early sound already played for
     private WorldBossOverlayWindow? _overlay;

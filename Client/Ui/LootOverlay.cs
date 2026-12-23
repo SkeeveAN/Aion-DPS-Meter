@@ -118,7 +118,7 @@ public sealed class LootOverlayWindow : MovableOverlay
 
     private string _shown = "";
 
-    public bool HasContent => _rows.Children.Count > 0;
+    public bool HasRows => _rows.Children.Count > 0;
 
     public void Render(string caption, IReadOnlyList<(string Text, Color Color)> lines)
     {
@@ -150,7 +150,7 @@ public sealed class LootOverlayWindow : MovableOverlay
 /// (or while it is unlocked so it can be placed).</summary>
 public sealed class LootOverlayController : IDisposable
 {
-    private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private LootOverlayWindow? _overlay;
     private MeterSettings _settings = MeterSettings.Load();
     private DateTime _settingsAt = DateTime.UtcNow;
@@ -215,7 +215,7 @@ public sealed class LootOverlayController : IDisposable
         _overlay.ApplyLockedIfChanged(locked);
         var (caption, lines) = LootText.OverlayLines(Aion2Loot.Current, Aion2Loot.CurrentZone, _settings, sample: !locked);
         _overlay.Render(caption, lines);
-        if (locked && (GameWindow.ForegroundClientArea() is null || !_overlay.HasContent))
+        if (locked && (GameWindow.ForegroundClientArea() is null || !_overlay.HasRows))
         {
             _overlay.ShowOverlay(false);
             return;

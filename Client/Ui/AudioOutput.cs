@@ -25,12 +25,12 @@ public static class AudioOutput
         GC.WaitForPendingFinalizers();
     }
 
-    /// <summary>The audio outputs the system has; empty when they cannot be listed.</summary>
-    public static IReadOnlyList<AudioDevice> Devices()
+    /// <summary>The audio outputs the system has; empty when they cannot be listed. Asked without blocking: the window thread goes on while Windows answers.</summary>
+    public static async Task<IReadOnlyList<AudioDevice>> DevicesAsync()
     {
         try
         {
-            var found = Task.Run(async () => await DeviceInformation.FindAllAsync(MediaDevice.GetAudioRenderSelector())).GetAwaiter().GetResult();
+            var found = await Task.Run(async () => await DeviceInformation.FindAllAsync(MediaDevice.GetAudioRenderSelector()));
             return found.Select(d => new AudioDevice(d.Id, d.Name)).OrderBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)

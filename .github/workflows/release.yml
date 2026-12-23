@@ -19,8 +19,66 @@ permissions:
   contents: write
 
 jobs:
-  build-msi:
+  # Nothing is built or published unless the tests pass for exactly this tag: the type check and tests of the backend, and the client's own
+  # check suite (selftest: console only, no window). Same steps as ci.yml, repeated here because a tag push does not wait for the Tests workflow.
+  backend-tests:
+    name: Backend type check and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: Backend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 11
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: Backend/pnpm-lock.yaml
+      - name: Install the dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Tests
+        run: pnpm test
+
+  client-tests:
+    name: Client build and selftest
     runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Build
+        run: dotnet build Client/AionDPS.csproj -c Release --nologo
+      - name: Selftest
+        shell: pwsh
+        working-directory: Client/bin/Release/net10.0-windows10.0.19041.0
+        run: |
+          dotnet "Aion DPS.dll" selftest
+          if ($LASTEXITCODE -ne 0) { throw "selftest failed with exit code $LASTEXITCODE" }
+
+  build-msi:
+    needs: [backend-tests, client-tests]
+    runs-on: windows-latest
+    # contents: the release and its files; id-token + attestations: the signed build provenance (attest-build-provenance below)
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
       - name: Determine tag
         id: tag
@@ -33,7 +91,7 @@ jobs:
           fi
 
       - name: Checkout tag
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ steps.tag.outputs.name }}
 
@@ -66,17 +124,63 @@ jobs:
           TAG: ${{ steps.tag.outputs.name }}
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: "10.0.x"
 
-      - name: Publish AionDPS (win-x64, self-contained)
+      # ReadyToRun: the program's own code is shipped precompiled (native code next to the IL), so the JIT has far less to do at start
+      # (a faster first window). It makes the files larger, no trimming is used (WPF and the reflection-based JSON do not like it).
+      # TieredPGO is already the default of the .NET 10 runtime, nothing to switch on.
+      - name: Publish AionDPS (win-x64, self-contained, ReadyToRun)
         run: >
           dotnet publish Client/AionDPS.csproj -c Release -r win-x64 --self-contained true
-          -p:PublishSingleFile=false -o publish
+          -p:PublishSingleFile=false -p:PublishReadyToRun=true -o publish
 
       - name: Install the Velopack CLI
         run: dotnet tool install --global vpk --version 1.2.0
+
+      # The bill of materials (CycloneDX) of what the program is built from: every NuGet package with its version. It goes up with the release.
+      - name: Make the SBOM (CycloneDX)
+        run: |
+          dotnet tool install --global CycloneDX --version 6.3.2
+          New-Item -ItemType Directory -Force releases | Out-Null
+          dotnet-CycloneDX Client/AionDPS.csproj -o releases -fn "AionDpsMeter-${{ steps.version.outputs.pack }}.sbom.cdx.json" -F Json -sn AionDpsMeter -sv ${{ steps.version.outputs.pack }}
+        shell: pwsh
+
+      # Code signing is OPTIONAL and off until secrets exist (no signing certificate or Azure account is set up at the moment; SignPath declined).
+      # Without any of them the step writes nothing and the release goes out unsigned, exactly as before. Two ways are prepared:
+      #   1. Azure Trusted Signing: secrets AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET (a service principal with the role
+      #      "Trusted Signing Certificate Profile Signer") and AZURE_SIGNING_ENDPOINT, AZURE_SIGNING_ACCOUNT, AZURE_SIGNING_PROFILE.
+      #   2. A certificate file: secrets SIGN_PFX_BASE64 (the .pfx, base64) and SIGN_PFX_PASSWORD (signtool comes with the Windows runner).
+      # vpk then signs the exe and dll files of the package and the installer (vpk pack --azureTrustedSignFile / --signParams).
+      - name: Prepare code signing (only if secrets are set)
+        id: sign
+        shell: pwsh
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ secrets.AZURE_SIGNING_PROFILE }}
+          SIGN_PFX_BASE64: ${{ secrets.SIGN_PFX_BASE64 }}
+          SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
+        run: |
+          $mode = 'none'
+          if ($env:AZURE_TENANT_ID -and $env:AZURE_CLIENT_ID -and $env:AZURE_CLIENT_SECRET -and $env:AZURE_SIGNING_ENDPOINT -and $env:AZURE_SIGNING_ACCOUNT -and $env:AZURE_SIGNING_PROFILE) {
+            $meta = Join-Path $env:RUNNER_TEMP 'trusted-signing.json'
+            @{ Endpoint = $env:AZURE_SIGNING_ENDPOINT; CodeSigningAccountName = $env:AZURE_SIGNING_ACCOUNT; CertificateProfileName = $env:AZURE_SIGNING_PROFILE } | ConvertTo-Json | Set-Content -Path $meta -Encoding utf8
+            "metadata=$meta" >> $env:GITHUB_OUTPUT
+            $mode = 'azure'
+          }
+          elseif ($env:SIGN_PFX_BASE64 -and $env:SIGN_PFX_PASSWORD) {
+            $pfx = Join-Path $env:RUNNER_TEMP 'signing.pfx'
+            [System.IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGN_PFX_BASE64))
+            "pfx=$pfx" >> $env:GITHUB_OUTPUT
+            $mode = 'pfx'
+          }
+          "mode=$mode" >> $env:GITHUB_OUTPUT
+          Write-Host "Code signing: $mode"
 
       # Delta packages are built by diffing against the previous release, so the previous release
       # has to be on disk before packing -- with an empty output directory every release would be
@@ -100,17 +204,32 @@ jobs:
       # the installed app reads to discover updates. Velopack's GithubSource resolves all of them
       # by asset name from the GitHub release, so they must be attached to it.
       - name: Build the Velopack release
-        run: >
-          vpk pack
-          --packId AionDpsMeter
-          --packTitle "Aion DPS Meter"
-          --packAuthors SkeeveAN
-          --packVersion ${{ steps.version.outputs.pack }}
-          --packDir publish
-          --mainExe "Aion DPS.exe"
-          --icon Client/assets/app/aiondps.ico
-          --channel ${{ steps.version.outputs.channel }}
-          --outputDir releases
+        shell: pwsh
+        env:
+          # the secrets reach vpk (the Azure client) and signtool (the certificate password) only through the environment, never on a command line shown in the log
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
+        run: |
+          $packArgs = @(
+            'pack',
+            '--packId', 'AionDpsMeter',
+            '--packTitle', 'Aion DPS Meter',
+            '--packAuthors', 'SkeeveAN',
+            '--packVersion', '${{ steps.version.outputs.pack }}',
+            '--packDir', 'publish',
+            '--mainExe', 'Aion DPS.exe',
+            '--icon', 'Client/assets/app/aiondps.ico',
+            '--channel', '${{ steps.version.outputs.channel }}',
+            '--outputDir', 'releases'
+          )
+          switch ('${{ steps.sign.outputs.mode }}') {
+            'azure' { $packArgs += @('--azureTrustedSignFile', '${{ steps.sign.outputs.metadata }}') }
+            'pfx'   { $packArgs += @('--signParams', "/td sha256 /fd sha256 /tr http://timestamp.digicert.com /f ${{ steps.sign.outputs.pfx }} /p $env:SIGN_PFX_PASSWORD") }
+          }
+          vpk @packArgs
+          if ($LASTEXITCODE -ne 0) { throw "vpk pack failed with exit code $LASTEXITCODE" }
 
       # Scans the installer with VirusTotal before anything is attached to the release. Skipped when
       # the VT_API_KEY secret is not set. An unreachable VirusTotal never blocks a release (warning
@@ -168,10 +287,20 @@ jobs:
           fi
 
       - name: Upload the installer as a build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: AionDpsMeter-${{ steps.tag.outputs.name }}
           path: releases/AionDpsMeter-${{ steps.version.outputs.channel }}-Setup.exe
+
+      # Build provenance: GitHub signs a statement (through its own certificate authority, no key of ours) that these exact files were built by this
+      # workflow from this tag's commit. It stands in for a code signature: anyone can check a download with
+      #   gh attestation verify AionDpsMeter-win-Setup.exe --repo <owner>/<repo>
+      - name: Attest the build provenance
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: |
+            releases/*.exe
+            releases/*.nupkg
 
       # Everything except the portable zip, which is another ~70 MB per release and duplicates
       # what the installer already carries. The index files are small but load-bearing: without

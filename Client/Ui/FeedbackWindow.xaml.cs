@@ -34,7 +34,9 @@ public partial class FeedbackWindow : Window
 
     private void OnCancelClicked(object sender, RoutedEventArgs e) => Close();
 
-    private async void OnSendClicked(object sender, RoutedEventArgs e)
+    private async void OnSendClicked(object sender, RoutedEventArgs e) => await CrashLog.GuardAsync("OnSendClicked", () => OnSendClickedCore(sender, e));
+
+    private async Task OnSendClickedCore(object sender, RoutedEventArgs e)
     {
         if (_sending)
         {

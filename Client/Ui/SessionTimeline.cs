@@ -202,7 +202,7 @@ public sealed class SessionTimeline : FrameworkElement
                 continue;
             }
 
-            string marks = (session.IsSaved ? "★" : "") + (session.CachedAnalysis is { Result.HasEnrage: true } ? "▲" : "");
+            string marks = (session.IsSaved ? "★" : "") + (session.CachedAnalysis is { Value.HasEnrage: true } ? "▲" : "");
             if (marks.Length > 0)
             {
                 dc.DrawText(new FormattedText(marks, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI Symbol"), 11,
@@ -361,7 +361,7 @@ public sealed class SessionTimeline : FrameworkElement
             text += $"\n\u2605 {loc["Sessions.FilterSaved"]}";
         }
 
-        if (session.CachedAnalysis is { Result.HasEnrage: true })
+        if (session.CachedAnalysis is { Value.HasEnrage: true })
         {
             text += $"\n\u25B2 {loc["Sessions.Col.Enrage"]}";
         }

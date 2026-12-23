@@ -22,7 +22,7 @@ public sealed class WeekPointsWindow : Window
 
     private readonly StackPanel _characters = new();
     private readonly StackPanel _body = new();
-    private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromSeconds(30) };
+    private readonly SharedTimer _tick = new() { Interval = TimeSpan.FromSeconds(30) };
     private string? _selected;
 
     public WeekPointsWindow()

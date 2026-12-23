@@ -16,5 +16,6 @@ Eigenstaendiges Programm, unabhaengig vom DPS-Tool-Projekt.
   (`%APPDATA%\Aion2G13Plugin\settings.json`).
 
 ## Download
-`download/Aion2G13Plugin-0.2.0-full.zip` (runs without an installed .NET runtime, not signed).
+The ready-to-run ZIP (runs without an installed .NET runtime, not signed) is a file of the GitHub release
+[`plugin-g13-v0.2.0`](https://github.com/SkeeveAN/Aion-DPS-Meter/releases/tag/plugin-g13-v0.2.0), no longer part of the repository.
 SHA-256: `6521cb6ebc2ca43fbf6d2e07cd451826d3059babff4e51b731179a01cd3552c4`

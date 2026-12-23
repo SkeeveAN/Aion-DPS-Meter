@@ -18,7 +18,7 @@ public sealed class LootPage : Grid
     private readonly StackPanel _items = new();
     private readonly TextBlock _summary = new() { FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) };
     private readonly Button _deleteOne = new() { Padding = new Thickness(10, 2, 10, 2), Margin = new Thickness(0, 0, 8, 0) };
-    private readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromMilliseconds(700) };
+    private readonly SharedTimer _refresh = new() { Interval = TimeSpan.FromMilliseconds(700) };
     private List<LootSession> _list = new();
     private DateTime? _selectedStart;
     private string _shown = "";

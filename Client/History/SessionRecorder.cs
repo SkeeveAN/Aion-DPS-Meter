@@ -80,7 +80,7 @@ public sealed class SessionInfo
     public Dictionary<int, Aion2SeenProfile> SeenProfiles { get; } = new();
 
     /// <summary>The finished analysis, kept while the session has not changed (see SessionAnalyzer).</summary>
-    internal (int EventCount, SessionAnalysis Result)? CachedAnalysis { get; set; }
+    internal (int EventCount, SessionAnalysis Value)? CachedAnalysis { get; set; }
 
     /// <summary>The rotation, effect, stagger and replay data that came with a file the session was loaded from (null for a live session: that reads them from the capture).</summary>
     public Combat.FightExtras? Extras { get; set; }

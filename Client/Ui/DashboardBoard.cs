@@ -18,7 +18,7 @@ public sealed class DashboardBoard : DockPanel
     private readonly DashboardSources _src;
     private readonly Canvas _canvas = new();
     private readonly Dictionary<string, (Border Frame, Border Body)> _frames = new();
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly Border _add = new();
     private readonly WrapPanel _tabs = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly Dictionary<string, UIElement> _cached = new();

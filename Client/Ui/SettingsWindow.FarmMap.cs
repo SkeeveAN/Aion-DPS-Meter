@@ -56,7 +56,9 @@ public partial class SettingsWindow
     private IReadOnlyList<FarmImage> _farmImages = Array.Empty<FarmImage>();
 
     /// <summary>Works out the spots of every chosen map from what the player lacks and draws one picture per map (replacing the last ones).</summary>
-    private async void OnFarmGenerateClicked(object sender, RoutedEventArgs e)
+    private async void OnFarmGenerateClicked(object sender, RoutedEventArgs e) => await CrashLog.GuardAsync("OnFarmGenerateClicked", () => OnFarmGenerateClickedCore(sender, e));
+
+    private async Task OnFarmGenerateClickedCore(object sender, RoutedEventArgs e)
     {
         var loc = LocalizationManager.Instance;
         FarmGenerateButton.IsEnabled = false;

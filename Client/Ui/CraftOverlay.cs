@@ -53,7 +53,7 @@ public sealed class CraftOverlayWindow : MovableOverlay
         s.Save();
     }
 
-    public bool HasContent => _rows.Children.Count > 0;
+    public bool HasRows => _rows.Children.Count > 0;
 
     /// <summary>The lines: name, colour, "have / need"; a last line (text only) sums up what does not fit.</summary>
     public void Render(string caption, IReadOnlyList<(string Name, Color Color, string Count)> lines, string? more)
@@ -94,7 +94,7 @@ public sealed class CraftOverlayWindow : MovableOverlay
 /// <summary>Runs the crafting overlay: twice a second it reads the settings, the plan and the stock, and shows the overlay only while the game is in front (or while it is unlocked so it can be placed).</summary>
 public sealed class CraftOverlayController : IDisposable
 {
-    private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private readonly Func<Aion2EntityDirectory?> _directory;
     private CraftOverlayWindow? _overlay;
     private MeterSettings _settings = MeterSettings.Load();
@@ -177,7 +177,7 @@ public sealed class CraftOverlayController : IDisposable
         _overlay.ApplyLockedIfChanged(locked);
         var (caption, lines, more) = OverlayLines(CraftText.Results(_directory(), _settings), _settings, sample: !locked);
         _overlay.Render(caption, lines, more);
-        if (locked && (GameWindow.ForegroundClientArea() is null || !_overlay.HasContent))
+        if (locked && (GameWindow.ForegroundClientArea() is null || !_overlay.HasRows))
         {
             _overlay.ShowOverlay(false);
             return;

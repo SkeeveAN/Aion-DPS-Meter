@@ -63,7 +63,7 @@ public static class SessionAnalyzer
         int count = session.Data.Events.Count;
         if (session.CachedAnalysis is { } cached && cached.EventCount == count && !session.IsOpen)
         {
-            return cached.Result;
+            return cached.Value;
         }
 
         SessionAnalysis result = Compute(session);

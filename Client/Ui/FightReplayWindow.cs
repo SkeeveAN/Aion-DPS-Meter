@@ -12,7 +12,7 @@ public sealed class FightReplayWindow : Window
     private ReplayData _data;
     private readonly ReplayView _view = new();
     private readonly ReplayTimeline _timeline = new();
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(33) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(33) };
     private readonly Button _play = new() { Width = 34, Padding = new Thickness(0, 3, 0, 3), Margin = new Thickness(0, 0, 8, 0) };
     private readonly ComboBox _speed = new() { Width = 64, Margin = new Thickness(0, 0, 8, 0) };
     private readonly TextBlock _clock = new() { VerticalAlignment = VerticalAlignment.Center, MinWidth = 80, Margin = new Thickness(8, 0, 0, 0) };

@@ -349,3 +349,5 @@ NCSOFT hat dieses Werkzeug nicht freigegeben. Die Betriebsrichtlinien sanktionie
 ## Haftungsausschluss und Lizenz
 
 Aion 2 und alle zugehörigen Namen, Texte und Grafiken sind Eigentum von NCSOFT. Dieses Projekt steht in keiner Verbindung zu NCSOFT und wird weder von NCSOFT unterstützt noch gebilligt; Spielinhalte verbleiben bei ihrem Eigentümer. Der Quellcode steht unter der [MIT-Lizenz](LICENSE) — sie gilt nur für den Code, nicht für Spielinhalte.
+
+Die Spieldaten, Symbole und Karten in den `assets/`-Ordnern stammen aus dem Spiel, damit das Tool sie anzeigen kann; sie gehören NCSOFT und fallen nicht unter die MIT-Lizenz. Drittkomponenten und ihre Lizenzen stehen in [THIRD_PARTY.md](THIRD_PARTY.md). Eine Sicherheitslücke meldest du laut [SECURITY.md](SECURITY.md).
