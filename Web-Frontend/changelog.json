@@ -196,6 +196,13 @@
      "Client"
     ],
     "date": "2026-12-23"
+   },
+   {
+    "text": "CI: gitleaks allowlist for the game-data false alarms (the whole history has no real secret), the gear selftest accepts a craft chain of eight steps or more (Season 2 added a ninth)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-23"
    }
   ]
  },
@@ -356,6 +363,13 @@
    },
    {
     "text": "Sitemap: privacy, terms and feedback pages listed",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-22"
+   },
+   {
+    "text": "Bump semver from 7.8.5 to 7.8.6 in /Backend",
     "areas": [
      "Backend"
     ],
