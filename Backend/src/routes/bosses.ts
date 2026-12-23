@@ -63,11 +63,11 @@ export function serversWithEncounters(bossId: number) {
 }
 
 /** One boss, optionally narrowed to a server and to one difficulty step (null = every step). Whole fights only: a partial fight is never ranked or counted. */
-function encounterScope(bossId: number, serverId: number | null, mode: string | null, gear: GearRange | null = null) {
+function encounterScope(bossId: number | number[], serverId: number | null, mode: string | null, gear: GearRange | null = null) {
   return and(
     WHOLE_FIGHT,
     gearCondition(gear),
-    eq(encounters.bossId, bossId),
+    Array.isArray(bossId) ? inArray(encounters.bossId, bossId) : eq(encounters.bossId, bossId),
     serverId === null ? undefined : eq(encounters.serverId, serverId),
     mode === null ? undefined : eq(encounters.mode, mode),
   );
@@ -315,7 +315,7 @@ function withSkillArt(classes: ReturnType<typeof classSkills>) {
 }
 
 /** How many fights of this boss in this scope have a known gear score (all of them: what the filter can work with). `values` = the gearValues already read, so the caller does not read them twice. */
-export function gearCoverage(bossId: number, serverId: number | null, mode: string | null = null, metric: Metric = "score", values?: number[]) {
+export function gearCoverage(bossId: number | number[], serverId: number | null, mode: string | null = null, metric: Metric = "score", values?: number[]) {
   const scope = encounterScope(bossId, serverId, mode);
   const row = db
     .select({ runs: count(encounters.id), known: sql<number>`sum(case when ${knownGearCondition(metric)} then 1 else 0 end)` })
@@ -326,7 +326,7 @@ export function gearCoverage(bossId: number, serverId: number | null, mode: stri
 }
 
 /** Every known value of the metric of the players of this boss's fights in this scope, a player once per fight (for the edges of the filter). */
-export function gearValues(bossId: number, serverId: number | null, mode: string | null, metric: Metric): number[] {
+export function gearValues(bossId: number | number[], serverId: number | null, mode: string | null, metric: Metric): number[] {
   const scope = encounterScope(bossId, serverId, mode);
   if (metric === "score") {
     return db

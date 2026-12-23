@@ -59,25 +59,14 @@ function computeInstanceStatistics(instanceId: number, serverId: number | null, 
     .orderBy(asc(bosses.name))
     .all();
   const share = new Map<string, number>();
-  let coverage = { runs: 0, known: 0 };
-  let powerCoverage = { runs: 0, known: 0 };
-  let levelCoverage = { runs: 0, known: 0 };
-  const values: Record<Metric, number[]> = { score: [], power: [], level: [] };
+  // The gear numbers are read once for all the bosses of the dungeon (a query per boss and metric took seconds for a world boss: 24 bosses, 1,300 players a fight).
+  const ids = rows.map((r) => r.id);
+  const values = { score: gearValues(ids, serverId, mode, "score"), power: gearValues(ids, serverId, mode, "power"), level: gearValues(ids, serverId, mode, "level") };
+  const coverage = gearCoverage(ids, serverId, mode, "score", values.score);
+  const powerCoverage = gearCoverage(ids, serverId, mode, "power", values.power);
+  const levelCoverage = gearCoverage(ids, serverId, mode, "level", values.level);
   const result: InstanceBossStats[] = [];
   for (const boss of rows) {
-    // The values are read once per metric and handed to the coverage, which would otherwise read them a second time for its edges.
-    const own = { score: gearValues(boss.id, serverId, mode, "score"), power: gearValues(boss.id, serverId, mode, "power"), level: gearValues(boss.id, serverId, mode, "level") };
-    const bossCoverage = gearCoverage(boss.id, serverId, mode, "score", own.score);
-    coverage = { runs: coverage.runs + bossCoverage.runs, known: coverage.known + bossCoverage.known };
-    const bossPower = gearCoverage(boss.id, serverId, mode, "power", own.power);
-    powerCoverage = { runs: powerCoverage.runs + bossPower.runs, known: powerCoverage.known + bossPower.known };
-    const bossLevel = gearCoverage(boss.id, serverId, mode, "level", own.level);
-    levelCoverage = { runs: levelCoverage.runs + bossLevel.runs, known: levelCoverage.known + bossLevel.known };
-    for (const metric of ["score", "power", "level"] as const) {
-      for (const v of own[metric]) {
-        values[metric].push(v);
-      }
-    }
     const stats = statsForBossIds([boss.id], serverId, mode, gear);
     const boxes = classBoxes(boss.id, serverId, mode, gear);
     for (const box of boxes) {
