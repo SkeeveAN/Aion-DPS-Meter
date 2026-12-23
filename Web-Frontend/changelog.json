@@ -1,5 +1,19 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-23",
+  "items": [
+   {
+    "text": "Kinah and Abyss Points: characters are shown with their names (the ledger compared two different server numbers and never saved the name), and rows from before the login named the character get no chip of their own",
+    "areas": [
+     "Client",
+     "Website"
+    ],
+    "date": "2026-12-23"
+   }
+  ]
+ },
+ {
   "version": "2.14.0",
   "date": "2026-12-23",
   "items": [
