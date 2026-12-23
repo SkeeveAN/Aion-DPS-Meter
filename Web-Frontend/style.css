@@ -4829,6 +4829,8 @@ button.cmp-mem { cursor: pointer; }
 .home-banner:focus-visible{outline:2px solid #ffba42;outline-offset:-4px}
 .home-banner-bgimg{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:0;transition:opacity .6s ease}
 .home-banner-bgimg.is-on{opacity:1}
+/* The first picture comes from the server as a real <img> (so it is found while the HTML loads); it fills the banner like the background of the later ones. */
+img.home-banner-bgimg{width:100%;height:100%;object-fit:cover;object-position:center}
 .home-banner-stage,.home-banner-copy{transition:opacity .18s ease}
 .home-banner-stage.is-out,.home-banner-copy.is-out{opacity:0}
 /* windows with see-through areas get a dark fill, so that the gold frame gradient does not shine through */

@@ -336,9 +336,10 @@ export let homeSliderTimer = null;
 
 // The banner slider: one picture every few seconds; small squares jump to a picture, arrows go to the previous or next one.
 // It stops while the mouse is over the banner and does not run by itself when the system asks for less motion.
-export function mountHomeSlider(hero, parts, bannerWin) {
+export function mountHomeSlider(hero, parts, bannerWin, firstLayer = null) {
   clearInterval(homeSliderTimer);
-  const layers = new Map(); // slide index -> background layer, made when first needed
+  const layers = new Map(); // slide index -> background layer, made when first needed (the first one may come from the server's HTML)
+  if (firstLayer) layers.set(0, firstLayer);
   let current = -1;
   let hovering = false;
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -390,6 +391,13 @@ export function mountHomeSlider(hero, parts, bannerWin) {
     );
   };
 
+  // The other pictures are not fetched up front (about 480 kB): the next one is asked for only after the current one has been on screen for a while,
+  // and not at all when the slider does not run by itself (reduced motion) - then a picture loads when it is picked.
+  const prefetchNext = () => {
+    if (reduceMotion || !hero.isConnected) return;
+    new Image().src = HOME_SLIDES[(current + 1) % HOME_SLIDES.length].bg;
+  };
+
   const show = (i, byUser = false) => {
     if (i === current) return;
     const first = current < 0;
@@ -399,6 +407,7 @@ export function mountHomeSlider(hero, parts, bannerWin) {
       fill(i);
       dots.forEach((d, k) => { d.classList.toggle("is-on", k === i); d.setAttribute("aria-current", k === i ? "true" : "false"); });
       parts.stage.classList.remove("is-out"); parts.copy.classList.remove("is-out");
+      setTimeout(prefetchNext, 3000);
     };
     current = i;
     if (first) { swap(); return; }
@@ -421,8 +430,6 @@ export function mountHomeSlider(hero, parts, bannerWin) {
   });
   show(0);
   restart();
-  // The other pictures load in the background once the page is quiet, so that the first change does not wait for them.
-  setTimeout(() => HOME_SLIDES.slice(1).forEach((s) => { const img = new Image(); img.src = s.bg; }), 3000);
 }
 
 
@@ -435,21 +442,30 @@ export async function renderHome() {
   // but stays small, so Top players and Recent activity below remain the main content.
   const bannerWin = (name, h, look = "") =>
     el("img", { className: `home-banner-win${look ? ` ${look.split(" ").map((c) => `is-${c}`).join(" ")}` : ""}`, width: BANNER_WIN_SIZE[name][0], height: BANNER_WIN_SIZE[name][1], src: `/images/features/${name}@2x.webp?v=${FEATURE_VERSION}`, alt: "", style: `--h:${h}px` });
-  const bannerBg = el("div", { className: "home-banner-bg" });
-  const bannerStage = el("div", { className: "home-banner-stage" });
-  const bannerCopy = el("div", { className: "home-banner-copy" });
-  const heroRow = el("section", { className: "home-banner", tabIndex: 0, "aria-roledescription": "carousel" }, [
-    bannerBg,
-    bannerStage,
-    bannerCopy,
-    el("div", { className: "home-banner-ctas" }, [
-      bannerCta("/features", BANNER_ICON_TOOL, t("home.bannerFeatures"), t("home.bannerFeaturesSub"), true),
-      bannerCta("/instances", BANNER_ICON_RANK, t("home.bannerInstances"), t("home.bannerInstancesSub")),
-      bannerCta("/worldbosses", BANNER_ICON_BOSS, t("home.bannerWorldbosses"), t("home.bannerWorldbossesSub")),
-    ]),
+  // The server draws the first picture of the banner into the page (Backend seo/pages.ts homeBanner); that element is taken over, so the picture is not
+  // drawn twice and the largest element of the page stays the one that was there from the start. Texts of the buttons are drawn again in the visitor's language.
+  const ssrBanner = hydratingState.value ? app.querySelector(".home-banner[data-ssr-banner]") : null;
+  const ctas = el("div", { className: "home-banner-ctas" }, [
+    bannerCta("/features", BANNER_ICON_TOOL, t("home.bannerFeatures"), t("home.bannerFeaturesSub"), true),
+    bannerCta("/instances", BANNER_ICON_RANK, t("home.bannerInstances"), t("home.bannerInstancesSub")),
+    bannerCta("/worldbosses", BANNER_ICON_BOSS, t("home.bannerWorldbosses"), t("home.bannerWorldbossesSub")),
   ]);
+  let heroRow, bannerBg, bannerStage, bannerCopy;
+  if (ssrBanner) {
+    heroRow = ssrBanner;
+    bannerBg = ssrBanner.querySelector(".home-banner-bg");
+    bannerStage = ssrBanner.querySelector(".home-banner-stage");
+    bannerCopy = ssrBanner.querySelector(".home-banner-copy");
+    ssrBanner.querySelector(".home-banner-ctas").replaceWith(ctas);
+    ssrBanner.removeAttribute("data-ssr-banner");
+  } else {
+    bannerBg = el("div", { className: "home-banner-bg" });
+    bannerStage = el("div", { className: "home-banner-stage" });
+    bannerCopy = el("div", { className: "home-banner-copy" });
+    heroRow = el("section", { className: "home-banner", tabIndex: 0, "aria-roledescription": "carousel" }, [bannerBg, bannerStage, bannerCopy, ctas]);
+  }
 
-  mountHomeSlider(heroRow, { bg: bannerBg, stage: bannerStage, copy: bannerCopy }, bannerWin);
+  mountHomeSlider(heroRow, { bg: bannerBg, stage: bannerStage, copy: bannerCopy }, bannerWin, ssrBanner?.querySelector(".home-banner-bgimg") ?? null);
 
   // The three requests do not depend on each other: started together, the page waits for the slowest instead of the sum.
   const aion2StatsRequest = fetchJson("/api/stats/summary?game=aion2").catch(() => null);

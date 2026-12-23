@@ -13,7 +13,7 @@ import { ARTICLE, articleSegments, flowStep } from "../../../Web-Frontend/articl
 import { GUIDE_ASOF, GUIDE_FAQ, GUIDE_OSS, GUIDE_ROWS, GUIDE_STRONG, GUIDE_TABLES, GUIDE_WEAK, GUIDE_WHAT } from "../../../Web-Frontend/guide-data.js";
 import enStrings from "../../../Web-Frontend/locales/en.js";
 import { parseIdOrSlug } from "./slug.js";
-import { formatInt, html, Raw } from "./html.js";
+import { formatInt, html, Raw, raw } from "./html.js";
 import { HOME_FAQ, breadcrumbJsonLd, faqJsonLd, itemListJsonLd, profileJsonLd, softwareApplicationJsonLd, websiteJsonLd, type PageMeta } from "./meta.js";
 
 /**
@@ -26,6 +26,8 @@ export interface Page {
   status: number;
   meta: PageMeta;
   body: Raw;
+  /** Drawn next to the (hidden) fragment and visible at once, before app.js has run: the home banner, whose picture is the page's largest element (see homeBanner). */
+  banner?: (strings: Record<string, string>) => Raw;
 }
 
 const GAME_LABEL: Record<Game, string> = { aion: "Aion", aion2: "Aion 2" }; // "aion" only labels rows of the retired classic version
@@ -87,8 +89,30 @@ function pageCard(slug: string): Pick<PageMeta, "ogImage" | "ogImageSize" | "ogI
   return { ogImage: `/og/pages/${slug}.png?v=20261031`, ogImageSize: { width: 1200, height: 630 }, ogImageAlt: "Aion DPS" };
 }
 
+// The same three icons and the arrow as the banner the app draws (Web-Frontend/app-common.js BANNER_ICON_*): the server draws the first picture of the
+// banner itself, so that the largest element of the home page is in the HTML and does not wait for app.js. The app takes this element over (renderHome).
+const BANNER_SVG = (paths: string, size: number, stroke = 1.8) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+const BANNER_CTAS: [string, string, string, string, boolean][] = [
+  ["/features", '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 14l3-4 3 3 4-6M8 21h8"/>', "home.bannerFeatures", "home.bannerFeaturesSub", true],
+  ["/instances", '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>', "home.bannerInstances", "home.bannerInstancesSub", false],
+  ["/worldbosses", '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M12 3v2M21 12h-2M12 21v-2M3 12h2"/>', "home.bannerWorldbosses", "home.bannerWorldbossesSub", false],
+];
+const BANNER_NAME: [string, string][] = [["D", "aevas "], ["P", "ower "], ["S", "uite"]];
+
+/** The first picture of the home banner: background image (a real <img> with high priority), the title, the three entry buttons. */
+export function homeBanner(strings: Record<string, string>): Raw {
+  const s = (key: string) => strings[key] ?? en[key] ?? key;
+  return html`<section class="home-banner" data-ssr-banner tabindex="0" aria-roledescription="carousel">
+<div class="home-banner-bg"><img class="home-banner-bgimg is-on" src="/images/ui/banner-bg-1920.webp" alt="" width="1920" height="326" fetchpriority="high" decoding="async"></div>
+<div class="home-banner-stage"></div>
+<div class="home-banner-copy"><h1 class="home-banner-name">${BANNER_NAME.map(([initial, rest]) => html`<span><b>${initial}</b>${rest}</span>`)}</h1><p class="home-banner-tag">${s("home.heroTagline")}</p><p class="home-banner-intro">${s("home.bannerIntro")}</p><a class="home-slide-more" href="/features">${s("home.slideAll")} \u2192</a></div>
+<div class="home-banner-ctas">${BANNER_CTAS.map(([href, icon, title, sub, main]) => html`<a class="home-cta${main ? " home-cta-main" : ""}" href="${href}"><span class="home-cta-ico" aria-hidden="true">${raw(BANNER_SVG(icon, 30))}</span><span class="home-cta-text"><b>${s(title)}</b><small>${s(sub)}</small></span><span class="home-cta-arrow" aria-hidden="true">${raw(BANNER_SVG('<path d="M5 12h14M13 6l6 6-6 6"/>', 22, 2.2))}</span></a>`)}</div>
+</section>`;
+}
+
 export function homePage(): Page {
   return {
+    banner: homeBanner,
     status: 200,
     meta: {
       title: "Aion DPS – Daevas Power Suite | AION 2 Companion App & DPS Meter",
@@ -99,7 +123,6 @@ export function homePage(): Page {
       jsonLd: [websiteJsonLd(), softwareApplicationJsonLd(), faqJsonLd(HOME_FAQ)],
     },
     body: html`
-      <h1>Aion DPS – Daevas Power Suite</h1>
       <p><strong>Aion DPS, short for Daevas Power Suite, is a free, open-source companion app for AION 2: live combat stats for your whole group, boss leaderboards, character profiles, an interactive map, event and world boss timers, and more. It works by passive packet capture and never reads game memory.</strong></p>
       <h3>What it does</h3>
       <p>Aion DPS shows live damage and healing per second for every player in your party or raid while you play. It runs beside the game as its own window or as a transparent click-through overlay, and keeps a full log of each fight so you can review skill breakdowns and group composition afterwards.</p>
