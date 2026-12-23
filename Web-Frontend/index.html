@@ -42,6 +42,7 @@
   <link rel="modulepreload" href="/locales/en.js" />
 </head>
 <body>
+  <a class="skip-link" id="skip-link" href="#app">Skip to content</a>
   <header>
     <div class="header-inner">
       <img src="/images/ui/emblem.webp" alt="Aion DPS logo" class="logo" width="32" height="32" />
@@ -52,7 +53,7 @@
       <button id="nav-toggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="header-controls" aria-label="Menu">☰</button>
       <div id="header-controls" class="header-controls">
         <a href="/download" class="nav-download-link"><svg class="nav-download-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v9M8 12.5l4 4 4-4"/></svg>Aion DPS</a>
-        <nav class="nav-main" aria-label="Main">
+        <nav class="nav-main" id="nav-main" aria-label="Main navigation">
           <a href="/features" id="nav-features" class="nav-text-link">Features</a>
           <a href="/legions" id="nav-guilds" class="nav-text-link">Legions</a>
           <a href="/stats" id="nav-stats" class="nav-text-link">Statistics</a>
@@ -66,6 +67,7 @@
         <div id="theme-switcher" class="theme-switcher" role="group" aria-label="Theme"></div>
         <select id="lang-switcher" class="lang-switcher" aria-label="Language"></select>
         <form id="search-form" class="search">
+          <label id="search-label" for="search-input" class="sr-only">Search for a player</label>
           <input id="search-input" type="text" autocomplete="off" placeholder="Search for a player, e.g. Hidan" />
           <button id="search-button" type="submit">Search</button>
         </form>
@@ -73,9 +75,10 @@
     </div>
   </header>
 
-  <nav id="breadcrumb" class="breadcrumb"></nav>
+  <nav id="breadcrumb" class="breadcrumb" aria-label="Breadcrumb"></nav>
 
-  <main id="app"><!--SEO:APP--></main>
+  <main id="app" tabindex="-1"><!--SEO:APP--></main>
+  <div id="route-status" class="sr-only" role="status" aria-live="polite"></div>
 
   <script src="/app.js" type="module"></script>
 </body>

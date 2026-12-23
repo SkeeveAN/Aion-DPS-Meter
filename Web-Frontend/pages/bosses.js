@@ -388,7 +388,7 @@ export async function renderInstances(categoryParam, variantParam, stepParam) {
   } else {
     pane = el("div", { className: "ip-grid" }, list.map((i) => instanceFactCard(i)));
   }
-  app.replaceChildren(el("h2", { textContent: t("instances.heading") }), tabs, el("div", { className: "ip-panel" }, [pane]));
+  app.replaceChildren(el("h1", { className: "page-title", textContent: t("instances.heading") }), tabs, el("div", { className: "ip-panel" }, [pane]));
   if (currentGameState.value === "aion2") {
     app.append(el("p", { className: "derived-note", textContent: t("aion2.derivedNote") }));
   }
@@ -715,7 +715,7 @@ export function serverTabs(data, bossPath) {
  * (same fallback renderBosses already uses for a boss's poster-card), else no image at all. Level
  * comes from the instance (INSTANCE_MIN_LEVEL has no per-boss entries); isSolo is real schema data,
  * not a guess. No difficulty pill - that field doesn't exist in the API yet. */
-export function bossHero(data) {
+export function bossHero(data, statsView = false) {
   const boss = data.boss;
   const photo = BOSS_IMAGES[boss.name] ?? INSTANCE_IMAGES[boss.instanceName];
   const level = INSTANCE_MIN_LEVEL[boss.instanceName];
@@ -750,7 +750,9 @@ export function bossHero(data) {
   children.push(
     el("div", { className: "instance-hero-content" }, [
       instanceLink,
-      el("h1", { className: "instance-hero-title", textContent: displayName(boss) }),
+      // The difficulty step and the statistics view are told apart in the heading for readers and search engines (the same boss has one address per
+      // step and view), without changing the look: the addition is visually hidden, the pill beside it says the same in the open.
+      el("h1", { className: "instance-hero-title" }, [displayName(boss), ...(stage || statsView ? [el("span", { className: "fx-sr", textContent: ` – ${[stage?.text, statsView ? t("stats.tabStats") : null].filter(Boolean).join(", ")}` })] : [])]),
       el("div", { className: "instance-hero-meta" }, pills),
     ]),
   );
@@ -871,7 +873,7 @@ export async function renderLeaderboard(bossSlug, params, statisticsPage = false
       : crumbWithPill(link(crumbInstanceName(data.boss.instanceName, data.boss.instanceNameEn), gp(`${worldBoss ? "/worldbosses" : "/instances"}/${data.boss.instanceSlug}`)), instanceDiffPill(data.boss.instanceCategory, data.boss.instanceName));
   setBreadcrumb([...(worldBoss ? [link(t("breadcrumb.home"), "/"), link(t("category.worldboss"), gp("/worldbosses"))] : gameCrumbs()), instanceCrumb, el("span", {}, [bossName, ...[diffPill(data.boss.instanceCategory, data.selectedMode, data.boss.instanceName)].filter((x) => x != null).flatMap((p) => [" ", p])])]);
 
-  const hero = bossHero(data);
+  const hero = bossHero(data, statisticsPage || params.get("view") === "stats");
   // Difficulty steps (Nightmare level, Ascension difficulty, ...): each one is ranked on its own.
   const modeChips = data.modes?.length
     ? el("nav", { className: "mode-chips" }, [

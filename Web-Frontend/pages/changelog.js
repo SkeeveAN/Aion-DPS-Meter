@@ -1,10 +1,21 @@
-import { getLocale, t } from "../i18n.js";
-import { CHANGELOG_TEXT, PRE_VERSION } from "./shared.js";
+import { getLocale, intlTag, t } from "../i18n.js";
+import { PRE_VERSION } from "./shared.js";
 import { app, el, fetchJson, link, setBreadcrumb, showLoading } from "../app-common.js";
 
 export async function renderChangelog() {
+  // The entries themselves are English, or German when the site is German (changelog.de.json); the words around them are in the site's language.
   const lang = getLocale() === "de" ? "de" : "en";
-  const L = CHANGELOG_TEXT[lang];
+  const plural = new Intl.PluralRules(intlTag());
+  const count = (family, n) => {
+    const key = `changelog.${family}.${plural.select(n)}`;
+    return t(t(key, { n }) === key ? `changelog.${family}.other` : key, { n });
+  };
+  const L = {
+    title: t("changelog.title"), loading: t("changelog.loading"), intro: t("changelog.intro"), download: t("changelog.download"), unreleased: t("changelog.unreleased"),
+    before: t("changelog.before"), preNote: t("changelog.preNote"), older: t("changelog.older"), loadingMore: t("changelog.loadingMore"),
+    changes: (n) => count("changes", n), releases: (n) => count("releases", n), days: (n) => count("days", n),
+    areas: Object.fromEntries(["Client", "Website", "Backend", "Database"].map((a) => [a, t(`changelog.area.${a}`)])),
+  };
   setBreadcrumb([link(t("breadcrumb.home"), "/"), L.title]);
   showLoading(L.loading);
   // The page opens with the newest groups only (about 13 kB instead of the whole 500 kB file); older ones come with the button below.

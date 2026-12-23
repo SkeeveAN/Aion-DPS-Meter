@@ -105,7 +105,7 @@ export async function renderDownload() {
     const size = (setupAsset.size / (1024 * 1024)).toLocaleString(intlTag(), { maximumFractionDigits: 1 });
     left.append(
       el("span", { className: "dl-pill", textContent: `● ${latest.tag_name} · ${published}` }),
-      el("h2", {}, ["Aion DPS", el("br"), el("span", { textContent: t("download.forWindows") })]),
+      el("h1", {}, ["Aion DPS", el("br"), el("span", { textContent: t("download.forWindows") })]),
       el("p", { className: "dl-lead", textContent: t("download.heroDescription") }),
       el("a", { className: "dl-cta", href: "/download/latest" }, [
         el("span", { innerHTML: DOWNLOAD_CIRCLE_SVG, "aria-hidden": "true" }),

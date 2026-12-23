@@ -119,7 +119,7 @@ export async function renderGuilds() {
   });
   drawSide();
   drawMain();
-  app.replaceChildren(el("h2", { textContent: t("guild.listTitle") }), el("div", { className: "guild-layout" }, [side, main]));
+  app.replaceChildren(el("h1", { className: "page-title", textContent: t("guild.listTitle") }), el("div", { className: "guild-layout" }, [side, main]));
 }
 
 

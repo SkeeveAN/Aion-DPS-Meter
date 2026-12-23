@@ -214,3 +214,8 @@ export async function renderPrivacy() {
 export async function renderTerms() {
   renderLegalPage("terms", "legal.termsTitle", "legal.termsIntro");
 }
+
+export async function renderAbout() {
+  renderLegalPage("about", "legal.aboutTitle", "legal.aboutIntro");
+  setTitle(t("legal.aboutTitle")); // the name is already in the title of the page
+}

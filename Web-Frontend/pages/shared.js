@@ -67,43 +67,7 @@ export const guildUi = { q: "", server: "", closed: new Set() };
 export const GUILD_CLASSES = ["Gladiator", "Templar", "Assassin", "Ranger", "Sorcerer", "Spiritmaster", "Cleric", "Chanter", "Brawler"];
 
 
-// Changelog - English, plus German when the site language is German (texts in changelog.de.json,
-// keyed by the English text; anything missing there stays English). The data is changelog.json,
-// built from the release commits by Tools/changelog/gen.mjs; releases are grouped by minor version
-// (0.10.x) so the long list stays scannable.
-export const CHANGELOG_TEXT = {
-  en: {
-    loading: "Loading changelog…",
-    older: "Show older versions",
-    loadingMore: "Loading…",
-    title: "Changelog",
-    intro: "What changed, newest first: the Windows client, the website, the backend and the database. ",
-    download: "Download",
-    unreleased: "Unreleased",
-    before: "Before 0.4.0",
-    changes: (n) => `${n} change${n === 1 ? "" : "s"} since the last release`,
-    releases: (n) => `${n} release${n === 1 ? "" : "s"}`,
-    days: (n) => `${n} day${n === 1 ? "" : "s"}`,
-    preNote: "start of the version numbers",
-    areas: { Client: "Client", Website: "Website", Backend: "Backend", Database: "Database" },
-  },
-  de: {
-    loading: "Änderungsprotokoll wird geladen…",
-    older: "Ältere Versionen anzeigen",
-    loadingMore: "Wird geladen…",
-    title: "Änderungsprotokoll",
-    intro: "Was sich geändert hat, neueste zuerst: der Windows-Client, die Website, das Backend und die Datenbank. ",
-    download: "Download",
-    unreleased: "Unveröffentlicht",
-    before: "Vor 0.4.0",
-    changes: (n) => `${n} Änderung${n === 1 ? "" : "en"} seit dem letzten Release`,
-    releases: (n) => `${n} Release${n === 1 ? "" : "s"}`,
-    days: (n) => `${n} Tag${n === 1 ? "" : "e"}`,
-    preNote: "Beginn der Versionsnummern",
-    areas: { Client: "Client", Website: "Website", Backend: "Backend", Database: "Datenbank" },
-  },
-};
-
+// Changelog: the groups are the minor versions (0.10.x), see Backend changelogFeed.ts groupReleases. Its texts are in the language files (changelog.*).
 export const PRE_VERSION = "Before 0.4.0";
 
 

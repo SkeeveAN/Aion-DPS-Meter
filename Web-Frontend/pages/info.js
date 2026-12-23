@@ -51,7 +51,7 @@ export async function renderStats(secret) {
     ]);
   };
   const out = [
-    el("h2", { textContent: secret ? "Statistics (private)" : t("stats.heading") }),
+    el("h1", { className: "page-title", textContent: secret ? "Statistics (private)" : t("stats.heading") }),
     el("div", { className: "stat-tiles" }, [
       tile(t("sitestats.playersKnown"), d.players, t("sitestats.playersKnownSub")),
       tile(t("sitestats.fullProfile"), d.ownProfiles, t("sitestats.fullProfileSub")),
@@ -422,7 +422,7 @@ export async function renderPatchnotes() {
 // (twitch-drops-items.json, in the eight client languages); an item the table does not know yet is shown with NC's English name.
 export const TWITCH_DROPS_TEXT = {
   en: {
-    loading: "Loading Twitch Drops…", title: "Twitch Drops",
+    title: "Twitch Drops",
     intro: "Watch AION 2 streams on Twitch that have Drops enabled and earn in-game rewards. The campaigns are run by NC; the rewards arrive at the NC account your Twitch account is linked to.",
     live: "Running now", upcoming: "Upcoming", ended: "Ended",
     endsIn: (d, h) => `Ends in ${d} d ${h} h`, startsIn: (d, h) => `Starts in ${d} d ${h} h`,
@@ -439,7 +439,7 @@ export const TWITCH_DROPS_TEXT = {
     contains: "Contains",
   },
   de: {
-    loading: "Twitch Drops werden geladen…", title: "Twitch Drops",
+    title: "Twitch Drops",
     intro: "Schau AION-2-Streams auf Twitch mit aktivierten Drops und verdiene Belohnungen im Spiel. Die Kampagnen veranstaltet NC; die Belohnungen kommen auf dem NC-Account an, mit dem dein Twitch-Account verknüpft ist.",
     live: "Läuft gerade", upcoming: "Kommt bald", ended: "Beendet",
     endsIn: (d, h) => `Endet in ${d} T ${h} Std.`, startsIn: (d, h) => `Startet in ${d} T ${h} Std.`,
@@ -456,7 +456,7 @@ export const TWITCH_DROPS_TEXT = {
     contains: "Enthält",
   },
   fr: {
-    loading: "Chargement des Twitch Drops…", title: "Twitch Drops",
+    title: "Twitch Drops",
     intro: "Regardez des streams AION 2 sur Twitch avec les Drops activés et gagnez des récompenses en jeu. Les campagnes sont organisées par NC ; les récompenses arrivent sur le compte NC lié à votre compte Twitch.",
     live: "En cours", upcoming: "À venir", ended: "Terminée",
     endsIn: (d, h) => `Se termine dans ${d} j ${h} h`, startsIn: (d, h) => `Commence dans ${d} j ${h} h`,
@@ -473,7 +473,7 @@ export const TWITCH_DROPS_TEXT = {
     contains: "Contient",
   },
   es: {
-    loading: "Cargando Twitch Drops…", title: "Twitch Drops",
+    title: "Twitch Drops",
     intro: "Mira streams de AION 2 en Twitch con los Drops activados y consigue recompensas en el juego. Las campañas las organiza NC; las recompensas llegan a la cuenta de NC vinculada a tu cuenta de Twitch.",
     live: "En curso", upcoming: "Próximamente", ended: "Finalizada",
     endsIn: (d, h) => `Termina en ${d} d ${h} h`, startsIn: (d, h) => `Empieza en ${d} d ${h} h`,
@@ -490,7 +490,7 @@ export const TWITCH_DROPS_TEXT = {
     contains: "Contiene",
   },
   pt: {
-    loading: "Carregando Twitch Drops…", title: "Twitch Drops",
+    title: "Twitch Drops",
     intro: "Assista a streams de AION 2 na Twitch com Drops ativados e ganhe recompensas no jogo. As campanhas são da NC; as recompensas chegam à conta NC vinculada à sua conta Twitch.",
     live: "Em andamento", upcoming: "Em breve", ended: "Encerrada",
     endsIn: (d, h) => `Termina em ${d} d ${h} h`, startsIn: (d, h) => `Começa em ${d} d ${h} h`,
@@ -507,7 +507,7 @@ export const TWITCH_DROPS_TEXT = {
     contains: "Contém",
   },
   ru: {
-    loading: "Загрузка Twitch Drops…", title: "Twitch Drops",
+    title: "Twitch Drops",
     intro: "Смотрите стримы AION 2 на Twitch с включёнными дропсами и получайте награды в игре. Кампании проводит NC; награды приходят на аккаунт NC, привязанный к вашему аккаунту Twitch.",
     live: "Идёт сейчас", upcoming: "Скоро", ended: "Завершена",
     endsIn: (d, h) => `Закончится через ${d} д ${h} ч`, startsIn: (d, h) => `Начнётся через ${d} д ${h} ч`,
@@ -524,7 +524,7 @@ export const TWITCH_DROPS_TEXT = {
     contains: "Содержит",
   },
   ja: {
-    loading: "Twitchドロップを読み込み中…", title: "Twitchドロップ",
+    title: "Twitchドロップ",
     intro: "ドロップ有効のAION 2の配信をTwitchで視聴して、ゲーム内報酬を獲得しましょう。キャンペーンはNCが実施し、報酬はTwitchアカウントと連携したNCアカウントに届きます。",
     live: "開催中", upcoming: "近日開催", ended: "終了",
     endsIn: (d, h) => `終了まで${d}日${h}時間`, startsIn: (d, h) => `開始まで${d}日${h}時間`,
@@ -541,7 +541,7 @@ export const TWITCH_DROPS_TEXT = {
     contains: "中身",
   },
   ko: {
-    loading: "트위치 드롭 불러오는 중…", title: "트위치 드롭",
+    title: "트위치 드롭",
     intro: "드롭이 활성화된 AION 2 방송을 트위치에서 시청하고 게임 내 보상을 받으세요. 캠페인은 NC가 진행하며, 보상은 트위치 계정과 연동된 NC 계정으로 지급됩니다.",
     live: "진행 중", upcoming: "예정", ended: "종료",
     endsIn: (d, h) => `종료까지 ${d}일 ${h}시간`, startsIn: (d, h) => `시작까지 ${d}일 ${h}시간`,
@@ -558,7 +558,7 @@ export const TWITCH_DROPS_TEXT = {
     contains: "내용물",
   },
   zh: {
-    loading: "正在加载 Twitch 掉落…", title: "Twitch 掉落",
+    title: "Twitch 掉落",
     intro: "在 Twitch 观看已开启掉落的 AION 2 直播，即可获得游戏内奖励。活动由 NC 举办，奖励会发放到与你的 Twitch 账号绑定的 NC 账号。",
     live: "进行中", upcoming: "即将开始", ended: "已结束",
     endsIn: (d, h) => `还剩 ${d} 天 ${h} 小时结束`, startsIn: (d, h) => `${d} 天 ${h} 小时后开始`,
@@ -575,7 +575,7 @@ export const TWITCH_DROPS_TEXT = {
     contains: "内含",
   },
   "zh-TW": {
-    loading: "正在載入 Twitch 掉落…", title: "Twitch 掉落",
+    title: "Twitch 掉落",
     intro: "在 Twitch 觀看已開啟掉落的 AION 2 直播，即可獲得遊戲內獎勵。活動由 NC 舉辦，獎勵會發放到與你的 Twitch 帳號綁定的 NC 帳號。",
     live: "進行中", upcoming: "即將開始", ended: "已結束",
     endsIn: (d, h) => `還剩 ${d} 天 ${h} 小時結束`, startsIn: (d, h) => `${d} 天 ${h} 小時後開始`,
@@ -618,7 +618,7 @@ export async function renderTwitchDrops() {
   const num = (n) => n.toLocaleString(loc);
   const hours = (m) => (m < 60 ? `${m} ${L.min}` : `${m / 60} ${L.hour}`);
   setBreadcrumb([link(t("breadcrumb.home"), "/"), L.title]);
-  showLoading(L.loading);
+  showLoading(t("loading.twitchDrops"));
   const [data, items] = await Promise.all([fetchJson("/api/twitch-drops"), fetchJson("/twitch-drops-items.json")]);
   const now = Date.now();
   const stateOf = (c) => (!c.startAt ? "upcoming" : Date.parse(c.startAt) > now ? "upcoming" : c.endAt && Date.parse(c.endAt) > now ? "live" : c.endAt ? "ended" : "live");

@@ -2768,9 +2768,9 @@ body:has(.dl-page) .nav-download-link:hover,
 /* ---- Group leaderboard: podium cards + compact rows ---- */
 .lb-emblem { width: 34px; height: 34px; object-fit: contain; }
 .lb-emblem.sm { width: 26px; height: 26px; }
-.lb-bar { display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; }
+.lb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0 14px; }
 .lb-bar-label { font-size: 0.8rem; color: var(--color-text-muted); }
-.lb-seg { display: inline-flex; border: 1px solid var(--color-border); border-radius: 999px; overflow: hidden; background: var(--color-surface); }
+.lb-seg { display: inline-flex; max-width: 100%; border: 1px solid var(--color-border); border-radius: 999px; overflow: hidden; background: var(--color-surface); }
 .lb-seg button { border: 0; background: none; color: var(--color-text-muted); font: inherit; font-size: 0.85rem; padding: 6px 14px; cursor: pointer; }
 .lb-seg button[aria-selected="true"] { background: var(--color-primary); color: var(--color-primary-on); font-weight: 600; }
 .lb-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
@@ -2807,7 +2807,7 @@ body:has(.dl-page) .nav-download-link:hover,
 .lb-totals { text-align: right; font-size: 0.82rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) {
   .lb-podium { grid-template-columns: 1fr; }
-  .lb-row { grid-template-columns: 36px 1fr 100px; }
+  .lb-row { grid-template-columns: 36px minmax(0, 1fr) 100px; }
   .lb-names, .lb-strip, .lb-totals { display: none; }
 }
 
@@ -3418,7 +3418,13 @@ button.cmp-mem { cursor: pointer; }
 /* alle Szenen exakt gleich hoch (Desktop) */
 @media(min-width:1101px){.fx-scene{height:560px}.fx-scene .fx-inner{height:100%;padding-block:32px}.fx-copy li{font-size:15.5px}.fx-copy h2{font-size:40px}}
 
-.fx-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fx-sr,.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* The link that jumps over the header: hidden until the keyboard reaches it. */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:1000;padding:10px 16px;border-radius:6px;background:var(--color-primary);color:var(--color-primary-on);font-weight:700;text-decoration:none}
+.skip-link:focus{top:8px}
+#app:focus{outline:none}
+/* A page title that was a second-level heading before: same look as h2. */
+h1.page-title{font-size:16px;margin:20px 0 8px}
 .fx-jump a{display:inline-flex;align-items:center;gap:7px}.fx-ico{flex:none;color:var(--color-primary)}
 .fx-jump{margin-top:0}
 /* gespiegelte Szenen: Fenster so weit links wie möglich, damit mehr vom Hintergrund sichtbar bleibt */
@@ -4475,7 +4481,7 @@ button.cmp-mem { cursor: pointer; }
 
 /* gear score filter (boss ranking, statistics of a boss and of a dungeon) */
 .gear-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 14px; }
-.gear-filter .lb-bar { margin: 0; }
+.gear-filter .lb-bar { margin: 0; max-width: 100%; }
 .gear-note { font-size: 0.8rem; color: var(--color-text-muted); }
 .lb-seg a { color: var(--color-text-muted); font-size: 0.85rem; padding: 6px 14px; text-decoration: none; }
 .lb-seg a[aria-selected="true"] { background: var(--color-primary); color: var(--color-primary-on); font-weight: 600; }
@@ -4739,8 +4745,8 @@ button.cmp-mem { cursor: pointer; }
 .dl-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
 .dl-main { padding: 26px; display: flex; flex-direction: column; gap: 14px; }
 .dl-pill { align-self: flex-start; padding: 3px 11px; border-radius: 99px; font-size: 12.5px; color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 12%, transparent); border: 1px solid color-mix(in srgb, var(--color-primary) 40%, transparent); }
-.dl-main h2 { margin: 0; font-size: 34px; line-height: 1.15; }
-.dl-main h2 span { color: var(--color-primary); }
+.dl-main h1 { margin: 0; font-size: 34px; line-height: 1.15; }
+.dl-main h1 span { color: var(--color-primary); }
 .dl-lead { margin: 0; color: var(--color-text-muted); }
 .dl-cta { display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 16px 30px; font-size: 19px; font-weight: 700; text-decoration: none; color: #2a1a04; border-radius: 8px; border: 1px solid #d98e00; background: linear-gradient(180deg, #ffd35c, #ffb51b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 0 #b86f00; margin-bottom: 4px; }
 .dl-cta svg { width: 28px; height: 28px; }
@@ -5234,3 +5240,7 @@ img.home-banner-bgimg{width:100%;height:100%;object-fit:cover;object-position:ce
   background: var(--color-surface);
   color: var(--color-text-muted);
 }
+
+/* Touch and pointer targets of at least 24x24 px (WCAG 2.5.8): small text links get their size from padding that the negative margin takes back out
+   of the layout, so nothing moves - only the area that reacts to a click grows. */
+.lb-names a, .lb-score small a, .lb-card-head .lb-open, .breadcrumb a, .home-footer-legal a, .instance-hero-subtitle { padding-block: 5px; margin-block: -5px; }

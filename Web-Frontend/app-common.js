@@ -30,7 +30,7 @@ export const breadcrumb = document.getElementById("breadcrumb");
 // Real path URLs (/aion2/bosses/enhanced-harcon) - one address per page, so search engines and
 // Discord previews see distinct pages. The first path segment names the game (only Aion 2 exists
 // now; the segment stays so every shared link keeps working).
-export const APP_SECTIONS = ["download", "features", "aion-2-dps-meter", "how-it-works", "changelog", "twitch-drops", "stats", "status", "announcements", "patchnotes", "legions", "guilds", "feedback", "privacy", "terms", "instances", "worldbosses", "bosses", "players", "encounters", "participants", "compare", "search"];
+export const APP_SECTIONS = ["download", "features", "aion-2-dps-meter", "how-it-works", "changelog", "twitch-drops", "stats", "status", "announcements", "patchnotes", "legions", "guilds", "feedback", "privacy", "terms", "about", "instances", "worldbosses", "bosses", "players", "encounters", "participants", "compare", "search"];
 
 export const DEFAULT_GAME = "aion2";
 
@@ -239,12 +239,12 @@ export function gameCrumbs() {
 // a crawler or link preview sees real content without JavaScript. When that pre-rendered fragment
 // matches the current address, the "Loading…" placeholder is skipped so the page doesn't flash
 // empty before the full interactive version replaces it.
-export const hydratingState = { value: app.firstElementChild?.dataset?.ssr === location.pathname + location.search };
+export const hydratingState = { value: app.querySelector(":scope > [data-ssr]")?.dataset?.ssr === location.pathname + location.search };
 
 
 export function showLoading(text) {
   if (!hydratingState.value) {
-    app.replaceChildren(el("p", { textContent: text }));
+    app.replaceChildren(el("p", { textContent: text, role: "status" }));
   }
 }
 
@@ -571,9 +571,10 @@ export function buildSiteFooter() {
     ]),
     el("div", { className: "home-footer-links" }, [
       el("div", { className: "home-footer-legal" }, [
-        link("Changelog", "/changelog"),
+        link(t("nav.changelog"), "/changelog"),
         link(t("guide.breadcrumb"), "/aion-2-dps-meter"),
         link(t("footer.howItWorks"), "/how-it-works"),
+        link(t("footer.about"), "/about"),
         buildStarLink(),
       ]),
       el("div", { className: "home-footer-social" }, [
@@ -583,7 +584,7 @@ export function buildSiteFooter() {
       ]),
     ]),
   ]);
-  return el("div", { className: "site-footer" }, [cta, el("p", { className: "site-disclaimer", textContent: t("footer.disclaimer") })]);
+  return el("footer", { className: "site-footer", role: "contentinfo" }, [cta, el("p", { className: "site-disclaimer", textContent: t("footer.disclaimer") })]);
 }
 
 
@@ -905,6 +906,7 @@ export function navigate(path, { replace = false } = {}) {
 
 
 export async function route() {
+  const firstDraw = hydratingState.value;
   if (featuresCleanupState.value) {
     featuresCleanupState.value();
     featuresCleanupState.value = null;
@@ -992,6 +994,8 @@ export async function route() {
       await (await pg("legal")).renderPrivacy();
     } else if (section === "terms") {
       await (await pg("legal")).renderTerms();
+    } else if (section === "about") {
+      await (await pg("legal")).renderAbout();
     } else if (section === "worldbosses" && !param) {
       await (await pg("bosses")).renderWorldBosses();
     } else if ((section === "worldbosses" || section === "instances") && param && segments[2] === "statistics") {
@@ -1020,7 +1024,7 @@ export async function route() {
       renderNotFound();
     }
   } catch (err) {
-    app.replaceChildren(el("p", { className: "error", textContent: t("general.error", { msg: err.message }) }));
+    app.replaceChildren(el("p", { className: "error", role: "alert", textContent: t("general.error", { msg: err.message }) }));
   } finally {
     hydratingState.value = false;
   }
@@ -1029,4 +1033,9 @@ export async function route() {
   // it this way (including the error branch), not just whichever render function remembered to
   // build it itself. See buildSiteFooter's own remarks.
   app.appendChild(buildSiteFooter());
+  // A click or the language switcher changes the page without a load: tell screen readers the new title, and put them back at the top of it.
+  if (!firstDraw) {
+    const status = document.getElementById("route-status");
+    if (status) status.textContent = document.title;
+  }
 }

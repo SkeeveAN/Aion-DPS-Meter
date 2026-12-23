@@ -58,13 +58,18 @@ function applyStaticTranslations() {
   document.getElementById("feedback-link").textContent = t("nav.feedback");
   document.getElementById("nav-features").textContent = t("nav.features");
   document.getElementById("nav-guilds").textContent = t("guild.listTitle");
-  // "Statistics" and "Changelog" are English only, as in the footer.
-  document.getElementById("nav-stats").textContent = "Statistics";
+  document.getElementById("nav-stats").textContent = t("stats.heading");
   document.getElementById("nav-twitch-drops").textContent = "Twitch Drops";
   document.getElementById("nav-status").textContent = t("status.title");
   document.getElementById("nav-announcements").textContent = t("ann.title");
   document.getElementById("nav-patchnotes").textContent = t("pn.title");
   document.getElementById("nav-toggle").setAttribute("aria-label", t("nav.menu"));
+  document.getElementById("search-label").textContent = t("nav.searchLabel");
+  document.getElementById("skip-link").textContent = t("a11y.skip");
+  document.getElementById("nav-main").setAttribute("aria-label", t("nav.main"));
+  document.getElementById("breadcrumb").setAttribute("aria-label", t("nav.breadcrumb"));
+  document.getElementById("theme-switcher").setAttribute("aria-label", t("nav.theme"));
+  document.getElementById("lang-switcher").setAttribute("aria-label", t("nav.language"));
 }
 
 
@@ -154,7 +159,10 @@ document.addEventListener("click", (e) => {
   }
   e.preventDefault();
   if (url.hash && url.pathname + url.search === location.pathname + location.search) {
-    document.getElementById(url.hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const target = document.getElementById(url.hash.slice(1));
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    // the skip link (and any link to a block that cannot take focus by itself) moves the keyboard along
+    if (target?.getAttribute("tabindex") === "-1") target.focus({ preventScroll: true });
     return;
   }
   if (url.pathname + url.search !== location.pathname + location.search) {
