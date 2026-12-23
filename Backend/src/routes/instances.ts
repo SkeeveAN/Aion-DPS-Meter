@@ -6,6 +6,7 @@ import { bosses, encounters, instances, serverCatalogInstances } from "../db/sch
 import { CATEGORY_MODES, UNASSIGNED_INSTANCE_NAME, type Game } from "../constants.js";
 import { parseIdOrSlug } from "../seo/slug.js";
 import { parseGearRange } from "../gearFilter.js";
+import { MIN_RUNS, weekFromFilter } from "../isoWeek.js";
 import { WHOLE_FIGHT } from "../estimated.js";
 import { selectServer, serversWithEncountersForBossIds, statsForBossIds } from "./bosses.js";
 import { cached } from "../seo/cache.js";
@@ -104,7 +105,7 @@ export async function instanceRoutes(app: FastifyInstance) {
 
   // The statistics of a dungeon: per boss its fight numbers and class medians, plus the class share of the whole dungeon (the
   // dungeon's "Statistics" page). Combined across the servers; a difficulty step (mode) narrows it like on the boss pages.
-  app.get<{ Params: { id: string }; Querystring: { game?: string; mode?: string; gear?: string } }>("/api/instances/:id/statistics", async (request, reply) => {
+  app.get<{ Params: { id: string }; Querystring: { game?: string; mode?: string; gear?: string; week?: string } }>("/api/instances/:id/statistics", async (request, reply) => {
     const game = gameFromQuery(request.query.game, reply);
     if (game === null) {
       return;
@@ -116,8 +117,10 @@ export async function instanceRoutes(app: FastifyInstance) {
     const mode = request.query.mode === undefined ? null : request.query.mode === "unknown" ? "" : request.query.mode;
     // Up to a second of work per call and the same figures for everyone: kept for a minute (and rebuilt in the background after an upload, see seo/cache.ts).
     const gear = parseGearRange(request.query.gear);
-    const json = cached(`instance:statistics:${instance.id}:${(mode ?? "-").slice(0, 40)}:${JSON.stringify(gear)}`, 60_000, () =>
-      JSON.stringify({ instance: { id: instance.id, slug: instance.slug, name: instance.name, nameEn: instance.nameEn, category: instance.category }, ...instanceStatistics(instance.id, null, mode, gear) }));
+    // ?week=last|current limits every figure to one calendar week (the "period" filter); anything else is all time.
+    const week = weekFromFilter(request.query.week);
+    const json = cached(`instance:statistics:${instance.id}:${(mode ?? "-").slice(0, 40)}:${JSON.stringify(gear)}:${week?.key ?? ""}`, 60_000, () =>
+      JSON.stringify({ instance: { id: instance.id, slug: instance.slug, name: instance.name, nameEn: instance.nameEn, category: instance.category }, week: week ? { key: week.key, from: week.from, to: week.to, minRuns: MIN_RUNS } : null, ...instanceStatistics(instance.id, null, mode, gear, week) }));
     return reply.type("application/json; charset=utf-8").send(json);
   });
 

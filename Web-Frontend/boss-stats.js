@@ -83,7 +83,8 @@ const percentBelow = (values, x) => Math.round((values.filter((v) => v < x).leng
 /** The box plot: one row per class (strongest median first); bar = middle half, line = lowest to highest, dots = the rows themselves. */
 function buildBoxPlot(boxes, deps, yourDps) {
   const { t, formatNumber, classLabel } = deps;
-  const rows = boxes.filter((b) => b.samples >= MIN_ROWS_FOR_A_BOX);
+  // a class marked tooFew (week view, under the minimum of runs) has only its row count and no figures to draw
+  const rows = boxes.filter((b) => b.samples >= MIN_ROWS_FOR_A_BOX && !b.tooFew);
   if (rows.length === 0) {
     return null;
   }
@@ -112,6 +113,7 @@ function buildBoxPlot(boxes, deps, yourDps) {
     group.appendChild(svg("line", { x1: x(box.median), x2: x(box.median), y1: y - 12, y2: y + 12, class: "boxplot-median" }));
     const lines = [
       [t("stats.max"), formatNumber(Math.round(box.max))],
+      [t("stats.top10"), formatNumber(Math.round(box.top ?? box.max))],
       ["Q3", formatNumber(Math.round(box.q3))],
       [t("stats.median"), formatNumber(Math.round(box.median))],
       ["Q1", formatNumber(Math.round(box.q1))],
@@ -135,8 +137,8 @@ function buildBoxPlot(boxes, deps, yourDps) {
 /** The numbers behind the box plot, for everyone who cannot or does not want to hover. */
 function buildBoxTable(boxes, deps) {
   const { el, t, formatNumber, classLabel } = deps;
-  const rows = boxes.filter((b) => b.samples >= MIN_ROWS_FOR_A_BOX);
-  const head = ["", t("stats.rows"), t("stats.min"), "Q1", t("stats.median"), "Q3", t("stats.max")];
+  const rows = boxes.filter((b) => b.samples >= MIN_ROWS_FOR_A_BOX || b.tooFew);
+  const head = ["", t("stats.rows"), t("stats.min"), "Q1", t("stats.median"), "Q3", t("stats.top10"), t("stats.max")];
   return el("details", { className: "boxplot-table" }, [
     el("summary", { textContent: t("stats.showNumbers") }),
     el("table", { className: "ranked-table compact" }, [
@@ -144,7 +146,11 @@ function buildBoxTable(boxes, deps) {
       el(
         "tbody",
         {},
-        rows.map((b) => el("tr", {}, [classLabel(b.className), b.samples, ...[b.min, b.q1, b.median, b.q3, b.max].map((v) => formatNumber(Math.round(v)))].map((cell) => el("td", { textContent: String(cell) })))),
+        rows.map((b) =>
+          b.tooFew
+            ? el("tr", {}, [el("td", { textContent: classLabel(b.className) }), el("td", { textContent: String(b.samples) }), el("td", { colSpan: 6, className: "period-few", textContent: t("period.tooLittle") })])
+            : el("tr", {}, [classLabel(b.className), b.samples, ...[b.min, b.q1, b.median, b.q3, b.top ?? b.max, b.max].map((v) => formatNumber(Math.round(v)))].map((cell) => el("td", { textContent: String(cell) }))),
+        ),
       ),
     ]),
   ]);
@@ -242,7 +248,7 @@ export function buildBossStats(stats, deps) {
   const boxes = stats.boxes ?? [];
   if (boxes.length === 0 && classNames.length === 0) {
     // With a gear score range chosen the filter stays, so another range can be picked.
-    return [...buildGearFilters(stats, deps.gearHref, deps), el("p", { className: "empty", textContent: t(stats.gear?.selected || stats.power?.selected ? "gear.empty" : "leaderboard.emptyNoFights") })];
+    return [...buildPeriodFilter(stats, deps), ...buildGearFilters(stats, deps.gearHref, deps), el("p", { className: "empty", textContent: t(stats.gear?.selected || stats.power?.selected ? "gear.empty" : "leaderboard.emptyNoFights") })];
   }
 
   const empty = (key) => el("p", { className: "empty", textContent: t(key) });
@@ -283,7 +289,35 @@ export function buildBossStats(stats, deps) {
   });
 
   const skillBlock = buildSkillStats(stats.skills, deps);
-  return [el("section", {}, [el("h2", { textContent: t("stats.heading") }), ...buildGearFilters(stats, deps.gearHref, deps), el("div", { className: "class-grid class-grid-3" }, [boxBlock, timeBlock, shareBlock, ...(skillBlock ? [skillBlock] : []), ...classBlocks])])];
+  return [el("section", {}, [el("h2", { textContent: t("stats.heading") }), ...buildPeriodFilter(stats, deps), ...buildGearFilters(stats, deps.gearHref, deps), el("div", { className: "class-grid class-grid-3" }, [boxBlock, timeBlock, shareBlock, ...(skillBlock ? [skillBlock] : []), ...classBlocks])])];
+}
+
+/**
+ * The period filter of the statistics pages: all time (default), the last finished calendar week, the running one. A link per choice, so it is part of the address.
+ * @param data the API answer: `week` is null for all time, else { key, from, to, minRuns }
+ * @param deps needs `weekHref(value or null)` and `week` (the chosen value, "last" or "current", or null); without them no filter is drawn
+ */
+export function buildPeriodFilter(data, deps) {
+  const { el, t } = deps;
+  if (!deps.weekHref) {
+    return [];
+  }
+  const choices = [[null, t("period.all")], ["last", t("period.last")], ["current", t("period.current")]];
+  const seg = el(
+    "div",
+    { className: "lb-seg", role: "group" },
+    choices.map(([value, text]) => {
+      const a = el("a", { href: deps.weekHref(value), textContent: text });
+      a.setAttribute("aria-selected", String((deps.week ?? null) === value));
+      return a;
+    }),
+  );
+  const rows = [el("div", { className: "lb-bar" }, [el("span", { className: "lb-bar-label", textContent: t("period.label") }), seg])];
+  if (data.week) {
+    const [year, number] = data.week.key.split("-W");
+    rows.push(el("span", { className: "gear-note", textContent: t("period.note", { week: `${t("period.week", { week: String(Number(number)) })} ${year}`, from: data.week.from, to: data.week.to, min: data.week.minRuns }) }));
+  }
+  return [el("div", { className: "gear-filter" }, rows)];
 }
 
 // The gear score filter above the rankings and statistics: runs whose known gear scores all lie in one range. A link per range, so the
@@ -405,7 +439,7 @@ export function buildInstanceStats(data, deps) {
   const { el, t, formatNumber, classLabel, classIcon, displayName, formatDuration, gp } = deps;
   const fought = data.bosses.filter((b) => b.runCount > 0);
   if (fought.length === 0) {
-    return [...buildGearFilters(data, deps.gearHref, deps), el("p", { className: "empty", textContent: t(data.gear?.selected || data.power?.selected ? "gear.empty" : "leaderboard.emptyNoFights") })];
+    return [...buildPeriodFilter(data, deps), ...buildGearFilters(data, deps.gearHref, deps), el("p", { className: "empty", textContent: t(data.gear?.selected || data.power?.selected ? "gear.empty" : "leaderboard.emptyNoFights") })];
   }
   const header = ["stats.bossColumn", "stats.runs", "stats.bestDps", "stats.avgTime", "stats.medianPerClass"];
   const table = el("table", { className: "ranked-table compact" }, [
@@ -424,7 +458,11 @@ export function buildInstanceStats(data, deps) {
             el(
               "span",
               { className: "class-medians" },
-              b.classes.slice(0, 6).map((c) => el("span", { className: "class-median", title: `${classLabel(c.className)}: ${formatNumber(Math.round(c.median))}` }, [classIcon(c.className), el("span", { textContent: formatNumber(Math.round(c.median)) })])),
+              b.classes.slice(0, 6).map((c) =>
+                c.median === null
+                  ? el("span", { className: "class-median period-few", title: `${classLabel(c.className)}: n = ${formatNumber(c.samples)}, ${t("period.tooLittle")}` }, [classIcon(c.className), el("span", { textContent: `n = ${formatNumber(c.samples)}` })])
+                  : el("span", { className: "class-median", title: `${classLabel(c.className)}: ${formatNumber(Math.round(c.median))}` }, [classIcon(c.className), el("span", { textContent: formatNumber(Math.round(c.median)) })]),
+              ),
             ),
           ]),
         ]),
@@ -436,6 +474,7 @@ export function buildInstanceStats(data, deps) {
   return [
     el("section", {}, [
       el("h2", { textContent: t("stats.heading") }),
+      ...buildPeriodFilter(data, deps),
       ...buildGearFilters(data, deps.gearHref, deps),
       el("div", { className: "class-grid class-grid-2" }, [block(t("stats.bossTable"), el("div", { className: "table-scroll" }, [table])), block(t("stats.shareHeading"), el("div", { className: "boxplot-card" }, [share ?? el("p", { className: "empty", textContent: t("stats.tooFew") })]))]),
     ]),

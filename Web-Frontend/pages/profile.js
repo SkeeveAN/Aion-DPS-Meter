@@ -1,7 +1,6 @@
 import { formatDate, formatNumber, getLocale, intlTag, t, translateGameName } from "../i18n.js";
 import { SITE_TITLE, app, buildSiteFooter, classIcon, classLabel, diffPill, displayName, el, factionIcon, fetchJson, gp, link, parseServerTime, partialBadge, seasonBadge, serverLabel, setBreadcrumb, setTitle, showLoading } from "../app-common.js";
 import { ICON_BASE, compareButton, compareLink, iconTile, participantHref } from "./shared.js";
-import { renderBestsTab } from "./personal-bests.js";
 
 
 // Daevanion stat tokens come from the game data as CamelCase ("CriticalResist"); shown spaced out.
@@ -1623,11 +1622,6 @@ export async function renderPlayerProfile(playerId, attempt = 0) {
   ].filter(Boolean);
   setTitle(titleFacts.length > 0 ? `${data.player.name} – ${titleFacts.join(", ")} – ${SITE_TITLE}` : document.title);
   const tabs = [["runs", t("profile.tabRuns"), data.history.length, () => renderRunsTab(data.history, data.party, data.player.id)]];
-  // Personal bests: one card per boss and step, from the whole fights with exact figures (the server counts the same rows; the tab count is read from the runs list).
-  const bestsCount = new Set(data.history.filter((h) => !h.isPartial && !h.estimated && h.className !== "?" && h.idps > 0 && h.totalDamage > 0).map((h) => `${h.bossId}|${h.mode}`)).size;
-  if (bestsCount > 0) {
-    tabs.push(["bests", t("profile.tabBests"), bestsCount, () => renderBestsTab(data.player, { kindOf: runKind, kindLabel: runKindLabel, kinds: RUN_KINDS })]);
-  }
   if (profile?.gear.length > 0) {
     tabs.push(["equipment", t("profile.tabEquipment"), profile.gear.filter((g) => g.slotName !== "Arcana").length, () => renderEquipmentTab(profile)]);
   }

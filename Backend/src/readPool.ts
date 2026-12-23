@@ -7,13 +7,13 @@ import { onPageCacheClear, pageCacheVersion } from "./seo/cache.js";
 // read-only connection instead. The same address always goes to the same thread, so its caches (seo/cache.ts) keep their hits.
 // Whatever cannot be handed over (no thread ready yet, one just died) runs in the main thread as before: the pool only ever makes things faster.
 const FORWARDED = [
-  /^\/api\/(guilds|bosses|encounters|participants|activity|compare|class-meta|build-stats\/)/,
+  /^\/api\/(guilds|bosses|encounters|participants|activity|compare|build-stats\/)/,
   /^\/api\/instances\/(top|[^/]+\/statistics)$/,
   /^\/api\/stats\/(summary|daily|overview)$/,
   // the pages of the site that are rendered from the database (the shells with a fixed text stay here), the sitemap and the preview pictures
-  /^(\/(de|fr|es|ru|zh|zh-tw|pt|ja|ko))?\/(aion2|instances|worldbosses|bosses|players|legions|guilds|compare|meta|encounters|participants|search)(\/|$)/,
+  /^(\/(de|fr|es|ru|zh|zh-tw|pt|ja|ko))?\/(aion2|instances|worldbosses|bosses|players|legions|guilds|compare|encounters|participants|search)(\/|$)/,
   /^\/(sitemap\.xml|og\/.+)$/,
-  /^\/api\/players\/(top|search|(?!nc-)[^/]+|[^/]+\/(bosses|build-compare|personal-bests))$/,
+  /^\/api\/players\/(top|search|(?!nc-)[^/]+|[^/]+\/(bosses|build-compare))$/,
 ];
 export const isForwarded = (url: string): boolean => {
   const path = url.split("?", 1)[0]!;

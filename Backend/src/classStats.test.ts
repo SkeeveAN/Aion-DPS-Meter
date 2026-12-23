@@ -19,7 +19,7 @@ test("boxesByClass: per class, no empty rows, strongest median first", () => {
     { className: "Ranger", idps: 700 },
   ]);
   assert.deepEqual(boxes.map((b) => b.className), ["Ranger", "Cleric"]);
-  assert.deepEqual(boxes[1], { className: "Cleric", samples: 3, min: 100, q1: 150, median: 200, q3: 250, max: 300, values: [100, 200, 300] });
+  assert.deepEqual(boxes[1], { className: "Cleric", samples: 3, min: 100, q1: 150, median: 200, q3: 250, top: 280, max: 300, values: [100, 200, 300] });
   assert.equal(boxes[0]!.samples, 2);
 });
 

@@ -52,7 +52,6 @@ export async function renderStats(secret) {
   };
   const out = [
     el("h1", { className: "page-title", textContent: secret ? "Statistics (private)" : t("stats.heading") }),
-    secret ? null : el("p", { className: "meta-links" }, [link(t("meta.fromStats"), gp("/meta"))]),
     el("div", { className: "stat-tiles" }, [
       tile(t("sitestats.playersKnown"), d.players, t("sitestats.playersKnownSub")),
       tile(t("sitestats.fullProfile"), d.ownProfiles, t("sitestats.fullProfileSub")),

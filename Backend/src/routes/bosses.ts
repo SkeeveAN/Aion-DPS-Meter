@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, inArray, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lt, or, sql, type SQL } from "drizzle-orm";
 import { jsonAnswerCache } from "../responseCache.js";
 import { withServerFaction } from "../factions.js";
 import type { FastifyInstance } from "fastify";
@@ -12,6 +12,7 @@ import { gameFromQuery } from "./instances.js";
 import { CATEGORY_MODES, type Game } from "../constants.js";
 import { boxesByClass, skillStatsByClass } from "../classStats.js";
 import { skillIconByName, skillNameById, skillNamesByName } from "../profile.js";
+import { MIN_RUNS, weekFromFilter, type WeekInfo } from "../isoWeek.js";
 import { gearCondition, gearEdges, knownGearCondition, parseGearRange, type GearRange, type Metric } from "../gearFilter.js";
 
 const TOP_N = 10;
@@ -63,10 +64,11 @@ export function serversWithEncounters(bossId: number) {
 }
 
 /** One boss, optionally narrowed to a server and to one difficulty step (null = every step). Whole fights only: a partial fight is never ranked or counted. */
-function encounterScope(bossId: number | number[], serverId: number | null, mode: string | null, gear: GearRange | null = null) {
+function encounterScope(bossId: number | number[], serverId: number | null, mode: string | null, gear: GearRange | null = null, week: WeekInfo | null = null) {
   return and(
     WHOLE_FIGHT,
     gearCondition(gear),
+    week ? and(gte(encounters.startedAt, week.startsAt), lt(encounters.startedAt, week.endsBefore)) : undefined,
     Array.isArray(bossId) ? inArray(encounters.bossId, bossId) : eq(encounters.bossId, bossId),
     serverId === null ? undefined : eq(encounters.serverId, serverId),
     mode === null ? undefined : eq(encounters.mode, mode),
@@ -175,7 +177,7 @@ export function topGroups(bossId: number, serverId: number | null, _game: Game, 
 }
 
 /** "Top 10 per class" for a solo target - fetch once, group and cap in JS (a few thousand rows at most). */
-export function topByClass(bossId: number, serverId: number | null, _game: Game, mode: string | null = null, gear: GearRange | null = null) {
+export function topByClass(bossId: number, serverId: number | null, _game: Game, mode: string | null = null, gear: GearRange | null = null, week: WeekInfo | null = null) {
   const allParticipants = db
     .select({
       participantId: encounterParticipants.id,
@@ -192,7 +194,7 @@ export function topByClass(bossId: number, serverId: number | null, _game: Game,
     .innerJoin(encounters, eq(encounterParticipants.encounterId, encounters.id))
     .innerJoin(players, eq(encounterParticipants.playerId, players.id))
     .leftJoin(servers, eq(players.serverId, servers.id))
-    .where(and(encounterScope(bossId, serverId, mode, gear), EXACT_PARTICIPANT))
+    .where(and(encounterScope(bossId, serverId, mode, gear, week), EXACT_PARTICIPANT))
     .all()
     .map(withServerFaction);
 
@@ -215,14 +217,19 @@ export function topByClass(bossId: number, serverId: number | null, _game: Game,
 }
 
 /** The iDPS of every counted row of one boss, per class, as a box plot: lowest, middle half, median, highest. */
-export function classBoxes(bossId: number, serverId: number | null, mode: string | null = null, gear: GearRange | null = null) {
+export function classBoxes(bossId: number, serverId: number | null, mode: string | null = null, gear: GearRange | null = null, week: WeekInfo | null = null) {
   const rows = db
     .select({ className: encounterParticipants.className, idps: encounterParticipants.idps })
     .from(encounterParticipants)
     .innerJoin(encounters, eq(encounterParticipants.encounterId, encounters.id))
-    .where(and(encounterScope(bossId, serverId, mode, gear), EXACT_PARTICIPANT))
+    .where(and(encounterScope(bossId, serverId, mode, gear, week), EXACT_PARTICIPANT))
     .all();
   return boxesByClass(rows);
+}
+
+/** For a week-limited view: a class with fewer than MIN_RUNS rows keeps only its number of rows (a median of three runs is not shown). */
+export function maskFewRuns(boxes: ReturnType<typeof classBoxes>) {
+  return boxes.map((b) => (b.samples >= MIN_RUNS ? b : { className: b.className, samples: b.samples, tooFew: true as const }));
 }
 
 /**
@@ -279,8 +286,8 @@ function skillExtras(scope: SQL | undefined) {
 }
 
 /** Per class and skill: in how many rows the skill was used, its hits, crit hits and damage - plus how many rows each class has. */
-export function classSkills(bossId: number, serverId: number | null, mode: string | null = null, gear: GearRange | null = null) {
-  const scope = and(encounterScope(bossId, serverId, mode, gear), EXACT_PARTICIPANT);
+export function classSkills(bossId: number, serverId: number | null, mode: string | null = null, gear: GearRange | null = null, week: WeekInfo | null = null) {
+  const scope = and(encounterScope(bossId, serverId, mode, gear, week), EXACT_PARTICIPANT);
   const skillRows = db
     .select({
       className: encounterParticipants.className,
@@ -350,11 +357,11 @@ export function gearValues(bossId: number | number[], serverId: number | null, m
 }
 
 /** The length in seconds of every fight of one boss in this scope, for the histogram of kill times (at most 5,000, the newest). */
-export function fightDurations(bossId: number, serverId: number | null, mode: string | null = null, gear: GearRange | null = null): number[] {
+export function fightDurations(bossId: number, serverId: number | null, mode: string | null = null, gear: GearRange | null = null, week: WeekInfo | null = null): number[] {
   return db
     .select({ seconds: encounters.durationSeconds })
     .from(encounters)
-    .where(encounterScope(bossId, serverId, mode, gear))
+    .where(encounterScope(bossId, serverId, mode, gear, week))
     .orderBy(desc(encounters.id))
     .limit(5000)
     .all()
@@ -375,7 +382,7 @@ export type FightStats = {
  * only ever the picked one or (Aion 2) explicitly combined. Empty beats wrong - a boss/instance
  * with no encounters yet reports null stats, never a fabricated zero.
  */
-export function statsForBossIds(bossIds: number[], serverId: number | null, mode: string | null = null, gear: GearRange | null = null): FightStats {
+export function statsForBossIds(bossIds: number[], serverId: number | null, mode: string | null = null, gear: GearRange | null = null, week: WeekInfo | null = null): FightStats {
   if (bossIds.length === 0) {
     return { runCount: 0, bestIdps: null, avgDurationSeconds: null };
   }
@@ -385,6 +392,7 @@ export function statsForBossIds(bossIds: number[], serverId: number | null, mode
     serverId === null ? undefined : eq(encounters.serverId, serverId),
     mode === null ? undefined : eq(encounters.mode, mode),
     gearCondition(gear),
+    week ? and(gte(encounters.startedAt, week.startsAt), lt(encounters.startedAt, week.endsBefore)) : undefined,
   );
   const row = db
     .select({
@@ -543,7 +551,7 @@ export async function bossRoutes(app: FastifyInstance) {
   );
 
   // Statistics view of the boss page: the spread of the iDPS per class (box plot) and the top 10 of each class. Scoped like the leaderboard.
-  app.get<{ Params: { id: string }; Querystring: { serverId?: string; server?: string; game?: string; mode?: string; gear?: string } }>(
+  app.get<{ Params: { id: string }; Querystring: { serverId?: string; server?: string; game?: string; mode?: string; gear?: string; week?: string } }>(
     "/api/bosses/:id/stats",
     jsonAnswerCache(60_000),
     async (request, reply) => {
@@ -570,11 +578,14 @@ export async function bossRoutes(app: FastifyInstance) {
         scope = selected.id;
       }
       const gear = parseGearRange(request.query.gear);
+      // ?week=last|current limits the figures to one calendar week (the "period" filter of the statistics page); anything else is all time.
+      const week = weekFromFilter(request.query.week);
       return reply.send({
-        boxes: classBoxes(boss.id, scope, mode, gear),
-        durations: fightDurations(boss.id, scope, mode, gear),
-        topByClass: topByClass(boss.id, scope, found.game, mode, gear),
-        skills: found.game === "aion2" ? withSkillArt(classSkills(boss.id, scope, mode, gear)) : classSkills(boss.id, scope, mode, gear),
+        week: week ? { key: week.key, from: week.from, to: week.to, minRuns: MIN_RUNS } : null,
+        boxes: week ? maskFewRuns(classBoxes(boss.id, scope, mode, gear, week)) : classBoxes(boss.id, scope, mode, gear),
+        durations: fightDurations(boss.id, scope, mode, gear, week),
+        topByClass: topByClass(boss.id, scope, found.game, mode, gear, week),
+        skills: found.game === "aion2" ? withSkillArt(classSkills(boss.id, scope, mode, gear, week)) : classSkills(boss.id, scope, mode, gear, week),
         gear: { ...gearCoverage(boss.id, scope, mode), selected: gear?.metric === undefined ? gear : null },
         power: { ...gearCoverage(boss.id, scope, mode, "power"), selected: gear?.metric === "power" ? gear : null },
         level: { ...gearCoverage(boss.id, scope, mode, "level"), selected: gear?.metric === "level" ? gear : null },

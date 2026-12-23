@@ -475,6 +475,12 @@ export async function renderWorldBosses() {
 
 
 
+/** The period of a statistics page from its address: "last" or "current" week, null for all time (anything else is all time). */
+function periodOf(params) {
+  const week = params.get("week");
+  return week === "last" || week === "current" ? week : null;
+}
+
 /** The statistics page of a dungeon (/instances/<dungeon>/statistics): every boss with its fight numbers and class medians, and the share of the classes. */
 export async function renderInstanceStatistics(instanceSlug, params = new URLSearchParams()) {
   setBreadcrumb([...gameCrumbs(), t("breadcrumb.bosses")]);
@@ -486,11 +492,12 @@ export async function renderInstanceStatistics(instanceSlug, params = new URLSea
   if (params.get("gear")) {
     statsQuery.set("gear", params.get("gear"));
   }
+  const week = periodOf(params);
   const [bosses, instances, stats, data] = await Promise.all([
     fetchJson(`/api/instances/${encodeURIComponent(instanceSlug)}/bosses?game=${currentGameState.value}`),
     fetchJson(`/api/instances?game=${currentGameState.value}`),
     fetchJson(`/api/instances/${encodeURIComponent(instanceSlug)}/stats?${statsQuery}`),
-    fetchJson(`/api/instances/${encodeURIComponent(instanceSlug)}/statistics?${statsQuery}`),
+    fetchJson(`/api/instances/${encodeURIComponent(instanceSlug)}/statistics?${week ? `${statsQuery}&week=${week}` : statsQuery}`),
   ]);
   const instance = instances.find((i) => i.slug === instanceSlug || String(i.id) === String(instanceSlug));
   if (instance) {
@@ -504,7 +511,13 @@ export async function renderInstanceStatistics(instanceSlug, params = new URLSea
     range ? next.set("gear", range) : next.delete("gear");
     return next.toString() ? `${instancePath}/statistics?${next}` : `${instancePath}/statistics`;
   };
-  app.replaceChildren(...hero, ...buildInstanceStats(data, { el, t, formatNumber, classLabel, classIcon, displayName, formatDuration, gp, gearHref }));
+  // The period filter ("last" / "current" week) keeps the rest of the address; all time is the plain address.
+  const weekHref = (value) => {
+    const next = new URLSearchParams(params);
+    value ? next.set("week", value) : next.delete("week");
+    return next.toString() ? `${instancePath}/statistics?${next}` : `${instancePath}/statistics`;
+  };
+  app.replaceChildren(...hero, ...buildInstanceStats(data, { el, t, formatNumber, classLabel, classIcon, displayName, formatDuration, gp, gearHref, weekHref, week }));
 }
 
 
@@ -896,6 +909,13 @@ export async function renderLeaderboard(bossSlug, params, statisticsPage = false
     keep.delete("view");
     history.replaceState(null, "", `${bossPath}/statistics${keep.toString() ? `?${keep}` : ""}`);
   }
+  // The period filter of the statistics view keeps the rest of the address (difficulty step, server, gear range).
+  const weekHref = (value) => {
+    const next = new URLSearchParams(params);
+    next.delete("view");
+    value ? next.set("week", value) : next.delete("week");
+    return next.toString() ? `${bossPath}/statistics?${next}` : `${bossPath}/statistics`;
+  };
   const viewHref = (view) => {
     const next = new URLSearchParams(params);
     next.delete("view");
@@ -935,9 +955,12 @@ export async function renderLeaderboard(bossSlug, params, statisticsPage = false
     if (data.selectedMode !== null && data.selectedMode !== undefined) {
       statsQuery.set("mode", data.selectedMode || "unknown");
     }
+    const week = periodOf(params);
+    if (week) {
+      statsQuery.set("week", week);
+    }
     const bossStats = await fetchJson(`/api/bosses/${encodeURIComponent(bossSlug)}/stats?${statsQuery}`);
-    const metaLink = el("p", { className: "meta-links" }, [link(t("meta.openMeta"), gp(`/meta/${bossSlug}`))]);
-    app.replaceChildren(...sections, ...buildBossStats(bossStats, { el, t, formatNumber, classLabel, classIcon, iconLabel, playerCell, rankedRow, rankedTable, gp, getLocale, gearHref }), metaLink);
+    app.replaceChildren(...sections, ...buildBossStats(bossStats, { el, t, formatNumber, classLabel, classIcon, iconLabel, playerCell, rankedRow, rankedTable, gp, getLocale, gearHref, weekHref, week }));
     return;
   }
 
