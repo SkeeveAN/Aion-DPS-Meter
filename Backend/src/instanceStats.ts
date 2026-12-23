@@ -4,7 +4,7 @@ import { bosses } from "./db/schema.js";
 import { classBoxes, gearCoverage, maskFewRuns, gearValues, statsForBossIds } from "./routes/bosses.js";
 import { gearEdges, } from "./gearFilter.js";
 import type { GearRange } from "./gearFilter.js";
-import { MIN_RUNS, type WeekInfo } from "./isoWeek.js";
+import type { WeekInfo } from "./isoWeek.js";
 
 /** One boss of a dungeon in the dungeon's statistics: its fight numbers and the median iDPS of each class on it. */
 export interface InstanceBossStats {

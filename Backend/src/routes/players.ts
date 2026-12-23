@@ -21,7 +21,6 @@ import { addNcPlayer, candidatePortrait, cleanName, NcSearchBusy, searchNcPlayer
 import { matchEnabled } from "../ncMatch.js";
 import { z } from "zod";
 import { limitField, optionalIntField, readQuery } from "../query.js";
-import { jsonAnswerCache } from "../responseCache.js";
 
 /**
  * Each player's own single best fight (highest iDPS), ranked - the homepage's "top players"
