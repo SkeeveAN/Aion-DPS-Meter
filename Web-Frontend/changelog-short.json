@@ -1308,5 +1308,9 @@
  "Nest des Toten Dramatha is listed: Conquest (Normal) and Conquest Hard with their bosses (Nasium, Nayatman, Durvati and the side monsters), the boss ids of every mode read from the client (Normal 2310xxx, Hard 23001xx); the client knows the new ids; the unreleased Easy mode and the challenge levels stay hidden": {
   "en": "New expedition Dying Dramata's Nest (Conquest and Hard) with its bosses",
   "de": "Neue Expedition Nest des Toten Dramatha (Eroberung und Schwer) mit ihren Bossen"
+ },
+ "game data of the 23 December patch and the new Dying Dramata's Nest": {
+  "en": "Game data and new expedition of the 23 December patch",
+  "de": "Spieldaten und neue Expedition des Patches vom 23. Dezember"
  }
 }
