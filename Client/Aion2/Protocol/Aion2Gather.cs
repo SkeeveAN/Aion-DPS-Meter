@@ -220,7 +220,8 @@ public static class Aion2Gather
         _maps = maps;
         _keyById = keyById;
         int Side(string map, string key) => maps.TryGetValue(map, out var per) && per.TryGetValue(key, out var pts) ? pts.Count : 0;
-        _items = items.Select(kv => new Aion2GatherItem(kv.Key.Kind, kv.Key.Key, kv.Value.Names, kv.Value.Count, Side(ElyosMap, kv.Key.Key), Side(AsmodianMap, kv.Key.Key)))
+        // the Large Hidden Cube is gone from the game (as of 2026-12-23): no list entry, no places on the map (the live code stays, the game announces none)
+        _items = items.Where(kv => kv.Key.Key != Aion2EntityDirectory.LargeCubeKey).Select(kv => new Aion2GatherItem(kv.Key.Kind, kv.Key.Key, kv.Value.Names, kv.Value.Count, Side(ElyosMap, kv.Key.Key), Side(AsmodianMap, kv.Key.Key)))
             .OrderBy(i => Array.IndexOf(Kinds, i.Kind)).ThenByDescending(i => i.Count > 0).ThenBy(i => i.Key, StringComparer.OrdinalIgnoreCase).ToList();
     }
 }

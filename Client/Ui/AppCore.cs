@@ -1395,21 +1395,13 @@ public sealed partial class AppCore
         Started?.Invoke();
     }
 
-    /// <summary>Whoever shows the Hidden Cubes on the map gets the Large Hidden Cube too, once (the switch in the settings list can take it off again).</summary>
+    /// <summary>The Large Hidden Cube is gone from the game: it is taken out of everybody's chosen collectibles, once (the list no longer offers it).</summary>
     private static void OfferLargeCube()
     {
         MeterSettings settings = MeterSettings.Load();
-        if (settings.LargeCubeOffered)
+        if (settings.PetMapGatherItems.Remove(Aion2EntityDirectory.LargeCubeKey))
         {
-            return;
+            settings.Save();
         }
-
-        settings.LargeCubeOffered = true;
-        if (settings.PetMapGatherItems.Contains("Hidden Cube") && !settings.PetMapGatherItems.Contains(Aion2EntityDirectory.LargeCubeKey))
-        {
-            settings.PetMapGatherItems.Add(Aion2EntityDirectory.LargeCubeKey);
-        }
-
-        settings.Save();
     }
 }
