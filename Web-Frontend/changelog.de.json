@@ -1951,5 +1951,6 @@
   "style.css: fixed colours moved from 294 literals into one palette block of custom properties (screenshots in both themes unchanged)": "style.css: 294 feste Farbwerte in einen Palette-Block aus Variablen verschoben (Screenshots in beiden Themes unverändert)",
   "Playwright smoke test of the main pages (own CI workflow, empty database on a free port); h1 also on the empty/error states of Download and Instances": "Playwright-Smoke-Test der Hauptseiten (eigener CI-Workflow, leere Datenbank auf freiem Port); h1 auch in den Leer-/Fehlerzuständen von Download und Instanzen",
   "NGINX notes: HSTS one year, no Feature-Policy, new asset cache headers": "NGINX-Notizen: HSTS ein Jahr, kein Feature-Policy, neue Cache-Header für Dateien",
-  "Client asset copy of the title table brought in line with the backend (event titles)": "Client: die Asset-Kopie der Titel-Tabelle an das Backend angeglichen (Event-Titel)"
+  "Client asset copy of the title table brought in line with the backend (event titles)": "Client: die Asset-Kopie der Titel-Tabelle an das Backend angeglichen (Event-Titel)",
+  "Changelog generator drops a trailing Co-Authored-By line from a commit subject (three old entries carried it)": "Changelog-Generator: eine angehängte Co-Authored-By-Zeile am Ende einer Commit-Betreffzeile wird weggelassen (drei alte Einträge trugen sie)"
 }
