@@ -3,6 +3,7 @@
 //   2. the kill times (histogram)
 //   3. the share of every class among the rows (bars)
 // Kept out of app.js on purpose; app.js hands in the helpers it already has (el, t, the row builders ...).
+import { intlTag } from "./i18n.js";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const MIN_ROWS_FOR_A_BOX = 3;
 const FEW_ROWS = 8;
@@ -297,6 +298,9 @@ export function buildBossStats(stats, deps) {
  * @param data the API answer: `week` is null for all time, else { key, from, to, minRuns }
  * @param deps needs `weekHref(value or null)` and `week` (the chosen value, "last" or "current", or null); without them no filter is drawn
  */
+// A week boundary ("2026-12-14", a UTC calendar day) in the language of the page; the day stays the same whatever the visitor's time zone is.
+const weekDay = (day) => new Intl.DateTimeFormat(intlTag(), { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+
 export function buildPeriodFilter(data, deps) {
   const { el, t } = deps;
   if (!deps.weekHref) {
@@ -315,7 +319,7 @@ export function buildPeriodFilter(data, deps) {
   const rows = [el("div", { className: "lb-bar" }, [el("span", { className: "lb-bar-label", textContent: t("period.label") }), seg])];
   if (data.week) {
     const [year, number] = data.week.key.split("-W");
-    rows.push(el("span", { className: "gear-note", textContent: t("period.note", { week: `${t("period.week", { week: String(Number(number)) })} ${year}`, from: data.week.from, to: data.week.to, min: data.week.minRuns }) }));
+    rows.push(el("span", { className: "gear-note", textContent: t("period.note", { week: `${t("period.week", { week: String(Number(number)) })} ${year}`, from: weekDay(data.week.from), to: weekDay(data.week.to), min: data.week.minRuns }) }));
   }
   return [el("div", { className: "gear-filter" }, rows)];
 }

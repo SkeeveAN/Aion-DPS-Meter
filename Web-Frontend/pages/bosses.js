@@ -944,7 +944,8 @@ export async function renderLeaderboard(bossSlug, params, statisticsPage = false
     return a;
   };
   const viewButtons = el("nav", { className: "view-buttons" }, [viewButton(t("stats.tabRanking"), viewHref(null), !statsView, "ranking"), viewButton(t("stats.tabStats"), viewHref("stats"), statsView, "stats")]);
-  const statsBar = el("div", { className: "stats-bar" }, [stats ?? el("div"), viewButtons]);
+  // the tiles (best iDPS, kill time, runs) count all time: with a week chosen they would contradict the numbers below, so they stay away
+  const statsBar = el("div", { className: "stats-bar" }, [statsView && periodOf(params) ? el("div") : (stats ?? el("div")), viewButtons]);
   const sections = [hero, ...(modeChips ? [modeChips] : []), statsBar];
   if (tabs) {
     sections.push(tabs);
