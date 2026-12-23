@@ -30,6 +30,28 @@ public static class Aion2Zones
     public static string? NameOf(int zoneId, string language) =>
         Table().TryGetValue(zoneId, out var zone) ? zone.Names.GetValueOrDefault(language) ?? zone.Names.GetValueOrDefault("en") : null;
 
+    private static Dictionary<string, Dictionary<string, string>>? _byEnglish;
+
+    /// <summary>The name of the zone or instance with this English name in a language, as the game client spells it; null when no zone has that English name or the language is missing.</summary>
+    public static string? LocalName(string english, string language)
+    {
+        if (_byEnglish is null)
+        {
+            var map = new Dictionary<string, Dictionary<string, string>>(StringComparer.Ordinal);
+            foreach (var (_, zone) in Table())
+            {
+                if (zone.Names.TryGetValue("en", out string? en) && !map.ContainsKey(en))
+                {
+                    map[en] = zone.Names;
+                }
+            }
+
+            _byEnglish = map;
+        }
+
+        return _byEnglish.TryGetValue(english, out var names) && names.TryGetValue(language, out string? local) ? local : null;
+    }
+
     /// <summary>An instance's name without the mode ("Fire Temple (Conquest)", "Nightmare Altar (Hard)" and "Fire Temple" are all "Fire Temple").</summary>
     public static string BaseName(string name) => System.Text.RegularExpressions.Regex.Replace(name, @" \((Conquest|Easy|Hard)[^)]*\)$", "");
 

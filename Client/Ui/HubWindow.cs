@@ -342,6 +342,8 @@ public sealed class HubWindow : Window
             new("wallet", loc["Hub.Wallet"], "tool", "wallet"),
             // the tabs skills, arcana, board and species stay in the profile page (the character window's tabs); the gear calculator sits right under it
             new("gearcalc", loc["Hub.GearCalc"], "tool", "gearcalc"),
+            // the best fight per boss and step of the own characters, between the gear calculator and the statistics
+            new("bestfights", loc["Hub.Best"], "tool", "bestfights"),
             new("stats", loc["Hub.Stats.Title"], "overview", "stats"),
         };
         return new[]
@@ -1047,7 +1049,7 @@ public sealed class HubWindow : Window
         // the pages of the other tabs: Dashboard, Combat & Analysis, Character
         ["overview"] = "\u2302", ["fights"] = "\u2694", ["best"] = "\u2605", ["updates"] = "\u2B06", ["news"] = "\u2709",
         ["live"] = "\u26A1", ["sessions"] = "\u25A4", ["compare"] = "\u21C4", ["replay"] = "\u25B6", ["dummy"] = "\u25CE",
-        ["profile"] = "\u263A", ["wallet"] = "\u2605", ["gearcalc"] = "\u2692", ["skills"] = "\u2737", ["arcana"] = "\u2740", ["board"] = "\u2B22", ["species"] = "\u273F", ["stats"] = "\u2211",
+        ["profile"] = "\u263A", ["wallet"] = "\u2605", ["gearcalc"] = "\u2692", ["bestfights"] = "\u265B", ["skills"] = "\u2737", ["arcana"] = "\u2740", ["board"] = "\u2B22", ["species"] = "\u273F", ["stats"] = "\u2211",
         ["checklist"] = "\u2611", ["weekpoints"] = "\u25D4", ["attributes"] = "\u2630", ["statcalc"] = "\u2295", ["designer"] = "\u25A3",
     };
 

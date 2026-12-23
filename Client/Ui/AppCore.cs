@@ -250,6 +250,7 @@ public sealed partial class AppCore
         BuildTargetFilter();
         _sessions.Identify = IdentifyForSession;
         _sessions.IdentifyPlayer = SessionData.IdentifyPlayerForSession;
+        _sessions.IdentifyBoss = id => BossOf(_liveSource?.Entities as Aion2EntityDirectory, id);
         _sessions.CountersSource = () => (_liveSource as Aion2PacketCombatSource)?.Counters();
         _sessions.BuildSource = SessionData.BuildSnapshotForSession;
         _sessions.SeenProfileSource = id => (_liveSource?.Entities as Aion2EntityDirectory)?.SeenProfileOf(id);
@@ -658,6 +659,10 @@ public sealed partial class AppCore
 
 
 
+
+    /// <summary>The catalog boss behind a monster id (NPC id and the level of its spawn frame, 0 when none came); what the personal best fights are made of.</summary>
+    internal static (int Npc, int Level)? BossOf(Aion2EntityDirectory? directory, int id) =>
+        directory?.BossNpcIdOf(id) is int npc ? (npc, directory.NpcLevelOf(id) ?? 0) : null;
 
     /// <summary>The name and class the live capture knows for an object id right now.</summary>
     internal (string? Name, string? Class) IdentifyForSession(int id)

@@ -162,6 +162,7 @@ public static class HistoryBuilder
         if (source.Entities is Aion2EntityDirectory directory)
         {
             stays.Identify = id => (directory.NameFor(id) ?? directory.MonsterNameFor(id), directory.ClassOf(id));
+            stays.IdentifyBoss = id => Ui.AppCore.BossOf(directory, id);
             stays.HpSource = (id, from, to) =>
             {
                 var samples = directory.HitPoints.SamplesAround(id, from, to);

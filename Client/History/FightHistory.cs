@@ -10,7 +10,7 @@ public sealed record AttemptRecord(string Boss, DateTime Start, DateTime End, lo
 }
 
 /// <summary>One stay in a map or instance with its boss fights (the lasting summary of a session: what the dashboard shows when the game is off).</summary>
-public sealed record StayRecord(DateTime Start, DateTime End, int ZoneId, SessionKind Kind, int Hits, List<AttemptRecord> Attempts, string Character = "");
+public sealed record StayRecord(DateTime Start, DateTime End, int ZoneId, SessionKind Kind, int Hits, List<AttemptRecord> Attempts, string Character = "", List<PersonalFight>? Fights = null);
 
 /// <summary>
 /// The lasting history of the fights: every ended session adds its summary, and the recordings of earlier runs (the debug files) are worked through once in the
@@ -50,7 +50,9 @@ CREATE TABLE IF NOT EXISTS wallet_log (ts_ms INTEGER NOT NULL, char_id INTEGER N
 CREATE INDEX IF NOT EXISTS wallet_log_who ON wallet_log(char_id, currency, ts_ms);
 CREATE TABLE IF NOT EXISTS wallet_storage (ts_ms INTEGER NOT NULL, char_id INTEGER NOT NULL, server_id INTEGER NOT NULL, place INTEGER NOT NULL, bound INTEGER NOT NULL, free INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS wallet_storage_who ON wallet_storage(char_id, place, ts_ms);
-CREATE TABLE IF NOT EXISTS wallet_char (char_id INTEGER PRIMARY KEY, server_id INTEGER NOT NULL, name TEXT NOT NULL);";
+CREATE TABLE IF NOT EXISTS wallet_char (char_id INTEGER PRIMARY KEY, server_id INTEGER NOT NULL, name TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS best_fights (character TEXT NOT NULL, zone INTEGER NOT NULL, stay_ms INTEGER NOT NULL, npc INTEGER NOT NULL, level INTEGER NOT NULL, boss TEXT NOT NULL, start_ms INTEGER NOT NULL, end_ms INTEGER NOT NULL, own INTEGER NOT NULL, grp INTEGER NOT NULL, file TEXT, UNIQUE(character, start_ms, npc));
+CREATE INDEX IF NOT EXISTS best_fights_who ON best_fights(character, npc);";
             create.ExecuteNonQuery();
             // a database of an earlier version gets the column for the character
             using (SqliteCommand columns = db_cols(connection))
@@ -97,19 +99,23 @@ CREATE TABLE IF NOT EXISTS wallet_char (char_id INTEGER PRIMARY KEY, server_id I
         }
 
         var attempts = new List<AttemptRecord>();
+        List<PersonalFight>? fights = null;
         try
         {
-            foreach (BossAttempt a in SessionAnalyzer.Analyze(session).Attempts)
+            SessionAnalysis analysis = SessionAnalyzer.Analyze(session);
+            foreach (BossAttempt a in analysis.Attempts)
             {
                 attempts.Add(new AttemptRecord(a.Name, a.Start, a.End, a.Counted, a.Killed));
             }
+
+            fights = BestFights.Of(session, analysis, character);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             // a stay that cannot be analysed keeps its times only
         }
 
-        return new StayRecord(session.Start, session.End ?? session.Data.Events[^1].Timestamp, session.ZoneId, session.Kind, session.Data.Events.Count, attempts, character);
+        return new StayRecord(session.Start, session.End ?? session.Data.Events[^1].Timestamp, session.ZoneId, session.Kind, session.Data.Events.Count, attempts, character, fights);
     }
 
     /// <summary>Adds stays (one that is already there - same map, start within 30 seconds - stays as it was).</summary>
@@ -163,14 +169,46 @@ CREATE TABLE IF NOT EXISTS wallet_char (char_id INTEGER PRIMARY KEY, server_id I
                         attempt.Parameters.AddWithValue("$k", a.Killed ? 1 : 0);
                         attempt.ExecuteNonQuery();
                     }
+
+                    BestFights.Insert(db, tx, stay, start);
                 }
 
                 tx.Commit();
             }
+
+            Changed?.Invoke();
         }
         catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException)
         {
             // the history cannot be written now: the next stay tries again
+        }
+    }
+
+    /// <summary>Raised (on any thread) after stays were added to the history: the pages that show it read it again.</summary>
+    public static event Action? Changed;
+
+    /// <summary>Tells the personal best fights of a stay which file holds it, once the stay was written to one (what "open fight" loads).</summary>
+    public static void SetFile(int zoneId, DateTime stayStart, string path)
+    {
+        try
+        {
+            lock (Gate)
+            {
+                using SqliteConnection db = Open();
+                using SqliteCommand command = db.CreateCommand();
+                command.CommandText = "UPDATE best_fights SET file=$f WHERE zone=$z AND ABS(stay_ms-$s)<30000";
+                command.Parameters.AddWithValue("$f", path);
+                command.Parameters.AddWithValue("$z", zoneId);
+                command.Parameters.AddWithValue("$s", Ms(stayStart));
+                if (command.ExecuteNonQuery() > 0)
+                {
+                    Changed?.Invoke();
+                }
+            }
+        }
+        catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException)
+        {
+            // the fights stay without a file: no "open fight" for them
         }
     }
 

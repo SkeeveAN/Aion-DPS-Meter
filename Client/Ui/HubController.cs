@@ -64,6 +64,34 @@ internal sealed class HubController
 
     internal SessionInfo? _pendingCompare;
 
+    /// <summary>A fight the best fights page asked for: the sessions page opens at it when it is built next.</summary>
+    private (string File, int ZoneId, DateTime StayStart, string Character)? _pendingFight;
+
+    /// <summary>"Open fight" of the best fights page: the stay's file joins the sessions (unless it is there already) and the sessions page shows it, on the own character.</summary>
+    internal void OpenSavedFight(string file, int zoneId, DateTime stayStart, string character)
+    {
+        _pendingFight = (file, zoneId, stayStart, character);
+        _hubWindow?.GoTo("combat", "sessions");
+    }
+
+    private void ShowPendingFight(SessionManagerWindow manager, (string File, int ZoneId, DateTime StayStart, string Character) wanted)
+    {
+        SessionInfo? stay = _h._sessions.Sessions.FirstOrDefault(s => s.ZoneId == wanted.ZoneId && Math.Abs((s.Start - wanted.StayStart).TotalSeconds) < 30);
+        if (stay is null)
+        {
+            try
+            {
+                stay = SessionManagerWindow.Import(_h._sessions, SessionFile.Load(wanted.File));
+            }
+            catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or InvalidDataException or UnauthorizedAccessException)
+            {
+                return; // the file is gone or damaged: the sessions page just opens
+            }
+        }
+
+        manager.ShowSession(stay.Number, wanted.Character, SessionManagerWindow.PlayerMode.Damage);
+    }
+
     internal bool _savedSessionsLoaded;
 
     /// <summary>The window mode is on (the "all overlays" hotkey): the app is up and no overlay stands over the game. The other state is the overlay mode: the app is away and the overlays stand.</summary>
@@ -944,6 +972,12 @@ internal sealed class HubController
                     _hubWindow?.GoTo("combat", "compare");
                 },
             };
+            if (_pendingFight is { } wanted)
+            {
+                _pendingFight = null;
+                ShowPendingFight(manager, wanted);
+            }
+
             return TakeWithStyles(manager);
         }
 
@@ -1099,6 +1133,12 @@ internal sealed class HubController
             {
                 var walletPage = new WalletPage(() => _h._liveSource?.Entities as Aion2EntityDirectory);
                 return new ToolPage { Content = walletPage, Cleanup = walletPage.Stop };
+            }
+
+            case "bestfights":
+            {
+                var bestPage = new BestFightsPage(() => _h._liveSource?.Entities as Aion2EntityDirectory, OpenSavedFight);
+                return new ToolPage { Content = bestPage, Cleanup = bestPage.Stop };
             }
 
             case "gearcalc":

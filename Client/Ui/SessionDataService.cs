@@ -89,7 +89,8 @@ internal sealed class SessionDataService
 
         try
         {
-            SessionFile.AutoSave(stay, settings.SessionAutoSaveFolder, settings.SessionSaveExtras ? stay.Extras : null);
+            string written = SessionFile.AutoSave(stay, settings.SessionAutoSaveFolder, settings.SessionSaveExtras ? stay.Extras : null);
+            FightHistory.SetFile(stay.ZoneId, stay.Start, written); // the best fights page opens the fight from this file
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
