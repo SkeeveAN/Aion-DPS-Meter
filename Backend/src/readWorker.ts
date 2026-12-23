@@ -2,26 +2,16 @@
 // the route runs here exactly as it would in the main thread, and the answer goes back. A slow query only holds this thread.
 import { parentPort } from "node:worker_threads";
 import Fastify from "fastify";
-import { instanceRoutes } from "./routes/instances.js";
-import { bossRoutes } from "./routes/bosses.js";
-import { encounterRoutes } from "./routes/encounters.js";
-import { playerRoutes } from "./routes/players.js";
-import { compareRoutes } from "./routes/compare.js";
-import { buildStatsRoutes } from "./routes/buildStats.js";
-import { serverRoutes } from "./routes/servers.js";
-import { serverCatalogRoutes } from "./routes/serverCatalog.js";
-import { statsRoutes } from "./routes/stats.js";
-import { siteStatsRoutes } from "./routes/siteStats.js";
-import { guildRoutes, warmGuildList } from "./routes/guilds.js";
-import { notFoundHandler, pageRoutes } from "./routes/pages.js";
-import { seoRoutes } from "./routes/seo.js";
+import { registerReadRoutes } from "./readRoutes.js";
+import { warmGuildList } from "./routes/guilds.js";
+import { notFoundHandler } from "./routes/pages.js";
 import { dropPageCache } from "./seo/cache.js";
+import { registerQueryGuard } from "./query.js";
 
 const port = parentPort!;
 const app = Fastify({ logger: false, trustProxy: true });
-for (const routes of [instanceRoutes, bossRoutes, encounterRoutes, playerRoutes, compareRoutes, buildStatsRoutes, serverRoutes, serverCatalogRoutes, statsRoutes, siteStatsRoutes, guildRoutes, seoRoutes, pageRoutes]) {
-  await app.register(routes);
-}
+registerQueryGuard(app);
+await registerReadRoutes(app);
 // Some read routes fill in a missing value the first time they are asked (a legion's link, a player's link, the chain counts of a fight): the write fails on this
 // read-only connection. That answer is not given to the visitor; the main thread, which may write, runs the route instead (readPool.ts).
 app.setNotFoundHandler(notFoundHandler);
