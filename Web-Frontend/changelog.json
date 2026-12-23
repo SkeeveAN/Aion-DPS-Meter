@@ -17,6 +17,13 @@
      "Website"
     ],
     "date": "2026-12-23"
+   },
+   {
+    "text": "Fix: the language-address pages (/de/legions, /de/instances ...) answered 404 because the read threads did not register them",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-23"
    }
   ]
  },
