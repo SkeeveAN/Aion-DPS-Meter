@@ -15,6 +15,7 @@ import { siteStatsRoutes } from "./routes/siteStats.js";
 import { guildRoutes, warmGuildList } from "./routes/guilds.js";
 import { notFoundHandler, pageRoutes } from "./routes/pages.js";
 import { seoRoutes } from "./routes/seo.js";
+import { URL_LANGS } from "./seo/lang.js";
 import { dropPageCache } from "./seo/cache.js";
 
 const port = parentPort!;
@@ -22,6 +23,8 @@ const app = Fastify({ logger: false, trustProxy: true });
 for (const routes of [instanceRoutes, bossRoutes, encounterRoutes, playerRoutes, compareRoutes, buildStatsRoutes, serverRoutes, serverCatalogRoutes, statsRoutes, siteStatsRoutes, guildRoutes, seoRoutes, pageRoutes]) {
   await app.register(routes);
 }
+// The pages again under every language address (/de/legions ...), as server.ts does for the main thread; readPool.ts hands those addresses over.
+for (const lang of URL_LANGS) await app.register(pageRoutes, { prefix: `/${lang.url}` });
 // Some read routes fill in a missing value the first time they are asked (a legion's link, a player's link, the chain counts of a fight): the write fails on this
 // read-only connection. That answer is not given to the visitor; the main thread, which may write, runs the route instead (readPool.ts).
 app.setNotFoundHandler(notFoundHandler);
