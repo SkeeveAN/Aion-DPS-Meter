@@ -1,5 +1,5 @@
 import { BOSS_IMAGES, INSTANCE_FACTS, INSTANCE_FOCUS, INSTANCE_IMAGES, INSTANCE_MIN_LEVEL, smallPhoto } from "../game-data.js";
-import { formatDate, formatNumber, getLocale, t } from "../i18n.js";
+import { formatDate, formatDateShort, formatNumber, getLocale, t } from "../i18n.js";
 import { buildBossStats, buildGearFilters, buildInstanceStats } from "../boss-stats.js";
 import { INSTANCE_TAB_ORDER, MEDAL_COLORS, app, bossCards, classEmblem, classIcon, classLabel, classMeta, currentGameState, diffPill, difficultyOf, displayName, el, factionIcon, fetchJson, formatDuration, gameCrumbs, gp, icon, iconLabel, isLayerTwo, link, partialBadge, seasonBadge, serverLabel, setBreadcrumb, showLoading } from "../app-common.js";
 import { EXPEDITION_BOSS_ORDER, crumbInstanceName, crumbWithPill, instanceDiffPill, modeLabel, profileIcon, statCard } from "./shared.js";
@@ -826,7 +826,7 @@ export function renderGroupBoard(groups) {
           el("b", { textContent: formatNumber(g.groupIDps) }),
           ` ${t("leaderboard.idpsShort")}`,
           el("br"),
-          el("small", {}, [link(`${formatDuration(g.durationSeconds)} · ${new Date(g.startedAt).toLocaleString(undefined, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}`, gp(`/encounters/${g.encounterId}`), "lb-open"), ...[seasonBadge(g), partialBadge(g)].filter((x) => x != null).map((p) => [" ", p]).flat()]),
+          el("small", {}, [link(`${formatDuration(g.durationSeconds)} · ${formatDateShort(new Date(g.startedAt))}`, gp(`/encounters/${g.encounterId}`), "lb-open"), ...[seasonBadge(g), partialBadge(g)].filter((x) => x != null).map((p) => [" ", p]).flat()]),
         ]),
         el("span", { className: "lb-totals" }, [`${formatNumber(g.totalDamage)} ${t("leaderboard.dmgShort")}`, el("br"), `${formatNumber(g.totalHealing)} ${t("leaderboard.healShort")}`]),
       ]);

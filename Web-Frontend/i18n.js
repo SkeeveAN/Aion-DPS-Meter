@@ -139,8 +139,21 @@ export function formatNumber(n) {
   return Math.round(n).toLocaleString(intlTag());
 }
 
+// The one date format of the website: always in the language chosen in the header, in the visitor's local time.
+// formatDate: date and time ("23 Nov 2026, 06:18"); formatDay: the date alone; formatDateShort: day and time without the year.
 export function formatDate(date) {
-  return date.toLocaleString(intlTag(), { hourCycle: "h23" });
+  return new Intl.DateTimeFormat(intlTag(), { dateStyle: "medium", timeStyle: "short", hourCycle: "h23" }).format(date);
+}
+
+// A calendar day: a plain "2026-12-23" stays that day in every time zone, a full timestamp becomes the local day.
+export function formatDay(value) {
+  const plain = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(value));
+  const date = plain ? new Date(Number(plain[1]), Number(plain[2]) - 1, Number(plain[3])) : new Date(value);
+  return new Intl.DateTimeFormat(intlTag(), { dateStyle: "medium" }).format(date);
+}
+
+export function formatDateShort(date) {
+  return new Intl.DateTimeFormat(intlTag(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
 }
 
 

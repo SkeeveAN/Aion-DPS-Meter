@@ -1,4 +1,4 @@
-import { LOCALES, getLocale, intlTag, t } from "../i18n.js";
+import { LOCALES, formatDay, getLocale, intlTag, t } from "../i18n.js";
 import { DOWNLOAD_CIRCLE_SVG, GITHUB_REPO, app, el, fetchJson, link, scrollToHash, setBreadcrumb, showLoading } from "../app-common.js";
 import { DOWNLOAD_FAQ_ICONS, DOWNLOAD_VIEWS } from "./shared.js";
 
@@ -62,7 +62,7 @@ export async function downloadReleaseRows() {
     fetchJson("/changelog.json"),
     german ? fetchJson("/changelog.de.json").catch(() => ({})) : Promise.resolve({}),
   ]);
-  const fmt = (d) => new Date(`${d}T00:00:00`).toLocaleDateString(intlTag());
+  const fmt = formatDay;
   return releases
     .filter((r) => r.version !== "Unreleased")
     .map((r) => ({ r, items: r.items.filter((i) => i.areas.includes("Client")).slice(0, 2) }))
@@ -101,7 +101,7 @@ export async function renderDownload() {
     const body = latest.body ?? "";
     const sha = /SHA-256 of the installer \([^)]*\): ([0-9a-f]{64})\b/.exec(body)?.[1];
     const vt = /VirusTotal scan of the installer: (\d+\/\d+) detections - (https:\/\/www\.virustotal\.com\/gui\/file\/[0-9a-f]{64})/.exec(body);
-    const published = new Date(latest.published_at).toLocaleDateString(intlTag());
+    const published = formatDay(latest.published_at);
     const size = (setupAsset.size / (1024 * 1024)).toLocaleString(intlTag(), { maximumFractionDigits: 1 });
     left.append(
       el("span", { className: "dl-pill", textContent: `● ${latest.tag_name} · ${published}` }),

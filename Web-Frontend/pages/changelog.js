@@ -1,4 +1,4 @@
-import { getLocale, intlTag, t } from "../i18n.js";
+import { formatDay, getLocale, intlTag, t } from "../i18n.js";
 import { PRE_VERSION } from "./shared.js";
 import { app, el, fetchJson, link, setBreadcrumb, showLoading } from "../app-common.js";
 
@@ -23,7 +23,7 @@ export async function renderChangelog() {
   const MORE = 10;
   const page = (offset, limit) => fetchJson(`/api/site-changelog?offset=${offset}&limit=${limit}&lang=${lang}`);
   const first = await page(0, FIRST);
-  const fmt = (d) => new Date(`${d}T00:00:00`).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB", { year: "numeric", month: "short", day: "numeric" });
+  const fmt = formatDay;
   const sections = (data, openFirst) => data.groups.map(({ minor, releases: list }, i) => {
     const german = data.german;
     const first = list[list.length - 1];

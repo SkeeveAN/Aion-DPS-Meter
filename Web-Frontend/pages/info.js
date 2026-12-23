@@ -1,4 +1,4 @@
-import { LOCALES, formatDate, getLocale, intlTag, t } from "../i18n.js";
+import { LOCALES, formatDate, formatDay, getLocale, intlTag, t } from "../i18n.js";
 import { app, appPathname, classLabel, el, factionIcon, fetchJson, iconLabel, link, regionLabel, serverLabel, setBreadcrumb, showLoading } from "../app-common.js";
 
 
@@ -34,7 +34,7 @@ export async function renderStats(secret) {
     const t = data.versionTotals;
     const all = Math.max(1, t.current + t.outdated + t.unknown);
     const pct = (n) => `${Math.round((n / all) * 100)} %`;
-    const day = (iso) => (iso ? iso.slice(0, 10) : "not released");
+    const day = (iso) => (iso ? formatDay(iso.slice(0, 10)) : "not released");
     return el("section", { className: "stat-block" }, [
       el("h3", { textContent: "Client versions in use (uploads, last 30 days)" }),
       el("p", { className: "stat-sub", textContent: `Newest release at the time of the upload: ${nf(t.current)} uploads (${pct(t.current)}). Older release still in use: ${nf(t.outdated)} (${pct(t.outdated)}).${t.unknown ? ` Not a released version: ${nf(t.unknown)}.` : ""}` }),
@@ -59,7 +59,7 @@ export async function renderStats(secret) {
       tile(t("sitestats.uploads"), d.uploads),
       tile(t("sitestats.downloads"), d.downloads.total, t("sitestats.last30", { n: nf(d.downloads.last30) })),
     ]),
-    bars([...d.encountersPerDay].reverse(), (r) => r.day, (r) => r.count, t("sitestats.perDay")),
+    bars([...d.encountersPerDay].reverse(), (r) => formatDay(r.day), (r) => r.count, t("sitestats.perDay")),
     bars(d.classes, (r) => classLabel(r.name), (r) => r.count, t("sitestats.perClass")),
     // The difficulty label tells "Ruthilis of Pain (Transcendence 1)" and "Ruthilis of Pain (Transcendence 3)" apart.
     bars(d.topBosses, (r) => (r.label ? `${r.name} (${r.label})` : r.name), (r) => r.count, t("sitestats.topBosses")),
@@ -622,7 +622,7 @@ export async function renderTwitchDrops() {
   const [data, items] = await Promise.all([fetchJson("/api/twitch-drops"), fetchJson("/twitch-drops-items.json")]);
   const now = Date.now();
   const stateOf = (c) => (!c.startAt ? "upcoming" : Date.parse(c.startAt) > now ? "upcoming" : c.endAt && Date.parse(c.endAt) > now ? "live" : c.endAt ? "ended" : "live");
-  const fmt = (iso) => new Intl.DateTimeFormat(loc, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+  const fmt = (iso) => formatDate(new Date(iso));
   const fmtDay = (iso) => new Intl.DateTimeFormat(loc, { dateStyle: "medium", timeZone: "America/Los_Angeles" }).format(new Date(iso));
   const left = (iso) => { const ms = Math.max(0, Date.parse(iso) - now); return [Math.floor(ms / 86400000), Math.floor((ms % 86400000) / 3600000)]; };
 
