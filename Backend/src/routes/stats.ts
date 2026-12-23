@@ -5,6 +5,8 @@ import { bosses, encounterParticipants, encounters, instances } from "../db/sche
 import { WHOLE_FIGHT } from "../estimated.js";
 import { cached } from "../seo/cache.js";
 import { gameFromQuery } from "./instances.js";
+import { z } from "zod";
+import { clampedInt, readQuery } from "../query.js";
 
 /**
  * Honest, site-wide totals for the homepage's data bar (aiondps_design_pack_v1 startseite brief) -
@@ -62,7 +64,10 @@ export async function statsRoutes(app: FastifyInstance) {
     if (game === null) {
       return;
     }
-    const days = Math.min(Math.max(Number(request.query.days ?? 14) || 14, 1), 90);
+    const days = readQuery(z.object({ days: clampedInt(14, 1, 90) }), request.query, reply)?.days;
+    if (days === undefined) {
+      return;
+    }
 
     const json = cached(`stats:daily:${game}:${days}`, 60_000, () => {
       const rows = db

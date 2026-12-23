@@ -91,7 +91,7 @@ function gaussianBlur(src: Float32Array, w: number, h: number, sigma: number): F
     sum += kernel[i + radius];
   }
   for (let i = 0; i < kernel.length; i++) kernel[i] /= sum;
-  const clamp = (v: number, max: number) => (v < 0 ? 0 : v > max ? max : v);
+  const clamp = (v: number, max: number) => (v < 0 ? 0 : Math.min(v, max));
   const tmp = new Float32Array(w * h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {

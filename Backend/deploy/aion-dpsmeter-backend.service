@@ -11,6 +11,8 @@ EnvironmentFile=/opt/dpsmeter/Backend/.env
 ExecStart=/opt/dpsmeter/Backend/node_modules/.bin/tsx /opt/dpsmeter/Backend/src/index.ts
 Restart=on-failure
 RestartSec=5
+# The backend ends itself on SIGTERM (src/shutdown.ts, 20 s limit); the checkpoint of the 2.4 GB database file needs the time.
+TimeoutStopSec=30
 NoNewPrivileges=true
 ProtectSystem=strict
 ReadWritePaths=/opt/dpsmeter/Backend/data

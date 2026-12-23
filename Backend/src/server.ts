@@ -42,6 +42,7 @@ import { seoRoutes } from "./routes/seo.js";
 import { notFoundHandler, pageRoutes } from "./routes/pages.js";
 import { URL_LANGS } from "./seo/lang.js";
 import { startReadPool } from "./readPool.js";
+import { registerQueryGuard } from "./query.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -49,7 +50,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
  * The site's server. Role "main" answers everything; role "ingest" is the second thread (ingestThread.ts): the uploads, the NC side and the routes that write,
  * on a port of their own that nginx sends those requests to, with the main one as its fallback.
  */
-export async function buildServer(role: "main" | "ingest" = "main") {
+export async function buildServer(role: "main" | "ingest" = "main", onRoute?: (method: string, url: string) => void) {
   const app = Fastify({
     logger: true,
     // The two default lines per request (with the whole request object) came to about 3 GB a day in the journal on a server with
@@ -63,6 +64,15 @@ export async function buildServer(role: "main" | "ingest" = "main") {
     trustProxy: true,
   });
 
+  // For the test that checks which routes the read threads take (readPool.test.ts): told every route as it is registered.
+  if (onRoute) {
+    app.addHook("onRoute", (route) => {
+      for (const method of [route.method].flat()) {
+        onRoute(method, route.url);
+      }
+    });
+  }
+
   // One line for the requests that matter: everything that is not a plain GET (uploads), errors (status 400 and up, but not the 404s of the scanners that look for
   // .env files all day) and slow answers (a second and more).
   app.addHook("onResponse", async (request, reply) => {
@@ -73,7 +83,9 @@ export async function buildServer(role: "main" | "ingest" = "main") {
   });
 
   registerGzipBodies(app);
-  await app.register(cors, { origin: env.CORS_ORIGIN });
+  registerQueryGuard(app);
+  // methods: @fastify/cors 11 narrowed the default to GET,HEAD,POST; the earlier default is kept.
+  await app.register(cors, { origin: env.CORS_ORIGIN, methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE"] });
   await app.register(rateLimit, {
     // 30/min was too tight for a real client: it sends the fights of a session back to back, so
     // dozens of uploads can come in one burst. 120/min gives real headroom for that while still

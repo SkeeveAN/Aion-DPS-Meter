@@ -28,7 +28,7 @@ function makeBoss(category: string, name: string, npcId: number, hp?: number) {
   return { boss, hp };
 }
 
-const world = makeBoss("worldboss", "Worldy", 9100001);
+const _world = makeBoss("worldboss", "Worldy", 9100001);
 const dungeon = makeBoss("dungeon", "Dungy", 9100002);
 
 function row(name: string, className: string, damage: number, opts: { estimated?: boolean; isSelf?: boolean; skill?: string; critHits?: number } = {}) {

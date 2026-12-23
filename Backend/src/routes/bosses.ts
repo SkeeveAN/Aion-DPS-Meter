@@ -98,7 +98,7 @@ export function modesFor(bossId: number, category: string | null) {
 /** The address spells the "no known step" tab as ?mode=unknown (an empty value reads as "not given"). */
 export const UNKNOWN_MODE = "unknown";
 
-export function topGroups(bossId: number, serverId: number | null, game: Game, mode: string | null = null, gear: GearRange | null = null) {
+export function topGroups(bossId: number, serverId: number | null, _game: Game, mode: string | null = null, gear: GearRange | null = null) {
   const groups = db
     .select({
       encounterId: encounters.id,
@@ -175,7 +175,7 @@ export function topGroups(bossId: number, serverId: number | null, game: Game, m
 }
 
 /** "Top 10 per class" for a solo target - fetch once, group and cap in JS (a few thousand rows at most). */
-export function topByClass(bossId: number, serverId: number | null, game: Game, mode: string | null = null, gear: GearRange | null = null) {
+export function topByClass(bossId: number, serverId: number | null, _game: Game, mode: string | null = null, gear: GearRange | null = null) {
   const allParticipants = db
     .select({
       participantId: encounterParticipants.id,

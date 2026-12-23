@@ -3,23 +3,18 @@ import { ne, eq, and, asc, count, desc, inArray } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { db } from "../db/client.js";
 import { bosses, encounters, instances, serverCatalogInstances } from "../db/schema.js";
-import { CATEGORY_MODES, DEFAULT_GAME, isGame, UNASSIGNED_INSTANCE_NAME, type Game } from "../constants.js";
+import { CATEGORY_MODES, UNASSIGNED_INSTANCE_NAME, type Game } from "../constants.js";
 import { parseIdOrSlug } from "../seo/slug.js";
 import { parseGearRange } from "../gearFilter.js";
 import { WHOLE_FIGHT } from "../estimated.js";
 import { selectServer, serversWithEncountersForBossIds, statsForBossIds } from "./bosses.js";
 import { cached } from "../seo/cache.js";
+import { z } from "zod";
+import { gameField, limitField, optionalIntField, readQuery } from "../query.js";
 
 /** `?game=` is optional everywhere - absent means aion2, the only game served. */
 export function gameFromQuery(raw: string | undefined, reply: FastifyReply): Game | null {
-  if (raw === undefined) {
-    return DEFAULT_GAME;
-  }
-  if (!isGame(raw)) {
-    reply.status(400).send({ error: "invalid_game" });
-    return null;
-  }
-  return raw;
+  return readQuery(z.object({ game: gameField }), { game: raw }, reply)?.game ?? null;
 }
 
 export const instanceColumns = {
@@ -63,13 +58,13 @@ export async function instanceRoutes(app: FastifyInstance) {
       return;
     }
 
-    const rawId = request.query.serverCatalogId;
+    const asked = readQuery(z.object({ serverCatalogId: optionalIntField("invalid_server_catalog_id") }), request.query, reply);
+    if (asked === null) {
+      return;
+    }
+    const serverCatalogId = asked.serverCatalogId;
     let instanceIds: number[] | null = null;
-    if (rawId !== undefined) {
-      const serverCatalogId = Number(rawId);
-      if (!Number.isInteger(serverCatalogId)) {
-        return reply.status(400).send({ error: "invalid_server_catalog_id" });
-      }
+    if (serverCatalogId !== undefined) {
       instanceIds = db
         .select({ instanceId: serverCatalogInstances.instanceId })
         .from(serverCatalogInstances)
@@ -200,7 +195,10 @@ export async function instanceRoutes(app: FastifyInstance) {
     if (game === null) {
       return;
     }
-    const limit = Math.min(Math.max(Number(request.query.limit ?? 8) || 8, 1), 50);
+    const limit = readQuery(z.object({ limit: limitField(8, 50) }), request.query, reply)?.limit;
+    if (limit === undefined) {
+      return;
+    }
 
     const json = cached(`instances:top:${game}:${limit}`, 60_000, () =>
       JSON.stringify(

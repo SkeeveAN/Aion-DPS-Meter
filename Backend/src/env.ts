@@ -1,5 +1,8 @@
 import path from "node:path";
-import "dotenv/config";
+import dotenv from "dotenv";
+
+// quiet: dotenv 17+ prints a tip line at every start (and in every thread)
+dotenv.config({ quiet: true });
 
 export const env = {
   PORT: Number(process.env.PORT ?? 4000),

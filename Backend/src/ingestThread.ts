@@ -47,7 +47,16 @@ export function startIngestThread(log: Log): { close: () => Promise<void> } {
   return {
     close: async () => {
       closing = true;
-      await worker?.terminate();
+      const w = worker;
+      if (!w) {
+        return;
+      }
+      // Asks the thread to finish (its server stops, its database handle closes); ends it by force after 10 s.
+      const ended = new Promise<void>((resolve) => w.once("exit", () => resolve()));
+      w.postMessage({ type: "shutdown" });
+      const timer = setTimeout(() => void w.terminate(), 10_000);
+      await ended;
+      clearTimeout(timer);
     },
   };
 }

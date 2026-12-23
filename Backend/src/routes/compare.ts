@@ -6,6 +6,8 @@ import { bosses, encounterParticipants, encounterSkillUsage, encounters, instanc
 import { EXACT_PARTICIPANT, WHOLE_FIGHT } from "../estimated.js";
 import { findBoss } from "./bosses.js";
 import { gameFromQuery } from "./instances.js";
+import { z } from "zod";
+import { limitField, readQuery } from "../query.js";
 
 // The comparison pages (runs side by side, two players on one boss) are built from the pickers'
 // lists below plus /api/compare/players. Comparing two runs needs nothing new - the page loads
@@ -130,7 +132,10 @@ export async function compareRoutes(app: FastifyInstance) {
     if (!found) {
       return reply.status(404).send({ error: "boss_not_found" });
     }
-    const limit = Math.min(Math.max(Number(request.query.limit ?? 40) || 40, 1), 100);
+    const limit = readQuery(z.object({ limit: limitField(40, 100) }), request.query, reply)?.limit;
+    if (limit === undefined) {
+      return;
+    }
 
     const rows = db
       .select({

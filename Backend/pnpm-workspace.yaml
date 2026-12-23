@@ -1,3 +1,6 @@
 allowBuilds:
   better-sqlite3: true
   esbuild: true
+# drizzle-kit (dev only) pulls an old esbuild through @esbuild-kit (audit: GHSA-67mh-4wv8-2f99); the tools only run locally, a newer esbuild works for them.
+overrides:
+  "@esbuild-kit/core-utils>esbuild": "^0.25.0"
