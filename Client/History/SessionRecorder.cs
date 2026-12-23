@@ -51,6 +51,9 @@ public sealed class SessionInfo
 
     public Dictionary<int, string> Classes { get; } = new();
 
+    /// <summary>The bosses of the stay that are in the boss catalog: entity id -> the catalog's NPC id and the level of its spawn frame (0 = not known). Only for a live stay or a replay; a file does not keep it.</summary>
+    public Dictionary<int, (int Npc, int Level)> Bosses { get; } = new();
+
     /// <summary>Character id, server and combat power of the players, as they were while the session ran (see <see cref="PlayerMeta"/>).</summary>
     public Dictionary<int, PlayerMeta> Players { get; } = new();
 
@@ -124,6 +127,9 @@ public sealed class SessionRecorder
     /// forgets or reuses ids later. A name that is still a placeholder ("Gladiator #331") is replaced when the real one arrives
     /// (<see cref="RefreshNames"/>) and a last time when the stay ends.</summary>
     public Func<int, (string? Name, string? Class)>? Identify { get; set; }
+
+    /// <summary>The boss NPC id and level the capture knows for a monster id (see <see cref="SessionInfo.Bosses"/>); null for a player or a monster that is no boss of the catalog.</summary>
+    public Func<int, (int Npc, int Level)?>? IdentifyBoss { get; set; }
 
     /// <summary>The permanent character id, server and combat power the capture knows for a player id; null for none of them or for a monster.</summary>
     public Func<int, PlayerMeta?>? IdentifyPlayer { get; set; }
@@ -380,6 +386,11 @@ public sealed class SessionRecorder
         if (!replace && session.Names.ContainsKey(id))
         {
             return;
+        }
+
+        if (IdentifyBoss is { } boss && boss(id) is { } known)
+        {
+            session.Bosses[id] = known; // asked again at the end of the stay (replace), when the level of the spawn frame is there
         }
 
         (string? name, string? cls) = identify(id);
