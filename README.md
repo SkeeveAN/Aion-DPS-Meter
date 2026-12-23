@@ -351,3 +351,5 @@ NCSOFT has not approved this tool. Its operating policy sanctions "unauthorized 
 ## Disclaimer and license
 
 Aion 2 and all related names, texts and artwork are the property of NCSOFT. This project is not affiliated with, endorsed by or connected to NCSOFT; game content stays with its owner. The source code is released under the [MIT License](LICENSE) — the license covers the code only, not any game content.
+
+The game data, icons and maps in the `assets/` folders are taken from the game so the tool can show them; they belong to NCSOFT and are not covered by the MIT license. Third-party components and their licenses are listed in [THIRD_PARTY.md](THIRD_PARTY.md). To report a security problem, see [SECURITY.md](SECURITY.md).
