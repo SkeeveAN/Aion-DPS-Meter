@@ -3213,6 +3213,34 @@ button.cmp-mem { cursor: pointer; }
 .mode-chip.active { background: var(--color-primary); border-color: var(--color-primary); color: var(--c-1a1205); font-weight: 700; }
 .mode-chip.active small { color: var(--c-3a2a08); }
 
+/* Class meta (/meta): week header, week links, class table with the run count beside every figure. */
+.meta-intro p { margin: 6px 0; max-width: 900px; }
+.meta-note { color: var(--color-text-muted); font-size: 13px; max-width: 900px; }
+.meta-week { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; margin: 18px 0 0; }
+.meta-week-title { font-size: 18px; margin: 0; }
+.meta-year { color: var(--color-text-muted); font-weight: normal; }
+.meta-range { color: var(--color-text-muted); }
+.meta-running { color: var(--color-warning); font-size: 13px; }
+.meta-links { margin: 8px 0; font-size: 13px; }
+.mode-chip.disabled { color: var(--color-text-muted); opacity: 0.5; cursor: default; }
+.meta-table { max-width: 900px; margin: 12px 0 22px; }
+.meta-table th[scope="row"] { font-weight: 600; color: var(--color-text); }
+.meta-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.meta-table td small, .meta-table th small { display: block; color: var(--color-text-muted); font-size: 11px; font-weight: normal; }
+.meta-table .meta-instance { margin-top: 1px; }
+.meta-table td.meta-few { color: var(--color-text-muted); font-style: italic; text-align: left; }
+.meta-row-few th[scope="row"] { font-weight: normal; }
+.meta-nochange { color: var(--color-text-muted); }
+.meta-method { max-width: 900px; margin: 26px 0 8px; color: var(--color-text-muted); font-size: 13px; }
+.meta-method h2 { font-size: 14px; color: var(--color-text); }
+.meta-method li { margin: 4px 0; }
+@media (max-width: 720px) {
+  .meta-table th, .meta-table td { padding: 6px 5px; }
+  .meta-table { font-size: 12px; }
+  .meta-table .icon-label { gap: 4px; }
+  .meta-table .class-emblem { width: 18px; height: 18px; }
+}
+
 /* Feedback link in the header (left of the theme switch) and the /feedback form page. */
 .nav-feedback-link {
   color: var(--color-text);

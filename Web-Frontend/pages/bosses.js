@@ -936,7 +936,8 @@ export async function renderLeaderboard(bossSlug, params, statisticsPage = false
       statsQuery.set("mode", data.selectedMode || "unknown");
     }
     const bossStats = await fetchJson(`/api/bosses/${encodeURIComponent(bossSlug)}/stats?${statsQuery}`);
-    app.replaceChildren(...sections, ...buildBossStats(bossStats, { el, t, formatNumber, classLabel, classIcon, iconLabel, playerCell, rankedRow, rankedTable, gp, getLocale, gearHref }));
+    const metaLink = el("p", { className: "meta-links" }, [link(t("meta.openMeta"), gp(`/meta/${bossSlug}`))]);
+    app.replaceChildren(...sections, ...buildBossStats(bossStats, { el, t, formatNumber, classLabel, classIcon, iconLabel, playerCell, rankedRow, rankedTable, gp, getLocale, gearHref }), metaLink);
     return;
   }
 

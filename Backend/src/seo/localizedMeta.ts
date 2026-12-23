@@ -160,3 +160,42 @@ export const LOCALIZED_ABOUT: Record<string, LangText> = {
     description: "Aion DPS 소개: 아이온 2용 무료 오픈소스(MIT) 보조 앱과 웹사이트. 패시브 패킷 캡처, 메모리 읽기 없음, 업로드는 선택, 계정 불필요.",
   },
 };
+
+export const LOCALIZED_META: Record<string, LangText> = {
+  de: {
+    title: "Klassen-Meta – iDPS je Boss und Klasse, jede Woche | Aion DPS",
+    description: "AION-2-Klassen-Meta: Median und Spitzenwert (oberes Zehntel) des iDPS jeder Klasse an jedem Boss, jede Woche neu aus Community-Kämpfen berechnet, immer mit der Zahl der Läufe dahinter.",
+  },
+  fr: {
+    title: "Méta des classes – iDPS par boss et par classe, chaque semaine | Aion DPS",
+    description: "Méta des classes d'AION 2 : médiane et valeur de pointe (dernier dixième) de l'iDPS de chaque classe sur chaque boss, recalculées chaque semaine à partir des combats de la communauté, toujours avec le nombre de runs.",
+  },
+  es: {
+    title: "Meta de clases – iDPS por jefe y clase, cada semana | Aion DPS",
+    description: "Meta de clases de AION 2: mediana y valor máximo (décimo superior) del iDPS de cada clase en cada jefe, recalculados cada semana con combates de la comunidad, siempre con el número de runs detrás.",
+  },
+  ru: {
+    title: "Мета классов – iDPS по боссам и классам, каждую неделю | Aion DPS",
+    description: "Мета классов AION 2: медиана и пиковое значение (верхний дециль) iDPS каждого класса на каждом боссе, пересчитываются каждую неделю по боям сообщества, всегда с числом прохождений.",
+  },
+  zh: {
+    title: "职业环境 – 每周各首领各职业的 iDPS | Aion DPS",
+    description: "AION 2 职业环境：每个职业在每个首领上的 iDPS 中位数和峰值（最高十分之一），每周根据社区战斗重新计算，并始终标明背后的次数。",
+  },
+  "zh-tw": {
+    title: "職業環境 – 每週各首領各職業的 iDPS | Aion DPS",
+    description: "AION 2 職業環境：每個職業在每個首領上的 iDPS 中位數和峰值（最高十分之一），每週根據社群戰鬥重新計算，並始終標明背後的次數。",
+  },
+  pt: {
+    title: "Meta das classes – iDPS por chefe e classe, toda semana | Aion DPS",
+    description: "Meta das classes de AION 2: mediana e valor de pico (décimo superior) do iDPS de cada classe em cada chefe, recalculados a cada semana com combates da comunidade, sempre com o número de runs por trás.",
+  },
+  ja: {
+    title: "クラスメタ – ボス・クラス別 iDPS（毎週更新） | Aion DPS",
+    description: "AION 2 のクラスメタ：各ボスでの各クラスの iDPS の中央値とピーク値（上位10分の1）を、コミュニティの戦闘から毎週再計算。常にラン数を併記します。",
+  },
+  ko: {
+    title: "클래스 메타 – 보스·클래스별 iDPS, 매주 갱신 | Aion DPS",
+    description: "AION 2 클래스 메타: 각 보스에서 각 클래스의 iDPS 중앙값과 최고치(상위 10분의 1)를 커뮤니티 전투로 매주 다시 계산하며, 항상 런 수를 함께 표시합니다.",
+  },
+};
