@@ -1292,5 +1292,9 @@
  "Backend: the pages that are rendered from the database (statistics, bosses, players, legions), the sitemap and the preview pictures are built in the read threads too (the statistics page of a dungeon held the whole site for 1.4 s)": {
   "en": "Statistics, boss, player and legion pages no longer hold up the rest of the site",
   "de": "Statistik-, Boss-, Spieler- und Legionsseiten halten den Rest der Seite nicht mehr auf"
+ },
+ "Backend: the world boss pages go to the read threads too, the answers of those pages are kept in the main thread and given at once while a thread renews them, and the slow statistics pages have a thread of their own (a world boss statistics page held the whole site for up to 7 s; 8 of them at once now leave the other pages under 150 ms)": {
+  "en": "World boss statistics no longer slow down the rest of the site",
+  "de": "Weltboss-Statistiken bremsen den Rest der Seite nicht mehr"
  }
 }

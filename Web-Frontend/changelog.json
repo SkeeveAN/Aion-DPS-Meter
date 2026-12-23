@@ -1,7 +1,7 @@
 [
  {
   "version": "Unreleased",
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "items": [
    {
     "text": "Legions page: the list is read in pages of 3000 members, so the rebuild every five minutes stalls the server for 50 ms instead of 580 ms",
@@ -38,6 +38,13 @@
      "Backend"
     ],
     "date": "2026-12-22"
+   },
+   {
+    "text": "Backend: the world boss pages go to the read threads too, the answers of those pages are kept in the main thread and given at once while a thread renews them, and the slow statistics pages have a thread of their own (a world boss statistics page held the whole site for up to 7 s; 8 of them at once now leave the other pages under 150 ms)",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-23"
    }
   ]
  },
