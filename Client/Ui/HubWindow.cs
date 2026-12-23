@@ -579,7 +579,9 @@ public sealed class HubWindow : Window
     }
 
     /// <summary>The first click looks for an update; with one found the same button downloads it and restarts.</summary>
-    private async void FooterUpdateClick()
+    private async void FooterUpdateClick() => await CrashLog.GuardAsync("FooterUpdateClick", () => FooterUpdateClickCore());
+
+    private async Task FooterUpdateClickCore()
     {
         // the icon stands for the check; the words are the tooltip
         LocalizationManager loc = LocalizationManager.Instance;
@@ -663,7 +665,9 @@ public sealed class HubWindow : Window
     }
 
     /// <summary>Asks the update, the announcements and the Twitch drops now and then (every five minutes); the header marks what is new.</summary>
-    private async void AskNews()
+    private async void AskNews() => await CrashLog.GuardAsync("AskNews", () => AskNewsCore());
+
+    private async Task AskNewsCore()
     {
         if (DateTime.UtcNow - _newsAskedAt < TimeSpan.FromMinutes(5))
         {
@@ -698,7 +702,9 @@ public sealed class HubWindow : Window
     }
 
     /// <summary>The update symbol of the header: download the new version and install it (the program restarts), no page in between.</summary>
-    private async void InstallUpdate()
+    private async void InstallUpdate() => await CrashLog.GuardAsync("InstallUpdate", () => InstallUpdateCore());
+
+    private async Task InstallUpdateCore()
     {
         LocalizationManager loc = LocalizationManager.Instance;
         if (_updateInfo is not { } info || _updating)
@@ -720,7 +726,9 @@ public sealed class HubWindow : Window
     }
 
     /// <summary>Asks aiondps.com once a minute whether players can log in (see ServerStatusClient); an offline meter just shows nothing.</summary>
-    private async void AskServerLive()
+    private async void AskServerLive() => await CrashLog.GuardAsync("AskServerLive", () => AskServerLiveCore());
+
+    private async Task AskServerLiveCore()
     {
         if (DateTime.UtcNow - _liveAskedAt < TimeSpan.FromSeconds(60))
         {

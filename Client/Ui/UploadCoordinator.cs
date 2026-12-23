@@ -604,7 +604,9 @@ internal sealed class UploadCoordinator
     /// from three runs on 2026-10-04) simply never went online. The server merges what the group's
     /// members send, so sending a fight twice is harmless; it is just not done without a new hit.
     /// </summary>
-    internal async void OnUploadCurrentBossClicked(object sender, RoutedEventArgs e)
+    internal async void OnUploadCurrentBossClicked(object sender, RoutedEventArgs e) => await CrashLog.GuardAsync("OnUploadCurrentBossClicked", () => OnUploadCurrentBossClickedCore(sender, e));
+
+    private async Task OnUploadCurrentBossClickedCore(object sender, RoutedEventArgs e)
     {
         if (!PrivacyConsent.EnsureForUploadSwitch(_h.OwnerWindow))
         {
@@ -1602,7 +1604,9 @@ internal sealed class UploadCoordinator
             : new ProfilesUploadRequest(AppVersion.Text, fingerprint, displayName, participants.Take(60).ToList(), ServerId: Aion2OwnServerId(), GameServer: Aion2GameServerAddress());
     }
 
-    internal async void OnUploadLastRunClicked(object sender, RoutedEventArgs e)
+    internal async void OnUploadLastRunClicked(object sender, RoutedEventArgs e) => await CrashLog.GuardAsync("OnUploadLastRunClicked", () => OnUploadLastRunClickedCore(sender, e));
+
+    private async Task OnUploadLastRunClickedCore(object sender, RoutedEventArgs e)
     {
         if (!PrivacyConsent.EnsureForUploadSwitch(_h.OwnerWindow))
         {

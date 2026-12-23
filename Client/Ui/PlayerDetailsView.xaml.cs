@@ -205,7 +205,9 @@ public partial class PlayerDetailsView : UserControl
 
     /// <summary>Asks aiondps.com what it holds of the player (his full equipment with the exact enchant, filled by NC's page) and redraws the block with it. Only for players the
     /// game told of and whose server is known; a failure or an unknown player leaves the block as it was. Never in the headless modes (no dispatcher there).</summary>
-    private async void StartRemoteLoad(PlayerSeenInfo? seen, string name)
+    private async void StartRemoteLoad(PlayerSeenInfo? seen, string name) => await CrashLog.GuardAsync("StartRemoteLoad", () => StartRemoteLoadCore(seen, name));
+
+    private async Task StartRemoteLoadCore(PlayerSeenInfo? seen, string name)
     {
         if (seen is null || seen.ServerId <= 0 || Aion2.Protocol.Aion2Servers.NameOf(seen.ServerId) is not { Length: > 0 } serverName)
         {

@@ -79,7 +79,9 @@ public sealed class NetworkReportPanel : Border
         }
     }
 
-    private async void OnSend(object sender, RoutedEventArgs e)
+    private async void OnSend(object sender, RoutedEventArgs e) => await CrashLog.GuardAsync("OnSend", () => OnSendCore(sender, e));
+
+    private async Task OnSendCore(object sender, RoutedEventArgs e)
     {
         var loc = LocalizationManager.Instance;
         string text = loc["Network.Report.Send.Intro"] + "\n\n" + loc["StatCalc.Send.Contains"] + "\n" + string.Join("\n", NetworkReport.Contents.Select(k => "• " + loc[k]))
