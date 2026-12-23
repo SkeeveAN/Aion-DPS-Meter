@@ -4888,6 +4888,51 @@ h1.page-title{font-size:16px;margin:20px 0 8px}
   .run-bar { flex-wrap: wrap; gap: 14px 24px; }
 }
 
+/* Personal bests tab: a card per boss and step with the best iDPS, the class comparison and the trace of the latest fights. */
+.pb-intro { color: var(--color-text-muted); margin: 1rem 0 0; max-width: 90ch; }
+.pb-loading { color: var(--color-text-muted); margin: 1rem 0; }
+.pf-pill[aria-pressed="true"] { border-color: var(--color-info); color: var(--color-info); background: color-mix(in srgb, var(--color-info) 10%, var(--color-surface)); }
+.pb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+.pb-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 14px 16px; }
+.pb-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.pb-head > div { min-width: 0; }
+.pb-boss { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
+.pb-instance { margin: 3px 0 0; font-size: 0.82rem; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.pb-runs { flex: none; font-size: 0.8rem; color: var(--color-text-muted); white-space: nowrap; }
+.pb-label { font-size: 0.78rem; color: var(--color-text-muted); font-weight: 600; }
+/* the long tab names ("Bestleistungen", "Personal bests") keep their count on the same line */
+.pf-tabs button[data-tab="bests"] { min-width: max-content; }
+.pb-best { display: flex; flex-direction: column; gap: 2px; }
+.pb-value { font-size: 1.7rem; font-weight: 800; line-height: 1.1; color: var(--color-primary); font-variant-numeric: tabular-nums; }
+.pb-value small { font-size: 0.8rem; font-weight: 600; color: var(--color-text-muted); }
+.pb-facts, .pb-damage { margin: 0; font-size: 0.82rem; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.pb-facts a, .pb-damage a { color: var(--color-primary); white-space: nowrap; }
+.pb-damage b { color: var(--color-text); font-variant-numeric: tabular-nums; }
+.pb-compare { background: var(--color-surface2); border: 1px solid var(--color-border); border-radius: 8px; padding: 10px 12px; }
+.pb-compare-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pb-class { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.pb-class .class-emblem { width: 22px; height: 22px; }
+.pb-n { font-size: 0.78rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.pb-few { margin: 8px 0 0; font-size: 0.85rem; color: var(--color-text-muted); }
+.pb-scale { position: relative; height: 8px; margin: 14px 6px 12px; border-radius: 4px; background: var(--color-background); }
+.pb-tick { position: absolute; top: -3px; width: 2px; height: 14px; margin-left: -1px; background: var(--color-text-muted); border-radius: 1px; }
+.pb-tick.top { background: var(--color-info); }
+.pb-own { position: absolute; top: -3px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--color-primary); border: 2px solid var(--color-surface2); box-sizing: border-box; box-shadow: 0 0 0 1px var(--color-primary); }
+.pb-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.pb-figures dt { font-size: 0.72rem; color: var(--color-text-muted); }
+.pb-figures dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pb-verdict { margin: 8px 0 0; font-size: 0.85rem; color: var(--color-text-muted); }
+.pb-verdict.up { color: color-mix(in srgb, var(--color-success) 65%, var(--color-text)); font-weight: 600; }
+.pb-trace { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pb-trace-svg { width: 130px; max-width: 55%; height: 32px; overflow: visible; }
+.pb-trace-line { fill: none; stroke: var(--color-text-muted); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.pb-trace-best { fill: var(--color-primary); }
+.pb-trace-last { fill: var(--color-text); }
+@media (max-width: 480px) {
+  .pb-card { padding: 12px; }
+  .pb-figures { gap: 4px; }
+}
+
 /* the effects on the boss: a thin bar over the fight with a stretch for every time the effect was on */
 .bd-cell { width: 40%; min-width: 180px; }
 .bd-bar { position: relative; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--color-text) 13%, transparent); overflow: hidden; }
