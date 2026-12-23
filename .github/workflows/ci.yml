@@ -35,12 +35,21 @@ jobs:
         run: pnpm test
 
   client:
-    name: Client build
+    name: Client build and selftest
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: "10.0.x"
       - name: Build
         run: dotnet build Client/AionDPS.csproj -c Release --nologo
+      # The program's own check suite (Client/Combat/SelfCheck*.cs, ~35 files): console output only, it opens no window and
+      # sends no input (the same call as Tools/run-all-tests.sh). A failing check ends it with exit code 1.
+      - name: Selftest
+        shell: pwsh
+        working-directory: Client/bin/Release/net10.0-windows10.0.19041.0
+        run: |
+          dotnet "Aion DPS.dll" selftest
+          if ($LASTEXITCODE -ne 0) { throw "selftest failed with exit code $LASTEXITCODE" }
