@@ -90,6 +90,12 @@ function detectLocale() {
 }
 
 let currentLocale = detectLocale();
+// An address without a language is the English one. A visitor whose stored choice or browser language is another language is sent
+// to that language's address once, so the address, the dropdown and the page always agree (and bookmarks keep the language).
+if (!urlPrefix && CODE_TO_PREFIX[currentLocale]) {
+  location.replace(`/${CODE_TO_PREFIX[currentLocale]}${location.pathname === "/" ? "" : location.pathname}${location.search}${location.hash}`);
+  await new Promise(() => {}); // the page is being replaced; run nothing else
+}
 // Top-level await: the module (and so every t() call) only runs once the strings are there.
 await Promise.all([loadLocale("en"), loadLocale(currentLocale)]);
 
