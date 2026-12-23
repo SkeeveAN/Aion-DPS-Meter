@@ -11,6 +11,8 @@ import { encounterBuffDetails } from "../encounterBuffs.js";
 import { hasTimeline, loadEncounterTimeline } from "../encounterTimeline.js";
 import { loadEncounterSummary } from "../encounterSummary.js";
 import { gameFromQuery } from "./instances.js";
+import { z } from "zod";
+import { limitField, readQuery } from "../query.js";
 
 /*
  * Partial fights ("Teilkampf"): an uploader who joined late saw only part of the boss's health; such a fight is stored and shown but never ranked.
@@ -96,7 +98,10 @@ export async function encounterRoutes(app: FastifyInstance) {
     if (game === null) {
       return;
     }
-    const limit = Math.min(Math.max(Number(request.query.limit ?? 8) || 8, 1), 20);
+    const limit = readQuery(z.object({ limit: limitField(8, 20) }), request.query, reply)?.limit;
+    if (limit === undefined) {
+      return;
+    }
 
     const rows = db
       .select({

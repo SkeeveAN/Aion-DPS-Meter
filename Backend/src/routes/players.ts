@@ -19,6 +19,8 @@ import { parseIdOrSlug } from "../seo/slug.js";
 import { cached } from "../seo/cache.js";
 import { addNcPlayer, candidatePortrait, cleanName, NcSearchBusy, searchNcPlayers } from "../ncPlayerSearch.js";
 import { matchEnabled } from "../ncMatch.js";
+import { z } from "zod";
+import { limitField, optionalIntField, readQuery } from "../query.js";
 
 /**
  * Each player's own single best fight (highest iDPS), ranked - the homepage's "top players"
@@ -87,15 +89,13 @@ export async function playerRoutes(app: FastifyInstance) {
     if (game === null) {
       return;
     }
-    const limit = Math.min(Math.max(Number(request.query.limit ?? 5) || 5, 1), 20);
-
-    let serverId: number | null = null;
-    if (request.query.serverId !== undefined) {
-      serverId = Number(request.query.serverId);
-      if (!Number.isInteger(serverId)) {
-        return reply.status(400).send({ error: "invalid_server_id" });
-      }
+    const asked = readQuery(z.object({ limit: limitField(5, 20), serverId: optionalIntField("invalid_server_id") }), request.query, reply);
+    if (asked === null) {
+      return;
     }
+    const { limit } = asked;
+
+    const serverId = asked.serverId ?? null;
 
     // The ranking scans every participant row; the homepage asks for it on each visit. Kept for a minute (an accepted upload clears it anyway).
     const json = cached(`players:top:${game}:${serverId}:${limit}`, 60_000, () => JSON.stringify(topPlayersOverall(game, serverId, limit)));
