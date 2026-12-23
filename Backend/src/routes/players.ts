@@ -21,6 +21,8 @@ import { addNcPlayer, candidatePortrait, cleanName, NcSearchBusy, searchNcPlayer
 import { matchEnabled } from "../ncMatch.js";
 import { z } from "zod";
 import { limitField, optionalIntField, readQuery } from "../query.js";
+import { personalBestsOf } from "../personalBests.js";
+import { jsonAnswerCache } from "../responseCache.js";
 
 /**
  * Each player's own single best fight (highest iDPS), ranked - the homepage's "top players"
@@ -297,6 +299,23 @@ export async function playerRoutes(app: FastifyInstance) {
       party,
       profile: profile ? { ...profile, faction: (profile.faction || factionOfServerName(player.serverName)) as typeof profile.faction, portraitUrl } : profile,
     });
+  });
+
+  // The "Personal bests" tab of the profile: per boss and difficulty step the player's best iDPS and his run with the most damage, against the class's median and top tenth.
+  app.get<{ Params: { id: string } }>("/api/players/:id/personal-bests", jsonAnswerCache(60_000), async (request, reply) => {
+    const key = parseIdOrSlug(request.params.id);
+    if (!key) {
+      return reply.status(400).send({ error: "invalid_player_id" });
+    }
+    const player = db
+      .select({ id: players.id, deletedAt: players.deletedAt })
+      .from(players)
+      .where("id" in key ? eq(players.id, key.id) : eq(players.slug, key.slug))
+      .get();
+    if (!player || player.deletedAt !== null) {
+      return reply.status(404).send({ error: "player_not_found" });
+    }
+    return reply.send(personalBestsOf(player.id));
   });
 
   // The tooltip data of one worn piece from NC's own item pages (base stats with the enchant bonus, stone values, god stone text, where
