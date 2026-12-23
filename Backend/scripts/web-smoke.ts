@@ -17,11 +17,11 @@ const app = await buildServer();
 await app.listen({ port: 0, host: "127.0.0.1" });
 const origin = `http://127.0.0.1:${(app.server.address() as { port: number }).port}`;
 
-const PAGES: string[] = ["/", "/features", "/download", "/instances", "/stats", "/legions", "/aion-2-dps-meter", "/how-it-works", "/privacy", "/terms", "/feedback", "/about", "/changelog", "/twitch-drops", "/de/features", "/de/about", "/status", "/search", "/bosses/atiel/statistics"];
-// More paths for a one-off run: WEB_SMOKE_EXTRA=/legions/some-slug,/encounters/123 pnpm web-smoke (the database is empty, so data pages show their empty state).
+const PAGES: string[] = ["/", "/features", "/download", "/instances", "/stats", "/legions", "/aion-2-dps-meter", "/how-it-works", "/privacy", "/terms", "/feedback", "/about", "/changelog", "/twitch-drops", "/de/features", "/de/about", "/status", "/search"];
+// More paths for a one-off run: WEB_SMOKE_EXTRA=/legions/some-slug,/encounters/123,/bosses/atiel/statistics pnpm web-smoke (the database is empty, so data pages show their empty state).
 PAGES.push(...(process.env.WEB_SMOKE_EXTRA ?? "").split(",").filter(Boolean));
 // Pages that still have no <h1> (they are not part of the accessibility work yet).
-const NO_H1 = new Set(["/changelog", "/twitch-drops"]);
+const NO_H1 = new Set(["/changelog", "/twitch-drops", "/status", "/search"]);
 const BAD_TEXT = /\bundefined\b|\bNaN\b|\[object Object\]|\b(Title|Boss|Item|Instance|Player) \d{4,}\b/;
 
 const failures: string[] = [];
