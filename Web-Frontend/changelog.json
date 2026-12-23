@@ -10,6 +10,13 @@
      "Website"
     ],
     "date": "2026-12-23"
+   },
+   {
+    "text": "Kinah/AP history: read the debug recordings once more for the ledger (own engine in the replay, no doubles with the live rows, start and gap rows settled in any order); name binding no longer compares the two server numbers",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-23"
    }
   ]
  },

@@ -1316,5 +1316,9 @@
   "Kinah and Abyss Points page, best fights page, Large Hidden Cube removed from the map": {
     "en": "Kinah and Abyss Points history, best fights per boss, Large Hidden Cube gone from the map",
     "de": "Kinah- und Abyss-Punkte-Verlauf, Bestleistungen je Boss, Große Würfel von der Karte entfernt"
+  },
+  "Kinah and Abyss Points history from the recordings, character names in the ledger, best fights of earlier recordings": {
+    "en": "Kinah and AP history built from your earlier recordings, character names in the history",
+    "de": "Kinah- und AP-Verlauf aus deinen früheren Aufnahmen, Charakternamen im Verlauf"
   }
 }
