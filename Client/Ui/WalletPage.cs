@@ -113,6 +113,12 @@ public sealed class WalletPage : Grid
     private Loaded Load(int wantedChar, string? liveName)
     {
         List<WalletCharacter> chars = WalletLog.Characters();
+        // rows of the time before the login named its character (id 0) are no character of their own: no chip for them while there are real ones
+        if (chars.Any(c => c.CharId != 0))
+        {
+            chars = chars.Where(c => c.CharId != 0).ToList();
+        }
+
         int id = chars.Any(c => c.CharId == wantedChar) ? wantedChar : chars.FirstOrDefault()?.CharId ?? 0;
         if (wantedChar == 0 && liveName is not null && chars.FirstOrDefault(c => c.Name == liveName) is { } live)
         {

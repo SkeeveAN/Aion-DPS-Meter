@@ -78,7 +78,8 @@ public static class Aion2Ledger
 
         // the name of the character: the own character record names it, the 0x43E3 frame gave the id (both come in the same login)
         (int charId, int server) = Current;
-        if (charId != 0 && localCharacter?.Invoke() is { } me && me.ReceivedAt != _bindAt && me.ServerId == server)
+        // no comparison of the server ids: the ledger's id (the low part of the 0x43E3 id, e.g. 6144) and the server id of the own record (e.g. 1304) are two different numbers
+        if (charId != 0 && localCharacter?.Invoke() is { } me && me.ReceivedAt != _bindAt)
         {
             _bindAt = me.ReceivedAt;
             WalletLog.NoteName(charId, server, me.Name);
