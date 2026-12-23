@@ -978,9 +978,11 @@ export function buildProfileView(playerId: number, override?: { daevanionJson?: 
     daevanion: boards,
     species,
     titles: (JSON.parse(row.titlesJson) as { slot: number; titleId: number }[])
-      .map((t) => {
+      // A title without a client name (id not in the table) is left out instead of showing a raw "Title <id>" pill.
+      .flatMap((t) => {
         const info = titleData![String(t.titleId)];
-        return { slot: t.slot, titleId: t.titleId, name: info?.n.en ?? `Title ${t.titleId}`, names: info?.n ?? {}, grade: info?.g ?? null };
+        const name = info?.n.en;
+        return name ? [{ slot: t.slot, titleId: t.titleId, name, names: info.n, grade: info.g ?? null }] : [];
       })
       .sort((a, b) => a.slot - b.slot),
     pets: (JSON.parse(row.petsJson) as { species: number; level: number; kinds: number[] }[])

@@ -1008,10 +1008,15 @@ export function renderTitleChips(profile) {
     return null;
   }
   const locale = getLocale();
+  // Entries without a name (older cached data: "Title <id>") are not shown.
+  const known = profile.titles.filter((x) => x.names?.[locale] ?? (x.name && !/^Title \d+$/.test(x.name)));
+  if (known.length === 0) {
+    return null;
+  }
   return el(
     "div",
     { className: "pf-titles" },
-    profile.titles.map((x) => el("span", { className: `pf-title g-${x.grade ?? "Common"}`, textContent: x.names[locale] ?? x.name })),
+    known.map((x) => el("span", { className: `pf-title g-${x.grade ?? "Common"}`, textContent: x.names[locale] ?? x.name })),
   );
 }
 
