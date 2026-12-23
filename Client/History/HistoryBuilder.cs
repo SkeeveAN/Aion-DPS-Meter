@@ -17,8 +17,12 @@ public static class HistoryBuilder
     /// <summary>Added to the key of a recording that was read for the personal best fights too.</summary>
     private const string BestFightsMarker = "|best1";
 
-    /// <summary>What the child hands back: the stays with their boss fights and the looks at the account's characters at the logins.</summary>
-    public sealed record ChildResult(List<StayRecord> Stays, List<GameLog.CharacterRow> Characters);
+    /// <summary>Added to the key of a recording that was read for the Kinah/AP history too.</summary>
+    private const string WalletMarker = "|wallet1";
+
+    /// <summary>What the child hands back: the stays with their boss fights, the looks at the account's characters at the logins, the Kinah/AP rows of the recording (inside the file only, see
+    /// <see cref="WalletLog.AddHistoric(IReadOnlyList{WalletEntry}, IReadOnlyList{WalletLog.HistoricName})"/>) and the names of the characters they belong to.</summary>
+    public sealed record ChildResult(List<StayRecord> Stays, List<GameLog.CharacterRow> Characters, List<WalletEntry>? Wallet = null, List<WalletLog.HistoricName>? WalletNames = null);
 
     public static string FileKey(FileInfo file) => file.Name + "|" + file.Length;
 
@@ -75,7 +79,7 @@ public static class HistoryBuilder
                 {
                     // a recording read before the personal best fights existed is read once more for them (the marker "|best1" says it was); the stays are known then, only the fights are added
                     string key = FileKey(file);
-                    if (DateTime.Now - file.LastWriteTime < TimeSpan.FromMinutes(3) || FightHistory.WasRead(key) && FightHistory.WasRead(key + BestFightsMarker))
+                    if (DateTime.Now - file.LastWriteTime < TimeSpan.FromMinutes(3) || FightHistory.WasRead(key) && FightHistory.WasRead(key + BestFightsMarker) && FightHistory.WasRead(key + WalletMarker))
                     {
                         continue;
                     }
@@ -84,6 +88,7 @@ public static class HistoryBuilder
                     {
                         FightHistory.MarkRead(key);
                         FightHistory.MarkRead(key + BestFightsMarker);
+                        FightHistory.MarkRead(key + WalletMarker);
                         done?.Invoke();
                     }
                 }
@@ -136,6 +141,10 @@ public static class HistoryBuilder
             {
                 FightHistory.Add(result.Stays);
                 GameLog.AddHistoric(result.Characters);
+                if (WalletLog.AddHistoric(result.Wallet ?? new(), result.WalletNames ?? new()) < 0)
+                {
+                    return false; // the ledger rows could not be written: the file stays unread
+                }
             }
 
             return true;
@@ -180,6 +189,20 @@ public static class HistoryBuilder
         PetFarmLog.PathOverride = Path.Combine(Path.GetTempPath(), "aion2-history-pet-farm.log");
         DateTime last = DateTime.MinValue, now = DateTime.MinValue, lastLook = DateTime.MinValue;
         var looks = new List<GameLog.CharacterRow>();
+        // the Kinah/AP history: an own engine (no seed, nothing shared with the live ledger) fed by the frame tap, with the zone of that moment
+        var wallet = new WalletEngine();
+        var walletRows = new List<WalletEntry>();
+        var walletNames = new Dictionary<int, WalletLog.HistoricName>();
+        var walletChars = new HashSet<int>();
+        DateTime lastFlush = DateTime.MinValue, bound = default;
+        var directoryOfReplay = source.Entities as Aion2EntityDirectory;
+        Aion2.Protocol.Aion2FrameDecoder.FrameTap = (opcode, frame, at) =>
+        {
+            if (WalletEngine.IsRelevant(opcode))
+            {
+                wallet.Feed(opcode, WalletEngine.NeedsBytes(opcode) ? frame.ToArray() : null, at, directoryOfReplay?.ZoneId ?? 0);
+            }
+        };
         Aion2Tickets.Reset();
         // the characters of the account as the logins listed them: one look at most every ten minutes of the recording
         Aion2Tickets.Changed += () =>
@@ -217,6 +240,23 @@ public static class HistoryBuilder
                 }
             }
 
+            if (now - lastFlush >= TimeSpan.FromSeconds(1))
+            {
+                lastFlush = now;
+                walletRows.AddRange(wallet.Flush(now));
+                // the name of the character, as the live ledger binds it: the own character record of the login names the id of 0x43E3
+                (int charId, int server) = (wallet.CurrentCharacter, wallet.CurrentServer);
+                if (charId != 0)
+                {
+                    walletChars.Add(charId);
+                    if (directoryOfReplay?.LocalCharacter is { } me && me.ReceivedAt != bound) // the server number of 0x43E3 is not the one of the character record: not compared
+                    {
+                        bound = me.ReceivedAt;
+                        walletNames[charId] = new WalletLog.HistoricName(charId, server, me.Name);
+                    }
+                }
+            }
+
             stays.Feed(polled);
             if (source.Entities is Aion2EntityDirectory owners)
             {
@@ -241,7 +281,16 @@ public static class HistoryBuilder
             }
         }
 
-        File.WriteAllText(output, JsonSerializer.Serialize(new ChildResult(records, looks)));
+        Aion2.Protocol.Aion2FrameDecoder.FrameTap = null;
+        walletRows.AddRange(wallet.Flush(now.AddMinutes(1)));
+        // a recording of one character with no own record seen in time: the name of the file
+        if (walletChars.Count == 1 && !string.IsNullOrEmpty(ownName) && !walletNames.ContainsKey(walletChars.First()))
+        {
+            int only = walletChars.First();
+            walletNames[only] = new WalletLog.HistoricName(only, walletRows.FirstOrDefault(r => r.CharId == only)?.ServerId ?? 0, ownName);
+        }
+
+        File.WriteAllText(output, JsonSerializer.Serialize(new ChildResult(records, looks, walletRows, walletNames.Values.ToList())));
         return 0;
     }
 }

@@ -78,7 +78,7 @@ public static class Aion2Ledger
 
         // the name of the character: the own character record names it, the 0x43E3 frame gave the id (both come in the same login)
         (int charId, int server) = Current;
-        if (charId != 0 && localCharacter?.Invoke() is { } me && me.ReceivedAt != _bindAt && me.ServerId == server)
+        if (charId != 0 && localCharacter?.Invoke() is { } me && me.ReceivedAt != _bindAt) // not compared with the character record's server id: the number of 0x43E3 (e.g. 6144) is another one than the record's (e.g. 1304)
         {
             _bindAt = me.ReceivedAt;
             WalletLog.NoteName(charId, server, me.Name);

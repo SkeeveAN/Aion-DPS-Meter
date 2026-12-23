@@ -225,7 +225,95 @@ public static class SelfCheckWallet
 
         Console.WriteLine($"  -> upkeep: kills of an old day become one row (sum, last balance), rows older than 90 days one row per day: {thin}");
 
+        bool historic = RunHistoric();
         Aion2Stock.Reset();
-        return deltaOk && separate && gap && midOk && seedOk && shopKinah && shopAp && shopWrong && dungeon && dungeonOther && ticket && deposit && redraw && redrawOther && unknown && market && marketLate && chestOk && extract && model && thin;
+        return historic && deltaOk && separate && gap && midOk && seedOk && shopKinah && shopAp && shopWrong && dungeon && dungeonOther && ticket && deposit && redraw && redrawOther && unknown && market && marketLate && chestOk && extract && model && thin;
+    }
+
+    private static SqliteConnection NewLedger()
+    {
+        var db = new SqliteConnection("Data Source=:memory:");
+        db.Open();
+        using SqliteCommand create = db.CreateCommand();
+        create.CommandText = "CREATE TABLE wallet_log (ts_ms INTEGER NOT NULL, char_id INTEGER NOT NULL, server_id INTEGER NOT NULL, currency INTEGER NOT NULL, balance INTEGER NOT NULL, delta INTEGER NOT NULL, source TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', zone INTEGER NOT NULL DEFAULT 0, flags INTEGER NOT NULL DEFAULT 0);"
+            + "CREATE TABLE wallet_char (char_id INTEGER PRIMARY KEY, server_id INTEGER NOT NULL, name TEXT NOT NULL);";
+        create.ExecuteNonQuery();
+        return db;
+    }
+
+    private static int Historic(SqliteConnection db, List<WalletEntry> rows, params WalletLog.HistoricName[] names)
+    {
+        using SqliteTransaction tx = db.BeginTransaction();
+        int n = WalletLog.AddHistoric(db, tx, rows, names);
+        tx.Commit();
+        return n;
+    }
+
+    private static string Dump(SqliteConnection db)
+    {
+        using SqliteCommand q = db.CreateCommand();
+        q.CommandText = "SELECT ts_ms, currency, balance, delta, source, flags FROM wallet_log ORDER BY ts_ms, currency, balance";
+        using SqliteDataReader r = q.ExecuteReader();
+        var sb = new System.Text.StringBuilder();
+        while (r.Read())
+        {
+            sb.Append($"{r.GetInt64(0)}/{r.GetInt32(1)}/{r.GetInt64(2)}/{r.GetInt64(3)}/{r.GetString(4)}/{r.GetInt32(5)};");
+        }
+
+        return sb.ToString();
+    }
+
+    /// <summary>The Kinah history from old recordings: no doubles with the live rows, any order of the recordings gives the rows of the time order, thinned days are left alone.</summary>
+    private static bool RunHistoric()
+    {
+        long Day = 86_400_000L, d1 = 20_000 * Day + 40_000_000, d2 = d1 + 3 * Day;
+        WalletEntry W(long ts, long balance, long delta, WalletSource src, WalletFlags f = WalletFlags.None, int currency = 0) => new(ts, 7, 1304, (WalletCurrency)currency, balance, delta, src, "", 1, f);
+        // recording 1 (earlier): start 1000, kill +500, shop -200; recording 2 (3 days later): start 2000, kill +100
+        var file1 = new List<WalletEntry> { W(d1, 1000, 0, WalletSource.Unknown, WalletFlags.StartUnknown), W(d1 + 20_000, 1500, 500, WalletSource.Kill), W(d1 + 60_000, 1300, -200, WalletSource.Shop) };
+        var file2 = new List<WalletEntry> { W(d2, 2000, 0, WalletSource.Unknown, WalletFlags.StartUnknown), W(d2 + 5_000, 2100, 100, WalletSource.Kill) };
+
+        using SqliteConnection inOrder = NewLedger(), reverse = NewLedger();
+        Historic(inOrder, file1);
+        Historic(inOrder, file2);
+        Historic(reverse, file2);
+        Historic(reverse, file1);
+        string a = Dump(inOrder), b = Dump(reverse);
+        bool order = a == b && a.Contains($"{d2}/0/2000/700/unknown/4;") && a.Contains($"{d1}/0/1000/0/unknown/1;");
+
+        // the live run wrote part of recording 2 already (its first row is a gap row against the last run, a few ms off): nothing is doubled, a second read adds nothing
+        using SqliteConnection live = NewLedger();
+        Historic(live, file1);
+        Historic(live, new List<WalletEntry> { W(d2 + 300, 2000, 700, WalletSource.Unknown, WalletFlags.Gap), W(d2 + 5_200, 2100, 100, WalletSource.Kill) });
+        int again = Historic(live, file2);
+        int twice = Historic(live, file1);
+        bool noDoubles = again == 0 && twice == 0 && Dump(live).Split(';').Count(x => x.Length > 0) == 5;
+
+        // two equal kills in one second: both are kept; one of them known already: only the other is added
+        using SqliteConnection pair = NewLedger();
+        var kills = new List<WalletEntry> { W(d1, 100, 0, WalletSource.Unknown, WalletFlags.StartUnknown), W(d1 + 1000, 200, 100, WalletSource.Kill), W(d1 + 1200, 300, 100, WalletSource.Kill) };
+        Historic(pair, kills.Take(2).ToList());
+        int rest = Historic(pair, kills);
+        bool twins = rest == 1 && Dump(pair).Split(';').Count(x => x.Length > 0) == 3;
+
+        // a thinned day (a day row of the character and currency) is not filled again; the unknown character (0) is not added
+        using SqliteConnection thinned = NewLedger();
+        using (SqliteCommand day = thinned.CreateCommand())
+        {
+            day.CommandText = $"INSERT INTO wallet_log (ts_ms,char_id,server_id,currency,balance,delta,source,detail,flags) VALUES ({d1 + 50_000},7,1304,0,1300,300,'day','n=3',0)";
+            day.ExecuteNonQuery();
+        }
+
+        int into = Historic(thinned, file1.Concat(new[] { file1[1] with { CharId = 0 } }).ToList());
+        bool skipDay = into == 0 && Dump(thinned).Split(';').Count(x => x.Length > 0) == 1;
+
+        // a gap that turns out to be none: a start row with the balance of the row before it disappears; the names: a known one stays
+        using SqliteConnection same = NewLedger();
+        Historic(same, file1, new WalletLog.HistoricName(7, 1304, "Aahz"));
+        Historic(same, file2.Select(r => r with { Balance = r.Balance - 700 }).ToList(), new WalletLog.HistoricName(7, 1304, "Other"));
+        using SqliteCommand nm = same.CreateCommand();
+        nm.CommandText = "SELECT name FROM wallet_char WHERE char_id=7";
+        bool names = nm.ExecuteScalar() as string == "Aahz" && !Dump(same).Contains("/unknown/4;");
+        Console.WriteLine($"  -> history from recordings: any order of the recordings gives the rows of the time order (start row turns into a gap of +700 once the earlier one is there)={order}; the live rows are not doubled, a second read adds nothing={noDoubles}; equal kills in one second kept={twins}; a thinned day is left alone, character 0 not added={skipDay}; a known name stays={names}");
+        return order && noDoubles && twins && skipDay && names;
     }
 }

@@ -80,6 +80,185 @@ public static class WalletLog
         }
     }
 
+    /// <summary>A character the replay of a recording named: the id of the game (0x43E3), its server and the name of the own character record.</summary>
+    public sealed record HistoricName(int CharId, int ServerId, string Name);
+
+    private const long SameMoment = 1000;
+    private const long Day = 86_400_000;
+
+    /// <summary>
+    /// Puts the rows a replay of an old recording calculated into the ledger, in any order of the recordings and without doubling what the live capture wrote already. Returns the number of rows added.
+    /// <para>A row is not added when (1) the live run or an earlier read has it: same character and currency, within one second, same balance and same change (a start or gap row: same balance only - its
+    /// change depends on what lay before it, see below), each existing row matching once; or (2) the day was thinned already (a "day" row of that character and currency): its single rows are gone, adding them would count the day twice.
+    /// Rows of the unknown character (a recording that began in the middle of a session) are not added.</para>
+    /// <para>The balance before the first login of a recording is unknown to the replay (it begins with the start row, change 0). The change of such a row, and of the first row after a
+    /// stretch with no recording, is the difference to the balance before it in the database, so it is settled here and again after every insert (<see cref="Relink"/>): whichever recording
+    /// comes first, the start and gap rows end up with the same change as if the recordings had been read in time order.</para>
+    /// </summary>
+    public static int AddHistoric(IReadOnlyList<WalletEntry> entries, IReadOnlyList<HistoricName> names)
+    {
+        int added = 0;
+        try
+        {
+            lock (FightHistory.Gate)
+            {
+                using SqliteConnection db = FightHistory.Open();
+                using SqliteTransaction tx = db.BeginTransaction();
+                added = AddHistoric(db, tx, entries, names);
+                tx.Commit();
+            }
+        }
+        catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException)
+        {
+            // not added now; the recording stays unread and is tried again
+            return -1;
+        }
+
+        return added;
+    }
+
+    internal static int AddHistoric(SqliteConnection db, SqliteTransaction tx, IReadOnlyList<WalletEntry> entries, IReadOnlyList<HistoricName> names)
+    {
+        int added = 0;
+        var touched = new HashSet<int>();
+        var used = new HashSet<long>();
+        foreach (WalletEntry e in entries.Where(e => e.CharId != 0).Select((e, i) => (e, i)).OrderBy(x => x.e.TsMs).ThenBy(x => x.i).Select(x => x.e))
+        {
+            bool boundary = (e.Flags & (WalletFlags.StartUnknown | WalletFlags.Gap)) != 0;
+            using (SqliteCommand day = db.CreateCommand())
+            {
+                day.Transaction = tx;
+                day.CommandText = "SELECT 1 FROM wallet_log WHERE char_id=$c AND currency=$u AND source='day' AND ts_ms/86400000=$d LIMIT 1";
+                day.Parameters.AddWithValue("$c", e.CharId);
+                day.Parameters.AddWithValue("$u", (int)e.Currency);
+                day.Parameters.AddWithValue("$d", e.TsMs / Day);
+                if (day.ExecuteScalar() is not null)
+                {
+                    continue;
+                }
+            }
+
+            bool known = false;
+            using (SqliteCommand find = db.CreateCommand())
+            {
+                find.Transaction = tx;
+                find.CommandText = "SELECT rowid, delta, flags FROM wallet_log WHERE char_id=$c AND currency=$u AND balance=$b AND ts_ms BETWEEN $f AND $t";
+                find.Parameters.AddWithValue("$c", e.CharId);
+                find.Parameters.AddWithValue("$u", (int)e.Currency);
+                find.Parameters.AddWithValue("$b", e.Balance);
+                find.Parameters.AddWithValue("$f", e.TsMs - SameMoment);
+                find.Parameters.AddWithValue("$t", e.TsMs + SameMoment);
+                using SqliteDataReader r = find.ExecuteReader();
+                while (r.Read())
+                {
+                    bool theirBoundary = (r.GetInt32(2) & (int)(WalletFlags.StartUnknown | WalletFlags.Gap)) != 0;
+                    if ((boundary && theirBoundary || !boundary && !theirBoundary && r.GetInt64(1) == e.Delta) && used.Add(r.GetInt64(0)))
+                    {
+                        known = true;
+                        break;
+                    }
+                }
+            }
+
+            if (known)
+            {
+                continue;
+            }
+
+            using SqliteCommand add = db.CreateCommand();
+            add.Transaction = tx;
+            add.CommandText = "INSERT INTO wallet_log (ts_ms, char_id, server_id, currency, balance, delta, source, detail, zone, flags) VALUES ($t,$c,$s,$u,$b,$d,$o,$e,$z,$f); SELECT last_insert_rowid();";
+            add.Parameters.AddWithValue("$t", e.TsMs);
+            add.Parameters.AddWithValue("$c", e.CharId);
+            add.Parameters.AddWithValue("$s", e.ServerId);
+            add.Parameters.AddWithValue("$u", (int)e.Currency);
+            add.Parameters.AddWithValue("$b", e.Balance);
+            add.Parameters.AddWithValue("$d", e.Delta);
+            add.Parameters.AddWithValue("$o", e.Source.ToString().ToLowerInvariant());
+            add.Parameters.AddWithValue("$e", e.Detail);
+            add.Parameters.AddWithValue("$z", e.Zone);
+            add.Parameters.AddWithValue("$f", (int)e.Flags);
+            used.Add(Convert.ToInt64(add.ExecuteScalar())); // an added row is not matched again by a later row of the same moment
+            touched.Add(e.CharId);
+            added++;
+        }
+
+        foreach (int charId in touched)
+        {
+            Relink(db, tx, charId);
+        }
+
+        foreach (HistoricName n in names.Where(n => n.CharId != 0 && n.Name.Length > 0))
+        {
+            using SqliteCommand q = db.CreateCommand();
+            q.Transaction = tx;
+            q.CommandText = "INSERT OR IGNORE INTO wallet_char (char_id, server_id, name) VALUES ($c,$s,$n)"; // a name the live capture knew stays
+            q.Parameters.AddWithValue("$c", n.CharId);
+            q.Parameters.AddWithValue("$s", n.ServerId);
+            q.Parameters.AddWithValue("$n", n.Name);
+            q.ExecuteNonQuery();
+        }
+
+        return added;
+    }
+
+    /// <summary>
+    /// Settles the start and gap rows of a character: the change of such a row is its balance minus the balance of the row before it (any source, a thinned day row included); none before it: a start row with
+    /// change 0; the same balance as before: no row at all (nothing changed between). Only rows of source "unknown" with a start or gap flag are touched.
+    /// </summary>
+    internal static void Relink(SqliteConnection db, SqliteTransaction tx, int charId)
+    {
+        var rows = new List<(long RowId, long Ts, int Currency, long Balance, long Delta, int Flags)>();
+        using (SqliteCommand q = db.CreateCommand())
+        {
+            q.Transaction = tx;
+            q.CommandText = "SELECT rowid, ts_ms, currency, balance, delta, flags FROM wallet_log WHERE char_id=$c AND source='unknown' AND (flags & 5)<>0";
+            q.Parameters.AddWithValue("$c", charId);
+            using SqliteDataReader r = q.ExecuteReader();
+            while (r.Read())
+            {
+                rows.Add((r.GetInt64(0), r.GetInt64(1), r.GetInt32(2), r.GetInt64(3), r.GetInt64(4), r.GetInt32(5)));
+            }
+        }
+
+        foreach (var row in rows)
+        {
+            long? before = null;
+            using (SqliteCommand p = db.CreateCommand())
+            {
+                p.Transaction = tx;
+                p.CommandText = "SELECT balance FROM wallet_log WHERE char_id=$c AND currency=$u AND (ts_ms<$t OR (ts_ms=$t AND rowid<$r)) ORDER BY ts_ms DESC, rowid DESC LIMIT 1";
+                p.Parameters.AddWithValue("$c", charId);
+                p.Parameters.AddWithValue("$u", row.Currency);
+                p.Parameters.AddWithValue("$t", row.Ts);
+                p.Parameters.AddWithValue("$r", row.RowId);
+                if (p.ExecuteScalar() is long v)
+                {
+                    before = v;
+                }
+            }
+
+            using SqliteCommand fix = db.CreateCommand();
+            fix.Transaction = tx;
+            fix.Parameters.AddWithValue("$r", row.RowId);
+            if (before is null)
+            {
+                fix.CommandText = "UPDATE wallet_log SET delta=0, flags=(flags & ~4) | 1 WHERE rowid=$r";
+            }
+            else if (before == row.Balance)
+            {
+                fix.CommandText = "DELETE FROM wallet_log WHERE rowid=$r";
+            }
+            else
+            {
+                fix.CommandText = "UPDATE wallet_log SET delta=$d, flags=(flags & ~1) | 4 WHERE rowid=$r";
+                fix.Parameters.AddWithValue("$d", row.Balance - before.Value);
+            }
+
+            fix.ExecuteNonQuery();
+        }
+    }
+
     /// <summary>The last balances of a character (bound, free, AP; null for one with no row), the start of a new run.</summary>
     public static long?[]? LastBalances(int charId)
     {
