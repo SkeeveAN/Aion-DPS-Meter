@@ -198,6 +198,9 @@ DELETE FROM character_log WHERE ts_ms < $cut AND rowid NOT IN (
 DELETE FROM boss_log WHERE ts_ms < $boss;
 DELETE FROM character_snapshot WHERE ts_ms < $cut AND rowid NOT IN (
   SELECT MAX(rowid) FROM character_snapshot WHERE ts_ms < $cut GROUP BY name, ts_ms / 86400000);";
+                    thin.CommandText += WalletLog.ThinSql;
+                    thin.Parameters.AddWithValue("$thirty", FightHistory.Ms(DateTime.Now.AddDays(-30)));
+                    thin.Parameters.AddWithValue("$ninety", ninety);
                     thin.Parameters.AddWithValue("$cut", ninety);
                     thin.Parameters.AddWithValue("$boss", sixty);
                     removed = thin.ExecuteNonQuery();

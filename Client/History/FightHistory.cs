@@ -45,7 +45,12 @@ CREATE INDEX IF NOT EXISTS ticket_log_who ON ticket_log(name, server_id, ticket_
 CREATE TABLE IF NOT EXISTS character_snapshot (ts_ms INTEGER NOT NULL, name TEXT NOT NULL, server_id INTEGER NOT NULL, item_level INTEGER NOT NULL, combat_power INTEGER NOT NULL, equip TEXT NOT NULL, boards TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS character_snapshot_who ON character_snapshot(name, ts_ms);
 CREATE TABLE IF NOT EXISTS boss_log (ts_ms INTEGER NOT NULL, npc INTEGER NOT NULL, phase INTEGER NOT NULL, at_ms INTEGER NOT NULL, seen_ms INTEGER NOT NULL);
-CREATE INDEX IF NOT EXISTS boss_log_npc ON boss_log(npc, ts_ms);";
+CREATE INDEX IF NOT EXISTS boss_log_npc ON boss_log(npc, ts_ms);
+CREATE TABLE IF NOT EXISTS wallet_log (ts_ms INTEGER NOT NULL, char_id INTEGER NOT NULL, server_id INTEGER NOT NULL, currency INTEGER NOT NULL, balance INTEGER NOT NULL, delta INTEGER NOT NULL, source TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', zone INTEGER NOT NULL DEFAULT 0, flags INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS wallet_log_who ON wallet_log(char_id, currency, ts_ms);
+CREATE TABLE IF NOT EXISTS wallet_storage (ts_ms INTEGER NOT NULL, char_id INTEGER NOT NULL, server_id INTEGER NOT NULL, place INTEGER NOT NULL, bound INTEGER NOT NULL, free INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS wallet_storage_who ON wallet_storage(char_id, place, ts_ms);
+CREATE TABLE IF NOT EXISTS wallet_char (char_id INTEGER PRIMARY KEY, server_id INTEGER NOT NULL, name TEXT NOT NULL);";
             create.ExecuteNonQuery();
             // a database of an earlier version gets the column for the character
             using (SqliteCommand columns = db_cols(connection))

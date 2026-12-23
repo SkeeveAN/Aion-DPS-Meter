@@ -500,6 +500,16 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 0 && args[0] == "aion2-wallet-selftest")
+        {
+            // only the Kinah/AP ledger checks, no window
+            Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });
+            bool walletOk = Combat.SelfCheckWallet.Run();
+            Console.WriteLine(walletOk ? "[selftest] WALLET CHECKS PASSED" : "[selftest] WALLET CHECKS FAILED");
+            Environment.Exit(walletOk ? 0 : 1);
+            return;
+        }
+
         if (args.Length > 0 && args[0] == "aion2-buff-selftest")
         {
             // only the buff-upload check, no window (the full selftest builds overlays)

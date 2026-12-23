@@ -334,6 +334,9 @@ public sealed class Aion2FrameDecoder
         _entities.NoteServerOfName(name, serverId); // a player's faction follows from his server
     }
 
+    /// <summary>True for the decoder of the live capture: only it feeds the Kinah/AP ledger (replays of recordings, the self checks and the history builder do not).</summary>
+    public bool FeedsLedger { get; set; }
+
     public int Bundles { get; private set; }
     public int BundleFailures { get; private set; }
 
@@ -794,6 +797,11 @@ public sealed class Aion2FrameDecoder
 
         int opcode = (int)ReadUnsigned(frame, new FieldSpec(layout.OpcodeOffset, layout.OpcodeSize), layout.LittleEndian && !layout.OpcodeBigEndian);
         FrameTap?.Invoke(opcode, frame, timestamp);
+        if (FeedsLedger && WalletEngine.IsRelevant(opcode))
+        {
+            Aion2Ledger.NoteFrame(opcode, frame, timestamp, _entities.ZoneId); // the Kinah/AP ledger
+        }
+
         NoteOwnedCounts(opcode, frame);
         NotePantheon(opcode, frame);
         NoteActionBars(opcode, frame);

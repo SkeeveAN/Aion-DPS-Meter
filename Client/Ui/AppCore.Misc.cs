@@ -183,6 +183,12 @@ public partial class AppCore
         Aion2FieldBosses.Changed += () => Dispatcher.BeginInvoke(new Action(() => { bosses = true; wait.Stop(); wait.Start(); }));
         wait.Start(); // once at the start
 
+        // the Kinah/AP ledger: its frames are queued by the decoder, a tick of the shared timer works them off on a worker thread
+        Aion2Ledger.Enabled = true;
+        var wallet = new SharedTimer { Interval = TimeSpan.FromSeconds(1) };
+        wallet.Tick += (_, _) => Aion2Ledger.Pump(() => _liveSource?.Entities is Aion2EntityDirectory d && d.LocalCharacter is { } me ? (me.Name, me.ServerId, me.ReceivedAt) : null);
+        wallet.Start();
+
         // a look at the own character (gear score, combat power, worn pieces, Daevanion boards) every minute; the log keeps it when something differs
         var look = new SharedTimer { Interval = TimeSpan.FromSeconds(60) };
         look.Tick += (_, _) => WriteCharacterSnapshot();

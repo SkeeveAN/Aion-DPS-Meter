@@ -399,10 +399,10 @@ public static class Aion2Stock
         return taken;
     }
 
-    private readonly record struct Record(int Kind, int Container, int Slot, int Item, long Quantity, long Expires);
+    internal readonly record struct Record(int Kind, int Container, int Slot, int Item, long Quantity, long Expires);
 
     /// <summary>The records of a frame (opcode, then the body), found by their anchor; see the class remarks.</summary>
-    private static List<Record> Read(ReadOnlySpan<byte> frame)
+    internal static List<Record> Read(ReadOnlySpan<byte> frame)
     {
         var records = new List<Record>();
         ReadOnlySpan<byte> body = frame.Length > 2 ? frame[2..] : default;
