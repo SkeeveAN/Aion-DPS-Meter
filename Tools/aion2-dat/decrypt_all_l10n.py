@@ -1,5 +1,7 @@
 # Writes dec_<date>/l10n/l10n_<locale>.json for all 8 languages (same paths/derivation as decrypt_all_tables.py).
 # Versioned key derivation for client >= 2.0.11 (CUE4Parse PR 471). See memory aion2-manifest-key-versioned. Run: python3 -I derive_versioned.py
+import os
+D = os.environ.get("AION2_DATE", "1118")  # patch date MMDD of the raw_/dec_ folders under ~/aion2-data
 import json, struct, sys
 sys.path.insert(0, "/home/ralf/development/apps/dmg_meter/Tools/aion2-dat")
 import aion2dat as A
@@ -7,7 +9,7 @@ import aion2dat as A
 C = json.load(open("/home/ralf/development/apps/dmg_meter/Tools/aion2-dat/constants.local.json"))
 MHK = bytes.fromhex(C["manifest_hash_key_hex"])
 HXC = int(C["header_xor_constant"], 16)
-base = "/home/ralf/aion2-data/raw_1118/Aion2/Content/StartUpData/Table/"
+base = "/home/ralf/aion2-data/raw_" + D + "/Aion2/Content/StartUpData/Table/"
 man = open(base + "key_manifest.dat", "rb").read()
 count = (len(man) - 8) // 0x30
 print("manifest bytes", len(man), "records", count)
@@ -61,9 +63,9 @@ print("permutation", perm)
 
 
 import os
-os.makedirs("/home/ralf/aion2-data/dec_1118/l10n",exist_ok=True)
+os.makedirs("/home/ralf/aion2-data/dec_" + D + "/l10n",exist_ok=True)
 for loc in ["de-DE","en-US","es-ES","fr-FR","ja-JP","ko-KR","pt-BR","ru-RU"]:
-    data=open("/home/ralf/aion2-data/raw_1118/Aion2/Content/L10N/Text/"+loc+"/L10NString.dat","rb").read()
+    data=open("/home/ralf/aion2-data/raw_" + D + "/Aion2/Content/L10N/Text/"+loc+"/L10NString.dat","rb").read()
     seed=A.Aion2Dat.hash64(f"L10NString_{loc}")
     hk=hkey(seed,3)
     vals=struct.unpack("<iiii",bytes(b^hk[i%32] for i,b in enumerate(data[4:0x14])))
@@ -75,5 +77,5 @@ for loc in ["de-DE","en-US","es-ES","fr-FR","ja-JP","ko-KR","pt-BR","ru-RU"]:
     d={}
     for _ in range(n):
         k=r.fstring(); d[k]=r.fstring()
-    json.dump(d,open(f"/home/ralf/aion2-data/dec_1118/l10n/l10n_{loc}.json","w",encoding="utf-8"),ensure_ascii=False)
+    json.dump(d,open(f"/home/ralf/aion2-data/dec_{D}/l10n/l10n_{loc}.json","w",encoding="utf-8"),ensure_ascii=False)
     print(loc,len(d))

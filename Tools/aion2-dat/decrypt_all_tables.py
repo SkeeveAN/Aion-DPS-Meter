@@ -1,5 +1,7 @@
-# Client update workflow (used 2026-11-18, AppVersion 2.0.12): repak-unpack pakchunk0 key_manifest + pakchunk401000 Data/Table + L10N paks into ~/aion2-data/raw_<date>, adjust the paths below (raw_1118/dec_1118), run; then move dec_*/*.bin to decrypted_*/AION2/Content/Data/Table and run SemaAlter export.py. See memory aion2-client-update-workflow.
+# Client update workflow (used 2026-11-18, AppVersion 2.0.12): repak-unpack pakchunk0 key_manifest + pakchunk401000 Data/Table + L10N paks into ~/aion2-data/raw_<date>, adjust the paths below (raw_" + D + "/dec_" + D + "), run; then move dec_*/*.bin to decrypted_*/AION2/Content/Data/Table and run SemaAlter export.py. See memory aion2-client-update-workflow.
 # Versioned key derivation for client >= 2.0.11 (CUE4Parse PR 471). See memory aion2-manifest-key-versioned. Run: python3 -I derive_versioned.py
+import os
+D = os.environ.get("AION2_DATE", "1118")  # patch date MMDD of the raw_/dec_ folders under ~/aion2-data
 import json, struct, sys
 sys.path.insert(0, "/home/ralf/development/apps/dmg_meter/Tools/aion2-dat")
 import aion2dat as A
@@ -7,7 +9,7 @@ import aion2dat as A
 C = json.load(open("/home/ralf/development/apps/dmg_meter/Tools/aion2-dat/constants.local.json"))
 MHK = bytes.fromhex(C["manifest_hash_key_hex"])
 HXC = int(C["header_xor_constant"], 16)
-base = "/home/ralf/aion2-data/raw_1118/Aion2/Content/StartUpData/Table/"
+base = "/home/ralf/aion2-data/raw_" + D + "/Aion2/Content/StartUpData/Table/"
 man = open(base + "key_manifest.dat", "rb").read()
 count = (len(man) - 8) // 0x30
 print("manifest bytes", len(man), "records", count)
@@ -60,7 +62,7 @@ for i in (3, 2, 1):
 print("permutation", perm)
 
 for loc in ["en-US", "de-DE"]:
-    data = open("/home/ralf/aion2-data/raw_1118/Aion2/Content/L10N/Text/"+loc+"/L10NString.dat", "rb").read()
+    data = open("/home/ralf/aion2-data/raw_" + D + "/Aion2/Content/L10N/Text/"+loc+"/L10NString.dat", "rb").read()
     seed = A.Aion2Dat.hash64(f"L10NString_{loc}")
     hk = hkey(seed, 3)
     head = bytes(b ^ hk[i % 32] for i, b in enumerate(data[4:0x14]))
@@ -80,7 +82,7 @@ for loc in ["en-US", "de-DE"]:
 
 print("---- grosse L10N + Tabellen ----")
 import itertools, os
-big = "/home/ralf/aion2-data/raw_1118/Aion2/Content/Data/Table/"
+big = "/home/ralf/aion2-data/raw_" + D + "/Aion2/Content/Data/Table/"
 data = open(big + "L10N/de-DE/L10NString.dat", "rb").read()
 seed = A.Aion2Dat.hash64("L10NString_de-DE")
 hk = hkey(seed, 3)
@@ -124,7 +126,7 @@ print("Tabellen erkannt:", ok, "nicht:", bad, kinds)
 print("---- strenger Volltest mit fester Permutation ----")
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 import array
-outdir = "/home/ralf/aion2-data/dec_1118"
+outdir = "/home/ralf/aion2-data/dec_" + D + ""
 os.makedirs(outdir, exist_ok=True)
 good = 0; fails = []
 for fn in sorted(os.listdir(big)):

@@ -8,11 +8,11 @@ The header of a table lists one hash per column (every leaf of the row struct). 
 extra hashes, new fields were inserted at that column position; where it lacks some, fields were removed; a changed hash is a field whose type changed. The
 field names are not recoverable, so a new field is called Unknown<position>_<Type>. Its type is found by trying the candidates and keeping the one with which
 the first rows decode furthest (every decode is strict: strings, bools and enum names are checked, the payload must be consumed exactly and the column count
-must match the header). SemaAlter's tools/client-data/october must be at ~/aion2-data/semaalter/repo; the base layouts are its October schema plus our
+must match the header). SemaAlter's tools/client-data/october must be at ~/aion2-data/fremd/semaalter/repo; the base layouts are its October schema plus our
 layouts-2.0.15.json."""
 import copy, difflib, importlib.util, json, os, sys
 
-SEMA = os.path.expanduser("~/aion2-data/semaalter/repo")
+SEMA = os.path.expanduser("~/aion2-data/fremd/semaalter/repo")
 spec = importlib.util.spec_from_file_location("sema_aion2dat", SEMA + "/tools/client-data/october/aion2dat.py")
 D = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(D)
