@@ -30,7 +30,7 @@ export const breadcrumb = document.getElementById("breadcrumb");
 // Real path URLs (/aion2/bosses/enhanced-harcon) - one address per page, so search engines and
 // Discord previews see distinct pages. The first path segment names the game (only Aion 2 exists
 // now; the segment stays so every shared link keeps working).
-export const APP_SECTIONS = ["download", "features", "aion-2-dps-meter", "how-it-works", "changelog", "twitch-drops", "stats", "status", "announcements", "patchnotes", "legions", "guilds", "feedback", "privacy", "terms", "about", "instances", "worldbosses", "bosses", "players", "encounters", "participants", "compare", "search"];
+export const APP_SECTIONS = ["download", "features", "aion-2-dps-meter", "how-it-works", "changelog", "twitch-drops", "stats", "meta", "status", "announcements", "patchnotes", "legions", "guilds", "feedback", "privacy", "terms", "about", "instances", "worldbosses", "bosses", "players", "encounters", "participants", "compare", "search"];
 
 export const DEFAULT_GAME = "aion2";
 
@@ -978,6 +978,8 @@ export async function route() {
       await (await pg("info")).renderTwitchDrops();
     } else if (section === "stats") {
       await (await pg("info")).renderStats();
+    } else if (section === "meta") {
+      await (param ? (await pg("meta")).renderMetaBoss(param, params) : (await pg("meta")).renderMeta(params));
     } else if (section === "status") {
       await (await pg("info")).renderStatus();
     } else if (section === "announcements") {

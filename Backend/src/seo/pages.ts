@@ -427,6 +427,46 @@ export function statsPage(): Page {
   };
 }
 
+/** The weekly class meta (/meta): the text a crawler sees; the figures are drawn by the page from /api/class-meta. */
+export function classMetaPage(): Page {
+  return {
+    status: 200,
+    meta: {
+      title: "Class Meta – iDPS per Boss and Class, Every Week | Aion DPS",
+      description: "AION 2 class meta: the median and top-tenth iDPS of every class on every boss, recalculated each week from community fights, always with the number of runs behind it.",
+      canonicalPath: "/meta",
+      ...pageCard("meta"),
+      jsonLd: [breadcrumbJsonLd([{ name: SITE, path: "/" }, { name: "Class meta", path: "/meta" }])],
+    },
+    body: html`
+      <h1>Class meta</h1>
+      <p>The median and the top-tenth iDPS of every class on every boss, recalculated each calendar week from community fights. The number of runs (n) stands beside every figure; below ten runs a class shows no figures. It is a measurement of what was played, not a ranking of classes.</p>`,
+  };
+}
+
+/** The class meta of one boss (/meta/<boss>): a page of the app, kept out of the index while its text is the same for every boss and its figures change every week. */
+export function classMetaBossPage(slug: string): Page | null {
+  const found = findBoss(slug, DEFAULT_GAME);
+  if (!found || found.boss.isTrashMob || found.instanceName === UNASSIGNED_INSTANCE_NAME) {
+    return null;
+  }
+  const name = displayName(found.boss);
+  const path = `/meta/${found.boss.slug}`;
+  return {
+    status: 200,
+    meta: {
+      title: `${name} Class Meta – iDPS per Class | ${SITE}`,
+      description: `${name}: median and top-tenth iDPS per class in one calendar week, with the number of runs behind every figure.`,
+      canonicalPath: path,
+      noindex: true,
+      jsonLd: [breadcrumbJsonLd([{ name: SITE, path: "/" }, { name: "Class meta", path: "/meta" }, { name, path }])],
+    },
+    body: html`
+      <h1>${name} – class meta</h1>
+      <p>Median and top-tenth iDPS per class in one calendar week, with the number of runs (n) behind every figure. <a href="/meta">All bosses of the week</a></p>`,
+  };
+}
+
 export function serverStatusPage(): Page {
   return {
     status: 200,
