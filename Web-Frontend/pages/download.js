@@ -128,9 +128,9 @@ export async function renderDownload() {
       ]));
     }
   } else if (loadError) {
-    left.append(el("p", { className: "error", textContent: t("download.versionLoadError", { msg: loadError.message }) }));
+    left.append(el("h1", { textContent: "Aion DPS" }), el("p", { className: "error", textContent: t("download.versionLoadError", { msg: loadError.message }) }));
   } else {
-    left.append(el("p", { className: "empty", textContent: t("download.noInstallerFound") }));
+    left.append(el("h1", { textContent: "Aion DPS" }), el("p", { className: "empty", textContent: t("download.noInstallerFound") }));
   }
 
   // --- middle: screenshot viewer ---

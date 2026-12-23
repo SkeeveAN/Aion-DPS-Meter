@@ -13,6 +13,7 @@
     "partner-keys": "tsx scripts/partner-keys-tui.ts",
     "content:derive": "tsx scripts/derive-aion2-content.ts",
     "content:sync": "tsx src/content/syncAion2.ts",
+    "web-smoke": "tsx scripts/web-smoke.ts",
     "test": "node --import tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
@@ -31,6 +32,7 @@
     "@types/better-sqlite3": "^7.6.11",
     "@types/node": "^22.9.0",
     "drizzle-kit": "^0.31.11",
+    "playwright": "^1.66.1",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3"
   }

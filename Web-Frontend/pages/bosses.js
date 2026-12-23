@@ -346,7 +346,7 @@ export async function renderInstances(categoryParam, variantParam, stepParam) {
     return fetchJson(`/api/instances?game=${currentGameState.value}`);
   })();
   if (instances.length === 0) {
-    app.replaceChildren(el("p", { className: "empty", textContent: t("instances.emptyNoInstances") }));
+    app.replaceChildren(el("h1", { className: "page-title", textContent: t("instances.heading") }), el("p", { className: "empty", textContent: t("instances.emptyNoInstances") }));
     return;
   }
 
