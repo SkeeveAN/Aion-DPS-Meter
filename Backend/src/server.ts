@@ -42,6 +42,8 @@ import { seoRoutes } from "./routes/seo.js";
 import { notFoundHandler, pageRoutes } from "./routes/pages.js";
 import { URL_LANGS } from "./seo/lang.js";
 import { startReadPool } from "./readPool.js";
+import { registerAssetHooks } from "./assetVersion.js";
+import { assetVersion } from "./seo/shell.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -159,14 +161,10 @@ export async function buildServer(role: "main" | "ingest" = "main") {
     maxAge: "1h",
   });
 
-  // The site's own code and data (app.js, style.css, translations, changelog.json ...) must never be served
-  // stale: after a deploy an old cached app.js would not know the new pages. "no-cache" still lets the browser
-  // keep the file, it just asks first (ETag) and gets a tiny 304 when nothing changed.
-  app.addHook("onSend", async (request, reply) => {
-    if (reply.statusCode === 200 && /\.(js|css|json)$/.test(request.url.split("?")[0]) && !request.url.startsWith("/api/")) {
-      reply.header("cache-control", "no-cache");
-    }
-  });
+  // The site's own scripts and styles carry their version in the address (assetVersion.ts): the current version is cached for a year, anything else
+  // (no version, an old one, the data files) is revalidated. After a deploy an old cached app.js would not know the new pages, so those must never be served
+  // stale: "no-cache" still lets the browser keep the file, it just asks first (ETag) and gets a tiny 304 when nothing changed.
+  registerAssetHooks(app, assetVersion);
 
   // robots.txt must let Googlebot fetch /api/ - the pages load their content from there when it renders them,
   // and blocked calls left an empty shell that Search Console reported as "Soft 404". The JSON itself

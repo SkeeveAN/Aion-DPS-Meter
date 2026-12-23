@@ -19,9 +19,12 @@ const SUPPORTED_CODES = LOCALES.map((l) => l.code);
 // Strings live in locales/<code>.js, one file per language, so a visitor only downloads the one he reads (plus English as the fallback).
 const TRANSLATIONS = {};
 
+// The version of this file's own address (?v=...) goes on to the language files, so they come from the same cache generation (see Backend assetVersion.ts).
+const VERSION = new URL(import.meta.url).search;
+
 async function loadLocale(code) {
   if (!TRANSLATIONS[code]) {
-    TRANSLATIONS[code] = (await import(`./locales/${code}.js`)).default;
+    TRANSLATIONS[code] = (await import(`./locales/${code}.js${VERSION}`)).default;
   }
 }
 

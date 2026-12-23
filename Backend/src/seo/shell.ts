@@ -1,20 +1,26 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { assetVersioner, versionHtml } from "../assetVersion.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const INDEX_PATH = path.join(__dirname, "..", "..", "..", "Web-Frontend", "index.html");
+const WEB_ROOT = path.join(__dirname, "..", "..", "..", "Web-Frontend");
+const INDEX_PATH = path.join(WEB_ROOT, "index.html");
+
+/** The version of the site's scripts and styles (see assetVersion.ts): part of every address the page template points at. */
+export const assetVersion = assetVersioner(WEB_ROOT);
 
 const HEAD_BLOCK = /<!--SEO:HEAD-->[\s\S]*?<!--\/SEO:HEAD-->/;
 const APP_MARKER = "<!--SEO:APP-->";
 
-let cachedTemplate: string | null = null;
+let cachedTemplate: { version: string; html: string } | null = null;
 
 function template(): string {
-  if (cachedTemplate === null) {
-    cachedTemplate = fs.readFileSync(INDEX_PATH, "utf8");
+  const version = assetVersion();
+  if (cachedTemplate === null || cachedTemplate.version !== version) {
+    cachedTemplate = { version, html: versionHtml(fs.readFileSync(INDEX_PATH, "utf8"), version) };
   }
-  return cachedTemplate;
+  return cachedTemplate.html;
 }
 
 /**
