@@ -118,7 +118,7 @@ CREATE INDEX IF NOT EXISTS best_fights_who ON best_fights(character, npc);";
         return new StayRecord(session.Start, session.End ?? session.Data.Events[^1].Timestamp, session.ZoneId, session.Kind, session.Data.Events.Count, attempts, character, fights);
     }
 
-    /// <summary>Adds stays (one that is already there - same map, start within 30 seconds - stays as it was).</summary>
+    /// <summary>Adds stays (one that is already there - same map, start within 30 seconds - stays as it was, only its boss fights for the personal bests are added).</summary>
     public static void Add(IEnumerable<StayRecord> stays)
     {
         try
@@ -138,6 +138,8 @@ CREATE INDEX IF NOT EXISTS best_fights_who ON best_fights(character, npc);";
                         find.Parameters.AddWithValue("$s", start);
                         if (find.ExecuteScalar() is not null)
                         {
+                            // the stay is known, but a recording read again may bring its boss fights for the personal bests (earlier versions did not keep them; the table ignores duplicates)
+                            BestFights.Insert(db, tx, stay, start);
                             continue;
                         }
                     }

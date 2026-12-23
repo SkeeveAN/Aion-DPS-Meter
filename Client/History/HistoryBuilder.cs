@@ -14,6 +14,9 @@ public static class HistoryBuilder
 {
     private static bool _running;
 
+    /// <summary>Added to the key of a recording that was read for the personal best fights too.</summary>
+    private const string BestFightsMarker = "|best1";
+
     /// <summary>What the child hands back: the stays with their boss fights and the looks at the account's characters at the logins.</summary>
     public sealed record ChildResult(List<StayRecord> Stays, List<GameLog.CharacterRow> Characters);
 
@@ -70,14 +73,17 @@ public static class HistoryBuilder
 
                 foreach (FileInfo file in new DirectoryInfo(folder).GetFiles("aion2-*.jsonl").OrderByDescending(f => f.LastWriteTime))
                 {
-                    if (DateTime.Now - file.LastWriteTime < TimeSpan.FromMinutes(3) || FightHistory.WasRead(FileKey(file)))
+                    // a recording read before the personal best fights existed is read once more for them (the marker "|best1" says it was); the stays are known then, only the fights are added
+                    string key = FileKey(file);
+                    if (DateTime.Now - file.LastWriteTime < TimeSpan.FromMinutes(3) || FightHistory.WasRead(key) && FightHistory.WasRead(key + BestFightsMarker))
                     {
                         continue;
                     }
 
                     if (ReadOne(file.FullName))
                     {
-                        FightHistory.MarkRead(FileKey(file));
+                        FightHistory.MarkRead(key);
+                        FightHistory.MarkRead(key + BestFightsMarker);
                         done?.Invoke();
                     }
                 }
