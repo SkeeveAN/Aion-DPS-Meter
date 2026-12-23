@@ -1,0 +1,11 @@
+[Unit]
+Description=aiondps Alarmpruefung litestream
+
+[Timer]
+OnCalendar=*:0/5
+RandomizedDelaySec=30
+Persistent=true
+Unit=aiondps-alarm@litestream.service
+
+[Install]
+WantedBy=timers.target

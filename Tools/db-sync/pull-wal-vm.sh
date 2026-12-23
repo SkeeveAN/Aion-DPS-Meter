@@ -59,5 +59,20 @@ if [ "${#problems[@]}" -gt 0 ]; then
 else
   rm -f "$STATUS/ALARM"
 fi
+# --- Push (ntfy, same topic and login as the external watchdog) ---
+# One message when the alarm appears or its wording changes (numbers such as the minutes are ignored), a reminder every 6 hours, and one OK message when it is gone.
+NTFY_URL=https://ntfy.local.skeeve.tv/aionDPS; NTFY_PASS_FILE=/home/skeeve/aiondps-watchdog/ntfy-pass
+push_alarm() { [ -r "$NTFY_PASS_FILE" ] && curl -s -o /dev/null -m 15 -u "wachter:$(cat "$NTFY_PASS_FILE")" -H "Title: $1" -H "Priority: $3" -H "Tags: $4" -d "$2" "$NTFY_URL" || true; }
+if [ "${#problems[@]}" -gt 0 ]; then
+  body=$(printf '%s; ' "${problems[@]}"); sig=$(printf '%s' "$body" | tr -d '0-9' | md5sum | cut -d' ' -f1)
+  lastsig=$(cat "$STATUS/ALARM.push" 2>/dev/null || true); lastat=$(stat -c %Y "$STATUS/ALARM.push" 2>/dev/null || echo 0)
+  if [ "$sig" != "$lastsig" ] || [ $((now - lastat)) -gt 21600 ]; then
+    push_alarm "AionDPS Datenbank-Sicherung (VM)" "$body" high floppy_disk,warning
+    echo "$sig" > "$STATUS/ALARM.push"
+  fi
+elif [ -f "$STATUS/ALARM.push" ]; then
+  push_alarm "AionDPS Datenbank-Sicherung (VM): wieder in Ordnung" "Der Alarm der Sicherung ist weg." default white_check_mark
+  rm -f "$STATUS/ALARM.push"
+fi
 [ "$fail" = 0 ] && log "ok $(du -sh "$NAS" | cut -f1)"
 exit "$fail"

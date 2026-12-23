@@ -1,0 +1,8 @@
+[Unit]
+Description=aiondps Alarmpruefung %i (Push per ntfy)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/aiondps-alarm %i
+Nice=10
+IOSchedulingClass=idle

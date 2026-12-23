@@ -1,0 +1,103 @@
+#!/bin/bash
+# aiondps-alarm - Push-Alarme (ntfy) fuer den Server: Zertifikate, Platte, Litestream.
+# Aufruf: aiondps-alarm cert|disk|litestream      (jeweils von einem systemd-Timer gestartet)
+# Zugang: /etc/aiondps-alarm/ntfy.env (root, 0600) mit NTFY_URL, NTFY_TOPIC, NTFY_USER, NTFY_PASS - dieselben Werte wie der bestehende
+# externe Watchdog auf der VM (Nutzer "wachter", nur Schreibrecht auf das Thema). Es werden KEINE neuen Zugaenge angelegt.
+# Entprellung: derselbe Alarm wird hoechstens alle REPEAT_H Stunden wiederholt; bei Entwarnung kommt genau eine OK-Nachricht.
+# Testen ohne Senden: ALARM_DRY=1 aiondps-alarm disk     (Schwellen/Pfade lassen sich per Umgebung ueberschreiben, siehe unten)
+set -u
+export LC_ALL=C
+CONF=${ALARM_CONF:-/etc/aiondps-alarm/ntfy.env}
+STATE=${ALARM_STATE:-/var/lib/aiondps-alarm}
+DRY=${ALARM_DRY:-0}
+[[ -f "$CONF" ]] && . "$CONF"
+NTFY_URL=${NTFY_URL:-https://ntfy.local.skeeve.tv}
+NTFY_TOPIC=${NTFY_TOPIC:-aionDPS}
+mkdir -p "$STATE"
+HOST=$(hostname)
+
+# Pruefungen
+CERT_DIR=${CERT_DIR:-/etc/letsencrypt/live}
+CERT_WARN_DAYS=${CERT_WARN_DAYS:-14}
+CERT_IGNORE=${CERT_IGNORE:-}            # Leerzeichen-getrennte Verzeichnisnamen, die nicht erneuert werden (Altlasten)
+CERT_LIVE_HOST=${CERT_LIVE_HOST-aiondps.com}   # zusaetzlich: das tatsaechlich von nginx ausgelieferte Zertifikat
+CERT_LIVE_ADDR=${CERT_LIVE_ADDR:-127.0.0.1:443}
+DISK_WARN_PCT=${DISK_WARN_PCT:-80}
+DISK_EXCLUDE=${DISK_EXCLUDE:-^/(snap|usr/src|boot/efi)}   # Regex fuer Einhaengepunkte, die nicht gemeldet werden
+LS_DIR=${LS_DIR:-/var/backups/dpsmeter-wal/haupt/ltx}
+LS_UNIT=${LS_UNIT:-litestream}
+# Gemessen 8.-23.12.: groesste Luecke zwischen zwei Mitschnitt-Dateien 7,3 Minuten -> 10 Minuten waeren Fehlalarm-Gefahr
+LS_MAX_AGE_MIN=${LS_MAX_AGE_MIN:-15}
+
+push() { # titel text prioritaet tags
+  if [[ "$DRY" == 1 ]]; then echo "[DRY] push: $1 | $2 | $3 | $4"; return 0; fi
+  [[ -n "${NTFY_USER:-}" && -n "${NTFY_PASS:-}" ]] || { echo "aiondps-alarm: keine Zugangsdaten in $CONF" >&2; return 1; }
+  curl -s -o /dev/null -m 20 -u "$NTFY_USER:$NTFY_PASS" -H "Title: $1" -H "Priority: $3" -H "Tags: $4" -d "$2" "$NTFY_URL/$NTFY_TOPIC"
+}
+
+# settle key repeat_h titel text prio tags  (problem: text nicht leer; ok: text leer)
+settle() {
+  local key=$1 rep=$2 title=$3 text=$4 prio=$5 tags=$6 f="$STATE/$1.sent" now last
+  now=$(date +%s)
+  if [[ -n "$text" ]]; then
+    last=$(cat "$f" 2>/dev/null || echo 0)
+    if (( now - last >= rep * 3600 )); then
+      push "$title" "$text" "$prio" "$tags" && [[ "$DRY" != 1 ]] && echo "$now" > "$f"
+    fi
+  elif [[ -f "$f" ]]; then
+    push "$title: wieder in Ordnung" "Die Pruefung '$key' auf $HOST meldet keinen Fehler mehr." default white_check_mark && [[ "$DRY" != 1 ]] && rm -f "$f"
+  fi
+}
+
+check_cert() {
+  local limit=$((CERT_WARN_DAYS * 86400)) now end left d name bad=""
+  now=$(date +%s)
+  for d in "$CERT_DIR"/*/; do
+    name=$(basename "$d"); [[ -f "$d/cert.pem" ]] || continue
+    [[ " $CERT_IGNORE " == *" $name "* ]] && continue
+    if ! openssl x509 -checkend "$limit" -noout -in "$d/cert.pem" >/dev/null 2>&1; then
+      end=$(openssl x509 -enddate -noout -in "$d/cert.pem" | cut -d= -f2); left=$(( ($(date -d "$end" +%s) - now) / 86400 ))
+      bad+="$name: noch $left Tage (bis $(date -d "$end" +%d.%m.%Y))"$'\n'
+    fi
+  done
+  # Das ausgelieferte Zertifikat: erneuert, aber nginx nicht neu geladen, faellt nur hier auf.
+  if [[ -n "$CERT_LIVE_HOST" ]]; then
+    end=$(echo | timeout 15 openssl s_client -connect "$CERT_LIVE_ADDR" -servername "$CERT_LIVE_HOST" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
+    if [[ -z "$end" ]]; then bad+="$CERT_LIVE_HOST: Zertifikat an $CERT_LIVE_ADDR nicht lesbar"$'\n'
+    elif (( $(date -d "$end" +%s) - now < limit )); then bad+="$CERT_LIVE_HOST wird von nginx mit Ablauf $(date -d "$end" +%d.%m.%Y) ausgeliefert (nginx neu laden?)"$'\n'; fi
+  fi
+  settle cert 24 "Zertifikat laeuft bald ab ($HOST)" "${bad%$'\n'}" high warning,lock
+}
+
+check_disk() {
+  local bad="" fs size used pct mnt ipct
+  while read -r fs size used _ pct mnt; do
+    pct=${pct%\%}; [[ "$pct" =~ ^[0-9]+$ ]] || continue
+    [[ "$mnt" =~ $DISK_EXCLUDE ]] && continue
+    (( pct >= DISK_WARN_PCT )) && bad+="$mnt: $pct % belegt ($used von $size)"$'\n'
+  done < <(df -P -h -x tmpfs -x devtmpfs -x overlay -x squashfs -x efivarfs 2>/dev/null | tail -n +2)
+  while read -r fs _ _ _ ipct mnt; do
+    ipct=${ipct%\%}; [[ "$ipct" =~ ^[0-9]+$ ]] || continue
+    [[ "$mnt" =~ $DISK_EXCLUDE ]] && continue
+    (( ipct >= DISK_WARN_PCT )) && bad+="$mnt: $ipct % der Inodes belegt"$'\n'
+  done < <(df -P -i -x tmpfs -x devtmpfs -x overlay -x squashfs -x efivarfs 2>/dev/null | tail -n +2)
+  settle disk 12 "Platte fast voll ($HOST)" "${bad%$'\n'}" high floppy_disk,warning
+}
+
+check_litestream() {
+  local bad="" newest now age
+  now=$(date +%s)
+  systemctl is-active --quiet "$LS_UNIT" || bad+="Dienst $LS_UNIT ist nicht aktiv"$'\n'
+  newest=$(find "$LS_DIR" -type f -name '*.ltx' -printf '%T@\n' 2>/dev/null | sort -n | tail -1 | cut -d. -f1)
+  if [[ -z "$newest" ]]; then bad+="keine Mitschnitt-Dateien unter $LS_DIR"$'\n'
+  else age=$(( (now - newest) / 60 )); (( age > LS_MAX_AGE_MIN )) && bad+="neueste Mitschnitt-Datei ist $age Minuten alt (Grenze $LS_MAX_AGE_MIN)"$'\n'; fi
+  settle litestream 6 "Litestream-Mitschnitt hinkt hinterher ($HOST)" "${bad%$'\n'}" urgent rotating_light
+}
+
+case "${1:-}" in
+  cert) check_cert ;;
+  disk) check_disk ;;
+  litestream) check_litestream ;;
+  *) echo "Aufruf: $0 cert|disk|litestream" >&2; exit 2 ;;
+esac
+exit 0

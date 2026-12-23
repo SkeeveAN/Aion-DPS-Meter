@@ -1,0 +1,11 @@
+[Unit]
+Description=aiondps Alarmpruefung disk
+
+[Timer]
+OnCalendar=*:0/30
+RandomizedDelaySec=30
+Persistent=true
+Unit=aiondps-alarm@disk.service
+
+[Install]
+WantedBy=timers.target

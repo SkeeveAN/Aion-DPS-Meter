@@ -19,6 +19,16 @@ if [[ "$EUID" -ne 0 ]]; then
   exit 1
 fi
 
+# Only one deploy at a time (two runs at once would reset the checkout and restart the service under each other). The lock file descriptor
+# stays open across the `exec` below, so the lock is held until install-backend.sh ends.
+mkdir -p /run/lock
+exec 9>/run/lock/dpsmeter-deploy.lock
+if ! flock -n 9; then
+  echo "Ein anderes Deploy laeuft gerade (Sperre /run/lock/dpsmeter-deploy.lock), breche ab." >&2
+  exit 1
+fi
+export DPSMETER_DEPLOY_LOCKED=1
+
 if ! id -u "$SERVICE_USER" >/dev/null 2>&1; then
   echo "==> Lege Systemuser $SERVICE_USER an..."
   useradd --system --create-home --shell /usr/sbin/nologin "$SERVICE_USER"
@@ -29,6 +39,12 @@ if [[ ! -d "$REPO_DIR/.git" ]]; then
   mkdir -p "$REPO_DIR"
   chown "$SERVICE_USER:$SERVICE_USER" "$REPO_DIR"
   su - "$SERVICE_USER" -s /bin/bash -c "git clone --branch main '$REPO_URL' '$REPO_DIR'"
+fi
+
+# The commit that runs now: install-backend.sh goes back to it if the new version does not answer after the restart.
+if [[ -d "$REPO_DIR/.git" ]]; then
+  DPSMETER_PREV_COMMIT=$(git -C "$REPO_DIR" rev-parse HEAD 2>/dev/null || true)
+  export DPSMETER_PREV_COMMIT
 fi
 
 echo "==> Hole aktuellen Code..."

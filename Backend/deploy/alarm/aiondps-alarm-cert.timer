@@ -1,0 +1,11 @@
+[Unit]
+Description=aiondps Alarmpruefung cert
+
+[Timer]
+OnCalendar=*-*-* 08:15:00
+RandomizedDelaySec=30
+Persistent=true
+Unit=aiondps-alarm@cert.service
+
+[Install]
+WantedBy=timers.target
