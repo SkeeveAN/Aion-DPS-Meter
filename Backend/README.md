@@ -83,7 +83,7 @@ behält sie und aktualisiert nur die abgeleiteten Felder. Alle so entstandenen D
 inzwischen aus dem eigenen Client (`../Tools/aion2-dat`).
 
 `better-sqlite3` braucht zum Kompilieren entweder einen vorgebauten Binary (üblich für
-LTS-Node-Versionen wie 22) oder `make`/`gcc`/`python3` lokal installiert.
+LTS-Node-Versionen wie 24) oder `make`/`gcc`/`python3` lokal installiert.
 
 ## Instanz-/Boss-Zuordnung
 
