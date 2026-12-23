@@ -1296,5 +1296,9 @@
  "Backend: the world boss pages go to the read threads too, the answers of those pages are kept in the main thread and given at once while a thread renews them, and the slow statistics pages have a thread of their own (a world boss statistics page held the whole site for up to 7 s; 8 of them at once now leave the other pages under 150 ms)": {
   "en": "World boss statistics no longer slow down the rest of the site",
   "de": "Weltboss-Statistiken bremsen den Rest der Seite nicht mehr"
+ },
+ "Statistics of a dungeon or world boss: the gear numbers are read once for all its bosses instead of six queries per boss (about three times faster, same figures: 9 pages compared byte for byte)": {
+  "en": "Dungeon and world boss statistics load about three times faster",
+  "de": "Instanz- und Weltboss-Statistiken laden etwa dreimal schneller"
  }
 }

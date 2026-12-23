@@ -45,6 +45,13 @@
      "Backend"
     ],
     "date": "2026-12-23"
+   },
+   {
+    "text": "Statistics of a dungeon or world boss: the gear numbers are read once for all its bosses instead of six queries per boss (about three times faster, same figures: 9 pages compared byte for byte)",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-23"
    }
   ]
  },
