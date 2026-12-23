@@ -898,7 +898,7 @@ export function instanceStatisticsPage(game: Game, idOrSlug: string): Page | nul
   };
 }
 
-export function playerPage(game: Game, idOrSlug: string): Page | null {
+export function playerPage(_game: Game, idOrSlug: string): Page | null {
   const key = parseIdOrSlug(idOrSlug);
   if (!key) {
     return null;

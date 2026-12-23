@@ -1,6 +1,5 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import path from "node:path";
 import { openTestDb } from "./testDb.js";
 
 process.env.CLIENT_UPDATE_ENFORCE = "off";

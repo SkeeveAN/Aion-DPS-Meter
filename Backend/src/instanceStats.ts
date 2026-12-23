@@ -2,7 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { db } from "./db/client.js";
 import { bosses } from "./db/schema.js";
 import { classBoxes, gearCoverage, gearValues, statsForBossIds } from "./routes/bosses.js";
-import { gearEdges, type Metric } from "./gearFilter.js";
+import { gearEdges, } from "./gearFilter.js";
 import type { GearRange } from "./gearFilter.js";
 
 /** One boss of a dungeon in the dungeon's statistics: its fight numbers and the median iDPS of each class on it. */

@@ -13,7 +13,8 @@
     "partner-keys": "tsx scripts/partner-keys-tui.ts",
     "content:derive": "tsx scripts/derive-aion2-content.ts",
     "content:sync": "tsx src/content/syncAion2.ts",
-    "test": "node --import tsx --test \"src/**/*.test.ts\""
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "lint": "biome lint ."
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",
@@ -28,6 +29,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^24.19.5",
     "drizzle-kit": "^0.31.11",

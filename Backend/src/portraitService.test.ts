@@ -471,7 +471,7 @@ test("queue: the workers of the portrait queue also take the player matches, a p
 test("queue: the workers also take the crowd lookups of a world boss upload (all of them in parallel), a viewed profile first", async () => {
   const order: string[] = [];
   const q = new PortraitQueue(async (k) => { order.push(`p${k.playerId}`); }, { minGapMs: 0, maxLength: 20, now: () => 0, sleep: async () => {}, concurrency: 3 });
-  let left = [0, 1, 2, 3, 4, 5];
+  const left = [0, 1, 2, 3, 4, 5];
   let running = 0;
   let most = 0;
   const crowd = {

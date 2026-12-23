@@ -137,7 +137,7 @@ export async function pageRoutes(app: FastifyInstance) {
   if (!app.prefix) {
     // The game segment used to be part of every address (/aion2/bosses/...). Only Aion 2 is served, so
     // the old links move to the same path without it for good.
-    app.get<{ Params: { "*": string } }>("/aion2", async (request, reply) => reply.redirect("/instances", 301));
+    app.get<{ Params: { "*": string } }>("/aion2", async (_request, reply) => reply.redirect("/instances", 301));
     app.get<{ Params: { "*": string } }>("/aion2/*", async (request, reply) => {
       const query = request.url.includes("?") ? request.url.slice(request.url.indexOf("?")) : "";
       return reply.redirect(`/${request.params["*"]}${query}`, 301);

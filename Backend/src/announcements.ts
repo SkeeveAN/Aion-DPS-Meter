@@ -167,7 +167,7 @@ export function parseList(lang: NcLang, json: unknown): Announcement[] {
 export function restrictedCount(html: string): number | null {
   const text = html.replace(/<[^>]+>/g, "\n").replace(/&nbsp;/g, " ");
   for (const line of text.split("\n")) {
-    const m = /■[^\[\]]*\[\s*(\d[\d.,   ]*)\s*\]/.exec(line);
+    const m = /■[^[\]]*\[\s*(\d[\d.,   ]*)\s*\]/.exec(line);
     const n = m ? Number(m[1].replace(/\D/g, "")) : NaN;
     if (Number.isSafeInteger(n) && n > 0) {
       return n;

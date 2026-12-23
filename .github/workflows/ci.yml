@@ -31,6 +31,11 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Type check
         run: npx tsc --noEmit
+      - name: Lint
+        run: pnpm lint
+      - name: Audit of the production dependencies (does not fail the run)
+        run: pnpm audit --prod
+        continue-on-error: true
       - name: Tests
         run: pnpm test
 
