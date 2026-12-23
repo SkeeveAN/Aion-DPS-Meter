@@ -114,6 +114,7 @@ public sealed class Aion2PacketCombatSource : ICombatSource
         }
 
         _capture = new Capture.NpcapCaptureService(_protocol.ServerPorts, OnPayload, OnCaptureStatus, _adapterId);
+        _decoder.FeedsLedger = true; // only the live capture writes the Kinah/AP ledger
         _capture.Start();
     }
 
