@@ -106,7 +106,7 @@ public sealed class GearCalcPage : Grid
 
     private static string Loc(string key) => LocalizationManager.Instance[key];
 
-    private static string Language => LocalizationManager.Instance.Language;
+    private static string UiLanguage => LocalizationManager.Instance.Language;
 
     private static Brush Res(string key) => (Brush)Application.Current.FindResource(key);
 
@@ -337,7 +337,7 @@ public sealed class GearCalcPage : Grid
         grid.Children.Add(icon);
         var name = new TextBlock
         {
-            Text = (piece is { Enchant: > 0 } ? $"+{piece.Enchant} " : "") + (Aion2ItemNames.NameOf(shownId, Language) ?? ("#" + shownId)), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center,
+            Text = (piece is { Enchant: > 0 } ? $"+{piece.Enchant} " : "") + (Aion2ItemNames.NameOf(shownId, UiLanguage) ?? ("#" + shownId)), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(10, 0, 8, 0), Foreground = piece is null ? Res("Brush.TextSubtle") : Res("Brush.Text"), FontSize = 13.5,
         };
         Grid.SetColumn(name, 1);
@@ -347,7 +347,7 @@ public sealed class GearCalcPage : Grid
         string tip = "";
         if (piece is not null && _data is not null)
         {
-            GearRating? rating = GearScoring.Rate(_data, r.Slot.Key, c.ClassKey, piece.ItemId, piece.Stats, piece.Skills, Language);
+            GearRating? rating = GearScoring.Rate(_data, r.Slot.Key, c.ClassKey, piece.ItemId, piece.Stats, piece.Skills, UiLanguage);
             if (rating is not null)
             {
                 FrameworkElement badge = TierBadge(rating.ItemTier, false);
@@ -440,7 +440,7 @@ public sealed class GearCalcPage : Grid
         GearPiece? piece = PieceOf(c, r);
         int bestId = BestId(c, r);
         data.Items.TryGetValue(bestId, out GearItem? best);
-        GearRating? rating = piece is null ? null : GearScoring.Rate(data, r.Slot.Key, c.ClassKey, piece.ItemId, piece.Stats, piece.Skills, Language);
+        GearRating? rating = piece is null ? null : GearScoring.Rate(data, r.Slot.Key, c.ClassKey, piece.ItemId, piece.Stats, piece.Skills, UiLanguage);
         int shownId = piece?.ItemId ?? bestId;
         bool jewelry = r.Slot.Group == "jewelry";
 
@@ -455,7 +455,7 @@ public sealed class GearCalcPage : Grid
         var facts = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
         facts.Children.Add(new TextBlock
         {
-            Text = (piece is { Enchant: > 0 } ? $"+{piece.Enchant} " : "") + (Aion2ItemNames.NameOf(shownId, Language) ?? ("#" + shownId)), FontSize = 19, FontWeight = FontWeights.SemiBold,
+            Text = (piece is { Enchant: > 0 } ? $"+{piece.Enchant} " : "") + (Aion2ItemNames.NameOf(shownId, UiLanguage) ?? ("#" + shownId)), FontSize = 19, FontWeight = FontWeights.SemiBold,
             Foreground = Res("Brush.Text"), Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center,
         });
         if (piece is not null && data.Items.TryGetValue(piece.ItemId, out GearItem? own) && best is not null)
@@ -520,7 +520,7 @@ public sealed class GearCalcPage : Grid
         icon.Margin = new Thickness(0, 0, 10, 0);
         top.Children.Add(icon);
         var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        names.Children.Add(new TextBlock { Text = (piece.Enchant > 0 ? $"+{piece.Enchant} " : "") + (Aion2ItemNames.NameOf(piece.ItemId, Language) ?? "#" + piece.ItemId), Foreground = Solid(Gold), FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+        names.Children.Add(new TextBlock { Text = (piece.Enchant > 0 ? $"+{piece.Enchant} " : "") + (Aion2ItemNames.NameOf(piece.ItemId, UiLanguage) ?? "#" + piece.ItemId), Foreground = Solid(Gold), FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
         names.Children.Add(Muted(own is null ? "" : string.Format(Loc("GearCalc.LevelKind"), own.Level, Loc("GearCalc.Kind." + own.Kind)), 12));
         Grid.SetColumn(names, 1);
         top.Children.Add(names);
@@ -591,7 +591,7 @@ public sealed class GearCalcPage : Grid
         icon.Margin = new Thickness(0, 0, 10, 0);
         top.Children.Add(icon);
         var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        names.Children.Add(new TextBlock { Text = Aion2ItemNames.NameOf(bestId, Language) ?? "#" + bestId, Foreground = Solid(Gold), FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+        names.Children.Add(new TextBlock { Text = Aion2ItemNames.NameOf(bestId, UiLanguage) ?? "#" + bestId, Foreground = Solid(Gold), FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
         names.Children.Add(Muted(string.Format(Loc("GearCalc.LevelKind"), best.Level, Loc("GearCalc.Kind." + best.Kind)), 12));
         Grid.SetColumn(names, 1);
         top.Children.Add(names);
@@ -609,7 +609,7 @@ public sealed class GearCalcPage : Grid
                     continue;
                 }
 
-                stack.Children.Add(Fact(data.StatName(token, Language) + " (" + Loc("GearCalc.Range") + ")", RangeText(data, e)));
+                stack.Children.Add(Fact(data.StatName(token, UiLanguage) + " (" + Loc("GearCalc.Range") + ")", RangeText(data, e)));
             }
         }
 
@@ -649,7 +649,7 @@ public sealed class GearCalcPage : Grid
                 Width = 30, Height = 20, CornerRadius = new CornerRadius(5), Background = Alpha(tone, last || here ? (byte)0x30 : (byte)0x40), HorizontalAlignment = HorizontalAlignment.Left,
                 Child = new TextBlock { Text = s.Level.ToString(CultureInfo.CurrentCulture), Foreground = Solid(tone), FontSize = 11.5, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
             };
-            var name = new TextBlock { Text = Aion2ItemNames.NameOf(s.Id, Language) ?? "#" + s.Id, TextWrapping = TextWrapping.Wrap, Foreground = Res("Brush.Text"), FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center };
+            var name = new TextBlock { Text = Aion2ItemNames.NameOf(s.Id, UiLanguage) ?? "#" + s.Id, TextWrapping = TextWrapping.Wrap, Foreground = Res("Brush.Text"), FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(name, 1);
             row.Children.Add(level);
             row.Children.Add(name);
@@ -769,7 +769,7 @@ public sealed class GearCalcPage : Grid
 
                 used.Add(token);
                 GearLine? have = Have(token);
-                AddRow(Loc("GearCalc.Must"), data.StatName(token, Language), RangeText(data, e), 100.0 * e.Weight / total, rating is null ? "–" : have is null ? Loc("GearCalc.Missing") : Loc("GearCalc.Has"), have?.Quality);
+                AddRow(Loc("GearCalc.Must"), data.StatName(token, UiLanguage), RangeText(data, e), 100.0 * e.Weight / total, rating is null ? "–" : have is null ? Loc("GearCalc.Missing") : Loc("GearCalc.Has"), have?.Quality);
             }
 
             for (int g = 0; g < prio.List.Count; g++)
@@ -784,7 +784,7 @@ public sealed class GearCalcPage : Grid
 
                     used.Add(token);
                     GearLine? have = Have(token);
-                    AddRow(string.Format(Loc("GearCalc.PrioN"), g + 2), data.StatName(token, Language), RangeText(data, e), 100.0 * e.Weight / total, rating is null ? "–" : have is null ? Loc("GearCalc.Missing") : Loc("GearCalc.Has"), have?.Quality);
+                    AddRow(string.Format(Loc("GearCalc.PrioN"), g + 2), data.StatName(token, UiLanguage), RangeText(data, e), 100.0 * e.Weight / total, rating is null ? "–" : have is null ? Loc("GearCalc.Missing") : Loc("GearCalc.Has"), have?.Quality);
                 }
             }
 
@@ -810,7 +810,7 @@ public sealed class GearCalcPage : Grid
         {
             var chip = new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 6, 5), Background = Res("Brush.Control") };
             var inner = new StackPanel { Orientation = Orientation.Horizontal };
-            inner.Children.Add(new TextBlock { Text = data.StatName(e.Token, Language), Foreground = Res("Brush.TextSubtle"), FontSize = 11.5 });
+            inner.Children.Add(new TextBlock { Text = data.StatName(e.Token, UiLanguage), Foreground = Res("Brush.TextSubtle"), FontSize = 11.5 });
             inner.Children.Add(new TextBlock { Text = (100.0 * e.Weight / total).ToString("0.0", CultureInfo.CurrentCulture) + " %", Foreground = Res("Brush.Text"), FontSize = 11.5, FontWeight = FontWeights.SemiBold, Margin = new Thickness(5, 0, 0, 0) });
             chip.Child = inner;
             wrap.Children.Add(chip);
@@ -844,7 +844,7 @@ public sealed class GearCalcPage : Grid
 
     /// <summary>The stat of a stone: the calculator's own table first (it knows the stats of the equipment), then the species table.</summary>
     private string StoneName(int statId) =>
-        _data is not null && _data.Ids.TryGetValue(statId, out string? token) ? _data.StatName(token, Language) : Aion2Artwork.SpeciesStat(statId, Language).Name;
+        _data is not null && _data.Ids.TryGetValue(statId, out string? token) ? _data.StatName(token, UiLanguage) : Aion2Artwork.SpeciesStat(statId, UiLanguage).Name;
 
     private static string RangeText(GearCalcData data, GearPoolEntry e)
     {

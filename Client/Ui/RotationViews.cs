@@ -20,7 +20,7 @@ public sealed record BuffLine(string Name, ImageSource? Icon, string Uptime, str
 /// </summary>
 public sealed class RotationTimelineView : FrameworkElement
 {
-    private const double Margin = 16, AxisHeight = 18, SupportLane = 30, RowHeight = 24, IconSize = 21;
+    private const double AxisMargin = 16, AxisHeight = 18, SupportLane = 30, RowHeight = 24, IconSize = 21;
 
     private RotationReport? _report;
     private double[] _dps = Array.Empty<double>();
@@ -57,11 +57,11 @@ public sealed class RotationTimelineView : FrameworkElement
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        double width = _report is null ? 200 : Margin * 2 + _report.DurationSeconds * _pixelsPerSecond;
+        double width = _report is null ? 200 : AxisMargin * 2 + _report.DurationSeconds * _pixelsPerSecond;
         return new Size(Math.Max(width, 200), AxisHeight + SupportLane + RowHeight * 4 + 14);
     }
 
-    private double X(double seconds) => Margin + seconds * _pixelsPerSecond;
+    private double X(double seconds) => AxisMargin + seconds * _pixelsPerSecond;
 
     protected override void OnRender(DrawingContext dc)
     {
@@ -242,14 +242,14 @@ public sealed class RotationTimelineView : FrameworkElement
 
         double factor = e.Delta > 0 ? 1.25 : 0.8;
         double before = e.GetPosition(this).X;
-        double seconds = (before - Margin) / _pixelsPerSecond;
+        double seconds = (before - AxisMargin) / _pixelsPerSecond;
         _pixelsPerSecond = Math.Clamp(_pixelsPerSecond * factor, 3, 80);
         InvalidateMeasure();
         InvalidateVisual();
         if (FindScroll() is ScrollViewer scroll)
         {
             // keep the second under the mouse where it is
-            Dispatcher.BeginInvoke(() => scroll.ScrollToHorizontalOffset(Math.Max(0, Margin + seconds * _pixelsPerSecond - (before - scroll.HorizontalOffset))), System.Windows.Threading.DispatcherPriority.Loaded);
+            Dispatcher.BeginInvoke(() => scroll.ScrollToHorizontalOffset(Math.Max(0, AxisMargin + seconds * _pixelsPerSecond - (before - scroll.HorizontalOffset))), System.Windows.Threading.DispatcherPriority.Loaded);
         }
 
         e.Handled = true;
