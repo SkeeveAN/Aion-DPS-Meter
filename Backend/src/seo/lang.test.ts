@@ -46,6 +46,20 @@ test("the English address lists the translations, the home page of a language is
   assert.equal(head(home.payload, /<link rel="canonical" href="([^"]*)"/), "https://aiondps.com/ja");
 });
 
+test("the about page exists in every language, with one h1, its own meta and a sitemap entry", async () => {
+  const en = await app.inject({ url: "/about" });
+  assert.equal(en.statusCode, 200);
+  assert.equal([...en.payload.matchAll(/<h1[ >]/g)].length, 1);
+  assert.match(en.payload, /MIT License/);
+  const de = await app.inject({ url: "/de/about" });
+  assert.equal(de.statusCode, 200);
+  assert.match(de.payload, /<title>Über Aion DPS/);
+  assert.equal(head(de.payload, /<link rel="canonical" href="([^"]*)"/), "https://aiondps.com/de/about");
+  const sitemap = await app.inject({ url: "/sitemap.xml" });
+  assert.ok(sitemap.payload.includes("<loc>https://aiondps.com/about</loc>"));
+  assert.ok(sitemap.payload.includes("<loc>https://aiondps.com/ko/about</loc>"));
+});
+
 test("a page without translation shows the language in the browser but keeps the English canonical address", async () => {
   const res = await app.inject({ url: "/fr/privacy" });
   assert.equal(res.statusCode, 200);
@@ -65,5 +79,5 @@ test("the sitemap lists every translated address", async () => {
   for (const p of localizedPaths()) {
     assert.ok(res.payload.includes(`<loc>https://aiondps.com${p}</loc>`), p);
   }
-  assert.ok(localizedPaths().length >= 5 * URL_LANGS.length - 5, "five pages in nine languages");
+  assert.ok(localizedPaths().length >= 6 * URL_LANGS.length - 6, "six pages in nine languages");
 });

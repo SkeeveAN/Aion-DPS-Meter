@@ -1,5 +1,5 @@
 import { ARTICLE_DE } from "../../../Web-Frontend/article-data.js";
-import { LOCALIZED_HOME, LOCALIZED_DOWNLOAD, LOCALIZED_FEATURES, type LangText } from "./localizedMeta.js";
+import { LOCALIZED_HOME, LOCALIZED_DOWNLOAD, LOCALIZED_FEATURES, LOCALIZED_ABOUT, type LangText } from "./localizedMeta.js";
 import type { PageMeta } from "./meta.js";
 
 /**
@@ -65,6 +65,7 @@ const TEXTS: Record<string, Record<string, LangText>> = {
   "/": LOCALIZED_HOME,
   "/download": LOCALIZED_DOWNLOAD,
   "/features": LOCALIZED_FEATURES,
+  "/about": LOCALIZED_ABOUT,
   "/aion-2-dps-meter": GUIDE,
   "/how-it-works": HOW_IT_WORKS,
 };

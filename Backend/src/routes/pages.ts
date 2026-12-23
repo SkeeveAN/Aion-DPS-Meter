@@ -37,6 +37,7 @@ import {
   gonePage,
   playerPage,
   privacyPage,
+  aboutPage,
   termsPage,
   type Page,
 } from "../seo/pages.js";
@@ -62,7 +63,7 @@ function requestPath(request: FastifyRequest): string {
 function render(page: Page, ssrPath: string): Rendered {
   // The banner of the home page stays visible while the fragment is hidden (style.css .js [data-ssr]): the largest element of the page needs no script.
   const banner = page.banner ? page.banner(stringsFor(ssrPath) ?? {}).value : "";
-  const app = `<div data-ssr="${ssrPath.replace(/"/g, "&quot;")}">${page.body.value}</div>${banner}`;
+  const app = `${banner}<div data-ssr="${ssrPath.replace(/"/g, "&quot;")}">${page.body.value}</div>`;
   // Under a language address (/de/features) the head says so: language, title, canonical address and hreflang (see seo/lang.ts).
   const meta = localizeMeta(page.meta, ssrPath);
   return { status: page.status, html: renderShell({ head: renderHead(meta), app, lang: meta.htmlLang, preloadBanner: page.banner !== undefined }) };
@@ -126,6 +127,7 @@ export async function pageRoutes(app: FastifyInstance) {
     });
   }
   app.get("/feedback", async (request, reply) => send(reply, render(feedbackPage(), requestPath(request))));
+  app.get("/about", async (request, reply) => send(reply, render(aboutPage(), requestPath(request))));
   app.get("/privacy", async (request, reply) => send(reply, render(privacyPage(), requestPath(request))));
   app.get("/terms", async (request, reply) => send(reply, render(termsPage(), requestPath(request))));
 

@@ -14,8 +14,9 @@ test("the home page carries its banner picture in the HTML, loaded with priority
   assert.match(home, /<img class="home-banner-bgimg is-on" src="\/images\/ui\/banner-bg-1920\.webp"[^>]*fetchpriority="high"/);
   assert.match(home, /<link rel="preload" as="image" href="\/images\/ui\/banner-bg-1920\.webp" fetchpriority="high"/);
   assert.equal(home.match(/<h1[ >]/g)?.length, 1, "exactly one h1");
-  // the fragment of the page (hidden once the app runs) comes first, so the app finds it as the first element of <main>
-  assert.ok(home.indexOf('<div data-ssr="/">') < home.indexOf("data-ssr-banner"));
+  // the banner comes first, the fragment of the page (hidden once the app runs) after it; headings go h1, h2, h3 without a gap
+  assert.ok(home.indexOf("data-ssr-banner") < home.indexOf('<div data-ssr="/">'));
+  assert.ok(!/<h[34]/.test(home.slice(home.indexOf("data-ssr="), home.indexOf("What it does"))) && !/<h4/.test(home), "no heading level is skipped");
   for (const url of ["/features", "/de/features", "/download"]) {
     const page = (await app.inject({ url })).payload;
     assert.ok(!page.includes('rel="preload" as="image"'), `${url} has no banner preload`);

@@ -121,3 +121,42 @@ export const LOCALIZED_FEATURES: Record<string, LangText> = {
     description: "무료 Aion 2 DPS 미터의 모든 기능: 실시간 DPS/HPS, 오버레이, 스킬 상세, 캐릭터 보기, 펫 지도, 이벤트 시간표, 월드 보스 타이머, 네트워크 오버레이.",
   },
 };
+
+export const LOCALIZED_ABOUT: Record<string, LangText> = {
+  de: {
+    title: "Über Aion DPS – Open-Source-Begleit-App für AION 2",
+    description: "Was Aion DPS ist: kostenlose Open-Source-App (MIT) für AION 2 mit Website. Passiver Paketmitschnitt, kein Speicherlesen, Uploads optional, keine Konten.",
+  },
+  fr: {
+    title: "À propos d'Aion DPS – appli open source pour AION 2",
+    description: "Aion DPS : appli et site gratuits, open source (MIT), pour AION 2. Capture passive des paquets, pas de lecture mémoire, envois facultatifs, sans compte.",
+  },
+  es: {
+    title: "Acerca de Aion DPS – App de código abierto para AION 2",
+    description: "Qué es Aion DPS: app y web gratuitas de código abierto (MIT) para AION 2. Captura pasiva de paquetes, sin leer la memoria, subidas opcionales, sin cuentas.",
+  },
+  ru: {
+    title: "Об Aion DPS – приложение с открытым кодом для AION 2",
+    description: "Aion DPS: бесплатное приложение и сайт для AION 2 с открытым кодом (MIT). Пассивный перехват пакетов, без чтения памяти, выгрузка по желанию, без аккаунтов.",
+  },
+  zh: {
+    title: "关于 Aion DPS – AION 2 开源辅助应用",
+    description: "Aion DPS 是什么：面向 AION 2 的免费开源（MIT）辅助应用及网站。被动抓包，不读取游戏内存，上传完全自愿，无需账号。",
+  },
+  "zh-tw": {
+    title: "關於 Aion DPS – AION 2 開源輔助應用程式",
+    description: "Aion DPS 是什麼：針對 AION 2 的免費開源（MIT）輔助應用程式與網站。被動封包擷取，不讀取遊戲記憶體，上傳完全自願，無需帳號。",
+  },
+  pt: {
+    title: "Sobre o Aion DPS – app de código aberto para AION 2",
+    description: "O Aion DPS: app e site gratuitos de código aberto (MIT) para AION 2. Captura passiva de pacotes, sem ler a memória, envios opcionais, sem contas.",
+  },
+  ja: {
+    title: "Aion DPS について – AION 2 用オープンソースアプリ",
+    description: "Aion DPS とは：AION 2 向けの無料オープンソース（MIT）コンパニオンアプリとサイト。パッシブなパケットキャプチャで、メモリは読まず、アップロードは任意、アカウント不要。",
+  },
+  ko: {
+    title: "Aion DPS 소개 – 아이온 2 오픈소스 보조 앱",
+    description: "Aion DPS 소개: 아이온 2용 무료 오픈소스(MIT) 보조 앱과 웹사이트. 패시브 패킷 캡처, 메모리 읽기 없음, 업로드는 선택, 계정 불필요.",
+  },
+};
