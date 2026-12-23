@@ -12,7 +12,10 @@ after(() => app.close());
 test("the home page carries its banner picture in the HTML, loaded with priority, and is the only one that preloads it", async () => {
   const home = (await app.inject({ url: "/" })).payload;
   assert.match(home, /<img class="home-banner-bgimg is-on" src="\/images\/ui\/banner-bg-1920\.webp"[^>]*fetchpriority="high"/);
-  assert.match(home, /<link rel="preload" as="image" href="\/images\/ui\/banner-bg-1920\.webp" fetchpriority="high"/);
+  assert.match(home, /<source media="\(max-width: 560px\)" srcset="\/images\/ui\/banner-bg-640\.webp">/, "phones get the cropped picture");
+  assert.match(home, /<link rel="preload" as="image" href="\/images\/ui\/banner-bg-1920\.webp" media="\(min-width: 561px\)" fetchpriority="high"/);
+  assert.match(home, /<link rel="preload" as="image" href="\/images\/ui\/banner-bg-640\.webp" media="\(max-width: 560px\)" fetchpriority="high"/);
+  assert.ok(!home.includes('rel="modulepreload"'), "the translation modules do not compete with the first paint");
   assert.equal(home.match(/<h1[ >]/g)?.length, 1, "exactly one h1");
   // the banner comes first, the fragment of the page (hidden once the app runs) after it; headings go h1, h2, h3 without a gap
   assert.ok(home.indexOf("data-ssr-banner") < home.indexOf('<div data-ssr="/">'));

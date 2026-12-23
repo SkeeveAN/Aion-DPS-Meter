@@ -111,7 +111,7 @@ const BANNER_NAME: [string, string][] = [["D", "aevas "], ["P", "ower "], ["S", 
 export function homeBanner(strings: Record<string, string>): Raw {
   const s = (key: string) => strings[key] ?? en[key] ?? key;
   return html`<section class="home-banner" data-ssr-banner tabindex="0" aria-roledescription="carousel">
-<div class="home-banner-bg"><img class="home-banner-bgimg is-on" src="/images/ui/banner-bg-1920.webp" alt="" width="1920" height="326" fetchpriority="high" decoding="async"></div>
+<div class="home-banner-bg"><picture><source media="(max-width: 560px)" srcset="/images/ui/banner-bg-640.webp"><img class="home-banner-bgimg is-on" src="/images/ui/banner-bg-1920.webp" alt="" width="1920" height="326" fetchpriority="high" decoding="async"></picture></div>
 <div class="home-banner-stage"></div>
 <div class="home-banner-copy"><h1 class="home-banner-name">${BANNER_NAME.map(([initial, rest]) => html`<span><b>${initial}</b>${rest}</span>`)}</h1><p class="home-banner-tag">${s("home.heroTagline")}</p><p class="home-banner-intro">${s("home.bannerIntro")}</p><a class="home-slide-more" href="/features">${s("home.slideAll")} \u2192</a></div>
 <div class="home-banner-ctas">${BANNER_CTAS.map(([href, icon, title, sub, main]) => html`<a class="home-cta${main ? " home-cta-main" : ""}" href="${href}"><span class="home-cta-ico" aria-hidden="true">${raw(BANNER_SVG(icon, 30))}</span><span class="home-cta-text"><b>${s(title)}</b><small>${s(sub)}</small></span><span class="home-cta-arrow" aria-hidden="true">${raw(BANNER_SVG('<path d="M5 12h14M13 6l6 6-6 6"/>', 22, 2.2))}</span></a>`)}</div>
