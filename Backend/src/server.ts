@@ -20,6 +20,7 @@ import { encounterRoutes } from "./routes/encounters.js";
 import { playerRoutes } from "./routes/players.js";
 import { setupRoutes } from "./routes/setups.js";
 import { buildStatsRoutes } from "./routes/buildStats.js";
+import { classMetaRoutes } from "./routes/classMeta.js";
 import { startBuildStats } from "./buildStats.js";
 import { sqlite } from "./db/client.js";
 import { compareRoutes } from "./routes/compare.js";
@@ -142,6 +143,7 @@ export async function buildServer(role: "main" | "ingest" = "main", onRoute?: (m
   await app.register(playerRoutes);
   await app.register(setupRoutes);
   await app.register(buildStatsRoutes);
+  await app.register(classMetaRoutes);
   await app.register(compareRoutes);
   await app.register(serverRoutes);
   await app.register(serverCatalogRoutes);

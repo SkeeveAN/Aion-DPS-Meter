@@ -32,6 +32,7 @@ const CARDS: Record<string, { title: string[]; sub: string }> = {
   changelog: { title: ["Changelog"], sub: "Every release of the Daevas Power Suite" },
   legions: { title: ["Legions"], sub: "Legion rankings of AION 2" },
   stats: { title: ["Statistics"], sub: "Boss leaderboards and class rankings" },
+  meta: { title: ["Class meta"], sub: "Median iDPS per boss and class, every week" },
   status: { title: ["Server status"], sub: "Is AION 2 online right now?" },
   announcements: { title: ["Announcements"], sub: "The latest news from AION 2" },
   patchnotes: { title: ["Patch notes"], sub: "What changed in AION 2" },
