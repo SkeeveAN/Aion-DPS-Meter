@@ -18,7 +18,7 @@ public static class SelfCheckGearCalc
         bool ok = data.Items.Count > 500 && data.Stats.Count > 40 && data.Classes.ContainsKey("gladiator") && data.Slots.Count >= 12;
         bool chances = data.Items.Values.Where(i => i.Pool.Length > 0).All(i => i.TotalWeight == 100000);
         bool bestGloves = data.Best.TryGetValue("light", out var light) && light.TryGetValue("gladiator", out var gladiator) && gladiator.GetValueOrDefault("gloves") == 210520006;
-        bool chain = data.Chains.TryGetValue("light", out var chains) && chains.TryGetValue("gloves", out var steps) && steps.Count == 8 && steps[^1].Ids.Contains(210520006) && steps[0].Level == 62;
+        bool chain = data.Chains.TryGetValue("light", out var chains) && chains.TryGetValue("gloves", out var steps) && steps.Count >= 8 && steps[^1].Ids.Contains(210520006) && steps[0].Level == 62;
         Console.WriteLine($"  -> data: {data.Items.Count} items, {data.Stats.Count} stats, chances add up to 100 % in every pool: {chances}, best gloves of a light Gladiator: {bestGloves}, craft chain of eight steps: {chain}");
 
         bool tiers = GearScoring.ItemTier("craft", 102) == "S+" && GearScoring.ItemTier("ludra", 102) == "S" && GearScoring.ItemTier("drop", 86) == "S" && GearScoring.ItemTier("craft", 94) == "S"

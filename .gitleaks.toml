@@ -1,0 +1,19 @@
+# gitleaks configuration: the default rules plus an allowlist for what the first scan of the whole history found (345 hits, all false alarms).
+# The game data files hold numbered keys and Korean texts that look like API keys to the generic rule; the two code hits are dummy values of a test and of a sample text.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "game data with numbered keys (generic-api-key false alarms)"
+paths = [
+  '''(?i)^Client/assets/aion2/pets/(pets|regions)\.json$''',
+  '''(?i)^backend/src/data/aion2/(mechanics|worldbosses|bosses)\.json$''',
+]
+
+[[allowlists]]
+description = "dummy values in a test and in a sample overlay address"
+condition = "OR"
+paths = [
+  '''^Backend/src/profile\.test\.ts$''',
+  '''^Client/Ui/ToolRender\.cs$''',
+]
