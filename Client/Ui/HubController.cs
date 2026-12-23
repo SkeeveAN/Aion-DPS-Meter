@@ -1095,6 +1095,12 @@ internal sealed class HubController
                 return attributesTool;
             }
 
+            case "wallet":
+            {
+                var walletPage = new WalletPage(() => _h._liveSource?.Entities as Aion2EntityDirectory);
+                return new ToolPage { Content = walletPage, Cleanup = walletPage.Stop };
+            }
+
             case "gearcalc":
             {
                 var gearPage = new GearCalcPage(() => _h._liveSource?.Entities as Aion2EntityDirectory);
