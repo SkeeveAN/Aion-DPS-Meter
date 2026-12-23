@@ -40,6 +40,7 @@ import { guildRoutes } from "./routes/guilds.js";
 import { devFeatureLayoutRoutes } from "./routes/devFeatureLayout.js";
 import { seoRoutes } from "./routes/seo.js";
 import { notFoundHandler, pageRoutes } from "./routes/pages.js";
+import { URL_LANGS } from "./seo/lang.js";
 import { startReadPool } from "./readPool.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -145,6 +146,10 @@ export async function buildServer(role: "main" | "ingest" = "main") {
   await app.register(devFeatureLayoutRoutes);
   await app.register(seoRoutes);
   await app.register(pageRoutes);
+  // The same pages under a language address (/de/features): the browser shows that language, search engines get a title and hreflang of their own (seo/lang.ts).
+  for (const lang of URL_LANGS) {
+    await app.register(pageRoutes, { prefix: `/${lang.url}` });
+  }
 
   // Assets only - HTML comes from pageRoutes above so it can carry per-page <head> content and
   // stay uncached, while everything here may sit in browser caches for an hour (revalidated via ETag).

@@ -8,6 +8,7 @@ import { bosses, encounters, instances } from "../db/schema.js";
 import { env } from "../env.js";
 import { DEFAULT_GAME, UNASSIGNED_INSTANCE_NAME } from "../constants.js";
 import { cached } from "../seo/cache.js";
+import { localizedPaths } from "../seo/lang.js";
 import { escapeHtml } from "../seo/html.js";
 import { encounterOgImage } from "../seo/ogEncounter.js";
 import { pageOgImage, siteHost } from "../seo/ogPage.js";
@@ -180,6 +181,11 @@ function buildSitemap(): string {
     { path: "/terms" },
     { path: "/feedback" },
   ];
+
+  // The translated pages (/de/features ...): the language versions of the main pages, linked to each other with hreflang in their head.
+  for (const p of localizedPaths()) {
+    urls.push({ path: p, lastmod: release });
+  }
 
   for (const game of [DEFAULT_GAME]) {
     const instanceRows = db

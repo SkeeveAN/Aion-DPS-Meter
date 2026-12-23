@@ -1,3 +1,4 @@
+import { localizeMeta } from "../seo/lang.js";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { renderShell } from "../seo/shell.js";
 import { renderHead } from "../seo/meta.js";
@@ -60,7 +61,9 @@ function requestPath(request: FastifyRequest): string {
 
 function render(page: Page, ssrPath: string): Rendered {
   const app = `<div data-ssr="${ssrPath.replace(/"/g, "&quot;")}">${page.body.value}</div>`;
-  return { status: page.status, html: renderShell({ head: renderHead(page.meta), app }) };
+  // Under a language address (/de/features) the head says so: language, title, canonical address and hreflang (see seo/lang.ts).
+  const meta = localizeMeta(page.meta, ssrPath);
+  return { status: page.status, html: renderShell({ head: renderHead(meta), app, lang: meta.htmlLang }) };
 }
 
 /** og:url and the preview pictures carry the address the page was opened on (the website answers under three);
@@ -101,20 +104,25 @@ export async function pageRoutes(app: FastifyInstance) {
   app.get("/twitch-drops", async (request, reply) => send(reply, render(twitchDropsPage(), requestPath(request))));
   app.get("/legions", async (request, reply) => send(reply, render(guildsPage(), requestPath(request))));
   app.get<{ Params: { slug: string } }>("/legions/:slug", async (request, reply) => sendCached(request, reply, () => guildPage(request.params.slug), gonePage));
-  // The pages were first published as /guilds; those links keep working.
-  app.get("/guilds", async (_request, reply) => reply.redirect("/legions", 301));
-  app.get<{ Params: { slug: string } }>("/guilds/:slug", async (request, reply) => reply.redirect(`/legions/${encodeURIComponent(request.params.slug)}`, 301));
+  // The language copies (/de/...) have no old addresses to keep working.
+  if (!app.prefix) {
+    // The pages were first published as /guilds; those links keep working.
+    app.get("/guilds", async (_request, reply) => reply.redirect("/legions", 301));
+    app.get<{ Params: { slug: string } }>("/guilds/:slug", async (request, reply) => reply.redirect(`/legions/${encodeURIComponent(request.params.slug)}`, 301));
+  }
   app.get("/status", async (request, reply) => send(reply, render(serverStatusPage(), requestPath(request))));
   app.get("/announcements", async (request, reply) => send(reply, render(announcementsPage(), requestPath(request))));
   app.get("/patchnotes", async (request, reply) => send(reply, render(patchnotesPage(), requestPath(request))));
   app.get("/stats", async (request, reply) => send(reply, render(statsPage(), requestPath(request))));
-  // The secret address of the operator statistics: anything else under /p/ is an ordinary 404.
-  app.get<{ Params: { secret: string } }>("/p/:secret", async (request, reply) => {
-    if (!env.STATS_SECRET || request.params.secret !== env.STATS_SECRET) {
-      return sendNotFound(request, reply);
-    }
-    return send(reply, render(privateStatsPage(requestPath(request)), requestPath(request))).header("X-Robots-Tag", "noindex, nofollow").header("Cache-Control", "no-store");
-  });
+  if (!app.prefix) {
+    // The secret address of the operator statistics: anything else under /p/ is an ordinary 404.
+    app.get<{ Params: { secret: string } }>("/p/:secret", async (request, reply) => {
+      if (!env.STATS_SECRET || request.params.secret !== env.STATS_SECRET) {
+        return sendNotFound(request, reply);
+      }
+      return send(reply, render(privateStatsPage(requestPath(request)), requestPath(request))).header("X-Robots-Tag", "noindex, nofollow").header("Cache-Control", "no-store");
+    });
+  }
   app.get("/feedback", async (request, reply) => send(reply, render(feedbackPage(), requestPath(request))));
   app.get("/privacy", async (request, reply) => send(reply, render(privacyPage(), requestPath(request))));
   app.get("/terms", async (request, reply) => send(reply, render(termsPage(), requestPath(request))));
@@ -126,13 +134,16 @@ export async function pageRoutes(app: FastifyInstance) {
     async (request: FastifyRequest, reply: FastifyReply) =>
       handler(DEFAULT_GAME, request, reply);
 
-  // The game segment used to be part of every address (/aion2/bosses/...). Only Aion 2 is served, so
-  // the old links move to the same path without it for good.
-  app.get<{ Params: { "*": string } }>("/aion2", async (request, reply) => reply.redirect("/instances", 301));
-  app.get<{ Params: { "*": string } }>("/aion2/*", async (request, reply) => {
-    const query = request.url.includes("?") ? request.url.slice(request.url.indexOf("?")) : "";
-    return reply.redirect(`/${request.params["*"]}${query}`, 301);
-  });
+  if (!app.prefix) {
+    // The game segment used to be part of every address (/aion2/bosses/...). Only Aion 2 is served, so
+    // the old links move to the same path without it for good.
+    app.get<{ Params: { "*": string } }>("/aion2", async (request, reply) => reply.redirect("/instances", 301));
+    app.get<{ Params: { "*": string } }>("/aion2/*", async (request, reply) => {
+      const query = request.url.includes("?") ? request.url.slice(request.url.indexOf("?")) : "";
+      return reply.redirect(`/${request.params["*"]}${query}`, 301);
+    });
+
+  }
 
   app.get<GameParams>(
     "/instances",

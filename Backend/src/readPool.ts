@@ -11,7 +11,7 @@ const FORWARDED = [
   /^\/api\/instances\/(top|[^/]+\/statistics)$/,
   /^\/api\/stats\/(summary|daily|overview)$/,
   // the pages of the site that are rendered from the database (the shells with a fixed text stay here), the sitemap and the preview pictures
-  /^\/(aion2|instances|worldbosses|bosses|players|legions|guilds|compare|encounters|participants|search)(\/|$)/,
+  /^(\/(de|fr|es|ru|zh|zh-tw|pt|ja|ko))?\/(aion2|instances|worldbosses|bosses|players|legions|guilds|compare|encounters|participants|search)(\/|$)/,
   /^\/(sitemap\.xml|og\/.+)$/,
   /^\/api\/players\/(top|search|(?!nc-)[^/]+|[^/]+\/(bosses|build-compare))$/,
 ];

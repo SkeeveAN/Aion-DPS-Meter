@@ -25,9 +25,48 @@ async function loadLocale(code) {
   }
 }
 
-// A stored choice (dpsmeter.locale, written by the switcher) wins; otherwise the first
+// Language addresses: /de/features is the German version of /features, English has no prefix. The address wins over everything
+// else, so a link to /fr/download opens in French for everybody - and search engines, which send no language, find each version.
+const PREFIX_TO_CODE = { de: "de", fr: "fr", es: "es", ru: "ru", zh: "zh", "zh-tw": "zh-TW", pt: "pt", ja: "ja", ko: "ko" };
+const CODE_TO_PREFIX = Object.fromEntries(Object.entries(PREFIX_TO_CODE).map(([prefix, code]) => [code, prefix]));
+
+function prefixOf(path) {
+  const match = /^\/([a-z]{2}(?:-[a-z]{2})?)(?=[/?#]|$)/.exec(path);
+  return match && PREFIX_TO_CODE[match[1]] ? match[1] : "";
+}
+
+/** "/de/features?x=1" -> "/features?x=1"; an address without a language prefix stays as it is. */
+export function stripLangPrefix(path) {
+  const prefix = prefixOf(path);
+  if (!prefix) {
+    return path;
+  }
+  const rest = path.slice(prefix.length + 1);
+  return rest === "" || /^[?#]/.test(rest) ? `/${rest}` : rest;
+}
+
+let urlPrefix = prefixOf(location.pathname);
+
+/** The address of a page in the language of the address the visitor is on ("/features" -> "/de/features"). */
+export function withLangPrefix(path) {
+  const bare = stripLangPrefix(path);
+  if (!urlPrefix) {
+    return bare;
+  }
+  return bare.startsWith("/?") || bare.startsWith("/#") || bare === "/" ? `/${urlPrefix}${bare.slice(1)}` : `/${urlPrefix}${bare}`;
+}
+
+/** The visitor picked a language in the switcher: from now on addresses carry that language (none for English). */
+export function setLangPrefix(code) {
+  urlPrefix = CODE_TO_PREFIX[code] ?? "";
+}
+
+// The language of the address wins; then a stored choice (dpsmeter.locale, written by the switcher); otherwise the first
 // supported language from the browser's preference list; otherwise English.
 function detectLocale() {
+  if (urlPrefix) {
+    return PREFIX_TO_CODE[urlPrefix];
+  }
   try {
     const stored = localStorage.getItem("dpsmeter.locale");
     if (stored && SUPPORTED_CODES.includes(stored)) {

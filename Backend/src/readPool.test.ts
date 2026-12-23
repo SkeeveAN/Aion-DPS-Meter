@@ -46,6 +46,8 @@ test("only the heavy pure-read routes go to a read thread", () => {
   assert.ok(isForwarded("/api/guilds") && isForwarded("/api/bosses/5/leaderboard?mode=10") && isForwarded("/api/players/top?limit=3") && isForwarded("/api/players/12") && isForwarded("/worldbosses/verteron/statistics"));
   assert.ok(!isForwarded("/api/servers") && !isForwarded("/api/players/nc-search?q=a") && !isForwarded("/api/players/12/portrait") && !isForwarded("/api/uploads"));
   assert.ok(isForwarded("/instances/krao-cave/statistics") && isForwarded("/players/aahz-kaisinel") && isForwarded("/sitemap.xml") && !isForwarded("/status") && !isForwarded("/p/secret") && !isForwarded("/announcements"));
+  // the language copies of the pages (/de/bosses/...) go to the read threads like the English ones, the fixed pages (/de/features) stay
+  assert.ok(isForwarded("/de/bosses/eternal-ludra") && isForwarded("/zh-tw/instances/x/statistics?mode=1") && isForwarded("/ja/legions") && !isForwarded("/de/features") && !isForwarded("/xx/bosses/a"));
 });
 
 test("a read thread answers like the main thread, a route outside the list stays in the main thread", async () => {

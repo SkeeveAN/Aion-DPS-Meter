@@ -22,10 +22,13 @@ function template(): string {
  * the SEO markers is what a crawler sees on "/" and what the client shows before JS runs. Pages that
  * know more (a boss, an instance) swap that block and drop a pre-rendered fragment into <main>.
  */
-export function renderShell(options: { head?: string; app?: string } = {}): string {
+export function renderShell(options: { head?: string; app?: string; lang?: string } = {}): string {
   let html = template();
   if (options.head !== undefined) {
     html = html.replace(HEAD_BLOCK, options.head);
+  }
+  if (options.lang) {
+    html = html.replace('<html lang="en">', `<html lang="${options.lang}">`);
   }
   if (options.app !== undefined) {
     html = html.replace(APP_MARKER, options.app);

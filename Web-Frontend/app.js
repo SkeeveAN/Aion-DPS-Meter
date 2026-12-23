@@ -1,4 +1,4 @@
-import { LOCALES, getLocale, setLocale, t, formatNumber, formatDate, translateGameName, intlTag } from "./i18n.js";
+import { LOCALES, getLocale, setLocale, setLangPrefix, stripLangPrefix, withLangPrefix, t, formatNumber, formatDate, translateGameName, intlTag } from "./i18n.js";
 import { smallPhoto, INSTANCE_IMAGES, INSTANCE_FOCUS, BOSS_IMAGES, BOSS_CARDS, INSTANCE_MIN_LEVEL, INSTANCE_FACTS, SERVER_NAMES, splitConquest } from "./game-data.js";
 import { initThemeSwitcher } from "./theme.js";
 import { BOSS_CARDS_V2 } from "./game-data-v2.js";
@@ -28,6 +28,17 @@ const breadcrumb = document.getElementById("breadcrumb");
 // now; the segment stays so every shared link keeps working).
 const APP_SECTIONS = ["download", "features", "aion-2-dps-meter", "how-it-works", "changelog", "twitch-drops", "stats", "status", "announcements", "patchnotes", "legions", "guilds", "feedback", "privacy", "terms", "instances", "worldbosses", "bosses", "players", "encounters", "participants", "compare", "search"];
 const DEFAULT_GAME = "aion2";
+// The address without its language prefix (/de/features -> /features): what the router and the navigation compare against.
+const appPathname = () => stripLangPrefix(location.pathname);
+// The server gives a translated page its own title in the language of the address (see Backend seo/lang.ts, marked by its hreflang links).
+// The first draw of such a page keeps it, so what a search engine reads after rendering is the same text it got from the server; after that
+// (a click, the language switcher) the page sets its own titles again.
+let keepServerTitle = false;
+function setTitle(text) {
+  if (!keepServerTitle) {
+    document.title = text;
+  }
+}
 let currentGame = DEFAULT_GAME;
 
 // Links shared before the URL change (#/bosses/12, #/download, …) still land where they used to:
@@ -208,7 +219,7 @@ function setBreadcrumb(parts) {
   // makes it the right tab title / bookmark label / Discord preview text.
   const last = parts[parts.length - 1];
   const text = typeof last === "string" ? last : last?.textContent;
-  document.title = text ? `${text} – ${SITE_TITLE}` : HOME_TITLE;
+  setTitle(text ? `${text} – ${SITE_TITLE}` : HOME_TITLE);
 }
 
 /** Root crumbs every game-scoped page shares: start page › this game's instance list. */
@@ -221,6 +232,7 @@ function gameCrumbs() {
 // matches the current address, the "Loading…" placeholder is skipped so the page doesn't flash
 // empty before the full interactive version replaces it.
 let hydrating = app.firstElementChild?.dataset?.ssr === location.pathname + location.search;
+keepServerTitle = hydrating && stripLangPrefix(location.pathname) !== location.pathname && !!document.querySelector("link[rel=alternate][hreflang]");
 
 function showLoading(text) {
   if (!hydrating) {
@@ -238,6 +250,11 @@ function setupLanguageSwitcher() {
   select.value = getLocale();
   select.addEventListener("change", async () => {
     await setLocale(select.value);
+    // The address carries the language: /features becomes /de/features (English has none), as the links of the page do.
+    setLangPrefix(select.value);
+    keepServerTitle = false;
+    history.replaceState(history.state, "", withLangPrefix(location.pathname) + location.search + location.hash);
+    localizeAnchors(document);
     applyStaticTranslations();
     initThemeSwitcher(t);
     drawSiteMaintenance();
@@ -248,7 +265,7 @@ function setupLanguageSwitcher() {
 // The tab of the current page gets .active (the footer-less main navigation in index.html).
 const NAV_PAGES = { "nav-features": "/features", "nav-guilds": "/legions", "nav-stats": "/stats", "nav-twitch-drops": "/twitch-drops", "nav-status": "/status", "nav-announcements": "/announcements", "nav-patchnotes": "/patchnotes" };
 function markActiveNav() {
-  const path = location.pathname.replace(/\/+$/, "") || "/";
+  const path = appPathname().replace(/\/+$/, "") || "/";
   for (const [id, base] of Object.entries(NAV_PAGES)) {
     const link = document.getElementById(id);
     const on = path === base || path.startsWith(`${base}/`);
@@ -441,7 +458,7 @@ function mountHomeSlider(hero, parts, bannerWin) {
 
 async function renderHome() {
   setBreadcrumb([]);
-  document.title = HOME_TITLE;
+  setTitle(HOME_TITLE);
   showLoading(t("loading.instances"));
 
   // Slim banner = the Features hero (same look as the tour's scenes): it points at the three entry areas (Features, Instances, World Bosses)
@@ -688,7 +705,7 @@ function scrollToHash() {
 
 function renderLegalPage(prefix, titleKey, introKey) {
   setBreadcrumb([link(t("breadcrumb.home"), "/"), t(titleKey)]);
-  document.title = `${t(titleKey)} – ${SITE_TITLE}`;
+  setTitle(`${t(titleKey)} – ${SITE_TITLE}`);
   const sections = [];
   for (let i = 1; ; i++) {
     const headingKey = `legal.${prefix}Section${i}Heading`;
@@ -708,7 +725,7 @@ function renderLegalPage(prefix, titleKey, introKey) {
 /** "Problem / Improvement" form: POSTs to /api/feedback, which opens a GitHub issue. */
 function renderFeedback() {
   setBreadcrumb([link(t("breadcrumb.home"), "/"), t("feedback.title")]);
-  document.title = `${t("feedback.title")} – ${SITE_TITLE}`;
+  setTitle(`${t("feedback.title")} – ${SITE_TITLE}`);
 
   const field = (labelKey, control, hintKey, tag = "label") =>
     el(tag, { className: "feedback-field" }, [
@@ -850,7 +867,7 @@ async function renderArticle() {
     if (translated) ARTICLE_TEXT = { ...ARTICLE, ...translated };
   }
   setBreadcrumb([link(t("breadcrumb.home"), "/"), t("footer.howItWorks")]);
-  document.title = `${ARTICLE_TEXT.title} – ${SITE_TITLE}`;
+  setTitle(`${ARTICLE_TEXT.title} – ${SITE_TITLE}`);
   const inline = (text) => articleSegments(text).map((s) => (s.href ? link(s.text, s.href) : s.bold ? el("strong", { textContent: s.text }) : document.createTextNode(s.text)));
   const block = ([type, value]) => {
     if (type === "h2") return el("h2", { textContent: value });
@@ -873,7 +890,7 @@ async function renderArticle() {
 // guide-data.js, the same data the server writes into the page for crawlers.
 function renderGuide() {
   setBreadcrumb([link(t("breadcrumb.home"), "/"), t("guide.breadcrumb")]);
-  document.title = `${t("guide.title")} – ${SITE_TITLE}`;
+  setTitle(`${t("guide.title")} – ${SITE_TITLE}`);
   const cellText = (value) => (value.startsWith("$") ? t(`guide.c.${value.slice(1)}`) : value);
   const cellClass = (value) => (value === "$yes" ? "guide-yes" : value === "$no" ? "guide-no" : value === "$na" ? "guide-na" : "");
   const list = (keys, prefix) => el("ul", { className: "guide-list" }, keys.map((k) => el("li", { textContent: t(`${prefix}.${k}`) })));
@@ -1026,7 +1043,7 @@ let featuresCleanup = null;
 
 function renderFeatures() {
   setBreadcrumb([link(t("breadcrumb.home"), "/"), t("breadcrumb.features")]);
-  document.title = `${t("features.title")} – ${SITE_TITLE}`;
+  setTitle(`${t("features.title")} – ${SITE_TITLE}`);
   const scenes = FEATURE_BLOCKS.map((block, index) =>
     el("section", {
       id: `feature-${block.id}`,
@@ -1801,7 +1818,7 @@ async function renderStatus() {
   };
   await draw();
   statusTimer = setInterval(() => {
-    if (location.pathname !== "/status") {
+    if (appPathname() !== "/status") {
       clearInterval(statusTimer);
       statusTimer = null;
       return;
@@ -5712,7 +5729,7 @@ async function renderPlayerProfile(playerId, attempt = 0) {
     [profile?.level ? `${t("guild.level")} ${profile.level}` : "", profile?.className ?? "", profile?.faction ? `(${profile.faction})` : ""].filter(Boolean).join(" "),
     data.player.serverName ? serverLabel(data.player.serverName) : "",
   ].filter(Boolean);
-  document.title = titleFacts.length > 0 ? `${data.player.name} – ${titleFacts.join(", ")} – ${SITE_TITLE}` : document.title;
+  setTitle(titleFacts.length > 0 ? `${data.player.name} – ${titleFacts.join(", ")} – ${SITE_TITLE}` : document.title);
   const tabs = [["runs", t("profile.tabRuns"), data.history.length, () => renderRunsTab(data.history, data.party, data.player.id)]];
   if (profile?.gear.length > 0) {
     tabs.push(["equipment", t("profile.tabEquipment"), profile.gear.filter((g) => g.slotName !== "Arcana").length, () => renderEquipmentTab(profile)]);
@@ -6388,6 +6405,8 @@ function renderNotFound() {
 }
 
 function navigate(path, { replace = false } = {}) {
+  keepServerTitle = false;
+  path = withLangPrefix(path);
   if (replace) {
     history.replaceState(null, "", path);
   } else {
@@ -6401,6 +6420,7 @@ function navigate(path, { replace = false } = {}) {
 const SERVER_PATHS = ["/download/latest"];
 
 function isAppPath(pathname) {
+  pathname = stripLangPrefix(pathname);
   if (SERVER_PATHS.includes(pathname.replace(/\/+$/, ""))) {
     return false;
   }
@@ -6415,10 +6435,10 @@ async function route() {
   }
   markActiveNav();
   // Old links such as /instances#nightmare move to the real address of that category.
-  if (location.pathname.replace(/\/+$/, "") === "/instances" && INSTANCE_TAB_ORDER.includes(location.hash.replace("#", ""))) {
-    history.replaceState(null, "", `/instances/${location.hash.replace("#", "")}`);
+  if (appPathname().replace(/\/+$/, "") === "/instances" && INSTANCE_TAB_ORDER.includes(location.hash.replace("#", ""))) {
+    history.replaceState(null, "", withLangPrefix(`/instances/${location.hash.replace("#", "")}`));
   }
-  const path = location.pathname.replace(/\/+$/, "") || "/";
+  const path = appPathname().replace(/\/+$/, "") || "/";
   const params = new URLSearchParams(location.search);
   const segments = path.split("/").filter(Boolean);
 
@@ -6449,7 +6469,7 @@ async function route() {
     section = "terms";
   } else if (segments[0] === "aion2") {
     // Old address with the game segment: same page without it.
-    location.replace(`/${segments.slice(1).join("/") || "instances"}${location.search}${location.hash}`);
+    location.replace(withLangPrefix(`/${segments.slice(1).join("/") || "instances"}`) + location.search + location.hash);
     return;
   } else if (APP_SECTIONS.includes(segments[0])) {
     section = segments[0];
@@ -6535,6 +6555,39 @@ async function route() {
   app.appendChild(buildSiteFooter());
 }
 
+// Every link of the page carries the language of the address (/de/features), however it was built: the static header and footer, the
+// pages drawn by the code and anything added later. Crawlers follow these links, and so a language version leads to its own pages.
+function localizeAnchor(a) {
+  const href = a.getAttribute("href");
+  if (!href || !href.startsWith("/") || href.startsWith("//")) {
+    return;
+  }
+  const bare = stripLangPrefix(href);
+  if (!isAppPath(bare.split(/[?#]/)[0])) {
+    return;
+  }
+  const next = withLangPrefix(bare);
+  if (next !== href) {
+    a.setAttribute("href", next);
+  }
+}
+function localizeAnchors(root) {
+  if (root.matches?.("a[href]")) {
+    localizeAnchor(root);
+  }
+  root.querySelectorAll("a[href^='/']").forEach(localizeAnchor);
+}
+new MutationObserver((records) => {
+  for (const record of records) {
+    for (const node of record.addedNodes) {
+      if (node.nodeType === 1) {
+        localizeAnchors(node);
+      }
+    }
+  }
+}).observe(document.body, { childList: true, subtree: true });
+localizeAnchors(document);
+
 // Internal links navigate in place (History API) instead of reloading; anything else - external
 // links, modifier-clicks for a new tab, downloads, static files - keeps the browser's default.
 document.addEventListener("click", (e) => {
@@ -6591,7 +6644,10 @@ async function refreshSiteMaintenance() {
 setInterval(() => void refreshSiteMaintenance(), 60_000);
 void refreshSiteMaintenance();
 
-window.addEventListener("popstate", route);
+window.addEventListener("popstate", () => {
+  keepServerTitle = false;
+  route();
+});
 setupLanguageSwitcher();
 initThemeSwitcher(t);
 setupNavToggle();

@@ -4,6 +4,8 @@ import { escapeHtml } from "./html.js";
 export const SITE_NAME = "Aion DPS";
 // ?v= busts Discord/Slack/etc link-preview caches, which key on the exact image URL and otherwise
 // keep showing a stale image indefinitely. Bump it whenever og/default.png changes.
+/** Languages of the website (BCP 47), the same in every structured-data block. */
+const SITE_LANGUAGES = ["en", "de", "fr", "es", "ru", "zh-CN", "zh-TW", "pt-BR", "ja", "ko"];
 export const DEFAULT_OG_IMAGE = "/og/default.png?v=20261018f";
 
 export interface PageMeta {
@@ -21,6 +23,11 @@ export interface PageMeta {
   twitterCard?: "summary" | "summary_large_image";
   ogType?: "website" | "article" | "profile";
   jsonLd?: object[];
+  /** Language versions of this page (hreflang + path), set by seo/lang.ts for the translated pages. */
+  alternates?: { hreflang: string; path: string }[];
+  /** Language of the page under a language address (the locale code of Web-Frontend/locales). */
+  htmlLang?: string;
+  ogLocale?: string;
 }
 
 /** Everything between the SEO:HEAD markers of Web-Frontend/index.html - see seo/shell.ts. */
@@ -31,13 +38,14 @@ export function renderHead(meta: PageMeta): string {
     `<title>${escapeHtml(meta.title)}</title>`,
     `<meta name="description" content="${escapeHtml(meta.description)}" />`,
     `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
+    ...(meta.alternates ?? []).map((a) => `<link rel="alternate" hreflang="${a.hreflang}" href="${escapeHtml(env.BASE_URL + a.path)}" />`),
     meta.noindex ? `<meta name="robots" content="noindex, follow" />` : "",
     `<meta property="og:type" content="${meta.ogType ?? "website"}" />`,
     `<meta property="og:site_name" content="${SITE_NAME}" />`,
     `<meta property="og:title" content="${escapeHtml(meta.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
     `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
-    `<meta property="og:locale" content="en_US" />`,
+    `<meta property="og:locale" content="${meta.ogLocale ?? "en_US"}" />`,
     `<meta property="og:image" content="${escapeHtml(image)}" />`,
     meta.ogImageSize ? `<meta property="og:image:width" content="${meta.ogImageSize.width}" />` : "",
     meta.ogImageSize ? `<meta property="og:image:height" content="${meta.ogImageSize.height}" />` : "",
@@ -101,7 +109,7 @@ export function softwareApplicationJsonLd(): object {
     isAccessibleForFree: true,
     isAccessoryOrSupplementTo: { "@type": "VideoGame", name: "AION 2", publisher: { "@type": "Organization", name: "NCSOFT" } },
     license: "https://opensource.org/licenses/MIT",
-    inLanguage: ["en", "de", "fr", "es", "ru", "zh", "zh-TW", "pt-BR", "ja", "ko"],
+    inLanguage: SITE_LANGUAGES,
     featureList: [
       "Live combat stats (DPS and HPS) for every player in a group or raid",
       "Per-target iDPS, PvE/PvP split and wipe tracking",
@@ -138,8 +146,7 @@ export function websiteJsonLd(): object {
     "@type": "WebSite",
     name: SITE_NAME,
     url: env.BASE_URL + "/",
-    inLanguage: ["en", "de", "fr", "es", "ru", "zh", "zh-TW", "pt", "ja", "ko"],
-    potentialAction: { "@type": "SearchAction", target: env.BASE_URL + "/search?q={search_term_string}", "query-input": "required name=search_term_string" },
+    inLanguage: SITE_LANGUAGES,
   };
 }
 
