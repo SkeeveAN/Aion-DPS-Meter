@@ -203,6 +203,13 @@
      "Client"
     ],
     "date": "2026-12-23"
+   },
+   {
+    "text": "Deploy takes a lock against a second deploy and goes back to the previous version when the new backend does not answer after the restart; push alarms (ntfy) for certificates, disk and the Litestream mirror on the server; the backup alarm of the VM sends a push too",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-23"
    }
   ]
  },
