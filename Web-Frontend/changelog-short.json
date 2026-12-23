@@ -1300,5 +1300,13 @@
  "Statistics of a dungeon or world boss: the gear numbers are read once for all its bosses instead of six queries per boss (about three times faster, same figures: 9 pages compared byte for byte)": {
   "en": "Dungeon and world boss statistics load about three times faster",
   "de": "Instanz- und Weltboss-Statistiken laden etwa dreimal schneller"
+ },
+ "Game data of the 23 December patch read again from the client files: 40 new items (draconic craft gear, Outer Abyss potions and bombs), 102 more craft recipes, changed skill texts, item names follow the client text (French and Spanish gauntlets renamed); gear calculator rebuilt; layout tool works with the new SemaAlter path": {
+  "en": "Game data of the 23 December patch: 40 new items, 102 new craft recipes, updated skill texts and item names",
+  "de": "Spieldaten des Patches vom 23. Dezember: 40 neue Gegenstände, 102 neue Rezepte, aktualisierte Skill-Texte und Gegenstandsnamen"
+ },
+ "Nest des Toten Dramatha is listed: Conquest (Normal) and Conquest Hard with their bosses (Nasium, Nayatman, Durvati and the side monsters), the boss ids of every mode read from the client (Normal 2310xxx, Hard 23001xx); the client knows the new ids; the unreleased Easy mode and the challenge levels stay hidden": {
+  "en": "New expedition Dying Dramata's Nest (Conquest and Hard) with its bosses",
+  "de": "Neue Expedition Nest des Toten Dramatha (Eroberung und Schwer) mit ihren Bossen"
  }
 }

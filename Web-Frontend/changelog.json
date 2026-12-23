@@ -52,6 +52,24 @@
      "Backend"
     ],
     "date": "2026-12-23"
+   },
+   {
+    "text": "Game data of the 23 December patch read again from the client files: 40 new items (draconic craft gear, Outer Abyss potions and bombs), 102 more craft recipes, changed skill texts, item names follow the client text (French and Spanish gauntlets renamed); gear calculator rebuilt; layout tool works with the new SemaAlter path",
+    "areas": [
+     "Client",
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-23"
+   },
+   {
+    "text": "Nest des Toten Dramatha is listed: Conquest (Normal) and Conquest Hard with their bosses (Nasium, Nayatman, Durvati and the side monsters), the boss ids of every mode read from the client (Normal 2310xxx, Hard 23001xx); the client knows the new ids; the unreleased Easy mode and the challenge levels stay hidden",
+    "areas": [
+     "Client",
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-23"
    }
   ]
  },
