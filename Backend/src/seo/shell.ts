@@ -11,6 +11,8 @@ const INDEX_PATH = path.join(WEB_ROOT, "index.html");
 export const assetVersion = assetVersioner(WEB_ROOT);
 
 const BANNER_IMAGE = "/images/ui/banner-bg-1920.webp";
+// The same picture cropped to its middle 640 px for phones (the banner shows only the middle there): half the bytes before the first paint.
+const BANNER_IMAGE_PHONE = "/images/ui/banner-bg-640.webp";
 const HEAD_BLOCK = /<!--SEO:HEAD-->[\s\S]*?<!--\/SEO:HEAD-->/;
 const APP_MARKER = "<!--SEO:APP-->";
 
@@ -42,7 +44,9 @@ export function renderShell(options: { head?: string; app?: string; lang?: strin
   }
   // The banner picture is asked for early only where it is shown: on the home page.
   if (options.preloadBanner) {
-    html = html.replace("</head>", `  <link rel="preload" as="image" href="${BANNER_IMAGE}" fetchpriority="high" />\n</head>`);
+    // The page is already readable from the HTML: the translation module (34 kB) must not compete with the style sheet and the banner picture before the first paint.
+    html = html.replace(/ *<link rel="modulepreload" href="\/(?:i18n|locales\/en)\.js(?:\?v=\w+)?" \/>\n/g, "");
+    html = html.replace("</head>", `  <link rel="preload" as="image" href="${BANNER_IMAGE_PHONE}" media="(max-width: 560px)" fetchpriority="high" />\n  <link rel="preload" as="image" href="${BANNER_IMAGE}" media="(min-width: 561px)" fetchpriority="high" />\n</head>`);
   }
   // Preview server for the v2 pictures: the page starts with them switched on (see V2 in Web-Frontend/app.js).
   if (process.env.V2_PREVIEW === "1") html = html.replace("</head>", "<script>window.__V2 = true;</script></head>");
