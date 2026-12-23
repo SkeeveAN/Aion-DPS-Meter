@@ -1,5 +1,19 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-23",
+  "items": [
+   {
+    "text": "Every page has an address per language (/de/features, /fr/download, /ja ...): the language is in the address, so search engines find the German, French, Spanish, Russian, Chinese, Portuguese, Japanese and Korean versions; the five main pages (home, features, download, guide, how it works) carry their own title and description in each language and are linked to each other with hreflang and listed in the sitemap, every other page shows the language but keeps the English address as canonical; the language switcher changes the address; the website's structured data names the same languages everywhere and no longer offers a search box that robots.txt blocks",
+    "areas": [
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-23"
+   }
+  ]
+ },
+ {
   "version": "2.13.10",
   "date": "2026-12-23",
   "items": [
