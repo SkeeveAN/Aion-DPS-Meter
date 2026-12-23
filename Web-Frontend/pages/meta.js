@@ -127,6 +127,7 @@ export async function renderMetaBoss(slug, params = new URLSearchParams()) {
           head([t("meta.colClass"), t("meta.colN"), t("meta.colMedian"), t("meta.colTop"), t("meta.colChange")]),
           el("tbody", {}, rows),
         ]);
+  const mixed = data.mode === null && data.modes.length > 1 ? el("p", { className: "meta-note", textContent: t("meta.mixedSteps") }) : null;
   const summary = rows.length === 0 ? null : el("p", { className: "meta-note", textContent: t("meta.summary", { fights: formatNumber(data.fights), rows: formatNumber(data.rows) }) });
-  app.replaceChildren(title, sub, links, weekHeading(data.week, data.currentWeek), weekNav(data, path, mode), ...(modeChips ? [modeChips] : []), ...(summary ? [summary] : []), body, method());
+  app.replaceChildren(title, sub, links, weekHeading(data.week, data.currentWeek), weekNav(data, path, mode), ...(modeChips ? [modeChips] : []), ...(summary ? [summary] : []), ...(mixed ? [mixed] : []), body, method());
 }

@@ -1330,4 +1330,5 @@ export default {
   "meta.openStats": "此首领的统计",
   "meta.openMeta": "此首领每周职业环境",
   "meta.fromStats": "每周职业环境",
+  "meta.mixedSteps": "这里所有难度阶段合并计算，因此逐周的变化可能来自各阶段占比的不同。要做同类比较，请选择单一阶段。",
 };

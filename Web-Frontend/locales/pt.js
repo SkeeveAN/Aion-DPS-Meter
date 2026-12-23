@@ -1330,4 +1330,5 @@ export default {
   "meta.openStats": "Estatísticas deste chefe",
   "meta.openMeta": "Meta semanal das classes deste chefe",
   "meta.fromStats": "Meta semanal das classes",
+  "meta.mixedSteps": "Aqui todas as etapas de dificuldade são contadas juntas, então uma mudança de uma semana para outra pode vir de outra mistura de etapas. Escolha uma etapa para comparar o que é comparável.",
 };

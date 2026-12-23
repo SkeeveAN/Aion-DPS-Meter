@@ -1330,4 +1330,5 @@ export default {
   "meta.openStats": "このボスの統計",
   "meta.openMeta": "このボスの週次クラスメタ",
   "meta.fromStats": "週次クラスメタ",
+  "meta.mixedSteps": "ここではすべての難易度段階を合算しているため、週ごとの変化は段階の構成の違いによるものかもしれません。同条件で比べるには段階を1つ選んでください。",
 };

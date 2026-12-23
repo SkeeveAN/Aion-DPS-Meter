@@ -1330,4 +1330,5 @@ export default {
   "meta.openStats": "此首領的統計",
   "meta.openMeta": "此首領每週職業環境",
   "meta.fromStats": "每週職業環境",
+  "meta.mixedSteps": "這裡所有難度階段合併計算，因此逐週的變化可能來自各階段占比的不同。要做同類比較，請選擇單一階段。",
 };

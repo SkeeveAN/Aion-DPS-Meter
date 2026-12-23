@@ -1330,4 +1330,5 @@ export default {
   "meta.openStats": "이 보스의 통계",
   "meta.openMeta": "이 보스의 주간 클래스 메타",
   "meta.fromStats": "주간 클래스 메타",
+  "meta.mixedSteps": "여기서는 모든 난이도 단계를 합산하므로 주별 변화는 단계 구성의 차이에서 올 수 있습니다. 같은 조건으로 비교하려면 단계를 하나 선택하세요.",
 };

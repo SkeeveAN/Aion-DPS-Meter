@@ -1330,4 +1330,5 @@ export default {
   "meta.openStats": "Statistik dieses Bosses",
   "meta.openMeta": "Wöchentliche Klassen-Meta dieses Bosses",
   "meta.fromStats": "Wöchentliche Klassen-Meta",
+  "meta.mixedSteps": "Hier zählen alle Schwierigkeitsstufen zusammen; eine Veränderung von Woche zu Woche kann also von einer anderen Mischung der Stufen kommen. Für einen gleichartigen Vergleich eine Stufe wählen.",
 };

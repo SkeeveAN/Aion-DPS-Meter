@@ -1330,4 +1330,5 @@ export default {
   "meta.openStats": "Statistics of this boss",
   "meta.openMeta": "Weekly class meta of this boss",
   "meta.fromStats": "Weekly class meta",
+  "meta.mixedSteps": "All difficulty steps are counted together here, so a change from week to week can come from a different mix of steps. Pick one step for a like-for-like view.",
 };

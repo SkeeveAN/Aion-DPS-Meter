@@ -1330,4 +1330,5 @@ export default {
   "meta.openStats": "Statistiques de ce boss",
   "meta.openMeta": "Méta hebdomadaire des classes de ce boss",
   "meta.fromStats": "Méta hebdomadaire des classes",
+  "meta.mixedSteps": "Tous les paliers de difficulté sont comptés ensemble ici : une évolution d'une semaine à l'autre peut donc venir d'un autre mélange de paliers. Choisissez un palier pour comparer ce qui est comparable.",
 };
