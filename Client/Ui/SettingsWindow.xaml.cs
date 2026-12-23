@@ -915,7 +915,10 @@ public partial class SettingsWindow : Window
         _settings.HotkeyAllOverlays = (string?)HotkeyAllOverlaysBox.Tag ?? "";
         _settings.HotkeyDesigner = (string?)HotkeyDesignerBox.Tag ?? "";
         ReadCombatPage(_settings);
-        _settings.AudioDeviceId = Chosen(AudioDeviceCombo, "");
+        if (AudioDeviceCombo.IsEnabled) // the list still being read: the saved device stays as it is
+        {
+            _settings.AudioDeviceId = Chosen(AudioDeviceCombo, "");
+        }
         _settings.ShowNetworkOverlay = ShowNetworkOverlayBox.IsChecked ?? false;
         _settings.ShowLootOverlay = ShowLootOverlayBox.IsChecked ?? false;
         _settings.LootOverlayLocked = !(LootOverlayLockedBox.IsChecked ?? false);
@@ -1452,14 +1455,17 @@ public partial class SettingsWindow : Window
         FillChoice(CombatCastFilterCombo, new[] { ("all", loc["Settings.Combat.Filter.All"]), ("area", loc["Settings.Combat.Filter.Area"]), ("you", loc["Settings.Combat.Filter.You"]) }, settings.CombatCastFilter);
         FillChoice(CombatMaxCastsCombo, new[] { ("1", "1"), ("2", "2"), ("3", "3") }, Math.Clamp(settings.CombatMaxCasts, 1, 3).ToString());
         InitSpeech(settings);
-        InitAudioDevices(settings);
+        _ = CrashLog.GuardAsync("InitAudioDevices", () => InitAudioDevices(settings));
     }
 
     /// <summary>The audio output choice: the Windows default first, then the devices the system has; a saved device that is not connected now stays listed.</summary>
-    private void InitAudioDevices(MeterSettings settings)
+    private async Task InitAudioDevices(MeterSettings settings)
     {
         var loc = LocalizationManager.Instance;
-        var devices = AudioOutput.Devices().Select(d => (d.Id, d.Name)).ToList();
+        // until Windows has answered the box shows only the default and is not usable (the window never waits for the list)
+        FillChoice(AudioDeviceCombo, new[] { ("", loc["Settings.Audio.DeviceDefault"]) }, "");
+        AudioDeviceCombo.IsEnabled = false;
+        var devices = (await AudioOutput.DevicesAsync()).Select(d => (d.Id, d.Name)).ToList();
         if (settings.AudioDeviceId.Length > 0 && devices.All(d => d.Id != settings.AudioDeviceId))
         {
             devices.Add((settings.AudioDeviceId, loc["Settings.Audio.DeviceMissing"]));
@@ -1467,17 +1473,32 @@ public partial class SettingsWindow : Window
 
         devices.Insert(0, ("", loc["Settings.Audio.DeviceDefault"]));
         FillChoice(AudioDeviceCombo, devices, settings.AudioDeviceId);
+        AudioDeviceCombo.IsEnabled = true;
         // the sample buttons of the voice pages (ToolConfigs) read AudioOutput.DeviceId: follow the choice at once, not only after saving
-        AudioDeviceCombo.SelectionChanged += (_, _) => AudioOutput.DeviceId = Chosen(AudioDeviceCombo, "");
+        if (!_audioChoiceHooked)
+        {
+            _audioChoiceHooked = true;
+            AudioDeviceCombo.SelectionChanged += (_, _) =>
+            {
+                if (AudioDeviceCombo.IsEnabled) // not while the list is being read anew
+                {
+                    AudioOutput.DeviceId = Chosen(AudioDeviceCombo, "");
+                }
+            };
+        }
     }
+
+    private bool _audioChoiceHooked;
 
     /// <summary>"Restart audio": all players stop and are dropped, the device list is read anew (a headset plugged in later, the Windows default changed) and the
     /// device chosen stays if it is there, else the Windows default; a short chime on the result shows where it plays now.</summary>
-    private void OnAudioResetClicked(object sender, RoutedEventArgs e)
+    private async void OnAudioResetClicked(object sender, RoutedEventArgs e) => await CrashLog.GuardAsync("OnAudioResetClicked", () => OnAudioResetClickedCore());
+
+    private async Task OnAudioResetClickedCore()
     {
         string wanted = Chosen(AudioDeviceCombo, "");
         AudioOutput.Reset();
-        InitAudioDevices(new MeterSettings { AudioDeviceId = wanted });
+        await InitAudioDevices(new MeterSettings { AudioDeviceId = wanted });
         AudioOutput.DeviceId = Chosen(AudioDeviceCombo, "");
         var loc = LocalizationManager.Instance;
         AudioResetButton.Content = loc["Settings.Audio.ResetDone"];
