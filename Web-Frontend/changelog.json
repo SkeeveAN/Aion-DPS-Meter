@@ -210,6 +210,107 @@
      "Backend"
     ],
     "date": "2026-12-23"
+   },
+   {
+    "text": "Personal bests per boss: profile route with best iDPS, most damage, class median and top tenth (needs 10 players)",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-23"
+   },
+   {
+    "text": "Class meta: weekly median and top-tenth iDPS per boss and class with the run count, API, read threads, SEO shells",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-23"
+   },
+   {
+    "text": "Class meta page: week digest and boss view in the app, 10 languages, links from the statistics pages",
+    "areas": [
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-23"
+   },
+   {
+    "text": "Planner: static class data, plan code and rules with tests",
+    "areas": [
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-23"
+   },
+   {
+    "text": "Website: phone layout no longer scrolls sideways on legion, encounter, status, search and boss statistics pages",
+    "areas": [
+     "Website"
+    ],
+    "date": "2026-12-23"
+   },
+   {
+    "text": "Web smoke test also opens status, search and boss statistics",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-23"
+   },
+   {
+    "text": "Web smoke test: status and search have no h1 yet, data pages via WEB_SMOKE_EXTRA",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-23"
+   },
+   {
+    "text": "Home page: phones get a cropped 25 kB banner picture and no translation preload before the first paint",
+    "areas": [
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-23"
+   },
+   {
+    "text": "Add the Kinah/AP ledger engine: delta per character, source rules, shop/decompose/redraw tables",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-23"
+   },
+   {
+    "text": "Ledger: history tables, thinning, worker pump fed by the live decoder only",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-23"
+   },
+   {
+    "text": "Ledger: page model, self check (own console mode aion2-wallet-selftest)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-23"
+   },
+   {
+    "text": "Personal bests tab on the player page: cards per boss and step with class comparison, trace and ten languages",
+    "areas": [
+     "Website"
+    ],
+    "date": "2026-12-23"
+   },
+   {
+    "text": "Class meta: all 10 languages, note on mixed difficulty steps, localized /meta title for hreflang",
+    "areas": [
+     "Website"
+    ],
+    "date": "2026-12-23"
+   },
+   {
+    "text": "Add the Kinah & Abyss Points page to the Character tab (chips, tiles, chart, sums, events) with texts in 10 languages",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-23"
    }
   ]
  },
