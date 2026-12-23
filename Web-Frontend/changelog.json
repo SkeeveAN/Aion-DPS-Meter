@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.14.0",
   "date": "2026-12-23",
   "items": [
    {
@@ -294,6 +294,14 @@
     "text": "Best fights: recordings read before the page existed are read once more in the background for their boss fights",
     "areas": [
      "Client"
+    ],
+    "date": "2026-12-23"
+   },
+   {
+    "text": "Kinah and Abyss Points page, best fights page, Large Hidden Cube removed from the map",
+    "areas": [
+     "Client",
+     "Website"
     ],
     "date": "2026-12-23"
    }
