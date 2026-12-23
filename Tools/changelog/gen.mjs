@@ -44,7 +44,7 @@ const raw = git("log", "--reverse", "--name-only", `--format=${SEP}%H%x09%ad%x09
 const commits = raw.split(SEP).filter(Boolean).map((block) => {
   const [head, ...files] = block.split("\n");
   const [hash, date, iso, ...s] = head.split("\t");
-  return { hash, date, iso, subject: s.join("\t"), files: files.filter(Boolean) };
+  return { hash, date, iso, subject: s.join("\t").replace(/\s*Co-Authored-By:.*$/i, ""), files: files.filter(Boolean) };
 });
 
 // The project file moved over time: AionSniffer.csproj -> AionDPS.csproj -> Client/AionDPS.csproj.
