@@ -1953,5 +1953,6 @@
   "NGINX notes: HSTS one year, no Feature-Policy, new asset cache headers": "NGINX-Notizen: HSTS ein Jahr, kein Feature-Policy, neue Cache-Header für Dateien",
   "Client asset copy of the title table brought in line with the backend (event titles)": "Client: die Asset-Kopie der Titel-Tabelle an das Backend angeglichen (Event-Titel)",
   "Changelog generator drops a trailing Co-Authored-By line from a commit subject (three old entries carried it)": "Changelog-Generator: eine angehängte Co-Authored-By-Zeile am Ende einer Commit-Betreffzeile wird weggelassen (drei alte Einträge trugen sie)",
-  "CI: gitleaks allowlist for the game-data false alarms (the whole history has no real secret), the gear selftest accepts a craft chain of eight steps or more (Season 2 added a ninth)": "CI: gitleaks-Ausnahmeliste für die Fehlalarme der Spieldaten (die ganze Historie enthält kein echtes Geheimnis); der Gear-Selbsttest akzeptiert eine Herstell-Kette ab acht Stufen (Season 2 brachte eine neunte)"
+  "CI: gitleaks allowlist for the game-data false alarms (the whole history has no real secret), the gear selftest accepts a craft chain of eight steps or more (Season 2 added a ninth)": "CI: gitleaks-Ausnahmeliste für die Fehlalarme der Spieldaten (die ganze Historie enthält kein echtes Geheimnis); der Gear-Selbsttest akzeptiert eine Herstell-Kette ab acht Stufen (Season 2 brachte eine neunte)",
+  "Bump semver from 7.8.5 to 7.8.6 in /Backend": "semver im Backend von 7.8.5 auf 7.8.6 angehoben (Dependabot)"
 }
