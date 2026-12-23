@@ -1227,7 +1227,7 @@ a.star-link:hover {
 }
 
 /* Wide boss banners (1920x272): their own proportions, no zoom into the taller hero. */
-.instance-hero--banner { height: auto; aspect-ratio: 1920 / 272; min-height: 150px; }
+.instance-hero--banner { height: auto; aspect-ratio: 1920 / 272; min-height: 150px; width: 100%; box-sizing: border-box; /* else the min-height makes the width 1059 px through the aspect ratio */ }
 
 .instance-hero-photo {
   position: absolute;
@@ -1470,7 +1470,7 @@ h3 .icon-label {
 
 @media (max-width: 720px) {
   .encounter-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -3447,7 +3447,7 @@ button.cmp-mem { cursor: pointer; }
 .guild-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--color-text-muted); font-size: .9rem; padding-bottom: 14px; }
 .guild-legend span { display: inline-flex; gap: 6px; align-items: center; }
 .guild-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-.guild-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
+.guild-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 18px; }
 .guild-card { display: grid; gap: 12px; align-content: start; padding: 16px 18px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); color: var(--color-text); text-decoration: none; }
 .guild-card:hover { border-color: var(--color-primary); }
 .guild-card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -5269,7 +5269,7 @@ img.home-banner-bgimg{width:100%;height:100%;object-fit:cover;object-position:ce
 
 .nc-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
   gap: 12px;
 }
 
@@ -5418,3 +5418,21 @@ img.home-banner-bgimg{width:100%;height:100%;object-fit:cover;object-position:ce
 /* Touch and pointer targets of at least 24x24 px (WCAG 2.5.8): small text links get their size from padding that the negative margin takes back out
    of the layout, so nothing moves - only the area that reacts to a click grows. */
 .lb-names a, .lb-score small a, .lb-card-head .lb-open, .breadcrumb a, .home-footer-legal a, .instance-hero-subtitle { padding-block: 5px; margin-block: -5px; }
+
+/* Phones: wide tables scroll inside their own box instead of widening the page; a faint edge shadow shows that there is more. */
+@media (max-width: 720px) {
+  .guild-table { --sh-bg: var(--color-background); }
+  .class-grid-3 .ranked-table.compact, .boxplot-table .ranked-table, .skill-table { --sh-bg: var(--color-surface); }
+  .guild-table, .class-grid-3 .ranked-table.compact, .boxplot-table .ranked-table, .skill-table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    background:
+      linear-gradient(to right, var(--sh-bg) 30%, transparent) left center / 24px 100% no-repeat local,
+      linear-gradient(to left, var(--sh-bg) 30%, transparent) right center / 24px 100% no-repeat local,
+      linear-gradient(to right, rgba(0, 0, 0, 0.45), transparent) left center / 10px 100% no-repeat scroll,
+      linear-gradient(to left, rgba(0, 0, 0, 0.45), transparent) right center / 10px 100% no-repeat scroll;
+  }
+  .sv-cols { grid-template-columns: minmax(0, 1fr) !important; }
+  .sv-sub { white-space: normal; flex-wrap: wrap; height: auto; min-height: 20px; }
+}
