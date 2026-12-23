@@ -9,7 +9,8 @@ Google ankommt. Nach jeder Änderung mit `nginx -t` prüfen und mit `curl -I` na
 
 - Kanonischer Host ist `https://aiondps.com` (ohne `www`). `http://` → `https://` und
   `www.aiondps.com` → `aiondps.com` jeweils per **301**.
-- HSTS: `add_header Strict-Transport-Security "max-age=31536000" always;`
+- HSTS (in `includes/headers.conf` und `headers_with_index.conf`): `add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;`
+  Die Zeile `add_header Feature-Policy ...` gibt es nicht mehr (ungültiger Header, nur `Permissions-Policy` bleibt).
 - Prüfen: `curl -I http://aiondps.com/`, `curl -I https://www.aiondps.com/` → jeweils `301`
   mit `Location: https://aiondps.com/...`.
 
@@ -43,8 +44,8 @@ Google ankommt. Nach jeder Änderung mit `nginx -t` prüfen und mit `curl -I` na
 ## Kompression / Caching
 
 - `gzip on; gzip_types text/html text/css application/javascript application/json application/xml;`
-- Cache-Header setzt das Backend selbst (`no-cache` für HTML-Shells, `max-age=3600` + ETag für
-  Assets, `max-age=600` für `sitemap.xml`) - nichts überschreiben.
+- Cache-Header setzt das Backend selbst (`no-cache` für HTML-Shells, JS/CSS mit `?v=<Hash>` als
+  `public, max-age=31536000, immutable`, Bilder `max-age=604800`, `max-age=600` für `sitemap.xml`) - nichts überschreiben.
 
 ## Backend-`.env` auf dem Server
 
