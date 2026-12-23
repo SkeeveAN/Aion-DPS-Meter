@@ -1951,6 +1951,7 @@ header .wordmark {
 
 /* Pill tabs directly under the strip. */
 .pf-tabs {
+  position: relative;
   display: flex;
   gap: 6px;
   padding: 8px 12px;
@@ -1960,6 +1961,19 @@ header .wordmark {
   border-radius: 0 0 var(--radius-card) var(--radius-card);
   box-shadow: var(--shadow-card);
   overflow-x: auto;
+}
+/* More tabs hidden at an edge (set by watchTabBar in pages/profile.js): that edge fades out. */
+.pf-tabs.pf-more-end {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+}
+.pf-tabs.pf-more-start {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+}
+.pf-tabs.pf-more-start.pf-more-end {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent);
 }
 .pf-tabs button {
   flex: 1 1 0;

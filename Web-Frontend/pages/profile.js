@@ -1003,6 +1003,27 @@ export function renderBoardSummary(profile) {
 }
 
 
+// The tab bar scrolls sideways on a narrow screen: the edge where more tabs are hidden fades out (class pf-more-start /
+// pf-more-end), and the active tab is scrolled into view when it is picked.
+function watchTabBar(bar) {
+  const update = () => {
+    bar.classList.toggle("pf-more-start", bar.scrollLeft > 4);
+    bar.classList.toggle("pf-more-end", bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4);
+  };
+  bar.addEventListener("scroll", update, { passive: true });
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(update).observe(bar);
+  }
+  requestAnimationFrame(update);
+}
+
+function revealTab(bar, button) {
+  if (!bar || bar.scrollWidth <= bar.clientWidth) {
+    return;
+  }
+  bar.scrollLeft = Math.max(0, button.offsetLeft - (bar.clientWidth - button.offsetWidth) / 2);
+}
+
 export function renderTitleChips(profile) {
   if (!(profile?.titles?.length > 0)) {
     return null;
@@ -1632,6 +1653,7 @@ export async function renderPlayerProfile(playerId, attempt = 0) {
 
   const scrollY = window.scrollY;
   const panel = el("div", { className: "pf-panel" });
+  const tabBar = tabs.length > 1 ? el("div", { className: "pf-tabs", role: "tablist" }) : null;
   const buttons = tabs.map(([id, label, count]) =>
     el("button", { type: "button", role: "tab", textContent: label }, [el("small", { textContent: String(count) })]),
   );
@@ -1640,6 +1662,7 @@ export async function renderPlayerProfile(playerId, attempt = 0) {
   const show = (index, picked = true) => {
     buttons.forEach((b, i) => b.setAttribute("aria-selected", String(i === index)));
     panel.replaceChildren(tabs[index][3]());
+    revealTab(tabBar, buttons[index]);
     if (picked) {
       history.replaceState(history.state, "", `${location.pathname}${location.search}#${tabs[index][0]}`);
     }
@@ -1654,7 +1677,7 @@ export async function renderPlayerProfile(playerId, attempt = 0) {
   const fetching = !profile && !character?.attributes && data.history.length === 0;
   app.replaceChildren(
     ...(fetching ? [el("p", { className: "pf-fetching", textContent: t("profile.fetching") })] : []),
-    el("div", { className: "pf-hero" }, [strip, tabs.length > 1 ? el("div", { className: "pf-tabs", role: "tablist" }, buttons) : null].filter((x) => x != null)),
+    el("div", { className: "pf-hero" }, [strip, tabBar ? (tabBar.append(...buttons), watchTabBar(tabBar), tabBar) : null].filter((x) => x != null)),
     ...(data.history.length > 0 ? [compareButton(t("compare.ctaPlayers"), compareLink("/compare/players", { a: data.player.id }))] : []),
     panel,
     ...(source ? [source, el("p", { className: "profile-source", textContent: t("profile.note") })] : []),
