@@ -15,7 +15,7 @@ import { siteStatsRoutes } from "./routes/siteStats.js";
 import { guildRoutes, warmGuildList } from "./routes/guilds.js";
 import { notFoundHandler, pageRoutes } from "./routes/pages.js";
 import { seoRoutes } from "./routes/seo.js";
-import { clearPageCache } from "./seo/cache.js";
+import { dropPageCache } from "./seo/cache.js";
 
 const port = parentPort!;
 const app = Fastify({ logger: false, trustProxy: true });
@@ -35,7 +35,8 @@ await app.ready();
 
 port.on("message", async (msg: { type: "get"; id: number; url: string; headers: Record<string, string>; ip: string } | { type: "clear" }) => {
   if (msg.type === "clear") {
-    clearPageCache();
+    // The main thread keeps the old answers and asks for new ones: here nothing old may be given (dropped, not just marked).
+    dropPageCache();
     return;
   }
   try {

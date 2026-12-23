@@ -7,6 +7,7 @@ const { linkPlayerGuild } = await import("./guilds.js");
 const { guildRoutes } = await import("./routes/guilds.js");
 const { startReadPool, isForwarded } = await import("./readPool.js");
 const { players, servers } = await import("./db/schema.js");
+const { clearPageCache } = await import("./seo/cache.js");
 const { default: Fastify } = await import("fastify");
 
 const serverId = Number(db.insert(servers).values({ fingerprint: "aion2:kaisinel", displayName: "Europe - Kaisinel" }).run().lastInsertRowid);
@@ -42,7 +43,7 @@ const ready = async (): Promise<void> => {
 };
 
 test("only the heavy pure-read routes go to a read thread", () => {
-  assert.ok(isForwarded("/api/guilds") && isForwarded("/api/bosses/5/leaderboard?mode=10") && isForwarded("/api/players/top?limit=3") && isForwarded("/api/players/12"));
+  assert.ok(isForwarded("/api/guilds") && isForwarded("/api/bosses/5/leaderboard?mode=10") && isForwarded("/api/players/top?limit=3") && isForwarded("/api/players/12") && isForwarded("/worldbosses/verteron/statistics"));
   assert.ok(!isForwarded("/api/servers") && !isForwarded("/api/players/nc-search?q=a") && !isForwarded("/api/players/12/portrait") && !isForwarded("/api/uploads"));
   assert.ok(isForwarded("/instances/krao-cave/statistics") && isForwarded("/players/aahz-kaisinel") && isForwarded("/sitemap.xml") && !isForwarded("/status") && !isForwarded("/p/secret") && !isForwarded("/announcements"));
 });
@@ -58,4 +59,8 @@ test("a read thread answers like the main thread, a route outside the list stays
   assert.deepEqual(JSON.parse(viaThread.payload), JSON.parse(first.payload));
   assert.equal((await app.inject({ url: "/api/servers" })).headers["x-read-thread"], undefined);
   assert.equal((await app.inject({ url: "/api/guilds", headers: { "if-none-match": String(viaThread.headers.etag) } })).statusCode, 304);
+  // The answer is kept: given at once, also after an upload (it is then renewed in the background).
+  assert.equal((await app.inject({ url: "/api/guilds", headers: { "accept-encoding": "identity" } })).headers["x-read-thread"], "kept");
+  clearPageCache();
+  assert.equal((await app.inject({ url: "/api/guilds", headers: { "accept-encoding": "identity" } })).headers["x-read-thread"], "kept");
 });
