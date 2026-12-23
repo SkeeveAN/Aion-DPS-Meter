@@ -356,7 +356,7 @@
 },
 "2300154": {
 "name": "Broodkeeper Nayatman",
-"instance": "Dying Dramata's Nest"
+"instance": "Dying Dramata's Nest (Conquest, Hard)"
 },
 "2300508": {
 "name": "Broodkeeper Nayatman",
@@ -364,51 +364,11 @@
 },
 "2310508": {
 "name": "Broodkeeper Nayatman",
-"instance": "Dying Dramata's Nest"
-},
-"2320508": {
-"name": "Broodkeeper Nayatman",
-"instance": "Dying Dramata's Nest"
-},
-"2321508": {
-"name": "Broodkeeper Nayatman",
-"instance": "Dying Dramata's Nest"
-},
-"2322508": {
-"name": "Broodkeeper Nayatman",
-"instance": "Dying Dramata's Nest"
-},
-"2323508": {
-"name": "Broodkeeper Nayatman",
-"instance": "Dying Dramata's Nest"
-},
-"2324508": {
-"name": "Broodkeeper Nayatman",
-"instance": "Dying Dramata's Nest"
-},
-"2325508": {
-"name": "Broodkeeper Nayatman",
-"instance": "Dying Dramata's Nest"
-},
-"2326508": {
-"name": "Broodkeeper Nayatman",
-"instance": "Dying Dramata's Nest"
-},
-"2327508": {
-"name": "Broodkeeper Nayatman",
-"instance": "Dying Dramata's Nest"
-},
-"2328508": {
-"name": "Broodkeeper Nayatman",
-"instance": "Dying Dramata's Nest"
-},
-"2329508": {
-"name": "Broodkeeper Nayatman",
-"instance": "Dying Dramata's Nest"
+"instance": "Dying Dramata's Nest (Conquest)"
 },
 "2300155": {
 "name": "Decaying Durvati",
-"instance": "Dying Dramata's Nest"
+"instance": "Dying Dramata's Nest (Conquest, Hard)"
 },
 "2300509": {
 "name": "Decaying Durvati",
@@ -416,47 +376,7 @@
 },
 "2310509": {
 "name": "Decaying Durvati",
-"instance": "Dying Dramata's Nest"
-},
-"2320509": {
-"name": "Decaying Durvati",
-"instance": "Dying Dramata's Nest"
-},
-"2321509": {
-"name": "Decaying Durvati",
-"instance": "Dying Dramata's Nest"
-},
-"2322509": {
-"name": "Decaying Durvati",
-"instance": "Dying Dramata's Nest"
-},
-"2323509": {
-"name": "Decaying Durvati",
-"instance": "Dying Dramata's Nest"
-},
-"2324509": {
-"name": "Decaying Durvati",
-"instance": "Dying Dramata's Nest"
-},
-"2325509": {
-"name": "Decaying Durvati",
-"instance": "Dying Dramata's Nest"
-},
-"2326509": {
-"name": "Decaying Durvati",
-"instance": "Dying Dramata's Nest"
-},
-"2327509": {
-"name": "Decaying Durvati",
-"instance": "Dying Dramata's Nest"
-},
-"2328509": {
-"name": "Decaying Durvati",
-"instance": "Dying Dramata's Nest"
-},
-"2329509": {
-"name": "Decaying Durvati",
-"instance": "Dying Dramata's Nest"
+"instance": "Dying Dramata's Nest (Conquest)"
 },
 "2300502": {
 "name": "Decaying Durvati (Specimen)",
@@ -472,139 +392,19 @@
 },
 "2310502": {
 "name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
+"instance": "Dying Dramata's Nest (Conquest)"
 },
 "2310515": {
 "name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
+"instance": "Dying Dramata's Nest (Conquest)"
 },
 "2310517": {
 "name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2320502": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2320515": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2320517": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2321502": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2321515": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2321517": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2322502": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2322515": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2322517": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2323502": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2323515": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2323517": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2324502": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2324515": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2324517": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2325502": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2325515": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2325517": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2326502": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2326515": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2326517": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2327502": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2327515": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2327517": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2328502": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2328515": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2328517": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2329502": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2329515": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
-},
-"2329517": {
-"name": "Decaying Durvati (Specimen)",
-"instance": "Dying Dramata's Nest"
+"instance": "Dying Dramata's Nest (Conquest)"
 },
 "2300162": {
 "name": "Durvati's Poison Fluid",
-"instance": "Dying Dramata's Nest"
+"instance": "Dying Dramata's Nest (Conquest, Hard)"
 },
 "2300519": {
 "name": "Durvati's Poison Fluid",
@@ -612,11 +412,11 @@
 },
 "2310519": {
 "name": "Durvati's Poison Fluid",
-"instance": "Dying Dramata's Nest"
+"instance": "Dying Dramata's Nest (Conquest)"
 },
 "2300153": {
 "name": "Manager Nasium",
-"instance": "Dying Dramata's Nest"
+"instance": "Dying Dramata's Nest (Conquest, Hard)"
 },
 "2300507": {
 "name": "Manager Nasium",
@@ -624,47 +424,7 @@
 },
 "2310507": {
 "name": "Manager Nasium",
-"instance": "Dying Dramata's Nest"
-},
-"2320507": {
-"name": "Manager Nasium",
-"instance": "Dying Dramata's Nest"
-},
-"2321507": {
-"name": "Manager Nasium",
-"instance": "Dying Dramata's Nest"
-},
-"2322507": {
-"name": "Manager Nasium",
-"instance": "Dying Dramata's Nest"
-},
-"2323507": {
-"name": "Manager Nasium",
-"instance": "Dying Dramata's Nest"
-},
-"2324507": {
-"name": "Manager Nasium",
-"instance": "Dying Dramata's Nest"
-},
-"2325507": {
-"name": "Manager Nasium",
-"instance": "Dying Dramata's Nest"
-},
-"2326507": {
-"name": "Manager Nasium",
-"instance": "Dying Dramata's Nest"
-},
-"2327507": {
-"name": "Manager Nasium",
-"instance": "Dying Dramata's Nest"
-},
-"2328507": {
-"name": "Manager Nasium",
-"instance": "Dying Dramata's Nest"
-},
-"2329507": {
-"name": "Manager Nasium",
-"instance": "Dying Dramata's Nest"
+"instance": "Dying Dramata's Nest (Conquest)"
 },
 "2702564": {
 "name": "Mutated Malgerre",

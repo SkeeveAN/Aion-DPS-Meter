@@ -3478,6 +3478,244 @@
       "action": "",
       "detail": "",
       "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/broodkeeper-nayatman:conquest",
+      "key": "floating-orbs",
+      "sortOrder": 0,
+      "trigger": {
+        "type": "phase",
+        "label": ""
+      },
+      "severity": "mechanic",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/broodkeeper-nayatman:conquest",
+      "key": "spears",
+      "sortOrder": 1,
+      "trigger": {
+        "type": "phase",
+        "label": ""
+      },
+      "severity": "wipe_avoidable",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/broodkeeper-nayatman:conquest",
+      "key": "link",
+      "sortOrder": 2,
+      "trigger": {
+        "type": "phase",
+        "label": ""
+      },
+      "severity": "wipe_avoidable",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/broodkeeper-nayatman:hard",
+      "key": "floating-orbs",
+      "sortOrder": 0,
+      "trigger": {
+        "type": "phase",
+        "label": ""
+      },
+      "severity": "mechanic",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/broodkeeper-nayatman:hard",
+      "key": "spears",
+      "sortOrder": 1,
+      "trigger": {
+        "type": "phase",
+        "label": ""
+      },
+      "severity": "wipe_avoidable",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/broodkeeper-nayatman:hard",
+      "key": "link",
+      "sortOrder": 2,
+      "trigger": {
+        "type": "phase",
+        "label": ""
+      },
+      "severity": "wipe_avoidable",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/decaying-durvati:conquest",
+      "key": "stay-behind",
+      "sortOrder": 0,
+      "trigger": {
+        "type": "phase",
+        "label": ""
+      },
+      "severity": "mechanic",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/decaying-durvati:conquest",
+      "key": "slam-wave",
+      "sortOrder": 1,
+      "trigger": {
+        "type": "phase",
+        "label": ""
+      },
+      "severity": "wipe_avoidable",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/decaying-durvati:conquest",
+      "key": "eggs-poison",
+      "sortOrder": 2,
+      "trigger": {
+        "type": "phase",
+        "label": ""
+      },
+      "severity": "wipe_avoidable",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/decaying-durvati:conquest",
+      "key": "pillar-jump",
+      "sortOrder": 3,
+      "trigger": {
+        "type": "hp",
+        "pct": 60,
+        "label": ""
+      },
+      "severity": "wipe",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/decaying-durvati:conquest",
+      "key": "egg-hatch",
+      "sortOrder": 4,
+      "trigger": {
+        "type": "hp",
+        "pct": 30,
+        "label": ""
+      },
+      "severity": "wipe_avoidable",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/decaying-durvati:hard",
+      "key": "stay-behind",
+      "sortOrder": 0,
+      "trigger": {
+        "type": "phase",
+        "label": ""
+      },
+      "severity": "mechanic",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/decaying-durvati:hard",
+      "key": "slam-wave",
+      "sortOrder": 1,
+      "trigger": {
+        "type": "phase",
+        "label": ""
+      },
+      "severity": "wipe_avoidable",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/decaying-durvati:hard",
+      "key": "eggs-poison",
+      "sortOrder": 2,
+      "trigger": {
+        "type": "phase",
+        "label": ""
+      },
+      "severity": "wipe_avoidable",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/decaying-durvati:hard",
+      "key": "pillar-jump",
+      "sortOrder": 3,
+      "trigger": {
+        "type": "hp",
+        "pct": 60,
+        "label": ""
+      },
+      "severity": "wipe",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/decaying-durvati:hard",
+      "key": "egg-hatch",
+      "sortOrder": 4,
+      "trigger": {
+        "type": "hp",
+        "pct": 30,
+        "label": ""
+      },
+      "severity": "wipe_avoidable",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/manager-nasium:conquest",
+      "key": "blades",
+      "sortOrder": 0,
+      "trigger": {
+        "type": "phase",
+        "label": ""
+      },
+      "severity": "wipe_avoidable",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
+    },
+    {
+      "bossKey": "DDN/manager-nasium:hard",
+      "key": "blades",
+      "sortOrder": 0,
+      "trigger": {
+        "type": "phase",
+        "label": ""
+      },
+      "severity": "wipe_avoidable",
+      "action": "",
+      "detail": "",
+      "positionSheet": null
     }
   ]
 }

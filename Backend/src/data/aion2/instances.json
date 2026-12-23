@@ -52,7 +52,66 @@
       },
       "category": "expedition",
       "sortOrder": 7,
-      "hidden": true
+      "hidden": true,
+      "variant": "explore",
+      "modes": {
+        "explore": {
+          "minLevel": 45,
+          "players": "1-5",
+          "combatPower": 180000
+        }
+      }
+    },
+    {
+      "key": "DDN:conquest",
+      "slug": "dying-dramatas-nest-conquest",
+      "name": {
+        "en": "Dying Dramata's Nest (Conquest)",
+        "ko": "죽은 드라마타의 둥지 (정복)",
+        "zh": "死亡德拉瑪塔巢穴 (征服)",
+        "de": "Nest des Toten Dramatha (Eroberung)",
+        "es": "Nido del Dramata Muerto (Conquista)",
+        "fr": "Nid du Dramata Mort (Conquête)",
+        "ja": "死んだドラマタの巣 (征服)",
+        "pt": "Ninho de Dramata Morto (Conquista)",
+        "ru": "Гнездо мертвой драматы (Завоевание)"
+      },
+      "category": "expedition",
+      "sortOrder": 207,
+      "modes": {
+        "conquest": {
+          "minLevel": 45,
+          "players": "1-5",
+          "combatPower": 180000
+        }
+      },
+      "variant": "conquest",
+      "hidden": false
+    },
+    {
+      "key": "DDN:hard",
+      "slug": "dying-dramatas-nest-conquest-hard",
+      "name": {
+        "en": "Dying Dramata's Nest (Conquest, Hard)",
+        "ko": "죽은 드라마타의 둥지 (정복, 어려움)",
+        "de": "Nest des Toten Dramatha (Eroberung, Schwer)",
+        "es": "Nido del Dramata Muerto (Conquista, Difícil)",
+        "fr": "Nid du Dramata Mort (Conquête, Difficile)",
+        "ja": "死んだドラマタの巣 (征服, 難しい)",
+        "pt": "Ninho de Dramata Morto (Conquista, Difícil)",
+        "ru": "Гнездо мертвой драматы (Завоевание, Сложный)"
+      },
+      "category": "expedition",
+      "sortOrder": 307,
+      "modes": {
+        "advanced": {
+          "minLevel": 45,
+          "players": "1-5",
+          "combatPower": 220000
+        }
+      },
+      "variant": "advanced",
+      "hidden": false
     },
     {
       "key": "FT",

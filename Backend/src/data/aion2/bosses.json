@@ -499,21 +499,53 @@
         "ru": "Наятман инкубации"
       },
       "npcIds": [
-        2300154,
-        2300508,
-        2310508,
-        2320508,
-        2321508,
-        2322508,
-        2323508,
-        2324508,
-        2325508,
-        2326508,
-        2327508,
-        2328508,
-        2329508
+        2300508
       ],
-      "level": 74,
+      "level": 72,
+      "internalName": "M_PD_DDN_Hard_BeritraD_01_V01_001",
+      "hasMechanics": true
+    },
+    {
+      "key": "DDN/broodkeeper-nayatman:conquest",
+      "instanceKey": "DDN:conquest",
+      "slug": "broodkeeper-nayatman-conquest",
+      "name": {
+        "en": "Broodkeeper Nayatman",
+        "ko": "부화의 나야트만",
+        "zh": "孵化那亞特曼",
+        "de": "Brutpflegerin Nayatman",
+        "es": "Incubador Nayatman",
+        "fr": "Nayatman d'éclosion",
+        "ja": "孵化のナヤトマン",
+        "pt": "Nayatman da Eclosão",
+        "ru": "Наятман инкубации"
+      },
+      "npcIds": [
+        2310508
+      ],
+      "level": 72,
+      "internalName": "M_PD_DDN_Hard_BeritraD_01_V01_001",
+      "hasMechanics": true
+    },
+    {
+      "key": "DDN/broodkeeper-nayatman:hard",
+      "instanceKey": "DDN:hard",
+      "slug": "broodkeeper-nayatman-hard",
+      "name": {
+        "en": "Broodkeeper Nayatman",
+        "ko": "부화의 나야트만",
+        "zh": "孵化那亞特曼",
+        "de": "Brutpflegerin Nayatman",
+        "es": "Incubador Nayatman",
+        "fr": "Nayatman d'éclosion",
+        "ja": "孵化のナヤトマン",
+        "pt": "Nayatman da Eclosão",
+        "ru": "Наятман инкубации"
+      },
+      "npcIds": [
+        2300154
+      ],
+      "level": 78,
       "internalName": "M_PD_DDN_Hard_BeritraD_01_V01_001",
       "hasMechanics": true
     },
@@ -533,21 +565,53 @@
         "ru": "Гнилой Дурбати"
       },
       "npcIds": [
-        2300155,
-        2300509,
-        2310509,
-        2320509,
-        2321509,
-        2322509,
-        2323509,
-        2324509,
-        2325509,
-        2326509,
-        2327509,
-        2328509,
-        2329509
+        2300509
       ],
-      "level": 74,
+      "level": 72,
+      "internalName": "M_PD_DDN_Hard_Durbati_01",
+      "hasMechanics": true
+    },
+    {
+      "key": "DDN/decaying-durvati:conquest",
+      "instanceKey": "DDN:conquest",
+      "slug": "decaying-durvati-conquest",
+      "name": {
+        "en": "Decaying Durvati",
+        "ko": "부패한 두르바티",
+        "zh": "腐敗的杜勒巴提",
+        "de": "Korrumpierte Durvati",
+        "es": "Durvati podrido",
+        "fr": "Durvati décomposée",
+        "ja": "腐敗したドゥルバティ",
+        "pt": "Durvati Putrefata",
+        "ru": "Гнилой Дурбати"
+      },
+      "npcIds": [
+        2310509
+      ],
+      "level": 72,
+      "internalName": "M_PD_DDN_Hard_Durbati_01",
+      "hasMechanics": true
+    },
+    {
+      "key": "DDN/decaying-durvati:hard",
+      "instanceKey": "DDN:hard",
+      "slug": "decaying-durvati-hard",
+      "name": {
+        "en": "Decaying Durvati",
+        "ko": "부패한 두르바티",
+        "zh": "腐敗的杜勒巴提",
+        "de": "Korrumpierte Durvati",
+        "es": "Durvati podrido",
+        "fr": "Durvati décomposée",
+        "ja": "腐敗したドゥルバティ",
+        "pt": "Durvati Putrefata",
+        "ru": "Гнилой Дурбати"
+      },
+      "npcIds": [
+        2300155
+      ],
+      "level": 78,
       "internalName": "M_PD_DDN_Hard_Durbati_01",
       "hasMechanics": true
     },
@@ -569,42 +633,33 @@
       "npcIds": [
         2300502,
         2300515,
-        2300517,
+        2300517
+      ],
+      "level": 72,
+      "internalName": "M_PD_DDN_Easy_Durbati_01_006_1",
+      "hasMechanics": false
+    },
+    {
+      "key": "DDN/decaying-durvati-specimen:conquest",
+      "instanceKey": "DDN:conquest",
+      "slug": "decaying-durvati-specimen-conquest",
+      "name": {
+        "en": "Decaying Durvati (Specimen)",
+        "ko": "부패한 두르바티 (표본)",
+        "zh": "腐敗的杜勒巴提(樣本)",
+        "de": "Korrumpierte Durvati (Exemplar)",
+        "es": "Durvati podrido (espécimen)",
+        "fr": "Décomposé Durvati (spécimen)",
+        "ja": "腐敗したドゥルバティ(見本)",
+        "pt": "Durvati Putrefata (Amostra)",
+        "ru": "Гнилой Дурбати (образец)"
+      },
+      "npcIds": [
         2310502,
         2310515,
-        2310517,
-        2320502,
-        2320515,
-        2320517,
-        2321502,
-        2321515,
-        2321517,
-        2322502,
-        2322515,
-        2322517,
-        2323502,
-        2323515,
-        2323517,
-        2324502,
-        2324515,
-        2324517,
-        2325502,
-        2325515,
-        2325517,
-        2326502,
-        2326515,
-        2326517,
-        2327502,
-        2327515,
-        2327517,
-        2328502,
-        2328515,
-        2328517,
-        2329502,
-        2329515,
-        2329517
+        2310517
       ],
-      "level": 65,
+      "level": 72,
       "internalName": "M_PD_DDN_Easy_Durbati_01_006_1",
       "hasMechanics": false
     },
@@ -624,11 +679,53 @@
         "ru": "Ядовитая жидкость Дурбати"
       },
       "npcIds": [
-        2300162,
-        2300519,
+        2300519
+      ],
+      "level": 72,
+      "internalName": "M_PD_DDN_Hard_Invisible_Dramata_Event_001",
+      "hasMechanics": false
+    },
+    {
+      "key": "DDN/durvatis-poison-fluid:conquest",
+      "instanceKey": "DDN:conquest",
+      "slug": "durvatis-poison-fluid-conquest",
+      "name": {
+        "en": "Durvati's Poison Fluid",
+        "ko": "두르바티의 독액",
+        "zh": "杜勒巴提毒液",
+        "de": "Durvatis Gift",
+        "es": "Ponzoña de Durvati",
+        "fr": "Venin de Durvati",
+        "ja": "ドゥルバティの毒液",
+        "pt": "Veneno de Durvati",
+        "ru": "Ядовитая жидкость Дурбати"
+      },
+      "npcIds": [
         2310519
       ],
-      "level": 74,
+      "level": 72,
+      "internalName": "M_PD_DDN_Hard_Invisible_Dramata_Event_001",
+      "hasMechanics": false
+    },
+    {
+      "key": "DDN/durvatis-poison-fluid:hard",
+      "instanceKey": "DDN:hard",
+      "slug": "durvatis-poison-fluid-hard",
+      "name": {
+        "en": "Durvati's Poison Fluid",
+        "ko": "두르바티의 독액",
+        "zh": "杜勒巴提毒液",
+        "de": "Durvatis Gift",
+        "es": "Ponzoña de Durvati",
+        "fr": "Venin de Durvati",
+        "ja": "ドゥルバティの毒液",
+        "pt": "Veneno de Durvati",
+        "ru": "Ядовитая жидкость Дурбати"
+      },
+      "npcIds": [
+        2300162
+      ],
+      "level": 78,
       "internalName": "M_PD_DDN_Hard_Invisible_Dramata_Event_001",
       "hasMechanics": false
     },
@@ -648,21 +745,53 @@
         "ru": "Управляющий Назиум"
       },
       "npcIds": [
-        2300153,
-        2300507,
-        2310507,
-        2320507,
-        2321507,
-        2322507,
-        2323507,
-        2324507,
-        2325507,
-        2326507,
-        2327507,
-        2328507,
-        2329507
+        2300507
       ],
-      "level": 74,
+      "level": 72,
+      "internalName": "M_PD_DDN_Hard_BeritraA_01_V01_001",
+      "hasMechanics": true
+    },
+    {
+      "key": "DDN/manager-nasium:conquest",
+      "instanceKey": "DDN:conquest",
+      "slug": "manager-nasium-conquest",
+      "name": {
+        "en": "Manager Nasium",
+        "ko": "관리자 나지움",
+        "zh": "管理者納吉溫",
+        "de": "Verwalter Nasium",
+        "es": "Administrador Nasium",
+        "fr": "Administrateur Nasium",
+        "ja": "管理者ナジウン",
+        "pt": "Gestor Nasium",
+        "ru": "Управляющий Назиум"
+      },
+      "npcIds": [
+        2310507
+      ],
+      "level": 72,
+      "internalName": "M_PD_DDN_Hard_BeritraA_01_V01_001",
+      "hasMechanics": true
+    },
+    {
+      "key": "DDN/manager-nasium:hard",
+      "instanceKey": "DDN:hard",
+      "slug": "manager-nasium-hard",
+      "name": {
+        "en": "Manager Nasium",
+        "ko": "관리자 나지움",
+        "zh": "管理者納吉溫",
+        "de": "Verwalter Nasium",
+        "es": "Administrador Nasium",
+        "fr": "Administrateur Nasium",
+        "ja": "管理者ナジウン",
+        "pt": "Gestor Nasium",
+        "ru": "Управляющий Назиум"
+      },
+      "npcIds": [
+        2300153
+      ],
+      "level": 78,
       "internalName": "M_PD_DDN_Hard_BeritraA_01_V01_001",
       "hasMechanics": true
     },
