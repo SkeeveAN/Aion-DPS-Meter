@@ -35,6 +35,8 @@ public enum WalletSource
     Conversion,
     PremiumTicket,
     StatReroll,
+    /// <summary>A thinned old day (see the history's upkeep): the day's sum, no single sources.</summary>
+    Day,
 }
 
 /// <summary>What is known about the proof of a row.</summary>

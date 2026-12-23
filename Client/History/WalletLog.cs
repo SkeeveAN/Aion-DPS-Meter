@@ -186,9 +186,6 @@ public static class WalletLog
         return list;
     }
 
-    /// <summary>"day" rows (the thinned old days) read as unknown sources with the daily sum; the page shows them as their own group.</summary>
-    public const string DaySource = "day";
-
     public static WalletSource SourceOf(string stored) => Enum.TryParse(stored, true, out WalletSource s) ? s : WalletSource.Unknown;
 
     /// <summary>The newest reading of a storage place of the character (Place: 15 character storage, 2 account storage).</summary>

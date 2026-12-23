@@ -61,6 +61,7 @@ public static class SelfCheck
         ok &= SelfCheckGearCalc.Run();
         ok &= SelfCheckEstimateRescale.Run();
         ok &= SelfCheckPlacement.Run();
+        ok &= SelfCheckWallet.Run();
         return ok;
     }
 
