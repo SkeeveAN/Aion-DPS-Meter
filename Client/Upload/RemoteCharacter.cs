@@ -29,7 +29,7 @@ public enum RemoteLookupStatus { Found, NotFound, Unreachable }
 public static class RemoteCharacterClient
 {
     private static readonly HttpClient Http = new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(12) };
-    private static readonly Dictionary<string, (DateTime At, RemoteLookup Result)> Cache = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, (DateTime At, RemoteLookup Value)> Cache = new(StringComparer.Ordinal);
     private static readonly object Gate = new();
 
     public static async Task<RemoteLookup> GetAsync(string name, string serverFingerprint)
@@ -39,7 +39,7 @@ public static class RemoteCharacterClient
         {
             if (Cache.TryGetValue(key, out var known) && DateTime.UtcNow - known.At < TimeSpan.FromMinutes(1))
             {
-                return known.Result;
+                return known.Value;
             }
         }
 
