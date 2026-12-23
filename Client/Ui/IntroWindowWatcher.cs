@@ -17,7 +17,7 @@ public sealed class IntroWindowWatcher : IDisposable
     private static readonly IntPtr HwndNoTopmost = new(-2);
     private const uint SwpNoSize = 0x0001, SwpNoMove = 0x0002, SwpNoActivate = 0x0010;
 
-    private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private MeterSettings _settings = MeterSettings.Load();
     private DateTime _settingsAt = DateTime.UtcNow;
     private IntPtr _done;

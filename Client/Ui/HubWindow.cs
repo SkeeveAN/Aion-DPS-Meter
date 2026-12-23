@@ -66,7 +66,7 @@ public sealed class HubWindow : Window
     private bool _collapsed;
     private bool _menuRebuilding;
     private readonly StackPanel _info = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
-    private readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromSeconds(2) };
+    private readonly SharedTimer _refresh = new() { Interval = TimeSpan.FromSeconds(2) };
     private readonly TextBlock _footer = new() { Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
     private Section _section;
     private Entry? _entry;

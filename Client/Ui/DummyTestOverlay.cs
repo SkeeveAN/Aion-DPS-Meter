@@ -98,7 +98,7 @@ public sealed class DummyTestController : IDisposable
     private static readonly Color Calm = Color.FromRgb(0xF2, 0xF5, 0xF7);
     private static readonly Color Done = Color.FromRgb(0x6F, 0xD6, 0x9B);
 
-    private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(100) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private readonly Func<Aion2EntityDirectory?> _directory;
     private DummyTestOverlayWindow? _overlay;
     private MeterSettings _settings = MeterSettings.Load();

@@ -19,7 +19,7 @@ public sealed class CraftPage : StackPanel
     private readonly Button _tabAll = new();
     private readonly TextBlock _stock = new() { Margin = new Thickness(0, 0, 0, 8), FontSize = 12 };
     private readonly StackPanel _cards = new();
-    private readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromMilliseconds(700) };
+    private readonly SharedTimer _refresh = new() { Interval = TimeSpan.FromMilliseconds(700) };
     private bool _showAll;
     private string _shown = "";
 

@@ -24,7 +24,7 @@ public sealed class StatCalcPage : Grid
 
     private readonly Func<Aion2EntityDirectory?> _directory;
     private readonly Func<IReadOnlyList<DamageEvent>> _events;
-    private readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly SharedTimer _refresh = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly Border _body = new();
     private readonly TextBlock _note = new() { FontSize = 12, Margin = new Thickness(0, 4, 0, 0), TextWrapping = TextWrapping.Wrap };
     private readonly Button _tabSimple = new();

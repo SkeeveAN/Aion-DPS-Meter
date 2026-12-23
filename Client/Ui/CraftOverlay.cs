@@ -94,7 +94,7 @@ public sealed class CraftOverlayWindow : MovableOverlay
 /// <summary>Runs the crafting overlay: twice a second it reads the settings, the plan and the stock, and shows the overlay only while the game is in front (or while it is unlocked so it can be placed).</summary>
 public sealed class CraftOverlayController : IDisposable
 {
-    private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private readonly Func<Aion2EntityDirectory?> _directory;
     private CraftOverlayWindow? _overlay;
     private MeterSettings _settings = MeterSettings.Load();

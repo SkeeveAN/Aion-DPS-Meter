@@ -38,7 +38,7 @@ public sealed class GearCalcPage : Grid
     private readonly Func<Aion2EntityDirectory?>? _directory;
     private readonly IReadOnlyList<GearChar>? _fixture;
     private readonly GearCalcData? _data;
-    private readonly DispatcherTimer _refresh = new() { Interval = TimeSpan.FromSeconds(4) };
+    private readonly SharedTimer _refresh = new() { Interval = TimeSpan.FromSeconds(4) };
     private readonly StackPanel _chips = new() { Orientation = Orientation.Horizontal };
     private readonly Grid _legend = new();
     private readonly StackPanel _list = new();

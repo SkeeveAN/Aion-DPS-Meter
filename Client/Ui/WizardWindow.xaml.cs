@@ -32,7 +32,7 @@ public partial class WizardWindow : Window
 
     /// <summary>The picture mode shows the last page with these characters instead of the live capture.</summary>
     internal (bool Npcap, IReadOnlyList<SeenCharacter> Characters, DateTime At)? PictureSample { get; set; }
-    private readonly DispatcherTimer _statusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly SharedTimer _statusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
 
     /// <param name="characterProbe">The name of the character the meter has recognised so far, or null; polled once a second.</param>
     public WizardWindow(MeterSettings settings, Func<string?>? characterProbe = null, Func<Aion2EntityDirectory?>? directory = null)

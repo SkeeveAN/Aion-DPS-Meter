@@ -20,7 +20,7 @@ namespace AionDPS.Ui;
 public partial class SessionManagerWindow : Window
 {
     private readonly SessionRecorder _recorder;
-    private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromSeconds(2) };
+    private readonly SharedTimer _tick = new() { Interval = TimeSpan.FromSeconds(2) };
     private bool _loading;
 
     /// <summary>What the player list shows: who dealt, who healed, who took.</summary>

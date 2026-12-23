@@ -10,7 +10,7 @@ namespace AionDPS.Ui;
 /// </summary>
 public sealed class TimetableReminder : IDisposable
 {
-    private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly HashSet<string> _played = new();
     private readonly CastSpeech _speech = new();
     private MeterSettings _settings = MeterSettings.Load();

@@ -163,7 +163,7 @@ public static class WidgetKind
 public sealed class WidgetOverlayWindow : MovableOverlay
 {
     private readonly WidgetKind.Host _host;
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
 
     public string WidgetId { get; }
 
@@ -264,7 +264,7 @@ public sealed class WidgetOverlayWindow : MovableOverlay
 /// <summary>Keeps the windows of the widgets that are on as overlays: once a second it reads the settings, makes or closes the windows and shows them (only while the game is in front, or while the overlays are unlocked so they can be placed).</summary>
 public sealed class WidgetOverlayController : IDisposable
 {
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly Func<DashboardSources?> _sources;
     private readonly Dictionary<string, WidgetOverlayWindow> _windows = new();
 
@@ -351,7 +351,7 @@ public sealed class WidgetPopoutWindow : Window
 {
     private static readonly Dictionary<string, WidgetPopoutWindow> Open = new();
     private readonly WidgetKind.Host _host;
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
 
     private WidgetPopoutWindow(string id, DashboardSources sources, string title)
     {

@@ -676,7 +676,7 @@ public sealed class CombatOverlayWindow : MovableOverlay
 /// </summary>
 public sealed class CombatOverlayController : IDisposable
 {
-    private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(80) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(80) };
     private readonly Func<Aion2EntityDirectory?> _directory;
     /// <summary>Held against the boss's hit points: whether the damage counted matches what it lost (the meter owns the damage events).</summary>
     private readonly Func<int, HpCheckResult?>? _hpCheck;

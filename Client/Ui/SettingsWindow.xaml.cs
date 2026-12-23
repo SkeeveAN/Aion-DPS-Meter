@@ -1088,7 +1088,7 @@ public partial class SettingsWindow : Window
     private readonly HashSet<string> _bossOpen = new();
     private readonly List<(FieldBossMap Map, FieldBoss Boss, TextBlock Text)> _bossTexts = new();
     private readonly List<(ComboBox Sound, Slider Volume, Button Test, Func<bool> HasSound)> _bossSoundControls = new();
-    private readonly System.Windows.Threading.DispatcherTimer _bossTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly SharedTimer _bossTimer = new() { Interval = TimeSpan.FromSeconds(1) };
 
     private void InitBossPage(MeterSettings settings)
     {

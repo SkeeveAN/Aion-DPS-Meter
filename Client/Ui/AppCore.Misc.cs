@@ -184,7 +184,7 @@ public partial class AppCore
         wait.Start(); // once at the start
 
         // a look at the own character (gear score, combat power, worn pieces, Daevanion boards) every minute; the log keeps it when something differs
-        var look = new DispatcherTimer { Interval = TimeSpan.FromSeconds(60) };
+        var look = new SharedTimer { Interval = TimeSpan.FromSeconds(60) };
         look.Tick += (_, _) => WriteCharacterSnapshot();
         look.Start();
         Dispatcher.BeginInvoke(new Action(WriteCharacterSnapshot), DispatcherPriority.ApplicationIdle);

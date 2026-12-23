@@ -9,7 +9,7 @@ public sealed class PvpAlertTicker
 {
     private readonly Func<Aion2EntityDirectory?> _directory;
     private readonly PvpWatch _watch = new();
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private MeterSettings _settings = MeterSettings.Load();
     private DateTime _settingsAt = DateTime.UtcNow;
     private DateTime _lastSound = DateTime.MinValue;

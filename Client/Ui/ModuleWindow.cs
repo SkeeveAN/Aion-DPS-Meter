@@ -16,7 +16,7 @@ public sealed class ModulePage : DockPanel
     private readonly CheckBox _master = new();
     private readonly Button _pop = new();
     private Action? _popOut;
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _syncing;
     private readonly List<RadioButton> _tabButtons = new();
 

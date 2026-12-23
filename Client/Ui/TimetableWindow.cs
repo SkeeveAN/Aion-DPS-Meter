@@ -20,7 +20,7 @@ public sealed class TimetableWindow : MovableOverlay
 
     private readonly StackPanel _body = new();
     private readonly TextBlock _title = new() { FontWeight = FontWeights.Bold, FontSize = 12, Margin = new Thickness(2, 0, 0, 4) };
-    private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
 
     public TimetableWindow() : base(OverlayPlaces.Timetable, new Border(), Load, Save, SystemParameters.WorkArea.Right - PanelWidth - 40, 120, LoadSize, SaveSize, OverlayEdgeMode.Width)
     {

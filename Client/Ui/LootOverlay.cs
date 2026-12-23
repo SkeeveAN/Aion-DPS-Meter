@@ -150,7 +150,7 @@ public sealed class LootOverlayWindow : MovableOverlay
 /// (or while it is unlocked so it can be placed).</summary>
 public sealed class LootOverlayController : IDisposable
 {
-    private readonly System.Windows.Threading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
+    private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private LootOverlayWindow? _overlay;
     private MeterSettings _settings = MeterSettings.Load();
     private DateTime _settingsAt = DateTime.UtcNow;

@@ -136,10 +136,10 @@ public sealed partial class AppCore
 
     internal IntroWindowWatcher? _introWatcher;
     internal Streaming.StreamOverlayServer? _streamServer;
-    internal readonly DispatcherTimer _streamTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    internal readonly SharedTimer _streamTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     internal NetworkOverlayController? _network;
     internal DummyTestController? _dummy;
-    internal readonly System.Windows.Threading.DispatcherTimer _gateTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    internal readonly SharedTimer _gateTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     internal TimetableReminder? _timetableReminder;
     internal PetFarmWindow? _petFarm;
     internal PetFarmController? _petFarmController;
@@ -225,7 +225,7 @@ public sealed partial class AppCore
     /// <summary>The session on show in a replay (null for the live views and for a stored fight).</summary>
     internal int? _viewedSessionNumber;
 
-    internal readonly DispatcherTimer _pollTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    internal readonly SharedTimer _pollTimer = new() { Interval = TimeSpan.FromSeconds(1) };
 
     /// <summary>Five minutes, per the user. GitHub's anonymous API allows 60 requests an hour per
     /// IP, so 12 is comfortably inside it even with a second client running alongside.</summary>

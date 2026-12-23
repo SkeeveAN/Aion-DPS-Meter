@@ -21,7 +21,7 @@ public sealed class AssistWindow : Window
 
     private readonly Func<Aion2EntityDirectory?> _directory;
     private readonly AssistPanel _preview = new();
-    private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromMilliseconds(250) };
+    private readonly SharedTimer _tick = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private readonly StackPanel _orderList = new();
     private readonly StackPanel _mineList = new();
     private readonly StackPanel _groupList = new();
