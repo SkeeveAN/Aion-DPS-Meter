@@ -7,25 +7,19 @@ export async function renderChangelog() {
   const L = CHANGELOG_TEXT[lang];
   setBreadcrumb([link(t("breadcrumb.home"), "/"), L.title]);
   showLoading(L.loading);
-  const [releases, german] = await Promise.all([
-    fetchJson("/changelog.json"),
-    lang === "de" ? fetchJson("/changelog.de.json").catch(() => ({})) : Promise.resolve({}),
-  ]);
-  const groups = new Map();
-  for (const r of releases) {
-    const minor = r.version === "Unreleased" || r.version === PRE_VERSION ? r.version : `${r.version.split(".").slice(0, 2).join(".")}.x`;
-    if (!groups.has(minor)) {
-      groups.set(minor, []);
-    }
-    groups.get(minor).push(r);
-  }
+  // The page opens with the newest groups only (about 13 kB instead of the whole 500 kB file); older ones come with the button below.
+  const FIRST = 3;
+  const MORE = 10;
+  const page = (offset, limit) => fetchJson(`/api/site-changelog?offset=${offset}&limit=${limit}&lang=${lang}`);
+  const first = await page(0, FIRST);
   const fmt = (d) => new Date(`${d}T00:00:00`).toLocaleDateString(lang === "de" ? "de-DE" : "en-GB", { year: "numeric", month: "short", day: "numeric" });
-  const sections = [...groups].map(([minor, list], i) => {
+  const sections = (data, openFirst) => data.groups.map(({ minor, releases: list }, i) => {
+    const german = data.german;
     const first = list[list.length - 1];
     const last = list[0];
     const pre = minor === PRE_VERSION;
     const span = `${fmt(first.date)}${first.date === last.date ? "" : ` – ${fmt(last.date)}`}`;
-    return el("details", { className: "changelog-group", open: i === 0 }, [
+    return el("details", { className: "changelog-group", open: openFirst && i === 0 }, [
       el("summary", {}, [
         el("strong", { textContent: pre ? L.before : minor === "Unreleased" ? L.unreleased : minor }),
         el("span", { className: "changelog-range", textContent: pre
@@ -44,5 +38,21 @@ export async function renderChangelog() {
       ])))),
     ]);
   });
-  app.replaceChildren(el("h2", { textContent: L.title }), el("p", { className: "download-meta" }, [L.intro, link(L.download, "/download")]), ...sections);
+  const holder = el("div", { className: "changelog-groups" }, sections(first, true));
+  let loaded = first.groups.length;
+  const more = el("button", { type: "button", className: "btn btn-ghost changelog-more", textContent: L.older, onclick: async () => {
+    more.disabled = true;
+    more.textContent = L.loadingMore;
+    try {
+      const next = await page(loaded, MORE);
+      holder.append(...sections(next, false));
+      loaded += next.groups.length;
+      if (loaded >= next.total) more.remove();
+      else { more.disabled = false; more.textContent = L.older; }
+    } catch {
+      more.disabled = false;
+      more.textContent = L.older;
+    }
+  } });
+  app.replaceChildren(el("h2", { textContent: L.title }), el("p", { className: "download-meta" }, [L.intro, link(L.download, "/download")]), holder, ...(loaded < first.total ? [more] : []));
 }

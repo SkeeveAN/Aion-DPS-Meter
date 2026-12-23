@@ -74,6 +74,8 @@ export const GUILD_CLASSES = ["Gladiator", "Templar", "Assassin", "Ranger", "Sor
 export const CHANGELOG_TEXT = {
   en: {
     loading: "Loading changelog…",
+    older: "Show older versions",
+    loadingMore: "Loading…",
     title: "Changelog",
     intro: "What changed, newest first: the Windows client, the website, the backend and the database. ",
     download: "Download",
@@ -87,6 +89,8 @@ export const CHANGELOG_TEXT = {
   },
   de: {
     loading: "Änderungsprotokoll wird geladen…",
+    older: "Ältere Versionen anzeigen",
+    loadingMore: "Wird geladen…",
     title: "Änderungsprotokoll",
     intro: "Was sich geändert hat, neueste zuerst: der Windows-Client, die Website, das Backend und die Datenbank. ",
     download: "Download",
