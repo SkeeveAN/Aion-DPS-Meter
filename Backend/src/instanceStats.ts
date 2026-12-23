@@ -1,9 +1,10 @@
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "./db/client.js";
 import { bosses } from "./db/schema.js";
-import { classBoxes, gearCoverage, gearValues, statsForBossIds } from "./routes/bosses.js";
+import { classBoxes, gearCoverage, maskFewRuns, gearValues, statsForBossIds } from "./routes/bosses.js";
 import { gearEdges, } from "./gearFilter.js";
 import type { GearRange } from "./gearFilter.js";
+import { MIN_RUNS, type WeekInfo } from "./isoWeek.js";
 
 /** One boss of a dungeon in the dungeon's statistics: its fight numbers and the median iDPS of each class on it. */
 export interface InstanceBossStats {
@@ -13,7 +14,8 @@ export interface InstanceBossStats {
   runCount: number;
   bestIdps: number | null;
   avgDurationSeconds: number | null;
-  classes: { className: string; samples: number; median: number }[];
+  /** `median` is null below MIN_RUNS rows in a week-limited view ("too little data"). */
+  classes: { className: string; samples: number; median: number | null }[];
 }
 
 export interface InstanceStatistics {
@@ -36,13 +38,13 @@ const statsCache = new Map<string, { at: number; value: InstanceStatistics }>();
  * The statistics of a dungeon, kept ten minutes: the numbers move slowly and one calculation reads every fight of the dungeon (seconds, and the
  * server does nothing else meanwhile), so a page asked again every minute must not recalculate each time.
  */
-export function instanceStatistics(instanceId: number, serverId: number | null, mode: string | null, gear: GearRange | null = null): InstanceStatistics {
-  const key = `${instanceId}|${serverId}|${mode}|${gear ? JSON.stringify(gear) : ""}`;
+export function instanceStatistics(instanceId: number, serverId: number | null, mode: string | null, gear: GearRange | null = null, week: WeekInfo | null = null): InstanceStatistics {
+  const key = `${instanceId}|${serverId}|${mode}|${gear ? JSON.stringify(gear) : ""}|${week?.key ?? ""}`;
   const hit = statsCache.get(key);
   if (hit && Date.now() - hit.at < STATS_TTL_MS) {
     return hit.value;
   }
-  const value = computeInstanceStatistics(instanceId, serverId, mode, gear);
+  const value = computeInstanceStatistics(instanceId, serverId, mode, gear, week);
   if (statsCache.size >= STATS_MAX_ENTRIES) {
     statsCache.delete(statsCache.keys().next().value as string);
   }
@@ -51,7 +53,7 @@ export function instanceStatistics(instanceId: number, serverId: number | null, 
 }
 
 /** The statistics page of a dungeon: per boss the runs, best group iDPS, average kill time and the class medians, and the class share of the whole dungeon. */
-function computeInstanceStatistics(instanceId: number, serverId: number | null, mode: string | null, gear: GearRange | null = null): InstanceStatistics {
+function computeInstanceStatistics(instanceId: number, serverId: number | null, mode: string | null, gear: GearRange | null = null, week: WeekInfo | null = null): InstanceStatistics {
   const rows = db
     .select({ id: bosses.id, slug: bosses.slug, name: bosses.name, nameEn: bosses.nameEn })
     .from(bosses)
@@ -67,8 +69,9 @@ function computeInstanceStatistics(instanceId: number, serverId: number | null, 
   const levelCoverage = gearCoverage(ids, serverId, mode, "level", values.level);
   const result: InstanceBossStats[] = [];
   for (const boss of rows) {
-    const stats = statsForBossIds([boss.id], serverId, mode, gear);
-    const boxes = classBoxes(boss.id, serverId, mode, gear);
+    const stats = statsForBossIds([boss.id], serverId, mode, gear, week);
+    const boxes = classBoxes(boss.id, serverId, mode, gear, week);
+    const shown = week ? maskFewRuns(boxes) : boxes;
     for (const box of boxes) {
       share.set(box.className, (share.get(box.className) ?? 0) + box.samples);
     }
@@ -79,7 +82,7 @@ function computeInstanceStatistics(instanceId: number, serverId: number | null, 
       runCount: stats.runCount,
       bestIdps: stats.bestIdps,
       avgDurationSeconds: stats.avgDurationSeconds,
-      classes: boxes.map((b) => ({ className: b.className, samples: b.samples, median: b.median })),
+      classes: shown.map((b) => ({ className: b.className, samples: b.samples, median: "median" in b ? b.median : null })),
     });
   }
   return { bosses: result, classShare: [...share.entries()].map(([className, samples]) => ({ className, samples })).sort((a, b) => b.samples - a.samples), gear: { ...coverage, edges: gearEdges(values.score, "score"), selected: gear?.metric === undefined ? gear : null }, power: { ...powerCoverage, edges: gearEdges(values.power, "power"), selected: gear?.metric === "power" ? gear : null }, level: { ...levelCoverage, edges: gearEdges(values.level, "level"), selected: gear?.metric === "level" ? gear : null } };

@@ -6,6 +6,8 @@ export interface ClassBox {
   q1: number;
   median: number;
   q3: number;
+  /** The value the best tenth of the rows reached (90th percentile). */
+  top: number;
   max: number;
   /** The values themselves (ascending, at most {@link MAX_VALUES}, evenly thinned out), for the dots behind the box. */
   values: number[];
@@ -50,6 +52,7 @@ export function boxesByClass(rows: { className: string; idps: number }[]): Class
         q1: quantile(sorted, 0.25),
         median: quantile(sorted, 0.5),
         q3: quantile(sorted, 0.75),
+        top: quantile(sorted, 0.9),
         max: sorted[sorted.length - 1]!,
         values: thinOut(sorted),
       };

@@ -427,46 +427,6 @@ export function statsPage(): Page {
   };
 }
 
-/** The weekly class meta (/meta): the text a crawler sees; the figures are drawn by the page from /api/class-meta. */
-export function classMetaPage(): Page {
-  return {
-    status: 200,
-    meta: {
-      title: "Class Meta – iDPS per Boss and Class, Every Week | Aion DPS",
-      description: "AION 2 class meta: the median and top-tenth iDPS of every class on every boss, recalculated each week from community fights, always with the number of runs behind it.",
-      canonicalPath: "/meta",
-      ...pageCard("meta"),
-      jsonLd: [breadcrumbJsonLd([{ name: SITE, path: "/" }, { name: "Class meta", path: "/meta" }])],
-    },
-    body: html`
-      <h1>Class meta</h1>
-      <p>The median and the top-tenth iDPS of every class on every boss, recalculated each calendar week from community fights. The number of runs (n) stands beside every figure; below ten runs a class shows no figures. It is a measurement of what was played, not a ranking of classes.</p>`,
-  };
-}
-
-/** The class meta of one boss (/meta/<boss>): a page of the app, kept out of the index while its text is the same for every boss and its figures change every week. */
-export function classMetaBossPage(slug: string): Page | null {
-  const found = findBoss(slug, DEFAULT_GAME);
-  if (!found || found.boss.isTrashMob || found.instanceName === UNASSIGNED_INSTANCE_NAME) {
-    return null;
-  }
-  const name = displayName(found.boss);
-  const path = `/meta/${found.boss.slug}`;
-  return {
-    status: 200,
-    meta: {
-      title: `${name} Class Meta – iDPS per Class | ${SITE}`,
-      description: `${name}: median and top-tenth iDPS per class in one calendar week, with the number of runs behind every figure.`,
-      canonicalPath: path,
-      noindex: true,
-      jsonLd: [breadcrumbJsonLd([{ name: SITE, path: "/" }, { name: "Class meta", path: "/meta" }, { name, path }])],
-    },
-    body: html`
-      <h1>${name} – class meta</h1>
-      <p>Median and top-tenth iDPS per class in one calendar week, with the number of runs (n) behind every figure. <a href="/meta">All bosses of the week</a></p>`,
-  };
-}
-
 export function serverStatusPage(): Page {
   return {
     status: 200,
@@ -1006,7 +966,7 @@ export function instanceStatisticsPage(game: Game, idOrSlug: string): Page | nul
       ${runs === 0
         ? html`<p class="empty">No boss fights uploaded for this instance yet.</p>`
         : html`<table><thead><tr><th>Boss</th><th>Runs</th><th>Best group iDPS</th><th>Average kill time</th><th>Median iDPS per class</th></tr></thead><tbody>
-      ${data.bosses.map((b) => html`<tr><td>${b.slug ? html`<a href="/bosses/${b.slug}/statistics">${displayName(b)}</a>` : displayName(b)}</td><td>${b.runCount}</td><td>${b.bestIdps ? formatInt(b.bestIdps) : "–"}</td><td>${b.avgDurationSeconds ? minutes(b.avgDurationSeconds) : "–"}</td><td>${b.classes.slice(0, 5).map((c) => `${c.className} ${formatInt(c.median)}`).join(", ")}</td></tr>`)}
+      ${data.bosses.map((b) => html`<tr><td>${b.slug ? html`<a href="/bosses/${b.slug}/statistics">${displayName(b)}</a>` : displayName(b)}</td><td>${b.runCount}</td><td>${b.bestIdps ? formatInt(b.bestIdps) : "–"}</td><td>${b.avgDurationSeconds ? minutes(b.avgDurationSeconds) : "–"}</td><td>${b.classes.filter((c) => c.median !== null).slice(0, 5).map((c) => `${c.className} ${formatInt(c.median!)}`).join(", ")}</td></tr>`)}
     </tbody></table>
       ${data.classShare.length > 0 ? html`<h2>Classes played here</h2><p>${data.classShare.map((c) => `${c.className} ${((c.samples / Math.max(1, totalRows)) * 100).toFixed(1)} %`).join(", ")}</p>` : ""}`}`,
   };

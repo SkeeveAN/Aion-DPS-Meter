@@ -19,8 +19,6 @@ import {
   twitchDropsPage,
   featuresPage,
   statsPage,
-  classMetaPage,
-  classMetaBossPage,
   serverStatusPage,
   announcementsPage,
   patchnotesPage,
@@ -119,8 +117,6 @@ export async function pageRoutes(app: FastifyInstance) {
   app.get("/announcements", async (request, reply) => send(reply, render(announcementsPage(), requestPath(request))));
   app.get("/patchnotes", async (request, reply) => send(reply, render(patchnotesPage(), requestPath(request))));
   app.get("/stats", async (request, reply) => send(reply, render(statsPage(), requestPath(request))));
-  app.get("/meta", async (request, reply) => send(reply, render(classMetaPage(), requestPath(request))));
-  app.get<{ Params: { slug: string } }>("/meta/:slug", async (request, reply) => sendCached(request, reply, () => classMetaBossPage(request.params.slug)));
   if (!app.prefix) {
     // The secret address of the operator statistics: anything else under /p/ is an ordinary 404.
     app.get<{ Params: { secret: string } }>("/p/:secret", async (request, reply) => {

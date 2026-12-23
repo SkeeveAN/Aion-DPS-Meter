@@ -173,7 +173,6 @@ function buildSitemap(): string {
     { path: "/changelog", lastmod: release },
     { path: "/twitch-drops", lastmod: release },
     { path: "/stats", lastmod: lastFightAll },
-    { path: "/meta", lastmod: lastFightAll },
     { path: "/status" },
     { path: "/announcements" },
     { path: "/patchnotes" },
