@@ -73,7 +73,8 @@ export async function buildServer(role: "main" | "ingest" = "main") {
   });
 
   registerGzipBodies(app);
-  await app.register(cors, { origin: env.CORS_ORIGIN });
+  // methods: @fastify/cors 11 narrowed the default to GET,HEAD,POST; the earlier default is kept.
+  await app.register(cors, { origin: env.CORS_ORIGIN, methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE"] });
   await app.register(rateLimit, {
     // 30/min was too tight for a real client: it sends the fights of a session back to back, so
     // dozens of uploads can come in one burst. 120/min gives real headroom for that while still
