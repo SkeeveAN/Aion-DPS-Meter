@@ -13,7 +13,7 @@ namespace AionDPS.Ui;
 /// </summary>
 public static class TimelineChart
 {
-    private const double W = 1060, H = 280, Left = 86, Right = 24, Top = 16, Bottom = 34;
+    private const double H = 280, Left = 86, Right = 24, Top = 16, Bottom = 34;
 
     private static readonly Color GearColor = Color.FromRgb(0xff, 0xba, 0x42), PowerColor = Color.FromRgb(0x4e, 0xa0, 0xff);
 
@@ -29,12 +29,13 @@ public static class TimelineChart
     public static UIElement Build(IReadOnlyList<GameLog.Snapshot> snapshots) => Build(new[] { new Series("", GearColor, snapshots) }, withPower: true);
 
     /// <summary>Several characters: one gear score line each.</summary>
-    public static UIElement Build(IReadOnlyList<Series> series, bool withPower = false)
+    public static UIElement Build(IReadOnlyList<Series> series, bool withPower = false, double width = 1060)
     {
         var snapshots = series.SelectMany(s => s.Points).OrderBy(p => p.At).ToList();
         bool single = series.Count == 1;
         withPower &= single && snapshots.Any(p => p.CombatPower > 0);
         var loc = LocalizationManager.Instance;
+        double W = width;
         var canvas = new Canvas { Width = W, Height = H };
         if (snapshots.Count == 0)
         {
@@ -53,7 +54,7 @@ public static class TimelineChart
         {
             int lo = values.Min(), hi = values.Max();
             double pad = Math.Max(10, (hi - lo) * 0.12);
-            return (lo - pad, hi + pad);
+            return (Math.Max(0, lo - pad), hi + pad);
         }
 
         var gear = Range(snapshots.Select(s => s.ItemLevel).Where(v => v > 0));

@@ -56,6 +56,17 @@ public static class HubDashboard
         }
 
         Refresh();
+        if (page == "stats")
+        {
+            wrap.SizeChanged += (_, e) =>
+            {
+                if (e.WidthChanged)
+                {
+                    wrap.Dispatcher.BeginInvoke(new Action(Refresh)); // its cards are as wide as the window lets them
+                }
+            };
+        }
+
         timer.Tick += (_, _) => Refresh();
         timer.Start();
         return new ToolPage { Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = wrap }, Cleanup = timer.Stop };
@@ -736,7 +747,7 @@ public static class HubDashboard
                 }
 
                 var bosses = g.GroupBy(r => r.Boss).Select(b => new BossStat(b.Key, b.Count(), b.Max(r => r.Idps))).OrderByDescending(b => b.Fights).ToList();
-                result.Add(new InstanceStat(g.Key, runs, bosses));
+                result.Add(new InstanceStat(BestFightsPage.InstanceText(g.Key, loc.Language), runs, bosses));
             }
 
             return result.OrderByDescending(r => r.Runs).ToList();
@@ -748,7 +759,8 @@ public static class HubDashboard
             source = loc["Hub.Mock"];
         }
 
-        return localInstances.GroupBy(s => s.ZoneId).Select(g => new InstanceStat(ZoneName(g.Key, SessionKind.Instance, loc), g.Count(),
+        // one entry per name, like the website: the steps of an instance are zones of their own with the same name
+        return localInstances.GroupBy(s => ZoneName(s.ZoneId, SessionKind.Instance, loc)).Select(g => new InstanceStat(g.Key, g.Count(),
             g.SelectMany(s => s.Attempts).GroupBy(a => a.Boss).Select(b => new BossStat(b.Key, b.Count(), b.Where(a => a.Duration.TotalSeconds >= 10).Select(a => a.Counted / a.Duration.TotalSeconds).DefaultIfEmpty(0).Max())).OrderByDescending(b => b.Fights).ToList()))
             .OrderByDescending(r => r.Runs).ToList();
     }
@@ -761,47 +773,55 @@ public static class HubDashboard
         return bar;
     }
 
-    /// <summary>The instances as bars, the most run on top: ten at first, the rest behind "show all".</summary>
-    private static UIElement InstanceBars(List<InstanceStat> stats, LocalizationManager loc, bool mock, string source)
+    /// <summary>The instances with a bar for how often each was run; one with boss fights opens to its bosses (fights and best iDPS).</summary>
+    private static UIElement InstanceList(List<InstanceStat> stats, LocalizationManager loc, bool mock, string source)
     {
         var stack = new StackPanel();
-        if (mock)
-        {
-            stack.Children.Add(MockTag());
-        }
-
-        stack.Children.Add(Text(source, false, "Brush.TextMuted", 11));
+        stack.Children.Add(mock ? MockTag() : Text(source, false, "Brush.TextMuted", 11));
         if (stats.Count == 0)
         {
             stack.Children.Add(Text(loc["Hub.Dash.NoFights"], false, "Brush.TextMuted"));
             return stack;
         }
 
-        int most = stats.Max(s => s.Runs);
-        var shown = _allInstances ? stats : stats.Take(10).ToList();
-        foreach (InstanceStat s in shown)
+        int most = Math.Max(1, stats.Max(s => s.Runs));
+        foreach (InstanceStat s in _allInstances ? stats : stats.Take(12).ToList())
         {
-            var row = new Grid { Margin = new Thickness(0, 4, 0, 4) };
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(280) });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
-            var name = Text(s.Name, false);
-            var bar = Bar(most == 0 ? 0 : (double)s.Runs / most);
-            Grid.SetColumn(bar, 1);
-            var count = Text($"×{s.Runs}", true, "Brush.Accent");
-            count.HorizontalAlignment = HorizontalAlignment.Right;
-            Grid.SetColumn(count, 2);
-            row.Children.Add(name);
-            row.Children.Add(bar);
-            row.Children.Add(count);
+            bool bosses = s.Bosses.Count > 0, open = bosses && OpenInstances.Contains(s.Name);
+            Grid row = Measured(Text((bosses ? open ? "▾ " : "▸ " : "    ") + s.Name, open), Bar((double)s.Runs / most), Text($"×{s.Runs}", true, "Brush.Accent"), 90, 4);
             stack.Children.Add(row);
+            if (bosses)
+            {
+                string key = s.Name;
+                row.Background = System.Windows.Media.Brushes.Transparent;
+                row.Cursor = System.Windows.Input.Cursors.Hand;
+                row.ToolTip = $"{s.Bosses.Count} {loc["Hub.Stats.Bosses"]}  ·  {s.Bosses.Sum(b => b.Fights)} {loc["Hub.Dash.BossFights"]}";
+                row.MouseLeftButtonUp += (_, _) =>
+                {
+                    if (!OpenInstances.Remove(key))
+                    {
+                        OpenInstances.Add(key);
+                    }
+                };
+            }
+
+            if (open)
+            {
+                double best = s.Bosses.Max(b => b.BestIdps);
+                foreach (BossStat b in s.Bosses)
+                {
+                    Grid boss = Measured(Text(b.Name, false, "Brush.TextSubtle"), Bar(best <= 0 ? 0 : b.BestIdps / best, "Brush.Heal"), Text($"×{b.Fights}{(b.BestIdps > 0 ? "   " + b.BestIdps.ToString("N0") + " iDPS" : "")}", false, "Brush.TextSubtle"), 170, 2);
+                    boss.Margin = new Thickness(20, 2, 0, 2);
+                    stack.Children.Add(boss);
+                }
+            }
         }
 
-        if (stats.Count > 10)
+        if (stats.Count > 12)
         {
             var more = Text(_allInstances ? "▴ " + loc["Hub.Stats.Fewer"] : "▾ " + string.Format(loc["Hub.Stats.ShowAll"], stats.Count), true, "Brush.Accent");
             more.Cursor = System.Windows.Input.Cursors.Hand;
-            more.Margin = new Thickness(0, 6, 0, 0);
+            more.Margin = new Thickness(0, 8, 0, 0);
             more.MouseLeftButtonUp += (_, _) => _allInstances = !_allInstances;
             stack.Children.Add(more);
         }
@@ -809,65 +829,18 @@ public static class HubDashboard
         return stack;
     }
 
-    /// <summary>The bosses grouped by instance: each instance one line that opens to its bosses (fights and best iDPS with a bar) - a hundred bosses stay readable.</summary>
-    private static UIElement BossGroups(List<InstanceStat> stats, LocalizationManager loc, bool mock)
+    /// <summary>A name, a bar and a figure in one line; name and bar share the room.</summary>
+    private static Grid Measured(UIElement name, UIElement bar, TextBlock figure, double figureWidth, double pad)
     {
-        var stack = new StackPanel();
-        if (mock)
-        {
-            stack.Children.Add(MockTag());
-        }
-
-        foreach (InstanceStat s in stats.Where(s => s.Bosses.Count > 0).Take(40))
-        {
-            bool open = OpenInstances.Contains(s.Name);
-            var head = new Grid { Margin = new Thickness(0, 4, 0, 2), Background = System.Windows.Media.Brushes.Transparent, Cursor = System.Windows.Input.Cursors.Hand };
-            head.ColumnDefinitions.Add(new ColumnDefinition());
-            head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var title = Text((open ? "▾ " : "▸ ") + s.Name, true);
-            var info = Text($"{s.Bosses.Count} {loc["Hub.Stats.Bosses"]}  ·  {s.Bosses.Sum(b => b.Fights)} {loc["Hub.Dash.BossFights"]}", false, "Brush.TextMuted", 12);
-            Grid.SetColumn(info, 1);
-            head.Children.Add(title);
-            head.Children.Add(info);
-            string key = s.Name;
-            head.MouseLeftButtonUp += (_, _) =>
-            {
-                if (!OpenInstances.Remove(key))
-                {
-                    OpenInstances.Add(key);
-                }
-            };
-            stack.Children.Add(head);
-            if (!open)
-            {
-                continue;
-            }
-
-            double best = s.Bosses.Max(b => b.BestIdps);
-            foreach (BossStat b in s.Bosses)
-            {
-                var row = new Grid { Margin = new Thickness(18, 2, 0, 2) };
-                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(300) });
-                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(220) });
-                var bar = Bar(best <= 0 ? 0 : b.BestIdps / best, "Brush.Heal");
-                Grid.SetColumn(bar, 1);
-                var right = Text($"×{b.Fights}   {(b.BestIdps > 0 ? b.BestIdps.ToString("N0") + " iDPS" : "")}", false, "Brush.Accent");
-                right.HorizontalAlignment = HorizontalAlignment.Right;
-                Grid.SetColumn(right, 2);
-                row.Children.Add(Text(b.Name, false));
-                row.Children.Add(bar);
-                row.Children.Add(right);
-                stack.Children.Add(row);
-            }
-        }
-
-        if (stack.Children.Count == (mock ? 1 : 0))
-        {
-            stack.Children.Add(Text(loc["Hub.Dash.NoFights"], false, "Brush.TextMuted"));
-        }
-
-        return stack;
+        var row = new Grid { Margin = new Thickness(0, pad, 0, pad) };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.2, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(figureWidth) });
+        figure.HorizontalAlignment = HorizontalAlignment.Right;
+        HubLook.Put(row, name, 0);
+        HubLook.Put(row, bar, 1);
+        HubLook.Put(row, figure, 2);
+        return row;
     }
 
     private static string ZoneName(int zone, SessionKind kind, LocalizationManager loc) => zone == 0 ? loc["Sessions.UnknownMap"]
@@ -891,7 +864,7 @@ public static class HubDashboard
         }
 
         // the character to look at: a chip each
-        var chips = new WrapPanel { Margin = new Thickness(8, 8, 8, 0), Width = 1100 };
+        var chips = new WrapPanel { Margin = new Thickness(8, 8, 8, 0), Width = Math.Max(700, (wrap.ActualWidth > 0 ? wrap.ActualWidth : 1124) - 16) };
         foreach (string who in new[] { "" }.Concat(names))
         {
             string chosen = who;
@@ -927,17 +900,32 @@ public static class HubDashboard
             lines.Add(new TimelineChart.Series(_statCharacter.Length > 0 ? _statCharacter : "Veyra", TimelineChart.Palette[0], TimelineChart.Sample()));
         }
 
-        timeline.Children.Add(TimelineChart.Build(lines, withPower: lines.Count == 1));
-        wrap.Children.Add(Card(loc["Hub.Stats.Timeline"], timeline, 1110));
+        // the page takes the width of the window: the time line across, below it the steps on the left and the figures on the right (all under each other in a narrow window)
+        double room = Math.Max(700, (wrap.ActualWidth > 0 ? wrap.ActualWidth : 1124) - 14);
+        bool wide = room >= 1000;
+        double rightWidth = wide ? Math.Clamp(room * 0.42, 430, 640) : room, leftWidth = wide ? room - rightWidth - 14 : room;
+        timeline.Children.Add(TimelineChart.Build(lines, withPower: lines.Count == 1, width: room - 40));
+        wrap.Children.Add(Card(loc["Hub.Stats.Timeline"], timeline, room));
 
         // the single steps behind the lines; the card is kept over the redraws of the page
         if (wrap.Tag is not StepsCard steps || steps.Language != loc.Language)
         {
-            wrap.Tag = steps = new StepsCard(1110);
+            wrap.Tag = steps = new StepsCard(leftWidth);
         }
 
         steps.Show(lines, sample);
-        wrap.Children.Add(steps.View);
+        steps.View.Width = leftWidth;
+        if (steps.View.Parent is Panel before)
+        {
+            before.Children.Remove(steps.View); // the column of the last redraw
+        }
+
+        var left = new StackPanel { Children = { steps.View } };
+        var right = new StackPanel();
+        foreach (StackPanel column in wide ? new[] { left, right } : new[] { right, left })
+        {
+            wrap.Children.Add(column);
+        }
 
         var shown = all.Where(s => _statCharacter.Length == 0 || s.Character == _statCharacter).ToList();
         bool mock = shown.Count == 0;
@@ -982,9 +970,8 @@ public static class HubDashboard
             overview.Children.Add(Line(loc["Hub.Stats.Wipes"], attempts.Count(a => !a.Killed).ToString(), false, "Brush.Danger"));
         }
 
-        wrap.Children.Add(Card(loc["Hub.Stats.Overview"], overview, 520));
-        wrap.Children.Add(Card(loc["Hub.Stats.Instances"], InstanceBars(stats, loc, mock, source), 1110));
-        wrap.Children.Add(Card(loc["Hub.Stats.Bosses"], BossGroups(stats, loc, mock), 1110));
+        right.Children.Add(Card(loc["Hub.Stats.Overview"], overview, rightWidth));
+        right.Children.Add(Card(loc["Hub.Stats.Instances"], InstanceList(stats, loc, mock, source), rightWidth));
 
         var progress = new StackPanel();
         foreach (var d in developments.Where(d => _statCharacter.Length == 0 || d.Name == _statCharacter))
@@ -1002,7 +989,7 @@ public static class HubDashboard
             progress.Children.Add(Line("      " + loc["Hub.Stats.ItemLevel"], "2780 → 3011"));
         }
 
-        wrap.Children.Add(Card(loc["Hub.Stats.Progress"], progress, 520));
+        right.Children.Add(Card(loc["Hub.Stats.Progress"], progress, rightWidth));
     }
 
     // ───────────────────────────── update, news ─────────────────────────────

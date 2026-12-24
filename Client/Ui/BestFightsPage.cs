@@ -433,7 +433,7 @@ public sealed class BestFightsPage : Grid
         : kind.Mode switch { "easy" => Loc("Best.Easy"), "medium" => Loc("Best.Medium"), "hard" => Loc("Best.Hard"), "extreme" => Loc("Best.Extreme"), _ => "" };
 
     /// <summary>The instance's name as the client spells it in the language; the addition in brackets ("Conquest, Hard") in words of the interface.</summary>
-    private static string InstanceText(string english, string language)
+    internal static string InstanceText(string english, string language)
     {
         int open = english.LastIndexOf(" (", StringComparison.Ordinal);
         if (open < 0 || !english.EndsWith(')'))
