@@ -132,7 +132,7 @@ Les positions sont les relevés propres au jeu : il les envoie avec les mouvemen
 
 ### Tout votre personnage d'un coup d'œil
 
-La fenêtre **Personnage** (icône de personne) montre ce que le jeu envoie à votre sujet : équipement avec niveau
+La page **Profil** de l'onglet Personnage montre ce que le jeu envoie à votre sujet : équipement avec niveau
 d'objet et enchantement (y compris le niveau d'Amplification au-delà de +15), arcanes, connaissance des espèces,
 toutes les compétences avec leurs niveaux et les plateaux Daevanion complets. Elle garde votre dernière connexion
 et n'est donc jamais vide. Survolez une pièce pour ses détails (pierres, statistiques obtenues, pierre divine).
@@ -214,7 +214,9 @@ Organise-le dans le concepteur d'overlays (**Ctrl+Alt+D**) : fais glisser le cor
 
 - **Assistant de compétences :** vos propres compétences sous forme de cercles avec anneaux de recharge (les durées sont des estimations, marquées `~`), les compétences enchaînées que le jeu vient d'ouvrir et les effets sur vous, en fenêtre, widget ou overlay.
 - **Test sur mannequin :** un test de dégâts chronométré sur un mannequin d'entraînement (2:00 par défaut, le chrono démarre à votre premier coup). Les séries sont conservées, peuvent être comparées côte à côte, et l'outil estime si une différence est réelle ou du bruit (intervalle à 95 %) et ce que vaut un niveau de compétence.
-- **Calculateur d'équipement (Best in Slot) :** note chaque pièce portée de S+ à F, montre le meilleur objet pour votre race, classe et emplacement, les lignes de lien d'âme avec la chance de chaque ligne à ce niveau, la ligne de la Pierre philosophale et la chaîne de craft jusqu'au meilleur objet. Il ne fait que lire ; les recommandations de pierres suivront.
+- **Calculateur d'équipement (Best in Slot) :** note chaque pièce portée de S+ à F, montre le meilleur objet pour votre race, classe et emplacement, les lignes de lien d'âme avec la chance de chaque ligne à ce niveau, la ligne de la Pierre philosophale et la chaîne de craft jusqu'au meilleur objet. *Que changer en premier ?* liste les lignes de lien d'âme à remplacer, en commençant par celle qui vous rapproche le plus de l'objectif du guide. Il ne fait que lire ; les recommandations de pierres suivront.
+- **Kinah & Points d'Abysse :** ce que vous avez, son évolution, ce qui en a rapporté et où c'est parti (donjons, marché, renforcement, tâches et plus), jusqu'à chaque mouvement. Lu dans le jeu et conservé sur votre PC.
+- **Meilleurs combats :** chaque boss avec votre meilleur iDPS et vos dégâts les plus élevés, votre dernier combat à côté, le niveau atteint pour chaque boss du Cauchemar et les nouveaux records des 7 derniers jours. Un clic sur un boss montre vos combats contre lui.
 - **Planificateur des points de la semaine :** les points hebdomadaires des missions de saison face aux paliers de récompense et un plan pour le temps dont vous disposez avant la réinitialisation hebdomadaire, par points par minute.
 - **Guide de Ludra :** nomme chaque attaque de Ludra éternelle et ce qu'il faut faire, avec une prévision des suivantes (Ludra est pour l'instant le seul boss avec un guide).
 - **Alerte PvP (Abysse) :** un son quand le premier ennemi entre dans le champ de vision et un autre quand un ennemi vous cible. Audio uniquement.
@@ -229,7 +231,7 @@ La liste complète et vérifiée de toutes les fonctions se trouve dans [FEATURE
 
 ### Butin, attributs et checklist quotidienne
 
-Ce sont des outils sous **Outils**. L'outil **Butin** montre ce que tu ramasses au sol, par session et par carte, sous forme de page et d'overlay. L'outil **Stats principales** montre l'anneau des attributs avec tes points, ce que fait chaque attribut et chaque valeur de Seigneur (0,1 % par point), tous les bonus additionnés, et un onglet de statistiques qui explique chaque statistique avec sa part venant de l'anneau. La **checklist** garde tes tâches quotidiennes et hebdomadaires, lit dans le jeu les quêtes quotidiennes obligatoires et l'achat hebdomadaire d'énergie d'Odyle, et laisse le reste à cocher à la main. Chaque outil mémorise sa propre largeur et sa propre hauteur.
+Ce sont des outils sous **Outils**. L'outil **Butin** montre ce que tu ramasses au sol, par session et par carte, sous forme de page et d'overlay. L'outil **Stats principales** montre l'anneau des attributs avec tes points, ce que fait chaque attribut et chaque valeur de Seigneur (0,1 % par point), tous les bonus additionnés, et un onglet de statistiques qui explique chaque statistique avec sa part venant de l'anneau. La **checklist** montre tous tes personnages dans un seul tableau, lu dans le jeu à la connexion : énergie Od, Cauchemar, tâches obligatoires, Épreuve d'Éveil, corridors, missions d'événement et ce qu'ils possèdent, avec des barres et en rouge ce qui est sur le point d'être perdu. Un clic sur un personnage ouvre sa propre page. Chaque outil mémorise sa propre largeur et sa propre hauteur.
 
 ### Calculateur de craft
 
@@ -256,7 +258,7 @@ Il fonctionne aussi avec **deux PC** (le jeu sur l'un, OBS sur l'autre) : copiez
 
 ### Historique et statistiques
 
-Vos combats, vos personnages et les compteurs de la checklist sont conservés dans une base de données sur votre PC (les entrées de plus de 90 jours sont éclaircies) ; rien n'en est envoyé. L'onglet **Personnage** montre vos instances, vos victoires sur des boss avec le meilleur DPS, l'évolution du score d'équipement et de la puissance de combat dans le temps, l'anneau des attributs et une carte de statistiques disposée comme la fenêtre de stats du jeu, et — si vous autorisez la requête — ce que aiondps.com détient sur votre personnage d'après les envois de tous.
+Vos combats, vos personnages et les compteurs de la checklist sont conservés dans une base de données sur votre PC (les entrées de plus de 90 jours sont éclaircies) ; rien n'en est envoyé. L'onglet **Personnage** montre vos instances, vos victoires sur des boss avec le meilleur DPS, l'évolution du score d'équipement et de la puissance de combat dans le temps avec la liste de ce qui a changé chaque jour, l'anneau des attributs et une carte de statistiques disposée comme la fenêtre de stats du jeu, et — si vous autorisez la requête — ce que aiondps.com détient sur votre personnage d'après les envois de tous.
 
 ### Sessions
 

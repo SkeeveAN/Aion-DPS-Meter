@@ -14,8 +14,8 @@ export const FEATURE_BLOCKS = [
   { id: "details", images: [["analyzer", 2000, 1012]] },
   { id: "assist", images: [["assist", 1760, 1045]] },
   { id: "bossfight", images: [["bossfight", 956, 326, { flat: true }]] },
-  { id: "character", images: [["character-gear", 1760, 1375], ["character-skills", 1760, 852]] },
-  { id: "checklist", images: [["checklist", 1760, 970]] },
+  { id: "character", images: [["character-gear", 1760, 1230], ["character-skills", 1760, 851]] },
+  { id: "checklist", images: [["checklist", 1760, 1289]] },
   // the sides of the scenes are tuned one by one in style.css, so they are fixed here and not alternated by position
   { id: "map", images: [["map", 1480, 892, { flat: true }], ["gathering", 1760, 1100]] },
   { id: "farmmap", images: [["farm-outer", 1500, 1253], ["farm-verteron", 1240, 1017, { h: 330 }]] },

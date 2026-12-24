@@ -130,7 +130,7 @@ As posições são as leituras do próprio jogo: ele envia-as com os movimentos 
 
 ### Todo o seu personagem num relance
 
-A janela **Personagem** (ícone de pessoa) mostra o que o jogo envia sobre você: equipamento com nível de item e
+A página **Perfil** da aba Personagem mostra o que o jogo envia sobre você: equipamento com nível de item e
 encantamento (incluindo o estágio de Amplificação acima de +15), arcana, conhecimento de espécies, todas as habilidades com seus níveis
 e os quadros completos de Daevanion. Ela guarda o seu último login, portanto nunca fica vazia. Passe o mouse sobre uma peça para ver seus
 detalhes (pedras, atributos sorteados, pedra divina).
@@ -212,7 +212,9 @@ Organize-o no designer de overlays (**Ctrl+Alt+D**): arraste o corpo de um eleme
 
 - **Skill Assist:** as suas próprias habilidades como círculos com anéis de recarga (os tempos são estimativas, marcadas com `~`), as habilidades seguintes que o jogo acabou de abrir e os efeitos sobre você, como janela, widget ou overlay.
 - **Teste no boneco:** um teste de dano cronometrado num boneco de treino (padrão 2:00, o relógio começa no seu primeiro golpe). As execuções são guardadas, podem ser comparadas lado a lado, e a ferramenta estima se uma diferença é real ou ruído (intervalo de 95 %) e quanto vale um nível de habilidade.
-- **Calculadora de equipamento (Best in Slot):** avalia cada peça que você veste de S+ a F, mostra o melhor item para a sua raça, classe e espaço, as linhas de vinculação da alma com a chance de cada linha nesse nível, a linha da Pedra Filosofal e a cadeia de crafting até o melhor item. Ela só lê; as recomendações de pedras virão depois.
+- **Calculadora de equipamento (Best in Slot):** avalia cada peça que você veste de S+ a F, mostra o melhor item para a sua raça, classe e espaço, as linhas de vinculação da alma com a chance de cada linha nesse nível, a linha da Pedra Filosofal e a cadeia de crafting até o melhor item. *O que trocar primeiro?* lista as linhas de vinculação da alma que vale a pena trocar, começando pela que mais aproxima você do objetivo do guia. Ela só lê; as recomendações de pedras virão depois.
+- **Kinah e Pontos do Abismo:** o que você tem, como mudou, o que rendeu e com o que foi gasto (masmorras, mercado, aprimoramento, tarefas e mais), até cada lançamento. Lido do jogo e guardado no seu PC.
+- **Melhores lutas:** cada chefe com o seu melhor iDPS e o seu maior dano, a sua última luta ao lado, a etapa alcançada em cada chefe do Pesadelo e os novos recordes dos últimos 7 dias. Um clique em um chefe mostra as suas lutas contra ele.
 - **Planejador de pontos da semana:** os pontos semanais das missões da temporada contra as etapas de recompensa e um plano para o tempo que você tem até o reset semanal, por pontos por minuto.
 - **Guia da Ludra:** nomeia cada ataque da Ludra Eterna e o que fazer, com uma previsão dos próximos (a Ludra é até agora o único chefe com guia).
 - **Alerta PvP (Abismo):** um som quando o primeiro inimigo aparece à vista e outro quando um inimigo mira em você. Somente áudio.
@@ -227,7 +229,7 @@ A lista completa e verificada de todos os recursos está em [FEATURES.md](FEATUR
 
 ### Saque, atributos e a lista de tarefas diárias
 
-Estas são ferramentas em **Ferramentas**. A ferramenta **Saque** mostra o que você pega do chão, por sessão e mapa, como uma página e como um overlay. A ferramenta **Atributos Principais** mostra o anel de atributos com os seus pontos, o que cada atributo e valor de Lorde faz (0,1 % por ponto), todos os bônus somados e uma aba de estatísticas que explica cada estatística com a sua parte vinda do anel. A **lista de tarefas** guarda as suas tarefas diárias e semanais, lê do jogo as missões diárias obrigatórias e a compra semanal de energia de Odyle e deixa o resto para marcar à mão. Cada ferramenta lembra a sua própria largura e altura.
+Estas são ferramentas em **Ferramentas**. A ferramenta **Saque** mostra o que você pega do chão, por sessão e mapa, como uma página e como um overlay. A ferramenta **Atributos Principais** mostra o anel de atributos com os seus pontos, o que cada atributo e valor de Lorde faz (0,1 % por ponto), todos os bônus somados e uma aba de estatísticas que explica cada estatística com a sua parte vinda do anel. A **lista de tarefas** mostra todos os seus personagens em uma tabela, lida do jogo no login: Energia de Od, Pesadelo, tarefas obrigatórias, Rito de Ascensão, corredores, missões de evento e o que eles possuem, com barras e em vermelho o que está prestes a se perder. Um clique em um personagem abre a página dele. Cada ferramenta lembra a sua própria largura e altura.
 
 ### Calculadora de crafting
 
@@ -254,7 +256,7 @@ Também funciona com **dois PCs** (o jogo em um, o OBS no outro): copie o link p
 
 ### Histórico e estatísticas
 
-Os seus combates, personagens e os contadores da lista de tarefas ficam guardados num banco de dados no seu PC (as entradas mais antigas são reduzidas após 90 dias); nada disso é enviado. A aba **Personagem** mostra as suas instâncias, as mortes de chefes com o melhor DPS, a evolução do nível de equipamento e do poder de combate ao longo do tempo, o anel de atributos e um cartão de estatísticas montado como a janela de estatísticas do jogo e — se você permitir a consulta — o que o aiondps.com guarda sobre o seu personagem a partir dos envios de todos.
+Os seus combates, personagens e os contadores da lista de tarefas ficam guardados num banco de dados no seu PC (as entradas mais antigas são reduzidas após 90 dias); nada disso é enviado. A aba **Personagem** mostra as suas instâncias, as mortes de chefes com o melhor DPS, a evolução do nível de equipamento e do poder de combate ao longo do tempo com uma lista do que mudou em cada dia, o anel de atributos e um cartão de estatísticas montado como a janela de estatísticas do jogo e — se você permitir a consulta — o que o aiondps.com guarda sobre o seu personagem a partir dos envios de todos.
 
 ### Sessões
 

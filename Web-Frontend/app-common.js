@@ -283,7 +283,7 @@ export const GITHUB_REPO = "SkeeveAN/Aion-DPS-Meter";
  */
 export const BANNER_WIN_SIZE = {
   meter: [1760, 1128], "map-crop": [878, 570], "overlay-chips": [780, 410], bossfight: [956, 326], analyzer: [2000, 1012],
-  craft: [1500, 1152], "craft-overlay": [544, 284], "character-gear": [1760, 1375], "character-skills": [1760, 852], "timetable-hero": [545, 500],
+  craft: [1500, 1152], "craft-overlay": [544, 284], "character-gear": [1760, 1230], "character-skills": [1760, 851], "timetable-hero": [545, 500],
 };
 
 // The pictures of the banner slider: background, the client windows (name, height in px, how it looks) and where "More about this" leads.
@@ -645,7 +645,7 @@ export function scrollToHash() {
   if (id) document.getElementById(id)?.scrollIntoView();
 }
 
-export const FEATURE_VERSION = "20261126x";
+export const FEATURE_VERSION = "20261224a";
 
 
 // Set by renderFeatures, run by route() when the page is left.

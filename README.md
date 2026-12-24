@@ -130,7 +130,7 @@ The positions are the game's own readings: it sends them with movements and skil
 
 ### Your whole character at a glance
 
-The **Character** window (person icon) shows what the game sends about you: gear with item level and
+The **Profile** page of the Character tab shows what the game sends about you: gear with item level and
 enchant (including the Amplify stage above +15), arcana, species knowledge, all skills with their levels
 and the full Daevanion boards. It keeps your last login, so it is never empty. Hover a piece for its
 details (stones, rolled stats, god stone).
@@ -212,7 +212,9 @@ Arrange it in the overlay designer (**Ctrl+Alt+D**): drag an element's body to m
 
 - **Skill Assist:** your own skills as circles with cooldown rings (times are estimates, marked `~`), the follow-up skills the game has just opened and the effects on you, as a window, widget or overlay.
 - **Dummy test:** a timed damage test at a training dummy (default 2:00, the clock starts at your first hit). Runs are kept, can be compared side by side, and the tool estimates whether a difference is real or noise (95 % range) and what a skill level is worth.
-- **Gear calculator (Best in Slot):** rates every piece you wear from S+ to F, shows the best item for your race, class and slot, the soul binding lines with the chance of each line at that level, the Philosopher's Stone line and the craft chain to the best item. It only reads; stone recommendations follow later.
+- **Gear calculator (Best in Slot):** rates every piece you wear from S+ to F, shows the best item for your race, class and slot, the soul binding lines with the chance of each line at that level, the Philosopher's Stone line and the craft chain to the best item. *What to change first?* lists the soul binding lines to swap, the biggest progress towards the guide's goal first. It only reads; stone recommendations follow later.
+- **Kina & Abyss Points:** what you have, how it changed, what brought it and what it went on (dungeons, market, enhancing, duties and more), down to every single booking. Read from the game and kept on your PC.
+- **Best fights:** every boss with your best iDPS and your highest damage, your last fight beside it, the stage reached of every Nightmare boss and the new records of the last 7 days. A click on a boss shows your fights against it.
 - **Week points planner:** the weekly season-mission points against the reward steps and a plan for the time you have before the weekly reset, by points per minute.
 - **Ludra guide:** names each attack of Eternal Ludra and what to do, with a forecast of the next ones (Ludra is the only boss with a guide so far).
 - **PvP alert (Abyss):** a sound when the first enemy comes into view and one when an enemy targets you. Audio only.
@@ -227,7 +229,7 @@ The complete, checked list of every feature is in [FEATURES.md](FEATURES.md).
 
 ### Loot, attributes and the daily checklist
 
-These are tools under **Tools**. The **Loot** tool shows what you pick up from the ground, by session and map, as a page and as an overlay. The **Main Stats** tool shows the attribute ring with your points, what each attribute and Lord value does (0.1 % per point), all bonuses added up, and a stat tab that explains every stat with its share from the ring. The **checklist** keeps your daily and weekly tasks, reads the mandatory daily quests and the weekly Odyle energy purchase from the game, and leaves the rest to tick by hand. Every tool remembers its own width and height.
+These are tools under **Tools**. The **Loot** tool shows what you pick up from the ground, by session and map, as a page and as an overlay. The **Main Stats** tool shows the attribute ring with your points, what each attribute and Lord value does (0.1 % per point), all bonuses added up, and a stat tab that explains every stat with its share from the ring. The **checklist** shows all your characters in one table, read from the game at login: Odyle energy, Nightmare, mandatory tasks, Ascension Trial, corridors, event missions and what they own, with bars and in red what is about to be lost. A click on a character opens its own page. Every tool remembers its own width and height.
 
 ### Crafting calculator
 
@@ -254,7 +256,7 @@ It also works with **two PCs** (the game on one, OBS on the other): copy the lin
 
 ### History and statistics
 
-Your fights, characters and the checklist counters are kept in a database on your PC (older entries are thinned out after 90 days); nothing of it is uploaded. The **Character** tab shows your instances, boss kills with the best DPS, the development of gear score and combat power over time, the attribute ring and a stat card laid out like the game's stat window, and — if you allow the lookup — what aiondps.com holds for your character from everyone's uploads.
+Your fights, characters and the checklist counters are kept in a database on your PC (older entries are thinned out after 90 days); nothing of it is uploaded. The **Character** tab shows your instances, boss kills with the best DPS, the development of gear score and combat power over time with a list of what changed on which day, the attribute ring and a stat card laid out like the game's stat window, and — if you allow the lookup — what aiondps.com holds for your character from everyone's uploads.
 
 ### Sessions
 

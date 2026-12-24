@@ -129,7 +129,7 @@ Die Positionen sind die eigenen Messwerte des Spiels: Es sendet sie mit Bewegung
 
 ### Dein ganzer Charakter auf einen Blick
 
-Das **Charakter**-Fenster (Personen-Symbol) zeigt, was das Spiel über dich sendet: Ausrüstung mit Itemlevel und
+Die Seite **Profil** im Charakter-Reiter zeigt, was das Spiel über dich sendet: Ausrüstung mit Itemlevel und
 Verzauberung (einschließlich der Verstärkungsstufe über +15), Arkana, Artenwissen, alle Skills mit ihren Leveln
 und die vollständigen Daevanion-Boards. Es merkt sich deinen letzten Login und ist deshalb nie leer. Fahre über ein Teil für seine
 Details (Steine, gewürfelte Werte, Götterstein).
@@ -210,7 +210,9 @@ Richte es im Overlay-Designer (**Ctrl+Alt+D**) ein: Zieh den Körper eines Eleme
 
 - **Skill-Assist:** deine eigenen Skills als Kreise mit Abklingringen (Zeiten sind Schätzungen, mit `~` markiert), die Folge-Skills, die das Spiel gerade geöffnet hat, und die Effekte auf dir, als Fenster, Widget oder Overlay.
 - **Dummy-Test:** ein zeitlich begrenzter Schadenstest an einem Trainingsdummy (Standard 2:00, die Uhr startet mit deinem ersten Treffer). Läufe werden gespeichert, lassen sich nebeneinander vergleichen, und das Werkzeug schätzt, ob ein Unterschied echt oder Rauschen ist (95-%-Bereich) und was eine Skillstufe wert ist.
-- **Gear-Rechner (Best in Slot):** bewertet jedes getragene Teil von S+ bis F, zeigt das beste Item für deine Rasse, Klasse und deinen Slot, die Seelenbindungs-Zeilen mit der Chance jeder Zeile auf dieser Stufe, die Zeile des Steins der Weisen und die Craft-Kette zum besten Item. Er liest nur; Stein-Empfehlungen folgen später.
+- **Gear-Rechner (Best in Slot):** bewertet jedes getragene Teil von S+ bis F, zeigt das beste Item für deine Rasse, Klasse und deinen Slot, die Seelenbindungs-Zeilen mit der Chance jeder Zeile auf dieser Stufe, die Zeile des Steins der Weisen und die Craft-Kette zum besten Item. *Was zuerst ändern?* nennt die Seelenbindungs-Zeilen, die du tauschen solltest, den größten Fortschritt zum Ziel des Guides zuerst. Er liest nur; Stein-Empfehlungen folgen später.
+- **Kinah & Abysspunkte:** was du hast, wie es sich verändert hat, was es gebracht hat und wofür es draufging (Dungeons, Marktplatz, Verstärken, Pflichten und mehr), bis zu jeder einzelnen Buchung. Aus dem Spiel gelesen und auf deinem PC gespeichert.
+- **Bestleistungen:** jeder Boss mit deinem besten iDPS und deinem höchsten Schaden, daneben dein letzter Kampf, die erreichte Stufe jedes Albtraum-Bosses und die neuen Rekorde der letzten 7 Tage. Ein Klick auf einen Boss zeigt deine Kämpfe gegen ihn.
 - **Wochenpunkte-Planer:** die wöchentlichen Saison-Missionspunkte gegen die Belohnungsstufen und ein Plan für die Zeit, die du bis zum wöchentlichen Reset hast, nach Punkten pro Minute.
 - **Ludra-Führer:** benennt jeden Angriff der Ewigen Ludra und was zu tun ist, mit einer Vorschau auf die nächsten (Ludra ist bisher der einzige Boss mit Führer).
 - **PvP-Alarm (Abyss):** ein Ton, wenn der erste Feind ins Blickfeld kommt, und einer, wenn ein Feind dich anvisiert. Nur Audio.
@@ -225,7 +227,7 @@ Die vollständige, geprüfte Liste aller Funktionen steht in [FEATURES.md](FEATU
 
 ### Beute, Attribute und die tägliche Checkliste
 
-Das sind Tools unter **Tools**. Das **Beute**-Tool zeigt, was du vom Boden aufhebst, nach Session und Karte, als Seite und als Overlay. Das **Attribute**-Tool zeigt den Attributring mit deinen Punkten, was jedes Attribut und jeder Lord-Wert bewirkt (0,1 % pro Punkt), alle Boni zusammengerechnet und einen Stat-Tab, der jeden Stat mit seinem Anteil aus dem Ring erklärt. Die **Checkliste** führt deine täglichen und wöchentlichen Aufgaben, liest die Pflicht-Tagesquests und den wöchentlichen Odyle-Energie-Kauf aus dem Spiel und überlässt den Rest dem Abhaken von Hand. Jedes Tool merkt sich seine eigene Breite und Höhe.
+Das sind Tools unter **Tools**. Das **Beute**-Tool zeigt, was du vom Boden aufhebst, nach Session und Karte, als Seite und als Overlay. Das **Attribute**-Tool zeigt den Attributring mit deinen Punkten, was jedes Attribut und jeder Lord-Wert bewirkt (0,1 % pro Punkt), alle Boni zusammengerechnet und einen Stat-Tab, der jeden Stat mit seinem Anteil aus dem Ring erklärt. Die **Checkliste** zeigt alle deine Charaktere in einer Tabelle, beim Login aus dem Spiel gelesen: Odenergie, Albtraum, Pflichtaufgaben, Aszensusritus, Korridore, Event-Missionen und was sie besitzen, mit Balken und in Rot, was gerade verfällt. Ein Klick auf einen Charakter öffnet seine eigene Seite. Jedes Tool merkt sich seine eigene Breite und Höhe.
 
 ### Crafting-Rechner
 
@@ -252,7 +254,7 @@ Es funktioniert auch mit **zwei PCs** (das Spiel auf dem einen, OBS auf dem ande
 
 ### Verlauf und Statistiken
 
-Deine Kämpfe, Charaktere und die Zähler der Checkliste werden in einer Datenbank auf deinem PC aufbewahrt (ältere Einträge werden nach 90 Tagen ausgedünnt); nichts davon wird hochgeladen. Der **Charakter**-Reiter zeigt deine Instanzen, Boss-Kills mit dem besten DPS, die Entwicklung von Ausrüstungswert und Kampfkraft über die Zeit, den Attributring und eine Werte-Karte nach dem Vorbild des Statfensters des Spiels und - wenn du die Abfrage erlaubst - was aiondps.com aus den Uploads aller über deinen Charakter weiß.
+Deine Kämpfe, Charaktere und die Zähler der Checkliste werden in einer Datenbank auf deinem PC aufbewahrt (ältere Einträge werden nach 90 Tagen ausgedünnt); nichts davon wird hochgeladen. Der **Charakter**-Reiter zeigt deine Instanzen, Boss-Kills mit dem besten DPS, die Entwicklung von Ausrüstungswert und Kampfkraft über die Zeit mit einer Liste, was sich an welchem Tag geändert hat, den Attributring und eine Werte-Karte nach dem Vorbild des Statfensters des Spiels und - wenn du die Abfrage erlaubst - was aiondps.com aus den Uploads aller über deinen Charakter weiß.
 
 ### Sessions
 
