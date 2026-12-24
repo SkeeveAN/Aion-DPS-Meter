@@ -1360,5 +1360,17 @@
   "Gear calculator: the soul binding is one list again in the guide's order, it starts with as many lines as the piece has places, and when all of them say \"have\" the piece is finished": {
     "en": "Gear calculator: soul binding as one list in the guide's order",
     "de": "Gear-Rechner: Seelenbindung als eine Liste in der Reihenfolge des Guides"
+  },
+  "Another character of the account no longer inherits skill presets, boards or stat values of the one played before, and the active preset comes from the login itself": {
+    "en": "Characters of one account no longer mix presets, boards and stats",
+    "de": "Charaktere eines Accounts vermischen Presets, Bretter und Werte nicht mehr"
+  },
+  "The macros are read again (the head in front of the packed settings became shorter with a game update), and a login keeps everything unsaved until the record names the character, however long the loading takes": {
+    "en": "Macros are read again after the game update",
+    "de": "Makros werden nach dem Spiel-Update wieder gelesen"
+  },
+  "Guide: the Questlog column of the comparison is read again (price with the website's subscription, upload defaults of 0.1.64, languages, rDPS, website tools), and our extras name the boss casts, the Ludra guide, the replay and the planners": {
+    "en": "Guide: comparison with Questlog updated",
+    "de": "Ratgeber: Vergleich mit Questlog aktualisiert"
   }
 }
