@@ -165,12 +165,9 @@ public static class ChecklistRows
         // the runs of the week of this character: Transcendence dungeon (10) and Shugo Festival (9), read from the achievements list of the login (so runs without the meter count too); a stand from before the last weekly reset is last week's
         bool asmodian = character.ServerId / 1000 == 2;
         long weeklyResetMs = new DateTimeOffset(Aion2.ChecklistManual.LastWeeklyReset(now)).ToUnixTimeMilliseconds();
-        foreach ((string key, int id, int cap, string label) in new[]
+        foreach ((string key, string counter, string label) in new[] { ("weekly:transcendence", "transcendence", loc["Checklist.WeeklyTranscendence"]), ("weekly:shugofesta", "shugofestival", loc["Checklist.WeeklyShugoFestival"]) })
         {
-            ("weekly:transcendence", asmodian ? Aion2.Aion2Missions.TranscendenceAsmodian : Aion2.Aion2Missions.TranscendenceElyos, Aion2.Aion2Missions.TranscendenceCap, loc["Checklist.WeeklyTranscendence"]),
-            ("weekly:shugofesta", asmodian ? Aion2.Aion2Missions.ShugoFestivalAsmodian : Aion2.Aion2Missions.ShugoFestivalElyos, Aion2.Aion2Missions.ShugoFestivalCap, loc["Checklist.WeeklyShugoFestival"]),
-        })
-        {
+            (int id, int cap) = Aion2.Aion2Missions.Counter(counter, asmodian);
             if (character.Tickets.TryGetValue(id, out Aion2.TicketValue runs))
             {
                 rows.Add(new ChecklistRow(key, ChecklistGroup.Weekly, label, runs.TimeMs >= weeklyResetMs ? Math.Min(runs.Count, cap) : 0, cap, false, true));

@@ -97,56 +97,9 @@ public static class Aion2Tickets
     public const int MaxCharacters = 40;
 
     /// <summary>The week's points of the season missions (the weekly reward steps 1,500 / 3,000 / 4,500 / 6,000 / 8,000) as a ticket of our own: count = points, time = when the game
-    /// last changed it (ms since 1970). The id is no game id; the game's own achievement id is <see cref="WeeklyPointsAchievement"/>.</summary>
+    /// last changed it (ms since 1970). The id is no game id; the game's own changes with the season (<see cref="Aion2Missions"/>).</summary>
     public const int WeeklyPointsId = 99000007;
-    public const int WeeklyPointsAchievement = 210000100;
     public const int WeeklyPointsMax = 8000;
-
-    /// <summary>
-    /// The achievements frame <c>0x8356</c> (login): <c>n (varint) | n x ( id u32 | counter u32 | time u64 ms | level u8 )</c>; only the weekly points are read.
-    /// </summary>
-    public static bool TryParseAchievements(ReadOnlySpan<byte> frame, out TicketReading reading)
-    {
-        reading = default;
-        int p = 2, shift = 0;
-        long n = 0;
-        while (true)
-        {
-            if (p >= frame.Length || shift > 28)
-            {
-                return false;
-            }
-
-            byte b = frame[p++];
-            n |= (long)(b & 0x7f) << shift;
-            if ((b & 0x80) == 0)
-            {
-                break;
-            }
-
-            shift += 7;
-        }
-
-        for (long i = 0; i < n && p + 17 <= frame.Length; i++, p += 17)
-        {
-            if (BinaryPrimitives.ReadUInt32LittleEndian(frame[p..]) != WeeklyPointsAchievement)
-            {
-                continue;
-            }
-
-            uint points = BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 4)..]);
-            ulong time = BinaryPrimitives.ReadUInt64LittleEndian(frame[(p + 8)..]);
-            if (points > 100_000 || time is < 1_500_000_000_000 or > 4_000_000_000_000)
-            {
-                return false;
-            }
-
-            reading = new TicketReading(WeeklyPointsId, new TicketValue((int)points, 0, (long)time));
-            return true;
-        }
-
-        return false;
-    }
 
     /// <summary>The frame <c>0xe305</c> (entering the lower Abyss): which side holds each of the three artifacts. The frame must read to its last byte.</summary>
     public static bool TryParseAbyssOwners(ReadOnlySpan<byte> frame, out List<(int Artifact, int Side)> owners)
@@ -975,10 +928,10 @@ public static class Aion2Tickets
     private static DateTime _earlyAt;
     private static DateTime _earlyWall;
 
-    /// <summary>The week's points of the season missions from the login's achievements frame (see <see cref="TryParseAchievements"/>).</summary>
+    /// <summary>The week's points of the season missions from the login's achievements frame.</summary>
     public static void ReceiveAchievements(TicketReading reading, DateTime at) => ReceiveAchievements(new[] { reading }, at);
 
-    /// <summary>The login's achievements frame: the week's points and the weekly season missions (see <see cref="Aion2Missions.TryParseReadings"/>).</summary>
+    /// <summary>The login's achievements frame: the week's points and the season missions (see <see cref="Aion2Missions.TryParseReadings"/>).</summary>
     public static void ReceiveAchievements(IReadOnlyList<TicketReading> readings, DateTime at)
     {
         FlushEarly(at, false);

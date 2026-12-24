@@ -630,11 +630,11 @@ internal static class Program
             foreach (Aion2.TicketCharacter c in Aion2.Aion2Tickets.Snapshot())
             {
                 var weekPlan = Aion2.WeekPlanner.Build(c, recordingEnd, minutes, npc => Aion2.Aion2FieldBosses.ServerStatusOf(npc, recordingEnd));
-                Console.WriteLine($"{c.Name} (server {c.ServerId}) at {recordingEnd:ddd dd.MM. HH:mm}: data={weekPlan.HasData} collected={weekPlan.Claimed} waiting={weekPlan.Waiting} open={weekPlan.OpenPoints} reset={weekPlan.Reset:ddd dd.MM. HH:mm} planned={weekPlan.PlannedPoints} in {weekPlan.PlannedMinutes:0} min, final={weekPlan.Final}");
+                Console.WriteLine($"{c.Name} (server {c.ServerId}) at {recordingEnd:ddd dd.MM. HH:mm}: data={weekPlan.HasData} collected={weekPlan.Claimed} waiting={weekPlan.Waiting} reset={weekPlan.Reset:ddd dd.MM. HH:mm} planned in {weekPlan.PlannedMinutes:0} min, final={weekPlan.Final}");
                 foreach (Aion2.PlanRow row in weekPlan.Rows)
                 {
-                    string when = row.When is { } at ? at.ToString(row.WhenIsDay ? "ddd" : "ddd HH:mm") : row.State == Aion2.PlanState.Blocked ? row.Why : "now";
-                    Console.WriteLine($"  {row.State,-8} {row.Step.TitleIn(weekLanguage),-34} {row.Count}/{row.Target} +{row.Points} {(row.Passive ? "along" : row.Minutes.ToString("0") + " min")} {when} -> {row.StandAfter}");
+                    string when = row.When is { } at ? at.ToString("ddd HH:mm") : row.State == Aion2.PlanState.Blocked ? row.Why : "now";
+                    Console.WriteLine($"  {row.State,-8} {(row.Mission.Weekly ? "week" : "season"),-6} {row.Step.TextIn(weekLanguage)}: {row.Count}/{row.Target} +{row.Points} {(row.Passive ? "along" : row.With ? "with" : row.Minutes.ToString("0") + " min")} {when} -> {row.StandAfter}");
                 }
             }
 

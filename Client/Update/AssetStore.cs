@@ -40,9 +40,9 @@ public static class AssetStore
 
     private static string IndexPath => System.IO.Path.Combine(DataDir, "assets-index.json");
 
-    /// <summary>The layout of a file this client can read; the server marks a file with a higher number when its layout changed, and an older client leaves it alone.
-    /// Raise it here together with the code that reads the new layout (every file counts as 1 until then).</summary>
-    public static int SupportedFormat(string relative) => 1;
+    /// <summary>The layout of a file this client reads, and the only one: the server marks a file with a higher number when its layout changed, an older client leaves that file alone, and a newer client
+    /// leaves the old layout alone. Raise it here together with the code that reads the new layout and with the server's DATA_FORMATS (every file counts as 1 until then).</summary>
+    public static int SupportedFormat(string relative) => relative == "aion2/season/weekly_missions.json" ? 2 : 1;
 
     /// <summary>The path of a data file, given as the parts below assets/ (for example <c>"aion2", "pets", "regions.json"</c>): the file taken from the server when there is a
     /// valid one, else the shipped one.</summary>
@@ -63,7 +63,7 @@ public static class AssetStore
                 string overlay = OverlayPath(relative);
                 try
                 {
-                    if (File.Exists(overlay) && new FileInfo(overlay).Length == entry.Size && entry.Format <= SupportedFormat(relative))
+                    if (File.Exists(overlay) && new FileInfo(overlay).Length == entry.Size && entry.Format == SupportedFormat(relative))
                     {
                         chosen = overlay;
                     }

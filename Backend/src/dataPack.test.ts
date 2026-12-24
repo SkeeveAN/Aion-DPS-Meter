@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { buildManifestOf, dataFilePath, dataManifest, isAllowedDataPath } from "./dataPack.js";
+import { DATA_FORMATS, buildManifestOf, dataFilePath, dataManifest, isAllowedDataPath } from "./dataPack.js";
 
 test("allowed paths: data of aion2 and the interface texts, nothing the client trusts, no way out of the folder", () => {
   assert.equal(isAllowedDataPath("aion2/pets/regions.json"), true);
@@ -48,4 +48,12 @@ test("manifest: the shipped assets of the repository are listed, and every liste
   assert.ok(manifest.files.some((f) => f.path === "i18n/ui_strings.json"));
   assert.ok(manifest.files.every((f) => isAllowedDataPath(f.path) && dataFilePath(f.path) !== undefined));
   assert.ok(manifest.files.every((f) => !f.path.startsWith("feedback/")));
+});
+
+test("manifest: a file with a layout of its own is listed with the number that stands in the file", () => {
+  const listed = dataManifest(Date.now() + 2_000_000).files.filter((f) => f.format !== 1);
+  assert.deepEqual(listed.map((f) => f.path), Object.keys(DATA_FORMATS));
+  for (const file of listed) {
+    assert.equal((JSON.parse(readFileSync(dataFilePath(file.path)!, "utf8")) as { format: number }).format, file.format, file.path);
+  }
 });

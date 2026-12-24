@@ -723,11 +723,27 @@ public static class ToolRender
     }
 
     /// <summary>
-    /// The week points page with made-up counters of a character (values of a Tuesday evening, as a player reads them off the season missions window) and boss times
-    /// of the lower Abyss like a recording has them.
+    /// The week points page with made-up counters of a character (values as a player reads them off the season missions window) and boss times of the lower Abyss like a recording has them;
+    /// with AIONDPS_RENDER_REAL the saved numbers of that character (a copy of the real data folder). AIONDPS_WEEK_CHAR, _BUDGET (minutes, 0 = until the reset), _EVERY=1 (all the other missions).
     /// </summary>
     private static ToolPage WeekPointsPage()
     {
+        string? Asked(string what) => Environment.GetEnvironmentVariable("AIONDPS_WEEK_" + what);
+        ToolPage Page()
+        {
+            var page = new WeekPointsPage();
+            page.ChooseForRender(Asked("CHAR"), Asked("BUDGET"), Asked("EVERY"));
+            return new ToolPage { Content = page, Cleanup = page.Stop };
+        }
+
+        if (Environment.GetEnvironmentVariable("AIONDPS_RENDER_REAL") is { Length: > 0 } real)
+        {
+            Aion2.Aion2Tickets.EnablePersistence();
+            Aion2.Aion2FieldBosses.EnablePersistence();
+            Aion2.Aion2Tickets.NoteCharacter(real, 1304, DateTime.Now);
+            return Page();
+        }
+
         Aion2.Aion2Tickets.Reset();
         Aion2.Aion2Tickets.TryParseList(Convert.FromHexString(Combat.SelfCheckTickets.SampleLogin), out var entries);
         var t0 = DateTime.Now;
@@ -735,16 +751,21 @@ public static class ToolRender
         AddAccountCharacters(entries, t0);
         Aion2.Aion2Tickets.ReceiveList(entries, t0);
         Aion2.Aion2Tickets.NoteCharacter("Veyra", 1304, t0.AddSeconds(4), level: 45);
-        long fresh = new DateTimeOffset(t0.AddHours(-3)).ToUnixTimeMilliseconds();
-        var counters = new Dictionary<int, (int Count, int Level)> { [230211100] = (38, 0), [231210800] = (3, 0) };
+        long fresh = Math.Max(new DateTimeOffset(t0.AddHours(-3)).ToUnixTimeMilliseconds(), new DateTimeOffset(Aion2.ChecklistManual.LastWeeklyReset(t0)).ToUnixTimeMilliseconds() + 1);
+        // time in the Abyss and in the air, monsters, players, arena, Transcendence, Nightmare (the week's number and the stages of four bosses), officers
+        var counters = new Dictionary<int, (int Count, int Level)>
+        {
+            [230410900] = (48, 0), [230311100] = (24, 0), [230411100] = (412, 2), [230411000] = (4, 0), [231410800] = (2, 0), [231410900] = (1, 1), [232410900] = (4, 1), [233410700] = (3, 0), [233410900] = (1, 1),
+            [233311500] = (6, 6), [233311600] = (5, 5), [233311700] = (3, 3), [233311800] = (2, 2), [234410900] = (1, 0), [234411000] = (3, 0), [230311200] = (1290, 0), [231311400] = (11, 0),
+        };
         var readings = new List<Aion2.TicketReading>();
-        foreach (Aion2.WeeklyMission mission in Aion2.Aion2Missions.Missions.Where(m => m.Race == "L"))
+        foreach (Aion2.SeasonMission mission in Aion2.Aion2Missions.Missions.Where(m => m.Race == "L"))
         {
             (int count, int level) = counters.GetValueOrDefault(mission.Id);
             readings.Add(new Aion2.TicketReading(mission.Id, new Aion2.TicketValue(count, level, count > 0 ? fresh : 0)));
         }
 
-        readings.Add(new Aion2.TicketReading(Aion2.Aion2Tickets.WeeklyPointsId, new Aion2.TicketValue(2160, 0, fresh)));
+        readings.Add(new Aion2.TicketReading(Aion2.Aion2Tickets.WeeklyPointsId, new Aion2.TicketValue(3180, 0, fresh)));
         Aion2.Aion2Tickets.ReceiveUpdates(readings, t0.AddSeconds(10));
         long Ms(DateTime local) => new DateTimeOffset(local).ToUnixTimeMilliseconds();
         DateTime thursday = t0.Date.AddDays(((int)DayOfWeek.Thursday - (int)t0.DayOfWeek + 7) % 7).AddHours(21).AddMinutes(40);
@@ -757,7 +778,7 @@ public static class ToolRender
         }
 
         Aion2.Aion2FieldBosses.Update(20, slots);
-        return new ToolPage { Content = ThemedChrome.TakeContent(new WeekPointsWindow()) ?? new Grid() };
+        return Page();
     }
 
     private static ToolPage DummyPage(bool madeUp, bool analyse)

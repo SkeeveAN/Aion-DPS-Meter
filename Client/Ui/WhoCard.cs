@@ -43,13 +43,6 @@ internal static class WhoCard
 
     internal static RoundedBox Build(string name, string className, int level, string? faction, int serverId, string? legion, UIElement right)
     {
-        Color panel = Tone("Brush.Panel"), blue = Color.FromRgb(0x2A, 0x62, 0x93);
-        double strength = ThemeManager.IsDark(panel) ? 0.385 : 0.2;
-        var ground = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0.3) };
-        ground.GradientStops.Add(new GradientStop(ThemeManager.Mix(panel, blue, strength), 0));
-        ground.GradientStops.Add(new GradientStop(ThemeManager.Mix(panel, blue, strength * 0.3), 0.55));
-        ground.GradientStops.Add(new GradientStop(panel, 1));
-
         Grid row = Columns(0, -1, 0);
         StartPortraitLoad(name, serverId);
         BitmapImage? portrait = Portraits.GetValueOrDefault(serverId + "/" + name);
@@ -79,10 +72,22 @@ internal static class WhoCard
             serverId > 0 ? Aion2Servers.ShortNameOf(serverId, loc.Language) : "", legion is { Length: > 0 } ? $"{loc["Main.FilterLegion"]} {legion}" : "");
         Put(row, who, 1);
         Put(row, right, 2);
-        var card = new RoundedBox { Height = Height, CornerRadius = new CornerRadius(CardRadius), Background = Fixed(ground), Child = row };
+        var card = new RoundedBox { Height = Height, CornerRadius = new CornerRadius(CardRadius), Background = Ground(), Child = row };
         card.SetResourceReference(Border.BorderBrushProperty, "Brush.CardEdge");
         card.SetResourceReference(Border.BorderThicknessProperty, "Thickness.CardEdge");
         return card;
+    }
+
+    /// <summary>The ground of a card on top of a page: the panel colour with a blue that fades to the right.</summary>
+    internal static Brush Ground()
+    {
+        Color panel = Tone("Brush.Panel"), blue = Color.FromRgb(0x2A, 0x62, 0x93);
+        double strength = ThemeManager.IsDark(panel) ? 0.385 : 0.2;
+        var ground = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0.3) };
+        ground.GradientStops.Add(new GradientStop(ThemeManager.Mix(panel, blue, strength), 0));
+        ground.GradientStops.Add(new GradientStop(ThemeManager.Mix(panel, blue, strength * 0.3), 0.55));
+        ground.GradientStops.Add(new GradientStop(panel, 1));
+        return Fixed(ground);
     }
 
     /// <summary>A small picture and what is known of the words behind it.</summary>

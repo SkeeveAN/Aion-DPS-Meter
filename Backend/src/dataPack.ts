@@ -24,7 +24,9 @@ const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MANIFEST_TTL_MS = 600_000;
 
 /** The layout number of files whose layout changed in a way an older client cannot read (default 1). Raise it together with the client change that reads the new layout. */
-export const DATA_FORMATS: Record<string, number> = {};
+export const DATA_FORMATS: Record<string, number> = {
+  "aion2/season/weekly_missions.json": 2, // from client 2.14.3 on: the season's own numbers, the missions of the season and the rewards are in the file
+};
 
 export function isAllowedDataPath(relative: string): boolean {
   return ALLOWED.test(relative) && !relative.split("/").some((part) => part === "." || part === "..");

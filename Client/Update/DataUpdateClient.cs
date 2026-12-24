@@ -80,7 +80,7 @@ public static class DataUpdateClient
         var wanted = new List<ManifestFile>();
         foreach (ManifestFile file in files)
         {
-            if (file.Format > AssetStore.SupportedFormat(file.Path))
+            if (file.Format != AssetStore.SupportedFormat(file.Path))
             {
                 continue; // a layout this client cannot read
             }

@@ -203,7 +203,7 @@ public static class SelfCheckCraft
 
         // the weekly points of the achievements frame: only that entry is read
         var ach = new List<byte> { 0x56, 0x83, 2 };
-        foreach ((uint id, uint count) in new[] { (100030000u, 1u), (210000100u, 3440u) })
+        foreach ((uint id, uint count) in new[] { (100030000u, 1u), (210000200u, 3440u) })
         {
             ach.AddRange(BitConverter.GetBytes(id));
             ach.AddRange(BitConverter.GetBytes(count));
@@ -211,8 +211,8 @@ public static class SelfCheckCraft
             ach.Add(0);
         }
 
-        bool points = Aion2Tickets.TryParseAchievements(ach.ToArray(), out TicketReading week) && week.Id == Aion2Tickets.WeeklyPointsId && week.Value.Count == 3440
-            && week.Value.TimeMs == 1_791_499_543_290 && !Aion2Tickets.TryParseAchievements(ach.Take(10).ToArray(), out _);
+        bool points = Aion2Missions.TryParseReadings(ach.ToArray(), out List<TicketReading> weekly) && weekly is [{ Id: Aion2Tickets.WeeklyPointsId, Value: { Count: 3440, TimeMs: 1_791_499_543_290 } }]
+            && !Aion2Missions.TryParseReadings(ach.Take(10).ToArray(), out _);
         Console.WriteLine($"  -> the week's season points are read from the achievements frame: {points}");
 
         // the achievements frame comes just before the ticket list of the same login: its points belong to the character that logs in, not to the one before

@@ -34,6 +34,7 @@ public static class SelfCheckData
                 ["aion2/maps/brand_new.json"] = fresh,
                 ["aion2/pets/damaged.json"] = Encoding.UTF8.GetBytes("{\"x\":2}"), // served other bytes than listed
                 ["aion2/pets/future.json"] = future,
+                ["aion2/season/weekly_missions.json"] = fresh, // the layout an older client reads
             };
             string manifest = "{\"version\":\"t\",\"files\":[" + string.Join(",", new[]
             {
@@ -42,6 +43,7 @@ public static class SelfCheckData
                 $"{{\"path\":\"aion2/maps/brand_new.json\",\"sha256\":\"{Sha(fresh)}\",\"size\":{fresh.Length},\"format\":1}}",
                 $"{{\"path\":\"aion2/pets/damaged.json\",\"sha256\":\"{Sha(damaged)}\",\"size\":{damaged.Length},\"format\":1}}",
                 $"{{\"path\":\"aion2/pets/future.json\",\"sha256\":\"{Sha(future)}\",\"size\":{future.Length},\"format\":2}}",
+                $"{{\"path\":\"aion2/season/weekly_missions.json\",\"sha256\":\"{Sha(fresh)}\",\"size\":{fresh.Length},\"format\":1}}",
                 $"{{\"path\":\"aion2/../app/aiondps.ico\",\"sha256\":\"{Sha(fresh)}\",\"size\":{fresh.Length},\"format\":1}}",
                 $"{{\"path\":\"feedback/public.pem\",\"sha256\":\"{Sha(fresh)}\",\"size\":{fresh.Length},\"format\":1}}",
             }) + "]}";
@@ -90,10 +92,10 @@ public static class SelfCheckData
             bool takenNew = AssetStore.Path("aion2", "maps", "brand_new.json").StartsWith(dir, StringComparison.OrdinalIgnoreCase);
             bool sameStays = AssetStore.Path("aion2", "pets", "regions.json").StartsWith(AppContext.BaseDirectory, StringComparison.OrdinalIgnoreCase) && File.ReadAllText(AssetStore.Path("aion2", "pets", "regions.json")) == regionsShipped;
             bool damagedLeft = !AssetStore.Path("aion2", "pets", "damaged.json").StartsWith(dir, StringComparison.OrdinalIgnoreCase) && !File.Exists(Path.Combine(dir, "assets", "aion2", "pets", "damaged.json"));
-            bool futureLeft = !File.Exists(Path.Combine(dir, "assets", "aion2", "pets", "future.json"));
+            bool futureLeft = !File.Exists(Path.Combine(dir, "assets", "aion2", "pets", "future.json")) && !File.Exists(Path.Combine(dir, "assets", "aion2", "season", "weekly_missions.json"));
             bool notData = !File.Exists(Path.Combine(dir, "assets", "feedback", "public.pem")) && !DataUpdateClient.IsAllowed("aion2/../app/aiondps.ico") && !DataUpdateClient.IsAllowed("feedback/public.pem") && !DataUpdateClient.IsAllowed("app/aiondps.ico");
             Console.WriteLine($"  -> reached {result.Reached}, taken {result.Taken}, failed {result.Failed}: changed table taken {takenChanged}, new file taken {takenNew}, equal file stays shipped {sameStays}");
-            Console.WriteLine($"  -> a file with another hash is not taken {damagedLeft}, a layout of the future is left alone {futureLeft}, nothing outside the data is taken {notData}");
+            Console.WriteLine($"  -> a file with another hash is not taken {damagedLeft}, a layout of the future or of the past is left alone {futureLeft}, nothing outside the data is taken {notData}");
 
             // the index survives a restart, and a file whose size no longer fits is not used
             AssetStore.Reset();

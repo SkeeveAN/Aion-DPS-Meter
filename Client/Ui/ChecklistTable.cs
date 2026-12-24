@@ -687,7 +687,7 @@ internal static class ChecklistTable
         return line;
     }
 
-    private static Brush Blue => HubLook.Solid(ThemeManager.Readable(((SolidColorBrush)HubDashboard.OdyleStonesBrush).Color));
+    internal static Brush Blue => HubLook.Solid(ThemeManager.Readable(((SolidColorBrush)HubDashboard.OdyleStonesBrush).Color));
 
     private static FrameworkElement Symbol(string name, double size) => Picture(AssetStore.Path("aion2", "checklist", name + ".png"), size);
 
@@ -709,7 +709,7 @@ internal static class ChecklistTable
     }
 
     /// <summary>"today 21:30", "tomorrow 08:00", "Wed 08:00", from a week on the date.</summary>
-    private static string When(DateTime at, DateTime now)
+    internal static string When(DateTime at, DateTime now)
     {
         string time = at.ToString("t", CultureInfo.CurrentCulture);
         return (at.Date - now.Date).Days switch
@@ -724,7 +724,7 @@ internal static class ChecklistTable
     private static string WeekDay(DayOfWeek day) => CultureInfo.GetCultureInfo(Loc.Language).DateTimeFormat.GetAbbreviatedDayName(day).TrimEnd('.');
 
     /// <summary>"5 d 14 h", "14 h 49 min".</summary>
-    private static string Left(TimeSpan time)
+    internal static string Left(TimeSpan time)
     {
         int minutes = Math.Max(0, (int)Math.Ceiling(time.TotalMinutes));
         return minutes >= 1440 ? Say("DaysHours", minutes / 1440, minutes % 1440 / 60)

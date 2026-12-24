@@ -1137,7 +1137,11 @@ internal sealed class HubController
             case "checklist":
                 return Hosted(new ChecklistWindow());
             case "weekpoints":
-                return Hosted(new WeekPointsWindow());
+            {
+                var weekPage = new WeekPointsPage();
+                return new ToolPage { Content = weekPage, Cleanup = weekPage.Stop };
+            }
+
             case "attributes":
             {
                 var attributesPage = new AttributesPage(() => _h._liveSource?.Entities as Aion2EntityDirectory);
