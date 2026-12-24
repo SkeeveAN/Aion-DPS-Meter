@@ -23114,18 +23114,6 @@
     "ja": "{0}日",
     "ko": "{0}일"
   },
-  "Wallet.Last": {
-    "en": "Last {0} days",
-    "de": "Letzte {0} Tage",
-    "fr": "{0} derniers jours",
-    "es": "Últimos {0} días",
-    "ru": "Последние {0} дн.",
-    "zh": "最近 {0} 天",
-    "zh-TW": "最近 {0} 天",
-    "pt": "Últimos {0} dias",
-    "ja": "直近{0}日",
-    "ko": "최근 {0}일"
-  },
   "Wallet.PeriodAll": {
     "en": "All time",
     "de": "Alles",
@@ -23305,18 +23293,6 @@
     "pt": "Eventos",
     "ja": "イベント",
     "ko": "이벤트"
-  },
-  "Wallet.Period": {
-    "en": "Period",
-    "de": "Zeitraum",
-    "fr": "Période",
-    "es": "Período",
-    "ru": "Период",
-    "zh": "时间范围",
-    "zh-TW": "時間範圍",
-    "pt": "Período",
-    "ja": "期間",
-    "ko": "기간"
   },
   "Wallet.Source": {
     "en": "Source",

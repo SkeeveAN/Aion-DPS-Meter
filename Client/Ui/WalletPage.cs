@@ -33,8 +33,7 @@ public sealed class WalletPage : Grid
 
     private readonly Func<Aion2EntityDirectory?>? _directory;
     private readonly SharedTimer _refresh = new() { Interval = TimeSpan.FromSeconds(5) };
-    private readonly StackPanel _body = new();
-    private readonly WrapPanel _chips = new();
+    private readonly StackPanel _body = new() { Margin = new Thickness(0, 0, 10, 0) };
     private Loaded? _data;
     private bool _loading;
     private string _signature = "";
@@ -44,6 +43,7 @@ public sealed class WalletPage : Grid
     private int _currency = -1;
     private long _min;
     private int _eventPage; // page of the event list, 0 = the newest
+    private bool _drawnWide;
     private Canvas? _chart;
     private Action? _drawChart;
 
@@ -53,6 +53,13 @@ public sealed class WalletPage : Grid
         Margin = new Thickness(14, 10, 14, 0);
         var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _body };
         Children.Add(scroll);
+        _body.SizeChanged += (_, _) =>
+        {
+            if (Wide != _drawnWide && _data is not null)
+            {
+                Dispatcher.BeginInvoke(() => Render()); // beside each other or under each other
+            }
+        };
         _refresh.Tick += (_, _) => _ = Reload();
         _refresh.Start();
         LocalizationManager.Instance.PropertyChanged += OnLanguage;
@@ -66,6 +73,9 @@ public sealed class WalletPage : Grid
     }
 
     private void OnLanguage(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => Dispatcher.BeginInvoke(() => Render());
+
+    /// <summary>Room for the sums and the events beside each other.</summary>
+    private bool Wide => _body.ActualWidth >= 1150;
 
     private static string Loc(string key) => LocalizationManager.Instance[key];
 
@@ -150,8 +160,8 @@ public sealed class WalletPage : Grid
 
     private void Render()
     {
+        _drawnWide = Wide;
         _body.Children.Clear();
-        _chips.Children.Clear();
         _chart = null;
         _drawChart = null;
         Loaded? data = _data;
@@ -169,32 +179,46 @@ public sealed class WalletPage : Grid
         WalletCharacter current = data.Characters.FirstOrDefault(c => c.CharId == data.CharId) ?? data.Characters.First();
         _charId = current.CharId;
 
-        // the characters as chips, the class capsule behind them (as in the gear calculator)
-        var head = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
+        // the characters as chips with the class capsule behind them; the period on the right, it sets everything on the page
+        var head = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
         foreach (WalletCharacter c in data.Characters)
         {
             WalletCharacter chosen = c;
-            Button chip = Chip(NameOf(c), c.CharId == _charId);
-            chip.Click += (_, _) =>
+            head.Children.Add(HubLook.NameChip(NameOf(c), c.CharId == _charId, () =>
             {
                 _charId = chosen.CharId;
                 _eventPage = 0;
                 _data = null;
                 _signature = "";
                 _ = Reload();
-            };
-            head.Children.Add(chip);
+            }));
         }
 
-        _body.Children.Add(head);
-        var title = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-        title.Children.Add(new TextBlock { Text = Loc("Hub.Wallet"), FontSize = 20, FontWeight = FontWeights.SemiBold, Foreground = Res("Brush.Text"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) });
         if (data.Classes.TryGetValue(current.Name, out var info))
         {
-            title.Children.Add(ClassCapsule(info.Class, info.Race, info.Level));
+            UIElement capsule = ClassCapsule(info.Class, info.Race, info.Level);
+            ((FrameworkElement)capsule).Margin = new Thickness(10, 0, 0, 0);
+            head.Children.Add(capsule);
         }
 
-        _body.Children.Add(title);
+        var periods = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
+        foreach (int days in new[] { 7, 14, 30, 90, 0 })
+        {
+            int chosen = days;
+            periods.Children.Add(HubLook.NameChip(days == 0 ? Loc("Wallet.PeriodAll") : string.Format(Loc("Wallet.Days"), days), days == _days, () =>
+            {
+                _days = chosen;
+                _eventPage = 0;
+                Render();
+            }));
+        }
+
+        var top = new DockPanel { Margin = new Thickness(0, 2, 0, 10) };
+        DockPanel.SetDock(periods, Wide ? Dock.Right : Dock.Bottom);
+        periods.Margin = Wide ? new Thickness(20, 0, 0, 0) : new Thickness(0, 6, 0, 0);
+        top.Children.Add(periods);
+        top.Children.Add(head);
+        _body.Children.Add(top);
 
         DateTime now = DateTime.Now;
         DateTime from = _days == 0 ? DateTime.MinValue : now.AddDays(-_days);
@@ -207,7 +231,7 @@ public sealed class WalletPage : Grid
         // the four tiles
         List<WalletSum> kinahSums = WalletModel.Sums(rows, c => c != WalletCurrency.AbyssPoints);
         long income = kinahSums.Sum(s => s.Income), expense = kinahSums.Sum(s => s.Expense);
-        var tiles = new UniformGrid { Columns = 4, Margin = new Thickness(0, 0, 0, 8) };
+        var tiles = new UniformGrid { Columns = 4, Margin = new Thickness(0, 0, -Gap, Gap) };
         tiles.Children.Add(Tile(Loc("Wallet.Bound"), has(WalletCurrency.KinahBound) ? Num(Last(WalletCurrency.KinahBound)) : "–", Gold, StorageLine(data)));
         tiles.Children.Add(Tile(Loc("Wallet.Free"), has(WalletCurrency.KinahFree) ? Num(Last(WalletCurrency.KinahFree)) : "–", Blue, ""));
         tiles.Children.Add(Tile(Loc("Wallet.Ap"), has(WalletCurrency.AbyssPoints) ? Num(Last(WalletCurrency.AbyssPoints)) : "–", Green, string.Format(Loc("Wallet.ApReset"), ResetText(now))));
@@ -215,8 +239,20 @@ public sealed class WalletPage : Grid
         _body.Children.Add(tiles);
 
         _body.Children.Add(ChartCard(data.Entries, fromMs, from, now));
-        _body.Children.Add(SumsCard(rows));
-        _body.Children.Add(EventsCard(rows));
+        UIElement sums = SumsCard(rows), events = EventsCard(rows);
+        if (!Wide)
+        {
+            _body.Children.Add(sums);
+            _body.Children.Add(events);
+            return;
+        }
+
+        Grid both = HubLook.Columns(-0.86, -1);
+        ((FrameworkElement)sums).Margin = new Thickness(0, 0, Gap, Gap);
+        ((FrameworkElement)sums).VerticalAlignment = ((FrameworkElement)events).VerticalAlignment = VerticalAlignment.Top;
+        HubLook.Put(both, sums, 0);
+        HubLook.Put(both, events, 1);
+        _body.Children.Add(both);
     }
 
     private string NameOf(WalletCharacter c) => c.Name.Length > 0 ? c.Name : "#" + c.CharId;
@@ -240,10 +276,14 @@ public sealed class WalletPage : Grid
         return string.Format(Loc("Wallet.Storage"), Num(Sum(data.CharacterStorage)), Num(Sum(data.AccountStorage)));
     }
 
-    private static Border Card(UIElement content) => new()
+    private const double Gap = 14;
+
+    private static Border Card(UIElement content)
     {
-        Background = Res("Brush.Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 12, 14, 12), Margin = new Thickness(0, 0, 0, 8), Child = content,
-    };
+        Border card = HubLook.Card(content);
+        card.Margin = new Thickness(0, 0, 0, Gap);
+        return card;
+    }
 
     private static TextBlock Muted(string text, double size) => new() { Text = text, FontSize = size, Foreground = Res("Brush.TextSubtle"), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
 
@@ -252,20 +292,20 @@ public sealed class WalletPage : Grid
     private static Border Tile(string label, string value, Color color, string foot)
     {
         var stack = new StackPanel();
-        stack.Children.Add(Text(label, 12, Res("Brush.TextSubtle")));
-        var big = Text(value, 24, Solid(color), bold: true);
-        big.Margin = new Thickness(0, 4, 0, 0);
+        stack.Children.Add(HubLook.Text(label, "Brush.TextMuted", 13));
+        TextBlock big = HubLook.Number(value, 27);
+        big.Foreground = Solid(color);
+        big.Margin = new Thickness(0, 6, 0, 2);
         stack.Children.Add(big);
         if (foot.Length > 0)
         {
-            var f = Text(foot, 11, Res("Brush.TextSubtle"));
-            f.Margin = new Thickness(0, 4, 0, 0);
-            f.TextWrapping = TextWrapping.Wrap;
+            TextBlock f = Muted(foot, 12);
+            f.Margin = new Thickness(0, 3, 0, 0);
             stack.Children.Add(f);
         }
 
         Border card = Card(stack);
-        card.Margin = new Thickness(0, 0, 8, 0);
+        card.Margin = new Thickness(0, 0, Gap, 0);
         return card;
     }
 
@@ -284,8 +324,8 @@ public sealed class WalletPage : Grid
             row.Children.Add(new Image { Source = new BitmapImage(new Uri(icon)), Width = 24, Height = 24, Margin = new Thickness(0, 0, 8, 0) });
         }
 
-        row.Children.Add(Text(className, 12, Res("Brush.Text"), bold: true));
-        var rest = Text($"  · {(race == "Asmodian" ? "Asmodian" : "Elyos")} · {level}", 12, Res("Brush.TextSubtle"));
+        row.Children.Add(Text(Data.ClassCatalog.DisplayName(className, LocalizationManager.Instance.Language), 12, Res("Brush.Text"), bold: true));
+        var rest = Text($"  · {Loc(race == "Asmodian" ? "Settings.FarmMap.Asmodians" : "Settings.FarmMap.Elyos")} · {level}", 12, Res("Brush.TextSubtle"));
         row.Children.Add(rest);
         return new Border { CornerRadius = new CornerRadius(16), Padding = new Thickness(8, 3, 12, 3), Background = Res("Brush.Control"), BorderBrush = Res("Brush.Border"), BorderThickness = new Thickness(1), Child = row, HorizontalAlignment = HorizontalAlignment.Left };
     }
@@ -295,7 +335,7 @@ public sealed class WalletPage : Grid
     private UIElement ChartCard(List<WalletEntry> all, long fromMs, DateTime from, DateTime now)
     {
         var stack = new StackPanel();
-        stack.Children.Add(Text(Loc("Wallet.Chart"), 14, Res("Brush.Text"), bold: true));
+        stack.Children.Add(Text(Loc("Wallet.Chart"), 15, Res("Brush.Text"), bold: true));
         var legend = new WrapPanel { Margin = new Thickness(0, 2, 0, 4) };
         foreach ((string key, Color color) in new[] { ("Wallet.LegBound", Gold), ("Wallet.LegFree", Blue), ("Wallet.LegAp", Green), ("Wallet.LegReset", Warn) })
         {
@@ -306,7 +346,7 @@ public sealed class WalletPage : Grid
         }
 
         stack.Children.Add(legend);
-        var canvas = new Canvas { Height = 190, ClipToBounds = true };
+        var canvas = new Canvas { Height = 230, ClipToBounds = true };
         _chart = canvas;
         stack.Children.Add(canvas);
         List<WalletEntry> shown = all.Where(e => e.TsMs >= fromMs).ToList();
@@ -440,7 +480,7 @@ public sealed class WalletPage : Grid
         List<WalletSum> sums = WalletModel.Sums(rows, c => _currency < 0 ? c != WalletCurrency.AbyssPoints : (int)c == _currency);
         var stack = new StackPanel();
         var head = new WrapPanel();
-        head.Children.Add(Text(Loc("Wallet.Sums"), 14, Res("Brush.Text"), bold: true));
+        head.Children.Add(Text(Loc("Wallet.Sums"), 15, Res("Brush.Text"), bold: true));
         var sub = Text("  · " + string.Format(Loc("Wallet.SumsSub"), ap ? Loc("Wallet.Ap") : _currency < 0 ? Loc("Wallet.KinahBoth") : _currency == 0 ? Loc("Wallet.Bound") : Loc("Wallet.Free"), PeriodName()), 11, Res("Brush.TextSubtle"));
         head.Children.Add(sub);
         stack.Children.Add(head);
@@ -453,13 +493,13 @@ public sealed class WalletPage : Grid
         foreach (WalletSum s in sums)
         {
             var grid = new Grid { Margin = new Thickness(0, 0, 0, 0) };
-            foreach (GridLength w in new[] { new GridLength(210), new GridLength(1, GridUnitType.Star), new GridLength(120), new GridLength(120), new GridLength(54) })
+            foreach (GridLength w in new[] { new GridLength(2.2, GridUnitType.Star), new GridLength(1, GridUnitType.Star), new GridLength(92), new GridLength(96), new GridLength(48) })
             {
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = w });
             }
 
             bool unknown = s.SourceKey == WalletModel.UnknownKey;
-            grid.Children.Add(Text(SourceName(s.SourceKey) + (s.Star ? "*" : ""), 12.5, unknown ? Solid(Warn) : Res("Brush.Text")));
+            grid.Children.Add(new Fitted(Text(SourceName(s.SourceKey) + (s.Star ? "*" : ""), 13, unknown ? Solid(Warn) : Res("Brush.Text"))));
             var bars = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 10, 0) };
             double scale = 1.0 / maxBar;
             foreach ((long value, Color color) in new[] { (s.Income, Green), (-s.Expense, Bad) })
@@ -509,15 +549,10 @@ public sealed class WalletPage : Grid
     private UIElement EventsCard(List<WalletRow> rows)
     {
         var stack = new StackPanel();
-        stack.Children.Add(Text(Loc("Wallet.Events"), 14, Res("Brush.Text"), bold: true));
+        stack.Children.Add(Text(Loc("Wallet.Events"), 15, Res("Brush.Text"), bold: true));
 
-        // the filters (the period also sets the chart, the tiles and the sums above)
-        var filters = new WrapPanel { Margin = new Thickness(0, 6, 0, 8) };
-        filters.Children.Add(Filter("Wallet.Period", new[]
-        {
-            new Choice(string.Format(Loc("Wallet.Last"), 7), 7), new Choice(string.Format(Loc("Wallet.Last"), 14), 14), new Choice(string.Format(Loc("Wallet.Last"), 30), 30),
-            new Choice(string.Format(Loc("Wallet.Last"), 90), 90), new Choice(Loc("Wallet.PeriodAll"), 0),
-        }, _days, v => _days = (int)v));
+        // the filters (the period is at the top of the page)
+        var filters = new WrapPanel { Margin = new Thickness(0, 8, 0, 8) };
         var sources = new List<Choice> { new(Loc("Wallet.All"), "") };
         sources.AddRange(rows.Select(r => r.SourceKey == WalletModel.GapKey ? WalletModel.UnknownKey : r.SourceKey).Where(k => k != WalletModel.StartKey).Distinct().OrderBy(k => SourceName(k), StringComparer.CurrentCultureIgnoreCase).Select(k => new Choice(SourceName(k), k)));
         filters.Children.Add(Filter("Wallet.Source", sources, _source, v => _source = (string)v));
@@ -525,10 +560,7 @@ public sealed class WalletPage : Grid
         {
             new Choice(Loc("Wallet.All"), -1), new Choice(Loc("Wallet.Bound"), 0), new Choice(Loc("Wallet.Free"), 1), new Choice(Loc("Wallet.Ap"), 2),
         }, _currency, v => _currency = (int)v));
-        filters.Children.Add(Filter("Wallet.Min", new[]
-        {
-            new Choice("0", 0L), new Choice("1.000", 1_000L), new Choice("10.000", 10_000L), new Choice("100.000", 100_000L), new Choice("1.000.000", 1_000_000L), new Choice("10.000.000", 10_000_000L),
-        }, _min, v => _min = (long)v));
+        filters.Children.Add(Filter("Wallet.Min", new[] { 0L, 1_000, 10_000, 100_000, 1_000_000, 10_000_000 }.Select(n => new Choice(Num(n), n)), _min, v => _min = (long)v));
         stack.Children.Add(filters);
 
         List<WalletRow> shown = rows.Where(r =>
@@ -575,7 +607,7 @@ public sealed class WalletPage : Grid
                 AddColumns(grid);
                 bool unknown = r.SourceKey is WalletModel.UnknownKey or WalletModel.GapKey;
                 Put(grid, Text(r.Time.ToString("dd.MM. HH:mm:ss", CultureInfo.CurrentCulture), 12, Res("Brush.TextSubtle")), 0);
-                Put(grid, Text(CurrencyName(r.Currency), 12, Res("Brush.Text")), 1);
+                Put(grid, new Fitted(Text(CurrencyName(r.Currency), 12, Res("Brush.Text"))) { Margin = new Thickness(0, 0, 8, 0) }, 1);
                 TextBlock delta = Text(r.SourceKey == WalletModel.StartKey ? "–" : Signed(r.Delta), 12, r.Delta >= 0 ? Solid(Good) : Solid(Bad), bold: true);
                 delta.HorizontalAlignment = HorizontalAlignment.Right;
                 Put(grid, delta, 2);
@@ -583,8 +615,8 @@ public sealed class WalletPage : Grid
                 balance.HorizontalAlignment = HorizontalAlignment.Right;
                 Put(grid, balance, 3);
                 var source = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
-                source.Children.Add(Text(SourceName(r.SourceKey) + (r.Star ? "*" : ""), 12, unknown ? Solid(Warn) : Res("Brush.Text")));
-                string extra = (r.Count > 1 ? $"  ×{r.Count}" : "") + (r.Detail.Length > 0 ? "  " + r.Detail : "");
+                source.Children.Add(new Fitted(Text(SourceName(r.SourceKey) + (r.Star ? "*" : ""), 12, unknown ? Solid(Warn) : Res("Brush.Text"))));
+                string extra = (r.Count > 1 ? $"  ×{r.Count}" : "") + (r.Detail.Length > 0 ? "  " + DetailText(r.Detail) : "");
                 if (extra.Length > 0)
                 {
                     source.Children.Add(Text(extra, 11, Res("Brush.TextSubtle")));
@@ -633,9 +665,16 @@ public sealed class WalletPage : Grid
         return Card(stack);
     }
 
+    /// <summary>What was bought, by name: "shop 22771: 133019901x12" becomes the item and how many of it.</summary>
+    private static string DetailText(string detail)
+    {
+        var items = System.Text.RegularExpressions.Regex.Matches(detail, @"\b(\d{6,})x(\d+)");
+        return items.Count == 0 ? detail : string.Join(", ", items.Select(m => (Aion2ItemNames.NameOf(int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), LocalizationManager.Instance.Language) ?? "#" + m.Groups[1].Value) + (m.Groups[2].Value == "1" ? "" : " ×" + m.Groups[2].Value)));
+    }
+
     private static void AddColumns(Grid grid)
     {
-        foreach (GridLength w in new[] { new GridLength(130), new GridLength(130), new GridLength(120), new GridLength(120), new GridLength(1, GridUnitType.Star) })
+        foreach (GridLength w in new[] { new GridLength(104), new GridLength(118), new GridLength(100), new GridLength(100), new GridLength(1, GridUnitType.Star) })
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = w });
         }
