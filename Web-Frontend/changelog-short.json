@@ -1424,5 +1424,17 @@
   "Checklist: all characters as one table - a column per character with the Odyle energy (now, charged, in items), Nightmare, mandatory tasks, Ascension, corridors, event missions and what they own; bars, the time a counter is full, red for what is being lost, the shared counters and the time to the resets on top, a switch for what is still open": {
     "en": "Checklist: all characters in one table, red shows what is being lost",
     "de": "Checkliste: alle Charaktere in einer Tabelle, Rot zeigt, was verfällt"
+  },
+  "Best fights in the new look: every boss with his picture, your record and your last fight as a bar, the stage reached of every Nightmare boss, your best iDPS, your highest damage and the new records of the last 7 days on top; a click on a boss shows your fights against him, the best one in gold": {
+    "en": "Best fights in the new look: every boss with picture, record and last fight",
+    "de": "Bestleistungen im neuen Look: jeder Boss mit Bild, Rekord und letztem Kampf"
+  },
+  "Website and README: new pictures in the new look, texts for the checklist of all characters, the gear calculator, Kina and Abyss Points and best fights": {
+    "en": "",
+    "de": ""
+  },
+  "new look for the main window, the dashboard, the gear calculator, the profile, the statistics, Kina and Abyss Points and best fights, and the checklist with all characters in one table": {
+    "en": "New look for the whole program and the checklist of all characters",
+    "de": "Neuer Look für das ganze Programm und die Checkliste aller Charaktere"
   }
 }
