@@ -122,6 +122,20 @@
      "Client"
     ],
     "date": "2026-12-24"
+   },
+   {
+    "text": "A debug recording is closed however the program ends, and one that breaks off in the middle of a line is read with everything else in it instead of failing again at every start",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "Statistics: a list under the time line says what changed on which day (pieces, enchantments, Daevanion boards) and what the day brought in gear score and combat power; the combat power of places that make everybody equal no longer draws spikes",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
    }
   ]
  },

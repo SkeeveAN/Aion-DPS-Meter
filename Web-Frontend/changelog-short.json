@@ -1384,5 +1384,13 @@
   "The profile in the new look: five tiles say how far the gear, the skills, the Daevanion boards, the species knowledge and the arcana are and open their page, the ring shows which pieces a value comes from, and the equipment page reads like the gear calculator": {
     "en": "The profile in the new look with five progress tiles",
     "de": "Das Profil im neuen Look mit fünf Fortschrittskacheln"
+  },
+  "Statistics: a list under the time line says what changed on which day (pieces, enchantments, Daevanion boards) and what the day brought in gear score and combat power; the combat power of places that make everybody equal no longer draws spikes": {
+    "en": "Statistics: a list of what changed on which day",
+    "de": "Statistik: Liste, was sich an welchem Tag geändert hat"
+  },
+  "A debug recording is closed however the program ends, and one that breaks off in the middle of a line is read with everything else in it instead of failing again at every start": {
+    "en": "Debug recordings are always closed and broken ones can be read",
+    "de": "Debug-Aufzeichnungen werden immer abgeschlossen, abgebrochene sind lesbar"
   }
 }
