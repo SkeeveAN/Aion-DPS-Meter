@@ -1180,6 +1180,12 @@ public sealed class CharacterWindow : Window
         return value / row.Div;
     }
 
+    /// <summary>One of the totals on top of the stat window by its English name ("Accuracy"), as the game shows it; null when the values were never read.</summary>
+    internal static double? StatTotal(string englishName, IReadOnlyDictionary<int, int>? stats) =>
+        stats is { Count: > 0 } && Sheet().FirstOrDefault(g => g.Id == "total")?.Rows.FirstOrDefault(r => r.Names.GetValueOrDefault("en") == englishName) is { } row
+            ? Math.Round(SheetValue(row, stats), MidpointRounding.AwayFromZero)
+            : null;
+
     private static string SheetText(SheetRow row, double value) => row.Fmt == "p"
         ? (value / 100.0).ToString("0.#", CultureInfo.CurrentCulture) + " %"
         : Math.Round(value, MidpointRounding.AwayFromZero).ToString("N0", CultureInfo.CurrentCulture);

@@ -664,7 +664,9 @@ public static class ToolRender
         if (_pageHost is null)
         {
             AppCore.Headless = true;
+            string language = LocalizationManager.Instance.Language;
             _pageHost = new AppCore();
+            LocalizationManager.Instance.Language = language; // the core took the saved one
             _pageHost.Overlays.EnsureRestrictableControllers();
             if (typeof(AppCore).GetField("_network", flags) is { } networkField && networkField.GetValue(_pageHost) is null)
             {
@@ -672,7 +674,14 @@ public static class ToolRender
             }
         }
 
-        return _pageHost.Hub.BuildToolPage(id, false);
+        ToolPage? page = _pageHost.Hub.BuildToolPage(id, false);
+        if (page?.Content is GearCalcPage gear)
+        {
+            // another character or piece than the first one: AIONDPS_GEAR_CHAR=Nunzio, AIONDPS_GEAR_SLOT=necklace:10
+            gear.ChooseForRender(Environment.GetEnvironmentVariable("AIONDPS_GEAR_CHAR"), Environment.GetEnvironmentVariable("AIONDPS_GEAR_SLOT"));
+        }
+
+        return page;
     }
 
     /// <summary>

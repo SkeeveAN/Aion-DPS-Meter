@@ -231,12 +231,12 @@ public static class ThemeManager
         }
     }
 
-    private static Color Mix(Color a, Color b, double amount) => Color.FromRgb(
+    internal static Color Mix(Color a, Color b, double amount) => Color.FromRgb(
         (byte)Math.Round(a.R + (b.R - a.R) * amount),
         (byte)Math.Round(a.G + (b.G - a.G) * amount),
         (byte)Math.Round(a.B + (b.B - a.B) * amount));
 
-    private static bool IsDark(Color c) => Light(c) < 140;
+    internal static bool IsDark(Color c) => Light(c) < 140;
 
     private static void Set(ResourceDictionary d, string token, Color c)
     {

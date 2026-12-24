@@ -300,6 +300,21 @@ internal static class HubLook
     }
 }
 
+/// <summary>Something to click that looks only like what stands in it. Unlike a border with a mouse handler it is reached with the keyboard too and has a name for screen readers.</summary>
+internal sealed class PlainButton : Button
+{
+    private static readonly ControlTemplate Bare = new(typeof(PlainButton)) { VisualTree = new FrameworkElementFactory(typeof(ContentPresenter)) };
+
+    public PlainButton(UIElement content, string name, Action click)
+    {
+        Template = Bare;
+        Content = content;
+        Cursor = Cursors.Hand;
+        System.Windows.Automation.AutomationProperties.SetName(this, name);
+        Click += (_, _) => click();
+    }
+}
+
 /// <summary>A border that also cuts what stands in it to its round corners (a picture, the bar behind a row).</summary>
 public sealed class RoundedBox : Border
 {

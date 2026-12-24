@@ -1,10 +1,12 @@
 using System.Globalization;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
-using System.Windows.Threading;
 using AionDPS.Aion2;
 using AionDPS.Aion2.Protocol;
 
@@ -13,17 +15,37 @@ namespace AionDPS.Ui;
 /// <summary>One piece a character wears, as the gear calculator reads it.</summary>
 public sealed record GearPiece(int SlotIndex, int ItemId, int Enchant, IReadOnlyList<Aion2Stone>? Stones, IReadOnlyList<Aion2RolledStat>? Stats, IReadOnlyList<Aion2SkillBonus>? Skills);
 
-/// <summary>A character the gear calculator can look at: the one in the game and the ones the client has saved.</summary>
-public sealed record GearChar(string Name, string ClassKey, string ClassName, int Level, string Race, IReadOnlyList<GearPiece> Pieces);
+/// <summary>A character the gear calculator can look at: the one in the game and the ones the client has saved. <paramref name="Stats"/>: the values behind its stat window.</summary>
+public sealed record GearChar(string Name, string ClassKey, string ClassName, int Level, string Race, IReadOnlyList<GearPiece> Pieces, IReadOnlyDictionary<int, int>? Stats = null);
 
 /// <summary>
-/// The gear calculator: for every slot of the character the piece it wears with a note (S+ to F by where it comes from), what the community guide wants on that slot,
-/// the best item of its race and class with the chance of every soul binding line (from the client's own weights), the craft chain to it and the stones.
-/// A reading page: it takes the equipment the game sent (or the client saved) and changes nothing.
+/// The gear calculator. On the left every slot of the character with a note (S+ to F by where the piece comes from) and how much of the guide's goal its soul binding reaches; on the right either
+/// the plan (which line of which piece to change first, see <see cref="GearPlan"/>) or one piece: the best item of its race and class, the craft chain to it, the lines it has and the ones the guide
+/// wants with the chance of each (from the client's own weights) and its stones. A reading page: it takes the equipment the game sent (or the client saved) and changes nothing.
+/// This file has the characters, the list and the small parts; the two views on the right are in GearCalcPage.Slot.cs and GearCalcPage.Plan.cs.
 /// </summary>
-public sealed class GearCalcPage : Grid
+public sealed partial class GearCalcPage : Grid
 {
-    private sealed record SlotRow(GearSlotDef Slot, int Index, int Ordinal);
+    /// <summary>The first entry of the list, what to change first. The other keys are a slot and its place in the equipment ("ring:13").</summary>
+    private const string PlanKey = "plan";
+
+    private const double CardGap = 12;
+
+    /// <summary>A slot of the character: the piece it wears there, the best one and what the calculator says about it.</summary>
+    private sealed record SlotView(GearSlotDef Slot, int Index, GearPiece? Piece, int Level, GearItem? Own, int BestId, GearItem? Best, GearRating? Rating, GearPlanPiece? Goal)
+    {
+        public string Key => Slot.Key + ":" + Index;
+
+        public bool Jewelry => Slot.Group == "jewelry";
+
+        /// <summary>The piece is as good as the best item: a crafted piece when the best one is crafted, else at least its level.</summary>
+        public bool Reached => Own is not null && Best is not null && Own.Level >= Best.Level && (Best.Kind != "craft" || Own.Kind == "craft");
+    }
+
+    private sealed record Sheet(GearCalcData Data, GearChar Char, IReadOnlyList<SlotView> Slots, GearPlan Plan);
+
+    /// <summary>How much room the right side has.</summary>
+    private enum Room { Small, Medium, Wide }
 
     private static readonly Dictionary<string, Color> TierColors = new()
     {
@@ -31,57 +53,86 @@ public sealed class GearCalcPage : Grid
         ["C"] = Color.FromRgb(0xE8, 0xD9, 0x6A), ["D"] = Color.FromRgb(0xFF, 0xB0, 0x72), ["E"] = Color.FromRgb(0xFF, 0x9A, 0x8D), ["F"] = Color.FromRgb(0x8E, 0xA3, 0xB3),
     };
 
-    private static readonly Color Gold = Color.FromRgb(0xFF, 0xC9, 0x48);
-    private static readonly Color Good = Color.FromRgb(0x6F, 0xCF, 0x8E);
-    private static readonly Color Bad = Color.FromRgb(0xFF, 0x7A, 0x6B);
-
     private readonly Func<Aion2EntityDirectory?>? _directory;
     private readonly IReadOnlyList<GearChar>? _fixture;
     private readonly GearCalcData? _data;
     private readonly SharedTimer _refresh = new() { Interval = TimeSpan.FromSeconds(4) };
-    private readonly StackPanel _chips = new() { Orientation = Orientation.Horizontal };
-    private readonly Grid _legend = new();
+    private readonly TextBlock _title = HubLook.Text("", "Brush.Text", 20, true);
+    private readonly WrapPanel _chips = new() { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 14, 0) };
+    private readonly TextBlock _who = HubLook.Text("", "Brush.TextSubtle", 13);
+    private readonly TextBlock _message = HubLook.Text("", "Brush.TextSubtle", 14);
+    private readonly Grid _body = new();
     private readonly StackPanel _list = new();
-    private readonly ScrollViewer _listScroll = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-    private readonly ScrollViewer _detailScroll = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+    private readonly StackPanel _foot = new() { Margin = new Thickness(4, 10, 4, 0), Background = Brushes.Transparent };
+    private readonly StackPanel _print = new() { Margin = new Thickness(0, 3, 0, 0) };
+    private readonly Grid _left = new();
+    private readonly QuietScroll _listScroll;
+    private readonly Border _detail = new();
+    private readonly QuietScroll _detailScroll;
+    private readonly Dictionary<string, (PlainButton Button, Action<bool> Mark)> _entries = new();
     private readonly Dictionary<string, BitmapImage?> _images = new();
     private List<GearChar> _chars = new();
     private int _charIndex;
-    private string _selected = "";
+    private string _selected = PlanKey;
     private string _signature = "";
+    private Sheet? _sheet;
+    private double _width = 786;
 
     public GearCalcPage(Func<Aion2EntityDirectory?> directory, IReadOnlyList<GearChar>? fixture = null)
     {
         _directory = directory;
         _fixture = fixture;
         _data = GearCalcData.Load();
-        GearCalcData.AttributeSuffix = Loc("GearCalc.AttributeSuffix");
-        Margin = new Thickness(14, 10, 14, 14);
+        Margin = new Thickness(16, 14, 16, 14);
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        RowDefinitions.Add(new RowDefinition());
 
-        var head = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
-        var title = new TextBlock { Text = Loc("Hub.GearCalc"), FontSize = 20, FontWeight = FontWeights.SemiBold, Foreground = Res("Brush.Text"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
-        DockPanel.SetDock(title, Dock.Left);
-        head.Children.Add(title);
-        DockPanel.SetDock(_chips, Dock.Left);
-        head.Children.Add(_chips);
-        _legend.HorizontalAlignment = HorizontalAlignment.Right;
-        head.Children.Add(_legend);
-        SetRow(head, 0);
+        Grid head = Columns(0, -1, 0);
+        head.MinHeight = 34;
+        head.Margin = new Thickness(0, 0, 0, 10);
+        Put(head, _title, 0);
+        Put(head, _chips, 1);
+        Put(head, _who, 2);
         Children.Add(head);
 
-        var body = new Grid();
-        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.40, GridUnitType.Star), MinWidth = 330, MaxWidth = 520 });
-        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(14) });
-        body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.60, GridUnitType.Star) });
-        _listScroll.Content = _list;
-        Grid.SetColumn(_listScroll, 0);
-        Grid.SetColumn(_detailScroll, 2);
-        body.Children.Add(_listScroll);
-        body.Children.Add(_detailScroll);
-        SetRow(body, 1);
-        Children.Add(body);
+        _message.TextWrapping = TextWrapping.Wrap;
+        _message.MaxWidth = 640;
+        _message.HorizontalAlignment = HorizontalAlignment.Left;
+        _message.VerticalAlignment = VerticalAlignment.Top;
+        _message.Margin = new Thickness(2, 12, 0, 0);
+        SetRow(_message, 1);
+        Children.Add(_message);
+
+        _body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.36, GridUnitType.Star), MinWidth = 340, MaxWidth = 452 });
+        _body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(HubLook.Gap) });
+        _body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.64, GridUnitType.Star) });
+        SetRow(_body, 1);
+        Children.Add(_body);
+
+        // the list, under it what the notes mean: at the bottom while there is room, else behind the list
+        _left.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _left.RowDefinitions.Add(new RowDefinition());
+        _left.Children.Add(HubLook.Card(_list, new Thickness(8)));
+        _foot.VerticalAlignment = VerticalAlignment.Bottom;
+        SetRow(_foot, 1);
+        _left.Children.Add(_foot);
+        _listScroll = new QuietScroll(_left);
+        _listScroll.SizeChanged += (_, _) => FitFoot();
+        _body.Children.Add(_listScroll);
+
+        _detailScroll = new QuietScroll(_detail);
+        _detailScroll.SizeChanged += (_, e) =>
+        {
+            _detail.MinHeight = Math.Floor(e.NewSize.Height);
+            (Room, TableShape, bool) before = (RoomNow, ShapeNow, Broad);
+            _width = e.NewSize.Width;
+            if (before != (RoomNow, ShapeNow, Broad))
+            {
+                ShowDetail();
+            }
+        };
+        SetColumn(_detailScroll, 2);
+        _body.Children.Add(_detailScroll);
 
         _refresh.Tick += (_, _) => Poll();
         _refresh.Start();
@@ -89,17 +140,48 @@ public sealed class GearCalcPage : Grid
         Poll(force: true);
     }
 
+    private Room RoomNow => _width >= 720 ? Room.Wide : _width >= 540 ? Room.Medium : Room.Small;
+
+    /// <summary>A large window: the list of the stats takes three columns.</summary>
+    private bool Broad => _width >= 1100;
+
     public void Stop()
     {
         _refresh.Stop();
         LocalizationManager.Instance.PropertyChanged -= OnLanguage;
     }
 
-    /// <summary>Selects a slot by its list position (used by the picture mode).</summary>
-    public void Select(string key)
+    /// <summary>Shows the plan or a piece (the key of its entry in the list).</summary>
+    private void Select(string key)
     {
+        if (_entries.TryGetValue(_selected, out var old))
+        {
+            old.Mark(false);
+        }
+
         _selected = key;
-        Render();
+        if (_entries.TryGetValue(key, out var entry))
+        {
+            entry.Mark(true);
+            entry.Button.BringIntoView();
+        }
+
+        ShowDetail();
+        _detailScroll.ScrollToTop();
+    }
+
+    /// <summary>Another character and entry for the picture mode; "ring" is the first ring.</summary>
+    internal void ChooseForRender(string? character, string? key)
+    {
+        if (character is { Length: > 0 } && _chars.FindIndex(c => c.Name == character) is >= 0 and int index)
+        {
+            Show(index);
+        }
+
+        if (key is { Length: > 0 } && _entries.Keys.FirstOrDefault(k => k == key || k.StartsWith(key + ":", StringComparison.Ordinal)) is { } entry)
+        {
+            Select(entry);
+        }
     }
 
     private void OnLanguage(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => Dispatcher.BeginInvoke(() => Render());
@@ -107,12 +189,6 @@ public sealed class GearCalcPage : Grid
     private static string Loc(string key) => LocalizationManager.Instance[key];
 
     private static string UiLanguage => LocalizationManager.Instance.Language;
-
-    private static Brush Res(string key) => (Brush)Application.Current.FindResource(key);
-
-    private static Brush Solid(Color c) => new SolidColorBrush(c);
-
-    private static Brush Alpha(Color c, byte a) => new SolidColorBrush(Color.FromArgb(a, c.R, c.G, c.B));
 
     // ---------------------------------------------------------------- the characters
 
@@ -148,7 +224,7 @@ public sealed class GearCalcPage : Grid
             if (worn.Count > 0)
             {
                 // nothing read yet (the game has not sent the equipment): the saved copy of the character stands in
-                result.Add(MakeChar(me.Name, me.ClassCode, cls, me.Level, worn));
+                result.Add(MakeChar(me.Name, me.ClassCode, cls, me.Level, worn, live.LocalStats));
             }
         }
 
@@ -162,7 +238,7 @@ public sealed class GearCalcPage : Grid
                 }
 
                 result.Add(MakeChar(saved.Name, saved.ClassCode, Aion2SkillNames.ClassFromCode(saved.ClassCode), saved.Level,
-                    saved.Equipment.Select(e => new GearPiece(e.Slot, e.ItemId, e.Enchant, e.Stones, e.Stats, e.SkillBonuses)).ToList()));
+                    saved.Equipment.Select(e => new GearPiece(e.Slot, e.ItemId, e.Enchant, e.Stones, e.Stats, e.SkillBonuses)).ToList(), saved.Stats));
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
@@ -192,751 +268,441 @@ public sealed class GearCalcPage : Grid
         return _saved;
     }
 
-    private static GearChar MakeChar(string name, int classCode, string? className, int level, IReadOnlyList<GearPiece> pieces)
+    private static GearChar MakeChar(string name, int classCode, string? className, int level, IReadOnlyList<GearPiece> pieces, IReadOnlyDictionary<int, int>? stats)
     {
         string cls = className ?? "?";
         string key = cls.ToLowerInvariant() switch { "spiritmaster" => "elementalist", var other => other };
         string race = Aion2SkillNames.FactionOfCode(classCode) == "Asmodian" ? "dark" : "light";
-        return new GearChar(name, key, cls, level, race, pieces);
+        return new GearChar(name, key, cls, level, race, pieces, stats);
+    }
+
+    private void Show(int character)
+    {
+        _charIndex = character;
+        _selected = PlanKey;
+        Render();
+        _detailScroll.ScrollToTop();
     }
 
     // ---------------------------------------------------------------- the page
 
     private void Render()
     {
+        GearCalcData.AttributeSuffix = Loc("GearCalc.AttributeSuffix");
+        _title.Text = Loc("Hub.GearCalc");
         _chips.Children.Clear();
-        _legend.Children.Clear();
         _list.Children.Clear();
-        _detailScroll.Content = null;
+        _foot.Children.Clear();
+        _entries.Clear();
+        _detail.Child = null;
+        _sheet = null;
 
-        if (_data is null)
-        {
-            _detailScroll.Content = Message(Loc("GearCalc.NoData"));
-            return;
-        }
-
-        if (_chars.Count == 0)
-        {
-            _detailScroll.Content = Message(Loc("GearCalc.NoCharacter"));
-            return;
-        }
-
-        _charIndex = Math.Clamp(_charIndex, 0, _chars.Count - 1);
-        GearChar c = _chars[_charIndex];
+        _charIndex = Math.Clamp(_charIndex, 0, Math.Max(0, _chars.Count - 1));
+        GearChar? c = _chars.ElementAtOrDefault(_charIndex);
         for (int i = 0; i < _chars.Count; i++)
         {
             int index = i;
-            Button chip = Chip(_chars[i].Name, i == _charIndex);
-            chip.Click += (_, _) =>
-            {
-                _charIndex = index;
-                _selected = "";
-                Render();
-            };
-            _chips.Children.Add(chip);
+            _chips.Children.Add(CharacterChip(_chars[i].Name, i == _charIndex, () => Show(index)));
         }
 
-        var classChip = new Border { CornerRadius = new CornerRadius(14), Padding = new Thickness(11, 3, 11, 3), Margin = new Thickness(8, 0, 0, 0), Background = Res("Brush.Control"), BorderBrush = Res("Brush.Border"), BorderThickness = new Thickness(1) };
-        classChip.Child = new TextBlock { Text = $"{c.ClassName} · {(c.Race == "dark" ? "Asmodian" : "Elyos")} · {c.Level}", Foreground = Res("Brush.TextSubtle"), VerticalAlignment = VerticalAlignment.Center };
-        _chips.Children.Add(classChip);
-        BuildLegend();
-
-        List<SlotRow> rows = SlotsOf(c);
-        if (rows.Count == 0)
+        _who.Text = c is null ? "" : $"{c.ClassName} · {(c.Race == "dark" ? "Asmodian" : "Elyos")} · {c.Level}";
+        string? problem = _data is null ? "GearCalc.NoData" : c is null ? "GearCalc.NoCharacter" : _data.Classes.ContainsKey(c.ClassKey) ? null : "GearCalc.NoClass";
+        _message.Text = problem is null ? "" : Loc(problem);
+        _body.Visibility = problem is null ? Visibility.Visible : Visibility.Collapsed;
+        if (problem is not null)
         {
-            _detailScroll.Content = Message(Loc("GearCalc.NoClass"));
             return;
         }
 
-        if (!rows.Any(r => Key(r) == _selected))
+        _sheet = Read(_data!, c!);
+        if (_sheet.Slots.All(s => s.Key != _selected))
         {
-            // the first slot the character wears something on that is not the best item yet, else the first slot
-            _selected = Key(rows.FirstOrDefault(r => PieceOf(c, r) is { } p && !Reached(c, r, p)) ?? rows[0]);
+            _selected = PlanKey;
         }
 
-        string lastGroup = "";
-        foreach (SlotRow r in rows)
-        {
-            if (r.Slot.Group != lastGroup)
-            {
-                lastGroup = r.Slot.Group;
-                _list.Children.Add(new TextBlock
-                {
-                    Text = Loc("GearCalc.Group." + lastGroup).ToUpperInvariant(), FontSize = 11, Foreground = Res("Brush.TextSubtle"), FontWeight = FontWeights.SemiBold,
-                    Margin = new Thickness(4, _list.Children.Count == 0 ? 0 : 10, 0, 4),
-                });
-            }
-
-            _list.Children.Add(ListRow(c, r));
-        }
-
-        _list.Children.Add(Muted(string.Format(Loc("GearCalc.Source"), _data.GuideDate), 11, new Thickness(4, 10, 4, 0)));
-
-        SlotRow selected = rows.First(r => Key(r) == _selected);
-        _detailScroll.Content = Detail(c, selected);
+        FillList(_sheet);
+        FillFoot(_sheet.Data);
+        FitFoot();
+        _entries[_selected].Mark(true);
+        ShowDetail();
     }
 
-    private static string Key(SlotRow r) => r.Slot.Key + ":" + r.Index;
-
-    private List<SlotRow> SlotsOf(GearChar c)
+    /// <summary>Everything the page says about a character: each slot with its notes, and the plan over all of them.</summary>
+    private static Sheet Read(GearCalcData data, GearChar c)
     {
-        var rows = new List<SlotRow>();
-        if (_data is null || !_data.Classes.TryGetValue(c.ClassKey, out GearClassDef? cls))
+        GearClassDef cls = data.Classes[c.ClassKey];
+        var rows = data.Slots.Where(slot => slot.Key != "offhand" || cls.Offhand.Length > 0).SelectMany(slot => slot.Indexes.Select(index => (Slot: slot, Index: index, Piece: c.Pieces.FirstOrDefault(p => p.SlotIndex == index))))
+            .Select(r => (r.Slot, r.Index, r.Piece, Rating: r.Piece is null ? null : GearScoring.Rate(data, r.Slot.Key, c.ClassKey, r.Piece.ItemId, r.Piece.Stats, r.Piece.Skills, UiLanguage))).ToList();
+        GearPlan plan = GearPlan.Make(data, c.Race, c.ClassKey, rows.Where(r => r.Piece is not null).Select(r => (r.Slot.Key, r.Index, r.Piece!.ItemId, r.Rating)));
+        Dictionary<string, int>? best = data.Best.GetValueOrDefault(c.Race)?.GetValueOrDefault(c.ClassKey);
+        return new Sheet(data, c, rows.Select(r =>
         {
-            return rows;
-        }
-
-        foreach (GearSlotDef slot in _data.Slots)
-        {
-            if (slot.Key == "offhand" && cls.Offhand.Length == 0)
-            {
-                continue;
-            }
-
-            for (int i = 0; i < slot.Indexes.Length; i++)
-            {
-                rows.Add(new SlotRow(slot, slot.Indexes[i], i));
-            }
-        }
-
-        return rows;
+            GearItem? own = r.Piece is null ? null : data.Items.GetValueOrDefault(r.Piece.ItemId);
+            int bestId = best?.GetValueOrDefault(r.Slot.Key) ?? 0;
+            int level = own?.Level ?? (r.Piece is null ? 0 : Aion2ItemCatalog.Find(r.Piece.ItemId)?.ItemLevel ?? 0);
+            return new SlotView(r.Slot, r.Index, r.Piece, level, own, bestId, data.Items.GetValueOrDefault(bestId), r.Rating, plan.Pieces.FirstOrDefault(p => p.Index == r.Index));
+        }).ToList(), plan);
     }
 
-    private static GearPiece? PieceOf(GearChar c, SlotRow r) => c.Pieces.FirstOrDefault(p => p.SlotIndex == r.Index);
-
-    /// <summary>The piece is as good as the best item: a crafted piece when the best one is crafted, else at least its level.</summary>
-    private bool Reached(GearChar c, SlotRow r, GearPiece p)
+    private void ShowDetail()
     {
-        if (_data is null || !_data.Items.TryGetValue(p.ItemId, out GearItem? own) || !_data.Items.TryGetValue(BestId(c, r), out GearItem? best))
+        if (_sheet is { } sheet)
         {
-            return false;
+            _detail.Child = sheet.Slots.FirstOrDefault(s => s.Key == _selected) is { } slot ? SlotPage(sheet, slot) : PlanPage(sheet);
         }
-
-        return own.Level >= best.Level && (best.Kind != "craft" || own.Kind == "craft");
     }
 
-    private int BestId(GearChar c, SlotRow r) =>
-        _data is not null && _data.Best.TryGetValue(c.Race, out var byClass) && byClass.TryGetValue(c.ClassKey, out var bySlot) && bySlot.TryGetValue(r.Slot.Key, out int id) ? id : 0;
+    private static PlainButton CharacterChip(string name, bool on, Action click)
+    {
+        var frame = new Border { Height = 30, CornerRadius = new CornerRadius(8), Padding = new Thickness(13, 0, 13, 1), Background = on ? Solid(Tone("Brush.Accent")) : Brushes.Transparent, Child = HubLook.Text(name, on ? "Brush.OnAccent" : "Brush.TextSubtle", 13.5, true) };
+        var chip = new PlainButton(frame, name, click) { Margin = new Thickness(0, 0, 4, 0) };
+        if (!on)
+        {
+            chip.MouseEnter += (_, _) => frame.Background = Solid(Tone("Brush.Control"));
+            chip.MouseLeave += (_, _) => frame.Background = Brushes.Transparent;
+        }
 
-    private FrameworkElement Message(string text) => new TextBlock { Text = text, Foreground = Res("Brush.TextSubtle"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(18), FontSize = 13 };
+        return chip;
+    }
 
     // ---------------------------------------------------------------- the list
 
-    private FrameworkElement ListRow(GearChar c, SlotRow r)
+    private void FillList(Sheet v)
     {
-        GearPiece? piece = PieceOf(c, r);
-        int shownId = piece?.ItemId ?? BestId(c, r);
-        bool selected = Key(r) == _selected;
-        var grid = new Grid { Margin = new Thickness(0, 0, 0, 3) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        // what to change first
+        Grid first = Columns(26, -1);
+        Put(first, HubLook.Icon("up", 18, "Brush.Heal", 1.9), 0);
+        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
+        words.Children.Add(Words(Loc("GearCalc.Plan.Title"), Ink("Brush.Heal"), 12.5, true));
+        words.Children.Add(HubLook.Text(PlanLine(v.Plan), "Brush.TextSubtle", 11.5));
+        Put(first, words, 1);
+        AddEntry(PlanKey, first, Loc("GearCalc.Plan.Title"), 42, Alpha(Tone("Brush.Heal"), 0x14));
 
-        FrameworkElement icon = ItemIcon(shownId, 34, piece is null ? 0.45 : 1);
-        grid.Children.Add(icon);
-        var name = new TextBlock
+        string group = "";
+        foreach (SlotView s in v.Slots)
         {
-            Text = (piece is { Enchant: > 0 } ? $"+{piece.Enchant} " : "") + (Aion2ItemNames.NameOf(shownId, UiLanguage) ?? ("#" + shownId)), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(10, 0, 8, 0), Foreground = piece is null ? Res("Brush.TextSubtle") : Res("Brush.Text"), FontSize = 13.5,
-        };
-        Grid.SetColumn(name, 1);
-        grid.Children.Add(name);
-
-        string? status = null;
-        string tip = "";
-        if (piece is not null && _data is not null)
-        {
-            GearRating? rating = GearScoring.Rate(_data, r.Slot.Key, c.ClassKey, piece.ItemId, piece.Stats, piece.Skills, UiLanguage);
-            if (rating is not null)
+            if (s.Slot.Group != group)
             {
-                FrameworkElement badge = TierBadge(rating.ItemTier, false);
-                badge.Margin = new Thickness(0, 0, 8, 0);
-                Grid.SetColumn(badge, 2);
-                grid.Children.Add(badge);
+                Grid head = Columns(-1, 38, 46);
+                head.Margin = new Thickness(8, 5, 6, 2);
+                Put(head, HubLook.Text(Loc("GearCalc.Group." + s.Slot.Group), "Brush.TextMuted", 12.5, true), 0);
+                if (group.Length == 0)
+                {
+                    TextBlock item = HubLook.Text(Loc("GearCalc.Item"), "Brush.TextMuted", 11), goal = HubLook.Text(Loc("GearCalc.Goal"), "Brush.TextMuted", 11);
+                    item.HorizontalAlignment = HorizontalAlignment.Center;
+                    item.Margin = new Thickness(-8, 0, -8, 0); // the word may be wider than the notes under it
+                    goal.HorizontalAlignment = HorizontalAlignment.Right;
+                    Put(head, item, 1);
+                    Put(head, goal, 2);
+                }
+
+                group = s.Slot.Group;
+                _list.Children.Add(head);
             }
 
-            bool reached = Reached(c, r, piece);
-            status = reached ? "good" : "warn";
-            tip = reached ? Loc("GearCalc.Tip.Reached") : Loc("GearCalc.Tip.NotReached");
+            AddEntry(s.Key, ListRow(s), NameOf(s.Piece?.ItemId ?? s.BestId), 38, Brushes.Transparent);
+        }
+    }
+
+    private static string PlanLine(GearPlan plan) =>
+        plan.Pieces.Count == 0 ? Loc("GearCalc.Plan.Low")
+        : plan.Steps.Count == 0 ? string.Format(Loc("GearCalc.Plan.SubNone"), Percent(plan.Now))
+        : string.Format(Loc(plan.Steps.Count == 1 ? "GearCalc.Plan.SubOne" : "GearCalc.Plan.Sub"), plan.Steps.Count, Percent(plan.Now), Percent(plan.Then));
+
+    private void AddEntry(string key, UIElement content, string name, double height, Brush rest)
+    {
+        var frame = new Border { Height = height, CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Padding = new Thickness(4, 0, 6, 0), Child = content };
+        var button = new PlainButton(frame, name, () => Select(key)) { Margin = new Thickness(0, 0, 0, 2) };
+        bool on = false;
+        void Paint()
+        {
+            Color accent = Tone("Brush.Accent");
+            frame.Background = on ? Across(Color.FromArgb(0x33, accent.R, accent.G, accent.B), Color.FromArgb(0x10, accent.R, accent.G, accent.B)) : button.IsMouseOver ? Solid(Tone("Brush.Control")) : rest;
+            frame.BorderBrush = on ? Alpha(accent, 0x88) : Brushes.Transparent;
+        }
+
+        button.MouseEnter += (_, _) => Paint();
+        button.MouseLeave += (_, _) => Paint();
+        Paint();
+        _entries[key] = (button, chosen =>
+        {
+            on = chosen;
+            Paint();
+        });
+        _list.Children.Add(button);
+    }
+
+    private Grid ListRow(SlotView s)
+    {
+        int shown = s.Piece?.ItemId ?? s.BestId;
+        Grid row = Columns(36, -1, 38, 46);
+        Put(row, ItemIcon(shown, 34, 7, s.Piece is null ? 0.45 : 1), 0);
+
+        var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 4, 0) };
+        TextBlock name = HubLook.Text(NameOf(shown), s.Piece is null ? "Brush.TextMuted" : "Brush.Text", 12.5, true);
+        name.ToolTip = name.Text;
+        TextBlock line = HubLook.Text("", "Brush.TextMuted", 11.5);
+        names.Children.Add(name);
+        names.Children.Add(line);
+        Put(row, names, 1);
+        if (s.Piece is null)
+        {
+            line.Text = Loc("GearCalc.NotRead.Title");
         }
         else
         {
-            status = "off";
-            tip = Loc("GearCalc.Tip.NotRead");
-        }
-
-        FrameworkElement mark = StatusMark(status, tip);
-        Grid.SetColumn(mark, 3);
-        grid.Children.Add(mark);
-
-        Color grade = GradeColor(shownId);
-        var border = new Border
-        {
-            Padding = new Thickness(8, 4, 8, 4), CornerRadius = new CornerRadius(8), Cursor = System.Windows.Input.Cursors.Hand, BorderThickness = new Thickness(selected ? 2 : 1),
-            Background = selected ? Res("Brush.ControlHover") : Res("Brush.Panel"), BorderBrush = Alpha(grade, piece is null ? (byte)0x55 : selected ? (byte)0xFF : (byte)0xA0), Child = grid,
-        };
-        border.MouseLeftButtonUp += (_, _) =>
-        {
-            _selected = Key(r);
-            Render();
-        };
-        return border;
-    }
-
-    private FrameworkElement StatusMark(string kind, string tip)
-    {
-        (Color color, string symbol) = kind switch { "good" => (Good, "✓"), "warn" => (Gold, "!"), _ => (Color.FromRgb(0x62, 0x77, 0x8D), "–") };
-        var mark = new Border
-        {
-            Width = 22, Height = 22, CornerRadius = new CornerRadius(11), Background = Alpha(color, 0x26), BorderBrush = Alpha(color, 0xAA), BorderThickness = new Thickness(1), ToolTip = tip, VerticalAlignment = VerticalAlignment.Center,
-            Child = new TextBlock { Text = symbol, Foreground = Solid(color), FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, FontSize = 12 },
-        };
-        return mark;
-    }
-
-    private static FrameworkElement TierBadge(string tier, bool big)
-    {
-        Color color = TierColors.GetValueOrDefault(tier, TierColors["F"]);
-        bool top = tier == "S+";
-        return new Border
-        {
-            MinWidth = big ? 34 : 26, Height = big ? 24 : 20, CornerRadius = new CornerRadius(5), Padding = new Thickness(5, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center,
-            Background = top ? Solid(color) : Alpha(color, 0x33), BorderBrush = Alpha(color, 0x99), BorderThickness = new Thickness(top ? 0 : 1),
-            Child = new TextBlock
+            if (s.Piece.Enchant > 0)
             {
-                Text = tier, FontWeight = FontWeights.ExtraBold, FontSize = big ? 14 : 12, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-                Foreground = top ? Solid(Color.FromRgb(0x3A, 0x26, 0x00)) : Solid(color),
-            },
-        };
-    }
-
-    private void BuildLegend()
-    {
-        var line = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        line.Children.Add(Muted(Loc("GearCalc.Rating").ToUpperInvariant(), 11, new Thickness(0, 0, 8, 0), true));
-        void Entry(string tier, string text)
-        {
-            FrameworkElement b = TierBadge(tier, false);
-            b.Margin = new Thickness(0, 0, 4, 0);
-            line.Children.Add(b);
-            line.Children.Add(Muted(text, 12, new Thickness(0, 0, 8, 0)));
-        }
-
-        Entry("S+", Loc("GearCalc.Tier.Craft"));
-        Entry("S", Loc("GearCalc.Tier.S"));
-        Entry("A", "70–85");
-        Entry("B", "54–69");
-        Entry("C", "45–53");
-        Entry("D", Loc("GearCalc.Tier.Below"));
-        _legend.Children.Add(line);
-    }
-
-    // ---------------------------------------------------------------- the detail
-
-    private FrameworkElement Detail(GearChar c, SlotRow r)
-    {
-        GearCalcData data = _data!;
-        GearPiece? piece = PieceOf(c, r);
-        int bestId = BestId(c, r);
-        data.Items.TryGetValue(bestId, out GearItem? best);
-        GearRating? rating = piece is null ? null : GearScoring.Rate(data, r.Slot.Key, c.ClassKey, piece.ItemId, piece.Stats, piece.Skills, UiLanguage);
-        int shownId = piece?.ItemId ?? bestId;
-        bool jewelry = r.Slot.Group == "jewelry";
-
-        var page = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
-
-        // the head: the name of the item, the key facts
-        var head = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-        FrameworkElement icon = ItemIcon(shownId, 44, 1);
-        icon.Margin = new Thickness(0, 0, 12, 0);
-        DockPanel.SetDock(icon, Dock.Left);
-        head.Children.Add(icon);
-        var facts = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
-        facts.Children.Add(new TextBlock
-        {
-            Text = (piece is { Enchant: > 0 } ? $"+{piece.Enchant} " : "") + (Aion2ItemNames.NameOf(shownId, UiLanguage) ?? ("#" + shownId)), FontSize = 19, FontWeight = FontWeights.SemiBold,
-            Foreground = Res("Brush.Text"), Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center,
-        });
-        if (piece is not null && data.Items.TryGetValue(piece.ItemId, out GearItem? own) && best is not null)
-        {
-            facts.Children.Add(FactChip(string.Format(Loc("GearCalc.LevelChange"), own.Level, best.Level), Gold));
-        }
-
-        if (rating is not null)
-        {
-            facts.Children.Add(FactChip(string.Format(Loc("GearCalc.LinesInGuide"), rating.InGuide, rating.Total), rating.InGuide == rating.Total && rating.Total > 0 ? Good : Gold));
-            facts.Children.Add(FactChip(rating.WisdomUsed ? Loc("GearCalc.Wisdom.Used") : Loc("GearCalc.Wisdom.Free"), rating.WisdomUsed ? Good : Gold));
-        }
-
-        head.Children.Add(facts);
-        page.Children.Add(head);
-
-        // the three cards
-        var cards = new Grid { Margin = new Thickness(0, 0, 0, 10) };
-        cards.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        cards.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10) });
-        cards.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        cards.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10) });
-        cards.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.1, GridUnitType.Star) });
-        FrameworkElement yours = YourCard(c, r, piece, rating, data);
-        FrameworkElement bestCard = BestCard(c, r, best, bestId, jewelry, data);
-        FrameworkElement chain = ChainCard(c, r, piece, data);
-        Grid.SetColumn(yours, 0);
-        Grid.SetColumn(bestCard, 2);
-        Grid.SetColumn(chain, 4);
-        cards.Children.Add(yours);
-        cards.Children.Add(bestCard);
-        cards.Children.Add(chain);
-        page.Children.Add(cards);
-
-        if (best is not null)
-        {
-            page.Children.Add(LinesCard(c, r, best, rating, data));
-        }
-
-        if (piece?.Stones is { Count: > 0 } stones || jewelry || best is not null)
-        {
-            page.Children.Add(StonesCard(piece, best, jewelry));
-        }
-
-        return page;
-    }
-
-    private FrameworkElement YourCard(GearChar c, SlotRow r, GearPiece? piece, GearRating? rating, GearCalcData data)
-    {
-        var stack = new StackPanel();
-        if (piece is null || rating is null)
-        {
-            stack.Children.Add(Muted(Loc("GearCalc.NotRead.Text"), 12.5, new Thickness(0, 4, 0, 0)));
-            return Card(Loc("GearCalc.YourPiece"), stack);
-        }
-
-        data.Items.TryGetValue(piece.ItemId, out GearItem? own);
-        var top = new Grid { Margin = new Thickness(0, 0, 0, 8) };
-        top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        FrameworkElement icon = ItemIcon(piece.ItemId, 46, 1);
-        icon.Margin = new Thickness(0, 0, 10, 0);
-        top.Children.Add(icon);
-        var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        names.Children.Add(new TextBlock { Text = (piece.Enchant > 0 ? $"+{piece.Enchant} " : "") + (Aion2ItemNames.NameOf(piece.ItemId, UiLanguage) ?? "#" + piece.ItemId), Foreground = Solid(Gold), FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
-        names.Children.Add(Muted(own is null ? "" : string.Format(Loc("GearCalc.LevelKind"), own.Level, Loc("GearCalc.Kind." + own.Kind)), 12));
-        Grid.SetColumn(names, 1);
-        top.Children.Add(names);
-        stack.Children.Add(top);
-
-        var notes = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
-        notes.Children.Add(Muted(Loc("GearCalc.Item"), 12, new Thickness(0, 0, 6, 0)));
-        notes.Children.Add(TierBadge(rating.ItemTier, true));
-        notes.Children.Add(Muted(Loc("GearCalc.Rolls"), 12, new Thickness(16, 0, 6, 0)));
-        notes.Children.Add(TierBadge(rating.RollTier, true));
-        stack.Children.Add(notes);
-
-        foreach (GearLine line in rating.Lines)
-        {
-            var row = new Grid { Margin = new Thickness(0, 2, 0, 2) };
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.5, GridUnitType.Star) });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, MinWidth = 54 });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var label = new TextBlock { Text = line.Label, Foreground = line.Wisdom ? Solid(Color.FromRgb(0xC9, 0xA9, 0xFF)) : Res("Brush.Text"), TextTrimming = TextTrimming.CharacterEllipsis };
-            var value = new TextBlock { Text = line.Value, FontWeight = FontWeights.SemiBold, Foreground = Res("Brush.Text"), Margin = new Thickness(6, 0, 6, 0) };
-            Grid.SetColumn(value, 1);
-            row.Children.Add(label);
-            row.Children.Add(value);
-            if (line.Quality is { } q)
-            {
-                FrameworkElement bar = QualityBar(q, 60);
-                Grid.SetColumn(bar, 2);
-                row.Children.Add(bar);
-                GearPoolEntry pe = own?.Pool.FirstOrDefault(p => p.Token == line.Token) ?? default;
-                if (pe.Token is not null)
-                {
-                    TextBlock range = Muted(RangeText(data, pe).Replace(" – ", "–"), 10.5, new Thickness(6, 0, 0, 0));
-                    Grid.SetColumn(range, 3);
-                    row.Children.Add(range);
-                }
+                line.Inlines.Add(new Run("+" + s.Piece.Enchant) { FontFamily = HubLook.Numbers, FontWeight = FontWeights.Bold, Foreground = Ink("Brush.Accent") });
+                line.Inlines.Add(new Run("  "));
             }
 
-            stack.Children.Add(row);
-        }
-
-        if (rating.WisdomFree)
-        {
-            stack.Children.Add(new Border
+            if (s.Reached)
             {
-                Margin = new Thickness(0, 8, 0, 0), Padding = new Thickness(9, 5, 9, 5), CornerRadius = new CornerRadius(8), BorderBrush = Alpha(Gold, 0x88), BorderThickness = new Thickness(1),
-                Child = new TextBlock { Text = "+ " + Loc("GearCalc.Wisdom.Hint"), Foreground = Solid(Gold), TextWrapping = TextWrapping.Wrap, FontSize = 12.5 },
-            });
+                line.Inlines.Add(new Run(Loc("GearCalc.BestOption")) { Foreground = Ink("Brush.Heal") });
+            }
+            else if (s.Best is not null && s.Level > 0)
+            {
+                // "Level 98 → 126": where it goes is the brighter half
+                string change = string.Format(Loc("GearCalc.LevelChange"), s.Level, s.Best.Level);
+                int arrow = Math.Max(0, change.IndexOf('→'));
+                line.Inlines.Add(new Run(change[..arrow]));
+                line.Inlines.Add(new Run(change[arrow..]) { Foreground = Solid(Tone("Brush.TextSubtle")) });
+            }
+
+            line.Inlines.Add(new Run((s.Reached || s.Best is not null && s.Level > 0 ? " · " : "") + (s.Rating is { Total: > 0 } r ? string.Format(Loc("GearCalc.InGuideShort"), r.InGuide, r.Total) : Loc("GearCalc.NoLines"))));
+            line.ToolTip = string.Concat(line.Inlines.OfType<Run>().Select(run => run.Text));
         }
 
-        stack.Children.Add(Muted(Loc("GearCalc.RollsRules"), 11, new Thickness(0, 8, 0, 0)));
-        return Card(Loc("GearCalc.YourPiece"), stack);
+        if (s.Rating is { } rating)
+        {
+            FrameworkElement badge = TierBadge(rating.ItemTier);
+            badge.HorizontalAlignment = HorizontalAlignment.Center;
+            Put(row, badge, 2);
+        }
+
+        if (s.Goal is { } goal)
+        {
+            string tone = GoalTone(goal.Now);
+            var reached = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Width = 38, HorizontalAlignment = HorizontalAlignment.Right, ToolTip = Loc("GearCalc.Tip.Goal") };
+            TextBlock number = HubLook.Number(Percent(goal.Now), 12.5);
+            number.Foreground = Ink(tone);
+            number.HorizontalAlignment = HorizontalAlignment.Right;
+            Grid bar = HubLook.Bar(goal.Now / 100, tone, 4);
+            bar.Margin = new Thickness(0, 3, 0, 0);
+            reached.Children.Add(number);
+            reached.Children.Add(bar);
+            Put(row, reached, 3);
+        }
+        else
+        {
+            TextBlock none = HubLook.Text("–", "Brush.TextMuted", 13);
+            none.HorizontalAlignment = HorizontalAlignment.Center;
+            none.ToolTip = Loc(s.Piece is null ? "GearCalc.Tip.NotRead" : s.Own is null ? "GearCalc.Tip.NoData" : GearPlan.IsQuestBracelet(s.Slot.Key, s.Own) ? "GearCalc.Tip.Quest" : "GearCalc.NoLinesRead");
+            Put(row, none, 3);
+        }
+
+        return row;
     }
 
-    private FrameworkElement BestCard(GearChar c, SlotRow r, GearItem? best, int bestId, bool jewelry, GearCalcData data)
+    private void FillFoot(GearCalcData data)
     {
-        var stack = new StackPanel();
-        if (best is null)
+        var notes = new WrapPanel();
+        foreach ((string tier, string text) in new[] { ("S+", Loc("GearCalc.Tier.Craft")), ("S", Loc("GearCalc.Tier.S")), ("A", "70–85"), ("B", "54–69"), ("C", "45–53"), ("D", Loc("GearCalc.Tier.Below")) })
         {
-            stack.Children.Add(Muted(Loc("GearCalc.NoBest"), 12.5));
-            return Card(Loc("GearCalc.Best"), stack);
+            var note = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 12, 4) };
+            note.Children.Add(TierBadge(tier, 24, 17, 11));
+            TextBlock words = HubLook.Text(text, "Brush.TextMuted", 11.5);
+            words.Margin = new Thickness(5, 0, 0, 0);
+            note.Children.Add(words);
+            notes.Children.Add(note);
         }
 
-        var top = new Grid { Margin = new Thickness(0, 0, 0, 8) };
-        top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        FrameworkElement icon = ItemIcon(bestId, 46, 1);
-        icon.Margin = new Thickness(0, 0, 10, 0);
-        top.Children.Add(icon);
-        var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        names.Children.Add(new TextBlock { Text = Aion2ItemNames.NameOf(bestId, UiLanguage) ?? "#" + bestId, Foreground = Solid(Gold), FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
-        names.Children.Add(Muted(string.Format(Loc("GearCalc.LevelKind"), best.Level, Loc("GearCalc.Kind." + best.Kind)), 12));
-        Grid.SetColumn(names, 1);
-        top.Children.Add(names);
-        stack.Children.Add(top);
-
-        stack.Children.Add(Fact(Loc("GearCalc.Lines"), $"{best.Lines} + 1 ({Loc("GearCalc.Wisdom.Name")})"));
-        stack.Children.Add(Fact(jewelry ? Loc("GearCalc.SoulStoneSlots") : Loc("GearCalc.ManaSlots"), best.Mana.ToString(CultureInfo.CurrentCulture)));
-        if (data.Prios.TryGetValue(r.Slot.Key, out GearPrio? prio))
-        {
-            foreach (string token in prio.Must.Take(3))
-            {
-                GearPoolEntry e = best.Pool.FirstOrDefault(p => p.Token == token);
-                if (e.Token is null)
-                {
-                    continue;
-                }
-
-                stack.Children.Add(Fact(data.StatName(token, UiLanguage) + " (" + Loc("GearCalc.Range") + ")", RangeText(data, e)));
-            }
-        }
-
-        stack.Children.Add(Muted(Loc("GearCalc.SuccessionNote"), 11.5, new Thickness(0, 8, 0, 0)));
-        return Card(Loc("GearCalc.Best"), stack);
+        string rolls = Loc("GearCalc.RollsRules"), source = string.Format(Loc("GearCalc.Source"), data.GuideDate);
+        _print.Children.Clear();
+        _print.Children.Add(Note(rolls));
+        _print.Children.Add(Note(source));
+        _foot.ToolTip = rolls + "\n" + source;
+        _foot.Children.Add(notes);
+        _foot.Children.Add(_print);
     }
 
-    private FrameworkElement ChainCard(GearChar c, SlotRow r, GearPiece? piece, GearCalcData data)
+    /// <summary>Where only the small print would make the list scroll (a maximised window on a Full HD screen), it stays in the tooltip.</summary>
+    private void FitFoot()
     {
-        var stack = new StackPanel();
-        string chainKey = r.Slot.Key;
-        if (data.Classes.TryGetValue(c.ClassKey, out GearClassDef? chainClass))
-        {
-            chainKey = r.Slot.Key == "weapon" && chainClass.Weapons.Length > 0 ? chainClass.Weapons[0] : r.Slot.Key == "offhand" && chainClass.Offhand.Length > 0 ? chainClass.Offhand[0] : r.Slot.Key;
-        }
-
-        if (!data.Chains.TryGetValue(c.Race, out var bySlot) || !bySlot.TryGetValue(chainKey, out List<GearChainStep>? steps) || steps.Count == 0)
-        {
-            stack.Children.Add(Muted(Loc("GearCalc.NoChain"), 12.5));
-            return Card(Loc("GearCalc.Chain"), stack);
-        }
-
-        int ownLevel = piece is not null && data.Items.TryGetValue(piece.ItemId, out GearItem? own) ? own.Level : -1;
-        bool ownInChain = piece is not null && steps.Any(s => s.Ids.Contains(piece.ItemId));
-        for (int i = 0; i < steps.Count; i++)
-        {
-            GearChainStep s = steps[i];
-            bool here = ownInChain && s.Ids.Contains(piece!.ItemId);
-            bool last = i == steps.Count - 1;
-            var row = new Grid { Margin = new Thickness(0, 3, 0, 3) };
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(34) });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            Color tone = last ? Good : here ? Gold : Color.FromRgb(0x8E, 0xA3, 0xB3);
-            var level = new Border
-            {
-                Width = 30, Height = 20, CornerRadius = new CornerRadius(5), Background = Alpha(tone, last || here ? (byte)0x30 : (byte)0x40), HorizontalAlignment = HorizontalAlignment.Left,
-                Child = new TextBlock { Text = s.Level.ToString(CultureInfo.CurrentCulture), Foreground = Solid(tone), FontSize = 11.5, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
-            };
-            var name = new TextBlock { Text = Aion2ItemNames.NameOf(s.Id, UiLanguage) ?? "#" + s.Id, TextWrapping = TextWrapping.Wrap, Foreground = Res("Brush.Text"), FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center };
-            Grid.SetColumn(name, 1);
-            row.Children.Add(level);
-            row.Children.Add(name);
-            if (last)
-            {
-                FrameworkElement chip = FactChip(Loc("GearCalc.BestOption"), Good);
-                chip.Margin = new Thickness(6, 0, 0, 0);
-                Grid.SetColumn(chip, 2);
-                row.Children.Add(chip);
-            }
-
-            stack.Children.Add(row);
-            if (here)
-            {
-                stack.Children.Add(new Border
-                {
-                    Margin = new Thickness(34, 0, 0, 2), Padding = new Thickness(8, 1, 8, 1), CornerRadius = new CornerRadius(9), HorizontalAlignment = HorizontalAlignment.Left,
-                    BorderBrush = Alpha(Gold, 0x88), BorderThickness = new Thickness(1), Child = new TextBlock { Text = Loc("GearCalc.YouAreHere"), Foreground = Solid(Gold), FontSize = 11.5 },
-                });
-            }
-        }
-
-        if (ownLevel >= 0 && !ownInChain)
-        {
-            stack.Children.Add(Muted(string.Format(Loc("GearCalc.OffChain"), ownLevel), 11.5, new Thickness(0, 6, 0, 0)));
-        }
-
-        data.Craft.TryGetValue(chainKey, out GearCraftInfo? craft);
-        string note = Loc("GearCalc.CraftNote");
-        if (craft is not null)
-        {
-            note = string.Format(Loc("GearCalc.CraftStart"), Loc("GearCalc.Craft." + craft.Category), craft.FirstMastery) + " " + note;
-        }
-
-        stack.Children.Add(Muted(note, 11.5, new Thickness(0, 8, 0, 0)));
-        return Card(Loc("GearCalc.Chain"), stack);
+        double room = Math.Floor(_listScroll.ActualHeight);
+        _left.MinHeight = 0;
+        _print.Visibility = Visibility.Visible;
+        _left.Measure(new Size(_listScroll.ActualWidth, double.PositiveInfinity));
+        double over = _left.DesiredSize.Height - room;
+        _print.Visibility = room > 0 && over > 0 && over <= _print.DesiredSize.Height ? Visibility.Collapsed : Visibility.Visible;
+        _left.MinHeight = room;
     }
 
-    private FrameworkElement LinesCard(GearChar c, SlotRow r, GearItem best, GearRating? rating, GearCalcData data)
+    // ---------------------------------------------------------------- small parts
+
+    private static Color Tone(string key) => ((SolidColorBrush)ThemeManager.Resolve(key, Colors.Gray)).Color;
+
+    private static Brush Solid(Color c) => Fixed(new SolidColorBrush(c));
+
+    private static Brush Alpha(Color c, byte a) => Solid(Color.FromArgb(a, c.R, c.G, c.B));
+
+    private static Brush Across(Color left, Color right) => Fixed(new LinearGradientBrush(left, right, 0));
+
+    private static Brush Fixed(Brush brush)
     {
-        var stack = new StackPanel();
-        var table = new Grid();
-        double[] widths = { 78, 3.2, 1.5, 2.0, 1.2, 1.4 };
-        for (int i = 0; i < widths.Length; i++)
-        {
-            table.ColumnDefinitions.Add(new ColumnDefinition { Width = i == 0 ? new GridLength(widths[0]) : new GridLength(widths[i], GridUnitType.Star) });
-        }
-
-        string[] heads = { "GearCalc.Col.Guide", "GearCalc.Col.Stat", "GearCalc.Col.Range", "GearCalc.Col.Chance", "GearCalc.Col.Yours", "GearCalc.Col.Quality" };
-        for (int i = 0; i < heads.Length; i++)
-        {
-            TextBlock h = Muted(Loc(heads[i]).ToUpperInvariant(), 10.5, new Thickness(6, 0, 6, 4), true);
-            Grid.SetColumn(h, i);
-            table.Children.Add(h);
-        }
-
-        table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        int row = 1;
-        void AddRow(string role, string name, string range, double chance, string have, double? quality, ImageSource? image = null)
-        {
-            table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var line = new Border { BorderBrush = Res("Brush.Border"), BorderThickness = new Thickness(0, 1, 0, 0), Margin = new Thickness(0), Padding = new Thickness(0, 4, 0, 4) };
-            Grid.SetRow(line, row);
-            Grid.SetColumnSpan(line, 6);
-            table.Children.Add(line);
-            void Put(UIElement e, int col)
-            {
-                Grid.SetRow(e, row);
-                Grid.SetColumn(e, col);
-                e.SetValue(FrameworkElement.MarginProperty, new Thickness(6, 4, 6, 4));
-                table.Children.Add(e);
-            }
-
-            Put(RoleChip(role), 0);
-            var nameCell = new StackPanel { Orientation = Orientation.Horizontal };
-            if (image is not null)
-            {
-                nameCell.Children.Add(new Image { Source = image, Width = 20, Height = 20, Margin = new Thickness(0, 0, 6, 0) });
-            }
-
-            nameCell.Children.Add(new TextBlock { Text = name, FontWeight = FontWeights.SemiBold, Foreground = Res("Brush.Text"), VerticalAlignment = VerticalAlignment.Center });
-            Put(nameCell, 1);
-            Put(new TextBlock { Text = range, Foreground = Res("Brush.Text"), VerticalAlignment = VerticalAlignment.Center }, 2);
-            var chanceCell = new StackPanel { Orientation = Orientation.Horizontal };
-            chanceCell.Children.Add(new TextBlock { Text = chance.ToString("0.0", CultureInfo.CurrentCulture) + " %", Foreground = Solid(Gold), FontWeight = FontWeights.SemiBold, Width = 58, VerticalAlignment = VerticalAlignment.Center });
-            chanceCell.Children.Add(QualityBar(Math.Min(100, chance / 12 * 100), 62, Color.FromRgb(0x68, 0xA6, 0xD3)));
-            Put(chanceCell, 3);
-            Put(new TextBlock { Text = have, Foreground = have == Loc("GearCalc.Has") ? Solid(Good) : Solid(Bad), FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center }, 4);
-            if (quality is { } q)
-            {
-                var qc = new StackPanel { Orientation = Orientation.Horizontal };
-                qc.Children.Add(QualityBar(q, 60));
-                qc.Children.Add(Muted(q.ToString("0", CultureInfo.CurrentCulture) + " %", 11.5, new Thickness(6, 0, 0, 0)));
-                Put(qc, 5);
-            }
-            else
-            {
-                Put(Muted("–", 12), 5);
-            }
-
-            row++;
-        }
-
-        int total = best.TotalWeight;
-        GearLine? Have(string token) => rating?.Lines.FirstOrDefault(l => l.Token == token);
-        data.Prios.TryGetValue(r.Slot.Key, out GearPrio? prio);
-        var used = new HashSet<string>();
-        if (prio is not null)
-        {
-            foreach (string token in prio.Must)
-            {
-                GearPoolEntry e = best.Pool.FirstOrDefault(p => p.Token == token);
-                if (e.Token is null)
-                {
-                    continue;
-                }
-
-                used.Add(token);
-                GearLine? have = Have(token);
-                AddRow(Loc("GearCalc.Must"), data.StatName(token, UiLanguage), RangeText(data, e), 100.0 * e.Weight / total, rating is null ? "–" : have is null ? Loc("GearCalc.Missing") : Loc("GearCalc.Has"), have?.Quality);
-            }
-
-            for (int g = 0; g < prio.List.Count; g++)
-            {
-                foreach (string token in prio.List[g])
-                {
-                    GearPoolEntry e = best.Pool.FirstOrDefault(p => p.Token == token);
-                    if (e.Token is null)
-                    {
-                        continue;
-                    }
-
-                    used.Add(token);
-                    GearLine? have = Have(token);
-                    AddRow(string.Format(Loc("GearCalc.PrioN"), g + 2), data.StatName(token, UiLanguage), RangeText(data, e), 100.0 * e.Weight / total, rating is null ? "–" : have is null ? Loc("GearCalc.Missing") : Loc("GearCalc.Has"), have?.Quality);
-                }
-            }
-
-            if (prio.Passives && data.Classes.TryGetValue(c.ClassKey, out GearClassDef? cls))
-            {
-                int pTotal = Math.Max(1, cls.Passives.Sum(p => p.Length > 1 ? p[1] : 0));
-                int n = prio.List.Count + 2;
-                for (int i = 0; i < cls.Best.Length; i++)
-                {
-                    int skill = cls.Best[i];
-                    int prob = cls.Passives.FirstOrDefault(p => p.Length > 1 && p[0] == skill)?[1] ?? 0;
-                    bool has = rating?.Lines.Any(l => l.Kind == GearLineKind.Skill && l.StatId == skill) == true;
-                    AddRow(string.Format(Loc("GearCalc.PrioN"), n + i), Aion2SkillNames.Display(Aion2SkillNames.NameOf(skill)) + " · " + Loc("GearCalc.Passive"), Loc("GearCalc.Level1"), 100.0 * prob / pTotal,
-                        rating is null ? "–" : has ? Loc("GearCalc.Has") : Loc("GearCalc.Missing"), null, SkillImage(skill));
-                }
-            }
-        }
-
-        stack.Children.Add(table);
-        stack.Children.Add(Muted(Loc("GearCalc.OtherLines").ToUpperInvariant(), 10.5, new Thickness(0, 10, 0, 4), true));
-        var wrap = new WrapPanel();
-        foreach (GearPoolEntry e in best.Pool.Where(p => !used.Contains(p.Token)).OrderByDescending(p => p.Weight))
-        {
-            var chip = new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 6, 5), Background = Res("Brush.Control") };
-            var inner = new StackPanel { Orientation = Orientation.Horizontal };
-            inner.Children.Add(new TextBlock { Text = data.StatName(e.Token, UiLanguage), Foreground = Res("Brush.TextSubtle"), FontSize = 11.5 });
-            inner.Children.Add(new TextBlock { Text = (100.0 * e.Weight / total).ToString("0.0", CultureInfo.CurrentCulture) + " %", Foreground = Res("Brush.Text"), FontSize = 11.5, FontWeight = FontWeights.SemiBold, Margin = new Thickness(5, 0, 0, 0) });
-            chip.Child = inner;
-            wrap.Children.Add(chip);
-        }
-
-        stack.Children.Add(wrap);
-        return Card(string.Format(Loc("GearCalc.LinesTitle"), best.Level), stack);
+        brush.Freeze();
+        return brush;
     }
 
-    private FrameworkElement StonesCard(GearPiece? piece, GearItem? best, bool jewelry)
+    /// <summary>A colour of the theme as writing on a card: light or dark enough to be read there.</summary>
+    private static Brush Ink(string key) => Solid(ThemeManager.Readable(Tone(key)));
+
+    /// <summary>A deep ground in a colour of the theme (the ends of the large card on top).</summary>
+    private static Color Deep(string key) => ThemeManager.IsDark(Tone("Brush.Panel")) ? ThemeManager.Mix(Tone(key), Colors.Black, 0.8) : ThemeManager.Mix(Tone("Brush.Panel"), Tone(key), 0.22);
+
+    /// <summary>The colour of "how good": green, yellow or red.</summary>
+    private static string GoalTone(double percent, double middle = 45) => percent >= 80 ? "Brush.Heal" : percent >= middle ? "Brush.Warning" : "Brush.Danger";
+
+    private static string Percent(double value) => value.ToString("0", CultureInfo.CurrentCulture) + " %";
+
+    private static string NameOf(int itemId) => Aion2ItemNames.NameOf(itemId, UiLanguage) ?? "#" + itemId;
+
+    private static TextBlock Words(string text, Brush ink, double size, bool bold = false)
     {
-        var stack = new WrapPanel();
-        int slots = best?.Mana ?? 0;
-        IReadOnlyList<Aion2Stone> stones = piece?.Stones ?? Array.Empty<Aion2Stone>();
-        foreach (Aion2Stone s in stones.Where(s => s.StatId > 0))
+        TextBlock words = HubLook.Text(text, "Brush.Text", size, bold);
+        words.Foreground = ink;
+        return words;
+    }
+
+    /// <summary>How wide a text is.</summary>
+    private static double Wide(string text, double size, bool bold = false)
+    {
+        TextBlock block = HubLook.Text(text, "Brush.Text", size, bold);
+        block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        return Math.Ceiling(block.DesiredSize.Width);
+    }
+
+    /// <summary>Small print that wraps.</summary>
+    private static TextBlock Note(string text)
+    {
+        TextBlock note = HubLook.Text(text, "Brush.TextMuted", 11.5);
+        note.TextWrapping = TextWrapping.Wrap;
+        return note;
+    }
+
+    /// <summary>A sentence of the texts with what stands for {0}, {1}, … in colours of their own.</summary>
+    private static TextBlock Sentence(string format, double size, string brush, params (string Text, Brush Ink)[] parts)
+    {
+        TextBlock line = HubLook.Text("", brush, size);
+        line.TextWrapping = TextWrapping.Wrap;
+        foreach (string piece in Regex.Split(format, @"(\{\d\})").Where(p => p.Length > 0))
         {
-            Color tone = s.Tier switch { <= 1 => Color.FromRgb(0xDC, 0xDF, 0xE0), 2 => Good, 3 => Color.FromRgb(0x68, 0xA6, 0xD3), 4 => Color.FromRgb(0xC9, 0xA9, 0xFF), _ => Gold };
-            stack.Children.Add(new Border
-            {
-                CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(0, 0, 8, 4), BorderBrush = Alpha(tone, 0x88), BorderThickness = new Thickness(1), Background = Res("Brush.Control"),
-                Child = new TextBlock { Text = StoneName(s.StatId), Foreground = Solid(tone), FontSize = 12.5 },
-            });
+            line.Inlines.Add(piece.Length == 3 && piece[0] == '{' && parts.ElementAtOrDefault(piece[1] - '0') is { Text: not null } part
+                ? new Run(part.Text) { Foreground = part.Ink, FontWeight = FontWeights.SemiBold }
+                : new Run(piece));
         }
 
-        stack.Children.Add(Muted(Loc("GearCalc.StonesNote"), 12, new Thickness(6, 4, 0, 0)));
-        string title = string.Format(Loc(jewelry ? "GearCalc.SoulStonesTitle" : "GearCalc.ManaStonesTitle"), slots);
-        return Card(title, stack);
+        return line;
     }
 
-    // ---------------------------------------------------------------- small pieces
-
-    /// <summary>The stat of a stone: the calculator's own table first (it knows the stats of the equipment), then the species table.</summary>
-    private string StoneName(int statId) =>
-        _data is not null && _data.Ids.TryGetValue(statId, out string? token) ? _data.StatName(token, UiLanguage) : Aion2Artwork.SpeciesStat(statId, UiLanguage).Name;
-
-    private static string RangeText(GearCalcData data, GearPoolEntry e)
+    /// <summary>A grid with these columns: a width, 0 for as wide as needed, a negative number for a share of the room that is left.</summary>
+    private static Grid Columns(params double[] widths)
     {
-        data.Stats.TryGetValue(e.Token, out GearStatDef? def);
-        return GearScoring.FormatValue(def, e.Min) + " – " + GearScoring.FormatValue(def, e.Max);
-    }
+        var grid = new Grid();
+        foreach (double width in widths)
+        {
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = width > 0 ? new GridLength(width) : width < 0 ? new GridLength(-width, GridUnitType.Star) : GridLength.Auto });
+        }
 
-    private FrameworkElement Card(string title, UIElement content)
-    {
-        var stack = new StackPanel();
-        stack.Children.Add(Muted(title.ToUpperInvariant(), 10.5, new Thickness(0, 0, 0, 8), true));
-        stack.Children.Add(content);
-        return new Border { Background = Res("Brush.Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 12, 14, 12), Margin = new Thickness(0, 0, 0, 0), Child = stack, VerticalAlignment = VerticalAlignment.Top };
-    }
-
-    private static TextBlock Muted(string text, double size, Thickness? margin = null, bool semi = false) => new()
-    {
-        Text = text, FontSize = size, Foreground = Res("Brush.TextSubtle"), TextWrapping = TextWrapping.Wrap, Margin = margin ?? new Thickness(0), FontWeight = semi ? FontWeights.SemiBold : FontWeights.Normal, VerticalAlignment = VerticalAlignment.Center,
-    };
-
-    private static FrameworkElement Fact(string label, string value)
-    {
-        var grid = new Grid { Margin = new Thickness(0, 3, 0, 3) };
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        grid.Children.Add(new TextBlock { Text = label, Foreground = Res("Brush.Text"), TextWrapping = TextWrapping.Wrap });
-        var v = new TextBlock { Text = value, FontWeight = FontWeights.SemiBold, Foreground = Res("Brush.Text"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(8, 0, 0, 0) };
-        Grid.SetColumn(v, 1);
-        grid.Children.Add(v);
         return grid;
     }
 
-    private FrameworkElement RoleChip(string text) => new Border
+    private static void Put(Grid grid, UIElement element, int column)
     {
-        CornerRadius = new CornerRadius(9), Padding = new Thickness(8, 1, 8, 1), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center,
-        Background = text == Loc("GearCalc.Must") ? Alpha(Gold, 0x22) : Res("Brush.Control"),
-        Child = new TextBlock { Text = text, FontSize = 11, Foreground = text == Loc("GearCalc.Must") ? Solid(Gold) : Res("Brush.TextSubtle") },
-    };
-
-    private static FrameworkElement FactChip(string text, Color color) => new Border
-    {
-        CornerRadius = new CornerRadius(11), Padding = new Thickness(9, 2, 9, 2), Margin = new Thickness(0, 0, 8, 0), BorderBrush = Alpha(color, 0x88), BorderThickness = new Thickness(1), Background = Alpha(color, 0x14),
-        VerticalAlignment = VerticalAlignment.Center, Child = new TextBlock { Text = text, Foreground = Solid(color), FontSize = 11.5 },
-    };
-
-    private static FrameworkElement QualityBar(double percent, double width, Color? tone = null)
-    {
-        Color color = tone ?? Good;
-        return new Border
-        {
-            Width = width, Height = 6, CornerRadius = new CornerRadius(3), Background = new SolidColorBrush(Color.FromRgb(0x1A, 0x2B, 0x3A)), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left,
-            Child = new Border { Width = Math.Max(0, Math.Min(width, width * percent / 100)), CornerRadius = new CornerRadius(3), Background = Solid(color), HorizontalAlignment = HorizontalAlignment.Left },
-        };
+        SetColumn(element, column);
+        grid.Children.Add(element);
     }
 
-    private Button Chip(string text, bool on)
+    /// <summary>The note of a piece or of its rolls on its colour; the best one is filled.</summary>
+    private static Border TierBadge(string tier, double width = 30, double height = 22, double size = 13)
     {
-        var button = new Button
-        {
-            Content = text, Padding = new Thickness(14, 3, 14, 3), Margin = new Thickness(0, 0, 6, 0), FontWeight = FontWeights.SemiBold, Cursor = System.Windows.Input.Cursors.Hand,
-            Foreground = on ? Solid(Gold) : Res("Brush.Text"), BorderBrush = on ? Solid(Gold) : Res("Brush.Border"), Background = Res("Brush.Control"), BorderThickness = new Thickness(1),
-        };
-        return button;
+        Color color = TierColors.GetValueOrDefault(tier, TierColors["F"]);
+        bool top = tier == "S+";
+        TextBlock letter = HubLook.Number(tier, size);
+        letter.Foreground = Solid(top ? Color.FromRgb(0x3A, 0x26, 0x00) : ThemeManager.Readable(color));
+        letter.HorizontalAlignment = HorizontalAlignment.Center;
+        return new Border { Width = width, Height = height, CornerRadius = new CornerRadius(6), VerticalAlignment = VerticalAlignment.Center, Background = top ? Solid(color) : Alpha(color, 0x2B), Child = letter };
     }
 
     /// <summary>The colour of an item's grade (the one the character window uses).</summary>
     private static Color GradeColor(int itemId) => CharacterWindow.GradeColors.GetValueOrDefault(Aion2ItemNames.GradeOf(itemId), CharacterWindow.GradeColors[1]);
 
-    private static Color Blend(Color top, Color bottom, double amount) => Color.FromRgb(
-        (byte)(bottom.R + (top.R - bottom.R) * amount), (byte)(bottom.G + (top.G - bottom.G) * amount), (byte)(bottom.B + (top.B - bottom.B) * amount));
-
-    private FrameworkElement ItemIcon(int itemId, double size, double opacity)
+    /// <summary>The picture of an item on a ground in the colour of its grade; <paramref name="ring"/> marks it.</summary>
+    private RoundedBox ItemIcon(int itemId, double size, double radius, double opacity = 1, Color? ring = null)
     {
-        // the backdrop in the colour of the item's grade, as in the character window
         Color grade = GradeColor(itemId);
-        var backdrop = new RadialGradientBrush { GradientOrigin = new Point(0.3, 0.25), Center = new Point(0.3, 0.25), RadiusX = 1, RadiusY = 1 };
-        backdrop.GradientStops.Add(new GradientStop(Blend(grade, Color.FromRgb(0x20, 0x17, 0x0A), 0.55), 0));
-        backdrop.GradientStops.Add(new GradientStop(Blend(grade, Color.FromRgb(0x0C, 0x0A, 0x08), 0.22), 1));
-        var frame = new Border
+        var ground = new RadialGradientBrush { GradientOrigin = new Point(0.3, 0.25), Center = new Point(0.3, 0.25), RadiusX = 1, RadiusY = 1 };
+        ground.GradientStops.Add(new GradientStop(ThemeManager.Mix(Color.FromRgb(0x20, 0x17, 0x0A), grade, 0.55), 0));
+        ground.GradientStops.Add(new GradientStop(ThemeManager.Mix(Color.FromRgb(0x0C, 0x0A, 0x08), grade, 0.22), 1));
+        var box = new RoundedBox
         {
-            Width = size, Height = size, CornerRadius = new CornerRadius(6), Background = backdrop, BorderBrush = Alpha(grade, 0xAA), BorderThickness = new Thickness(1), Opacity = opacity,
-            VerticalAlignment = VerticalAlignment.Center, ClipToBounds = true,
+            Width = size, Height = size, CornerRadius = new CornerRadius(radius), Background = Fixed(ground), BorderBrush = ring is { } mark ? Solid(mark) : Alpha(grade, 0xA6), BorderThickness = new Thickness(ring is null ? 1 : 2),
+            Opacity = opacity, VerticalAlignment = VerticalAlignment.Center,
         };
         if (Picture(Aion2Artwork.ItemIconPath(itemId)) is { } image)
         {
-            frame.Child = new Image { Source = image, Stretch = Stretch.UniformToFill };
+            var picture = new Image { Source = image };
+            RenderOptions.SetBitmapScalingMode(picture, BitmapScalingMode.HighQuality);
+            box.Child = picture;
         }
 
-        return frame;
+        return box;
     }
 
-    private ImageSource? SkillImage(int skillId) => Picture(Aion2SkillIcons.PathFor(skillId));
+    /// <summary>A soft light in a colour around what stands on it.</summary>
+    private static Grid OnGlow(FrameworkElement icon, Color color, double radius, double blur, double strength)
+    {
+        var light = new Border { Width = icon.Width, Height = icon.Height, CornerRadius = new CornerRadius(radius), Background = Solid(color), Effect = new DropShadowEffect { BlurRadius = blur, ShadowDepth = 0, Color = color, Opacity = strength } };
+        return new Grid { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Children = { light, icon } };
+    }
+
+    /// <summary>The large picture of an item with its plus level at the corner.</summary>
+    private Grid LargeIcon(int itemId, double size, int enchant)
+    {
+        Grid icon = OnGlow(ItemIcon(itemId, size, 12, 1, GradeColor(itemId)), GradeColor(itemId), 12, 30, 0.4);
+        if (enchant > 0)
+        {
+            TextBlock plus = HubLook.Number("+" + enchant, size > 70 ? 16 : 14);
+            plus.Foreground = Ink("Brush.Accent");
+            icon.Children.Add(new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(7, 2, 7, 2), Margin = new Thickness(0, 0, -7, -7), Background = Solid(Tone("Brush.Window")), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Child = plus });
+        }
+
+        return icon;
+    }
+
+    private static string RangeText(GearCalcData data, GearPoolEntry e)
+    {
+        GearStatDef? def = data.Stats.GetValueOrDefault(e.Token);
+        return GearScoring.FormatValue(def, e.Min) + " – " + GearScoring.FormatValue(def, e.Max);
+    }
+
+    /// <summary>How often a line comes: its weight among all the lines that can come.</summary>
+    private static string ChanceText(double weight, double all) => all <= 0 ? "–" : (100 * weight / all).ToString("0.#", CultureInfo.CurrentCulture) + " %";
+
+    /// <summary>A small bar and the number it stands for.</summary>
+    private static StackPanel BarAndNumber(double value, double width)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        Grid bar = HubLook.Bar(value / 100, "Brush.Accent", 6);
+        bar.Width = width;
+        bar.VerticalAlignment = VerticalAlignment.Center;
+        TextBlock number = HubLook.Text(value.ToString("0", CultureInfo.CurrentCulture), "Brush.Text", 12.5, true);
+        number.Margin = new Thickness(7, 0, 0, 0);
+        row.Children.Add(bar);
+        row.Children.Add(number);
+        return row;
+    }
 
     private BitmapImage? Picture(string? path)
     {

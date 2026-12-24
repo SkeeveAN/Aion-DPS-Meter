@@ -2261,7 +2261,7 @@ internal static class Program
         var page = saved ? new Ui.GearCalcPage(() => null) : new Ui.GearCalcPage(() => null, fixture);
         if (slot.Length > 0)
         {
-            page.Select(slot);
+            page.ChooseForRender(null, slot);
         }
 
         const int width = 1650, height = 990;
