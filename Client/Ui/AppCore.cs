@@ -436,7 +436,7 @@ public sealed partial class AppCore
     internal void StartCapture(MeterSettings settings)
     {
         _captureAdapterInUse = settings.CaptureAdapterId;
-        Aion2.Capture.DebugRecording.Enabled = settings.RecordsNetworkTraffic;
+        Aion2.Capture.DebugRecording.Enabled = !Headless && settings.RecordsNetworkTraffic; // a test run beside the program would record the same traffic a second time
         Aion2.Capture.LoginCapture.Enabled = settings.ShareLoginWithLegion;
         _pollTimer.Stop();
         if (_historyMode)

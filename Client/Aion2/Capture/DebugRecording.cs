@@ -37,8 +37,7 @@ public static class DebugRecording
     private static readonly System.Collections.Concurrent.BlockingCollection<TcpSegment> Pending = new(MaxPending);
     private static Thread? _thread;
 
-    public static string FolderPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Aion DPS Meter", "Debug");
+    public static string FolderPath => Path.Combine(Ui.MeterSettings.DataDirectory, "Debug");
 
     public static bool Enabled
     {
@@ -167,6 +166,8 @@ public static class DebugRecording
             Priority = ThreadPriority.BelowNormal,
         };
         thread.Start();
+        // however the program ends (closed, restarted by an update, a test run): what the writer still holds goes to the disk
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => CrashLog.Guard("debug recording", () => Enabled = false);
         return thread;
     }
 

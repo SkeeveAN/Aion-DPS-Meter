@@ -58,18 +58,25 @@ public static class SegmentRecording
         using var reader = new StreamReader(stream);
         while (reader.ReadLine() is string line)
         {
-            if (line.Length == 0)
-            {
-                continue;
-            }
-
-            Line? parsed = JsonSerializer.Deserialize<Line>(line);
-            if (parsed is null)
+            if (line.Length == 0 || Parse(line) is not { } parsed)
             {
                 continue;
             }
 
             yield return new TcpSegment(parsed.T, parsed.From, parsed.To, parsed.Seq, Convert.FromBase64String(parsed.Data), parsed.Server);
+        }
+    }
+
+    /// <summary>Null for a line that is not whole: the program was ended while it wrote it.</summary>
+    private static Line? Parse(string line)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<Line>(line);
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 }

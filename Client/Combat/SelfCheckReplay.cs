@@ -1,4 +1,6 @@
+using System.IO;
 using AionDPS.Aion2;
+using AionDPS.Aion2.Capture;
 using AionDPS.Aion2.Protocol;
 
 namespace AionDPS.Combat;
@@ -121,6 +123,24 @@ public static class SelfCheckReplay
             && filled.Entities.Single(e => e.Name == "Imp").Role == ReplayRole.Add && ReferenceEquals(ReplayMerge.Apply(sharedData, Array.Empty<AionDPS.Upload.ServerReplayTrack>()), sharedData);
         Console.WriteLine($"  -> the upload for the replay leaves other players' paths out without the switch ({upload}); the paths other clients sent fill the map ({merged})");
         ok &= upload && merged;
+
+        // the program ended while it wrote: the line is cut off, and what a later run appended hangs on to it
+        string[] lines = Enumerable.Range(1, 4).Select(i => SegmentRecording.Serialize(new TcpSegment(at.AddSeconds(i), "1.2.3.4:13328", "10.0.0.2:5000", (uint)i, new byte[] { 1, 2, 3 }, true))).ToArray();
+        string cutFile = Path.Combine(Path.GetTempPath(), "aiondps-cut-" + Guid.NewGuid().ToString("N") + ".jsonl");
+        File.WriteAllText(cutFile, $"{lines[0]}\n{lines[1][..83]}{lines[1]}\n{lines[2]}\n{lines[3][..83]}");
+        string got;
+        try
+        {
+            got = string.Join(" ", SegmentRecording.Read(cutFile).Select(s => s.Sequence));
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            got = "crash";
+        }
+
+        File.Delete(cutFile);
+        Console.WriteLine($"  -> a recording that breaks off in the middle of a line gives everything else in it: {got == "1 3"}");
+        ok &= got == "1 3";
         return ok;
     }
 }

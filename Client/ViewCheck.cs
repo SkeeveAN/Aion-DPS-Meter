@@ -134,12 +134,35 @@ internal static class ViewCheck
             Check("the hotkey listener attaches to the sink", true);
         }
 
+        new Ui.MeterSettings { DebugRecording = true }.Save();
         var core = new Ui.AppCore();
         Check("the core is made without a window and has its dispatcher", core.Dispatcher is not null && core.OwnerWindow is null);
+        Check("a run without windows records no network traffic, whatever the settings say", !DebugRecording.Enabled);
         core.Stop();
         Check("the core stops again", true);
-        Console.WriteLine(ok ? "aion2-core-check: ALL CHECKS PASSED" : "aion2-core-check: FAILED");
-        Environment.Exit(ok ? 0 : 1);
+        bool ownFolder = DebugRecording.FolderPath.StartsWith(dataDir, StringComparison.OrdinalIgnoreCase);
+        Check("with a data folder of its own the recordings lie in it", ownFolder);
+        if (ownFolder)
+        {
+            // the program ends in the middle of its work: more than the writer's buffer holds, and no second has passed since the last flush
+            DebugRecording.Enabled = true;
+            for (uint i = 0; i < 100; i++)
+            {
+                DebugRecording.Add(new TcpSegment(DateTime.Now, "1.2.3.4:13328", "10.0.0.2:5000", i, new byte[1400], true));
+            }
+
+            Thread.Sleep(300);
+            string recording = DebugRecording.CurrentPath!;
+            AppDomain.CurrentDomain.ProcessExit += (_, _) => // comes after the recording's own handler
+            {
+                using var written = new StreamReader(new FileStream(recording, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+                Check("the end of the program closes the recording: its last line is whole", written.ReadToEnd().EndsWith('\n'));
+                Console.WriteLine(ok ? "aion2-core-check: ALL CHECKS PASSED" : "aion2-core-check: FAILED");
+                Environment.ExitCode = ok ? 0 : 1;
+            };
+        }
+
+        Environment.Exit(1);
     }
 
     private static int OptionValue(string[] args, string name, int fallback)
