@@ -17,7 +17,7 @@ const OURS = {
   name: "Aion DPS Meter",
   ours: true,
   cells: {
-    license: "MIT", stars: "9", usage: "$usageOurs", price: "$free", platform: "$windows", reads: "$passiveNpcap", driver: "$npcapSeparate",
+    license: "MIT", stars: "10", usage: "$usageOurs", price: "$free", platform: "$windows", reads: "$passiveNpcap", driver: "$npcapSeparate",
     regions: "$regionsOurs", overlay: "$overlayClick", skills: "$skillsOurs", cooldown: "$cooldownOurs", history: "$historyOurs",
     rankings: "$rankOurs", obs: "$yes", update: "$updateNoAdmin", languages: "10", rdps: "$rdpsOurs", extras: "$extrasOurs",
   },
@@ -106,12 +106,13 @@ const LAGOFAST = {
 
 // Questlog Desktop and the Shugo.GG app: facts from their own app pages (questlog.gg/aion-2/en/app, shugo.gg/app), checked
 // 2026-11-06. Neither names a license or links a repository, so "Not published" like the other closed programs.
+// Questlog was read again on 2026-12-24: the installed app 0.1.64 (upload defaults, columns, languages, texts) and its premium page (prices).
 const QUESTLOG = {
   name: "Questlog", url: "https://questlog.gg/aion-2/en/app",
   cells: {
-    license: "$closed", stars: "–", price: "$free", platform: "$windows", reads: "$passiveNpcap", driver: "$npcap",
+    license: "$closed", stars: "–", price: "$priceQuest", platform: "$windows", reads: "$passiveNpcap", driver: "$npcap",
     regions: "$na", overlay: "$overlayQuest", skills: "$skillsQuest", cooldown: "$cooldownQuest", history: "$historyQuest",
-    rankings: "$rankQuest", obs: "$yes", update: "$yes", languages: "$na", rdps: "$yes", extras: "$extrasQuest",
+    rankings: "$rankQuest", obs: "$yes", update: "$yes", languages: "9", rdps: "$rdpsQuest", extras: "$extrasQuest",
   },
 };
 
