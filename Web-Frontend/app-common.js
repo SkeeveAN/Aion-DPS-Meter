@@ -560,6 +560,7 @@ export function buildSiteFooter() {
       el("div", { className: "home-footer-legal home-footer-legal-logo" }, [
         link(t("legal.privacyTitle"), "/privacy"),
         link(t("legal.termsTitle"), "/terms"),
+        link(t("footer.about"), "/about"),
       ]),
     ]),
     el("div", { className: "home-footer-center" }, [
@@ -574,7 +575,6 @@ export function buildSiteFooter() {
         link(t("nav.changelog"), "/changelog"),
         link(t("guide.breadcrumb"), "/aion-2-dps-meter"),
         link(t("footer.howItWorks"), "/how-it-works"),
-        link(t("footer.about"), "/about"),
         buildStarLink(),
       ]),
       el("div", { className: "home-footer-social" }, [

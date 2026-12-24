@@ -861,6 +861,14 @@ th {
   margin-left: 14px;
 }
 
+/* Narrower windows: the three links wrap under each other instead of pushing the card wider than the page. */
+@media (max-width: 1400px) {
+  .home-footer-legal-logo {
+    flex-wrap: wrap;
+    gap: 6px 16px;
+  }
+}
+
 .home-footer-legal a {
   color: var(--color-text-muted);
   text-decoration: none;
