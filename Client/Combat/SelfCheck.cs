@@ -27,6 +27,7 @@ public static class SelfCheck
         ok &= RunAsciiTableScenario();
         ok &= RunToolbarIconScenario();
         ok &= RunPictureCardScenario();
+        ok &= RunStoneNamesScenario();
         ok &= RunLiveAggregatorScenario();
         ok &= SelfCheckDamageIndex.Run();
         ok &= SelfCheckAion2.Run();
@@ -95,6 +96,38 @@ public static class SelfCheck
         bool ok = full > 48 && wrong.Count == 0;
         Console.WriteLine($"  -> the empty space goes first, then the picture: {ok}{(wrong.Count > 0 ? " (" + string.Join("; ", wrong.Take(3)) + " ...)" : "")}");
         return ok;
+    }
+
+    /// <summary>The names of the stones on the equipment page of the profile are whole in every language: the guard of 2026-12-24 carries the two longest, and beside each other the second one lost its end.</summary>
+    private static bool RunStoneNamesScenario()
+    {
+        const double Room = 310;
+        var everything = new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity);
+        string language = LocalizationManager.Instance.Language;
+        var cut = new List<string>();
+        foreach (string spoken in LocalizationManager.SupportedLanguages.Select(l => l.Code))
+        {
+            LocalizationManager.Instance.Language = spoken;
+            foreach (int[] stats in new[] { new[] { 102, 589, 133, 104, 128 }, new[] { 44, 199, 116, 133 }, new[] { 307, 116, 133, 32 } }) // guard, bracelet, helm
+            {
+                System.Windows.Controls.Grid stones = Ui.CharacterPage.InTwo(stats.Select(stat => Ui.GearCalcPage.Gem(new Aion2.Aion2Stone(stat, 3), 12.5)).ToList(), Room);
+                stones.Measure(new System.Windows.Size(Room, double.PositiveInfinity));
+                foreach (var words in stones.Children.Cast<System.Windows.Controls.Grid>().Select(gem => (System.Windows.Controls.TextBlock)((Ui.Fitted)gem.Children[1]).Child))
+                {
+                    double given = words.MaxWidth;
+                    words.MaxWidth = double.PositiveInfinity;
+                    words.Measure(everything);
+                    if (words.DesiredSize.Width > given + 0.5)
+                    {
+                        cut.Add($"{spoken}: {words.Text}");
+                    }
+                }
+            }
+        }
+
+        LocalizationManager.Instance.Language = language;
+        Console.WriteLine($"[selftest] Stones of a piece have their whole names in every language: {cut.Count == 0}{(cut.Count > 0 ? " (" + string.Join("; ", cut.Distinct().Take(6)) + $" ... {cut.Count})" : "")}");
+        return cut.Count == 0;
     }
 
     /// <summary>A fight read back from the history has skill names but no ids: a Gladiator's "Keen Strike" still finds its icon.</summary>

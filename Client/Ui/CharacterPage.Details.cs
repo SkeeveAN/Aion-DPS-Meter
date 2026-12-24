@@ -312,7 +312,7 @@ public sealed partial class CharacterPage
                 FrameworkElement piece = GearCalcPage.PieceRow(g.Item.ItemId, g.Item.Enchant, new[] { new Run(ItemKind(g)) }, slot?.Rating?.ItemTier, slot?.Goal?.Now,
                     slot is null ? null : Loc(slot.Own is { } own && GearPlan.IsQuestBracelet(slot.Slot.Key, own) ? "GearCalc.Tip.Quest" : "GearCalc.NoLinesRead"));
                 UniformGrid carries = Cells(RoomNow == Room.Medium || _width < 900 ? 2 : 3, lines.OrderBy(swaps.Contains).ThenByDescending(Worth).Select(l => LineCell(l, swaps.Contains(l))));
-                var stones = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { small ? Cells(3, StonesOf(g.Item)) : InTwo(StonesOf(g.Item).ToList()) } };
+                var stones = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { small ? Cells(3, StonesOf(g.Item)) : InTwo(StonesOf(g.Item).ToList(), right) } };
                 if (GodStone(g.Item) is { } god)
                 {
                     stones.Children.Add(Cells(1, new[] { god }));
@@ -408,21 +408,41 @@ public sealed partial class CharacterPage
         return grid;
     }
 
-    /// <summary>The stones of a piece in two columns; a long name on the left takes its room from the one beside it.</summary>
-    private static Grid InTwo(IReadOnlyList<Grid> stones)
+    /// <summary>The stones of a piece in two columns; a long name on the left takes its room from the one beside it. While that one would lose its end, the longest name moves to a line of its own.</summary>
+    internal static Grid InTwo(List<Grid> stones, double room)
     {
-        Grid grid = Columns(0, -1);
-        grid.ColumnDefinitions[0].MinWidth = 144;
-        for (int i = 0; i < stones.Count; i++)
+        const double Left = 144, Fixed = 20 + 11; // the gem and the gap behind the name keep their size
+        double Longest(int column) => stones.Where((_, i) => i % 2 == column).Select(stone => stone.DesiredSize.Width).DefaultIfEmpty().Max();
+        foreach (Grid stone in stones)
         {
-            if (i % 2 == 0)
+            stone.Margin = new Thickness(0, 0, 11, 0);
+            stone.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        }
+
+        Grid grid = Columns(0, -1);
+        grid.ColumnDefinitions[0].MinWidth = Left;
+        void Line(Grid stone, int column, bool alone = false)
+        {
+            if (column == 0)
             {
                 grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(17) });
             }
 
-            stones[i].Margin = new Thickness(0, 0, 11, 0);
-            SetRow(stones[i], i / 2);
-            Put(grid, stones[i], i % 2);
+            SetRow(stone, grid.RowDefinitions.Count - 1);
+            SetColumnSpan(stone, alone ? 2 : 1);
+            Put(grid, stone, column);
+        }
+
+        while (Math.Max(Left, Longest(0)) + Fixed + (Longest(1) - Fixed) * Fitted.Least > room)
+        {
+            Grid longest = stones.MaxBy(stone => stone.DesiredSize.Width)!;
+            stones.Remove(longest);
+            Line(longest, 0, alone: true);
+        }
+
+        for (int i = 0; i < stones.Count; i++)
+        {
+            Line(stones[i], i % 2);
         }
 
         return grid;

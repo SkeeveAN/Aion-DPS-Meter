@@ -491,6 +491,9 @@ internal sealed class PlainButton : Button
 /// <summary>Words that get a little smaller where their place is too narrow, instead of losing their end. Below four fifths of their size they do end in an ellipsis.</summary>
 internal sealed class Fitted : Viewbox
 {
+    /// <summary>How small the words may get.</summary>
+    public const double Least = 0.8;
+
     public Fitted(TextBlock words)
     {
         StretchDirection = StretchDirection.DownOnly;
@@ -501,7 +504,7 @@ internal sealed class Fitted : Viewbox
 
     protected override Size MeasureOverride(Size room)
     {
-        ((TextBlock)Child).MaxWidth = room.Width / 0.8;
+        ((TextBlock)Child).MaxWidth = room.Width / Least;
         return base.MeasureOverride(room);
     }
 }
