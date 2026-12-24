@@ -584,7 +584,7 @@ public static class HubDashboard
     {
         var attempts = sessions.SelectMany(s => s.Attempts).ToList();
         bool sample = sessions.Count == 0;
-        var total = sample ? TimeSpan.FromMinutes(72.5) : TimeSpan.FromSeconds(sessions.Sum(s => (s.End - s.Start).TotalSeconds));
+        var total = sample ? TimeSpan.FromMinutes(72.5) : TimeSpan.FromSeconds(sessions.Sum(s => s.Time.TotalSeconds));
         double? best = sample ? 220478 : attempts.Where(a => a.Duration.TotalSeconds >= 10).Select(a => (double?)(a.Counted / a.Duration.TotalSeconds)).DefaultIfEmpty(null).Max();
 
         TextBlock time = HubLook.Number(total.TotalHours >= 1 ? Digits((long)total.TotalHours) + " h" : total.Minutes + " min", 26);
@@ -635,7 +635,7 @@ public static class HubDashboard
             string where = s.ZoneId == 0 ? loc["Sessions.UnknownMap"] : Aion2.Protocol.Aion2Zones.NameOf(s.ZoneId, loc.Language)
                 ?? string.Format(loc[s.Kind == SessionKind.Instance ? "Sessions.UnknownInstance" : "Sessions.UnknownZone"], s.ZoneId);
             string when = (s.Start.Date == DateTime.Today ? s.Start.ToString("HH:mm") : s.Start.ToString("dd.MM. HH:mm")) + " – " + s.End.ToString("HH:mm");
-            string detail = (s.Kind == SessionKind.Instance ? loc["Sessions.KindInstance"] : loc["Sessions.KindMap"]) + "  ·  " + WorldBossText.Duration(s.End - s.Start)
+            string detail = (s.Kind == SessionKind.Instance ? loc["Sessions.KindInstance"] : loc["Sessions.KindMap"]) + "  ·  " + WorldBossText.Duration(s.Time)
                 + (s.Attempts.Count > 0 ? "  ·  " + s.Attempts.Count + " " + loc["Hub.Dash.BossFights"] : "");
             var row = Line(where + "   " + when, detail, true, "Brush.TextSubtle");
             row.Cursor = System.Windows.Input.Cursors.Hand;
@@ -965,7 +965,7 @@ public static class HubDashboard
         {
             overview.Children.Add(Line(loc["Hub.Stats.InstanceRuns"], instances.Count.ToString(), true));
             overview.Children.Add(Line(loc["Hub.Stats.MapStays"], (shown.Count - instances.Count).ToString()));
-            overview.Children.Add(Line(loc["Hub.Stats.Time"], WorldBossText.Duration(TimeSpan.FromSeconds(shown.Sum(s => (s.End - s.Start).TotalSeconds)))));
+            overview.Children.Add(Line(loc["Hub.Stats.Time"], WorldBossText.Duration(TimeSpan.FromSeconds(shown.Sum(s => s.Time.TotalSeconds)))));
             overview.Children.Add(Line(loc["Hub.Stats.Kills"], attempts.Count(a => a.Killed).ToString(), false, "Brush.Heal"));
             overview.Children.Add(Line(loc["Hub.Stats.Wipes"], attempts.Count(a => !a.Killed).ToString(), false, "Brush.Danger"));
         }

@@ -9,7 +9,39 @@ public static class SelfCheckHistory
     {
         bool ok = true;
         ok &= RunSegmenterScenario();
+        ok &= RunCountOnceScenario();
         return ok;
+    }
+
+    /// <summary>The kept history: what the live program and the recordings both have, and an instance run inside a map stay that goes on, count once.</summary>
+    private static bool RunCountOnceScenario()
+    {
+        Console.WriteLine("[selftest] Fight history, nothing counted twice:");
+        var day = new DateTime(2026, 12, 20, 20, 0, 0);
+        DateTime At(int minute) => day.AddMinutes(minute);
+        AttemptRecord Fight(string boss, int from, int to) => new(boss, At(from), At(to), 1000, true);
+        StayRecord Stay(int from, int to, int zone, SessionKind kind, string who, params AttemptRecord[] fights) => new(At(from), At(to), zone, kind, 100, fights.ToList(), who);
+        const int map = 1010, instance = 600093;
+
+        var live = new List<StayRecord> { Stay(0, 60, map, SessionKind.Map, "", Fight("A", 6, 8), Fight("B", 52, 55)) }; // the running program does not name the character
+        var stored = new[]
+        {
+            Stay(0, 40, map, SessionKind.Map, "Aahz"), // the same stay, stored when it ended for the first time
+            Stay(50, 70, map, SessionKind.Map, "Aahz", Fight("B", 52, 55), Fight("C", 62, 64)), // its end from a second recording
+            Stay(5, 10, map, SessionKind.Map, "Skeeve", Fight("A", 6, 8)), // another character on the same map for five minutes
+            Stay(20, 35, instance, SessionKind.Instance, "Aahz", Fight("D", 25, 27)), // an instance run while the map stay goes on
+            Stay(24, 35, 0, SessionKind.Map, "Aahz", Fight("D", 25, 27)), // a recording that began in the middle of that run: it does not know where it was
+            Stay(100, 110, instance, SessionKind.Instance, "Aahz"), Stay(110, 120, instance, SessionKind.Instance, "Aahz"), // two runs back to back
+        };
+        List<StayRecord> all = FightHistory.CountOnce(live, stored);
+        StayRecord? main = all.SingleOrDefault(s => s.ZoneId == map && s.Character == "Aahz");
+        bool joined = all.Count == 5 && main is not null && main.Start == At(0) && main.End == At(70);
+        bool time = all.Sum(s => s.Time.TotalMinutes) == 90 && main?.Time == TimeSpan.FromMinutes(50) && all.Single(s => s.Character == "Skeeve").Time == TimeSpan.FromMinutes(5);
+        bool fights = string.Join(" ", all.OrderBy(s => s.Start).Select(s => string.Concat(s.Attempts.Select(a => a.Boss)))) == "BC A D  ";
+        Console.WriteLine($"  -> a stay the recordings gave again in part is one stay with its character's name, two runs back to back stay two: {joined}");
+        Console.WriteLine($"  -> every moment counts for one stay only, the shortest it lies in: {time}");
+        Console.WriteLine($"  -> a boss fight two stays have counts for one of them: {fights}");
+        return joined && time && fights;
     }
 
     private const int You = 1;

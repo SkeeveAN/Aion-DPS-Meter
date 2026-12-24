@@ -10,7 +10,11 @@ public sealed record AttemptRecord(string Boss, DateTime Start, DateTime End, lo
 }
 
 /// <summary>One stay in a map or instance with its boss fights (the lasting summary of a session: what the dashboard shows when the game is off).</summary>
-public sealed record StayRecord(DateTime Start, DateTime End, int ZoneId, SessionKind Kind, int Hits, List<AttemptRecord> Attempts, string Character = "", List<PersonalFight>? Fights = null);
+public sealed record StayRecord(DateTime Start, DateTime End, int ZoneId, SessionKind Kind, int Hits, List<AttemptRecord> Attempts, string Character = "", List<PersonalFight>? Fights = null)
+{
+    /// <summary>The time that counts for the stay: less than from start to end where a shorter one lies in it (see <see cref="FightHistory.CountOnce"/>).</summary>
+    public TimeSpan Time { get; init; } = End - Start;
+}
 
 /// <summary>
 /// The lasting history of the fights: every ended session adds its summary, and the recordings of earlier runs (the debug files) are worked through once in the
@@ -293,13 +297,7 @@ CREATE INDEX IF NOT EXISTS best_fights_who ON best_fights(character, npc);";
                     }
                 }
 
-                foreach (StayRecord s in stored.Values)
-                {
-                    if (!result.Any(x => x.ZoneId == s.ZoneId && Math.Abs((x.Start - s.Start).TotalSeconds) < 30))
-                    {
-                        result.Add(s);
-                    }
-                }
+                result = CountOnce(result, stored.Values);
             }
         }
         catch (Exception ex) when (ex is SqliteException or IOException or UnauthorizedAccessException)
@@ -308,5 +306,82 @@ CREATE INDEX IF NOT EXISTS best_fights_who ON best_fights(character, npc);";
         }
 
         return result.OrderByDescending(r => r.Start).ToList();
+    }
+
+    /// <summary>
+    /// The history without anything twice. A stay of this run wins over its stored self, which knows the character. Stays of one character on one map that overlap are one stay: the live one
+    /// and the parts of it that the recordings gave again. What overlaps otherwise stays (an instance run while the map stay goes on, another character logged in for a while), but every
+    /// moment and every boss fight counts for the shortest stay only.
+    /// </summary>
+    internal static List<StayRecord> CountOnce(List<StayRecord> live, IEnumerable<StayRecord> stored)
+    {
+        static bool SameFight(AttemptRecord a, AttemptRecord b) => a.Boss == b.Boss && a.Start < b.End && b.Start < a.End;
+
+        var all = new List<StayRecord>(live);
+        foreach (StayRecord s in stored)
+        {
+            int self = live.FindIndex(x => x.ZoneId == s.ZoneId && Math.Abs((x.Start - s.Start).TotalSeconds) < 30);
+            if (self < 0)
+            {
+                all.Add(s);
+            }
+            else
+            {
+                all[self] = all[self] with { Character = s.Character };
+            }
+        }
+
+        // a recording that began in the middle of a stay does not know the map; the stay that knows it has all of this
+        List<StayRecord> placed = all.FindAll(s => s.ZoneId != 0);
+        all.RemoveAll(s => s.ZoneId == 0 && placed.Exists(k => k.Start <= s.Start && s.End <= k.End));
+
+        var stays = new List<StayRecord>();
+        foreach (var same in all.GroupBy(s => (s.ZoneId, s.Character)))
+        {
+            int first = stays.Count;
+            foreach (StayRecord s in same.OrderBy(s => s.Start))
+            {
+                if (stays.Count > first && stays[^1] is var known && s.Start < known.End)
+                {
+                    stays[^1] = known with
+                    {
+                        End = s.End > known.End ? s.End : known.End, Hits = Math.Max(known.Hits, s.Hits),
+                        Attempts = known.Attempts.Concat(s.Attempts.Where(a => !known.Attempts.Any(k => SameFight(a, k)))).ToList(),
+                    };
+                }
+                else
+                {
+                    stays.Add(s);
+                }
+            }
+        }
+
+        var time = stays.ToDictionary(s => s, _ => TimeSpan.Zero);
+        var open = new List<StayRecord>();
+        DateTime last = default;
+        foreach ((DateTime at, StayRecord stay, bool begins) in stays.SelectMany(s => new[] { (s.Start, s, true), (s.End, s, false) }).OrderBy(x => x.Item1))
+        {
+            if (open.MinBy(s => s.End - s.Start) is { } shortest)
+            {
+                time[shortest] += at - last;
+            }
+
+            last = at;
+            if (!begins)
+            {
+                open.Remove(stay);
+                continue;
+            }
+
+            foreach (StayRecord other in open)
+            {
+                (StayRecord shorter, StayRecord longer) = stay.End - stay.Start < other.End - other.Start ? (stay, other) : (other, stay);
+                longer.Attempts.RemoveAll(a => shorter.Attempts.Any(k => SameFight(a, k)));
+            }
+
+            open.Add(stay);
+        }
+
+        return stays.Select(s => s with { Time = time[s] }).ToList();
     }
 }
