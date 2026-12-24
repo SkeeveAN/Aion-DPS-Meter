@@ -2395,6 +2395,17 @@ public static class SelfCheckAion2
             live.Register(5875, "Someone");
             live.RestoreFrom(loaded.Directory!);
             bool liveWins = live.NameFor(5875) == "Someone";
+
+            // Closed by hand, another character logged in, started again: the others are known, who the own one is comes from the game (these frames go to him alone).
+            before.LocalPlayerId = 5875;
+            var reopened = new Aion2EntityDirectory();
+            reopened.RestoreFrom(before.Snapshot(ownToo: false));
+            for (int i = 0; i < 10; i++)
+            {
+                reopened.NoteDetailedStats(9001);
+            }
+
+            bool otherOwn = reopened.LocalPlayerId == 9001 && reopened.NameFor(5875) != "Aahz" && reopened.NameFor(7180) == "Kaelith";
             Console.WriteLine($"  -> events come back: {eventsBack}");
             Console.WriteLine($"  -> names, classes and legion come back: {named}");
             Console.WriteLine($"  -> a recognised boss keeps its name: {boss}");
@@ -2403,7 +2414,8 @@ public static class SelfCheckAion2
             Console.WriteLine($"  -> a player who got another number on the way is known under the current one: {current}");
             Console.WriteLine($"  -> a monster stays a monster with its name: {monster}");
             Console.WriteLine($"  -> what the live stream already knows wins: {liveWins}");
-            return eventsBack && named && boss && rest && summons && current && monster && liveWins;
+            Console.WriteLine($"  -> another character logged in while the program was closed is the own one, the others keep their names: {otherOwn}");
+            return eventsBack && named && boss && rest && summons && current && monster && liveWins && otherOwn;
         }
         finally
         {

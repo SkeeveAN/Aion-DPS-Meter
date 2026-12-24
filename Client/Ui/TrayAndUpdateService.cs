@@ -74,16 +74,20 @@ internal sealed class TrayAndUpdateService
 
 
 
+    /// <summary>A restart or an update has saved its state in this run: the end of the program that follows leaves it alone (the new process may even have read it by then).</summary>
+    private bool _restartSaved;
+
     internal void SaveRestartSnapshot(string? path = null)
     {
         path ??= RestartSnapshotPath;
+        _restartSaved = true;
         try
         {
             // Who is who is kept even without a fight in the list (the first minutes of an instance, an old session on show): the game names a player only when he comes into sight.
             Aion2DirectorySnapshot? directory = (_h._liveSource?.Entities as Aion2EntityDirectory)?.Snapshot();
             if (_h._historyMode)
             {
-                SessionFile.Save(path, Array.Empty<DamageEvent>(), Array.Empty<AvoidEvent>(), Array.Empty<KillEvent>(), new Dictionary<int, string>(), directory);
+                SavePlayers(path, directory);
                 return;
             }
 
@@ -95,6 +99,27 @@ internal sealed class TrayAndUpdateService
             // A restart must never be blocked by a session that could not be kept.
         }
     }
+
+    /// <summary>The player ends the program: it may be back in a minute, in the same place, and the game names the players around only once. Only them, the next start has an empty list.</summary>
+    internal void SavePlayersOnExit(string path)
+    {
+        if (_restartSaved || _h._liveSource?.Entities is not Aion2EntityDirectory directory)
+        {
+            return;
+        }
+
+        try
+        {
+            SavePlayers(path, directory.Snapshot(ownToo: false));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The program ends all the same.
+        }
+    }
+
+    private static void SavePlayers(string path, Aion2DirectorySnapshot? directory)
+        => SessionFile.Save(path, Array.Empty<DamageEvent>(), Array.Empty<AvoidEvent>(), Array.Empty<KillEvent>(), new Dictionary<int, string>(), directory);
 
     internal void TryRestoreRestartSnapshot(string path)
     {

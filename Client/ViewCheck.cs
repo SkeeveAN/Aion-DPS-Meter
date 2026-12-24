@@ -146,8 +146,18 @@ internal static class ViewCheck
         var next = new Ui.AppCore();
         next.TrayUpdates.TryRestoreRestartSnapshot(restart);
         Check("after an update with an empty list the players keep their names", ((Aion2.Aion2EntityDirectory)next._liveSource!.Entities).NameFor(7180) == "Somebody" && !File.Exists(restart));
-        next.Stop();
-        core.Stop();
+
+        // closed by hand in the middle of an instance: the next start knows the players again, its list is empty as after every normal start
+        string closed = Path.Combine(dataDir, "closed.aiondps");
+        next._aggregator.IngestEvents(new[] { new Combat.DamageEvent(DateTime.Now, 7180, 30410, 1234, IsHeal: false, Skill: "Rending Blow") });
+        next.Stop(closed);
+        var reopened = new Ui.AppCore();
+        reopened.TrayUpdates.TryRestoreRestartSnapshot(closed);
+        Check("closed by hand and started again, the players keep their names and the list is empty",
+            ((Aion2.Aion2EntityDirectory)reopened._liveSource!.Entities).NameFor(7180) == "Somebody" && reopened._aggregator.Events.Count == 0);
+        reopened.Stop();
+        core.Stop(closed);
+        Check("the end of a restart leaves alone what the restart saved", !File.Exists(closed));
         Check("the core stops again", true);
         bool ownFolder = DebugRecording.FolderPath.StartsWith(dataDir, StringComparison.OrdinalIgnoreCase);
         Check("with a data folder of its own the recordings lie in it", ownFolder);

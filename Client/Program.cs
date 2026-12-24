@@ -897,7 +897,7 @@ internal static class Program
                 // no window of the program owns the program: the core runs it, the dashboard is opened by the core and is the window the player sees
                 app.ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
                 var core = new Ui.AppCore();
-                app.Exit += (_, _) => core.Stop();
+                app.Exit += (_, _) => core.Stop(Ui.TrayAndUpdateService.RestartSnapshotPath);
                 SingleInstance.ListenForShow(core.Dispatcher);
                 core.Start();
                 app.Run();

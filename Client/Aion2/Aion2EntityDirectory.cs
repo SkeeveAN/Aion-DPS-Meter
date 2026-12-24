@@ -3031,22 +3031,24 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
-    public Aion2DirectorySnapshot Snapshot()
+    /// <summary>Who is who right now. <paramref name="ownToo"/> false leaves out who the own character is: by the time it is read another one may be logged in.</summary>
+    public Aion2DirectorySnapshot Snapshot(bool ownToo = true)
     {
         lock (_gate)
         {
+            string? own = ownToo ? null : _names.GetValueOrDefault(LocalPlayerId) ?? _character?.Name ?? _configuredLocalName;
             return new Aion2DirectorySnapshot(
-                new Dictionary<int, string>(_names),
+                _names.Where(kv => kv.Value != own).ToDictionary(),
                 _classVotes.Where(kv => kv.Value.Count > 0).ToDictionary(kv => kv.Key, kv => kv.Value.MaxBy(v => v.Value).Key),
                 new Dictionary<int, string>(_guilds),
                 new Dictionary<int, int>(_bossNpcs),
-                _explicitLocalId,
+                ownToo ? _explicitLocalId : -1,
                 new Dictionary<string, int>(_serverOfName),
                 _partyPower.ToDictionary(kv => kv.Key, kv => kv.Value.Value),
                 new Dictionary<int, int>(_summonOwners),
                 new Dictionary<int, string>(_summonOwnerNames),
                 new Dictionary<int, int>(_npcIds),
-                new Dictionary<string, int>(_ids));
+                _ids.Where(kv => kv.Key != own).ToDictionary());
         }
     }
 

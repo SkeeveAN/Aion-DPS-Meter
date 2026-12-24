@@ -1024,9 +1024,15 @@ public sealed partial class AppCore
 
 
 
-    /// <summary>Ends the program's work: the interface closes without asking, the pop-out windows come back at the next start, everything running is stopped and saved.</summary>
-    internal void Stop()
+    /// <summary>Ends the program's work: the interface closes without asking, the pop-out windows come back at the next start, everything running is stopped and saved.
+    /// The players around are kept in <paramref name="playersFile"/> for the next start (null in the runs without windows: nothing is kept).</summary>
+    internal void Stop(string? playersFile = null)
     {
+        if (playersFile is not null)
+        {
+            TrayUpdates.SavePlayersOnExit(playersFile);
+        }
+
         var networkLogUpload = Uploads.StartNetworkLogOnExit(); // in the background from now on; the windows go away at once, the last lines wait at the end
         _hubForceClose = true; // the program ends: the interface closes without asking
         PopOutWindow.Exiting = true; // the pop-out windows close with the meter: they are to come back at the next start
