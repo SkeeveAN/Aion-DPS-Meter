@@ -13,7 +13,9 @@ What comes from where (names ONLY from the client, never from the guide):
   CraftRecipe.json           craft chains, craft category, mastery levels
   PcData.json / TradeRecommend.json  main weapon per class (EWeaponType / EquipCategory, they agree)
   item_names.json            item names, item_details.json + l10n   stat names, skill_names_*.json  skill names
-  the guide snapshot         priorities per slot (option keys -> EStat tokens below) and the ranked passives per class
+  SoulBindCost.json          what a reset of the soul binding costs per item grade
+  the guide snapshot         priorities per slot (option keys -> EStat tokens below), the ranked passives per class and two of its notes
+                             (the item level to start changing lines at, how much accuracy and critical hit are enough)
 Stat ids (Aion2RolledStat.StatId in the packet stream): build_species.py STATS, Client stat_sheet.json, Aion2AttributeTable
 (main attributes / lords) and value-range matching of saved equipment; a2meter StatMapping.cs has no licence and is NOT used.
 """
@@ -315,9 +317,23 @@ def main():
                 slots[key] = top["id"]
             best[race][c] = slots
 
-    meta = {"guide": "Community guide (wakayashi.gg)", "guideDate": guide["block"]["updated"], "chanceNote": "weight/1000 = percent"}
+    # ---- the notes of the guide the calculator uses, and the cost of a reset (grade as in item_names.json)
+    notes = " ".join(n["text"] for n in guide["block"]["notes"])
+    from_level = re.search(r"ab Basis-Gearscore \*\*(\d+)\*\*", notes)
+    caps = re.search(r"Präzision ca\. \*\*([\d.]+)\*\*, Kritischer Treffer ca\. \*\*([\d.]+)\*\*", notes)
+    if not from_level or not caps:
+        raise SystemExit("guide: the notes on the item level or the caps read differently now")
+    reset = {}
+    for r in rows(os.path.join(T, "SoulBindCost.json")):
+        grade = {"Common": 1, "Rare": 2, "Legend": 3, "Unique": 4, "Epic": 5}.get(r["Name"].split("_")[0])
+        if grade:
+            assert enum(r["RerollCostCurrency"]) == "GoldCombined" and r["RerollCostItem"] == "Reroll_Soulbind_A_s_01a_b", r["Name"]
+            reset[str(grade)] = [r["RerollCostCount"], r["RerollCostItemCount"]]
+
+    meta = {"guide": "Community guide (wakayashi.gg)", "guideDate": guide["block"]["updated"], "chanceNote": "weight/1000 = percent",
+            "fromLevel": int(from_level[1]), "caps": {"WeaponAccuracy": int(caps[1].replace(".", "")), "Critical": int(caps[2].replace(".", ""))}}
     out = {
-        "meta": meta, "stats": stats,
+        "meta": meta, "stats": stats, "reset": reset,
         "slots": [{"key": k, "group": g, "indexes": ix} for k, g, ix in SLOTS],
         "classes": classes, "prios": prios, "items": items, "best": best,
         "chains": chains, "craftCategories": categories,

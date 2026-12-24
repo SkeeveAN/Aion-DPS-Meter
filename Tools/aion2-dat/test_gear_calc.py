@@ -48,6 +48,9 @@ for tok, st in g["stats"].items():
 for c, cl in g["classes"].items():
     check(len(cl["passives"]) == 10, f"{c}: passive pool size {len(cl['passives'])}")
     check(len(cl["best"]) in (0, 2), f"{c}: best size")
+check(50 <= g["meta"]["fromLevel"] <= 200, f"guide's item level: {g['meta']['fromLevel']}")
+check(set(g["meta"]["caps"]) == {"WeaponAccuracy", "Critical"} and all(500 < v < 10000 for v in g["meta"]["caps"].values()), f"guide's caps: {g['meta']['caps']}")
+check(sorted(g["reset"]) == ["1", "2", "3", "4", "5"] and all(k > 0 and n > 0 for k, n in g["reset"].values()), f"reset cost: {g['reset']}")
 print(f"{size} bytes, {len(items)} items, {len(g['stats'])} stats")
 for n in sorted(set(notes)):
     print("NOTE:", n)

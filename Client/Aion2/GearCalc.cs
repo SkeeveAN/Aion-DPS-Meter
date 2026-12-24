@@ -71,6 +71,12 @@ public sealed class GearCraftInfo
 public sealed class GearCalcData
 {
     public string GuideDate { get; private set; } = "";
+    /// <summary>The guide's note: change lines only on pieces of this item level and up, below still better ones drop.</summary>
+    public int FromLevel { get; private set; }
+    /// <summary>The guide's note: how much of a stat is enough for Ludra (accuracy, critical hit).</summary>
+    public Dictionary<string, int> Caps { get; private set; } = new();
+    /// <summary>What a reset of all lines costs by the item's grade: Kinah and books.</summary>
+    public Dictionary<int, int[]> ResetCost { get; private set; } = new();
     public Dictionary<string, GearStatDef> Stats { get; private set; } = new();
     public List<GearSlotDef> Slots { get; private set; } = new();
     public Dictionary<string, GearClassDef> Classes { get; private set; } = new();
@@ -116,11 +122,14 @@ public sealed class GearCalcData
         using JsonDocument doc = JsonDocument.Parse(json);
         JsonElement root = doc.RootElement;
         var data = new GearCalcData();
-        if (root.TryGetProperty("meta", out JsonElement meta) && meta.TryGetProperty("guideDate", out JsonElement date))
+        if (root.TryGetProperty("meta", out JsonElement meta))
         {
-            data.GuideDate = date.GetString() ?? "";
+            data.GuideDate = Str(meta, "guideDate");
+            data.FromLevel = Int(meta, "fromLevel");
+            data.Caps = Get<Dictionary<string, int>>(meta, "caps", options) ?? new();
         }
 
+        data.ResetCost = Get<Dictionary<int, int[]>>(root, "reset", options) ?? new();
         data.Stats = Get<Dictionary<string, GearStatDef>>(root, "stats", options) ?? new();
         foreach (GearStatDef stat in data.Stats.Values)
         {
@@ -240,7 +249,7 @@ public sealed class GearCalcData
 
 public enum GearLineKind { Stat, Skill, Unknown }
 
-/// <summary>One soul binding line of the player's piece, rated against the guide.</summary>
+/// <summary>One soul binding line of the player's piece, rated against the guide. <paramref name="Wisdom"/>: the extra line of the Philosopher's Stone (it stays when the others are rolled again).</summary>
 public sealed record GearLine(GearLineKind Kind, string Token, int StatId, long Raw, string Label, string Value, bool InGuide, string Role, double? Quality, bool Wisdom);
 
 /// <summary>What the calculator says about one slot: the notes of the piece and its lines.</summary>
@@ -284,12 +293,11 @@ public static class GearScoring
     }
 
     /// <summary>The raw value of a stat as the game shows it (percent stats come in hundredths).</summary>
-    public static string FormatValue(GearStatDef? def, long raw, bool range = false)
+    public static string FormatValue(GearStatDef? def, long raw)
     {
         if (def is { Percent: true })
         {
-            double v = raw / (double)Math.Max(1, def.Scale);
-            return v.ToString(range ? "0.##" : "0.#", System.Globalization.CultureInfo.CurrentCulture) + " %";
+            return (raw / (double)Math.Max(1, def.Scale)).ToString("0.##", System.Globalization.CultureInfo.CurrentCulture) + " %";
         }
 
         return raw.ToString(System.Globalization.CultureInfo.CurrentCulture);
@@ -353,6 +361,7 @@ public static class GearScoring
             lines.Add(new GearLine(GearLineKind.Stat, token, s.StatId, s.Value, data.StatName(token, language), FormatValue(def, s.Value), role.Length > 0, role, quality, false));
         }
 
+        int stat = lines.Count;
         foreach (Aion2SkillBonus b in skills ?? Array.Empty<Aion2SkillBonus>())
         {
             int rank = cls is null ? -1 : Array.IndexOf(cls.Best, b.SkillId);
@@ -365,10 +374,191 @@ public static class GearScoring
         int total = lines.Count;
         int baseLines = item?.Lines ?? 0;
         bool wisdomUsed = baseLines > 0 && total > baseLines;
+        for (int i = stat - 1, extra = wisdomUsed ? total - baseLines : 0; i >= 0 && extra > 0; i--, extra--)
+        {
+            lines[i] = lines[i] with { Wisdom = true }; // the stream sends the extra line behind the rolled stats
+        }
+
         int inGuideCount = lines.Count(l => l.InGuide);
         double[] qualities = lines.Where(l => l.Quality is not null).Select(l => l.Quality!.Value).ToArray();
         double average = qualities.Length > 0 ? qualities.Average() : 0;
         bool free = baseLines > 0 && !wisdomUsed && (item?.Kind is "craft" or "drop" or "ludra" or "other");
         return new GearRating(itemTier, RollTier(inGuideCount, total, average, wisdomUsed), lines, inGuideCount, total, average, wisdomUsed, free);
     }
+}
+
+/// <summary>
+/// What a line is worth on a slot, 0 to 100. It follows only from the order the guide gives (required, priority 2, 3, …): half of it is the line's place on this slot, the other half the mean of
+/// its places over every slot that can have it. So a line wanted nearly everywhere (combat speed) counts more than one that is wanted once. The points of the places are ours, the guide has none.
+/// </summary>
+public sealed class GearWeights
+{
+    /// <summary>The points of "required" and of the priorities 2 to 6.</summary>
+    public static readonly int[] Points = { 100, 80, 65, 50, 40, 30 };
+
+    private readonly Dictionary<string, List<(string Key, int Points)>> _slots = new();
+    private readonly Dictionary<string, double> _overall = new();
+
+    public GearWeights(GearCalcData data, string race, string classKey)
+    {
+        if (!data.Classes.TryGetValue(classKey, out GearClassDef? cls) || !data.Best.TryGetValue(race, out var byClass) || !byClass.TryGetValue(classKey, out var best))
+        {
+            return;
+        }
+
+        foreach (string slot in data.Slots.Select(s => s.Key).Where(k => data.Prios.ContainsKey(k) && best.ContainsKey(k)))
+        {
+            GearPrio prio = data.Prios[slot];
+            var wishes = new List<(string Key, int Points)>();
+            IEnumerable<string[]> order = prio.List.Prepend(prio.Must);
+            foreach ((string[] group, int place) in (prio.Passives ? order.Concat(cls.Best.Select(skill => new[] { SkillKey(skill) })) : order).Select((g, i) => (g, i)))
+            {
+                foreach (string key in group.Where(k => wishes.All(w => w.Key != k)))
+                {
+                    wishes.Add((key, Points[Math.Min(place, Points.Length - 1)]));
+                }
+            }
+
+            _slots[slot] = wishes;
+        }
+
+        foreach (string key in _slots.Values.SelectMany(w => w.Select(x => x.Key)).Distinct().ToList())
+        {
+            _overall[key] = _slots.Where(s => s.Value.Any(w => w.Key == key) || (data.Items.TryGetValue(best[s.Key], out GearItem? item) && item.Pool.Any(p => p.Token == key)))
+                .Average(s => PlaceOf(s.Key, key));
+        }
+    }
+
+    /// <summary>The worth of every wanted line over all slots, the most important first.</summary>
+    public IEnumerable<(string Key, double Worth)> Overall => _overall.Select(o => (o.Key, Worth: o.Value)).OrderByDescending(o => o.Worth);
+
+    /// <summary>The slots of the guide that want a line.</summary>
+    public IEnumerable<string> SlotsWanting(string key) => _slots.Where(s => s.Value.Any(w => w.Key == key)).Select(s => s.Key);
+
+    /// <summary>The key of a line: its stat's token, or the number of its skill.</summary>
+    public static string KeyOf(GearLine line) => line.Kind == GearLineKind.Skill ? SkillKey(line.StatId) : line.Token;
+
+    public static string SkillKey(int skillId) => skillId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    public static bool IsSkillLevels(string key) => key.StartsWith("SkillsLevel", StringComparison.Ordinal);
+
+    private double PlaceOf(string slot, string key) => _slots.GetValueOrDefault(slot)?.FirstOrDefault(w => w.Key == key).Points ?? 0;
+
+    public double Of(string slot, string key)
+    {
+        if (key.Length > 0 && char.IsDigit(key[0]) && _slots.GetValueOrDefault(slot)?.FirstOrDefault(w => IsSkillLevels(w.Key)).Key is { } levels)
+        {
+            key = levels; // the guide wants skill levels on a ring and does not say which: every skill line there counts as its first wish
+        }
+
+        return (PlaceOf(slot, key) + _overall.GetValueOrDefault(key)) / 2;
+    }
+
+    /// <summary>What a rolled line is worth: its importance, half of it for the line itself, the other half by the quality of the roll.</summary>
+    public double Of(string slot, GearLine line) => Of(slot, KeyOf(line)) * (line.Quality is { } quality ? 0.5 + quality / 200 : 1);
+
+    /// <summary>What the guide wants on a slot, the most important first.</summary>
+    public IReadOnlyList<(string Key, double Worth)> Goals(string slot) =>
+        (_slots.GetValueOrDefault(slot) ?? new()).Select(w => (w.Key, Worth: Of(slot, w.Key))).OrderByDescending(g => g.Worth).ToList();
+}
+
+/// <summary>A worn piece as the plan sees it: how much of the guide's goal (as many of the most important lines as the piece has room for, all perfectly rolled) its lines reach, now and after the changes.</summary>
+public sealed class GearPlanPiece
+{
+    public required string Slot { get; init; }
+    public required int Index { get; init; }
+    public required int ItemId { get; init; }
+    public required GearItem Item { get; init; }
+    public required GearRating Rating { get; init; }
+    public double Now { get; internal set; }
+    public double Then { get; internal set; }
+    internal double[] Worths { get; init; } = Array.Empty<double>();
+    internal double Goal { get; init; }
+
+    internal double Reached(double[] worths) => Math.Min(100, worths.OrderByDescending(w => w).Take(Item.Lines).Sum() / Goal * 100);
+}
+
+/// <summary>One change: the weakest line of a piece against the most important one it lacks. From and To are what the piece reaches in the order of the list.</summary>
+public sealed record GearPlanStep(GearPlanPiece Piece, GearLine Line, GearPoolEntry Target, double Worth, double Chance, double From, double To);
+
+/// <summary>What to change first: every worn piece against the guide's goal, and the changes of single lines in the order of what they gain.</summary>
+public sealed class GearPlan
+{
+    /// <summary>A new line counts as rolled in the middle of its range.</summary>
+    private const double MiddlingRoll = 0.75;
+
+    /// <summary>A change that gains less of a piece's goal than this (percent) is not worth its material.</summary>
+    public const double LeastGain = 5;
+
+    public required GearWeights Weights { get; init; }
+    public required IReadOnlyList<GearPlanPiece> Pieces { get; init; }
+    public required IReadOnlyList<GearPlanStep> Steps { get; init; }
+
+    /// <summary>The mean of all pieces, now and after every step.</summary>
+    public double Now => Pieces.Count == 0 ? 0 : Pieces.Average(p => p.Now);
+
+    public double Then => Pieces.Count == 0 ? 0 : Pieces.Average(p => p.Then);
+
+    public static GearPlan Make(GearCalcData data, string race, string classKey, IEnumerable<(string Slot, int Index, int ItemId, GearRating? Rating)> worn)
+    {
+        var weights = new GearWeights(data, race, classKey);
+        var pieces = new List<GearPlanPiece>();
+        var changes = new List<(GearPlanPiece Piece, int Line, GearPoolEntry Target, double Worth, double Gain)>();
+        foreach ((string slot, int index, int itemId, GearRating? rating) in worn)
+        {
+            if (rating is not { Total: > 0 } || !data.Items.TryGetValue(itemId, out GearItem? item) || item.Lines == 0 || IsQuestBracelet(slot, item))
+            {
+                continue;
+            }
+
+            IReadOnlyList<(string Key, double Worth)> goals = weights.Goals(slot);
+            double goal = goals.Take(item.Lines).Sum(g => g.Worth);
+            if (goal <= 0)
+            {
+                continue;
+            }
+
+            var piece = new GearPlanPiece { Slot = slot, Index = index, ItemId = itemId, Item = item, Rating = rating, Goal = goal, Worths = rating.Lines.Select(l => weights.Of(slot, l)).ToArray() };
+            piece.Now = piece.Then = piece.Reached(piece.Worths);
+            pieces.Add(piece);
+            if (item.Level < data.FromLevel)
+            {
+                continue;
+            }
+
+            // the least worth line that can be changed against the most important one that is missing and that this piece can get, and so on
+            HashSet<string> have = rating.Lines.Select(GearWeights.KeyOf).ToHashSet();
+            IEnumerable<int> weakest = Enumerable.Range(0, rating.Total).Where(i => !rating.Lines[i].Wisdom).OrderBy(i => piece.Worths[i]);
+            IEnumerable<(double Worth, GearPoolEntry Entry)> missing = goals.Where(g => !have.Contains(g.Key)).Select(g => (g.Worth, Entry: item.Pool.FirstOrDefault(p => p.Token == g.Key))).Where(g => g.Entry.Token is not null);
+            double[] worths = piece.Worths.ToArray();
+            double reached = piece.Now;
+            foreach ((int line, (double worth, GearPoolEntry entry)) in weakest.Zip(missing))
+            {
+                worths[line] = worth * MiddlingRoll;
+                double next = piece.Reached(worths);
+                if (next - reached <= LeastGain)
+                {
+                    break;
+                }
+
+                changes.Add((piece, line, entry, worth, next - reached));
+                reached = next;
+            }
+        }
+
+        var steps = new List<GearPlanStep>();
+        foreach (var change in changes.OrderByDescending(c => Math.Round(c.Gain, 6))) // two that gain the same stay in the order of the slots
+        {
+            GearPlanPiece piece = change.Piece;
+            double from = piece.Then;
+            piece.Worths[change.Line] = change.Worth * MiddlingRoll;
+            piece.Then = piece.Reached(piece.Worths);
+            steps.Add(new GearPlanStep(piece, piece.Rating.Lines[change.Line], change.Target, change.Worth, 100.0 * change.Target.Weight / piece.Item.TotalWeight, from, piece.Then));
+        }
+
+        return new GearPlan { Weights = weights, Pieces = pieces, Steps = steps };
+    }
+
+    /// <summary>The bracelets from quests: their lines cannot be rolled again (the guide's note), so they do not count.</summary>
+    public static bool IsQuestBracelet(string slot, GearItem item) => slot == "bracelet" && item.Kind == "other";
 }

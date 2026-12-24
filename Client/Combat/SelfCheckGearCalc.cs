@@ -2,7 +2,8 @@ using AionDPS.Aion2;
 
 namespace AionDPS.Combat;
 
-/// <summary>The gear calculator: the data file reads, the chances add up to 100 %, the notes of the pieces follow the rules (crafted 102 = S+, Ludra 102 and a drop of 86 = S) and a rated piece of the user's screenshots comes out as it should.</summary>
+/// <summary>The gear calculator: the data file reads, the chances add up to 100 %, the notes of the pieces follow the rules (crafted 102 = S+, Ludra 102 and a drop of 86 = S), a rated piece of the user's screenshots
+/// comes out as it should and the plan of a real character has the numbers of the draft that was approved.</summary>
 public static class SelfCheckGearCalc
 {
     public static bool Run()
@@ -74,8 +75,69 @@ public static class SelfCheckGearCalc
         bool swapped = worn.LocalEquipment.Count == 10 && worn.LocalEquipment.First(i => i.SlotIndex == 1).ItemId == 110130097 && worn.LocalEquipment.First(i => i.SlotIndex == 2).ItemId == 210330055 && worn.LocalEquipment.First(i => i.SlotIndex == 1).Stats is { Count: > 0 };
         Console.WriteLine($"  -> a piece put on in the game replaces the one of its slot, the other slots stay: {swapped}");
 
-        ok &= chances && bestGloves && chain && tiers && rolls && rated && wisdom && read && replaced && lineRead && lineApplied && swapped;
+        bool plan = Plan(data) && Limits(data);
+
+        ok &= chances && bestGloves && chain && tiers && rolls && rated && wisdom && read && replaced && lineRead && lineApplied && swapped && plan;
         Console.WriteLine($"  -> {(ok ? "OK" : "FAILED")}");
         return ok;
+    }
+
+    /// <summary>The plan of a real Gladiator (24 December 2026): what every piece reaches, the changes in their order and what they bring.</summary>
+    private static bool Plan(GearCalcData data)
+    {
+        (string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)[] worn =
+        {
+            ("weapon", 1, 110130104, new[] { (282, 1298), (1, 32), (317, 51), (146, 964), (32, 964), (28, 730) }, 0),
+            ("offhand", 2, 115030053, new[] { (282, 957), (1, 23), (32, 699), (146, 683) }, 0),
+            ("helm", 3, 210330053, new[] { (128, 39), (425, 208), (318, 49), (443, 202) }, 0),
+            ("shoulder", 4, 210430053, new[] { (128, 32), (44, 1215), (318, 42), (255, 20) }, 11760000),
+            ("torso", 5, 210120011, new[] { (128, 53), (28, 743), (442, 713), (307, 363) }, 11730000),
+            ("pants", 6, 210230053, new[] { (442, 433), (193, 194), (128, 37), (318, 49) }, 0),
+            ("gloves", 7, 210530053, new[] { (128, 29), (318, 37), (442, 323), (282, 686), (588, 188) }, 0),
+            ("cape", 19, 210730053, new[] { (318, 35), (317, 19), (128, 23), (425, 141) }, 0),
+            ("boots", 8, 210630053, new[] { (133, 47), (205, 847), (128, 25), (318, 37) }, 0),
+            ("earring", 11, 310230121, new[] { (318, 61), (133, 63), (193, 253), (128, 47), (5, 10), (194, 63) }, 0),
+            ("earring", 12, 310230121, Array.Empty<(int, int)>(), 0),
+            ("necklace", 10, 310130095, new[] { (318, 56), (199, 125), (312, 35) }, 11720000),
+            ("ring", 13, 310330097, new[] { (1, 8), (317, 21), (318, 49) }, 11170000),
+            ("ring", 14, 310330097, new[] { (317, 21), (318, 50), (5, 11) }, 11100000),
+            ("bracelet", 16, 310430068, new[] { (16, 6), (10, 6), (13, 6), (9, 6) }, 0),
+        };
+        GearPlan plan = MakePlan(data, worn);
+
+        string pieces = string.Join(" ", plan.Pieces.Select(p => $"{p.Index}:{p.Now:0}"));
+        bool reached = pieces == "1:98 2:78 3:96 4:70 5:67 6:47 7:100 19:52 8:39 11:45 10:12 13:74 14:65";
+        bool total = Math.Round(plan.Now) == 65 && Math.Round(plan.Then) == 82;
+        string steps = string.Join(" ", plan.Steps.Select(s => $"{s.Piece.Index}/{s.Line.StatId}>{s.Target.Token}:{s.From:0}-{s.To:0}"));
+        bool order = steps == "10/199>CombatSpeed:12-35 4/11760000>HardHit:70-92 6/193>DamageRatio:47-69 8/133>Perfect:39-62 10/312>STR:35-56 11/133>MoveSpeed:45-65 11/193>STR:65-82 14/317>STR:65-80"
+            + " 5/307>WeaponAccuracy:67-82 10/11720000>AGI:56-70 19/128>HardHit:52-65 2/146>AmplifyAllDamage:78-88 5/11730000>WeaponFixingDamage:82-91";
+        bool chance = plan.Steps.Count > 0 && Math.Abs(plan.Steps[0].Chance - 2) < 0.01 && Math.Round(plan.Steps[0].Worth) == 100 && Math.Round(plan.Weights.Of("necklace", "STR")) == 86 && Math.Round(plan.Weights.Of("weapon", "WeaponFixingDamage")) == 42;
+        if (!reached || !order)
+        {
+            Console.WriteLine($"     pieces {pieces}{Environment.NewLine}     steps {steps}");
+        }
+
+        Console.WriteLine($"  -> the plan of a real character: every piece reaches what the draft says: {reached}, {plan.Now:0} % now and {plan.Then:0} % after {plan.Steps.Count} changes: {total}, the changes in their order: {order}, worth and chance: {chance}");
+        return reached && total && order && chance;
+    }
+
+    private static GearPlan MakePlan(GearCalcData data, IEnumerable<(string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)> worn, string classKey = "gladiator") =>
+        GearPlan.Make(data, "light", classKey, worn.Select(w => (w.Slot, w.Index, w.Item, GearScoring.Rate(data, w.Slot, classKey, w.Item, w.Stats.Select(s => new Aion2RolledStat(s.Id, s.Value)).ToArray(),
+            w.Skill == 0 ? null : new[] { new Aion2SkillBonus(w.Skill, 1) }, "en"))));
+
+    /// <summary>What the plan leaves out: the extra line of the Philosopher's Stone, pieces under the guide's level, unknown pieces and a character without lines; the data the guide's notes gave.</summary>
+    private static bool Limits(GearCalcData data)
+    {
+        GearRating? shoulder = GearScoring.Rate(data, "shoulder", "gladiator", 210430053, new[] { new Aion2RolledStat(128, 32), new Aion2RolledStat(44, 1215), new Aion2RolledStat(318, 42), new Aion2RolledStat(255, 20) }, new[] { new Aion2SkillBonus(11760000, 1) }, "en");
+        bool extra = shoulder is { WisdomUsed: true } && shoulder.Lines.Select(l => l.Wisdom).SequenceEqual(new[] { false, false, false, true, false });
+        int low = data.Items.First(i => i.Value is { Slot: "gloves", Level: 70, Lines: > 0 }).Key; // two lines the guide does not want: worth changing on a better piece only
+        GearPlan under = MakePlan(data, new[] { ("gloves", 7, low, new[] { (193, 100), (199, 50) }, 0) });
+        bool level = under.Steps.Count == 0 && under.Pieces.Count == 1 && under.Now == under.Then;
+        GearPlan none = MakePlan(data, new[] { ("gloves", 7, 1, new[] { (193, 100) }, 0), ("cape", 19, 210730053, Array.Empty<(int, int)>(), 0) });
+        bool empty = none is { Now: 0, Then: 0, Pieces.Count: 0, Steps.Count: 0 };
+        bool classes = data.Classes.Keys.All(c => new GearWeights(data, "dark", c) is var w && w.Overall.Any() && w.Overall.All(o => o.Worth is > 0 and <= 100) && w.Goals("weapon").Count > 0 && (w.Goals("offhand").Count > 0) == (data.Classes[c].Offhand.Length > 0));
+        bool notes = data.FromLevel == 86 && data.Caps.GetValueOrDefault("WeaponAccuracy") == 1400 && data.Caps.GetValueOrDefault("Critical") == 1500 && data.ResetCost.GetValueOrDefault(4) is [300000, 3];
+        Console.WriteLine($"  -> the extra line of the Philosopher's Stone is known and stays: {extra}, no changes under level {data.FromLevel}: {level}, nothing to rate gives an empty plan: {empty}, every class has its wishes: {classes}, the guide's limits and the reset cost: {notes}");
+        return extra && level && empty && classes && notes;
     }
 }

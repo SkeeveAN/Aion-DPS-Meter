@@ -849,7 +849,7 @@ public sealed class GearCalcPage : Grid
     private static string RangeText(GearCalcData data, GearPoolEntry e)
     {
         data.Stats.TryGetValue(e.Token, out GearStatDef? def);
-        return GearScoring.FormatValue(def, e.Min, true) + " – " + GearScoring.FormatValue(def, e.Max, true);
+        return GearScoring.FormatValue(def, e.Min) + " – " + GearScoring.FormatValue(def, e.Max);
     }
 
     private FrameworkElement Card(string title, UIElement content)
