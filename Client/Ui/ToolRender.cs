@@ -711,6 +711,13 @@ public static class ToolRender
             wallet.ChooseForRender(Asked("CHAR"), Asked("DAYS"), Asked("ONLY"), Asked("PICK"), Asked("OPEN"), Asked("POINT"), Asked("PORTRAIT"));
         }
 
+        if (page?.Content is BestFightsPage best)
+        {
+            // what is looked at: AIONDPS_BEST_CHAR=<name>, _BY=damage, _ONLY=expedition or new, _PICK=<English name of a boss>, _PORTRAIT=<file>
+            string? Asked(string what) => Environment.GetEnvironmentVariable("AIONDPS_BEST_" + what);
+            _ = best.ChooseForRender(Asked("CHAR"), Asked("BY"), Asked("ONLY"), Asked("PICK"), Asked("PORTRAIT"));
+        }
+
         return page;
     }
 

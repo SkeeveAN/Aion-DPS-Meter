@@ -233,7 +233,9 @@ public sealed class WalletPage : Grid
         {
             TextBlock none = Text(Loc("Wallet.NoData"), "Brush.TextSubtle");
             none.TextWrapping = TextWrapping.Wrap;
-            _main.Content = Card(none);
+            Border empty = Card(none);
+            empty.VerticalAlignment = VerticalAlignment.Top;
+            _main.Content = empty;
             return;
         }
 
@@ -287,8 +289,7 @@ public sealed class WalletPage : Grid
         Put(right, Coin("all", Roomy ? 58 : 44), 0);
         total.Margin = new Thickness(Roomy ? 12 : 9, 0, 0, 0);
         Put(right, total, 1);
-        (string cls, int level, string? faction, int server, string? legion) = Identity(who.Name);
-        FrameworkElement card = WhoCard.Build(NameOf(who), cls, level, faction, server, legion, right);
+        FrameworkElement card = WhoCard.Build(NameOf(who), right);
 
         FrameworkElement Kinah(WalletCurrency c, Func<WalletStorageReading, long> part)
         {
@@ -306,15 +307,6 @@ public sealed class WalletPage : Grid
             Tile(WalletCurrency.AbyssPoints, Balance(WalletCurrency.AbyssPoints), Change(WalletCurrency.AbyssPoints), Say("Wallet.SinceReset", reset.ToString("ddd HH:mm", Words), Signed(week)), null),
         };
         return Wide ? Beside(new[] { 547.0, 283, 283, 283 }, tiles.Prepend(card).ToArray()) : Below(-1, card, Beside(new[] { 1.0, 1, 1 }, tiles));
-    }
-
-    /// <summary>Class, level, faction, server and legion of a character as the character list of the login has them, else its file on this computer.</summary>
-    private static (string Class, int Level, string? Faction, int Server, string? Legion) Identity(string name)
-    {
-        TicketCharacter? listed = Aion2Tickets.Snapshot().FirstOrDefault(c => c.Name == name && c.ClassCode > 0);
-        Aion2SavedCharacter? saved = listed is null ? Aion2CharacterStore.Saved().FirstOrDefault(c => c.Name == name) : null;
-        int code = listed?.ClassCode ?? saved?.ClassCode ?? 0;
-        return (Aion2SkillNames.ClassFromCode(code) ?? "?", listed?.Level ?? saved?.Level ?? 0, Aion2SkillNames.FactionOfCode(code), listed?.ServerId ?? saved?.ServerId ?? 0, listed?.Legion);
     }
 
     /// <summary>What a currency changed by in the period.</summary>
@@ -754,7 +746,7 @@ public sealed class WalletPage : Grid
         _pointed = double.TryParse(point, NumberStyles.Float, CultureInfo.InvariantCulture, out double x) ? x : -1;
         if (portrait is { Length: > 0 } && name is { Length: > 0 })
         {
-            WhoCard.SetPortrait(name, Identity(name).Server, portrait);
+            WhoCard.SetPortrait(name, portrait);
         }
 
         _ = Reload();

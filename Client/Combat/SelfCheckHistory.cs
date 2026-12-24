@@ -10,7 +10,65 @@ public static class SelfCheckHistory
         bool ok = true;
         ok &= RunSegmenterScenario();
         ok &= RunCountOnceScenario();
+        ok &= RunRecordsScenario();
         return ok;
+    }
+
+    /// <summary>The records per boss: what counts as one, when it is new, a Nightmare boss with its steps, and how the bosses stand on the page.</summary>
+    private static bool RunRecordsScenario()
+    {
+        Console.WriteLine("[selftest] Records per boss:");
+        var now = new DateTime(2026, 12, 24, 18, 0, 0);
+        var stays = new Dictionary<string, BossKind>();
+        // the stay is named by its first minute: fights with the same one belong to the same run
+        StoredFight Fight(string category, string instance, string mode, string boss, double daysAgo, int minute, int seconds, long own)
+        {
+            stays[boss + mode] = new BossKind(category, mode, boss, instance);
+            DateTime stay = now.AddDays(-daysAgo), start = stay.AddMinutes(minute);
+            return new StoredFight(new PersonalFight(0, 0, boss + mode, start, start.AddSeconds(seconds), own, 5), 600000, stay, null);
+        }
+
+        List<BossGroup> Groups(params StoredFight[] fights) => BestModel.Groups(fights, f => stays.GetValueOrDefault(f.Fight.Boss));
+
+        StoredFight fast = Fight("expedition", "Temple", "", "Ignus", 3, 5, 50, 5_000_000), slow = Fight("expedition", "Temple", "", "Ignus", 2, 5, 100, 6_000_000);
+        BossRecord ignus = Groups(Fight("expedition", "Temple", "", "Ignus", 9, 5, 100, 4_000_000), fast, slow)[0].Tiles[0].Steps[0];
+        bool best = ignus.Best(BestMeasure.Idps) == fast && ignus.Best(BestMeasure.Damage) == slow && ignus.Last == slow;
+        DateTime week = now.AddDays(-7);
+        bool Fresh(params StoredFight[] fights) => Groups(fights)[0].Tiles[0].NewSince(week, BestMeasure.Idps);
+        bool fresh = ignus.NewSince(week, BestMeasure.Idps) && ignus.NewSince(week, BestMeasure.Damage)
+            && !Fresh(fast) // the first fight beat nothing
+            && !Fresh(fast, slow) // the first one is still the record
+            && !Fresh(Fight("expedition", "Temple", "", "Ignus", 20, 5, 100, 4_000_000), Fight("expedition", "Temple", "", "Ignus", 9, 5, 50, 5_000_000), Fight("expedition", "Temple", "", "Ignus", 1, 5, 100, 4_000_000)); // beaten, but long ago
+        Console.WriteLine($"  -> the best iDPS and the highest damage are records of their own: {best}");
+        Console.WriteLine($"  -> a record is new for a week, and only when it beat an earlier fight: {fresh}");
+
+        List<BossGroup> wall = Groups(
+            Fight("nightmare", "Altar", "1", "Aulak", 8, 0, 60, 6_000_000), Fight("nightmare", "Altar", "10", "Aulak", 6, 0, 60, 9_000_000), Fight("nightmare", "Altar", "2", "Aulak", 7.5, 0, 60, 12_000_000),
+            Fight("nightmare", "Cave", "3", "Sura", 1, 0, 60, 6_000_000),
+            Fight("transcendence", "Base", "4", "Atiel", 0.5, 2, 60, 6_000_000), // the last boss alone, in a run of its own
+            Fight("transcendence", "Base", "4", "Gelcos", 4, 1, 60, 6_000_000), Fight("transcendence", "Base", "4", "Nazmun", 4, 5, 60, 6_000_000), Fight("transcendence", "Base", "4", "Atiel", 4, 9, 60, 6_000_000),
+            Fight("transcendence", "Base", "3", "Atiel", 5, 9, 60, 6_000_000),
+            Fight("", "", "", "Nobody", 1, 0, 60, 1));
+        string Named(BossGroup g) => $"{g.Category} {g.Instance}{g.Mode}: " + string.Join(",", g.Tiles.Select(t => t.Kind.Name + t.Kind.Mode));
+        bool grouped = string.Join(" | ", wall.Select(Named)) == "transcendence Base4: Gelcos4,Nazmun4,Atiel4 | nightmare : Sura3,Aulak10 | transcendence Base3: Atiel3";
+        BossTile aulak = wall[1].Tiles[1], sura = wall[1].Tiles[0];
+        bool ladder = aulak.Top == 10 && aulak.Steps.Count == 3 && aulak.BestStep(BestMeasure.Idps).Kind.Mode == "2" && aulak.NewSince(week, BestMeasure.Idps) && !sura.NewSince(week, BestMeasure.Idps) && wall[0].Tiles[2].Top == 0;
+        Console.WriteLine($"  -> an instance on one step stands together in the order of its bosses, the last one played first, the Nightmare bosses as one group: {grouped}");
+        Console.WriteLine($"  -> the steps of a Nightmare boss are one tile, new when a higher one was reached: {ladder}");
+
+        BossGroup Of(string name, int bosses) => new("expedition", name, "", Enumerable.Repeat(sura, bosses).ToList());
+        string Rows(int columns, params BossGroup[] groups) => string.Join(" ", BestModel.Rows(groups, columns).Select(r => string.Join("+", r.Select(g => g.Instance))));
+        bool rows = Rows(6, Of("a", 6), Of("b", 3), Of("c", 4), Of("d", 3), Of("e", 1), Of("f", 1), Of("g", 24), Of("h", 1)) == "a b+d c+e+f g h" && Rows(2, Of("a", 3), Of("b", 1)) == "a b";
+        Console.WriteLine($"  -> a row is filled up with later instances, a group with more bosses than a row stands alone: {rows}");
+
+        // 2980012 is the third step of a Nightmare boss, 2300910 a boss of an expedition
+        bool steps = BossStages.Of(2980012, 0) is { Mode: "3" } night && BossStages.Steps(night) == 10 && BossStages.Of(2300910, 0) is { } plain && BossStages.Steps(plain) == 0;
+        string Day(string culture) => BestModel.ShortDay(new DateTime(2026, 12, 8), System.Globalization.CultureInfo.GetCultureInfo(culture));
+        string days = string.Join(" ", new[] { "de-DE", "en-US", "en-GB", "ru-RU", "zh-CN", "nl-NL" }.Select(Day));
+        bool shortDay = days == "08.12. 12/8 08/12 08.12. 12/8 08-12";
+        Console.WriteLine($"  -> how many steps a Nightmare boss has comes from the table: {steps}");
+        Console.WriteLine($"  -> a day without its year, as Windows writes it: {shortDay}{(shortDay ? "" : " (" + days + ")")}");
+        return best && fresh && grouped && ladder && rows && steps && shortDay;
     }
 
     /// <summary>The kept history: what the live program and the recordings both have, and an instance run inside a map stay that goes on, count once.</summary>

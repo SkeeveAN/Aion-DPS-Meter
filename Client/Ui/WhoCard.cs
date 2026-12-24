@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using AionDPS.Aion2;
 using AionDPS.Aion2.Protocol;
 using AionDPS.Data;
 using static AionDPS.Ui.HubLook;
@@ -23,6 +24,22 @@ internal static class WhoCard
 
     /// <summary>A portrait came: the page draws its card again.</summary>
     internal static event Action? PortraitCame;
+
+    /// <summary>Class, level, faction, server and legion of an own character as the character list of the login has them, else its file on this computer.</summary>
+    private static (string Class, int Level, string? Faction, int Server, string? Legion) Identity(string name)
+    {
+        TicketCharacter? listed = Aion2Tickets.Snapshot().FirstOrDefault(c => c.Name == name && c.ClassCode > 0);
+        Aion2SavedCharacter? saved = listed is null ? Aion2CharacterStore.Saved().FirstOrDefault(c => c.Name == name) : null;
+        int code = listed?.ClassCode ?? saved?.ClassCode ?? 0;
+        return (Aion2SkillNames.ClassFromCode(code) ?? "?", listed?.Level ?? saved?.Level ?? 0, Aion2SkillNames.FactionOfCode(code), listed?.ServerId ?? saved?.ServerId ?? 0, listed?.Legion);
+    }
+
+    /// <summary>The card of an own character.</summary>
+    internal static RoundedBox Build(string name, UIElement right)
+    {
+        (string cls, int level, string? faction, int server, string? legion) = Identity(name);
+        return Build(name, cls, level, faction, server, legion, right);
+    }
 
     internal static RoundedBox Build(string name, string className, int level, string? faction, int serverId, string? legion, UIElement right)
     {
@@ -93,6 +110,8 @@ internal static class WhoCard
 
     /// <summary>For the pictures: the portrait of a character from a file.</summary>
     internal static void SetPortrait(string name, int serverId, string file) => Portraits[serverId + "/" + name] = Picture(file);
+
+    internal static void SetPortrait(string name, string file) => SetPortrait(name, Identity(name).Server, file);
 
     /// <summary>Fetches the portrait once per character and session (what the website holds for the character can always be read; the restricted mode excepted), never in the headless picture modes. Errors leave the page without it.</summary>
     private static void StartPortraitLoad(string name, int serverId)

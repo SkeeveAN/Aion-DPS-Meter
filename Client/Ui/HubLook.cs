@@ -206,14 +206,18 @@ internal static class HubLook
         return tile;
     }
 
-    /// <summary>A bar over the whole width: the filled part on a dark track.</summary>
-    internal static Grid Bar(double share, string brush = "Brush.Accent", double height = 5)
+    /// <summary>A bar over the whole width: the filled part on a dark track (or one of its own colour).</summary>
+    internal static Grid Bar(double share, string brush = "Brush.Accent", double height = 5, Brush? track = null)
     {
         share = double.IsNaN(share) ? 0 : Math.Clamp(share, 0, 1);
         var grid = new Grid { Height = height };
-        var track = new Border { CornerRadius = new CornerRadius(height / 2) };
-        track.SetResourceReference(Border.BackgroundProperty, "Brush.Inset");
-        grid.Children.Add(track);
+        var ground = new Border { CornerRadius = new CornerRadius(height / 2), Background = track };
+        if (track is null)
+        {
+            ground.SetResourceReference(Border.BackgroundProperty, "Brush.Inset");
+        }
+
+        grid.Children.Add(ground);
         if (share > 0)
         {
             var part = new Grid();
@@ -364,10 +368,20 @@ internal static class HubLook
     /// <summary>The colon, the comma and the full stop as the language writes them.</summary>
     internal static (string Colon, string Comma, string Stop) Marks => LocalizationManager.Instance.Language switch { "fr" => (" : ", ", ", "."), "zh" or "zh-TW" => ("：", "，", "。"), "ja" => ("：", "、", "。"), _ => (": ", ", ", ".") };
 
-    /// <summary>A name to choose from in a row of them (the characters); the chosen one is filled.</summary>
-    internal static PlainButton NameChip(string name, bool on, Action click)
+    /// <summary>A name to choose from in a row of them (the characters, the kinds of bosses with how many there are); the chosen one is filled.</summary>
+    internal static PlainButton NameChip(string name, bool on, Action click, string? count = null)
     {
-        var frame = new Border { Height = 30, CornerRadius = new CornerRadius(8), Padding = new Thickness(13, 0, 13, 1), Background = on ? Solid(Tone("Brush.Accent")) : Brushes.Transparent, Child = Text(name, on ? "Brush.OnAccent" : "Brush.TextSubtle", 13.5, true) };
+        string ink = on ? "Brush.OnAccent" : "Brush.TextSubtle";
+        var words = new StackPanel { Orientation = Orientation.Horizontal, Children = { Text(name, ink, 13.5, true) } };
+        if (count is not null)
+        {
+            TextBlock number = Text(count, ink, 12);
+            number.Opacity = 0.7;
+            number.Margin = new Thickness(6, 1, 0, 0);
+            words.Children.Add(number);
+        }
+
+        var frame = new Border { Height = 30, CornerRadius = new CornerRadius(8), Padding = new Thickness(13, 0, 13, 1), Background = on ? Solid(Tone("Brush.Accent")) : Brushes.Transparent, Child = words };
         var chip = new PlainButton(frame, name, click) { Margin = new Thickness(0, 0, 4, 0) };
         if (!on)
         {

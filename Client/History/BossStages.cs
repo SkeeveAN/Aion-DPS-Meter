@@ -48,6 +48,10 @@ public static class BossStages
         return table;
     }
 
+    /// <summary>How many steps a Nightmare boss has (0 for a boss without numbered steps).</summary>
+    internal static int Steps(BossKind kind) =>
+        Table().Where(e => e.Value.Category == kind.Category && Aion2BossCatalog.Find(e.Key) is { } boss && boss.Name == kind.Name && boss.Instance == kind.Instance).Select(e => int.TryParse(e.Value.Mode, out int n) ? n : 0).DefaultIfEmpty().Max();
+
     /// <summary>The kind of the boss with this NPC id (<paramref name="level"/> is the level of its spawn frame, 0 when not known); null when the id is no boss of the catalog.</summary>
     public static BossKind? Of(int npcId, int level)
     {
