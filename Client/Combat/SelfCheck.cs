@@ -26,6 +26,7 @@ public static class SelfCheck
         ok &= RunSkillIconByNameScenario();
         ok &= RunAsciiTableScenario();
         ok &= RunToolbarIconScenario();
+        ok &= RunPictureCardScenario();
         ok &= RunLiveAggregatorScenario();
         ok &= SelfCheckDamageIndex.Run();
         ok &= SelfCheckAion2.Run();
@@ -64,6 +65,35 @@ public static class SelfCheck
         ok &= SelfCheckEstimateRescale.Run();
         ok &= SelfCheckPlacement.Run();
         ok &= SelfCheckWallet.Run();
+        return ok;
+    }
+
+    /// <summary>A card with a picture that gets lower loses its empty space first; the picture keeps its height until none is left.</summary>
+    private static bool RunPictureCardScenario()
+    {
+        Console.WriteLine("[selftest] Card with a picture (last boss fight):");
+        const double Lines = 200, LeastGap = 10;
+        var info = new System.Windows.Controls.Border { MinHeight = Lines + LeastGap };
+        var picture = new System.Windows.Controls.Border();
+        var card = new Ui.PictureStack();
+        card.Children.Add(picture);
+        card.Children.Add(info);
+        double full = 0;
+        var wrong = new List<string>();
+        for (double height = 700; height >= 200; height -= 7.5)
+        {
+            card.Measure(new System.Windows.Size(300, height));
+            card.Arrange(new System.Windows.Rect(0, 0, 300, height));
+            double shown = picture.RenderSize.Height, empty = info.RenderSize.Height - Lines;
+            full = Math.Max(full, shown);
+            if (shown > 0 && shown < full && empty > LeastGap + 1)
+            {
+                wrong.Add($"{height:0.#}: picture {shown:0} of {full:0} with {empty:0} empty");
+            }
+        }
+
+        bool ok = full > 48 && wrong.Count == 0;
+        Console.WriteLine($"  -> the empty space goes first, then the picture: {ok}{(wrong.Count > 0 ? " (" + string.Join("; ", wrong.Take(3)) + " ...)" : "")}");
         return ok;
     }
 

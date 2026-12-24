@@ -747,15 +747,10 @@ internal sealed class TileGrid : Panel
     }
 }
 
-/// <summary>A picture over some lines: the lines take what they need, the picture a good part of the room that is left (<see cref="Share"/>); with too little room it goes away.</summary>
+/// <summary>A picture over some lines. The picture keeps its height (a third of the width) as long as there is room for it, so a card that gets lower loses its empty space first; then the picture gives way, and below 48 px it goes.</summary>
 internal sealed class PictureStack : Panel
 {
-    public double Share { get; init; } = 0.46;
-
-    /// <summary>The picture is at most this much of the width high.</summary>
-    public double MaxShare { get; init; } = 0.62;
-
-    public double Gap { get; init; } = 8;
+    private const double Gap = 8;
 
     private double _picture;
 
@@ -769,7 +764,7 @@ internal sealed class PictureStack : Panel
         }
 
         double width = double.IsInfinity(available.Width) ? Math.Max(240, info.DesiredSize.Width) : available.Width;
-        _picture = Math.Round(double.IsInfinity(available.Height) ? width * 0.34 : Math.Min(width * MaxShare, (available.Height - info.DesiredSize.Height - Gap) * Share));
+        _picture = Math.Floor(Math.Min(width * 0.34, available.Height - info.DesiredSize.Height - Gap));
         if (_picture < 48)
         {
             _picture = 0;
