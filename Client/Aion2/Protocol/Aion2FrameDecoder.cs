@@ -607,15 +607,17 @@ public sealed class Aion2FrameDecoder
     private const int ActionPageCount = 3;
 
     /// <summary>
-    /// The own action bars: <c>0x8ce2</c> (the login state) carries all three pages (= the three skill presets) after a list of its own. Each page has twelve slots, 0-7 and 20-23, in that
+    /// The login state (<c>0x8ce2</c>, <c>01 | active skill preset | ...</c>: in 40 of 40 logins the number was the page the bar on the screen, 0x0056, showed) carries all three pages of the own
+    /// action bars (= the three skill presets) after a list of its own. Each page has twelve slots, 0-7 and 20-23, in that
     /// order, each as <c>kind | page | slot | ...</c>: kind 3 is a filled slot of 24 bytes (<c>skill u32 | 04 | skill u32 | priority 1 u32 | priority 2 u32 | priority 3 u32</c>, a skill that steps in
     /// when the one before it is not ready, 0 = none), kind 2 an empty one of 20 bytes (<c>04</c> and zeros). The block is looked for by its strict shape (36 entries in order), so bytes of the
     /// list before it, or of another frame, are never taken for it.
     /// </summary>
-    private void NoteActionBars(int opcode, ReadOnlySpan<byte> frame)
+    private void DecodeLoginState(ReadOnlySpan<byte> frame)
     {
-        if (opcode == 0x8ce2 && TryReadActionBars(frame[2..], out var pages))
+        if (TryReadActionBars(frame[2..], out var pages))
         {
+            _entities.BeginLogin(frame[3] is >= 1 and <= ActionPageCount ? frame[3] : _entities.ActivePreset);
             _entities.SetActionBars(pages);
         }
     }
@@ -804,7 +806,6 @@ public sealed class Aion2FrameDecoder
 
         NoteOwnedCounts(opcode, frame);
         NotePantheon(opcode, frame);
-        NoteActionBars(opcode, frame);
         NoteMacros(opcode, frame);
         if (_protocol.BundleOpcode is int bundleOpcode && opcode == bundleOpcode && !nested)
         {
@@ -1266,7 +1267,7 @@ public sealed class Aion2FrameDecoder
                 DecodeStigmas(frame);
                 return Array.Empty<DamageEvent>();
             case OpcodeFamily.SkillBar:
-                DecodeSkillBar(frame);
+                DecodeLoginState(frame);
                 return Array.Empty<DamageEvent>();
             case OpcodeFamily.SpecSlots:
                 DecodeSpecSlots(frame, 2);
@@ -4009,57 +4010,6 @@ public sealed class Aion2FrameDecoder
                 _entities.SwitchPreset(frame[i + 1]);
                 return;
             }
-        }
-    }
-
-    /// <summary>
-    /// The skill bar (login): records of <c>03 | macro page (1-3) | slot | main skill id (u32) | 04 | the skill
-    /// ids that can sit in that slot</c> (u32 each; variants of a skill have the same first five digits).
-    /// The first macro page is what the skill window shows; its base skill ids are the equipped skills.
-    /// </summary>
-    private void DecodeSkillBar(ReadOnlySpan<byte> frame)
-    {
-        IReadOnlyDictionary<int, string> names = Aion2SkillNames.Load();
-        var equipped = new HashSet<int>();
-        for (int i = 2; i + 12 < frame.Length; i++)
-        {
-            if (frame[i] != 3 || frame[i + 1] != 1 || frame[i + 7] != 4)
-            {
-                continue;
-            }
-
-            int main = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(i + 3)..]));
-            if (main < 1_000_000 || !names.ContainsKey(main))
-            {
-                continue;
-            }
-
-            for (int j = i + 8; j + 4 <= frame.Length; j += 4)
-            {
-                int id = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[j..]));
-                if (id < 1_000_000 || !names.ContainsKey(id))
-                {
-                    break;
-                }
-
-                equipped.Add(id / 10000 * 10000);
-            }
-        }
-
-        if (equipped.Count > 0)
-        {
-            // The key bound to the class's break-free skill ("Defiance", one per class) is not in the bar
-            // frame; it is always on the bar (level 13 on the Space key in the checked character).
-            int classPrefix = equipped.First() / 1_000_000;
-            foreach ((int id, string name) in names)
-            {
-                if (name == "Defiance" && id % 10000 == 0 && id / 1_000_000 == classPrefix)
-                {
-                    equipped.Add(id);
-                }
-            }
-
-            _entities.SetLocalBar(equipped);
         }
     }
 

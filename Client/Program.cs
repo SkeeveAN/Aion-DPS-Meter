@@ -466,7 +466,9 @@ internal static class Program
 
         if (args.Length > 1 && args[0] == "aion2-preset-check")
         {
-            RunAion2PresetCheck(args[1], args.Length > 2 ? int.Parse(args[2]) : 13328);
+            // aion2-preset-check <recording.jsonl> [more recordings...] [--store=<character file>]: the presets of every character that logs in; with --store the characters are read from and written to files like in the live tool
+            string? store = args.FirstOrDefault(a => a.StartsWith("--store=", StringComparison.Ordinal))?[8..];
+            RunAion2PresetCheck(args.Skip(1).Where(a => !a.StartsWith("--", StringComparison.Ordinal)).ToArray(), store, 13328);
             return;
         }
 
@@ -500,7 +502,7 @@ internal static class Program
         {
             // only the character data checks (what is saved, and when, across a switch of character), no window
             Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });
-            bool charOk = Combat.SelfCheckAion2.RunAion2CharacterStoreScenario() & Combat.SelfCheckAion2.RunAion2CharacterSwitchScenario();
+            bool charOk = Combat.SelfCheckAion2.RunAion2CharacterStoreScenario() & Combat.SelfCheckAion2.RunAion2CharacterSwitchScenario() & Combat.SelfCheckNextCharacter.Run();
             Console.WriteLine(charOk ? "[selftest] CHARACTER CHECKS PASSED" : "[selftest] CHARACTER CHECKS FAILED");
             Environment.Exit(charOk ? 0 : 1);
             return;
@@ -2862,7 +2864,7 @@ internal static class Program
     }
 
     /// <summary>Plays a recording through the packet source (no window) and prints the skill presets each time the game switches one.</summary>
-    private static void RunAion2PresetCheck(string path, int serverPort)
+    private static void RunAion2PresetCheck(string[] paths, string? store, int serverPort)
     {
         var source = new Aion2.Aion2PacketCombatSource(Aion2.Protocol.Aion2Protocol.Load());
         var directory = (Aion2.Aion2EntityDirectory)source.Entities;
@@ -2870,14 +2872,31 @@ internal static class Program
         Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });
         int last = -1;
         string lastSummary = "";
-        foreach (var segment in Aion2.Capture.SegmentRecording.Read(path)
+        DateTime clock = DateTime.UtcNow;
+        directory.Clock = () => clock;
+        if (store is not null)
+        {
+            directory.SavedOf = (name, server) => Aion2.Aion2CharacterStore.Load(store, name, server);
+            if (Aion2.Aion2CharacterStore.Load(store) is { } saved)
+            {
+                directory.RestoreFrom(saved);
+            }
+        }
+
+        foreach (var segment in paths.SelectMany(Aion2.Capture.SegmentRecording.Read)
                      .Where(s => s.Source.EndsWith(":" + serverPort, StringComparison.Ordinal) || s.Destination.EndsWith(":" + serverPort, StringComparison.Ordinal))
                      .Select(s => s with { FromServer = s.Source.EndsWith(":" + serverPort, StringComparison.Ordinal) }))
         {
+            clock = segment.Timestamp;
             source.Ingest(segment);
             string summary = Summarise();
             if (directory.ActivePreset != last || summary != lastSummary)
             {
+                if (store is not null && directory.ToSaved() is { } snapshot)
+                {
+                    Aion2.Aion2CharacterStore.Save(store, snapshot);
+                }
+
                 Console.WriteLine($"{segment.Timestamp:HH:mm:ss.fff} active preset {directory.ActivePreset}: {summary}");
                 last = directory.ActivePreset;
                 lastSummary = summary;
@@ -2895,7 +2914,7 @@ internal static class Program
             }
         }
 
-        string Summarise() => string.Join(", ", directory.LocalSkills.Where(k => k.Stigma && k.SkillId % 10000 == 0).Select(k => $"{names.GetValueOrDefault(k.SkillId)} {k.Level}")) + $" | {directory.LocalSkills.Count} skills, presets known {directory.LocalPresets.Count}";
+        string Summarise() => $"{directory.LocalCharacter?.Name}{(directory.LoginPending ? " (login)" : "")}, {directory.LocalDaevanion.Count} boards, {directory.LocalStats?.Count} stats: " + string.Join(", ", directory.LocalSkills.Where(k => k.Stigma && k.SkillId % 10000 == 0).Select(k => $"{names.GetValueOrDefault(k.SkillId)} {k.Level}")) + $" | {directory.LocalSkills.Count} skills, presets known {directory.LocalPresets.Count}";
     }
 
     /// <summary>

@@ -146,11 +146,12 @@ Ausrüstungs-Eintrag (33 Byte, so auch im 4536-Auftauchen-Frame): `Item u32 | St
    Skill-Eintrag (42 B): 01 | Slot | 13 x 00 | Skill A u32 | 04 | A u32 | B u32 | C u32 | 10 x 00
    Item-Eintrag  (25 B): 00 | Slot | 01 | 8 x 00 | Item u32 | 10 x 00
 0556 | n | n Einträge (nur Skill-Einträge, 42 B)         87 B (n=2) oder 255 B (n=6)
-8ce2 | Kopf (Liste 01..2d) | 3 Seiten (03 01 slot ..., 03 02 ..., 03 03 ...) | Stigma-Block | ...        1226 B
+8ce2 | 01 | aktives Skill-Preset (1..3) | Kopf (Liste 01..2d) | 3 Seiten (03 01 slot ..., 03 02 ..., 03 03 ...) | Stigma-Block | ...        1226 B
 ```
 - 0056 (Login, 623 B): Slots 0,1,2,3,4,7 und 0x14..0x17 = Skills (Keen Strike, Rage Burst, Rending Blow, Leaping Slam/Rush Strike, Mocking Blade, Focused Block, Ruinous Blow, Crushing Wave, Ankle Slice/Aerial Snare, Sword Aura Rampage, Lunge Stance/Zikel's Blessing), Slots 0x0a..0x11 = Items (510116006 Superior Life Serum, 510126003 Mana Potion, 510146002 Superior Healing Potion, 531060003 Speed Scroll, 531060004 Courage Scroll, 531060027 Benediction Scroll ...). `QuickSlotData` hat Slots 1..20.
 - B und C (zusätzliche Skill-IDs hinter A) sind "Kontext-Skills" der Quickslot (Beispiel Slot 1: A = 11020000? / B,C = Overhead Slam, Rending Blow); passt zu `PCContextSkillSlot.ContextChangeSkillList` [Hypothese für die Rolle].
 - 0556 kommt nur im Preset-Wechsel-Schwung (cur3 81460, direkt vor `92e2`): `0556 06 | 01 01 ... | 01 04 | 01 05 | 01 07 | 01 15 | 01 16` = die 6 Slots, die sich ändern (Slot 1, 4, 5, 7, 21, 22).
+- Das zweite Byte nach dem Opcode von 8ce2 ist das aktive Skill-Preset: in 40 von 40 Logins und Zonenwechseln (20. bis 24.12.2026, sieben Charaktere) zeigte 0056 genau diese Seite. 92e2 kommt beim Login nicht mehr. 8ce2 steht am Anfang jedes Logins, der Datensatz 3336 mit dem Namen folgt 2 bis 7 Sekunden später.
 - 8ce2 enthält die vollständigen 3 Seiten (Seite = Preset-Seite 1..3, je 24 Slots) plus Item-Slots. Bekannt als "skillbar"; der Aufbau passt zu 0056/0556. Die letzten 88 Byte des Frames sind die aktive Pantheon-Aufstellung (siehe [pantheon-frames.md](pantheon-frames.md)).
 
 ---------------------------------------------------------------------------------------------------

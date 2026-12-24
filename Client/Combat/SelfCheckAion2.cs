@@ -67,6 +67,7 @@ public static class SelfCheckAion2
         ok &= RunAion2CharacterStoreScenario();
         ok &= RunAion2CharacterSwitchScenario();
         ok &= RunAion2PresetScenario();
+        ok &= SelfCheckNextCharacter.Run();
         ok &= RunAion2SeenProfileScenario();
         ok &= RunRestartSnapshotScenario();
         ok &= RunAion2BossSpawnScenario();
@@ -1815,21 +1816,39 @@ public static class SelfCheckAion2
         bool strict = !Aion2FrameDecoder.TryReadActionBars(broken[2..], out _) && !Aion2FrameDecoder.TryReadActionBars(new byte[2000], out _);
         Console.WriteLine($"  -> bytes that are not exactly that block are ignored: {strict}");
         using var source = new Aion2PacketCombatSource(Aion2Protocol.Load());
-        var wire = new List<byte>();
-        byte[] body = Frame(aahz);
-        int length = body.Length + 4;
-        while (length >= 0x80)
+        source.Ingest(Segment(900, Wire(Frame(aahz))));
+        static byte[] Wire(byte[] body)
         {
-            wire.Add((byte)(length & 0x7f | 0x80));
-            length >>= 7;
+            var wire = new List<byte>();
+            int length = body.Length + 4;
+            while (length >= 0x80)
+            {
+                wire.Add((byte)(length & 0x7f | 0x80));
+                length >>= 7;
+            }
+
+            wire.Add((byte)length);
+            wire.AddRange(body);
+            return wire.ToArray();
         }
 
-        wire.Add((byte)length);
-        wire.AddRange(body);
-        source.Ingest(Segment(900, wire.ToArray()));
         var entities = (Aion2EntityDirectory)source.Entities;
         bool live = entities.LocalActionBars is { } bars && bars.Pages.Count == 3 && bars.Pages[2].Count == 10;
         Console.WriteLine($"  -> the login frame reaches the character's data: {live}");
+        // The login state says which preset is active (in 40 of 40 logins its number was the page the bar on the screen showed); that page is the bar. A switch in the game brings the next page.
+        byte[] third = Frame(aahz);
+        third[3] = 3;
+        using var onThird = new Aion2PacketCombatSource(Aion2Protocol.Load());
+        onThird.Ingest(Segment(900, Wire(third)));
+        var wearer = (Aion2EntityDirectory)onThird.Entities;
+        var known = new[] { new Aion2SkillEntry(11380000, 10, 10), new Aion2SkillEntry(11110000, 10, 10) };
+        wearer.SetLocalSkills(known);
+        string OnBar() => string.Join(",", wearer.LocalSkills.Where(k => k.Equipped).Select(k => k.SkillId));
+        bool page = wearer.ActivePreset == 3 && OnBar() == "11380000";
+        wearer.SwitchPreset(1);
+        wearer.SetLocalSkills(known);
+        bool pages = page && OnBar() == "11110000" && wearer.LocalPresets.First(p => p.Index == 3).Skills.First(k => k.SkillId == 11380000).Equipped;
+        Console.WriteLine($"  -> the login state names the active preset, the bar is the page of the preset: {pages}");
         var saved = JsonSerializer.Deserialize<Aion2SavedCharacter>(JsonSerializer.Serialize(new Aion2SavedCharacter
         {
             ActionBars = new() { new(1, new() { new(0, 11020000, new()), new(1, 11390000, new() { 11170000, 11010000 }) }) },
@@ -1902,7 +1921,7 @@ public static class SelfCheckAion2
         string macroSent = JsonSerializer.Serialize(new AionDPS.Upload.ProfileActionPageUpload(2, Array.Empty<AionDPS.Upload.ProfileActionSlotUpload>(), new[] { new AionDPS.Upload.ProfileMacroStepUpload(7, 25) }), uploadJson);
         bool macroUpload = macroSent == "{\"page\":2,\"slots\":[],\"macro\":[{\"slot\":7,\"delayMs\":25}]}";
         Console.WriteLine($"  -> saved with the character file, sent with the page of its preset: {macroDisk && macroUpload}");
-        return aahzOk && nunzioOk && strict && live && disk && upload && macroOk && macroNone && macroLive && macroMoved && macroDisk && macroUpload;
+        return aahzOk && nunzioOk && strict && live && pages && disk && upload && macroOk && macroNone && macroLive && macroMoved && macroDisk && macroUpload;
     }
 
     /// <summary>The species knowledge of the pet window, cut out of the real login frame 0x0090 of 2026-10-05

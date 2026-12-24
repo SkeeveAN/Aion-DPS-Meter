@@ -44,6 +44,7 @@ public sealed class Aion2PacketCombatSource : ICombatSource
         _entities.SetConfiguredLocalName(ownCharacterName);
         if (characterStorePath is not null)
         {
+            _entities.SavedOf = (name, server) => Aion2CharacterStore.Load(characterStorePath, name, server);
             // Data from the last login, so the Character view and the profile upload are never empty
             // after a mid-session start; every fresh record the game sends replaces and re-saves it.
             if (Aion2CharacterStore.Load(characterStorePath) is { } saved)

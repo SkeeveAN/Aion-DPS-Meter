@@ -229,55 +229,15 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         int? renamedFrom = null;
         lock (_gate)
         {
-            // Another character logged in (a twink): the lists of the previous one must not leak into
-            // its profile, and the skill list is merged, so it would never go away by itself. Lists
-            // that arrived within moments before this record already belong to the new character.
-            // The offers of the Black Cloud shop are the previous character's whenever the name changes (also when the lists came first, as they do in a
-            // login): the new one gets his own with the first tab he opens, and the shop counts as closed.
-            if (_character is { } changed && changed.Name != info.Name)
+            if (_character is { } previous && previous.Name != info.Name)
             {
-                _shopPets.Clear();
+                DropPreviousCharacter(info);
             }
-
-            if (_character is { } previous && previous.Name != info.Name && DateTime.UtcNow - _listsAt > TimeSpan.FromSeconds(3))
-            {
-                _skills = null;
-                _fullEquipment = null;
-                _daevanion = null;
-                _species = null;
-                _petStates = null;
-                _petStatesLive = false;
-                _titles = null;
-                _pantheon = null;
-                _actionBars = null;
-                // The settings frame (with the macros) comes first in a login, the character record a few seconds later (measured: 3.9 s):
-                // macros that arrived within the last 30 s are the new character's own.
-                if (DateTime.UtcNow - _macrosAt > TimeSpan.FromSeconds(30))
-                {
-                    _macros = null;
-                }
-
-                _attributes = null;
-                _stats = null;
-                _owned.Clear();
-                _wing = null;
-                _activePet = null;
-                _stigmas.Clear();
-                _bar.Clear();
-                _stones.Clear();
-                _presets.Clear();
-                _activePreset = 1;
-                _presetKnown = false;
-                _liveLists = false;
-                _pruneStigmas = false;
-            }
-
-            DropRestoredListsOfOthers(info.Name);
 
             int previousId = _explicitLocalId;
             string? previousName = _character?.Name;
             _character = info;
-            _characterAt = DateTime.UtcNow;
+            _characterAt = Now;
             _loginFramesAt = DateTime.MinValue;
             _explicitLocalId = info.CombatId;
             if (previousId >= 0 && previousId != info.CombatId && previousName == info.Name)
@@ -296,6 +256,72 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
 
         CharacterChanged?.Invoke(info);
+    }
+
+    // When each list of the local player last came from the game (one that was only read from the file has no entry), and when a login last began.
+    private readonly Dictionary<string, DateTime> _arrivedAt = new();
+    private DateTime _loginAt = DateTime.MinValue;
+
+    private void Arrived(string list) => _arrivedAt[list] = Now;
+
+    /// <summary>The character file of a name and server (set by the source): the presets another character does not wear at the login are only there.</summary>
+    public Func<string, int, Aion2SavedCharacter?>? SavedOf { get; set; }
+
+    /// <summary>The login state (0x8ce2) is among the first frames of a login and of a zone change, the record that names the character follows a few seconds later. It says which skill preset is active.</summary>
+    public void BeginLogin(int activePreset)
+    {
+        lock (_gate)
+        {
+            _loginAt = Now;
+            NoteLoginFrame();
+        }
+
+        SwitchPreset(activePreset);
+    }
+
+    /// <summary>Called under _gate when the record names another character: what came with this login is his, everything older is the previous character's (or from the file of another one) and goes.</summary>
+    private void DropPreviousCharacter(Aion2CharacterInfo next)
+    {
+        // Titles, Pantheon and settings come in the same breath as the login state, just before it. Without a login state the lists of the last half minute count.
+        bool login = _loginAt > _characterAt;
+        DateTime since = login ? _loginAt - TimeSpan.FromSeconds(2) : Now - TimeSpan.FromSeconds(30);
+        bool New(string list) => _arrivedAt.TryGetValue(list, out DateTime at) && at >= since;
+
+        _skills = _skills?.Where(k => New($"skill {k.SkillId}")).ToList();
+        var ids = (_skills ?? Array.Empty<Aion2SkillEntry>()).Select(k => k.SkillId).ToHashSet();
+        _stigmas.IntersectWith(ids);
+        foreach (int id in _stones.Keys.Where(id => !ids.Contains(id)).ToList())
+        {
+            _stones.Remove(id);
+        }
+
+        _titles = _titles?.Where(k => New($"title {k.Slot}")).ToList();
+        _pantheon = _pantheon is null ? null : new Aion2Pantheon(_pantheon.Presets.Where(k => New($"pantheon {k.Key}")).ToDictionary(k => k.Key, k => k.Value), New("pantheon") ? _pantheon.Owned : Array.Empty<int>());
+        foreach (string kind in _owned.Keys.Where(kind => !New($"owned {kind}")).ToList())
+        {
+            _owned.Remove(kind);
+        }
+
+        if (!New(nameof(_fullEquipment))) { _fullEquipment = null; }
+        if (!New(nameof(_daevanion))) { _daevanion = null; }
+        if (!New(nameof(_species))) { _species = null; }
+        if (!New(nameof(_petStates))) { _petStates = null; _petStatesLive = false; }
+        if (!New(nameof(_activePet))) { _activePet = null; }
+        if (!New(nameof(_wing))) { _wing = null; }
+        if (!New(nameof(_macros))) { _macros = null; }
+        if (!New(nameof(_stats))) { _stats = null; _attributes = null; }
+        if (!New(nameof(_actionBars))) { _actionBars = null; }
+        if (!login) { _activePreset = 1; }
+        _shopPets.Clear(); // the offers of the Black Cloud shop: the next character gets his own with the first tab he opens
+
+        _bar = BarOf(_activePreset);
+        _presetAt = DateTime.Now;
+        _presets.Clear();
+        if (SavedOf?.Invoke(next.Name, next.ServerId) is { } own)
+        {
+            _presetAt = own.Presets.FirstOrDefault(k => k.Index == _activePreset)?.SeenAt ?? _presetAt;
+            RestorePresets(own);
+        }
     }
 
     /// <summary>The own character was announced again under another combat id (a map change); the old id and the new one are the same player.</summary>
@@ -343,20 +369,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 _stones[k.SkillId] = k.Stones!.ToArray();
             }
 
-            _presets.Clear();
-            foreach (var preset in saved.Presets.Where(x => x.Index != _activePreset && x.Index is >= 1 and <= 9))
-            {
-                var list = preset.Skills.Select(k => new Aion2SkillEntry(k.Id, k.Level, k.BaseLevel, k.Stigma, k.Equipped, k.Stones)).ToList();
-                _presets[preset.Index] = new PresetSlot
-                {
-                    Skills = list,
-                    Stigmas = list.Where(k => k.Stigma).Select(k => k.SkillId).ToHashSet(),
-                    Stones = list.Where(k => k.Stones is not null).ToDictionary(k => k.SkillId, k => k.Stones!.ToArray()),
-                    At = preset.SeenAt,
-                    Bar = list.Where(k => k.Equipped).Select(k => k.SkillId).ToHashSet(),
-                };
-            }
-
+            RestorePresets(saved);
             _daevanion = saved.Daevanion.Select(b => new Aion2DaevanionBoard(b.Board, b.Nodes)).ToList();
             _species = saved.Species.Select(k => new Aion2SpeciesKnowledge(k.Id, k.Level, k.Progress,
                 k.Effects.Select(e => new Aion2SpeciesEffect(e.Page, e.Slot, e.Stat, e.Value, e.Kind)).ToList())).ToList();
@@ -367,12 +380,12 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             _actionBars = saved.ActionBars is { Count: > 0 } sab
                 ? new Aion2ActionBars(sab.ToDictionary(x => x.Page, x => (IReadOnlyList<Aion2ActionSlot>)x.Slots.Select(k => new Aion2ActionSlot(k.Slot, k.Skill, k.Fallbacks.ToList())).ToList()))
                 : null;
+            _bar = BarOf(_activePreset);
             _macros = saved.Macros is { Count: > 0 } smc
                 ? smc.ToDictionary(x => x.Page, x => (IReadOnlyList<Aion2MacroStep>)x.Steps.Select(k => new Aion2MacroStep(k.Slot, k.DelayMs)).ToList())
                 : null;
             _attributes = saved.Attributes is { Count: > 0 } ? new Dictionary<int, int>(saved.Attributes) : null;
             _stats = saved.Stats is { Count: > 0 } ? new Dictionary<int, int>(saved.Stats) : null;
-            _restoredStats = _stats;
             if (saved.Owned is { Count: > 0 })
             {
                 foreach (var pair in saved.Owned)
@@ -383,46 +396,25 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             _wing = saved.WingId is int savedWing ? new Aion2Wing(savedWing, saved.WingSkinId ?? 0) : null;
             _activePet = saved.ActivePet;
             _petStates = saved.Pets.Select(p => new Aion2PetState(p.Id, p.Level, p.Progress)).ToList();
-            _restoredOwner = saved.Name;
-            _restoredLists = (_skills, _fullEquipment, _daevanion, _species, _titles, _petStates, _attributes, _wing, _activePet, _pantheon, _actionBars, _macros);
         }
     }
 
-    // The lists RestoreFrom took from the file belong to the character that was saved. A live list the game sends later is a new
-    // object; one still standing as restored when ANOTHER character logs in is that character's leftover and must go.
-    private string? _restoredOwner;
-
-    /// <summary>Called under _gate when the game names the character: lists that are still the restored ones and belong to
-    /// another character are dropped, whatever the timing of the live lists.</summary>
-    private void DropRestoredListsOfOthers(string liveName)
+    /// <summary>The presets of a file; the active one is what the login sends.</summary>
+    private void RestorePresets(Aion2SavedCharacter saved)
     {
-        string? owner = _restoredOwner;
-        _restoredOwner = null;
-        if (owner is null || owner == liveName || _restoredLists is not { } was)
+        _presets.Clear();
+        foreach (var preset in saved.Presets.Where(x => x.Index != _activePreset && x.Index is >= 1 and <= 9))
         {
-            _restoredLists = null;
-            _restoredStats = null;
-            return;
+            var list = preset.Skills.Select(k => new Aion2SkillEntry(k.Id, k.Level, k.BaseLevel, k.Stigma, k.Equipped, k.Stones)).ToList();
+            _presets[preset.Index] = new PresetSlot
+            {
+                Skills = list,
+                Stigmas = list.Where(k => k.Stigma).Select(k => k.SkillId).ToHashSet(),
+                Stones = list.Where(k => k.Stones is not null).ToDictionary(k => k.SkillId, k => k.Stones!.ToArray()),
+                At = preset.SeenAt,
+            };
         }
-
-        _restoredLists = null;
-        if (ReferenceEquals(_skills, was.Skills)) { _skills = null; }
-        if (ReferenceEquals(_fullEquipment, was.Equipment)) { _fullEquipment = null; }
-        if (ReferenceEquals(_daevanion, was.Daevanion)) { _daevanion = null; }
-        if (ReferenceEquals(_species, was.Species)) { _species = null; }
-        if (ReferenceEquals(_titles, was.Titles)) { _titles = null; }
-        if (ReferenceEquals(_petStates, was.PetStates)) { _petStates = null; }
-        if (ReferenceEquals(_attributes, was.Attributes)) { _attributes = null; }
-        if (_restoredStats is not null && ReferenceEquals(_stats, _restoredStats)) { _stats = null; }
-        _restoredStats = null;
-        if (Equals(_wing, was.Wing)) { _wing = null; }
-        if (_activePet == was.ActivePet) { _activePet = null; }
-        if (ReferenceEquals(_pantheon, was.Pantheon)) { _pantheon = null; }
-        if (ReferenceEquals(_actionBars, was.ActionBars)) { _actionBars = null; }
-        if (ReferenceEquals(_macros, was.Macros)) { _macros = null; }
     }
-
-    private (object? Skills, object? Equipment, object? Daevanion, object? Species, object? Titles, object? PetStates, object? Attributes, Aion2Wing? Wing, int? ActivePet, object? Pantheon, object? ActionBars, object? Macros)? _restoredLists;
 
     /// <summary>The local player's data as it should be kept on disk, or null before any is known.</summary>
     public Aion2SavedCharacter? ToSaved()
@@ -491,14 +483,14 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
-    private bool LoginPendingLocked() => _loginFramesAt != DateTime.MinValue && DateTime.UtcNow - _loginFramesAt < LoginGapMax;
+    private bool LoginPendingLocked() => _loginFramesAt != DateTime.MinValue && Now - _loginFramesAt < LoginGapMax;
 
     /// <summary>Call under the lock when a frame that only a login or zone change sends has arrived: it opens the gap, unless the record is fresh (then it is the same login).</summary>
     private void NoteLoginFrame()
     {
-        if (_character is { Restored: false } && DateTime.UtcNow - _characterAt > RecordSettled)
+        if (_character is { Restored: false } && Now - _characterAt > RecordSettled)
         {
-            _loginFramesAt = DateTime.UtcNow;
+            _loginFramesAt = Now;
         }
     }
 
@@ -608,6 +600,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         lock (_gate)
         {
             _fullEquipment = equipment;
+            Arrived(nameof(_fullEquipment));
             _listsAt = DateTime.UtcNow;
         }
 
@@ -785,6 +778,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
             _petStates = pets;
             _petStatesLive = true;
+            Arrived(nameof(_petStates));
             _listsAt = DateTime.UtcNow;
         }
 
@@ -1554,7 +1548,6 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     private Aion2Pantheon? _pantheon;
     private Aion2ActionBars? _actionBars;
     private Dictionary<int, IReadOnlyList<Aion2MacroStep>>? _macros;
-    private DateTime _macrosAt = DateTime.MinValue;
 
     /// <summary>The own ability macros per skill preset (page 1..3): the steps in order; null before the login sent them.</summary>
     public IReadOnlyDictionary<int, IReadOnlyList<Aion2MacroStep>>? LocalMacros
@@ -1574,7 +1567,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         lock (_gate)
         {
             _macros = macros;
-            _macrosAt = DateTime.UtcNow;
+            Arrived(nameof(_macros));
             _listsAt = DateTime.UtcNow;
             NoteLoginFrame();
         }
@@ -1600,7 +1593,10 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         lock (_gate)
         {
             _actionBars = new Aion2ActionBars(pages);
+            Arrived(nameof(_actionBars));
             _listsAt = DateTime.UtcNow;
+            _bar = BarOf(_activePreset);
+            _skills = _skills?.Select(s => s with { Equipped = _bar.Contains(s.SkillId) }).ToList();
         }
 
         ActionBarsChanged?.Invoke();
@@ -1627,6 +1623,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         lock (_gate)
         {
             _pantheon = new Aion2Pantheon(_pantheon?.Presets ?? new Dictionary<int, IReadOnlyList<Aion2PantheonSlot>>(), owned);
+            Arrived("pantheon");
             _listsAt = DateTime.UtcNow;
         }
 
@@ -1643,6 +1640,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         {
             var presets = new Dictionary<int, IReadOnlyList<Aion2PantheonSlot>>(_pantheon?.Presets ?? new Dictionary<int, IReadOnlyList<Aion2PantheonSlot>>()) { [preset] = slots };
             _pantheon = new Aion2Pantheon(presets, _pantheon?.Owned ?? Array.Empty<int>());
+            Arrived($"pantheon {preset}");
             _listsAt = DateTime.UtcNow;
         }
 
@@ -1676,6 +1674,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 _titles = titles;
             }
 
+            foreach (var title in titles)
+            {
+                Arrived($"title {title.Slot}");
+            }
+
             _listsAt = DateTime.UtcNow;
         }
 
@@ -1700,25 +1703,12 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
-    /// <summary>Merges the ids of a stat frame into the known table (a frame lists only the non-zero values, so a
-    /// first frame starts from zeros for every id of <see cref="Aion2Attributes.FirstId"/>..<see cref="Aion2Attributes.LastId"/>).</summary>
+    /// <summary>The attributes of a stat frame. It always carries the whole table and leaves out what is zero (133 to 137 values in every one of 41 frames of one character), so an id it does not name is zero.</summary>
     public void SetLocalAttributes(IReadOnlyDictionary<int, int> values)
     {
         lock (_gate)
         {
-            if (_attributes is null)
-            {
-                _attributes = new Dictionary<int, int>();
-                for (int id = Aion2Attributes.FirstId; id <= Aion2Attributes.LastId; id++)
-                {
-                    _attributes[id] = 0;
-                }
-            }
-
-            foreach (var pair in values)
-            {
-                _attributes[pair.Key] = pair.Value;
-            }
+            _attributes = Enumerable.Range(Aion2Attributes.FirstId, Aion2Attributes.LastId - Aion2Attributes.FirstId + 1).ToDictionary(id => id, id => values.GetValueOrDefault(id));
 
             _listsAt = DateTime.UtcNow;
         }
@@ -1740,23 +1730,17 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
-    /// <summary>Merges the ids of a stat frame into the stat table (a later frame lists only what changed).</summary>
+    /// <summary>The whole stat table of a stat frame; it replaces the one before (see <see cref="SetLocalAttributes"/>).</summary>
     public void SetLocalStats(IReadOnlyDictionary<int, int> values)
     {
         lock (_gate)
         {
-            // A table restored from the file is replaced, not edited, so the restored one can still be told from the live one.
-            _stats = _stats is null ? new Dictionary<int, int>() : new Dictionary<int, int>(_stats);
-            foreach (var pair in values)
-            {
-                _stats[pair.Key] = pair.Value;
-            }
+            _stats = new Dictionary<int, int>(values);
+            Arrived(nameof(_stats));
         }
 
         NotifyCharacterChanged();
     }
-
-    private Dictionary<int, int>? _restoredStats;
 
     /// <summary>The wing and wing skin of the local player; null when the login record did not carry them.</summary>
     private readonly Dictionary<string, int> _owned = new();
@@ -1775,6 +1759,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         lock (_gate)
         {
             _owned[kind] = count;
+            Arrived($"owned {kind}");
         }
 
         NotifyCharacterChanged();
@@ -1796,6 +1781,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         lock (_gate)
         {
             _wing = wing;
+            Arrived(nameof(_wing));
         }
 
         NotifyCharacterChanged();
@@ -1820,6 +1806,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         {
             changed = _activePet != petSpecies;
             _activePet = petSpecies;
+            Arrived(nameof(_activePet));
         }
 
         if (changed)
@@ -1857,6 +1844,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         lock (_gate)
         {
             _species = species;
+            Arrived(nameof(_species));
             _listsAt = DateTime.UtcNow;
         }
 
@@ -1868,6 +1856,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         lock (_gate)
         {
             _daevanion = boards;
+            Arrived(nameof(_daevanion));
             _listsAt = DateTime.UtcNow;
             NoteLoginFrame();
         }
@@ -1882,6 +1871,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         lock (_gate)
         {
             _listsAt = DateTime.UtcNow;
+            Arrived($"skill {entry.SkillId}");
             _liveLists = true;
             var list = (_skills ?? Array.Empty<Aion2SkillEntry>()).ToList();
             Aion2SkillEntry shown = entry with { Stigma = _stigmas.Contains(entry.SkillId), Equipped = _bar.Contains(entry.SkillId), Stones = StonesOf(entry.SkillId) };
@@ -1958,6 +1948,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 _pruneStigmas = false;
             }
 
+            foreach (var skill in skills)
+            {
+                Arrived($"skill {skill.SkillId}");
+            }
+
             _skills = merged.Select(s => s with { Stigma = _stigmas.Contains(s.SkillId), Equipped = _bar.Contains(s.SkillId), Stones = StonesOf(s.SkillId) }).ToList();
         }
 
@@ -1975,7 +1970,6 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         public HashSet<int> Stigmas = new();
         public Dictionary<int, int[]> Stones = new();
         public DateTime At;
-        public HashSet<int> Bar = new(); // the skill bar as it was when the preset was left (the bar belongs to the preset)
     }
 
     private int _activePreset = 1;
@@ -2000,7 +1994,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
-    /// <summary>The preset the game switched to (frame 0x92e2, also sent at login).</summary>
+    /// <summary>The preset the game switched to (frame 0x90e2 or 0x92e2, and the login state: see <see cref="BeginLogin"/>).</summary>
     public void SwitchPreset(int number)
     {
         if (number is < 1 or > 9)
@@ -2034,9 +2028,10 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             _presetAt = DateTime.Now;
             FlushPreset();
             _activePreset = number;
+            _bar = BarOf(number);
             if (_presets.TryGetValue(number, out PresetSlot? known))
             {
-                _skills = known.Skills;
+                _skills = known.Skills?.Select(k => k with { Equipped = _bar.Contains(k.SkillId) }).ToList();
                 _stigmas.Clear();
                 _stigmas.UnionWith(known.Stigmas);
                 _stones.Clear();
@@ -2047,13 +2042,6 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
                 _presetAt = known.At;
                 _pruneStigmas = true;
-                // until the game sends the bar of the new preset, the bar of that preset as last seen
-                if (known.Bar.Count > 0)
-                {
-                    _bar.Clear();
-                    _bar.UnionWith(known.Bar);
-                    _skills = _skills?.Select(k => k with { Equipped = _bar.Contains(k.SkillId) }).ToList();
-                }
             }
             else
             {
@@ -2072,7 +2060,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             return;
         }
 
-        _presets[_activePreset] = new PresetSlot { Skills = _skills, Stigmas = new HashSet<int>(_stigmas), Stones = new Dictionary<int, int[]>(_stones), At = _presetAt, Bar = new HashSet<int>(_bar) };
+        _presets[_activePreset] = new PresetSlot { Skills = _skills, Stigmas = new HashSet<int>(_stigmas), Stones = new Dictionary<int, int[]>(_stones), At = _presetAt };
     }
 
     private IReadOnlyList<Aion2PresetInfo> PresetsLocked()
@@ -2080,8 +2068,12 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         FlushPreset();
         return _presets.OrderBy(kv => kv.Key)
             .Where(kv => kv.Value.Skills is { Count: > 0 })
-            .Select(kv => new Aion2PresetInfo(kv.Key, kv.Key == _activePreset, kv.Value.At,
-                kv.Value.Skills!.Select(k => k with { Stigma = kv.Value.Stigmas.Contains(k.SkillId), Equipped = (kv.Key == _activePreset ? _bar : kv.Value.Bar).Contains(k.SkillId), Stones = kv.Value.Stones.TryGetValue(k.SkillId, out var v) ? v : null }).ToList()))
+            .Select(kv =>
+            {
+                HashSet<int> bar = BarOf(kv.Key);
+                return new Aion2PresetInfo(kv.Key, kv.Key == _activePreset, kv.Value.At,
+                    kv.Value.Skills!.Select(k => k with { Stigma = kv.Value.Stigmas.Contains(k.SkillId), Equipped = bar.Contains(k.SkillId), Stones = kv.Value.Stones.TryGetValue(k.SkillId, out var v) ? v : null }).ToList());
+            })
             .ToList();
     }
 
@@ -2149,23 +2141,22 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         NotifyCharacterChanged();
     }
 
-    private readonly HashSet<int> _bar = new();
+    private HashSet<int> _bar = new(); // the bar of the active preset
 
-    /// <summary>The base skill ids on the first macro page of the skill bar (what the game's skill window
-    /// shows as equipped); replaces the previous bar, since the frame lists all of it.</summary>
-    public void SetLocalBar(IReadOnlySet<int> ids)
+    // The key bound to the class's break-free skill ("Defiance", one per class) is in no bar frame; it is always on the bar (level 13 on the Space key in the checked character).
+    private static readonly Lazy<HashSet<int>> BreakFree = new(() => Protocol.Aion2SkillNames.Load().Where(k => k.Value == "Defiance" && k.Key % 10000 == 0).Select(k => k.Key).ToHashSet());
+
+    /// <summary>The base ids of the skills on the action bar of a preset (its page), the ones that step in for another included; empty before the login sent the bars.</summary>
+    private HashSet<int> BarOf(int preset)
     {
-        lock (_gate)
+        var bar = new HashSet<int>();
+        if (_actionBars is not null && _actionBars.Pages.TryGetValue(preset, out var slots) && slots.Count > 0)
         {
-            _bar.Clear();
-            _bar.UnionWith(ids);
-            if (_skills is not null)
-            {
-                _skills = _skills.Select(s => s with { Equipped = _bar.Contains(s.SkillId) }).ToList();
-            }
+            bar.UnionWith(slots.SelectMany(k => k.Fallbacks.Prepend(k.SkillId)).Select(id => id / 10000 * 10000));
+            bar.UnionWith(BreakFree.Value);
         }
 
-        NotifyCharacterChanged();
+        return bar;
     }
 
     private readonly Dictionary<string, Aion2InspectedPlayer> _inspected = new(StringComparer.Ordinal);

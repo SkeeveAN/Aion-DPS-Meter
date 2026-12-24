@@ -119,12 +119,32 @@ public static class Aion2CharacterStore
     {
         try
         {
-            return File.Exists(path) ? JsonSerializer.Deserialize<Aion2SavedCharacter>(File.ReadAllText(path)) : null;
+            return File.Exists(path) && JsonSerializer.Deserialize<Aion2SavedCharacter>(File.ReadAllText(path)) is { } saved ? OwnClassOnly(saved) : null;
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
             return null;
         }
+    }
+
+    /// <summary>The file of one character, null when there is none.</summary>
+    public static Aion2SavedCharacter? Load(string characterPath, string name, int serverId) => Load(FileFor(characterPath, new Aion2SavedCharacter { Name = name, ServerId = serverId }));
+
+    /// <summary>Up to 2.14.1 a login left the presets and boards of the character played before in the file of the next one. The numbers of the presets are the other one's then, too.</summary>
+    private static Aion2SavedCharacter OwnClassOnly(Aion2SavedCharacter saved)
+    {
+        if (Protocol.Aion2SkillNames.ClassFromCode(saved.ClassCode) is { } own)
+        {
+            if (saved.Presets.Any(p => p.Skills.All(k => Protocol.Aion2SkillNames.ClassOf(k.Id) != own)))
+            {
+                saved.Presets.Clear();
+                saved.ActivePreset = 1;
+            }
+
+            saved.Daevanion.RemoveAll(b => b.Board / 10 != Protocol.Aion2SkillNames.ClassIdOfCode(saved.ClassCode));
+        }
+
+        return saved;
     }
 
     /// <summary>The folder with one file per character the tool has seen (name and server), so the Character view can show every one of them offline.
