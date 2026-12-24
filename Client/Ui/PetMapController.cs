@@ -31,6 +31,7 @@ public sealed class PetMapController : IDisposable
     private DateTime _settingsAt = DateTime.UtcNow;
     private string? _faction = Aion2Gather.OwnFaction();
     private Dictionary<int, Aion2PetState> _savedPets = SavedPets();
+    private Dictionary<int, int> _savedStarted = SavedStarted();
 
     public PetMapController(Func<Aion2EntityDirectory?> directory)
     {
@@ -448,6 +449,7 @@ public sealed class PetMapController : IDisposable
             _settings = MeterSettings.Load(); // the settings file is read once a second, not every tick
             _faction = Aion2Gather.OwnFaction();
             _savedPets = SavedPets();
+            _savedStarted = SavedStarted();
             _settingsAt = DateTime.UtcNow;
         }
 
@@ -685,8 +687,14 @@ public sealed class PetMapController : IDisposable
         TimeSpan linger = DateTime.UtcNow - _shopClickAt < MenuDetector.ClickLinger ? MenuDetector.ClickLinger : MenuDetector.Linger;
         bool closing = _cursorHiddenSince is { } hidden && DateTime.UtcNow - hidden >= linger;
         var pets = directory?.ShopPetsOf(_shopTab) ?? Array.Empty<Aion2ShopPet>();
-        var owned = states.Count > 0 ? states.ToDictionary(p => p.PetId) : _savedPets;
-        if (game is { } area && _shopOpen && !closing && pets.Count > 0 && owned.Count > 0)
+        var owned = states.Count > 0 ? states.ToDictionary(p => p.PetId) : new Dictionary<int, Aion2PetState>(_savedPets);
+        bool known = owned.Count > 0;
+        foreach ((int pet, int souls) in states.Count > 0 ? directory!.LocalPetsStarted : _savedStarted)
+        {
+            owned.TryAdd(pet, new Aion2PetState(pet, 0, souls)); // not owned yet, but some of the souls are there
+        }
+
+        if (game is { } area && _shopOpen && !closing && pets.Count > 0 && known)
         {
             (_shopCards ??= new ShopCardsWindow()).ShowOver(area, pets, owned);
         }
@@ -725,6 +733,8 @@ public sealed class PetMapController : IDisposable
     private int _shopTab;
     private bool _shopMouseDown;
     private DateTime _shopClickAt = DateTime.MinValue;
+
+    private static Dictionary<int, int> SavedStarted() => Aion2CharacterStore.Load(Aion2CharacterStore.DefaultPath)?.PetsStarted ?? new();
 
     private static Dictionary<int, Aion2PetState> SavedPets() =>
         (Aion2CharacterStore.Load(Aion2CharacterStore.DefaultPath)?.Pets ?? new()).ToDictionary(p => p.Id, p => new Aion2PetState(p.Id, p.Level, p.Progress));

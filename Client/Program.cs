@@ -3596,9 +3596,9 @@ internal static class Program
 
         var shop = new System.Windows.Media.Imaging.BitmapImage(new Uri(Path.GetFullPath(picture)));
         int w = shop.PixelWidth, h = shop.PixelHeight;
-        // the special tab of 11 October as its frame listed it, the levels as the login frame reported them; the bat at the top level to show that label too
+        // the special tab of 11 October as its frame listed it, the levels as the login frame reported them; bat and floater were not owned (2 souls and none)
         var pets = new (int Pet, int Slot)[] { (1041, 5), (1108, 6), (1118, 7), (1128, 8), (1161, 9) }.Select(p => new Aion2.Protocol.Aion2ShopPet(p.Pet, p.Slot)).ToList();
-        var owned = new (int, int, int)[] { (1041, 3, 0), (1108, 1, 18), (1118, 2, 17), (1128, 1, 6) }.Select(s => new Aion2.Protocol.Aion2PetState(s.Item1, s.Item2, s.Item3)).ToDictionary(p => p.PetId);
+        var owned = new (int, int, int)[] { (1041, 0, 2), (1108, 1, 18), (1118, 2, 17), (1128, 1, 6) }.Select(s => new Aion2.Protocol.Aion2PetState(s.Item1, s.Item2, s.Item3)).ToDictionary(p => p.PetId);
         double scale = Ui.ShopLayout.Scale(w, h);
         var area = Ui.ShopLayout.Area;
         var labels = new System.Windows.Controls.Viewbox { Width = area.Width * scale, Height = area.Height * scale, Child = Ui.ShopCardsWindow.Build(pets, owned) };

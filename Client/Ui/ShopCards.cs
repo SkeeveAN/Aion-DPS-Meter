@@ -52,10 +52,10 @@ public static class ShopLayout
     }
 }
 
-/// <summary>Says on the pet cards of the Black Cloud shop itself what the player has of each pet: level, species and progress, "not owned" in red, the top level in green.</summary>
+/// <summary>Says on the pet cards of the Black Cloud shop itself what the player has of each pet: level, species and progress (level 0 with the souls so far for a pet not owned yet), the top level in green.</summary>
 public sealed class ShopCardsWindow : Window
 {
-    private static readonly Color Gold = Color.FromRgb(0xFF, 0xBA, 0x42), Red = Color.FromRgb(0xFF, 0x5A, 0x4F), Green = Color.FromRgb(0x5F, 0xD3, 0x7A);
+    private static readonly Color Gold = Color.FromRgb(0xFF, 0xBA, 0x42), Green = Color.FromRgb(0x5F, 0xD3, 0x7A);
     private const int BarParts = 15;
 
     private readonly Viewbox _view = new() { Stretch = Stretch.Uniform };
@@ -120,7 +120,7 @@ public sealed class ShopCardsWindow : Window
         var canvas = new Canvas { Width = ShopLayout.Area.Width, Height = ShopLayout.Area.Height };
         foreach (Aion2ShopPet pet in pets.Where(p => p.Slot is >= 0 and < ShopLayout.Slots))
         {
-            FrameworkElement label = Label(pet.PetId, owned.GetValueOrDefault(pet.PetId));
+            FrameworkElement label = Label(owned.GetValueOrDefault(pet.PetId) ?? new Aion2PetState(pet.PetId, 0, 0));
             Point card = ShopLayout.CardAt(pet.Slot);
             Canvas.SetLeft(label, card.X - ShopLayout.Area.X + (ShopLayout.CardWidth - label.Width) / 2);
             Canvas.SetTop(label, card.Y - ShopLayout.Area.Y + 176); // over the lower part of the picture: name, "owned" and price stay free
@@ -130,15 +130,15 @@ public sealed class ShopCardsWindow : Window
         return canvas;
     }
 
-    private static FrameworkElement Label(int petId, Aion2PetState? state)
+    private static FrameworkElement Label(Aion2PetState state)
     {
         var loc = LocalizationManager.Instance;
-        bool top = state is { Level: >= Aion2Pets.TopLevel };
-        Color accent = state is null ? Red : top ? Green : Gold;
+        bool top = state.Level >= Aion2Pets.TopLevel;
+        Color accent = top ? Green : Gold;
         UIElement content;
-        if (state is null || top)
+        if (top)
         {
-            content = Fit(Text(state is null ? loc["PetShop.Missing"] : string.Format(loc["PetFarm.Max"], state.Level), 18, accent));
+            content = Fit(Text(string.Format(loc["PetFarm.Max"], state.Level), 18, accent));
         }
         else
         {
@@ -154,14 +154,15 @@ public sealed class ShopCardsWindow : Window
             DockPanel.SetDock(count, Dock.Right);
             head.Children.Add(level);
             head.Children.Add(count);
-            (string species, Color tint) = SpeciesOf(petId, loc.Language);
+            (string species, Color tint) = SpeciesOf(state.PetId, loc.Language);
             var name = Fit(Text(species, 15, tint));
             name.Margin = new Thickness(6, 0, 6, 0);
             head.Children.Add(name);
 
             var bar = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1, Height = 5, Margin = new Thickness(0, 5, 0, 0) };
-            int filled = needed == 0 ? 0 : Math.Min(BarParts, state.Progress * BarParts / needed);
-            for (int i = 0; i < BarParts; i++)
+            int parts = Math.Min(BarParts, needed); // the 5 souls of a new pet are one part each
+            int filled = Math.Min(parts, state.Progress * parts / needed);
+            for (int i = 0; i < parts; i++)
             {
                 bar.Children.Add(new Border { Margin = new Thickness(1, 0, 1, 0), Background = new SolidColorBrush(i < filled ? Gold : Color.FromRgb(0x4A, 0x55, 0x60)) });
             }

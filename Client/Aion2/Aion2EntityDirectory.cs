@@ -304,7 +304,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         if (!New(nameof(_fullEquipment))) { _fullEquipment = null; }
         if (!New(nameof(_daevanion))) { _daevanion = null; }
         if (!New(nameof(_species))) { _species = null; }
-        if (!New(nameof(_petStates))) { _petStates = null; _petStatesLive = false; }
+        if (!New(nameof(_petStates))) { _petStates = null; _petStatesLive = false; _petsStarted = NoPets; }
         if (!New(nameof(_activePet))) { _activePet = null; }
         if (!New(nameof(_wing))) { _wing = null; }
         if (!New(nameof(_macros))) { _macros = null; }
@@ -395,6 +395,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             _wing = saved.WingId is int savedWing ? new Aion2Wing(savedWing, saved.WingSkinId ?? 0) : null;
             _activePet = saved.ActivePet;
             _petStates = saved.Pets.Select(p => new Aion2PetState(p.Id, p.Level, p.Progress)).ToList();
+            _petsStarted = new Dictionary<int, int>(saved.PetsStarted);
         }
     }
 
@@ -455,6 +456,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 WingSkinId = _wing?.SkinId,
                 ActivePet = _activePet,
                 Pets = (_petStates ?? Array.Empty<Aion2PetState>()).Select(p => new Aion2SavedCharacter.SavedPet(p.PetId, p.Level, p.Progress)).ToList(),
+                PetsStarted = new Dictionary<int, int>(_petsStarted),
             };
         }
     }
@@ -622,6 +624,20 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
     private IReadOnlyList<Aion2PetState>? _petStates;
     private bool _petStatesLive;
+    private static readonly IReadOnlyDictionary<int, int> NoPets = new Dictionary<int, int>();
+    private IReadOnlyDictionary<int, int> _petsStarted = NoPets; // replaced, never changed in place
+
+    /// <summary>The souls given for pets the player does not own yet (pet id to count): they are not in <see cref="LocalPetStates"/>.</summary>
+    public IReadOnlyDictionary<int, int> LocalPetsStarted
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _petsStarted;
+            }
+        }
+    }
 
     /// <summary>True when the pet list was sent by the game in this session; the list restored from the saved file may lack pets collected since.</summary>
     public bool LocalPetStatesLive
@@ -651,6 +667,14 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// <summary>The game announced progress for a pet (a soul given: +1, two dropped at once: +2).</summary>
     public void NotePetProgress(int petId, int gained)
     {
+        lock (_gate)
+        {
+            if (_petStates is not null && _petStates.All(p => p.PetId != petId))
+            {
+                _petsStarted = new Dictionary<int, int>(_petsStarted) { [petId] = _petsStarted.GetValueOrDefault(petId) + gained };
+            }
+        }
+
         ChangePet(petId, p => p with { Progress = p.Progress + gained });
     }
 
@@ -755,7 +779,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
-    public void SetLocalPetStates(IReadOnlyList<Aion2PetState> pets)
+    public void SetLocalPetStates(IReadOnlyList<Aion2PetState> pets, IReadOnlyDictionary<int, int>? started = null)
     {
         lock (_gate)
         {
@@ -773,6 +797,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             }
 
             _petStates = pets;
+            _petsStarted = started ?? NoPets;
             _petStatesLive = true;
             Arrived(nameof(_petStates));
             _listsAt = DateTime.UtcNow;

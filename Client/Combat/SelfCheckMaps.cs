@@ -59,6 +59,15 @@ public static class SelfCheckMaps
             && Ui.ShopLayout.TabAt(1720, 600, 3440, 1440) is null && Ui.ShopLayout.TabAt(2300, 104, 3440, 1440) is null
             && Ui.ShopLayout.OnClose(3388, 55, 3440, 1440) && !Ui.ShopLayout.OnClose(1720, 104, 3440, 1440);
         Console.WriteLine($"  -> shop cards: every pet on its place {shopCards}, clicks on tabs and cross {shopClicks}");
-        return open && abyss && zones && mapped && points && shopCards && shopClicks;
+
+        // the souls of a pet not owned yet: from the login list, counted on; the list of owned pets stays without it until it joins
+        shopEntities.SetLocalPetStates(new[] { new Aion2PetState(1108, 1, 18) }, new Dictionary<int, int> { [1041] = 2 });
+        shopEntities.NotePetProgress(1041, 1);
+        shopEntities.NotePetProgress(1161, 1);
+        bool started = shopEntities.LocalPetsStarted[1041] == 3 && shopEntities.LocalPetsStarted[1161] == 1 && shopEntities.LocalPetStates.Count == 1 && Aion2Pets.ProgressNeeded(0) == 5;
+        shopEntities.NotePetAdded(1041, 1);
+        started &= shopEntities.LocalPetStates.Single(p => p.PetId == 1041) is { Level: 1, Progress: 0 };
+        Console.WriteLine($"  -> souls of pets not owned yet are counted: {started}");
+        return open && abyss && zones && mapped && points && shopCards && shopClicks && started;
     }
 }

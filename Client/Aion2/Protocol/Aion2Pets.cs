@@ -18,10 +18,10 @@ public sealed record Aion2ShopPet(int PetId, int Slot);
 /// </summary>
 public static class Aion2Pets
 {
-    /// <summary>Progress that a pet needs to reach the next level, by its current level (seen in the pet window: 22/25, 32/75). Level 3 is the top.</summary>
+    /// <summary>Progress that a pet needs to reach the next level, by its current level (seen in the pet window: 22/25, 32/75). Level 3 is the top; level 0 is a pet not owned yet, which takes 5 souls (the login list holds 1 to 4 for such pets).</summary>
     public const int TopLevel = 3;
 
-    public static int ProgressNeeded(int level) => level switch { 1 => 25, 2 => 75, _ => 0 };
+    public static int ProgressNeeded(int level) => level switch { 0 => 5, 1 => 25, 2 => 75, _ => 0 };
 
     private static readonly string FilePath = AssetStore.Path("aion2", "pets", "pets.json");
     private static Catalog? _catalog;

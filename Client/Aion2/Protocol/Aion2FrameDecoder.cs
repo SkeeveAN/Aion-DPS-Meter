@@ -2673,7 +2673,8 @@ public sealed class Aion2FrameDecoder
             _entities.SetLocalActivePet((int)active);
         }
 
-        _entities.SetLocalPetStates(levels.Select(l => new Aion2PetState(l.Id, l.Level, progress.GetValueOrDefault(l.Id))).ToList());
+        _entities.SetLocalPetStates(levels.Select(l => new Aion2PetState(l.Id, l.Level, progress.GetValueOrDefault(l.Id))).ToList(),
+            progress.Where(kv => levels.All(l => l.Id != kv.Key)).ToDictionary());
     }
 
     /// <summary>

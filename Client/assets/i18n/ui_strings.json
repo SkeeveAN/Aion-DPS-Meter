@@ -16419,16 +16419,16 @@
     "zh-TW": "在黑雲商店的寵物上顯示你的擁有情況"
   },
   "Settings.PetMap.ShopPets.Tip": {
-    "en": "While the Black Cloud shop is open, every pet card says what you have of that pet: level and progress, \"not owned\" in red, the top level in green. It works whichever pets you picked for the map and even with the pet map switched off.",
-    "de": "Solange der Shop der Handelsgilde Schwarzwolke offen ist, steht auf jeder Pet-Karte, was du von dem Pet hast: Stufe und Fortschritt, „fehlt noch“ in Rot, die höchste Stufe in Grün. Das gilt unabhängig davon, welche Pets du für die Karte gewählt hast, und auch bei ausgeschalteter Pet-Karte.",
-    "fr": "Tant que la boutique est ouverte, chaque carte de familier indique ce que vous en avez : niveau et progression, « manquant » en rouge, le niveau maximal en vert. Cela vaut quels que soient les familiers choisis pour la carte, même carte désactivée.",
-    "es": "Mientras la tienda está abierta, cada tarjeta de mascota indica lo que tienes de ella: nivel y progreso, «te falta» en rojo, el nivel máximo en verde. Funciona sea cual sea la selección del mapa, incluso con el mapa desactivado.",
-    "ru": "Пока магазин открыт, на карточке каждого питомца указано, что у вас есть: уровень и прогресс, «нет» красным, максимальный уровень зелёным. Это не зависит от выбранных для карты питомцев и работает даже при выключенной карте.",
-    "pt": "Enquanto a loja está aberta, cada cartão de pet indica o que tens dele: nível e progresso, \"falta\" a vermelho, o nível máximo a verde. Funciona quaisquer que sejam os pets escolhidos para o mapa, mesmo com o mapa desligado.",
-    "ja": "商店を開いている間、各ペットのカードに所持状況を表示します。レベルと進行度、未所持は赤、最大レベルは緑です。マップ用に選んだペットに関係なく、ペットマップがオフでも表示されます。",
-    "ko": "상점이 열려 있는 동안 각 펫 카드에 보유 현황을 표시합니다. 레벨과 진행도, 미보유는 빨간색, 최대 레벨은 초록색입니다. 지도용으로 고른 펫과 관계없이, 펫 지도가 꺼져 있어도 표시됩니다.",
-    "zh": "商店打开期间，每张宠物卡片上会显示你的拥有情况：等级和进度，未拥有为红色，满级为绿色。无论地图选择了哪些宠物，即使宠物地图已关闭也会显示。",
-    "zh-TW": "商店開啟期間，每張寵物卡片上會顯示你的擁有情況：等級和進度，未擁有為紅色，滿級為綠色。無論地圖選擇了哪些寵物，即使寵物地圖已關閉也會顯示。"
+    "en": "While the Black Cloud shop is open, every pet card says what you have of that pet: level and progress, a pet you lack as level 0 with x/5, the top level in green. It works whichever pets you picked for the map and even with the pet map switched off.",
+    "de": "Solange der Shop der Handelsgilde Schwarzwolke offen ist, steht auf jeder Pet-Karte, was du von dem Pet hast: Stufe und Fortschritt, ein fehlendes Pet als Stufe 0 mit x/5, die höchste Stufe in Grün. Das gilt unabhängig davon, welche Pets du für die Karte gewählt hast, und auch bei ausgeschalteter Pet-Karte.",
+    "fr": "Tant que la boutique est ouverte, chaque carte de familier indique ce que vous en avez : niveau et progression, un familier manquant au niveau 0 avec x/5, le niveau maximal en vert. Cela vaut quels que soient les familiers choisis pour la carte, même carte désactivée.",
+    "es": "Mientras la tienda está abierta, cada tarjeta de mascota indica lo que tienes de ella: nivel y progreso, una mascota que te falta como nivel 0 con x/5, el nivel máximo en verde. Funciona sea cual sea la selección del mapa, incluso con el mapa desactivado.",
+    "ru": "Пока магазин открыт, на карточке каждого питомца указано, что у вас есть: уровень и прогресс, недостающий питомец — уровень 0 и x/5, максимальный уровень зелёным. Это не зависит от выбранных для карты питомцев и работает даже при выключенной карте.",
+    "pt": "Enquanto a loja está aberta, cada cartão de pet indica o que tens dele: nível e progresso, um pet em falta como nível 0 com x/5, o nível máximo a verde. Funciona quaisquer que sejam os pets escolhidos para o mapa, mesmo com o mapa desligado.",
+    "ja": "商店を開いている間、各ペットのカードに所持状況を表示します。レベルと進行度、未所持はレベル0でx/5、最大レベルは緑です。マップ用に選んだペットに関係なく、ペットマップがオフでも表示されます。",
+    "ko": "상점이 열려 있는 동안 각 펫 카드에 보유 현황을 표시합니다. 레벨과 진행도, 미보유는 레벨 0과 x/5, 최대 레벨은 초록색입니다. 지도용으로 고른 펫과 관계없이, 펫 지도가 꺼져 있어도 표시됩니다.",
+    "zh": "商店打开期间，每张宠物卡片上会显示你的拥有情况：等级和进度，未拥有显示为0级和x/5，满级为绿色。无论地图选择了哪些宠物，即使宠物地图已关闭也会显示。",
+    "zh-TW": "商店開啟期間，每張寵物卡片上會顯示你的擁有情況：等級和進度，未擁有顯示為0級和x/5，滿級為綠色。無論地圖選擇了哪些寵物，即使寵物地圖已關閉也會顯示。"
   },
   "Hub.Sessions.Tip": {
     "en": "Sessions and combat analyzer",

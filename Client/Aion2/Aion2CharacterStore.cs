@@ -19,6 +19,8 @@ public sealed class Aion2SavedCharacter
     public List<SavedSpecies> Species { get; set; } = new();
     public List<SavedTitle> Titles { get; set; } = new();
     public List<SavedPet> Pets { get; set; } = new();
+    // Souls given for pets not owned yet (pet id -> count).
+    public Dictionary<int, int> PetsStarted { get; set; } = new();
     // The Pantheon (setups per preset and the registered decorations); null = never seen.
     public SavedPantheon? Pantheon { get; set; }
     // The action bars (page 1..3 = skill preset 1..3, filled slots only); null = never seen.
