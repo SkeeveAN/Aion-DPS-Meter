@@ -158,7 +158,7 @@ internal sealed class StepsCard
         FrameworkElement picture;
         if (step.Kind == StepKind.Board)
         {
-            string board = Aion2DaevanionCatalog.BoardName(step.Place);
+            string board = CharacterPage.BoardTitle(step.Place);
             title = $"{board}  {step.OldValue} → {step.NewValue}";
             below = loc["Profile.Daevanion"];
             var letter = HubLook.Text(board[..1], "Brush.Accent", 17, true);

@@ -746,7 +746,8 @@ public static class HubDashboard
                     lastAt = r.At;
                 }
 
-                var bosses = g.GroupBy(r => r.Boss).Select(b => new BossStat(b.Key, b.Count(), b.Max(r => r.Idps))).OrderByDescending(b => b.Fights).ToList();
+                string place = Aion2.Protocol.Aion2Zones.BaseName(g.Key);
+                var bosses = g.GroupBy(r => r.Boss).Select(b => new BossStat(Aion2.Protocol.Aion2Npcs.NameOf(Aion2.Protocol.Aion2BossCatalog.IdOf(b.Key, place), loc.Language) ?? b.Key, b.Count(), b.Max(r => r.Idps))).OrderByDescending(b => b.Fights).ToList();
                 result.Add(new InstanceStat(BestFightsPage.InstanceText(g.Key, loc.Language), runs, bosses));
             }
 
@@ -830,14 +831,14 @@ public static class HubDashboard
     }
 
     /// <summary>A name, a bar and a figure in one line; name and bar share the room.</summary>
-    private static Grid Measured(UIElement name, UIElement bar, TextBlock figure, double figureWidth, double pad)
+    private static Grid Measured(TextBlock name, UIElement bar, TextBlock figure, double figureWidth, double pad)
     {
         var row = new Grid { Margin = new Thickness(0, pad, 0, pad) };
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.2, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.7, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(figureWidth) });
         figure.HorizontalAlignment = HorizontalAlignment.Right;
-        HubLook.Put(row, name, 0);
+        HubLook.Put(row, new Fitted(name) { Margin = new Thickness(0, 0, 10, 0) }, 0);
         HubLook.Put(row, bar, 1);
         HubLook.Put(row, figure, 2);
         return row;

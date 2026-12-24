@@ -22,7 +22,7 @@ public static class TimelineChart
 
     public static readonly Color[] Palette =
     {
-        Color.FromRgb(0xff, 0xba, 0x42), Color.FromRgb(0x4e, 0xa0, 0xff), Color.FromRgb(0x5f, 0xd3, 0x9a), Color.FromRgb(0xc0, 0x8a, 0xf5), Color.FromRgb(0xff, 0x6b, 0x6b), Color.FromRgb(0x7e, 0xe0, 0xe0),
+        Color.FromRgb(0xff, 0xba, 0x42), Color.FromRgb(0x4e, 0xa0, 0xff), Color.FromRgb(0x5f, 0xd3, 0x9a), Color.FromRgb(0xc0, 0x8a, 0xf5), Color.FromRgb(0xff, 0x6b, 0x6b), Color.FromRgb(0x7e, 0xe0, 0xe0), Color.FromRgb(0xf5, 0x8a, 0xc8), Color.FromRgb(0xb7, 0xd9, 0x4c), Color.FromRgb(0xb8, 0xc4, 0xd0), Color.FromRgb(0xd9, 0x82, 0x3b),
     };
 
     /// <summary>One character: gear score and combat power.</summary>
@@ -219,7 +219,7 @@ public static class TimelineChart
             int old = boardsBefore.GetValueOrDefault(board);
             if (old != count)
             {
-                lines.Add(FromTo(string.Format(loc["Hub.Stats.Board"], Aion2DaevanionCatalog.BoardName(board)), old, count));
+                lines.Add(FromTo(string.Format(loc["Hub.Stats.Board"], CharacterPage.BoardTitle(board)), old, count));
             }
         }
 

@@ -652,7 +652,7 @@ public sealed partial class CharacterPage
     }
 
     /// <summary>The Lord a board belongs to: the last digit of its id, whatever the class.</summary>
-    private static string BoardTitle(int boardId) => boardId % 10 is >= 1 and <= 8 ? Loc("Profile.Board." + boardId % 10) : Aion2DaevanionCatalog.BoardName(boardId);
+    internal static string BoardTitle(int boardId) => boardId % 10 is >= 1 and <= 8 ? Loc("Profile.Board." + boardId % 10) : Aion2DaevanionCatalog.BoardName(boardId);
 
     /// <summary>All boards in small with their points, to click; <paramref name="chosen"/> is marked.</summary>
     private Grid BoardRow(Shown v, int chosen)

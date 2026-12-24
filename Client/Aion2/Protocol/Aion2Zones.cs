@@ -49,7 +49,14 @@ public static class Aion2Zones
             _byEnglish = map;
         }
 
-        return _byEnglish.TryGetValue(english, out var names) && names.TryGetValue(language, out string? local) ? local : null;
+        if (_byEnglish.TryGetValue(english, out var names))
+        {
+            return names.GetValueOrDefault(language);
+        }
+
+        // some instances have a name in the client only together with their mode ("Sanctum of Loathing (Easy)"): that name without the mode
+        Dictionary<string, string>? withMode = _byEnglish.FirstOrDefault(n => BaseName(n.Key) == english).Value;
+        return withMode?.GetValueOrDefault(language) is { } full ? System.Text.RegularExpressions.Regex.Replace(full, @"\s*[(（][^)）]*[)）]$", "") : null;
     }
 
     /// <summary>An instance's name without the mode ("Fire Temple (Conquest)", "Nightmare Altar (Hard)" and "Fire Temple" are all "Fire Temple").</summary>
