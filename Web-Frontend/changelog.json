@@ -186,6 +186,13 @@
      "Backend"
     ],
     "date": "2026-12-24"
+   },
+   {
+    "text": "Checklist: all characters as one table - a column per character with the Odyle energy (now, charged, in items), Nightmare, mandatory tasks, Ascension, corridors, event missions and what they own; bars, the time a counter is full, red for what is being lost, the shared counters and the time to the resets on top, a switch for what is still open",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
    }
   ]
  },
