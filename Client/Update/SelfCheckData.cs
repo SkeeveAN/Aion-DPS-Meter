@@ -100,12 +100,20 @@ public static class SelfCheckData
             // the index survives a restart, and a file whose size no longer fits is not used
             AssetStore.Reset();
             bool remembered = AssetStore.Path("aion2", "maps", "maps.json").StartsWith(dir, StringComparison.OrdinalIgnoreCase);
+
+            // a new version of the program: its own set is newer than what the one before took
+            string index = Path.Combine(dir, "assets-index.json"), known = File.ReadAllText(index);
+            File.WriteAllText(index, known.Replace($"\"AppVersion\":\"{AppVersion.Text}\"", "\"AppVersion\":\"0.0.1\""));
+            AssetStore.Reset();
+            bool updated = AssetStore.Path("aion2", "maps", "maps.json").StartsWith(AppContext.BaseDirectory, StringComparison.OrdinalIgnoreCase);
+            Console.WriteLine($"  -> after an update of the program its own files count, not the ones taken before it: {updated}");
+            File.WriteAllText(index, known);
             File.WriteAllText(AssetStore.OverlayPath("aion2/maps/maps.json"), "cut");
             AssetStore.Reset();
             bool damagedFallsBack = AssetStore.Path("aion2", "maps", "maps.json").StartsWith(AppContext.BaseDirectory, StringComparison.OrdinalIgnoreCase);
             Console.WriteLine($"  -> index remembered after a restart {remembered}, a cut file falls back to the shipped one {damagedFallsBack}");
 
-            bool ok = result.Reached && result.Taken == 2 && result.Failed == 1 && takenChanged && takenNew && sameStays && damagedLeft && futureLeft && notData && remembered && damagedFallsBack;
+            bool ok = result.Reached && result.Taken == 2 && result.Failed == 1 && takenChanged && takenNew && sameStays && damagedLeft && futureLeft && notData && remembered && updated && damagedFallsBack;
             Console.WriteLine($"  -> data delivery: {ok}");
             return ok;
         }

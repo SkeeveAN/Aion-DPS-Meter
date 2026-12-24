@@ -202,11 +202,12 @@ public static class AssetStore
             index = new IndexFile();
         }
 
-        // a new version brings a new shipped set: what was remembered about the old one is calculated again
+        // a new version brings a new shipped set: what was remembered about the old one is calculated again, and what was taken before is older than it
         if (index.AppVersion != AppVersion.Text)
         {
             index.AppVersion = AppVersion.Text;
             index.Shipped = new Dictionary<string, string>();
+            index.Files = new Dictionary<string, Entry>();
             index.ManifestEtag = "";
         }
 
