@@ -361,7 +361,7 @@ public sealed partial class GearCalcPage : Grid
                 _list.Children.Add(head);
             }
 
-            AddEntry(s.Key, ListRow(s), NameOf(s.Piece?.ItemId ?? s.BestId), 38, Brushes.Transparent);
+            AddEntry(s.Key, ListRow(s), s.Piece is null ? Loc("GearCalc.NotRead.Title") : NameOf(s.Piece.ItemId), 38, Brushes.Transparent);
         }
     }
 
@@ -409,7 +409,7 @@ public sealed partial class GearCalcPage : Grid
     {
         if (s.Piece is not { } piece)
         {
-            return PieceRow(s.BestId, null, new[] { new Run(Loc("GearCalc.NotRead.Title")) }, null, null, Loc("GearCalc.Tip.NotRead"));
+            return PieceRow(s.BestId, null, s.Best is null ? Array.Empty<Run>() : new[] { new Run($"{Loc("GearCalc.BestOption")}: {NameOf(s.BestId)}") }, null, null, Loc("GearCalc.Tip.NotRead"));
         }
 
         var about = new List<Run>();
@@ -431,7 +431,7 @@ public sealed partial class GearCalcPage : Grid
     }
 
     /// <summary>A piece in a list, here and on the equipment page of the profile: its picture, the name with a line about it, the note of the item and how much of the guide's goal it reaches.</summary>
-    /// <param name="enchant">Null for a piece that is not worn.</param>
+    /// <param name="enchant">Null for a place whose piece was not read: the picture is then the one of the best option.</param>
     /// <param name="whyNoGoal">The tooltip of the dash; null for a piece the guide has no goal for.</param>
     internal static Grid PieceRow(int itemId, int? enchant, IEnumerable<Run> about, string? tier, double? goal, string? whyNoGoal)
     {
@@ -439,7 +439,7 @@ public sealed partial class GearCalcPage : Grid
         Put(row, ItemIcon(itemId, 34, 7, enchant is null ? 0.45 : 1), 0);
 
         var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 4, 0) };
-        TextBlock name = HubLook.Text(NameOf(itemId), enchant is null ? "Brush.TextMuted" : "Brush.Text", 12.5, true);
+        TextBlock name = HubLook.Text(enchant is null ? Loc("GearCalc.NotRead.Title") : NameOf(itemId), enchant is null ? "Brush.TextMuted" : "Brush.Text", 12.5, true);
         name.ToolTip = name.Text;
         TextBlock line = HubLook.Text("", "Brush.TextMuted", 11.5);
         if (enchant > 0)
