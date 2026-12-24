@@ -1,9 +1,9 @@
 # Aion-2-Gegenstandsdaten
 
-`item_info.json` — Gegenstands-ID -> `[englischer Name, Slot, Grad, Tier, Itemlevel]`. Nur Fakten
-(IDs, Namen, Slot, Grad, Tier, Itemlevel), abgeleitet aus den Spieldaten, die der installierte
-AionFlex-Client mitbringt (`data/items.json`, Stand 2026-10-01); keine Bilder, keine Texte, keine
-Statistik-Tabellen. Genutzt von `Aion2ItemCatalog` fuer die Ansicht "Charakter".
+`item_info.json` — Gegenstands-ID -> `[englischer Name, Slot, Grad, Tier, Itemlevel]` für alles Tragbare, gebaut mit
+`Tools/aion2-dat/build_item_info.py` aus der Tabelle `Item` des installierten Clients (Stand 2026-12-23), nach jedem Patch neu. Teile, die
+es im Spiel nicht mehr gibt, bleiben drin (alte Kämpfe nennen sie). Was hier fehlt, lässt der Client beim Lesen der getragenen Ausrüstung weg.
+Genutzt von `Aion2ItemCatalog`.
 
 `item_names.json` — Gegenstands-ID -> `[Grad, en, de, fr, es, ru, pt, ja, ko]` fuer 9.163 Gegenstaende (Ausruestung, Material, Seelen ...),
 gebaut mit `Tools/aion2-dat/build_item_names.py` aus der Tabelle `Item` und den Texten des installierten Clients (Stand 2026-10-21). Ein

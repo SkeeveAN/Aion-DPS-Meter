@@ -25,6 +25,12 @@ public static class SelfCheckGearCalc
         Console.WriteLine($"  -> every stat that can be rolled has its number in the stream: {named}{(named ? "" : " (" + string.Join(", ", unnamed) + ")")}");
         Console.WriteLine($"  -> data: {data.Items.Count} items, {data.Stats.Count} stats, chances add up to 100 % in every pool: {chances}, best gloves of a light Gladiator: {bestGloves}, craft chain of eight steps: {chain}");
 
+        // the reader of the game's messages leaves out a worn piece the item list does not have: the Ancient Spirit Guard of the patch of 16 December was "not read yet" (2026-12-24)
+        string[] unlisted = data.Items.Where(i => Aion2.Protocol.Aion2ItemCatalog.Find(i.Key) is not { } listed || listed.ItemLevel != i.Value.Level).Select(i => i.Key.ToString()).ToArray();
+        string[] noPicture = data.Items.Keys.Where(id => Aion2.Protocol.Aion2Artwork.ItemIconPath(id) is null).Select(id => id.ToString()).ToArray();
+        bool listedAll = unlisted.Length == 0 && noPicture.Length == 0;
+        Console.WriteLine($"  -> every piece is in the item list with its level and has its picture: {listedAll}{(listedAll ? "" : $" (not listed: {string.Join(", ", unlisted.Take(8))} ... {unlisted.Length}; no picture: {string.Join(", ", noPicture.Take(8))} ... {noPicture.Length})")}");
+
         bool tiers = GearScoring.ItemTier("craft", 102) == "S+" && GearScoring.ItemTier("ludra", 102) == "S" && GearScoring.ItemTier("drop", 86) == "S" && GearScoring.ItemTier("craft", 94) == "S"
             && GearScoring.ItemTier("drop", 70) == "A" && GearScoring.ItemTier("drop", 54) == "B" && GearScoring.ItemTier("drop", 45) == "C" && GearScoring.ItemTier("drop", 30) == "D";
         bool rolls = GearScoring.RollTier(4, 4, 98, true) == "S+" && GearScoring.RollTier(4, 4, 98, false) == "S" && GearScoring.RollTier(4, 4, 70, false) == "A"
@@ -78,10 +84,18 @@ public static class SelfCheckGearCalc
         bool swapped = worn.LocalEquipment.Count == 10 && worn.LocalEquipment.First(i => i.SlotIndex == 1).ItemId == 110130097 && worn.LocalEquipment.First(i => i.SlotIndex == 2).ItemId == 210330055 && worn.LocalEquipment.First(i => i.SlotIndex == 1).Stats is { Count: > 0 };
         Console.WriteLine($"  -> a piece put on in the game replaces the one of its slot, the other slots stay: {swapped}");
 
+        // a piece of a new set: the frame of 2026-12-24 20:02:21 (the Ancient Spirit Guard +20 goes on slot 2)
+        byte[] newGuard = Convert.FromHexString("1B56010101F91E0C00004F0000EB10DB0601000000000000000B0200000000000000000000000000140000000000000000000000000097000000020504BC7A1E66000204BC7A1E4D020204BC7A1E85000304BC7A1E68000304BC7A1E800003353B0300000018050103BC693001000000000000000000051A01E80300000100170000002000F90200009200F9020000050018000000051A01000000000100000000002000000000009200000000000500000000000000000000000007");
+        new Aion2.Protocol.Aion2FrameDecoder(Aion2.Protocol.Aion2Protocol.Load(), worn).Decode(newGuard, new DateTime(2026, 12, 24, 19, 2, 21, DateTimeKind.Utc)).ToList();
+        Aion2EquippedItem? guard = worn.LocalEquipment.FirstOrDefault(i => i.SlotIndex == 2);
+        string guardLines = string.Join(" ", guard?.Stats?.Select(s => s.StatId + ":" + s.Value) ?? Array.Empty<string>());
+        bool newSet = guard is { ItemId: 115020011, Enchant: 20 } && guardLines == "282:1000 1:23 32:761 146:761 5:24" && worn.LocalEquipment.Count == 10;
+        Console.WriteLine($"  -> a piece of the newest set takes its slot with its five lines: {newSet}");
+
         bool live = LiveChanges(data);
         bool plan = Plan(data) && Limits(data);
 
-        ok &= named && live && chances && bestGloves && chain && tiers && rolls && rated && wisdom && read && replaced && lineRead && lineApplied && swapped && plan;
+        ok &= named && live && chances && bestGloves && chain && tiers && rolls && rated && wisdom && read && replaced && lineRead && lineApplied && swapped && newSet && listedAll && plan;
         Console.WriteLine($"  -> {(ok ? "OK" : "FAILED")}");
         return ok;
     }
