@@ -629,6 +629,10 @@ internal sealed class HubController
         // the other look of the DPS overlay: one chip per player
         var chipList = new QuietItemsControl { ItemsSource = realView, ItemTemplate = MeterRowTemplates.Chip };
         chipList.AddHandler(UIElement.MouseLeftButtonDownEvent, openAnalyzer, true); // the looks Chips and Own too
+        // the same rows in the look of the main window: what the look "Chips" shows in the widget there
+        var cardList = new QuietItemsControl { ItemsSource = realView, ItemTemplate = MeterRowTemplates.Card };
+        Grid.SetIsSharedSizeScope(cardList, true);
+        cardList.AddHandler(UIElement.MouseLeftButtonDownEvent, openAnalyzer, true);
         var sampleNote = new TextBlock { Text = LocalizationManager.Instance["Hub.Meter.SampleNote"], FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 8, 4, 0), Visibility = Visibility.Collapsed };
         sampleNote.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
         void ChooseRows()
@@ -638,6 +642,7 @@ internal sealed class HubController
             System.Collections.IEnumerable source = useSample ? sampleRows! : realView;
             list.ItemsSource = source;
             chipList.ItemsSource = source;
+            cardList.ItemsSource = source;
             sampleNote.Visibility = useSample ? Visibility.Visible : Visibility.Collapsed;
         }
 
@@ -698,7 +703,7 @@ internal sealed class HubController
             shown = style;
             bool ownStyle = string.Equals(style, "Own", StringComparison.OrdinalIgnoreCase);
             chipList.ItemTemplate = ownStyle ? OwnRowView.RowTemplate : _h.MeterRows._chipTemplate ?? MeterRowTemplates.Chip;
-            body.Content = style == "Chips" || ownStyle ? chips : compact;
+            body.Content = style == "Chips" && !forOverlay ? cardList : style == "Chips" || ownStyle ? chips : compact;
         }
 
         ApplyStyle();
@@ -722,7 +727,7 @@ internal sealed class HubController
             chipHeader.Visibility = modeHost.Visibility;
         };
         Action follow = ApplyStyle;
-        var stack = new StackPanel();
+        Panel stack = forOverlay ? new StackPanel() : new DockPanel();
         stack.Loaded += (_, _) =>
         {
             OverlayDesigner.ActiveChanged += showMode;
@@ -747,9 +752,20 @@ internal sealed class HubController
         // and the white of the overlay text is lost on a light theme's card: the rows write in the theme's own text colour
         stack.Resources["Brush.OverlayText"] = ThemeManager.Resolve("Brush.Text", Colors.White);
 
-        stack.Children.Add(body);
+        if (forOverlay)
+        {
+            stack.Children.Add(body);
+            stack.Children.Add(sampleNote);
+            stack.Children.Add(modeHost); // below the list, so the data always begins at the same place, with the designer on or off
+            return stack;
+        }
+
+        // in the main window the list has a fixed place: more players than fit are reached with the scroll bar
+        DockPanel.SetDock(modeHost, Dock.Bottom);
+        DockPanel.SetDock(sampleNote, Dock.Bottom);
+        stack.Children.Add(modeHost);
         stack.Children.Add(sampleNote);
-        stack.Children.Add(modeHost); // below the list, so the data always begins at the same place, with the designer on or off
+        stack.Children.Add(new QuietScroll(body));
         return stack;
     }
 

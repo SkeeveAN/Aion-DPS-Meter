@@ -28,13 +28,12 @@ public sealed class HubWindow : Window
 
     // the look of the shell follows the design: the colours of the Abyss design are the fallbacks
     private static Brush Navy => ThemeManager.Resolve("Brush.TitleBar", Color.FromRgb(0x08, 0x12, 0x1b));
-    private static Brush NavyBar => ThemeManager.Resolve("Brush.TitleBar", Color.FromRgb(0x09, 0x12, 0x1b));
+    private static Brush NavyBar => ThemeManager.Resolve("Brush.Nav", Color.FromRgb(0x0c, 0x17, 0x21));
     private static Brush Line => ThemeManager.Resolve("Brush.Border", Color.FromRgb(0x29, 0x45, 0x57));
     private static Brush Accent => ThemeManager.Resolve("Brush.Accent", Color.FromRgb(0xff, 0xba, 0x42));
     private static Brush Muted => ThemeManager.Resolve("Brush.TextSubtle", Color.FromRgb(0x9d, 0xb3, 0xc2));
     private static Brush Light => ThemeManager.Resolve("Brush.Text", Color.FromRgb(0xea, 0xf2, 0xf8));
-    private static Brush Selected => ThemeManager.Resolve("Brush.ControlHoverStrong", Color.FromRgb(0x26, 0x40, 0x5a));
-    private static Brush Hover => ThemeManager.Resolve("Brush.Control", Color.FromRgb(0x1a, 0x2b, 0x38));
+    private static Brush Hover => ThemeManager.Resolve("Brush.Control", Color.FromRgb(0x17, 0x2a, 0x39));
 
     private readonly Func<string, ToolPage?> _build;
     private readonly Action<string> _openOwn;
@@ -49,9 +48,16 @@ public sealed class HubWindow : Window
     private readonly Section[] _sections;
     private readonly StackPanel _tabs = new() { Orientation = Orientation.Horizontal };
     private readonly StackPanel _right = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-    private readonly StackPanel _menu = new() { Margin = new Thickness(10, 16, 10, 10) };
+    private readonly StackPanel _menu = new() { Margin = MenuMargin };
     private readonly Border _host = new();
     private Border? _side;
+
+    /// <summary>What the page shown puts into the header (the dashboards), and its button at the bottom of the menu ("Widget").</summary>
+    private readonly Border _pageTools = new() { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(24, 0, 0, 0) };
+    private readonly Border _mainAction = new() { Margin = new Thickness(12, 8, 12, 14), Visibility = Visibility.Collapsed };
+
+    private static readonly Thickness MenuMargin = new(12, 14, 12, 10);
+    private const double CollapsedMenu = 64;
 
     /// <summary>The language the texts of this window were built in (they are read once; a window built before a change of language is built again).</summary>
     internal string BuiltLanguage { get; } = LocalizationManager.Instance.Language;
@@ -67,7 +73,7 @@ public sealed class HubWindow : Window
     private bool _menuRebuilding;
     private readonly StackPanel _info = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
     private readonly SharedTimer _refresh = new() { Interval = TimeSpan.FromSeconds(2) };
-    private readonly TextBlock _footer = new() { Foreground = Muted, FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _footer = new() { Foreground = Muted, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center };
     private Section _section;
     private Entry? _entry;
     private ToolPage? _page;
@@ -95,27 +101,34 @@ public sealed class HubWindow : Window
         SetResourceReference(ForegroundProperty, "Brush.Text");
 
         var root = new DockPanel();
-        var footer = new Border { Height = 32, Background = Navy, BorderBrush = Line, BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(18, 0, 18, 0), Child = FooterContent() };
+        var footer = new Border { Height = 36, Background = Navy, Padding = new Thickness(18, 0, 10, 0), Child = FooterContent() };
         DockPanel.SetDock(footer, Dock.Bottom);
         root.Children.Add(footer);
-        var bar = new Border { Height = 64, Background = NavyBar, BorderBrush = Line, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(18, 0, 18, 0) };
+        var bar = new Border { Height = 60, Background = NavyBar, BorderBrush = Line, BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(18, 0, 18, 0) };
         var barGrid = new Grid();
         barGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         barGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         barGrid.ColumnDefinitions.Add(new ColumnDefinition());
+        barGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         UIElement burger = NavToggle();
         Grid.SetColumn(burger, 0);
         barGrid.Children.Add(burger);
         Grid.SetColumn(_tabs, 1);
         _tabs.Margin = new Thickness(8, 0, 0, 0);
         barGrid.Children.Add(_tabs);
-        Grid.SetColumn(_right, 2);
+        Grid.SetColumn(_pageTools, 2);
+        barGrid.Children.Add(_pageTools);
+        Grid.SetColumn(_right, 3);
         _right.HorizontalAlignment = HorizontalAlignment.Right;
         barGrid.Children.Add(_right);
         bar.Child = barGrid;
         DockPanel.SetDock(bar, Dock.Top);
         root.Children.Add(bar);
-        var side = _side = new Border { Width = 250, Background = Navy, BorderBrush = Line, BorderThickness = new Thickness(0, 0, 1, 0), Child = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _menu } };
+        var sideDock = new DockPanel();
+        DockPanel.SetDock(_mainAction, Dock.Bottom);
+        sideDock.Children.Add(_mainAction);
+        sideDock.Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _menu });
+        var side = _side = new Border { Width = MenuWidth(), Background = NavyBar, BorderBrush = Line, BorderThickness = new Thickness(0, 0, 1, 0), Child = sideDock };
         DockPanel.SetDock(side, Dock.Left);
         root.Children.Add(side);
         root.Children.Add(_host);
@@ -385,16 +398,9 @@ public sealed class HubWindow : Window
     /// <summary>The three lines at the very left of the header: they take the names off the tabs and the menu (only the symbols stay) and bring them back.</summary>
     private UIElement NavToggle()
     {
-        var lines = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
-        for (int i = 0; i < 3; i++)
-        {
-            var line = new Border { Width = 20, Height = 2.5, CornerRadius = new CornerRadius(1.25), Margin = new Thickness(0, i == 0 ? 0 : 4, 0, 0) };
-            line.SetResourceReference(Border.BackgroundProperty, "Brush.Text");
-            lines.Children.Add(line);
-        }
-
-        var button = new Border { Width = 44, Height = 44, CornerRadius = new CornerRadius(8), Cursor = Cursors.Hand, Background = Brushes.Transparent, Child = lines, ToolTip = LocalizationManager.Instance["Hub.Nav.Toggle"], Margin = new Thickness(-8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-        button.MouseEnter += (_, _) => button.SetResourceReference(Border.BackgroundProperty, "Brush.ControlHoverStrong");
+        System.Windows.Shapes.Path lines = HubLook.Icon("burger", 24, "Brush.Text");
+        var button = new Border { Width = 40, Height = 40, CornerRadius = new CornerRadius(8), Cursor = Cursors.Hand, Background = Brushes.Transparent, Child = lines, ToolTip = LocalizationManager.Instance["Hub.Nav.Toggle"], Margin = new Thickness(-8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        button.MouseEnter += (_, _) => button.SetResourceReference(Border.BackgroundProperty, "Brush.Control");
         button.MouseLeave += (_, _) => button.Background = Brushes.Transparent;
         button.MouseLeftButtonUp += (_, _) => SetNavCollapsed(!_collapsed, true);
         return button;
@@ -418,38 +424,78 @@ public sealed class HubWindow : Window
     {
         if (_side is not null)
         {
-            _side.Width = _collapsed ? 76 : 250;
+            _side.Width = _collapsed ? CollapsedMenu : MenuWidth();
         }
 
         _tabs.Children.Clear();
         BuildTabs();
         ShowSection(_section, _entry);
+        ShowPageTools();
     }
 
-    private static readonly Dictionary<string, string> TabSymbols = new() { ["dashboard"] = "\u2302", ["combat"] = "\u2694", ["character"] = "\u263A", ["tools"] = "\u2699" };
-
-    /// <summary>The name of a top tab with its symbol in front.</summary>
-    private object TabContent(Section section)
+    /// <summary>The menu is as wide as its longest name in the language of the program (the same for all tabs, so it does not jump), at least 208.</summary>
+    private double MenuWidth()
     {
-        if (!TabSymbols.TryGetValue(section.Id, out string? symbol))
+        double longest = 0;
+        foreach (Entry entry in _sections.SelectMany(sec => sec.Groups).SelectMany(g => g.Entries))
         {
-            return section.Title;
+            var probe = new TextBlock { Text = entry.Title, FontSize = MenuFont, FontWeight = FontWeights.SemiBold };
+            probe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            longest = Math.Max(longest, probe.DesiredSize.Width + (entry.Sub ? SubIndent : 0));
         }
 
-        // the texts take the colour and weight the tab's template gives its content (the chosen tab is accent and bold)
-        TextBlock Follow(TextBlock text)
+        return Math.Clamp(Math.Ceiling(longest) + 18 + 12 + 24 + 24 + 1, 208, 290);
+    }
+
+    private const double MenuFont = 14, SubIndent = 14;
+
+    /// <summary>What the page that is shown puts into the header and at the bottom of the menu.</summary>
+    private void ShowPageTools()
+    {
+        if (!ReferenceEquals(_pageTools.Child, _page?.HeaderTools))
         {
-            var source = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.FindAncestor) { AncestorType = typeof(ContentPresenter) };
-            text.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding { Path = new PropertyPath(TextElement.ForegroundProperty), RelativeSource = source });
-            text.SetBinding(TextBlock.FontWeightProperty, new System.Windows.Data.Binding { Path = new PropertyPath(TextElement.FontWeightProperty), RelativeSource = source });
-            return text;
+            _pageTools.Child = _page?.HeaderTools;
         }
 
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
-        row.Children.Add(Follow(new TextBlock { Text = symbol, FontFamily = new FontFamily("Segoe UI Symbol"), FontSize = _collapsed ? 20 : 17, Margin = new Thickness(0, 0, _collapsed ? 0 : 8, 0), VerticalAlignment = VerticalAlignment.Center }));
+        if (_page?.MainAction is not { } action)
+        {
+            _mainAction.Child = null;
+            _mainAction.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        row.Children.Add(HubLook.Icon("plus", 16, "Brush.OnAccent", 2.6));
         if (!_collapsed)
         {
-            row.Children.Add(Follow(new TextBlock { Text = section.Title, VerticalAlignment = VerticalAlignment.Center }));
+            TextBlock label = HubLook.Text(action.Label, "Brush.OnAccent", 14, true);
+            label.Margin = new Thickness(8, 0, 2, 0);
+            row.Children.Add(label);
+        }
+
+        var button = new Border { Height = 40, CornerRadius = new CornerRadius(8), Cursor = Cursors.Hand, Child = row, ToolTip = action.Tip };
+        button.SetResourceReference(Border.BackgroundProperty, "Brush.Accent");
+        button.MouseEnter += (_, _) => button.Opacity = 0.88;
+        button.MouseLeave += (_, _) => button.Opacity = 1;
+        button.MouseLeftButtonUp += (_, _) => action.Click(button);
+        _mainAction.Child = button;
+        _mainAction.Visibility = Visibility.Visible;
+    }
+
+    private static readonly Dictionary<string, string> TabSymbols = new() { ["dashboard"] = "home", ["combat"] = "swords", ["character"] = "face", ["tools"] = "gear" };
+
+    /// <summary>The name of a top tab with its symbol in front; collapsed the symbol alone.</summary>
+    private object TabContent(Section section)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        if (TabSymbols.TryGetValue(section.Id, out string? symbol))
+        {
+            row.Children.Add(HubLook.Icon(symbol, _collapsed ? 21 : 18));
+        }
+
+        if (!_collapsed)
+        {
+            row.Children.Add(new TextBlock { Text = section.Title, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) });
         }
 
         return row;
@@ -457,30 +503,33 @@ public sealed class HubWindow : Window
 
     private void BuildTabs()
     {
+        Style look = TabLook();
         foreach (Section section in _sections)
         {
             Section s = section;
-            var tab = new RadioButton { GroupName = "HubTabs", Foreground = Muted, Cursor = Cursors.Hand, Tag = s, IsChecked = s == _section, Template = TabTemplate(), Content = TabContent(s), ToolTip = _collapsed ? s.Title : null };
+            var tab = new RadioButton { GroupName = "HubTabs", Cursor = Cursors.Hand, Tag = s, IsChecked = s == _section, Style = look, Content = TabContent(s), ToolTip = _collapsed ? s.Title : null };
             tab.Checked += (_, _) => ShowSection(s);
             _tabs.Children.Add(tab);
         }
     }
 
-    /// <summary>The template of a top tab, in the colours of the chosen theme: a raised field, the text colour, and for the chosen one a stronger field, the accent line and bold accent text.</summary>
-    private static ControlTemplate TabTemplate() => (ControlTemplate)System.Windows.Markup.XamlReader.Parse(
-        "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='RadioButton'>" +
-        "<Border x:Name='Bd' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' Padding='18,0,18,0' Margin='0,12,6,0' CornerRadius='8,8,0,0' BorderThickness='0,0,0,3' BorderBrush='Transparent' Background='{DynamicResource Brush.ControlRaised}'>" +
-        "<ContentPresenter x:Name='Cp' VerticalAlignment='Center' TextElement.FontSize='15' TextElement.Foreground='{DynamicResource Brush.Text}'/></Border>" +
-        "<ControlTemplate.Triggers>" +
-        "<Trigger Property='IsMouseOver' Value='True'><Setter TargetName='Bd' Property='Background' Value='{DynamicResource Brush.ControlHoverStrong}'/></Trigger>" +
-        "<Trigger Property='IsChecked' Value='True'><Setter TargetName='Bd' Property='BorderBrush' Value='{DynamicResource Brush.Accent}'/><Setter TargetName='Bd' Property='Background' Value='{DynamicResource Brush.ControlHoverStrong}'/>" +
-        "<Setter TargetName='Cp' Property='TextElement.FontWeight' Value='SemiBold'/><Setter TargetName='Cp' Property='TextElement.Foreground' Value='{DynamicResource Brush.Accent}'/></Trigger>" +
-        "</ControlTemplate.Triggers></ControlTemplate>");
+    /// <summary>The look of a top tab, in the colours of the chosen theme: only the words and the symbol; the chosen one in the accent colour with a line under it.</summary>
+    private static Style TabLook() => (Style)System.Windows.Markup.XamlReader.Parse(
+        "<Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='RadioButton'>" +
+        "<Setter Property='Foreground' Value='{DynamicResource Brush.TextSubtle}'/><Setter Property='FontSize' Value='14.5'/><Setter Property='FontWeight' Value='SemiBold'/><Setter Property='FocusVisualStyle' Value='{x:Null}'/>" +
+        "<Setter Property='Template'><Setter.Value><ControlTemplate TargetType='RadioButton'><Grid Background='Transparent'>" +
+        "<Border x:Name='Ring' Margin='6,11' CornerRadius='8' BorderThickness='1.5' BorderBrush='Transparent'/>" +
+        "<ContentPresenter Margin='18,0' VerticalAlignment='Center'/>" +
+        "<Border x:Name='Under' Height='3' Margin='12,0,12,-1' CornerRadius='1.5' VerticalAlignment='Bottom' Visibility='Hidden' Background='{DynamicResource Brush.Accent}'/></Grid>" +
+        "<ControlTemplate.Triggers><Trigger Property='IsChecked' Value='True'><Setter TargetName='Under' Property='Visibility' Value='Visible'/></Trigger>" +
+        "<Trigger Property='IsKeyboardFocused' Value='True'><Setter TargetName='Ring' Property='BorderBrush' Value='{DynamicResource Brush.Accent}'/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>" +
+        "<Style.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter Property='Foreground' Value='{DynamicResource Brush.Text}'/></Trigger>" +
+        "<Trigger Property='IsChecked' Value='True'><Setter Property='Foreground' Value='{DynamicResource Brush.Accent}'/></Trigger></Style.Triggers></Style>");
 
     private Border Pill(UIElement child) => new()
     {
-        Height = 44, CornerRadius = new CornerRadius(22), Padding = new Thickness(16, 0, 16, 0), Margin = new Thickness(8, 0, 0, 0),
-        BorderBrush = Line, BorderThickness = new Thickness(1), Background = ThemeManager.Resolve("Brush.Panel", Color.FromRgb(0x0c, 0x18, 0x23)), Child = child,
+        Height = 38, MinWidth = 38, CornerRadius = new CornerRadius(19), Padding = new Thickness(10, 0, 10, 0), Margin = new Thickness(10, 0, 0, 0),
+        BorderBrush = Line, BorderThickness = new Thickness(1), Background = Brushes.Transparent, Child = child,
     };
 
     private Border? _pin;
@@ -504,46 +553,29 @@ public sealed class HubWindow : Window
         right.Children.Add(_info); // who plays: the state of the game as a dot, the character and the server
 
         // icons only, the words are the tooltips; after a click the answer stands beside the icons for a moment
-        _updateText = new TextBlock { Text = "", Foreground = Muted, FontSize = 12, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+        _updateText = new TextBlock { Text = "", Foreground = Muted, FontSize = 12.5, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
         right.Children.Add(_updateText);
-        var refresh = new System.Windows.Shapes.Path
+        Border FooterIcon(string symbol, string tip, Action click)
         {
-            Data = Geometry.Parse("M16.5,6.5 A7,7 0 1 0 17,11 M16.5,2 L16.5,6.5 L12,6.5"),
-            Stroke = Muted, StrokeThickness = 1.8, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
-            Width = 16, Height = 16, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Center,
-        };
-        var update = new Border { Padding = new Thickness(10, 3, 10, 3), Margin = new Thickness(0, 0, 4, 0), CornerRadius = new CornerRadius(5), Cursor = Cursors.Hand, Background = Brushes.Transparent, Child = refresh, ToolTip = loc["Hub.Dash.CheckNow"] };
-        update.MouseEnter += (_, _) =>
-        {
-            update.Background = Hover;
-            refresh.Stroke = Light;
-        };
-        update.MouseLeave += (_, _) =>
-        {
-            update.Background = Brushes.Transparent;
-            refresh.Stroke = Muted;
-        };
-        update.MouseLeftButtonUp += (_, _) => FooterUpdateClick();
-        // report a problem or an improvement (a speech bubble): the form that sends it to the community
-        var bubble = new System.Windows.Shapes.Path
-        {
-            Data = Geometry.Parse("M4,4 H20 A2,2 0 0 1 22,6 V15 A2,2 0 0 1 20,17 H11 L6,21 V17 H4 A2,2 0 0 1 2,15 V6 A2,2 0 0 1 4,4 Z"),
-            Stroke = Muted, StrokeThickness = 1.7, StrokeLineJoin = PenLineJoin.Round, Width = 17, Height = 16, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Center,
-        };
-        var feedback = new Border { Padding = new Thickness(10, 3, 10, 3), Margin = new Thickness(0, 0, 4, 0), CornerRadius = new CornerRadius(5), Cursor = Cursors.Hand, Background = Brushes.Transparent, Child = bubble, ToolTip = loc["Main.MenuSettings.Feedback"] };
-        feedback.MouseEnter += (_, _) =>
-        {
-            feedback.Background = Hover;
-            bubble.Stroke = Light;
-        };
-        feedback.MouseLeave += (_, _) =>
-        {
-            feedback.Background = Brushes.Transparent;
-            bubble.Stroke = Muted;
-        };
-        feedback.MouseLeftButtonUp += (_, _) => OpenFeedback?.Invoke();
-        right.Children.Add(feedback);
-        right.Children.Add(update);
+            System.Windows.Shapes.Path icon = HubLook.Icon(symbol, 17, "Brush.TextSubtle");
+            var button = new Border { Padding = new Thickness(11, 4, 11, 4), Margin = new Thickness(4, 0, 0, 0), CornerRadius = new CornerRadius(6), Cursor = Cursors.Hand, Background = Brushes.Transparent, Child = icon, ToolTip = tip };
+            button.MouseEnter += (_, _) =>
+            {
+                button.Background = Hover;
+                icon.Stroke = Light;
+            };
+            button.MouseLeave += (_, _) =>
+            {
+                button.Background = Brushes.Transparent;
+                icon.Stroke = Muted;
+            };
+            button.MouseLeftButtonUp += (_, _) => click();
+            return button;
+        }
+
+        // report a problem or an improvement (a speech bubble): the form that sends it to the community; the round arrow looks for an update
+        right.Children.Add(FooterIcon("chat", loc["Main.MenuSettings.Feedback"], () => OpenFeedback?.Invoke()));
+        right.Children.Add(FooterIcon("reload", loc["Hub.Dash.CheckNow"], FooterUpdateClick));
 
         // two windows over each other, the front one filled: "this one stays in front"
         var back = new System.Windows.Shapes.Rectangle { Width = 13, Height = 10, Stroke = Muted, StrokeThickness = 1.5, RadiusX = 1.5, RadiusY = 1.5, Margin = new Thickness(0, 0, 0, 6), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
@@ -555,7 +587,7 @@ public sealed class HubWindow : Window
         var pinRow = new StackPanel { Orientation = Orientation.Horizontal };
         pinRow.Children.Add(pinIcon);
         pinRow.Children.Add(tick);
-        _pin = new Border { Padding = new Thickness(10, 3, 10, 3), CornerRadius = new CornerRadius(5), Cursor = Cursors.Hand, Background = Brushes.Transparent, Child = pinRow, ToolTip = loc["Hub.Footer.OnTop"] };
+        _pin = new Border { Padding = new Thickness(11, 4, 11, 4), Margin = new Thickness(4, 0, 0, 0), CornerRadius = new CornerRadius(6), Cursor = Cursors.Hand, Background = Brushes.Transparent, Child = pinRow, ToolTip = loc["Hub.Footer.OnTop"] };
         void ShowPin()
         {
             Brush ink = Topmost ? Light : Muted;
@@ -630,7 +662,7 @@ public sealed class HubWindow : Window
     /// <summary>A round button of the header (like the pills beside it) with a drawn icon, a tip and, when something is new, the "New" tag beside the icon.</summary>
     private Border HeaderButton(UIElement icon, string tip, string? newTag, Action click)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         row.Children.Add(icon);
         if (newTag is not null)
         {
@@ -642,9 +674,10 @@ public sealed class HubWindow : Window
         }
 
         Border button = Pill(row);
-        button.Padding = new Thickness(12, 0, 12, 0);
         button.Cursor = Cursors.Hand;
         button.ToolTip = tip;
+        button.MouseEnter += (_, _) => button.Background = Hover;
+        button.MouseLeave += (_, _) => button.Background = Brushes.Transparent;
         button.MouseLeftButtonUp += (_, _) => click();
         return button;
     }
@@ -796,7 +829,7 @@ public sealed class HubWindow : Window
             Width = 10, Height = 10, Fill = new SolidColorBrush(color), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center,
             Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = color, BlurRadius = 8, ShadowDepth = 0, Opacity = 0.9 },
         });
-        _serverLive.Children.Add(new TextBlock { Text = text, FontSize = 12, Foreground = live.State == Announcements.ServerStatusClient.LiveState.Maintenance ? new SolidColorBrush(color) : Light, VerticalAlignment = VerticalAlignment.Center });
+        _serverLive.Children.Add(new TextBlock { Text = text, FontSize = 12.5, Foreground = live.State == Announcements.ServerStatusClient.LiveState.Maintenance ? new SolidColorBrush(color) : Light, VerticalAlignment = VerticalAlignment.Center });
         _serverLive.Visibility = Visibility.Visible;
     }
 
@@ -822,8 +855,7 @@ public sealed class HubWindow : Window
         // the update symbol only while there is an update (in the orange of the theme); the Twitch symbol while drops run or come soon; the announcements always - "New" until clicked
         if (_updateVersion is not null)
         {
-            var arrow = new TextBlock { Text = "\uE896", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 18, VerticalAlignment = VerticalAlignment.Center };
-            arrow.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Accent");
+            System.Windows.Shapes.Path arrow = HubLook.Icon("down", 18, "Brush.Accent");
             Border update = HeaderButton(arrow, loc["Hub.Dash.InstallRestart"] + " – " + _updateVersion, null, InstallUpdate);
             update.SetResourceReference(Border.BorderBrushProperty, "Brush.Accent");
             _right.Children.Add(update);
@@ -845,12 +877,7 @@ public sealed class HubWindow : Window
             _right.Children.Add(drops);
         }
 
-        var horn = new System.Windows.Shapes.Path
-        {
-            Data = Geometry.Parse("M3,9 L3,15 L7,15 L14,20 L14,4 L7,9 Z M17,8 C18.5,9.5 18.5,14.5 17,16 M19.5,5.5 C22.5,8.5 22.5,15.5 19.5,18.5"),
-            Stroke = Light, StrokeThickness = 1.6, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
-            Width = 18, Height = 15, Stretch = Stretch.Uniform, VerticalAlignment = VerticalAlignment.Center,
-        };
+        System.Windows.Shapes.Path horn = HubLook.Icon("sound", 18, "Brush.Text");
         _right.Children.Add(HeaderButton(horn, loc["Hub.Dash.Announcements"], _announcementsNew ? loc["Main.Announcements.New"] : null, () =>
         {
             MarkSeen(drops: false);
@@ -870,12 +897,12 @@ public sealed class HubWindow : Window
             who.Children.Add(new Image { Source = icon, Width = 20, Height = 20, Margin = new Thickness(0, 0, 8, 0) });
         }
 
-        who.Children.Add(new TextBlock { Text = status.CharacterName ?? loc["Hub.NoCharacter"], FontSize = 12, Foreground = Light, VerticalAlignment = VerticalAlignment.Center });
+        who.Children.Add(new TextBlock { Text = status.CharacterName ?? loc["Hub.NoCharacter"], FontSize = 12.5, Foreground = Light, VerticalAlignment = VerticalAlignment.Center });
         _info.Children.Add(who);
         if (status.Server is { Length: > 0 } sv)
         {
             _info.Children.Add(new TextBlock { Text = "·", FontSize = 14, Foreground = Muted, Margin = new Thickness(10, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center });
-            _info.Children.Add(new TextBlock { Text = sv, FontSize = 12, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center });
+            _info.Children.Add(new TextBlock { Text = sv, FontSize = 12.5, Foreground = Muted, VerticalAlignment = VerticalAlignment.Center });
         }
 
         if (!_updating)
@@ -921,7 +948,10 @@ public sealed class HubWindow : Window
     {
         _section = section;
         _menu.Children.Clear();
-        _menu.Margin = _collapsed ? new Thickness(4, 16, 4, 10) : new Thickness(10, 16, 10, 10);
+        _menu.Margin = _collapsed ? new Thickness(10, 14, 10, 10) : MenuMargin;
+        Style look = MenuLook();
+        // a tab with one group needs no heading over it: the tab says the same word already
+        bool headings = section.Groups.Count(g => g.Entries.Length > 0) > 1;
         bool first = true;
         MeterSettings foldSettings = MeterSettings.Load();
         int groupNumber = -1;
@@ -929,26 +959,31 @@ public sealed class HubWindow : Window
         {
             groupNumber++;
             string foldKey = section.Id + "/" + groupNumber;
-            bool folded = !_collapsed && foldSettings.HubFoldedGroups.Contains(foldKey);
+            bool folded = !_collapsed && headings && foldSettings.HubFoldedGroups.Contains(foldKey);
             var members = new List<RadioButton>();
             if (_collapsed)
             {
                 // no heading over the symbols, a thin line between the groups
                 if (!first)
                 {
-                    _menu.Children.Add(new Border { Height = 1, Background = Line, Margin = new Thickness(8, 8, 8, 12) });
+                    _menu.Children.Add(new Border { Height = 1, Background = Line, Margin = new Thickness(6, 8, 6, 11) });
                 }
             }
-            else
+            else if (headings)
             {
-                var arrow = new TextBlock { Text = folded ? "\u25B8" : "\u25BE", Width = 14, Foreground = ThemeManager.Resolve("Brush.TextMuted", Color.FromRgb(0x62, 0x78, 0x8a)), FontSize = 11 };
-                var heading = new StackPanel { Orientation = Orientation.Horizontal, Cursor = Cursors.Hand, Background = Brushes.Transparent, Margin = new Thickness(12, first ? 0 : 22, 0, 8) };
+                System.Windows.Shapes.Path arrow = HubLook.Icon("chevron", 14, "Brush.IconDim", 2);
+                var turn = new RotateTransform(folded ? -90 : 0);
+                arrow.RenderTransformOrigin = new Point(0.5, 0.5);
+                arrow.RenderTransform = turn;
+                TextBlock words = HubLook.Text(group.Title ?? "", "Brush.TextMuted", 12, true);
+                var heading = new DockPanel { Cursor = Cursors.Hand, Background = Brushes.Transparent, Margin = new Thickness(12, first ? 0 : 20, 6, 8) };
+                DockPanel.SetDock(arrow, Dock.Right);
                 heading.Children.Add(arrow);
-                heading.Children.Add(new TextBlock { Text = (group.Title ?? "").ToUpperInvariant(), FontSize = 11, Foreground = ThemeManager.Resolve("Brush.TextMuted", Color.FromRgb(0x62, 0x78, 0x8a)), FontWeight = FontWeights.SemiBold });
+                heading.Children.Add(words);
                 heading.MouseLeftButtonUp += (_, _) =>
                 {
                     folded = !folded;
-                    arrow.Text = folded ? "\u25B8" : "\u25BE";
+                    turn.Angle = folded ? -90 : 0;
                     foreach (RadioButton member in members)
                     {
                         member.Visibility = folded ? Visibility.Collapsed : Visibility.Visible;
@@ -970,7 +1005,7 @@ public sealed class HubWindow : Window
             foreach (Entry entry in group.Entries)
             {
                 Entry e = entry;
-                var item = new RadioButton { GroupName = "HubMenu", Foreground = Muted, Cursor = Cursors.Hand, Tag = e, Template = MenuTemplate(), Padding = _collapsed ? new Thickness(6, 10, 6, 10) : new Thickness(14, 10, 12, 10), Content = MenuContent(section.Id, e, _collapsed), Margin = new Thickness(0, 0, 0, 3) };
+                var item = new RadioButton { GroupName = "HubMenu", Cursor = Cursors.Hand, Tag = e, Style = look, Padding = _collapsed ? new Thickness(0, 10, 0, 10) : new Thickness(e.Sub ? 12 + SubIndent : 12, 10, 10, 10), Content = MenuContent(e, _collapsed), Margin = new Thickness(0, 0, 0, 3) };
                 if (e.Id == "sessions")
                 {
                     item.ToolTip = LocalizationManager.Instance["Hub.Sessions.Tip"];
@@ -1040,60 +1075,59 @@ public sealed class HubWindow : Window
     /// <summary>The form for a problem or an improvement (set by the main window).</summary>
     public Action? OpenFeedback { get; set; }
 
-    /// <summary>A symbol before the name of a tool in the menu (the Tools tab), in the colour of the text, so it also turns accent when the entry is chosen.</summary>
+    /// <summary>The symbol before each name in the menu (see <see cref="HubLook.Icon"/>).</summary>
     private static readonly Dictionary<string, string> MenuSymbols = new()
     {
-        ["client.general"] = "\u2699", ["client.meter"] = "\u2694", ["client.install"] = "\u2B06", ["client.hotkeys"] = "\u2328", ["client.updates"] = "\u2318",
-        ["loot"] = "\u25C6", ["craft"] = "\u2692", ["petmap"] = "\u2316", ["timetable"] = "\u25F7", ["boss"] = "\u265C",
-        ["combat"] = "\u265B", ["combat.pvp"] = "\u2694", ["assist"] = "\u2726", ["stream"] = "\u25C9", ["network"] = "\u21C5", ["theme"] = "\u270E",
-        // the pages of the other tabs: Dashboard, Combat & Analysis, Character
-        ["overview"] = "\u2302", ["fights"] = "\u2694", ["best"] = "\u2605", ["updates"] = "\u2B06", ["news"] = "\u2709",
-        ["live"] = "\u26A1", ["sessions"] = "\u25A4", ["compare"] = "\u21C4", ["replay"] = "\u25B6", ["dummy"] = "\u25CE",
-        ["profile"] = "\u263A", ["wallet"] = "\u2605", ["gearcalc"] = "\u2692", ["bestfights"] = "\u265B", ["skills"] = "\u2737", ["arcana"] = "\u2740", ["board"] = "\u2B22", ["species"] = "\u273F", ["stats"] = "\u2211",
-        ["checklist"] = "\u2611", ["weekpoints"] = "\u25D4", ["attributes"] = "\u2630", ["statcalc"] = "\u2295", ["designer"] = "\u25A3",
+        ["overview"] = "home", ["fights"] = "swords", ["best"] = "star", ["updates"] = "up", ["news"] = "mail", ["designer"] = "frame",
+        ["live"] = "bolt", ["sessions"] = "sheet", ["compare"] = "compare", ["replay"] = "play", ["dummy"] = "target",
+        ["profile"] = "face", ["wallet"] = "coin", ["gearcalc"] = "hammer", ["bestfights"] = "crown", ["stats"] = "sigma",
+        ["checklist"] = "todo", ["weekpoints"] = "clock", ["attributes"] = "sliders", ["statcalc"] = "calc",
+        ["client.general"] = "gear", ["client.meter"] = "bolt", ["client.install"] = "down", ["client.hotkeys"] = "keys", ["client.updates"] = "reload", ["theme"] = "brush",
+        ["loot"] = "gem", ["craft"] = "hammer", ["petmap"] = "pin", ["timetable"] = "calendar", ["boss"] = "flag",
+        ["combat"] = "shield", ["combat.pvp"] = "swords", ["assist"] = "spark", ["stream"] = "radio", ["network"] = "traffic",
     };
 
-    private static object MenuContent(string sectionId, Entry entry, bool iconsOnly = false)
+    private static UIElement MenuContent(Entry entry, bool iconsOnly)
     {
-        string text = entry.Title + (entry.Kind == "own" ? "  ↗" : "");
-        if (!MenuSymbols.TryGetValue(entry.Id, out string? symbol))
+        System.Windows.Shapes.Path symbol = HubLook.Icon(MenuSymbols.GetValueOrDefault(entry.Id, "dots"), iconsOnly ? 20 : 18);
+        symbol.Style = MenuSymbolLook();
+        symbol.ClearValue(System.Windows.Shapes.Shape.StrokeProperty); // the look decides: the colour of the words, the accent for the chosen entry
+        if (iconsOnly)
         {
-            return iconsOnly ? new TextBlock { Text = entry.Title.Length > 0 ? entry.Title[..1].ToUpperInvariant() : "·", FontSize = 16, FontWeight = FontWeights.SemiBold, Width = 28, TextAlignment = TextAlignment.Center } : text;
+            return symbol;
         }
 
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
-        row.Children.Add(new TextBlock { Text = symbol, FontFamily = new FontFamily("Segoe UI Symbol"), FontSize = 18, Width = 28, TextAlignment = TextAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, iconsOnly ? 0 : 8, 0) });
-        if (!iconsOnly)
-        {
-            row.Children.Add(new TextBlock { Text = text, FontSize = 14.5, VerticalAlignment = VerticalAlignment.Center });
-        }
-
+        var row = new DockPanel();
+        symbol.Margin = new Thickness(0, 0, 12, 0);
+        DockPanel.SetDock(symbol, Dock.Left);
+        row.Children.Add(symbol);
+        row.Children.Add(new TextBlock { Text = entry.Title + (entry.Kind == "own" ? "  ↗" : ""), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
         return row;
     }
 
-    private static ControlTemplate MenuTemplate()
+    private static Style MenuSymbolLook()
     {
-        var border = new FrameworkElementFactory(typeof(Border));
-        border.Name = "Bd";
-        border.SetValue(Border.CornerRadiusProperty, new CornerRadius(8));
-        border.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Control.PaddingProperty));
-        border.SetValue(Border.BorderThicknessProperty, new Thickness(2, 0, 0, 0));
-        border.SetValue(Border.BorderBrushProperty, Brushes.Transparent);
-        border.SetValue(Border.BackgroundProperty, Brushes.Transparent);
-        var content = new FrameworkElementFactory(typeof(ContentPresenter));
-        content.SetValue(TextElement.FontSizeProperty, 14.5);
-        border.AppendChild(content);
-        var template = new ControlTemplate(typeof(RadioButton)) { VisualTree = border };
-        var hover = new Trigger { Property = UIElement.IsMouseOverProperty, Value = true };
-        hover.Setters.Add(new Setter(Border.BackgroundProperty, Hover, "Bd"));
-        template.Triggers.Add(hover);
-        var on = new Trigger { Property = System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, Value = true };
-        on.Setters.Add(new Setter(Border.BackgroundProperty, Selected, "Bd"));
-        on.Setters.Add(new Setter(Border.BorderBrushProperty, Accent, "Bd"));
-        on.Setters.Add(new Setter(TextElement.ForegroundProperty, Accent));
-        template.Triggers.Add(on);
-        return template;
+        var style = new Style(typeof(System.Windows.Shapes.Path));
+        style.Setters.Add(new Setter(System.Windows.Shapes.Shape.StrokeProperty, HubLook.FollowText()));
+        var chosen = new DataTrigger { Binding = new System.Windows.Data.Binding(nameof(RadioButton.IsChecked)) { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.FindAncestor, typeof(RadioButton), 1) }, Value = true };
+        chosen.Setters.Add(new Setter(System.Windows.Shapes.Shape.StrokeProperty, new DynamicResourceExtension("Brush.Accent")));
+        style.Triggers.Add(chosen);
+        return style;
     }
+
+    /// <summary>The look of an entry of the menu: a quiet line; under the mouse and chosen it stands on a field, chosen in the full text colour.</summary>
+    private static Style MenuLook() => (Style)System.Windows.Markup.XamlReader.Parse(
+        "<Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='RadioButton'>" +
+        "<Setter Property='Foreground' Value='{DynamicResource Brush.TextSubtle}'/><Setter Property='FontSize' Value='14'/><Setter Property='FocusVisualStyle' Value='{x:Null}'/>" +
+        "<Setter Property='Template'><Setter.Value><ControlTemplate TargetType='RadioButton'><Grid Background='Transparent'>" +
+        "<Border x:Name='Field' CornerRadius='8' Background='{DynamicResource Brush.Control}' Opacity='0'/>" +
+        "<Border x:Name='Ring' CornerRadius='8' BorderThickness='1.5' BorderBrush='Transparent'/>" +
+        "<ContentPresenter Margin='{TemplateBinding Padding}' VerticalAlignment='Center'/></Grid>" +
+        "<ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='Field' Property='Opacity' Value='0.6'/></Trigger>" +
+        "<Trigger Property='IsChecked' Value='True'><Setter TargetName='Field' Property='Opacity' Value='1'/></Trigger>" +
+        "<Trigger Property='IsKeyboardFocused' Value='True'><Setter TargetName='Ring' Property='BorderBrush' Value='{DynamicResource Brush.Accent}'/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>" +
+        "<Style.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter Property='Foreground' Value='{DynamicResource Brush.Text}'/></Trigger>" +
+        "<Trigger Property='IsChecked' Value='True'><Setter Property='Foreground' Value='{DynamicResource Brush.Text}'/><Setter Property='FontWeight' Value='SemiBold'/></Trigger></Style.Triggers></Style>");
 
     /// <summary>The page of a tool under two tabs: the page itself, and its settings (built when the tab is first chosen; they end with the page).</summary>
     private RadioButton? _toolSettingsTab;
@@ -1178,9 +1212,7 @@ public sealed class HubWindow : Window
     private UIElement MeterPageView()
     {
         LocalizationManager loc = LocalizationManager.Instance;
-        var popout = new TextBlock { Text = "\u29C9", Cursor = Cursors.Hand, FontSize = 16, Margin = new Thickness(0, 0, 4, 0), ToolTip = loc["Hub.Dash.Popout"], HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
-        popout.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Accent");
-        popout.MouseLeftButtonUp += (_, _) => WidgetPopoutWindow.Show("meter", Sources());
+        Border popout = HubLook.HeadIcon("pop", loc["Hub.Dash.Popout"], () => WidgetPopoutWindow.Show("meter", Sources()), size: 17);
         var head = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
         var title = new TextBlock { Text = loc["Settings.Nav.Meter"], FontSize = 18, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
         title.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
@@ -1209,6 +1241,12 @@ public sealed class HubWindow : Window
     }
 
     private void ShowEntry(Entry entry)
+    {
+        FillPage(entry);
+        ShowPageTools();
+    }
+
+    private void FillPage(Entry entry)
     {
         _entry = entry;
         PageChanged?.Invoke();

@@ -106,7 +106,7 @@ public sealed class PlayerRow : INotifyPropertyChanged
     public string ClassName
     {
         get => _className;
-        set { if (_className == value) { return; } _className = value; OnPropertyChanged(); OnPropertyChanged(nameof(ClassBrush)); OnPropertyChanged(nameof(ClassIcon)); }
+        set { if (_className == value) { return; } _className = value; OnPropertyChanged(); RefreshClassBrush(); OnPropertyChanged(nameof(ClassIcon)); }
     }
 
     /// <summary>The class's picture (assets/classes/icons), null when the class is unknown; for the lists of the new interface (the meter window binds the converter itself).</summary>
@@ -311,8 +311,18 @@ public sealed class PlayerRow : INotifyPropertyChanged
     /// <summary>The class colour, translucent, for that bar. Same colours as the website's meter.</summary>
     public System.Windows.Media.Brush ClassBrush => ClassBrushes.For(ClassName);
 
-    /// <summary>The bar colour setting changed: bind the bar to the new brush.</summary>
-    public void RefreshClassBrush() => OnPropertyChanged(nameof(ClassBrush));
+    /// <summary>The bar of the main window's rows and the thin line at its end.</summary>
+    public System.Windows.Media.Brush ClassFill => ClassBrushes.Fill(ClassName);
+
+    public System.Windows.Media.Brush ClassEdge => ClassBrushes.Solid(ClassName);
+
+    /// <summary>The class or the bar colour setting changed: bind the bars to the new brushes.</summary>
+    public void RefreshClassBrush()
+    {
+        OnPropertyChanged(nameof(ClassBrush));
+        OnPropertyChanged(nameof(ClassFill));
+        OnPropertyChanged(nameof(ClassEdge));
+    }
 
     public string RankDisplay => Rank > 0 ? Rank.ToString() : "";
 

@@ -205,6 +205,37 @@ public static class Aion2Artwork
         return _bossThumbs.TryGetValue(npcId, out string? name) && Existing(AssetStore.Path("aion2", "bosses", "thumbs", name)) is { } path ? path : null;
     }
 
+    private static Dictionary<string, string>? _bossCards;
+
+    /// <summary>The large picture of a boss by its name in any language (a recorded fight knows its boss by name only); built by Tools/aion2-icons/build_boss_thumbs.py, null when there is none.</summary>
+    public static string? BossCardPath(string boss)
+    {
+        if (_bossCards is null)
+        {
+            var map = new Dictionary<string, string>(StringComparer.Ordinal);
+            try
+            {
+                string index = AssetStore.Path("aion2", "bosses", "cards", "index.json");
+                if (File.Exists(index))
+                {
+                    using var doc = JsonDocument.Parse(File.ReadAllText(index));
+                    foreach (var entry in doc.RootElement.GetProperty("cards").EnumerateObject())
+                    {
+                        map[entry.Name] = entry.Value.GetString() ?? "";
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is IOException or JsonException or KeyNotFoundException)
+            {
+                // no pictures: the widget goes without one
+            }
+
+            _bossCards = map;
+        }
+
+        return _bossCards.TryGetValue(boss, out string? name) ? Existing(AssetStore.Path("aion2", "bosses", "cards", name)) : null;
+    }
+
     public static string? ClassEmblemPath(string className) =>
         ClassFiles.TryGetValue(className, out string? file) && Existing(AssetStore.Path("aion2", "classes", file + ".png")) is { } path ? path : null;
 

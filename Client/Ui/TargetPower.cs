@@ -67,9 +67,15 @@ public static class TargetPowerView
         return brush;
     }
 
-    /// <summary>The widget's body: one line, name - class - power - the gap in percent, in the middle of the widget (its window is wider than the line). Nothing marked: a hint on the dashboard.</summary>
-    public static UIElement Body(TargetPowerData? data, LocalizationManager loc)
+    /// <summary>The widget's body: one line, name - class - power - the gap in percent, in the middle of the widget (its window is wider than the line). Nothing marked: a hint on the dashboard.
+    /// With <paramref name="card"/> (the main window) the class symbol, the name and the power stand large beside each other.</summary>
+    public static UIElement Body(TargetPowerData? data, LocalizationManager loc, bool card = false)
     {
+        if (card)
+        {
+            return CardBody(data, loc);
+        }
+
         var line = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         TextBlock Text(string text, double size, FontWeight weight, Brush? brush, string? resource, double left)
         {
@@ -106,5 +112,46 @@ public static class TargetPowerView
         }
 
         return line;
+    }
+    private static UIElement CardBody(TargetPowerData? data, LocalizationManager loc)
+    {
+        if (data is null)
+        {
+            TextBlock hint = HubLook.Text(loc["TargetPower.Hint"], "Brush.TextMuted");
+            hint.TextWrapping = TextWrapping.Wrap;
+            hint.TextAlignment = TextAlignment.Center;
+            hint.MaxWidth = 320;
+            return hint;
+        }
+
+        var who = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 22, 0) };
+        TextBlock name = HubLook.Text(data.Name, "Brush.Text", 16, true);
+        name.MaxWidth = 180;
+        who.Children.Add(name);
+        if (data.ClassName is not null)
+        {
+            who.Children.Add(HubLook.Text(ClassCatalog.DisplayName(data.ClassName, loc.Language), "Brush.TextMuted", 12.5));
+        }
+
+        // green: weaker than the local player, red: stronger, gold: about the same
+        string tone = data.Ratio is null ? "Brush.Text" : Side(data.Ratio) is > 0 ? "Brush.Danger" : Side(data.Ratio) < 0 ? "Brush.Heal" : "Brush.Accent";
+        var power = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        power.Children.Add(HubLook.Number(data.Power > 0 ? data.Power.ToString("N0", CultureInfo.CurrentCulture) : "…", 28, tone));
+        if (data.Ratio is double ratio)
+        {
+            power.Children.Add(HubLook.Text((ratio >= 1 ? "+" : "−") + Math.Abs((ratio - 1) * 100).ToString("0", CultureInfo.CurrentCulture) + " %", tone, 12.5, true));
+        }
+
+        var line = new StackPanel { Orientation = Orientation.Horizontal };
+        if (data.ClassName is not null && new ClassIconConverter().Convert(data.ClassName, typeof(ImageSource), null, CultureInfo.CurrentCulture) is ImageSource icon)
+        {
+            var emblem = new Image { Source = icon, Width = 36, Height = 36, VerticalAlignment = VerticalAlignment.Center };
+            RenderOptions.SetBitmapScalingMode(emblem, BitmapScalingMode.HighQuality);
+            line.Children.Add(emblem);
+        }
+
+        line.Children.Add(who);
+        line.Children.Add(power);
+        return new Viewbox { Child = line, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
     }
 }

@@ -27,16 +27,10 @@ public static class HubDashboard
     {
         if (page is not ("fights" or "best" or "updates" or "news" or "stats"))
         {
-            var board = new DashboardBoard(src);
-            if (Environment.GetEnvironmentVariable("AIONDPS_DASHMOCK") == "1")
-            {
-                return new ToolPage { Content = board.WithSheetOpen(), Cleanup = board.Stop };
-            }
-
-            return new ToolPage { Content = board, Cleanup = board.Stop };
+            return new DashboardBoard(src).Page(withSheet: Environment.GetEnvironmentVariable("AIONDPS_DASHMOCK") == "1");
         }
 
-        var wrap = new WrapPanel { Margin = new Thickness(8, 8, 8, 20) };
+        var wrap = new WrapPanel { Margin = new Thickness(9, 9, 9, 20) };
         var timer = new SharedTimer { Interval = TimeSpan.FromSeconds(page is "updates" or "news" ? 5 : 1) };
         bool built = false;
         void Refresh()
@@ -69,22 +63,23 @@ public static class HubDashboard
 
     // ───────────────────────────── overview ─────────────────────────────
 
-    /// <summary>The widgets of the overview: id, title key, the page the arrow leads to (null: none), what it shows and its first size.</summary>
-    internal sealed record Widget(string Id, string TitleKey, string? Opens, double W, double H, bool Static);
+    /// <summary>The widgets of the overview: id, title key, the page the arrow leads to (null: none), its first size as an overlay or a window, whether it is built only once, and its
+    /// first size on a dashboard (0: the same).</summary>
+    internal sealed record Widget(string Id, string TitleKey, string? Opens, double W, double H, bool Static, double BoardW = 0, double BoardH = 0);
 
     internal static readonly Widget[] Widgets =
     {
-        new("meter", "Hub.LiveMeter", null, 390, 220, true),
-        new("todo", "Hub.Dash.TodoTitle", "checklist", 420, 260, false),
-        new("checkall", "Hub.Dash.CheckAll", null, 820, 400, false),
-        new("soon", "Hub.Dash.Soon", "timetable", 520, 290, false),
-        new("bosses", "Settings.Nav.Boss", "boss", 520, 250, false),
-        new("figures", "Hub.Dash.Figures", null, 420, 210, false),
-        new("last", "Hub.Dash.Last", "sessions", 520, 260, false),
+        new("meter", "Hub.LiveMeter", null, 390, 220, true, 552, 472),
+        new("todo", "Hub.Dash.TodoTitle", "checklist", 420, 260, false, 340, 360),
+        new("checkall", "Hub.Dash.CheckAll", null, 820, 400, false, 1260, 466),
+        new("soon", "Hub.Dash.Soon", "timetable", 520, 290, false, 376, 300),
+        new("bosses", "Settings.Nav.Boss", "boss", 520, 250, false, 520, 300),
+        new("figures", "Hub.Dash.Figures", null, 420, 210, false, 376, 232),
+        new("last", "Hub.Dash.Last", "sessions", 520, 260, false, 340, 472),
         new("update", "Hub.Dash.Update", null, 420, 190, true),
         new("announcements", "Hub.Dash.Announcements", null, 420, 170, true),
         new("drops", "Hub.Dash.Drops", null, 420, 170, true),
-        new("targetpower", "Hub.Dash.TargetPower", null, 380, 64, false),
+        new("targetpower", "Hub.Dash.TargetPower", null, 380, 64, false, 376, 130),
         new("ludraguide", "Settings.Combat.LudraGuide", null, 380, 150, false),
         new("farmmap", "Settings.FarmMap.Title", null, 560, 460, false),
         new("farmlegend", "Settings.FarmMap.LegendTitle", null, 380, 460, false),
@@ -140,7 +135,7 @@ public static class HubDashboard
                     MeterForOverlay = false;
                 }
 
-            case "targetpower": return TargetPowerView.Body(TargetPowerView.Provider?.Invoke(), loc);
+            case "targetpower": return TargetPowerView.Body(TargetPowerView.Provider?.Invoke(), loc, card: !overlay);
             case "ludraguide": return LudraGuideView.Body(LudraGuideView.Provider?.Invoke() ?? Array.Empty<GuideEntry>(), loc, FarmMapView.ForOverlay && (OverlayDesigner.Active || !MeterSettings.Load().WidgetOverlaysLocked));
             case "debuffself": return DebuffSelfView.Body(DebuffSelfView.Provider?.Invoke() ?? Array.Empty<DebuffSelfRow>(), loc, FarmMapView.ForOverlay && (OverlayDesigner.Active || !MeterSettings.Load().WidgetOverlaysLocked));
             case "debuffspread": return DebuffSpreadView.Body(DebuffSpreadView.Provider?.Invoke() ?? Array.Empty<DebuffSpreadRow>(), loc, FarmMapView.ForOverlay && (OverlayDesigner.Active || !MeterSettings.Load().WidgetOverlaysLocked));
@@ -148,7 +143,7 @@ public static class HubDashboard
             case ClockView.LocalId or ClockView.ServerId: return ClockView.Body(id, loc);
             case "farmmap": return FarmMapView.Body();
             case "farmlegend": return FarmMapView.LegendBody();
-            case "todo": return Todo(loc, src.OpenTool);
+            case "todo": return Todo(loc, src.OpenTool, overlay);
             case "checkall": return ChecklistOverview.Build(overlay);
             case "soon":
             {
@@ -157,30 +152,7 @@ public static class HubDashboard
             }
 
             case "bosses": return Bosses(now, loc);
-            case "figures":
-            {
-                var sessions = FightHistory.All(src.Sessions());
-                var attempts = sessions.SelectMany(s => s.Attempts).ToList();
-                var total = TimeSpan.FromSeconds(sessions.Sum(s => (s.End - s.Start).TotalSeconds));
-                var bestDps = attempts.Where(a => a.Duration.TotalSeconds >= 10).Select(a => (double?)(a.Counted / a.Duration.TotalSeconds)).DefaultIfEmpty(null).Max();
-                var figures = new StackPanel();
-                if (sessions.Count == 0)
-                {
-                    figures.Children.Add(MockTag());
-                    figures.Children.Add(Line(loc["Hub.Dash.Recording"], WorldBossText.Duration(TimeSpan.FromMinutes(72.5))));
-                    figures.Children.Add(Line(loc["Hub.Dash.Sessions"], "4"));
-                    figures.Children.Add(Line(loc["Hub.Dash.BossFights"], "3"));
-                    figures.Children.Add(Line(loc["Hub.Dash.BestDps"], 220478.ToString("N0")));
-                    return figures;
-                }
-
-                figures.Children.Add(Line(loc["Hub.Dash.Recording"], WorldBossText.Duration(total)));
-                figures.Children.Add(Line(loc["Hub.Dash.Sessions"], sessions.Count.ToString()));
-                figures.Children.Add(Line(loc["Hub.Dash.BossFights"], attempts.Count.ToString()));
-                figures.Children.Add(Line(loc["Hub.Dash.BestDps"], bestDps is double d ? d.ToString("N0") : "–"));
-                return figures;
-            }
-
+            case "figures": return Figures(FightHistory.All(src.Sessions()), loc);
             case "last": return LastFight(FightHistory.All(src.Sessions()).SelectMany(s => s.Attempts).ToList(), loc);
             case "update": return UpdateBody(src, loc);
             case "announcements":
@@ -206,118 +178,204 @@ public static class HubDashboard
         return tag;
     }
 
-    /// <summary>The checklist widget: the elements of the checklist that the player switched on there (the small switch in front of each element); by default the Odyle energy and the four entry counters.</summary>
-    private static UIElement Todo(LocalizationManager loc, Action<string> openTool)
+    /// <summary>The character the checklist widget is about: the one in the game, else the one the checklist saw last (its counters are kept on disk).</summary>
+    private static TicketCharacter? ShownCharacter()
     {
-        var stack = new StackPanel();
-        TicketCharacter? me = null;
         try
         {
-            // the character in the game, else the one the checklist saw last (its counters are kept on disk)
             var known = Aion2Tickets.Snapshot();
-            me = known.FirstOrDefault(c => string.Equals(c.Name, Aion2Tickets.CurrentName, StringComparison.OrdinalIgnoreCase)) ?? known.OrderByDescending(c => c.SavedAt).FirstOrDefault() ?? GameLog.LastKnownCharacter();
+            return known.FirstOrDefault(c => string.Equals(c.Name, Aion2Tickets.CurrentName, StringComparison.OrdinalIgnoreCase)) ?? known.OrderByDescending(c => c.SavedAt).FirstOrDefault() ?? GameLog.LastKnownCharacter();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            // the checklist reads what the game sent; with nothing sent the card stays empty
+            return null; // the checklist reads what the game sent; with nothing sent the card shows a sample
         }
+    }
 
+    /// <summary>What stands behind the title of a widget: the checklist says whose it is.</summary>
+    internal static string? SubtitleOf(string id) => id == "todo" ? ShownCharacter()?.Name : null;
+
+    /// <summary>One line of the checklist widget: "used / maximum" with the extra tickets behind it, how much is used (null: a line without a bar), whether something is left.
+    /// The Odyle energy brings its three parts instead: the energy now, the part already charged, the part in items.</summary>
+    private sealed record TodoLine(string Label, string Text, int Extra, double? Share, bool Open, (int Count, int Bonus, int? Items)? Odyle = null);
+
+    /// <summary>The lines of the checklist widget: the elements of the checklist that the player switched on there (the small switch in front of each element); by default the Odyle energy and the four entry counters.</summary>
+    private static (List<TodoLine> Lines, bool Sample) TodoLines(LocalizationManager loc)
+    {
+        var lines = new List<TodoLine>();
+        TicketCharacter? me = ShownCharacter();
         TicketDef? ode = Aion2Tickets.Find(Aion2Tickets.OdyleId);
-        bool mock = me is null;
         // the cap is the member's one while the membership runs (Odyle energy 840, else 560), as the checklist counts it; with no word on the membership it counts as running
         bool premium = me is null || Aion2Tickets.HasPremium(me, DateTime.UtcNow) != false;
+        int Cap(TicketDef def) => premium && def.SubscribeMax > def.Max ? def.SubscribeMax : def.Max;
         string language = loc.Language;
-        int shown = 0;
-        if (mock)
+        TodoLine Energy(TicketDef def, int count, int bonus, int? items) => new(def.ShortIn(language), "", 0, Cap(def) > 0 ? (double)count / Cap(def) : 0, true, (count, bonus, items));
+        if (me is null)
         {
-            stack.Children.Add(MockTag());
             if (ode is not null)
             {
-                int odeCap = premium && ode.SubscribeMax > ode.Max ? ode.SubscribeMax : ode.Max;
-                stack.Children.Add(Line(ode.ShortIn(language), OdyleSummary(Math.Max(1, odeCap * 6 / 10), Math.Max(1, odeCap / 10), Math.Max(1, odeCap / 5), 13)));
-                shown++;
+                lines.Add(Energy(ode, Math.Max(1, Cap(ode) * 6 / 10), Math.Max(1, Cap(ode) / 10), Math.Max(1, Cap(ode) / 5)));
             }
 
-            int[] sample = { 3, 2, 5, 1 };
-            int n = 0;
-            foreach (int id in new[] { 1, 4, 8, 101 })
+            foreach ((int id, int used) in new[] { (1, 3), (4, 2), (8, 5), (101, 1) })
             {
                 if (Aion2Tickets.Find(id) is { } def)
                 {
-                    stack.Children.Add(Line(def.ShortIn(language), $"{sample[n++]} / {(premium && def.SubscribeMax > def.Max ? def.SubscribeMax : def.Max)}", false, "Brush.Accent"));
-                    shown++;
+                    lines.Add(new TodoLine(def.ShortIn(language), $"{used} / {Cap(def)}", 0, (double)used / Math.Max(1, Cap(def)), used < Cap(def)));
                 }
             }
+
+            return (lines, true);
         }
-        else
+
+        DateTime now = DateTime.Now;
+        if (ode is not null && ChecklistRows.IsPicked("odyle") && me.Tickets.TryGetValue(ode.Id, out TicketValue o))
         {
-            DateTime now = DateTime.Now;
-            DateTime seenAt = me!.SavedAt.ToLocalTime();
-            if (ode is not null && ChecklistRows.IsPicked("odyle") && me.Tickets.TryGetValue(ode.Id, out TicketValue o))
-            {
-                int odeCap = premium && ode.SubscribeMax > ode.Max ? ode.SubscribeMax : ode.Max;
-                // the items count only for the character in the game (the item lists are its own)
-                int? items = string.Equals(me.Name, Aion2Tickets.CurrentName, StringComparison.OrdinalIgnoreCase) ? Aion2.Aion2Stock.OdyleItemEnergy() : null;
-                stack.Children.Add(Line(ode.ShortIn(language), OdyleSummary(o.Count, o.Bonus, items, 13)));
-                var bar = new ProgressBar { Height = 8, Maximum = 100, Value = odeCap > 0 ? Math.Min(100.0, o.Count * 100.0 / odeCap) : 0, BorderThickness = new Thickness(0), Margin = new Thickness(0, 2, 0, 8) };
-                bar.SetResourceReference(Control.ForegroundProperty, "Brush.Accent");
-                bar.SetResourceReference(Control.BackgroundProperty, "Brush.Control");
-                stack.Children.Add(bar);
-                shown++;
-            }
-
-            foreach (ChecklistRow r in ChecklistRows.Build(me, seenAt, now, premium, language).Where(r => ChecklistRows.IsPicked(r.Key)))
-            {
-                // used / maximum, the extra tickets in brackets behind it (the same reading as in the checklist)
-                bool open = r.State == ChecklistState.Open;
-                string text = (r.Estimated ? "~" : "") + r.Used + " / " + r.Cap + (r.Extra > 0 ? $" (+{r.Extra})" : "");
-                stack.Children.Add(Line(r.Label, text, false, open ? "Brush.Accent" : "Brush.TextMuted"));
-                shown++;
-            }
-
-            // membership, pet auto-loot, access times and the Daeva passes
-            foreach ((string key, string label, string text, bool open) in TimeRows(me, now, loc))
-            {
-                if (ChecklistRows.IsPicked(key))
-                {
-                    stack.Children.Add(Line(label, text, false, open ? "Brush.Accent" : "Brush.TextMuted"));
-                    shown++;
-                }
-            }
+            // the items count only for the character in the game (the item lists are its own)
+            lines.Add(Energy(ode, o.Count, o.Bonus, string.Equals(me.Name, Aion2Tickets.CurrentName, StringComparison.OrdinalIgnoreCase) ? Aion2.Aion2Stock.OdyleItemEnergy() : null));
         }
 
-        if (shown == 0)
+        foreach (ChecklistRow r in ChecklistRows.Build(me, me.SavedAt.ToLocalTime(), now, premium, language).Where(r => ChecklistRows.IsPicked(r.Key)))
         {
-            stack.Children.Add(Text(loc["Hub.Dash.TodoNone"], false, "Brush.TextMuted"));
+            lines.Add(new TodoLine(r.Label, (r.Estimated ? "~" : "") + r.Used + " / " + r.Cap, r.Extra, r.Cap > 0 ? (double)r.Used / r.Cap : null, r.State == ChecklistState.Open));
         }
 
-        var link = new TextBlock { Text = loc["Hub.Dash.ToChecklist"], Cursor = System.Windows.Input.Cursors.Hand, Margin = new Thickness(0, 8, 0, 0) };
-        link.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Accent");
-        link.MouseLeftButtonUp += (_, _) => openTool("checklist");
-        stack.Children.Add(link);
+        // membership, pet auto-loot, access times and the Daeva passes
+        lines.AddRange(TimeRows(me, now, loc).Where(t => ChecklistRows.IsPicked(t.Key)).Select(t => new TodoLine(t.Label, t.Text, 0, t.Share, t.Open)));
+        return (lines, false);
+    }
+
+    /// <summary>The checklist widget. On the dashboard every line has a bar; over the game (<paramref name="overlay"/>) the lines are dense.</summary>
+    private static UIElement Todo(LocalizationManager loc, Action<string> openTool, bool overlay)
+    {
+        (List<TodoLine> lines, bool sample) = TodoLines(loc);
+        var rows = new StackPanel();
+        if (sample)
+        {
+            rows.Children.Add(MockTag());
+        }
+
+        foreach (TodoLine line in lines)
+        {
+            rows.Children.Add(overlay ? OverlayTodoRow(line, !sample) : TodoRow(line));
+        }
+
+        if (lines.Count == 0)
+        {
+            rows.Children.Add(Text(loc["Hub.Dash.TodoNone"], false, "Brush.TextMuted"));
+        }
+
+        if (overlay)
+        {
+            var words = new TextBlock { Text = loc["Hub.Dash.ToChecklist"], Cursor = System.Windows.Input.Cursors.Hand, Margin = new Thickness(0, 8, 0, 0) };
+            words.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Accent");
+            words.MouseLeftButtonUp += (_, _) => openTool("checklist");
+            rows.Children.Add(words);
+            return rows;
+        }
+
+        TextBlock link = HubLook.Link(loc["Hub.Dash.ToChecklist"], () => openTool("checklist"));
+        link.Margin = new Thickness(0, 8, 0, 0);
+        // the way to the checklist stands at the bottom of the card, or behind the last line of a list that scrolls
+        var body = new DockPanel();
+        DockPanel.SetDock(link, Dock.Bottom);
+        link.VerticalAlignment = VerticalAlignment.Bottom;
+        body.Children.Add(link);
+        body.Children.Add(rows);
+        return new QuietScroll(body);
+    }
+
+    private static Grid TodoRow(TodoLine line)
+    {
+        TextBlock value = HubLook.Text(line.Odyle is { } parts ? Digits(parts.Count) : line.Text, line.Open ? "Brush.Text" : "Brush.TextMuted");
+        value.FontWeight = FontWeights.Bold;
+        void Extra(int? amount, System.Windows.Media.Brush? brush)
+        {
+            if (amount is not > 0)
+            {
+                return;
+            }
+
+            var run = new System.Windows.Documents.Run(" +" + Digits(amount.Value)) { FontWeight = FontWeights.SemiBold };
+            if (brush is not null)
+            {
+                run.Foreground = brush;
+            }
+            else
+            {
+                run.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "Brush.Accent");
+            }
+
+            value.Inlines.Add(run);
+        }
+
+        Extra(line.Odyle?.Bonus, new System.Windows.Media.SolidColorBrush(ThemeManager.Readable(((System.Windows.Media.SolidColorBrush)OdyleStonesBrush).Color)));
+        Extra(line.Odyle?.Items, null);
+        Extra(line.Extra, null);
+        var stack = new StackPanel { Margin = new Thickness(0, 5, 0, 5) };
+        stack.Children.Add(HubLook.Row(HubLook.Text(line.Label, line.Open ? "Brush.TextSubtle" : "Brush.TextMuted"), value, 0, false));
+        if (line.Share is double share)
+        {
+            Grid bar = HubLook.Bar(share, line.Open ? "Brush.Accent" : "Brush.Heal");
+            bar.Margin = new Thickness(0, 5, 0, 0);
+            stack.Children.Add(bar);
+        }
+
+        var row = new Grid();
+        row.Children.Add(HubLook.RowLine());
+        row.Children.Add(stack);
+        return row;
+    }
+
+    private static UIElement OverlayTodoRow(TodoLine line, bool withBar)
+    {
+        if (line.Odyle is not { } parts)
+        {
+            return OverlayLine(line.Label, Text(line.Text + (line.Extra > 0 ? $" (+{line.Extra})" : ""), true, line.Open ? "Brush.Accent" : "Brush.TextMuted"));
+        }
+
+        var stack = new StackPanel();
+        stack.Children.Add(OverlayLine(line.Label, OdyleSummary(parts.Count, parts.Bonus, parts.Items, 13)));
+        if (withBar)
+        {
+            var bar = new ProgressBar { Height = 8, Maximum = 1, Value = Math.Min(1, line.Share ?? 0), BorderThickness = new Thickness(0), Margin = new Thickness(0, 2, 0, 8) };
+            bar.SetResourceReference(Control.ForegroundProperty, "Brush.Accent");
+            bar.SetResourceReference(Control.BackgroundProperty, "Brush.Control");
+            stack.Children.Add(bar);
+        }
+
         return stack;
     }
 
-    /// <summary>The time based elements of the checklist as (key, name, text, still running): membership, pet auto-loot, access times, Daeva passes (the experience of the week).</summary>
-    private static List<(string Key, string Label, string Text, bool Open)> TimeRows(TicketCharacter me, DateTime now, LocalizationManager loc)
+    private static Grid OverlayLine(string left, FrameworkElement right)
     {
-        var rows = new List<(string, string, string, bool)>();
+        Grid row = HubLook.Row(Text(left), right, 0, false);
+        row.Margin = new Thickness(0, 4, 0, 4);
+        return row;
+    }
+
+    private static string Digits(long value) => value.ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
+
+    /// <summary>The time based elements of the checklist as (key, name, text, still running): membership, pet auto-loot, access times, Daeva passes (the experience of the week).</summary>
+    private static List<(string Key, string Label, string Text, bool Open, double? Share)> TimeRows(TicketCharacter me, DateTime now, LocalizationManager loc)
+    {
+        var rows = new List<(string, string, string, bool, double?)>();
         if (Aion2Stones.Get(me.Name) is { } stones)
         {
             long total = stones.Inventory + stones.CharacterStorage + (Aion2Stones.AccountStorage() ?? stones.AccountStorage);
-            rows.Add(("stones", Aion2.Protocol.Aion2ItemNames.NameOf(Aion2Stones.ItemId, loc.Language) ?? "Enhance Stone", total.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), true));
+            rows.Add(("stones", Aion2.Protocol.Aion2ItemNames.NameOf(Aion2Stones.ItemId, loc.Language) ?? "Enhance Stone", Digits(total), true, null));
         }
 
         if (me.Tickets.TryGetValue(Aion2Tickets.PremiumId, out TicketValue member) && member.TimeMs > 0)
         {
             TimeSpan left = DateTimeOffset.FromUnixTimeMilliseconds(member.TimeMs).LocalDateTime - now;
-            rows.Add(("sub:premium", loc["Checklist.Premium"], left > TimeSpan.Zero ? ChecklistWindow.LeftText(left) : "–", left > TimeSpan.Zero));
+            rows.Add(("sub:premium", loc["Checklist.Premium"], left > TimeSpan.Zero ? ChecklistWindow.LeftText(left) : "–", left > TimeSpan.Zero, null));
         }
 
         if (me.Tickets.TryGetValue(Aion2Tickets.AutoLootId, out TicketValue loot))
         {
             TimeSpan left = loot.TimeMs > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(loot.TimeMs).LocalDateTime - now : TimeSpan.Zero;
-            rows.Add(("sub:autoloot", loc["Checklist.AutoLoot"], left > TimeSpan.Zero ? ChecklistWindow.LeftText(left) : "–", left > TimeSpan.Zero));
+            rows.Add(("sub:autoloot", loc["Checklist.AutoLoot"], left > TimeSpan.Zero ? ChecklistWindow.LeftText(left) : "–", left > TimeSpan.Zero, null));
         }
 
         foreach (int id in new[] { 3 })
@@ -325,14 +383,14 @@ public static class HubDashboard
             if (Aion2Tickets.Find(id) is { } def && !Aion2Tickets.IsLocked(me, id) && me.Tickets.TryGetValue(id, out TicketValue t))
             {
                 TimeSpan left = TimeSpan.FromMilliseconds(t.TimeMs);
-                rows.Add(("time:" + id, def.NameIn(loc.Language), $"{(int)left.TotalHours}:{left.Minutes:00}", left > TimeSpan.Zero));
+                rows.Add(("time:" + id, def.NameIn(loc.Language), $"{(int)left.TotalHours}:{left.Minutes:00}", left > TimeSpan.Zero, null));
             }
         }
 
         foreach (Aion2Tickets.PassDef pass in Aion2Tickets.Passes.Where(p => me.Tickets.ContainsKey(p.TicketId)))
         {
             int week = Math.Min(me.Tickets[pass.TicketId].Bonus, pass.WeeklyLimit);
-            rows.Add(("pass:" + pass.TicketId, pass.NameFor(me.ServerId, loc.Language), $"{week:N0} / {pass.WeeklyLimit:N0}", week < pass.WeeklyLimit));
+            rows.Add(("pass:" + pass.TicketId, pass.NameFor(me.ServerId, loc.Language), $"{Digits(week)} / {Digits(pass.WeeklyLimit)}", week < pass.WeeklyLimit, pass.WeeklyLimit > 0 ? (double)week / pass.WeeklyLimit : null));
         }
 
         return rows;
@@ -357,7 +415,7 @@ public static class HubDashboard
             stack.Children.Add(Text(loc["Hub.Dash.NothingSoon"], false, "Brush.TextMuted"));
         }
 
-        return stack;
+        return new QuietScroll(stack);
     }
 
     private static UIElement Bosses(DateTime now, LocalizationManager loc)
@@ -383,7 +441,7 @@ public static class HubDashboard
 
         foreach (var row in rows.OrderBy(r => r.Now ? 0 : 1).ThenBy(r => r.At).Take(8))
         {
-            stack.Children.Add(Line(row.Name, row.Text, row.Now, row.Now ? "Brush.Heal" : "Brush.Accent"));
+            stack.Children.Add(Line(row.Name, row.Text, row.Now, row.Now ? "Brush.Heal" : "Brush.Text"));
         }
 
         if (rows.Count == 0)
@@ -399,30 +457,159 @@ public static class HubDashboard
             stack.Children.Add(Text(loc["Hub.Dash.BossesNone"], false, "Brush.TextMuted", 11));
         }
 
-        return stack;
+        return new QuietScroll(stack);
     }
 
+    /// <summary>The last boss fight: a picture of the boss, its name and how it ended, the damage per second, below it the damage, the time and the date.</summary>
     private static UIElement LastFight(List<AttemptRecord> attempts, LocalizationManager loc)
     {
-        var stack = new StackPanel();
-        AttemptRecord? last = attempts.OrderByDescending(a => a.End).FirstOrDefault();
-        if (last is null)
+        AttemptRecord? last = attempts.MaxBy(a => a.End);
+        bool sample = last is null;
+        last ??= new AttemptRecord("Transcendent Bakarma", DateTime.Now.AddMinutes(-44), DateTime.Now.AddMinutes(-44).AddSeconds(127), 28_000_755, true);
+
+        string rate = last.Duration.TotalSeconds >= 1 ? Digits((long)Math.Round(last.Counted / last.Duration.TotalSeconds)) : "–";
+        StackPanel Head(double size)
         {
-            stack.Children.Add(MockTag());
-            stack.Children.Add(Line("Transcendent Bakarma", loc["Hub.Dash.Killed"], true, "Brush.Heal"));
-            stack.Children.Add(Line(loc["Hub.Dash.Duration"], WorldBossText.Duration(TimeSpan.FromSeconds(127))));
-            stack.Children.Add(Line(loc["Hub.Dash.Damage"], 28000755L.ToString("N0")));
-            stack.Children.Add(Line("DPS", 220478.ToString("N0")));
-            stack.Children.Add(Line(loc["Hub.Dash.When"], DateTime.Now.AddMinutes(-42).ToString("dd.MM. HH:mm")));
+            TextBlock name = HubLook.Number(last.Boss, last.Boss.Length > 13 ? Math.Min(size, 19) : size, "Brush.Text");
+            name.TextWrapping = TextWrapping.Wrap;
+            name.ToolTip = last.Boss;
+            Grid ending = last.Killed ? HubLook.Pill(loc["Hub.Dash.Killed"], "Brush.Heal", "check") : HubLook.Pill(loc["Hub.Dash.NotKilled"], "Brush.Danger", "close");
+            var stack = new StackPanel();
+            if (sample)
+            {
+                stack.Children.Add(MockTag());
+            }
+
+            stack.Children.Add(HubLook.Row(name, ending, 0, false));
             return stack;
         }
 
-        stack.Children.Add(Line(last.Boss, last.Killed ? loc["Hub.Dash.Killed"] : loc["Hub.Dash.NotKilled"], true, last.Killed ? "Brush.Heal" : "Brush.Danger"));
-        stack.Children.Add(Line(loc["Hub.Dash.Duration"], WorldBossText.Duration(last.Duration)));
-        stack.Children.Add(Line(loc["Hub.Dash.Damage"], last.Counted.ToString("N0")));
-        stack.Children.Add(Line("DPS", last.Duration.TotalSeconds >= 1 ? (last.Counted / last.Duration.TotalSeconds).ToString("N0") : "–"));
-        stack.Children.Add(Line(loc["Hub.Dash.When"], last.End.ToString("dd.MM. HH:mm")));
-        return stack;
+        StackPanel Facts(double pad)
+        {
+            var stack = new StackPanel();
+            stack.Children.Add(Line(loc["Hub.Dash.Damage"], Digits(last.Counted), pad: pad));
+            stack.Children.Add(Line(loc["Hub.Dash.Duration"], WorldBossText.Duration(last.Duration), pad: pad));
+            stack.Children.Add(Line(loc["Hub.Dash.When"], last.End.ToString("dd.MM. HH:mm"), pad: pad));
+            return stack;
+        }
+
+        TextBlock dps = HubLook.Number(rate, 38);
+        dps.Margin = new Thickness(0, 6, 0, 0);
+        dps.Effect = Glow();
+        StackPanel top = Head(24), facts = Facts(5);
+        top.Children.Add(dps);
+        top.Children.Add(HubLook.Text("DPS", "Brush.TextMuted", 13));
+
+        // the three lines stand at the bottom of the card; in a very high one not too far below the number
+        var info = new Grid();
+        info.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        info.RowDefinitions.Add(new RowDefinition { MinHeight = 10, MaxHeight = 160 });
+        info.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        info.RowDefinitions.Add(new RowDefinition { Height = new GridLength(0.0001, GridUnitType.Star) });
+        Grid.SetRow(facts, 2);
+        info.Children.Add(top);
+        info.Children.Add(facts);
+
+        // a low card: the number becomes a line like the others
+        StackPanel low = Head(19);
+        low.Children.Add(HubLook.Row(HubLook.Text("DPS", "Brush.TextSubtle", 14), HubLook.Number(rate, 19), 2));
+        low.Children.Add(Facts(3));
+        var either = new FirstThatFits();
+        either.Children.Add(info);
+        either.Children.Add(low);
+        if (BossPicture(last.Boss) is not { } picture)
+        {
+            return either;
+        }
+
+        var card = new PictureStack();
+        card.Children.Add(picture);
+        card.Children.Add(either);
+        return card;
+    }
+
+    /// <summary>A soft light behind the big number, in the accent colour.</summary>
+    private static System.Windows.Media.Effects.Effect Glow() => new System.Windows.Media.Effects.DropShadowEffect
+    {
+        BlurRadius = 30, ShadowDepth = 0, Opacity = 0.22, Color = (ThemeManager.Resolve("Brush.Accent", System.Windows.Media.Colors.Orange) as System.Windows.Media.SolidColorBrush)?.Color ?? System.Windows.Media.Colors.Orange,
+    };
+
+    private static (string Path, System.Windows.Media.ImageSource Image)? _bossPicture;
+
+    /// <summary>The picture of a boss, cut to the room it gets; null when there is none.</summary>
+    private static Border? BossPicture(string boss)
+    {
+        if (Aion2.Protocol.Aion2Artwork.BossCardPath(boss) is not { } path)
+        {
+            return null;
+        }
+
+        if (_bossPicture?.Path != path)
+        {
+            // kept: the widget is drawn again every second
+            try
+            {
+                var image = new System.Windows.Media.Imaging.BitmapImage();
+                image.BeginInit();
+                image.UriSource = new Uri(path, UriKind.Absolute);
+                image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                image.EndInit();
+                image.Freeze();
+                _bossPicture = (path, image);
+            }
+            catch (Exception ex) when (ex is System.IO.IOException or NotSupportedException or UriFormatException)
+            {
+                return null;
+            }
+        }
+
+        var picture = new Border { CornerRadius = new CornerRadius(10), Background = new System.Windows.Media.ImageBrush(_bossPicture!.Value.Image) { Stretch = System.Windows.Media.Stretch.UniformToFill } };
+        System.Windows.Media.RenderOptions.SetBitmapScalingMode(picture, System.Windows.Media.BitmapScalingMode.HighQuality);
+        return picture;
+    }
+
+    /// <summary>The figures of the recorded fights as four tiles.</summary>
+    private static UIElement Figures(List<StayRecord> sessions, LocalizationManager loc)
+    {
+        var attempts = sessions.SelectMany(s => s.Attempts).ToList();
+        bool sample = sessions.Count == 0;
+        var total = sample ? TimeSpan.FromMinutes(72.5) : TimeSpan.FromSeconds(sessions.Sum(s => (s.End - s.Start).TotalSeconds));
+        double? best = sample ? 220478 : attempts.Where(a => a.Duration.TotalSeconds >= 10).Select(a => (double?)(a.Counted / a.Duration.TotalSeconds)).DefaultIfEmpty(null).Max();
+
+        TextBlock time = HubLook.Number(total.TotalHours >= 1 ? Digits((long)total.TotalHours) + " h" : total.Minutes + " min", 26);
+        if (total.TotalHours >= 1)
+        {
+            var minutes = new System.Windows.Documents.Run($" {total.Minutes} min") { FontSize = 18 };
+            minutes.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "Brush.TextMuted");
+            time.Inlines.Add(minutes);
+        }
+
+        var tiles = new TileGrid { MinTile = 96 };
+        void Tile(string name, TextBlock value)
+        {
+            // in a small card the tile's writing gets smaller, nothing is cut off
+            Border tile = HubLook.Tile(name, value, padding: new Thickness(14, 4, 14, 4));
+            UIElement writing = tile.Child;
+            tile.Child = null;
+            tile.Child = new Viewbox { Child = writing, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left };
+            tiles.Children.Add(tile);
+        }
+
+        Tile(loc["Hub.Dash.Recording"], time);
+        Tile(loc["Hub.Dash.Sessions"], HubLook.Number(Digits(sample ? 4 : sessions.Count), 26));
+        Tile(loc["Hub.Dash.BossFights"], HubLook.Number(Digits(sample ? 3 : attempts.Count), 26));
+        Tile(loc["Hub.Dash.BestDps"], HubLook.Number(best is double d ? Digits((long)Math.Round(d)) : "–", 26));
+        if (!sample)
+        {
+            return tiles;
+        }
+
+        var body = new DockPanel();
+        TextBlock tag = MockTag();
+        DockPanel.SetDock(tag, Dock.Top);
+        body.Children.Add(tag);
+        body.Children.Add(tiles);
+        return body;
     }
 
     // ───────────────────────────── fights, best ─────────────────────────────
@@ -439,7 +626,7 @@ public static class HubDashboard
             string when = (s.Start.Date == DateTime.Today ? s.Start.ToString("HH:mm") : s.Start.ToString("dd.MM. HH:mm")) + " – " + s.End.ToString("HH:mm");
             string detail = (s.Kind == SessionKind.Instance ? loc["Sessions.KindInstance"] : loc["Sessions.KindMap"]) + "  ·  " + WorldBossText.Duration(s.End - s.Start)
                 + (s.Attempts.Count > 0 ? "  ·  " + s.Attempts.Count + " " + loc["Hub.Dash.BossFights"] : "");
-            var row = Line(where + "   " + when, detail, true);
+            var row = Line(where + "   " + when, detail, true, "Brush.TextSubtle");
             row.Cursor = System.Windows.Input.Cursors.Hand;
             row.MouseLeftButtonUp += (_, _) => src.OpenSessions();
             stack.Children.Add(row);
@@ -462,7 +649,7 @@ public static class HubDashboard
             };
             foreach (var (name, detail, fights) in sample)
             {
-                stack.Children.Add(Line(name, detail, true));
+                stack.Children.Add(Line(name, detail, true, "Brush.TextSubtle"));
                 foreach (var (boss, killed, text) in fights)
                 {
                     stack.Children.Add(Line("      " + boss, (killed ? "✓ " : "✗ ") + text, false, killed ? "Brush.Heal" : "Brush.Danger"));
@@ -558,7 +745,7 @@ public static class HubDashboard
         source = Upload.RunStatsClient.Allowed() ? loc["Hub.Stats.SourceLocalAsking"] : loc["Hub.Stats.SourceLocal"];
         if (mock)
         {
-            source = loc["Hub.Dash.Mock"];
+            source = loc["Hub.Mock"];
         }
 
         return localInstances.GroupBy(s => s.ZoneId).Select(g => new InstanceStat(ZoneName(g.Key, SessionKind.Instance, loc), g.Count(),
@@ -566,14 +753,12 @@ public static class HubDashboard
             .OrderByDescending(r => r.Runs).ToList();
     }
 
-    private static UIElement Bar(double share, string brush = "Brush.Accent", double width = 360)
+    /// <summary>A bar in the middle column of a statistics row.</summary>
+    private static UIElement Bar(double share, string brush = "Brush.Accent")
     {
-        var track = new Border { Height = 10, Width = width, CornerRadius = new CornerRadius(5), VerticalAlignment = VerticalAlignment.Center };
-        track.SetResourceReference(Border.BackgroundProperty, "Brush.Control");
-        var fill = new Border { Height = 10, Width = Math.Max(3, width * share), CornerRadius = new CornerRadius(5), HorizontalAlignment = HorizontalAlignment.Left };
-        fill.SetResourceReference(Border.BackgroundProperty, brush);
-        track.Child = fill;
-        return track;
+        Grid bar = HubLook.Bar(share, brush, 8);
+        bar.VerticalAlignment = VerticalAlignment.Center;
+        return bar;
     }
 
     /// <summary>The instances as bars, the most run on top: ten at first, the rest behind "show all".</summary>
@@ -665,7 +850,7 @@ public static class HubDashboard
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(300) });
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(220) });
-                var bar = Bar(best <= 0 ? 0 : b.BestIdps / best, "Brush.Heal", 300);
+                var bar = Bar(best <= 0 ? 0 : b.BestIdps / best, "Brush.Heal");
                 Grid.SetColumn(bar, 1);
                 var right = Text($"×{b.Fights}   {(b.BestIdps > 0 ? b.BestIdps.ToString("N0") + " iDPS" : "")}", false, "Brush.Accent");
                 right.HorizontalAlignment = HorizontalAlignment.Right;
@@ -958,25 +1143,22 @@ public static class HubDashboard
 
     internal static Border Card(string title, UIElement body, double width, Action? open = null)
     {
-        var stack = new StackPanel();
-        var head = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-        var caption = new TextBlock { Text = title.ToUpperInvariant(), FontSize = 11, FontWeight = FontWeights.SemiBold };
-        caption.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
+        var head = new DockPanel { Margin = new Thickness(0, 0, -5, 10) };
         if (open is not null)
         {
-            var link = new TextBlock { Text = "↗", Cursor = System.Windows.Input.Cursors.Hand, FontSize = 14 };
-            link.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Accent");
-            link.MouseLeftButtonUp += (_, _) => open();
+            Border link = HubLook.HeadIcon("link", LocalizationManager.Instance["Hub.Dash.OpenPage"], open);
             DockPanel.SetDock(link, Dock.Right);
             head.Children.Add(link);
         }
 
-        head.Children.Add(caption);
+        head.Children.Add(HubLook.Text(title, "Brush.Text", 15, true));
+        var stack = new StackPanel();
         stack.Children.Add(head);
         stack.Children.Add(body);
-        var card = new Border { Width = width, Margin = new Thickness(8), Padding = new Thickness(16, 12, 16, 14), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), VerticalAlignment = VerticalAlignment.Top, Child = stack };
-        card.SetResourceReference(Border.BackgroundProperty, "Brush.Panel");
-        card.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
+        Border card = HubLook.Card(stack);
+        card.Width = width;
+        card.Margin = new Thickness(7);
+        card.VerticalAlignment = VerticalAlignment.Top;
         return card;
     }
 
@@ -1017,31 +1199,10 @@ public static class HubDashboard
         return block;
     }
 
-    private static Grid Line(string left, UIElement right)
+    /// <summary>A line of a card: a thin line above it, the name on the left, the value on the right.</summary>
+    private static Grid Line(string left, string right, bool strong = false, string rightBrush = "Brush.Text", double pad = 5)
     {
-        var grid = Line(left, "");
-        grid.Children.RemoveAt(1);
-        if (right is FrameworkElement fe)
-        {
-            fe.Margin = new Thickness(12, 0, 0, 0);
-        }
-
-        Grid.SetColumn(right, 1);
-        grid.Children.Add(right);
-        return grid;
-    }
-
-    private static Grid Line(string left, string right, bool strong = false, string rightBrush = "Brush.Accent")
-    {
-        var grid = new Grid { Margin = new Thickness(0, 4, 0, 4), Background = System.Windows.Media.Brushes.Transparent };
-        grid.ColumnDefinitions.Add(new ColumnDefinition());
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var l = Text(left, strong);
-        var r = Text(right, true, rightBrush);
-        r.Margin = new Thickness(12, 0, 0, 0);
-        Grid.SetColumn(r, 1);
-        grid.Children.Add(l);
-        grid.Children.Add(r);
-        return grid;
+        TextBlock value = HubLook.Text(right, rightBrush, 14, true);
+        return HubLook.Row(HubLook.Text(left, strong ? "Brush.Text" : "Brush.TextSubtle", 14, strong), value, pad);
     }
 }

@@ -102,6 +102,7 @@ public static class ThemeManager
         Set(dictionary, "Toggle", (Color)dictionary["Color.Accent"]);
         if (own is null)
         {
+            Derive(dictionary);
             return dictionary;
         }
 
@@ -147,7 +148,57 @@ public static class ThemeManager
             ApplyText(dictionary, f, bg ?? window);
         }
 
+        Derive(dictionary);
         return dictionary;
+    }
+
+    /// <summary>The colours of the main window that follow from a theme's own ones, so every theme and the player's own colours have them without another entry in the files:
+    /// Nav (header and menu, between the window and the cards), Inset (the track of a bar, a row on a card), RowLine (the line between two rows), IconDim (the symbols of a card's head),
+    /// OnAccent (the writing on a filled button), Tile (the soft gradient of a figure's tile) and CardEdge with its thickness (a hairline of light along the top of a card; a real frame where the card would not stand out:
+    /// the light themes and the one with strong lines).</summary>
+    private static void Derive(ResourceDictionary d)
+    {
+        Color window = (Color)d["Color.Window"], panel = (Color)d["Color.Panel"], control = (Color)d["Color.Control"], raised = (Color)d["Color.ControlRaised"], border = (Color)d["Color.Border"];
+        bool dark = IsDark(panel);
+        bool strongLines = Math.Abs(Light(border) - Light(panel)) > 120;
+        Set(d, "Nav", Mix(window, panel, 0.25));
+        Set(d, "Inset", dark ? Mix(window, panel, 0.15) : control);
+        Set(d, "RowLine", Mix(panel, border, strongLines ? 0.35 : 0.7));
+        Set(d, "IconDim", Mix((Color)d["Color.TextMuted"], panel, 0.4));
+        Set(d, "OnAccent", Light((Color)d["Color.Accent"]) > 140 ? Color.FromRgb(0x1C, 0x12, 0x04) : Colors.White); // the writing on a filled accent button
+        var tile = new LinearGradientBrush(Mix(panel, raised, 0.8), Mix(panel, raised, 0.2), new Point(0.3, 0), new Point(0.7, 1));
+        tile.Freeze();
+        d["Brush.Tile"] = tile;
+        bool frame = !dark || strongLines;
+        d["Brush.CardEdge"] = new SolidColorBrush(frame ? border : Color.FromArgb(0x0D, 0xFF, 0xFF, 0xFF));
+        d["Thickness.CardEdge"] = frame ? new Thickness(1) : new Thickness(0, 1, 0, 0);
+    }
+
+    private static double Light(Color c) => 0.299 * c.R + 0.587 * c.G + 0.114 * c.B;
+
+    /// <summary>How well one colour stands out from the other (1 to 21, the measure of the web's accessibility rules: 4.5 for normal text).</summary>
+    internal static double Contrast(Color a, Color b)
+    {
+        static double Lum(Color c)
+        {
+            static double Ch(byte v) { double x = v / 255.0; return x <= 0.03928 ? x / 12.92 : Math.Pow((x + 0.055) / 1.055, 2.4); }
+            return 0.2126 * Ch(c.R) + 0.7152 * Ch(c.G) + 0.0722 * Ch(c.B);
+        }
+
+        double la = Lum(a), lb = Lum(b);
+        return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
+    }
+
+    /// <summary>The colour as a text on a card: lighter in a dark theme, darker in a light one, until it can be read there.</summary>
+    internal static Color Readable(Color c)
+    {
+        Color panel = ((SolidColorBrush)Resolve("Brush.Panel", Color.FromRgb(0x12, 0x21, 0x2D))).Color, towards = IsDark(panel) ? Colors.White : Colors.Black;
+        for (int step = 0; step < 12 && Contrast(c, panel) < 6; step++)
+        {
+            c = Mix(c, towards, 0.1);
+        }
+
+        return c;
     }
 
     /// <summary>The overlay texts' sizes scaled by the base size (12 pt = their standard sizes).</summary>
@@ -185,7 +236,7 @@ public static class ThemeManager
         (byte)Math.Round(a.G + (b.G - a.G) * amount),
         (byte)Math.Round(a.B + (b.B - a.B) * amount));
 
-    private static bool IsDark(Color c) => (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) < 140;
+    private static bool IsDark(Color c) => Light(c) < 140;
 
     private static void Set(ResourceDictionary d, string token, Color c)
     {

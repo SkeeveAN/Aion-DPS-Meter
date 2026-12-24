@@ -27,7 +27,8 @@ public static class ToolRender
         app.Resources.MergedDictionaries.Add((ResourceDictionary)Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
         MeterSettings settings = MeterSettings.Load();
         string? forced = Environment.GetEnvironmentVariable("AIONDPS_LANG");
-        LocalizationManager.Instance.Language = !string.IsNullOrEmpty(forced) ? forced : settings.Language.Length > 0 ? settings.Language : "en";
+        void SetLanguage() => LocalizationManager.Instance.Language = !string.IsNullOrEmpty(forced) ? forced : settings.Language.Length > 0 ? settings.Language : "en";
+        SetLanguage();
         if (Environment.GetEnvironmentVariable("AIONDPS_THEME") is { Length: > 0 } themeName)
         {
             settings.Theme = themeName; // pictures of one design
@@ -38,6 +39,7 @@ public static class ToolRender
         int scale = int.TryParse(Environment.GetEnvironmentVariable("AIONDPS_RENDER_SCALE"), out int sc) && sc is >= 1 and <= 4 ? sc : 1;
         // the styles the running meter takes from its main window (buttons, check boxes, combo boxes) are made to come from there, as the craft picture does
         var hostWindow = new AppCore();
+        SetLanguage(); // the core took the saved one
         foreach (var type in new[] { typeof(Button), typeof(ComboBox), typeof(ComboBoxItem), typeof(CheckBox) })
         {
             if (ControlStyles.Of(type) is Style style)
@@ -323,8 +325,28 @@ public static class ToolRender
                     System.Threading.Thread.Sleep(7000);
                 }
 
+                // the live meter as the main window builds it, for the picture of the Display tab and of the dashboard's widget: the rows of a recording (its path), or else the sample
+                AppCore? meterWindow = null;
+                bool played = false;
+                if (Environment.GetEnvironmentVariable("AIONDPS_REAL_METER") is { Length: > 0 } recording)
+                {
+                    AppCore.Headless = true;
+                    played = System.IO.File.Exists(recording);
+                    meterWindow = played ? ViewCheck.PlayToPeak(recording) : new AppCore();
+                    SetLanguage();
+                }
+
+                string? realName = Environment.GetEnvironmentVariable("AIONDPS_RENDER_REAL");
+                if (realName is { Length: > 0 })
+                {
+                    // the widgets with the saved tickets of the data folder (a copy of the real ones), see ChecklistPage
+                    Aion2.Aion2Tickets.Reset();
+                    Aion2.Aion2Tickets.EnablePersistence();
+                    Aion2.Aion2Tickets.NoteCharacter(realName, 1304, DateTime.Now);
+                }
+
                 var hubWindow = new HubWindow(id => id == "petmap" ? new ToolPage { Content = new TextBlock { Text = "(the map as it is shown)", Margin = new Thickness(20), Foreground = Brushes.Gray } } : id == "checklist" ? ChecklistPage() : id == "weekpoints" ? WeekPointsPage() : id == "timetable" ? TimetablePage(loc, none, applied) : id == "stream" ? StreamPage(loc, none, applied) : id == "dummy" ? DummyPage(false, false) : id == "hub.client.NavHotkeys" ? new ToolPage { Content = ClientHotkeysPage.Build(applied) } : id.StartsWith("hub.client.", StringComparison.Ordinal) ? SettingsPage(id["hub.client.".Length..]) : id == "hub.settings" ? SettingsPage(null) : id.StartsWith("hub.cfg.", StringComparison.Ordinal) ? ToolSettingsPage.Build(id["hub.cfg.".Length..], applied, PanelOfSettings, () => null, null) : id == "hub.live" ? LivePage() : id == "hub.sessions" ? SessionsPage() : id == "hub.compare" ? HubController.TakeWithStyles(new CompareWindow(new History.SessionRecorder(_ => History.SessionKind.Map), x => null, f => throw new InvalidOperationException(), null)) : FallbackPage(id), _ => { }, none, none,
-                    () => new HubStatus(parts.Length < 4 || parts[3] != "off", "Veyra", "Gladiator", "Kaisinel (EU)"));
+                    () => new HubStatus(parts.Length < 4 || parts[3] != "off", realName is { Length: > 0 } ? realName : "Veyra", "Gladiator", "Kaisinel (EU)"));
                 if (Environment.GetEnvironmentVariable("AIONDPS_HUB_SIZE") is { Length: > 0 } size && size.Split('x') is { Length: 2 } wh)
                 {
                     hubWindow.Width = double.Parse(wh[0]);
@@ -337,14 +359,10 @@ public static class ToolRender
                 }
 
                 hubWindow.MeterView = () => new TextBlock { Text = "(the list of the meter as it is shown)", Foreground = Brushes.Gray, Margin = new Thickness(0, 6, 0, 0) };
-                if (Environment.GetEnvironmentVariable("AIONDPS_REAL_METER") is { Length: > 0 })
+                if (meterWindow is not null)
                 {
-                    // the meter's own view as the main window builds it (empty rows: the sample), for the picture of the Display tab
-                    AppCore.Headless = true;
-                    var meterWindow = new AppCore();
-                    Func<bool, UIElement> build = sample => meterWindow.Hub.BuildMeterView(sample);
-                    hubWindow.MeterSampleView = () => build(true);
-                    hubWindow.MeterView = () => build(true); // the dashboard's meter widget shows the same list
+                    hubWindow.MeterSampleView = () => meterWindow.Hub.BuildMeterView(true);
+                    hubWindow.MeterView = () => meterWindow.Hub.BuildMeterView(!played);
                 }
 
                 if (parts.Length >= 3)

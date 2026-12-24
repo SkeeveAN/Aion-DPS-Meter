@@ -9,22 +9,24 @@
          before this theme repaint and it was simplest not to re-touch them). One Color.* and
          matching Brush.* per token, consumed via {DynamicResource Brush.X} across Ui/*.xaml,
          swapped at runtime by Ui/ThemeManager.cs. Keep every theme defining the same token set
-         (SelfCheck enforces it). -->
-    <Color x:Key="Color.Window">#0E1820</Color>
-    <Color x:Key="Color.TitleBar">#0A1218</Color>
-    <Color x:Key="Color.Panel">#152532</Color>
-    <Color x:Key="Color.RowAlt">#11202B</Color>
-    <Color x:Key="Color.Control">#1A2B38</Color>
-    <Color x:Key="Color.ControlRaised">#1F3141</Color>
-    <Color x:Key="Color.ControlHover">#1F3141</Color>
-    <Color x:Key="Color.ControlHoverStrong">#26405A</Color>
-    <Color x:Key="Color.Border">#294557</Color>
-    <Color x:Key="Color.ScrollThumb">#3A5570</Color>
-    <Color x:Key="Color.CheckBorder">#294557</Color>
-    <Color x:Key="Color.CheckBorderHover">#4D6273</Color>
-    <Color x:Key="Color.TextDisabled">#5C6B74</Color>
-    <Color x:Key="Color.TextMuted">#71828D</Color>
-    <Color x:Key="Color.TextSubtle">#9DB3C2</Color>
+         (SelfCheck enforces it). December 2026: darker ground, calmer lines and brighter secondary
+         text for the new look of the main window; the colours that follow from these (ground of the
+         menu, row lines, tiles) are made for every theme in ThemeManager.Derive. -->
+    <Color x:Key="Color.Window">#0A131B</Color>
+    <Color x:Key="Color.TitleBar">#070E14</Color>
+    <Color x:Key="Color.Panel">#12212D</Color>
+    <Color x:Key="Color.RowAlt">#0E1C27</Color>
+    <Color x:Key="Color.Control">#172A39</Color>
+    <Color x:Key="Color.ControlRaised">#1C3343</Color>
+    <Color x:Key="Color.ControlHover">#1C3343</Color>
+    <Color x:Key="Color.ControlHoverStrong">#234257</Color>
+    <Color x:Key="Color.Border">#22384A</Color>
+    <Color x:Key="Color.ScrollThumb">#35506A</Color>
+    <Color x:Key="Color.CheckBorder">#2B465A</Color>
+    <Color x:Key="Color.CheckBorderHover">#4D6A7F</Color>
+    <Color x:Key="Color.TextDisabled">#566B7A</Color>
+    <Color x:Key="Color.TextMuted">#7D93A3</Color>
+    <Color x:Key="Color.TextSubtle">#A9BFCE</Color>
     <Color x:Key="Color.Text">#F2F5F7</Color>
     <Color x:Key="Color.Accent">#FFBA42</Color>
     <Color x:Key="Color.RowEnemy">#341F1F</Color>

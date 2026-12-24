@@ -86,11 +86,9 @@ internal static class ViewCheck
             Ui.LocalizationManager.Instance.Language = language;
         }
 
-        var scout = Play(args[1], tickSeconds, int.MaxValue, _ => { });
-        scout.Source.Dispose();
-        var played = Play(args[1], tickSeconds, scout.PeakTick, _ => { });
+        Ui.AppCore played = PlayToPeak(args[1], tickSeconds);
         var type = typeof(Ui.AppCore);
-        var view = played.Window.Hub.BuildMeterView(false);
+        var view = played.Hub.BuildMeterView(false);
         var panel = new System.Windows.Controls.Border { Width = 440, Padding = new System.Windows.Thickness(14), Child = view };
         panel.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, "Brush.Panel");
         var host = new System.Windows.Controls.ContentControl { Content = panel };
@@ -108,7 +106,7 @@ internal static class ViewCheck
             encoder.Save(file);
         }
 
-        var rows = (System.Collections.IList)type.GetField("_rows", Flags)!.GetValue(played.Window)!;
+        var rows = (System.Collections.IList)type.GetField("_rows", Flags)!.GetValue(played)!;
         Console.WriteLine($"aion2-livemeter-picture: {rows.Count} rows, look {look}, wrote {args[2]}");
         Environment.Exit(0);
     }
@@ -151,6 +149,14 @@ internal static class ViewCheck
     }
 
     private const System.Reflection.BindingFlags Flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance;
+
+    /// <summary>The program's core fed with a recording up to the moment with most events: the real rows for a picture.</summary>
+    internal static Ui.AppCore PlayToPeak(string path, int tickSeconds = 2)
+    {
+        var scout = Play(path, tickSeconds, int.MaxValue, _ => { });
+        scout.Source.Dispose();
+        return Play(path, tickSeconds, scout.PeakTick, _ => { }).Window;
+    }
 
     /// <summary>A window fed with the recording up to tick <paramref name="stopAtTick"/>; also the tick at which the list of events was longest
     /// (a map change empties it, so the end of a recording is rarely the interesting part).</summary>

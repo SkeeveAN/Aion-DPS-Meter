@@ -48,6 +48,7 @@ internal static class ClassBrushes
         {
             _classOverrides = parsed;
             Cache.Clear();
+            FillCache.Clear();
             SolidCache.Clear();
         }
     }
@@ -63,6 +64,7 @@ internal static class ClassBrushes
         {
             _barOverride = color;
             Cache.Clear();
+            FillCache.Clear();
             SolidCache.Clear();
         }
     }
@@ -84,6 +86,29 @@ internal static class ClassBrushes
                 brush = new SolidColorBrush(Effective(key));
                 brush.Freeze();
                 SolidCache[key] = brush;
+            }
+
+            return brush;
+        }
+    }
+
+    /// <summary>The class colour for a player's name on a card of the main window: the deeper shades a little lighter there (darker in a light theme), so they can be read.</summary>
+    public static Brush Name(string? className) => new SolidColorBrush(ThemeManager.Readable(((SolidColorBrush)Solid(className)).Color));
+
+    private static readonly Dictionary<string, Brush> FillCache = new();
+
+    /// <summary>The bar behind a row of the live meter in the main window: the class colour, faint at the left and stronger towards the end of the bar.</summary>
+    public static Brush Fill(string? className)
+    {
+        string key = className is not null && Colors.ContainsKey(className) ? className : "";
+        lock (Cache)
+        {
+            if (!FillCache.TryGetValue(key, out Brush? brush))
+            {
+                Color c = Effective(key);
+                brush = new LinearGradientBrush(Color.FromArgb(0x38, c.R, c.G, c.B), Color.FromArgb(0x85, c.R, c.G, c.B), 0);
+                brush.Freeze();
+                FillCache[key] = brush;
             }
 
             return brush;

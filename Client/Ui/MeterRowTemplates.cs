@@ -22,6 +22,9 @@ internal static class MeterRowTemplates
     /// <summary>The look with one chip per player.</summary>
     public static DataTemplate Chip => Find("Meter.ChipRow");
 
+    /// <summary>The same in the look of the main window (the widget there, not the overlay over the game).</summary>
+    public static DataTemplate Card => Find("Meter.CardRow");
+
     /// <summary>The look with one dense line per player.</summary>
     public static DataTemplate Compact => Find("Meter.CompactRow");
 }

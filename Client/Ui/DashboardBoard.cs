@@ -9,18 +9,23 @@ using System.Windows.Threading;
 namespace AionDPS.Ui;
 
 /// <summary>
-/// The overview of the dashboard as a board: every widget is a frame that can be moved (by its title) and sized (by the corner), a ✕ takes it off and a + at the
-/// top right puts one back. Places are kept in the settings; the contents are drawn again every second.
+/// The overview of the dashboard as a board: every widget is a card that can be moved (by its title) and sized (by the corner), a ✕ takes it off and the button "Widget" at
+/// the bottom of the menu puts one on it. The dashboards to choose from stand in the header of the window. Places are kept in the settings with the size of the board they were
+/// made for, so the widgets grow and shrink with the window; the contents are drawn again every second.
 /// </summary>
 public sealed class DashboardBoard : DockPanel
 {
-    private const double Cell = 10, MinW = 240, MinH = 110, Margin8 = 10, Pull = 9;
+    private const double Cell = 10, MinW = 240, MinH = 110, Gap = HubLook.Gap, Pull = 9, Edge = 16, ScrollBarWidth = 17;
+
+    /// <summary>The board the first layouts are drawn for (the window at 1500 x 1112).</summary>
+    private const double StandardWidth = 1260, StandardHeight = 952;
     private readonly DashboardSources _src;
     private readonly Canvas _canvas = new();
-    private readonly Dictionary<string, (Border Frame, Border Body)> _frames = new();
+    private readonly Dictionary<string, (Border Frame, Border Body, TextBlock Title)> _frames = new();
     private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
-    private readonly Border _add = new();
-    private readonly WrapPanel _tabs = new() { VerticalAlignment = VerticalAlignment.Center };
+    // the bars are shown by PlaceFrames: with "Auto" the two keep each other alive on a board that fits exactly
+    private readonly ScrollViewer _scroll = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden };
+    private readonly ChipRow _tabs = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly Dictionary<string, UIElement> _cached = new();
     private readonly Dictionary<string, ToolPage> _pages = new();
     private List<DashboardSet> _sets;
@@ -39,7 +44,7 @@ public sealed class DashboardBoard : DockPanel
         }
 
         var w = HubDashboard.Widgets.FirstOrDefault(x => x.Id == id);
-        return w is null ? null : new Spec(id, LocalizationManager.Instance[w.TitleKey], w.Opens, w.W, w.H, w.Static);
+        return w is null ? null : new Spec(id, LocalizationManager.Instance[w.TitleKey], w.Opens, w.BoardW > 0 ? w.BoardW : w.W, w.BoardH > 0 ? w.BoardH : w.H, w.Static);
     }
 
     private static WeakReference<DashboardBoard>? _current;
@@ -65,8 +70,8 @@ public sealed class DashboardBoard : DockPanel
         DashboardSet set = s.Dashboards[Math.Clamp(s.DashboardActive, 0, s.Dashboards.Count - 1)];
         if (!set.Widgets.ContainsKey(id) && HubDashboard.Widgets.FirstOrDefault(w => w.Id == id) is { } w)
         {
-            double bottom = set.Widgets.Values.Select(p => p.Y + p.H).DefaultIfEmpty(0).Max();
-            set.Widgets[id] = new DashboardPlace { X = 8, Y = bottom + 8, W = w.W, H = w.H };
+            double bottom = set.Widgets.Values.Select(p => p.Y + p.H + Gap).DefaultIfEmpty(0).Max();
+            set.Widgets[id] = new DashboardPlace { X = 0, Y = bottom, W = w.W, H = w.H };
             s.Save();
         }
     }
@@ -75,6 +80,7 @@ public sealed class DashboardBoard : DockPanel
     {
         if (!_places.ContainsKey(id) && SpecOf(id) is { } spec)
         {
+            Fix();
             _places[id] = Slot(spec.W, spec.H);
             Save();
             Build();
@@ -85,32 +91,31 @@ public sealed class DashboardBoard : DockPanel
     {
         _src = src;
         _current = new WeakReference<DashboardBoard>(this);
-        var loc = LocalizationManager.Instance;
         MeterSettings settings = MeterSettings.Load();
         _sets = settings.Dashboards;
         if (_sets.Count == 0)
         {
             // the first start (or a layout of an earlier version): the standard dashboard
-            _sets.Add(new DashboardSet { Widgets = settings.Dashboard.Count > 0 ? settings.Dashboard : FirstLayout() });
-        }
-
-        _active = Math.Clamp(settings.DashboardActive, 0, _sets.Count - 1);
-        foreach (DashboardSet set in _sets)
-        {
-            // places from an earlier version may stand between the grid lines: onto the grid, so edges can be brought level
-            foreach (DashboardPlace p in set.Widgets.Values)
+            bool first = settings.Dashboard.Count == 0;
+            _sets.Add(first ? Standard(new DashboardSet()) : new DashboardSet { Widgets = settings.Dashboard });
+            if (first)
             {
-                p.X = Snap(p.X);
-                p.Y = Snap(p.Y);
-                p.W = Math.Max(MinW, Snap(p.W));
-                p.H = Math.Max(MinH, Snap(p.H));
+                settings.TargetPowerWidgetOffered = true; // it stands in the list of the button "Widget"
+                settings.Save();
             }
         }
 
-        // the first dashboard as the earlier versions made it and never changed: the new standard takes its place
-        if (SameLayout(_sets[0].Widgets, EarlierStandard()))
+        _active = Math.Clamp(settings.DashboardActive, 0, _sets.Count - 1);
+        // the first dashboard as the earlier versions made it and never changed: its widgets fill the window now
+        if (_sets[0].BoardWidth == 0 && (SameLayout(_sets[0].Widgets, EarlierStandard()) || SameLayout(_sets[0].Widgets, StandardBefore215(true)) || SameLayout(_sets[0].Widgets, StandardBefore215(false))))
         {
-            _sets[0].Widgets = FirstLayout();
+            EarlierWidgets(_sets[0]);
+        }
+
+        // a dashboard somebody built with the widgets of the new standard in the same order: it gets the places of the standard, which end together at every edge
+        foreach (DashboardSet set in _sets.Where(d => d.BoardWidth == 0 && Order(d.Widgets).SequenceEqual(Order(Standard(new DashboardSet()).Widgets))))
+        {
+            Standard(set);
         }
 
         _places = _sets[_active].Widgets;
@@ -131,96 +136,227 @@ public sealed class DashboardBoard : DockPanel
         }
 
         Save();
-
-        // round, a strong ring in the accent of the theme that fades towards the middle
-        Color accent = (Application.Current?.TryFindResource("Brush.Accent") as SolidColorBrush)?.Color ?? Color.FromRgb(0xff, 0xba, 0x42);
-        var fill = new RadialGradientBrush { GradientOrigin = new Point(0.5, 0.5), Center = new Point(0.5, 0.5), RadiusX = 0.55, RadiusY = 0.55 };
-        fill.GradientStops.Add(new GradientStop(Color.FromArgb(0x10, accent.R, accent.G, accent.B), 0.0));
-        fill.GradientStops.Add(new GradientStop(Color.FromArgb(0x30, accent.R, accent.G, accent.B), 0.65));
-        fill.GradientStops.Add(new GradientStop(Color.FromArgb(0x70, accent.R, accent.G, accent.B), 1.0));
-        var plus = new TextBlock { Text = "＋", FontSize = 22, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, -2, 0, 0) };
-        plus.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Accent");
-        _add.Width = 44;
-        _add.Height = 44;
-        _add.CornerRadius = new CornerRadius(22);
-        _add.BorderThickness = new Thickness(1.5);
-        _add.Background = fill;
-        _add.Child = plus;
-        _add.ToolTip = loc["Hub.Dash.AddWidget"];
-        _add.Margin = new Thickness(0, 6, 16, 0);
-        _add.Cursor = Cursors.Hand;
-        _add.SetResourceReference(Border.BorderBrushProperty, "Brush.Accent");
-        _add.MouseEnter += (_, _) => _add.Opacity = 0.85;
-        _add.MouseLeave += (_, _) => _add.Opacity = 1.0;
-        _add.MouseLeftButtonUp += (_, _) => ShowAddMenu();
-        var top = new DockPanel { Margin = new Thickness(16, 0, 0, 0) };
-        SetDock(_add, Dock.Right);
-        top.Children.Add(_add);
-        _tabs.Margin = new Thickness(0, 10, 0, 0);
-        top.Children.Add(_tabs);
-        SetDock(top, Dock.Top);
-        Children.Add(top);
         _canvas.HorizontalAlignment = HorizontalAlignment.Left;
         _canvas.VerticalAlignment = VerticalAlignment.Top;
-        Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _canvas });
+        _canvas.Margin = new Thickness(Edge);
+        _scroll.Content = _canvas;
+        Children.Add(_scroll);
         BuildTabs();
         Build();
+        _scroll.SizeChanged += (_, _) => PlaceFrames();
         _timer.Tick += (_, _) => Refresh();
         _timer.Start();
     }
 
+    /// <summary>The page of the board for the main window: the dashboards for its header, the button for its menu.</summary>
+    internal ToolPage Page(bool withSheet)
+    {
+        var loc = LocalizationManager.Instance;
+        return new ToolPage { Content = withSheet ? WithSheetOpen() : this, Cleanup = Stop, HeaderTools = _tabs, MainAction = (loc["Network.ColWidget"], loc["Hub.Dash.AddWidget"], ShowAddMenu) };
+    }
+
+    // ───────────────────────────── the size of the board ─────────────────────────────
+
+    private DashboardSet Set => _sets[_active];
+
+    private double ViewHeight => Math.Max(0, Math.Floor(_scroll.ActualHeight) - 2 * Edge);
+
+    private double EndX => _places.Values.Select(p => p.X + p.W).DefaultIfEmpty(0).Max();
+
+    private double EndY => _places.Values.Select(p => p.Y + p.H).DefaultIfEmpty(0).Max();
+
+    /// <summary>How much larger the places are drawn than they say: as much as the window grew since they were made (never past its edge), as much smaller as it shrank (at least
+    /// <paramref name="least"/>, then it scrolls). A dashboard that was longer than its window scrolls anyway and keeps its size.</summary>
+    private static double Factor(double view, double board, double end, double least)
+    {
+        if (view <= 0 || board <= 0)
+        {
+            return 1;
+        }
+
+        double grown = (view + Gap) / (board + Gap);
+        return grown >= 1 ? Math.Min(grown, Math.Max(1, (view + Gap) / (end + Gap))) : end > board + 0.5 ? 1 : Math.Max(least, grown);
+    }
+
+    private double FactorY => Factor(ViewHeight, Set.BoardHeight, EndY, 0.75);
+
+    /// <summary>Whether the board is longer than the window (then a scroll bar takes a little of the width).</summary>
+    private bool Scrolls => ViewHeight > 0 && Math.Round((EndY + Gap) * FactorY) - Gap > ViewHeight + 0.5;
+
+    private double ViewWidth => Math.Max(0, Math.Floor(_scroll.ActualWidth) - 2 * Edge - (Scrolls ? ScrollBarWidth : 0));
+
+    private double FactorX => Factor(ViewWidth, Set.BoardWidth, EndX, 0.7);
+
+    /// <summary>Where a widget is drawn: its place, stretched to the size of the window. The gap between two widgets stays as it is.</summary>
+    private static Rect Shown(DashboardPlace p, double fx, double fy)
+    {
+        double x = Math.Round(p.X * fx), y = Math.Round(p.Y * fy);
+        double right = Math.Round((p.X + p.W + Gap) * fx) - Gap, bottom = Math.Round((p.Y + p.H + Gap) * fy) - Gap;
+        return new Rect(x, y, Math.Max(40, right - x), Math.Max(40, bottom - y));
+    }
+
+    /// <summary>Takes a dashboard of a version before 2.15 over: its widgets stood 10 px apart and had a fixed size. One that filled the window fills it again, a small one keeps its size.</summary>
+    private void TakeOver()
+    {
+        if (Set.BoardWidth > 0 || ViewWidth <= 0 || ViewHeight <= 0)
+        {
+            return;
+        }
+
+        if (_places.Count > 0)
+        {
+            foreach (DashboardPlace p in _places.Values)
+            {
+                p.X = Snap(p.X);
+                p.Y = Snap(p.Y);
+                p.W = Math.Max(MinW, Snap(p.W));
+                p.H = Math.Max(MinH, Snap(p.H));
+            }
+
+            double left = _places.Values.Min(p => p.X), top = _places.Values.Min(p => p.Y);
+            foreach (DashboardPlace p in _places.Values)
+            {
+                p.X -= left <= Cell ? left : 0;
+                p.Y -= top <= Cell ? top : 0;
+                p.W -= Gap - 10;
+                p.H -= Gap - 10;
+            }
+        }
+
+        Set.BoardWidth = EndX >= 900 ? EndX : ViewWidth;
+        Set.BoardHeight = EndY >= 560 && (ViewHeight + Gap) / (EndY + Gap) >= 0.85 ? EndY : ViewHeight;
+        Save();
+    }
+
+    /// <summary>Before a widget is moved, sized, added or taken off: the places become what is drawn now, so everything after it is in pixels of this window.</summary>
+    private void Fix()
+    {
+        TakeOver();
+        if (ViewWidth <= 0 || ViewHeight <= 0)
+        {
+            return;
+        }
+
+        double fx = FactorX, fy = FactorY, width = ViewWidth;
+        foreach (DashboardPlace p in _places.Values)
+        {
+            Rect r = Shown(p, fx, fy);
+            (p.X, p.Y, p.W, p.H) = (r.X, r.Y, r.Width, r.Height);
+        }
+
+        Set.BoardWidth = width;
+        Set.BoardHeight = ViewHeight;
+    }
+
+    /// <summary>Puts the frames where they stand in the window as it is now.</summary>
+    private void PlaceFrames()
+    {
+        TakeOver();
+        double fx = FactorX, fy = FactorY, right = 0, bottom = 0;
+        foreach (var (id, frame) in _frames)
+        {
+            Rect r = Shown(_places[id], fx, fy);
+            Canvas.SetLeft(frame.Frame, r.X);
+            Canvas.SetTop(frame.Frame, r.Y);
+            frame.Frame.Width = r.Width;
+            frame.Frame.Height = r.Height;
+            right = Math.Max(right, r.Right);
+            bottom = Math.Max(bottom, r.Bottom);
+        }
+
+        _canvas.Width = right;
+        _canvas.Height = bottom;
+        bool wide = ViewWidth > 0 && right > ViewWidth + 0.5;
+        bool tall = Scrolls || (wide && bottom + ScrollBarWidth > ViewHeight + 0.5);
+        _scroll.HorizontalScrollBarVisibility = wide ? ScrollBarVisibility.Visible : ScrollBarVisibility.Hidden;
+        _scroll.VerticalScrollBarVisibility = tall ? ScrollBarVisibility.Visible : ScrollBarVisibility.Hidden;
+    }
+
     private string NameOf(int index) => _sets[index].Name.Length > 0 ? _sets[index].Name : index == 0 ? LocalizationManager.Instance["Hub.Dash.DefaultName"] : string.Format(LocalizationManager.Instance["Hub.Dash.NewName"], index + 1);
 
-    /// <summary>The row of dashboards: one chip each (the shown one with a pencil at its edge) and a small plus for a new one.</summary>
+    /// <summary>The row of dashboards in the header: one chip each (the shown one with a pencil at its edge), "…" for the ones that do not fit and a small plus for a new one.</summary>
     private void BuildTabs()
     {
         var loc = LocalizationManager.Instance;
         _tabs.Children.Clear();
+        _tabs.Chosen = _active;
         for (int i = 0; i < _sets.Count; i++)
         {
             int index = i;
             bool on = i == _active;
-            var label = new TextBlock { Text = NameOf(i), FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal, VerticalAlignment = VerticalAlignment.Center };
-            label.SetResourceReference(TextBlock.ForegroundProperty, on ? "Brush.Accent" : "Brush.TextMuted");
             var row = new StackPanel { Orientation = Orientation.Horizontal };
+            TextBlock label = HubLook.Text(NameOf(i), on ? "Brush.Accent" : "Brush.TextSubtle", 13, true);
+            label.MaxWidth = 220;
             row.Children.Add(label);
-            TextBlock? pencil = null;
+            var chip = new Border { Height = 30, Padding = new Thickness(15, 0, 15, 0), CornerRadius = new CornerRadius(15), BorderThickness = new Thickness(1), Cursor = Cursors.Hand, Child = row, Background = Brushes.Transparent };
+            chip.SetResourceReference(Border.BorderBrushProperty, on ? "Brush.Accent" : "Brush.Border");
+            chip.MouseEnter += (_, _) => chip.SetResourceReference(Border.BackgroundProperty, "Brush.Control");
+            chip.MouseLeave += (_, _) => chip.Background = Brushes.Transparent;
+            chip.MouseLeftButtonUp += (_, _) => SwitchTo(index);
             if (on)
             {
-                pencil = new TextBlock { Text = "\uE70F", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 12, Margin = new Thickness(8, 0, 0, 0), Cursor = Cursors.Hand, VerticalAlignment = VerticalAlignment.Center, ToolTip = loc["Hub.Dash.Rename"] };
-                pencil.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Accent");
-                row.Children.Add(pencil);
-            }
-
-            var chip = new Border { Padding = new Thickness(14, 5, 14, 5), Margin = new Thickness(0, 0, 8, 0), CornerRadius = new CornerRadius(15), BorderThickness = new Thickness(1), Cursor = Cursors.Hand, Child = row, Background = Brushes.Transparent };
-            chip.SetResourceReference(Border.BorderBrushProperty, on ? "Brush.Accent" : "Brush.Border");
-            chip.MouseLeftButtonUp += (_, e) =>
-            {
-                if (e.OriginalSource is TextBlock { Text: "\uE70F" })
-                {
-                    return;
-                }
-
-                SwitchTo(index);
-            };
-            if (pencil is not null)
-            {
+                var pencil = new Border { Background = Brushes.Transparent, Padding = new Thickness(7, 4, 4, 4), Margin = new Thickness(0, 0, -6, 0), Cursor = Cursors.Hand, Child = HubLook.Icon("pencil", 13, "Brush.Accent", 2), ToolTip = loc["Hub.Dash.Rename"] };
                 pencil.MouseLeftButtonUp += (_, e) =>
                 {
                     ShowEditPopup(chip);
                     e.Handled = true;
                 };
+                row.Children.Add(pencil);
             }
 
             _tabs.Children.Add(chip);
         }
 
-        var plus = new TextBlock { Text = "＋", FontSize = 14, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
-        plus.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
-        var small = new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(1), Cursor = Cursors.Hand, Child = plus, ToolTip = loc["Hub.Dash.AddDashboard"], Background = Brushes.Transparent, Margin = new Thickness(0, 0, 8, 0) };
-        small.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
-        small.MouseLeftButtonUp += (_, _) => ShowTemplatePopup(small);
-        _tabs.Children.Add(small);
+        _tabs.Children.Add(RoundButton("dots", string.Join(", ", Enumerable.Range(0, _sets.Count).Select(NameOf)), ShowListPopup));
+        _tabs.Children.Add(RoundButton("plus", loc["Hub.Dash.AddDashboard"], ShowTemplatePopup));
+    }
+
+    private static Border RoundButton(string icon, string tip, Action<Border> click)
+    {
+        var button = new Border { Width = 38, Height = 38, CornerRadius = new CornerRadius(19), BorderThickness = new Thickness(1), Cursor = Cursors.Hand, Child = HubLook.Icon(icon, 16, "Brush.Text", 2), ToolTip = tip, Background = Brushes.Transparent };
+        button.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
+        button.MouseEnter += (_, _) => button.SetResourceReference(Border.BackgroundProperty, "Brush.Control");
+        button.MouseLeave += (_, _) => button.Background = Brushes.Transparent;
+        button.MouseLeftButtonUp += (_, _) => click(button);
+        return button;
+    }
+
+    /// <summary>The frame of a small sheet that opens under a button of the header.</summary>
+    private static Border PopupFrame(UIElement child)
+    {
+        var frame = new Border { Padding = new Thickness(12), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1), Child = child, Margin = new Thickness(0, 0, 12, 12), Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 16, ShadowDepth = 4, Opacity = 0.5 } };
+        frame.SetResourceReference(Border.BackgroundProperty, "Brush.Panel");
+        frame.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
+        return frame;
+    }
+
+    /// <summary>A line to click in a small sheet.</summary>
+    private static Border PopupRow(string name, bool on, Action click)
+    {
+        var row = new Border { Child = HubLook.Text(name, on ? "Brush.Accent" : "Brush.Text", 13.5, on), Padding = new Thickness(10, 7, 10, 7), CornerRadius = new CornerRadius(7), Cursor = Cursors.Hand, Background = Brushes.Transparent };
+        row.MouseEnter += (_, _) => row.SetResourceReference(Border.BackgroundProperty, "Brush.Control");
+        row.MouseLeave += (_, _) => row.Background = Brushes.Transparent;
+        row.MouseLeftButtonUp += (_, _) => click();
+        return row;
+    }
+
+    /// <summary>All dashboards under each other (the button "…" of the header, when they do not fit there).</summary>
+    private void ShowListPopup(FrameworkElement anchor)
+    {
+        var popup = new Popup { PlacementTarget = anchor, Placement = PlacementMode.Bottom, StaysOpen = false, AllowsTransparency = true, VerticalOffset = 4 };
+        var stack = new StackPanel { MinWidth = 200 };
+        for (int i = 0; i < _sets.Count; i++)
+        {
+            int index = i;
+            stack.Children.Add(PopupRow(NameOf(i), i == _active, () =>
+            {
+                popup.IsOpen = false;
+                SwitchTo(index);
+            }));
+        }
+
+        popup.Child = PopupFrame(stack);
+        popup.IsOpen = true;
     }
 
     private void SwitchTo(int index)
@@ -298,12 +434,8 @@ public sealed class DashboardBoard : DockPanel
             stack.Children.Add(delete);
         }
 
-        var frame = new Border { Padding = new Thickness(12), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Child = stack, Margin = new Thickness(0, 0, 12, 12), Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 12, ShadowDepth = 2, Opacity = 0.5 } };
-        frame.SetResourceReference(Border.BackgroundProperty, "Brush.Panel");
-        frame.SetResourceReference(Border.BorderBrushProperty, "Brush.Accent");
-        popup.Child = frame;
+        popup.Child = PopupFrame(stack);
         popup.IsOpen = true;
-        popup.Opened += (_, _) => { };
         box.Dispatcher.BeginInvoke(new Action(() => { box.Focus(); box.SelectAll(); }), System.Windows.Threading.DispatcherPriority.Input);
     }
 
@@ -325,32 +457,71 @@ public sealed class DashboardBoard : DockPanel
         ReleasePages();
     }
 
-    /// <summary>The standard dashboard: the live meter, what is to do today, the figures and the last boss fight.</summary>
-    private static Dictionary<string, DashboardPlace> FirstLayout() => new()
+    /// <summary>The standard dashboard: the checklist of all characters on top, the live meter, the last boss fight and the own checklist below.</summary>
+    private static DashboardSet Standard(DashboardSet set) => Fill(set, new()
     {
-        ["meter"] = new DashboardPlace { X = 10, Y = 10, W = 390, H = 250 },
-        ["todo"] = new DashboardPlace { X = 410, Y = 10, W = 270, H = 250 },
-        ["figures"] = new DashboardPlace { X = 10, Y = 270, W = 390, H = 170 },
-        ["last"] = new DashboardPlace { X = 10, Y = 450, W = 390, H = 190 },
-        ["targetpower"] = new DashboardPlace { X = 410, Y = 450, W = 330, H = 110 },
-    };
+        ["checkall"] = new DashboardPlace { X = 0, Y = 0, W = 1260, H = 466 },
+        ["meter"] = new DashboardPlace { X = 0, Y = 480, W = 552, H = 472 },
+        ["last"] = new DashboardPlace { X = 566, Y = 480, W = 340, H = 472 },
+        ["todo"] = new DashboardPlace { X = 920, Y = 480, W = 340, H = 472 },
+    });
+
+    /// <summary>The five widgets of the standard of the versions before 2.15 over the whole board: a dashboard that was never changed keeps them.</summary>
+    private static DashboardSet EarlierWidgets(DashboardSet set) => Fill(set, new()
+    {
+        ["meter"] = new DashboardPlace { X = 0, Y = 0, W = 480, H = 952 },
+        ["todo"] = new DashboardPlace { X = 494, Y = 0, W = 376, H = 706 },
+        ["last"] = new DashboardPlace { X = 884, Y = 0, W = 376, H = 706 },
+        ["figures"] = new DashboardPlace { X = 494, Y = 720, W = 376, H = 232 },
+        ["targetpower"] = new DashboardPlace { X = 884, Y = 720, W = 376, H = 232 },
+    });
+
+    /// <summary>The widgets of a layout in reading order (row by row, from the left).</summary>
+    private static IEnumerable<string> Order(Dictionary<string, DashboardPlace> places) => places.OrderBy(p => Snap(p.Value.Y)).ThenBy(p => p.Value.X).Select(p => p.Key);
+
+    private static DashboardSet Fill(DashboardSet set, Dictionary<string, DashboardPlace> places)
+    {
+        set.Widgets = places;
+        set.BoardWidth = StandardWidth;
+        set.BoardHeight = StandardHeight;
+        return set;
+    }
+
+    /// <summary>The standard dashboard of 2.0 to 2.14 (without the target power widget before it was offered). Only used to find a dashboard that was never changed.</summary>
+    private static Dictionary<string, DashboardPlace> StandardBefore215(bool withTargetPower)
+    {
+        var result = new Dictionary<string, DashboardPlace>
+        {
+            ["meter"] = new DashboardPlace { X = 10, Y = 10, W = 390, H = 250 },
+            ["todo"] = new DashboardPlace { X = 410, Y = 10, W = 270, H = 250 },
+            ["figures"] = new DashboardPlace { X = 10, Y = 270, W = 390, H = 170 },
+            ["last"] = new DashboardPlace { X = 10, Y = 450, W = 390, H = 190 },
+        };
+        if (withTargetPower)
+        {
+            result["targetpower"] = new DashboardPlace { X = 410, Y = 450, W = 330, H = 110 };
+        }
+
+        return result;
+    }
 
     /// <summary>The standard dashboard of the versions before: pairs side by side, both of a pair as high as the higher one. Only used to find a dashboard that was never changed.</summary>
     private static Dictionary<string, DashboardPlace> EarlierStandard()
     {
         var result = new Dictionary<string, DashboardPlace>();
         var shown = HubDashboard.Widgets.Where(w => !w.Static && w.Id != "targetpower" && w.Id != DebuffSpreadView.Id && w.Id != DebuffSelfView.Id && w.Id != KilledByView.Id && !ClockView.IsClock(w.Id)).ToList(); // the target power and the clocks came later: the earlier standard had none
-        double y = Margin8;
+        const double gap = 10;
+        double y = gap;
         for (int i = 0; i < shown.Count; i += 2)
         {
             var pair = shown.Skip(i).Take(2).ToList();
             double height = pair.Max(w => w.H);
             for (int k = 0; k < pair.Count; k++)
             {
-                result[pair[k].Id] = new DashboardPlace { X = Margin8 + k * (520 + Margin8), Y = y, W = 520, H = height };
+                result[pair[k].Id] = new DashboardPlace { X = gap + k * (520 + gap), Y = y, W = 520, H = height };
             }
 
-            y += height + Margin8;
+            y += height + gap;
         }
 
         return result;
@@ -384,7 +555,7 @@ public sealed class DashboardBoard : DockPanel
         }
 
         Refresh();
-        FitCanvas();
+        PlaceFrames();
     }
 
     /// <summary>The settings of a widget in a small sheet under its gear (the live meter: what it shows, its look, whose damage, the reset and the boss view).</summary>
@@ -535,88 +706,85 @@ public sealed class DashboardBoard : DockPanel
     {
         var loc = LocalizationManager.Instance;
         DashboardPlace place = _places[widget.Id];
-        var body = new Border { Padding = new Thickness(0, 4, 0, 0), ClipToBounds = true };
-        var title = new TextBlock { Text = widget.Title.ToUpperInvariant(), FontSize = 11, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
-        title.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
-        var close = new TextBlock { Text = "✕", Cursor = Cursors.Hand, FontSize = 12, Margin = new Thickness(8, 0, 0, 0), ToolTip = loc["Hub.Dash.RemoveWidget"] };
-        close.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
-        var head = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.SizeAll, Margin = new Thickness(0, 0, 0, 4) };
-        SetDock(close, Dock.Right);
-        head.Children.Add(close);
-        // every widget can also stand over the game as an overlay, or in a small window of its own
-        var popout = new TextBlock { Text = "\u29C9", Cursor = Cursors.Hand, FontSize = 14, Margin = new Thickness(8, 0, 0, 0), ToolTip = loc["Hub.Dash.Popout"] };
-        popout.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
-        popout.MouseLeftButtonDown += (_, e) => e.Handled = true;
-        popout.MouseLeftButtonUp += (_, _) => WidgetPopoutWindow.Show(widget.Id, _src);
-        SetDock(popout, Dock.Right);
-        head.Children.Add(popout);
-        var asOverlay = new TextBlock { Text = "\u25EB", Cursor = Cursors.Hand, FontSize = 14, Margin = new Thickness(8, 0, 0, 0) };
-        void ShowOverlayState()
+        var body = new Border { ClipToBounds = true };
+        TextBlock title = HubLook.Text(widget.Title, "Brush.Text", 15, true);
+        var head = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.SizeAll, Margin = new Thickness(0, 0, -5, 10) };
+        // at rest a card shows two symbols, the others (and the corner to pull) come with the mouse
+        var onHover = new List<UIElement>();
+        void Symbol(Border icon, bool always = false)
         {
-            bool on = WidgetOverlayWindow.IsOn(MeterSettings.Load(), widget.Id);
-            asOverlay.ToolTip = loc[on ? "Hub.Dash.OverlayOff" : "Hub.Dash.OverlayOn"];
-            asOverlay.SetResourceReference(TextBlock.ForegroundProperty, on ? "Brush.Accent" : "Brush.TextMuted");
+            SetDock(icon, Dock.Right);
+            head.Children.Add(icon);
+            if (!always)
+            {
+                icon.Visibility = Visibility.Collapsed;
+                onHover.Add(icon);
+            }
         }
 
-        ShowOverlayState();
-        asOverlay.MouseLeftButtonDown += (_, e) => e.Handled = true;
-        asOverlay.MouseLeftButtonUp += (_, _) =>
+        Symbol(HubLook.HeadIcon("close", loc["Hub.Dash.RemoveWidget"], () =>
         {
-            WidgetOverlayWindow.SetOn(widget.Id, !WidgetOverlayWindow.IsOn(MeterSettings.Load(), widget.Id));
-            ShowOverlayState();
-        };
+            Fix();
+            _places.Remove(widget.Id);
+            Compact();
+            Save();
+            Build();
+        }), true);
+        // every widget can also stand over the game as an overlay, or in a small window of its own
+        Symbol(HubLook.HeadIcon("pop", loc["Hub.Dash.Popout"], () => WidgetPopoutWindow.Show(widget.Id, _src)), true);
         if (HubDashboard.OverlayCapable.Contains(widget.Id))
         {
-            SetDock(asOverlay, Dock.Right);
-            head.Children.Add(asOverlay);
+            bool On() => WidgetOverlayWindow.IsOn(MeterSettings.Load(), widget.Id);
+            Border? asOverlay = null;
+            asOverlay = HubLook.HeadIcon("overlay", loc[On() ? "Hub.Dash.OverlayOff" : "Hub.Dash.OverlayOn"], () =>
+            {
+                WidgetOverlayWindow.SetOn(widget.Id, !On());
+                asOverlay!.ToolTip = loc[On() ? "Hub.Dash.OverlayOff" : "Hub.Dash.OverlayOn"];
+                HubLook.SetOn(asOverlay, On());
+            }, On());
+            Symbol(asOverlay);
         }
+
         // the gear: the settings of this widget (its own, apart from the overlay's)
         if (widget.Id is "meter" or "network" or "assist")
         {
-            var gear = new TextBlock { Text = "\uE713", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), Cursor = Cursors.Hand, FontSize = 14, Margin = new Thickness(8, 0, 0, 0), ToolTip = loc["Hub.Dash.WidgetSettings"], VerticalAlignment = VerticalAlignment.Center };
-            gear.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
-            gear.MouseLeftButtonDown += (_, e) => e.Handled = true;
-            gear.MouseLeftButtonUp += (_, _) => ShowWidgetSettings(gear, widget);
-            SetDock(gear, Dock.Right);
-            head.Children.Add(gear);
+            Border? gear = null;
+            gear = HubLook.HeadIcon("gear", loc["Hub.Dash.WidgetSettings"], () => ShowWidgetSettings(gear!, widget));
+            Symbol(gear);
         }
 
         if (widget.Opens is { } opens)
         {
-            var link = new TextBlock { Text = "↗", Cursor = Cursors.Hand, FontSize = 14, Margin = new Thickness(8, 0, 0, 0) };
-            link.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Accent");
-            link.MouseLeftButtonDown += (_, e) => e.Handled = true;
-            link.MouseLeftButtonUp += (_, _) => (opens == "sessions" ? _src.OpenSessions : (Action)(() => _src.OpenTool(opens)))();
-            SetDock(link, Dock.Right);
-            head.Children.Add(link);
+            Symbol(HubLook.HeadIcon("link", loc["Hub.Dash.OpenPage"], () => (opens == "sessions" ? _src.OpenSessions : (Action)(() => _src.OpenTool(opens)))()));
         }
 
         head.Children.Add(title);
-        var inner = new DockPanel();
+        var inner = new DockPanel { Margin = new Thickness(18, 13, 18, 14) };
         SetDock(head, Dock.Top);
         inner.Children.Add(head);
         inner.Children.Add(body);
-        var grip = new Border { Width = 16, Height = 16, Cursor = Cursors.SizeNWSE, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom,
-            Child = new TextBlock { Text = "◢", FontSize = 11, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom } };
-        ((TextBlock)grip.Child).SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
-        // the corner to pull stands at the very edge of the frame, not inside the content
-        inner.Margin = new Thickness(14, 10, 14, 16);
-        grip.Margin = new Thickness(0, 0, -1, 0);
-        ((TextBlock)grip.Child).Margin = new Thickness(0, 0, 0, -3);
+        // the corner to pull stands at the very edge of the card, not inside the content
+        var gripLines = new System.Windows.Shapes.Path { Data = Geometry.Parse("M4,12 L12,4 M8.5,12 L12,8.5"), StrokeThickness = 1.4, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 3, 3) };
+        gripLines.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "Brush.IconDim");
+        var grip = new Border { Width = 20, Height = 20, Cursor = Cursors.SizeNWSE, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Child = gripLines, Visibility = Visibility.Collapsed };
+        onHover.Add(grip);
         var cell = new Grid();
         cell.Children.Add(inner);
         cell.Children.Add(grip);
-        var frame = new Border { Width = place.W, Height = place.H, CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Child = cell };
-        frame.SetResourceReference(Border.BackgroundProperty, "Brush.Panel");
-        frame.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
+        Border frame = HubLook.Card(cell, new Thickness(0));
+        frame.Width = place.W;
+        frame.Height = place.H;
         Canvas.SetLeft(frame, place.X);
         Canvas.SetTop(frame, place.Y);
+        frame.MouseEnter += (_, _) => onHover.ForEach(e => e.Visibility = Visibility.Visible);
+        frame.MouseLeave += (_, _) => onHover.ForEach(e => e.Visibility = Visibility.Collapsed);
 
         // move by the title
         Point start = default;
         double x0 = 0, y0 = 0;
         head.MouseLeftButtonDown += (_, e) =>
         {
+            Fix();
             start = e.GetPosition(_canvas);
             x0 = Canvas.GetLeft(frame);
             y0 = Canvas.GetTop(frame);
@@ -633,11 +801,11 @@ public sealed class DashboardBoard : DockPanel
             Point now = e.GetPosition(_canvas);
             double nx = x0 + now.X - start.X, ny = y0 + now.Y - start.Y;
             var others = Others(frame).ToList();
-            // left edge to another's left or right+gap; right edge to another's right or left-gap (the same for top and bottom)
-            double left = Pull_(nx, others.SelectMany(o => new[] { L(o), L(o) + o.Width + Margin8 }));
-            double rightFit = Pull_(nx + frame.Width, others.SelectMany(o => new[] { L(o) + o.Width, L(o) - Margin8 })) - frame.Width;
-            double top = Pull_(ny, others.SelectMany(o => new[] { T(o), T(o) + o.Height + Margin8 }));
-            double bottomFit = Pull_(ny + frame.Height, others.SelectMany(o => new[] { T(o) + o.Height, T(o) - Margin8 })) - frame.Height;
+            // left edge to another's left or right+gap or the left edge of the board; right edge to another's right or left-gap or the right edge of the window (the same for top and bottom)
+            double left = Pull_(nx, others.SelectMany(o => new[] { L(o), L(o) + o.Width + Gap }).Append(0));
+            double rightFit = Pull_(nx + frame.Width, others.SelectMany(o => new[] { L(o) + o.Width, L(o) - Gap }).Append(ViewWidth)) - frame.Width;
+            double top = Pull_(ny, others.SelectMany(o => new[] { T(o), T(o) + o.Height + Gap }).Append(0));
+            double bottomFit = Pull_(ny + frame.Height, others.SelectMany(o => new[] { T(o) + o.Height, T(o) - Gap }).Append(ViewHeight)) - frame.Height;
             Canvas.SetLeft(frame, Math.Max(0, Math.Abs(left - nx) <= Math.Abs(rightFit - nx) ? left : rightFit));
             Canvas.SetTop(frame, Math.Max(0, Math.Abs(top - ny) <= Math.Abs(bottomFit - ny) ? top : bottomFit));
         };
@@ -653,7 +821,7 @@ public sealed class DashboardBoard : DockPanel
             place.X = Canvas.GetLeft(frame);
             place.Y = Canvas.GetTop(frame);
             Save();
-            FitCanvas();
+            PlaceFrames();
         };
 
         // size by the corner
@@ -661,6 +829,7 @@ public sealed class DashboardBoard : DockPanel
         double w0 = 0, h0 = 0;
         grip.MouseLeftButtonDown += (_, e) =>
         {
+            Fix();
             s0 = e.GetPosition(_canvas);
             w0 = frame.Width;
             h0 = frame.Height;
@@ -676,8 +845,8 @@ public sealed class DashboardBoard : DockPanel
 
             Point now = e.GetPosition(_canvas);
             var others = Others(frame).ToList();
-            double right = Pull_(L(frame) + w0 + now.X - s0.X, others.SelectMany(o => new[] { L(o) + o.Width, L(o) - Margin8 }));
-            double bottom = Pull_(T(frame) + h0 + now.Y - s0.Y, others.SelectMany(o => new[] { T(o) + o.Height, T(o) - Margin8 }));
+            double right = Pull_(L(frame) + w0 + now.X - s0.X, others.SelectMany(o => new[] { L(o) + o.Width, L(o) - Gap }).Append(ViewWidth));
+            double bottom = Pull_(T(frame) + h0 + now.Y - s0.Y, others.SelectMany(o => new[] { T(o) + o.Height, T(o) - Gap }).Append(ViewHeight));
             frame.Width = Math.Max(MinW, right - L(frame));
             frame.Height = Math.Max(MinH, bottom - T(frame));
         };
@@ -692,19 +861,10 @@ public sealed class DashboardBoard : DockPanel
             place.W = frame.Width;
             place.H = frame.Height;
             Save();
-            FitCanvas();
-        };
-
-        close.MouseLeftButtonDown += (_, e) => e.Handled = true;
-        close.MouseLeftButtonUp += (_, _) =>
-        {
-            _places.Remove(widget.Id);
-            Compact();
-            Save();
-            Build();
+            PlaceFrames();
         };
         _canvas.Children.Add(frame);
-        _frames[widget.Id] = (frame, body);
+        _frames[widget.Id] = (frame, body, title);
     }
 
     private static double Snap(double v) => Math.Round(v / Cell) * Cell;
@@ -714,7 +874,7 @@ public sealed class DashboardBoard : DockPanel
     {
         foreach (var (id, o) in _places)
         {
-            if (id != except && x < o.X + o.W + Margin8 && x + w + Margin8 > o.X && y < o.Y + o.H + Margin8 && y + h + Margin8 > o.Y)
+            if (id != except && x < o.X + o.W + Gap && x + w + Gap > o.X && y < o.Y + o.H + Gap && y + h + Gap > o.Y)
             {
                 return false;
             }
@@ -723,14 +883,14 @@ public sealed class DashboardBoard : DockPanel
         return true;
     }
 
-    /// <summary>The first free place for a new widget, from the top left, row by row, within the width of the window: a gap is used before the board grows downwards.</summary>
+    /// <summary>The first free place for a new widget, from the top left, row by row, within the width of the window: beside or under the widgets that are there, before the board grows downwards.</summary>
     private DashboardPlace Slot(double w, double h)
     {
-        double limit = Math.Max(2 * 520 + 3 * Margin8, ActualWidth - 40);
-        double bottom = _places.Values.Select(p => p.Y + p.H).DefaultIfEmpty(0).Max();
-        for (double y = Margin8; y <= bottom + Margin8; y += Cell)
+        double limit = ViewWidth > 0 ? ViewWidth : Set.BoardWidth > 0 ? Set.BoardWidth : StandardWidth;
+        var xs = _places.Values.SelectMany(o => new[] { o.X, o.X + o.W + Gap }).Append(0).Where(x => x + w <= limit + 0.5).Distinct().OrderBy(x => x).ToList();
+        foreach (double y in _places.Values.SelectMany(o => new[] { o.Y, o.Y + o.H + Gap }).Append(0).Distinct().OrderBy(y => y))
         {
-            for (double x = Margin8; x + w <= limit || x == Margin8; x += Cell)
+            foreach (double x in xs)
             {
                 if (Free(x, y, w, h))
                 {
@@ -739,19 +899,16 @@ public sealed class DashboardBoard : DockPanel
             }
         }
 
-        return new DashboardPlace { X = Margin8, Y = Snap(bottom + Margin8), W = w, H = h };
+        return new DashboardPlace { X = 0, Y = _places.Count == 0 ? 0 : EndY + Gap, W = w, H = h };
     }
 
     /// <summary>After a widget was taken off: the ones below move up into the free place, as far as nothing stands in the way.</summary>
     private void Compact()
     {
-        foreach (var pair in _places.OrderBy(p => p.Value.Y).ThenBy(p => p.Value.X).ToList())
+        foreach (var (id, p) in _places.OrderBy(p => p.Value.Y).ThenBy(p => p.Value.X).ToList())
         {
-            DashboardPlace p = pair.Value;
-            while (p.Y > Margin8 && Free(p.X, p.Y - Cell, p.W, p.H, pair.Key))
-            {
-                p.Y -= Cell;
-            }
+            double top = _places.Where(o => o.Key != id && o.Value.X < p.X + p.W + Gap && o.Value.X + o.Value.W + Gap > p.X && o.Value.Y + o.Value.H <= p.Y).Select(o => o.Value.Y + o.Value.H + Gap).DefaultIfEmpty(0).Max();
+            p.Y = Math.Min(p.Y, top);
         }
     }
 
@@ -767,27 +924,49 @@ public sealed class DashboardBoard : DockPanel
     private void NewFromTemplate(string key)
     {
         var loc = LocalizationManager.Instance;
-        var set = new DashboardSet { Name = key switch { "combat" => loc["Hub.Dash.TplCombat"], "character" => loc["Hub.Dash.TplCharacter"], "stream" => loc["Hub.Dash.TplStream"], "standard" => loc["Hub.Dash.TplStandard"], _ => "" } };
-        _sets.Add(set);
-        _places = set.Widgets;
+        var set = new DashboardSet { Name = Templates(loc).FirstOrDefault(t => t.Key == key && key != "empty").Name ?? "" };
         if (key == "standard")
         {
-            foreach (var pair in FirstLayout())
-            {
-                _places[pair.Key] = pair.Value;
-            }
+            Standard(set);
         }
-
-        foreach (string id in TemplateIds(key))
+        else if (key != "empty")
         {
-            if (SpecOf(id) is { } spec)
+            Columns(set, TemplateIds(key).Select(SpecOf).Where(s => s is not null).Select(s => s!).ToList());
+        }
+
+        _sets.Add(set);
+        SwitchTo(_sets.Count - 1);
+    }
+
+    private static (string Key, string Name)[] Templates(LocalizationManager loc) => new[]
+    {
+        ("standard", loc["Hub.Dash.TplStandard"]), ("combat", loc["Hub.Dash.TplCombat"]), ("character", loc["Hub.Dash.TplCharacter"]), ("stream", loc["Hub.Dash.TplStream"]), ("empty", loc["Hub.Dash.TplEmpty"]),
+    };
+
+    /// <summary>Widgets in three columns over the whole board, each in the column that is shortest so far; the columns end together at the bottom.</summary>
+    private static void Columns(DashboardSet set, List<Spec> widgets)
+    {
+        const int count = 3;
+        double width = (StandardWidth - (count - 1) * Gap) / count;
+        var columns = Enumerable.Range(0, count).Select(_ => new List<Spec>()).ToArray();
+        foreach (Spec widget in widgets)
+        {
+            columns.MinBy(c => c.Sum(w => w.H + Gap))!.Add(widget);
+        }
+
+        var places = new Dictionary<string, DashboardPlace>();
+        for (int i = 0; i < count; i++)
+        {
+            double wanted = columns[i].Sum(w => w.H), room = StandardHeight - Math.Max(0, columns[i].Count - 1) * Gap, y = 0;
+            foreach (Spec widget in columns[i])
             {
-                _places[id] = Slot(spec.W, spec.H);
+                double height = Math.Round(widget.H * Math.Max(1, room / wanted));
+                places[widget.Id] = new DashboardPlace { X = Math.Round(i * (width + Gap)), Y = y, W = Math.Round((i + 1) * (width + Gap)) - Gap - Math.Round(i * (width + Gap)), H = height };
+                y += height + Gap;
             }
         }
 
-        Save();
-        SwitchTo(_sets.Count - 1);
+        Fill(set, places);
     }
 
     /// <summary>The small plus of the row of dashboards: a new dashboard empty or from a layout.</summary>
@@ -796,29 +975,19 @@ public sealed class DashboardBoard : DockPanel
         var loc = LocalizationManager.Instance;
         var popup = new Popup { PlacementTarget = anchor, Placement = PlacementMode.Bottom, StaysOpen = false, AllowsTransparency = true, VerticalOffset = 4 };
         var stack = new StackPanel { MinWidth = 220 };
-        var head = new TextBlock { Text = loc["Hub.Dash.NewFrom"], FontSize = 11, FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 0, 0, 8) };
-        head.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Accent");
+        TextBlock head = HubLook.Text(loc["Hub.Dash.AddDashboard"], "Brush.TextMuted", 12, true);
+        head.Margin = new Thickness(10, 2, 0, 6);
         stack.Children.Add(head);
-        foreach (var (key, name) in new[] { ("standard", loc["Hub.Dash.TplStandard"]), ("combat", loc["Hub.Dash.TplCombat"]), ("character", loc["Hub.Dash.TplCharacter"]), ("stream", loc["Hub.Dash.TplStream"]), ("empty", loc["Hub.Dash.TplEmpty"]) })
+        foreach ((string key, string name) in Templates(loc))
         {
-            var text = new TextBlock { Text = name, FontSize = 13 };
-            text.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
-            var row = new Border { Child = text, Padding = new Thickness(10, 6, 10, 6), CornerRadius = new CornerRadius(6), Cursor = Cursors.Hand, Background = Brushes.Transparent };
-            row.MouseEnter += (_, _) => row.SetResourceReference(Border.BackgroundProperty, "Brush.ControlHoverStrong");
-            row.MouseLeave += (_, _) => row.Background = Brushes.Transparent;
-            string chosen = key;
-            row.MouseLeftButtonUp += (_, _) =>
+            stack.Children.Add(PopupRow(name, false, () =>
             {
                 popup.IsOpen = false;
-                NewFromTemplate(chosen);
-            };
-            stack.Children.Add(row);
+                NewFromTemplate(key);
+            }));
         }
 
-        var frame = new Border { Padding = new Thickness(12), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Child = stack, Margin = new Thickness(0, 0, 12, 12), Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 12, ShadowDepth = 2, Opacity = 0.5 } };
-        frame.SetResourceReference(Border.BackgroundProperty, "Brush.Panel");
-        frame.SetResourceReference(Border.BorderBrushProperty, "Brush.Accent");
-        popup.Child = frame;
+        popup.Child = PopupFrame(stack);
         popup.IsOpen = true;
     }
 
@@ -847,8 +1016,9 @@ public sealed class DashboardBoard : DockPanel
     private void Refresh()
     {
         DateTime now = DateTime.Now;
-        foreach (var (id, (_, body)) in _frames)
+        foreach (var (id, (_, body, title)) in _frames)
         {
+            ShowTitle(title, id);
             // the update and the news ask the network, a page of the app has its own life: they are built once
             if (SpecOf(id) is { Cached: true })
             {
@@ -885,21 +1055,34 @@ public sealed class DashboardBoard : DockPanel
                 continue;
             }
 
-            body.Child = HubDashboard.WidgetBody(id, _src, now);
+            QuietScroll.Put(body, HubDashboard.WidgetBody(id, _src, now));
         }
     }
 
-    private void FitCanvas()
+    /// <summary>The title of a widget; the checklist says whose it is ("Checklist  Aahz").</summary>
+    private void ShowTitle(TextBlock title, string id)
     {
-        double right = 0, bottom = 0;
-        foreach (var p in _places.Values)
+        if (SpecOf(id) is not { } spec)
         {
-            right = Math.Max(right, p.X + p.W);
-            bottom = Math.Max(bottom, p.Y + p.H);
+            return;
         }
 
-        _canvas.Width = right + Margin8;
-        _canvas.Height = bottom + Margin8;
+        string? sub = HubDashboard.SubtitleOf(id);
+        string shown = spec.Title + "\n" + sub;
+        if (title.Tag as string == shown)
+        {
+            return;
+        }
+
+        title.Tag = shown;
+        title.Inlines.Clear();
+        title.Inlines.Add(new System.Windows.Documents.Run(spec.Title));
+        if (sub is not null)
+        {
+            var second = new System.Windows.Documents.Run("   " + sub) { FontSize = 12.5, FontWeight = FontWeights.Normal };
+            second.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "Brush.TextMuted");
+            title.Inlines.Add(second);
+        }
     }
 
     private const double SheetWidth = 500, ThumbWidth = 132, ThumbHeight = 80, Crop = 340;
@@ -907,25 +1090,29 @@ public sealed class DashboardBoard : DockPanel
     // the pictures of the panels in the sheet, taken once from the real panel (per language and accent)
     private static readonly Dictionary<string, ImageSource> Snapshots = new();
 
-    /// <summary>The sheet of the plus: every panel that can stand on the dashboard in groups, each with a picture of the real panel, a line about it and an add button (one that is on the board is dimmed with a green tick). It closes with the add, a click beside it or Esc.</summary>
-    private void ShowAddMenu()
+    /// <summary>The sheet of the button "Widget": every panel that can stand on the dashboard in groups, each with a picture of the real panel, a line about it and an add button (one that is on the board is dimmed with a green tick). It stands beside the button, on the board, and closes with the add, a click beside it or Esc.</summary>
+    private void ShowAddMenu(FrameworkElement button)
     {
-        var popup = new Popup { PlacementTarget = _add, Placement = PlacementMode.Bottom, StaysOpen = false, AllowsTransparency = true, PopupAnimation = PopupAnimation.Fade, HorizontalOffset = _add.ActualWidth + 16 - SheetWidth - 12 };
+        var popup = new Popup
+        {
+            PlacementTarget = button, Placement = PlacementMode.Custom, StaysOpen = false, AllowsTransparency = true, PopupAnimation = PopupAnimation.Fade,
+            CustomPopupPlacementCallback = (sheet, target, _) => new[] { new CustomPopupPlacement(new Point(target.Width + 6, target.Height - sheet.Height + 12), PopupPrimaryAxis.Vertical) },
+        };
         popup.Child = BuildSheet(popup, false);
         popup.Opened += (_, _) => popup.Child.Focus();
         popup.IsOpen = true;
     }
 
     /// <summary>The sheet as a picture (render-tool with AIONDPS_DASHMOCK=1): the board with the open sheet over it, without a window of its own.</summary>
-    internal UIElement WithSheetOpen()
+    private UIElement WithSheetOpen()
     {
         var grid = new Grid();
         grid.Children.Add(this);
         var sheet = BuildSheet(new Popup(), true);
         ((ScrollViewer)sheet.Child).MaxHeight = 760;
-        sheet.HorizontalAlignment = HorizontalAlignment.Right;
-        sheet.VerticalAlignment = VerticalAlignment.Top;
-        sheet.Margin = new Thickness(0, 6, 4, 0);
+        sheet.HorizontalAlignment = HorizontalAlignment.Left;
+        sheet.VerticalAlignment = VerticalAlignment.Bottom;
+        sheet.Margin = new Thickness(6, 0, 0, 12);
         grid.Children.Add(sheet);
         return grid;
     }
@@ -981,9 +1168,7 @@ public sealed class DashboardBoard : DockPanel
     private Border BuildSheet(Popup popup, bool allAtOnce)
     {
         var loc = LocalizationManager.Instance;
-        var green = new SolidColorBrush(Color.FromRgb(0x3d, 0xd6, 0x8c));
-        green.Freeze();
-        string cachePrefix = loc.In("Hub.Dash.Add", "en") + "|" + (Application.Current?.TryFindResource("Brush.Accent") as SolidColorBrush)?.Color + "|" + loc["Hub.Dash.Add"] + "|";
+        string cachePrefix = loc.In("Hub.Dash.Add", "en") + "|" + ThemeManager.Version + "|" + loc["Hub.Dash.Add"] + "|";
         var pending = new List<(Spec Spec, Image Image, UIElement Bars, string Key)>();
 
         TextBlock Label(string text, double size, string brush, FontWeight? weight = null)
@@ -995,6 +1180,7 @@ public sealed class DashboardBoard : DockPanel
 
         void Place(Spec spec)
         {
+            Fix();
             _places[spec.Id] = Slot(spec.W, spec.H);
             popup.IsOpen = false;
             Save();
@@ -1006,7 +1192,8 @@ public sealed class DashboardBoard : DockPanel
         {
             int seed = spec.Id.Aggregate(7, (h, c) => h * 31 + c) & 0xffff;
             var grid = new Grid { Width = ThumbWidth, Height = ThumbHeight };
-            var frame = new Border { CornerRadius = new CornerRadius(5), BorderThickness = new Thickness(1), Background = new SolidColorBrush(Color.FromRgb(0x0b, 0x14, 0x1e)) };
+            var frame = new Border { CornerRadius = new CornerRadius(6), BorderThickness = new Thickness(1) };
+            frame.SetResourceReference(Border.BackgroundProperty, "Brush.Inset");
             frame.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
             grid.Children.Add(frame);
             var bars = new StackPanel { Margin = new Thickness(10, 10, 10, 6) };
@@ -1037,7 +1224,7 @@ public sealed class DashboardBoard : DockPanel
                 image.Opacity = 0.55;
                 bars.Opacity = 0.25;
                 grid.Children.Add(new Border { Background = new SolidColorBrush(Color.FromArgb(0x60, 0x07, 0x0d, 0x14)), CornerRadius = new CornerRadius(5) });
-                grid.Children.Add(new TextBlock { Text = "\u2714", FontFamily = new FontFamily("Segoe UI Symbol"), FontSize = 24, Foreground = green, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
+                grid.Children.Add(HubLook.Icon("check", 28, "Brush.Heal", 2.4));
             }
 
             return grid;
@@ -1053,25 +1240,25 @@ public sealed class DashboardBoard : DockPanel
             var button = new Border { CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(1), Padding = new Thickness(12, 4, 12, 4), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
             if (added)
             {
-                button.BorderBrush = green;
-                button.Child = new TextBlock { Text = loc["Hub.Dash.OnBoard"], FontSize = 11, Foreground = green };
+                button.SetResourceReference(Border.BorderBrushProperty, "Brush.Heal");
+                button.Child = Label(loc["Hub.Dash.OnBoard"], 11.5, "Brush.Heal");
             }
             else
             {
                 button.SetResourceReference(Border.BorderBrushProperty, "Brush.Accent");
-                button.Child = Label(loc["Hub.Dash.Add"], 11, "Brush.Accent", FontWeights.SemiBold);
+                button.Child = Label(loc["Hub.Dash.Add"], 11.5, "Brush.Accent", FontWeights.SemiBold);
                 row.MouseLeftButtonUp += (_, _) => Place(spec);
             }
 
             SetDock(button, Dock.Right);
             row.Children.Add(button);
             var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
-            texts.Children.Add(Label(spec.Title, 13, "Brush.Text", FontWeights.SemiBold));
+            texts.Children.Add(Label(spec.Title, 14, "Brush.Text", FontWeights.SemiBold));
             string descKey = "Hub.Dash.Desc." + (spec.Id.StartsWith("page:", StringComparison.Ordinal) ? spec.Id["page:".Length..] : spec.Id);
             string desc = loc[descKey];
             if (desc != descKey)
             {
-                var line = Label(desc, 11, "Brush.TextMuted");
+                var line = Label(desc, 12, "Brush.TextMuted");
                 line.TextWrapping = TextWrapping.Wrap;
                 line.TextTrimming = TextTrimming.None;
                 line.Margin = new Thickness(0, 2, 0, 0);
@@ -1082,21 +1269,9 @@ public sealed class DashboardBoard : DockPanel
             return row;
         }
 
-        UIElement Group(string heading)
-        {
-            var line = new Border { Height = 1, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-            line.SetResourceReference(Border.BackgroundProperty, "Brush.Border");
-            var row = new DockPanel { Margin = new Thickness(0, 12, 0, 10) };
-            var head = Label(heading.ToUpperInvariant(), 11, "Brush.Accent", FontWeights.SemiBold);
-            SetDock(head, Dock.Left);
-            row.Children.Add(head);
-            row.Children.Add(line);
-            return row;
-        }
-
         var list = new StackPanel();
-        var title = new DockPanel { Margin = new Thickness(0, 0, 14, 0) };
-        var reset = Label(loc["Hub.Dash.Reset"], 11, "Brush.TextMuted");
+        var title = new DockPanel { Margin = new Thickness(0, 0, 14, 14) };
+        var reset = Label(loc["Hub.Dash.Reset"], 12, "Brush.TextMuted");
         reset.Cursor = Cursors.Hand;
         bool sure = false;
         reset.MouseLeftButtonUp += (_, _) =>
@@ -1109,22 +1284,16 @@ public sealed class DashboardBoard : DockPanel
                 return;
             }
 
-            _places.Clear();
-            foreach (var pair in FirstLayout())
-            {
-                _places[pair.Key] = pair.Value;
-            }
-
+            Standard(Set);
+            _places = Set.Widgets;
             popup.IsOpen = false;
             Save();
             Build();
         };
         SetDock(reset, Dock.Right);
         title.Children.Add(reset);
-        title.Children.Add(Label(loc["Hub.Dash.Extend"], 15, "Brush.Text", FontWeights.SemiBold));
+        title.Children.Add(Label(loc["Hub.Dash.Extend"], 16, "Brush.Text", FontWeights.SemiBold));
         list.Children.Add(title);
-
-        list.Children.Add(Group(loc["Hub.Dash.GroupOverview"]));
         foreach (var widget in HubDashboard.Widgets)
         {
             list.Children.Add(Entry(SpecOf(widget.Id)!));
@@ -1135,7 +1304,7 @@ public sealed class DashboardBoard : DockPanel
         var scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = Math.Max(300, ActualHeight - 40) };
         var sheet = new Border { Child = scroll, Width = SheetWidth, CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1), Padding = new Thickness(18, 16, 10, 8), Margin = new Thickness(12), Focusable = true, Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 24, ShadowDepth = 6, Opacity = 0.6 } };
         sheet.SetResourceReference(Border.BackgroundProperty, "Brush.Panel");
-        sheet.SetResourceReference(Border.BorderBrushProperty, "Brush.Accent");
+        sheet.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
         sheet.PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape)

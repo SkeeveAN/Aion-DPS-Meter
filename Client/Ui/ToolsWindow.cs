@@ -18,6 +18,12 @@ public sealed class ToolPage
     /// <summary>The tab a tool with tabs shows now (null for a tool without tabs); the window keeps a size per tab.</summary>
     public Func<string>? CurrentTab { get; init; }
 
+    /// <summary>What the page puts into the header of the main window, beside its round buttons (the dashboards to choose from); null for most pages.</summary>
+    public UIElement? HeaderTools { get; init; }
+
+    /// <summary>The one thing to do on this page, as the filled button at the bottom of the menu (the dashboard: put a widget on it); the click hands over the button, for a sheet beside it.</summary>
+    public (string Label, string Tip, Action<FrameworkElement> Click)? MainAction { get; init; }
+
     /// <summary>Raised by the page when the player chooses another tab.</summary>
     public event Action? TabChanged;
 

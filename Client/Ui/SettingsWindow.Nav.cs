@@ -75,23 +75,12 @@ public partial class SettingsWindow
         {
             Color back = ((SolidColorBrush)ThemeManager.Resolve("Brush.Window", Color.FromRgb(0x0e, 0x1a, 0x24))).Color;
             Color green = ((SolidColorBrush)ThemeManager.Resolve("Brush.Heal", Color.FromRgb(0x56, 0xd3, 0x8b))).Color;
-            return Contrast(green, back) >= 3.0 ? Frozen(green.R, green.G, green.B) : Frozen(0x1a, 0x8f, 0x4c);
+            return ThemeManager.Contrast(green, back) >= 3.0 ? Frozen(green.R, green.G, green.B) : Frozen(0x1a, 0x8f, 0x4c);
         }
     }
 
     private static Brush DotOff => ThemeManager.Resolve("Brush.TextDisabled", Color.FromRgb(0x6b, 0x7f, 0x8f));
 
-    private static double Contrast(Color a, Color b)
-    {
-        static double Lum(Color c)
-        {
-            static double Ch(byte v) { double x = v / 255.0; return x <= 0.03928 ? x / 12.92 : Math.Pow((x + 0.055) / 1.055, 2.4); }
-            return 0.2126 * Ch(c.R) + 0.7152 * Ch(c.G) + 0.0722 * Ch(c.B);
-        }
-
-        double la = Lum(a), lb = Lum(b);
-        return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
-    }
     // the sidebar follows the active design: these are read from it each time they are used
     private static Brush ItemSelected => ThemeManager.Resolve("Brush.ControlHoverStrong", Color.FromRgb(0x1f, 0x34, 0x45));
     private static Brush ItemHover => ThemeManager.Resolve("Brush.Control", Color.FromRgb(0x17, 0x28, 0x35));

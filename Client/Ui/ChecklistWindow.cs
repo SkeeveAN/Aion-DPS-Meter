@@ -262,7 +262,7 @@ public sealed class ChecklistWindow : Window
         if (_selected == ChecklistOverview.AllKey)
         {
             _seen.Text = "";
-            _body.Children.Add(ChecklistOverview.Build(false));
+            _body.Children.Add(ChecklistOverview.Build(false, page: true));
             return;
         }
 

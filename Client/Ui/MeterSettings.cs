@@ -1235,6 +1235,11 @@ public sealed class DashboardSet
 {
     public string Name { get; set; } = "";
     public Dictionary<string, DashboardPlace> Widgets { get; set; } = new();
+
+    /// <summary>The size of the board (the room in the window) the places were made for: in a larger or smaller window the widgets grow and shrink with it.
+    /// 0 = a layout of a version before 2.15, taken over when it is first shown.</summary>
+    public double BoardWidth { get; set; }
+    public double BoardHeight { get; set; }
 }
 
 /// <summary>Which casts the voice announces, and how loud, in one place (an instance): the same four kinds as the general settings.</summary>

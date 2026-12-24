@@ -16489,18 +16489,6 @@
     "ja": "表示中",
     "ko": "대시보드에 있음"
   },
-  "Hub.Dash.GroupOverview": {
-    "en": "OVERVIEW",
-    "de": "ÜBERSICHT",
-    "fr": "APERÇU",
-    "es": "RESUMEN",
-    "ru": "ОБЗОР",
-    "zh": "概览",
-    "zh-TW": "總覽",
-    "pt": "VISÃO GERAL",
-    "ja": "概要",
-    "ko": "개요"
-  },
   "Hub.Dash.Reset": {
     "en": "Restore the standard",
     "de": "Standard wiederherstellen",
@@ -17004,18 +16992,6 @@
     "pt": "Streaming",
     "ja": "配信",
     "ko": "스트리밍"
-  },
-  "Hub.Dash.NewFrom": {
-    "en": "NEW DASHBOARD FROM A LAYOUT",
-    "de": "NEUES DASHBOARD AUS EINER VORLAGE",
-    "fr": "NOUVEAU TABLEAU DE BORD À PARTIR D'UN MODÈLE",
-    "es": "NUEVO PANEL A PARTIR DE UNA PLANTILLA",
-    "ru": "НОВАЯ ПАНЕЛЬ ИЗ ШАБЛОНА",
-    "zh": "从模板新建仪表盘",
-    "zh-TW": "從範本新增儀表板",
-    "pt": "NOVO PAINEL A PARTIR DE UM MODELO",
-    "ja": "テンプレートから新規ダッシュボード",
-    "ko": "템플릿으로 새 대시보드"
   },
   "Hub.Nav.Toggle": {
     "en": "Show or hide the names in the navigation",
@@ -21867,7 +21843,7 @@
   },
   "Hub.Dash.CheckAll": {
     "en": "Checklist: all characters",
-    "de": "Checkliste: Alle Charaktere",
+    "de": "Checkliste: alle Charaktere",
     "fr": "Liste : tous les personnages",
     "es": "Lista: todos los personajes",
     "ru": "Список: все персонажи",
