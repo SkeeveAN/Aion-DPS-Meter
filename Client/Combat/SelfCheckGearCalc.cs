@@ -171,7 +171,42 @@ public static class SelfCheckGearCalc
         }
 
         Console.WriteLine($"  -> the plan of a real character: every piece reaches what the draft says: {reached}, {plan.Now:0} % now and {plan.Then:0} % after {plan.Steps.Count} changes: {total}, the changes in their order: {order}, worth and chance: {chance}");
-        return reached && total && order && chance;
+        return Belongs(data, plan) && reached && total && order && chance;
+    }
+
+    /// <summary>What belongs on a piece, one line for every place: the list in the window starts with it, and when the piece has all of it, it is finished.</summary>
+    private static bool Belongs(GearCalcData data, GearPlan plan)
+    {
+        string Of(GearPlan from, string slot, int index, int places, IReadOnlyList<GearLine> lines)
+        {
+            HashSet<string> have = lines.Select(GearWeights.KeyOf).ToHashSet();
+            return string.Join(" ", from.Belongs(slot, index, places, lines).OrderBy(k => k, StringComparer.Ordinal).Select(k => (have.Contains(k) ? "+" : "-") + k));
+        }
+
+        string Piece(GearPlan from, int index) => from.Pieces.First(x => x.Index == index) is var p ? Of(from, p.Slot, index, p.Item.Lines, p.Rating.Lines) : "";
+        bool ok = true;
+        void Same(string what, string expected, string got)
+        {
+            ok &= expected == got;
+            if (expected != got)
+            {
+                Console.WriteLine($"     {what}: expected {expected}{Environment.NewLine}     {what}: got      {got}");
+            }
+        }
+
+        Same("a finished helmet", "+Critical +DamageRatio +HardHit +WeaponAccuracy", Piece(plan, 3));
+        Same("an earring that lacks two, its extra line is not wanted", "+AGI +Critical -MoveSpeed -STR +WeaponAccuracy", Piece(plan, 11));
+        Same("a cape whose poor critical hit goes", "+DamageRatio -HardHit +WeaponAccuracy +WeaponFixingDamage", Piece(plan, 19));
+        Same("a ring, one of two skills is there and the guide wants three lines only", "+11170000 +STR -SkillsLevel16", Piece(plan, 13));
+        Same("a weapon with a wanted extra line", "+AdditionalHitRate +AmplifyAllDamage +AmplifyWeaponDamage +CombatSpeed +STR +WeaponFixingDamage", Piece(plan, 1));
+        GearPlan after = MakePlan(data, new[] { ("cape", 19, 210730053, new[] { (318, 35), (317, 19), (443, 150), (425, 141) }, 0) });
+        Same("the cape after the swap", "+DamageRatio +HardHit +WeaponAccuracy +WeaponFixingDamage", Piece(after, 19));
+        Same("a weapon that is not known, in the guide's order", "-AmplifyAllDamage -AmplifyWeaponDamage -CombatSpeed -STR -WeaponFixingDamage", Of(plan, "weapon", 99, 5, Array.Empty<GearLine>()));
+
+        // the ring's second skill is wanted, but its chance is not known, so the plan has no swap for it
+        bool finished = after.Steps.Count == 0 && plan.Pieces.All(p => Piece(plan, p.Index).Count(c => c == '-') == plan.Steps.Count(s => s.Piece == p) + (p.Slot == "ring" ? 1 : 0));
+        Console.WriteLine($"  -> what belongs on a piece, a line for every place: {ok}, a piece that has all of it has nothing to swap and the other way round: {finished}");
+        return ok && finished;
     }
 
     private static GearPlan MakePlan(GearCalcData data, IEnumerable<(string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)> worn, string classKey = "gladiator") =>

@@ -474,6 +474,9 @@ public sealed class GearWeights
     /// <summary>What the guide wants on a slot, the most important first.</summary>
     public IReadOnlyList<(string Key, double Worth)> Goals(string slot) =>
         (_slots.GetValueOrDefault(slot) ?? new()).Select(w => (w.Key, Worth: Of(slot, w.Key))).OrderByDescending(g => g.Worth).ToList();
+
+    /// <summary>The same in the guide's own order: by its Must and Prio, within one of them the more important first.</summary>
+    public IEnumerable<string> InOrder(string slot) => Goals(slot).OrderByDescending(g => PlaceOf(slot, g.Key)).Select(g => g.Key);
 }
 
 /// <summary>A worn piece as the plan sees it: how much of the guide's goal (as many of the most important lines as the piece has room for, all perfectly rolled) its lines reach, now and after the changes.</summary>
@@ -582,6 +585,17 @@ public sealed class GearPlan
         }
 
         return new GearPlan { Weights = weights, Pieces = pieces, Steps = steps };
+    }
+
+    /// <summary>What belongs on a piece, one line for every place it has: the wanted lines it keeps, what the plan brings, and the guide's next wishes while a place is left. A piece that has all of it is finished.</summary>
+    public IReadOnlyList<string> Belongs(string slot, int index, int places, IReadOnlyList<GearLine> lines)
+    {
+        List<GearPlanStep> steps = Steps.Where(s => s.Piece.Index == index).ToList();
+        List<GearLine> keeps = lines.Where(l => l.InGuide && steps.All(s => s.Line != l)).ToList();
+        List<string> keys = keeps.Select(GearWeights.KeyOf).Concat(steps.Select(s => s.Target.Token)).ToList();
+        int skills = keeps.Count(l => l.Kind == GearLineKind.Skill); // the guide wants skill levels on a ring and does not say which: every skill line fulfils one of these wishes
+        IEnumerable<string> next = Weights.InOrder(slot).Where(k => !keys.Contains(k) && !(GearWeights.IsSkillLevels(k) && skills-- > 0));
+        return keys.Concat(next.Take(places + keeps.Count(l => l.Wisdom) - keys.Count)).ToList(); // a wanted extra line has a place of its own
     }
 
     /// <summary>The bracelets from quests: their lines cannot be rolled again (the guide's note), so they do not count.</summary>

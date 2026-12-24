@@ -21350,16 +21350,16 @@
     "ko": "목표 달성도: {0} → {1}"
   },
   "GearCalc.Swap.None": {
-    "en": "Nothing to swap here.",
-    "de": "Hier musst du nichts tauschen.",
-    "fr": "Rien à échanger ici.",
-    "es": "Aquí no tienes que cambiar nada.",
-    "ru": "Здесь ничего менять не нужно.",
-    "zh": "这里无需替换。",
-    "zh-TW": "這裡無需替換。",
-    "pt": "Nada a trocar aqui.",
-    "ja": "ここは変更不要です。",
-    "ko": "여기는 바꿀 것이 없습니다."
+    "en": "Done. Nothing to swap here.",
+    "de": "Fertig. Hier musst du nichts tauschen.",
+    "fr": "Terminé. Rien à échanger ici.",
+    "es": "Listo. Aquí no tienes que cambiar nada.",
+    "ru": "Готово. Здесь ничего менять не нужно.",
+    "zh": "已完成，这里无需替换。",
+    "zh-TW": "已完成，這裡無需替換。",
+    "pt": "Pronto. Nada a trocar aqui.",
+    "ja": "完了。ここは変更不要です。",
+    "ko": "완료. 여기는 바꿀 것이 없습니다."
   },
   "GearCalc.Swap.Low": {
     "en": "Replace it first: according to the guide, swapping is worth it from level {0} up.",
@@ -21433,41 +21433,29 @@
     "ja": "Lv{0}の範囲",
     "ko": "{0}레벨 범위"
   },
-  "GearCalc.HaveNow": {
-    "en": "You have now · {0} lines",
-    "de": "Das hast du jetzt · {0} Zeilen",
-    "fr": "Vous avez déjà · {0} lignes",
-    "es": "Ya tienes · {0} líneas",
-    "ru": "Уже есть · строк: {0}",
-    "zh": "你已有 · {0} 条",
-    "zh-TW": "你已有 · {0} 條",
-    "pt": "Você já tem · {0} linhas",
-    "ja": "今ある効果 · {0}行",
-    "ko": "지금 있는 줄 · {0}개"
+  "GearCalc.AlsoOn": {
+    "en": "Also on the piece",
+    "de": "Außerdem auf dem Teil",
+    "fr": "Aussi sur la pièce",
+    "es": "También en la pieza",
+    "ru": "Ещё на предмете",
+    "zh": "装备上还有",
+    "zh-TW": "裝備上還有",
+    "pt": "Também na peça",
+    "ja": "ほかに付いている効果",
+    "ko": "그 밖에 붙은 줄"
   },
-  "GearCalc.HaveNowOne": {
-    "en": "You have now · 1 line",
-    "de": "Das hast du jetzt · 1 Zeile",
-    "fr": "Vous avez déjà · 1 ligne",
-    "es": "Ya tienes · 1 línea",
-    "ru": "Уже есть · строк: 1",
-    "zh": "你已有 · 1 条",
-    "zh-TW": "你已有 · 1 條",
-    "pt": "Você já tem · 1 linha",
-    "ja": "今ある効果 · 1行",
-    "ko": "지금 있는 줄 · 1개"
-  },
-  "GearCalc.MissingNow": {
-    "en": "Still missing · wanted by the guide",
-    "de": "Das fehlt noch · vom Guide gewünscht",
-    "fr": "Il manque encore · voulu par le guide",
-    "es": "Aún falta · lo pide la guía",
-    "ru": "Ещё не хватает · нужно по гайду",
-    "zh": "仍缺少 · 攻略推荐",
-    "zh-TW": "仍缺少 · 攻略推薦",
-    "pt": "Ainda falta · pedido pelo guia",
-    "ja": "まだ足りない効果 · ガイド推奨",
-    "ko": "아직 없는 줄 · 가이드 권장"
+  "GearCalc.MoreOptions": {
+    "en": "More options · from the guide",
+    "de": "Weitere Optionen · laut Guide",
+    "fr": "Autres options · selon le guide",
+    "es": "Más opciones · según la guía",
+    "ru": "Другие варианты · по гайду",
+    "zh": "其他选择 · 攻略推荐",
+    "zh-TW": "其他選擇 · 攻略推薦",
+    "pt": "Outras opções · segundo o guia",
+    "ja": "その他の選択肢 · ガイド推奨",
+    "ko": "다른 선택지 · 가이드 권장"
   },
   "GearCalc.NoGuide": {
     "en": "not in guide",

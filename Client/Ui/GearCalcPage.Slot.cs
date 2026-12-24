@@ -327,8 +327,8 @@ public sealed partial class GearCalcPage
 
     // ---------------------------------------------------------------- the soul binding
 
-    /// <summary>A line the piece has or one it lacks. <paramref name="Skill"/>: the number of the skill whose level it raises.</summary>
-    private sealed record Wish(string Key, string Place, bool Must, bool Wanted, string Name, double Worth, string Range, string Chance, int Skill, GearLine? Own);
+    /// <summary>A line the piece has or one it lacks. <paramref name="Place"/>: 1 for the guide's Must, from 2 its Prio, 0 when the guide does not want it. <paramref name="Skill"/>: the number of the skill whose level it raises.</summary>
+    private sealed record Wish(string Key, int Place, string Name, double Worth, string Range, string Chance, int Skill, GearLine? Own);
 
     /// <summary>What fits into the table of the lines: everything, without the bars, or only the most important columns.</summary>
     private enum TableShape { Short, Plain, Full }
@@ -351,7 +351,7 @@ public sealed partial class GearCalcPage
         double inner = _width - 32;
         double place = Math.Max(66, Math.Max(Wide(Loc("GearCalc.Must"), 12, true) + 24, Math.Max(Wide(Loc("GearCalc.NoGuide"), 12), Wide(string.Format(Loc("GearCalc.PrioN"), 6), 12)) + 8));
         double chance = Math.Max(48, Wide(Loc("GearCalc.Col.Chance"), 12, true) + 4);
-        double state = Math.Max(74, Math.Max(Wide(Loc("GearCalc.Has"), 12.5, true), Wide(Loc("GearCalc.Missing"), 12.5)) + 28);
+        double state = Math.Max(74, Math.Max(Wide(Loc("GearCalc.Has"), 12.5, true), Wide(Loc("GearCalc.Missing"), 12.5, true)) + 28);
         double worth = Math.Max(84, Wide(Loc("GearCalc.Col.Worth"), 12, true) + 10), roll = 158, range = 116;
         var full = new TableWidths(state, place, roll, worth, range, chance);
         if (inner - (state + place + roll + worth + range + chance) >= 150)
@@ -366,7 +366,11 @@ public sealed partial class GearCalcPage
 
     private Border BindingCard(Sheet v, SlotView s)
     {
-        (List<Wish> have, List<Wish> lack) = Wishes(v, s);
+        // first what belongs on the piece, a line for every place it has, in the guide's order: when all of them are there, it is finished
+        List<Wish> wishes = Wishes(v, s);
+        IReadOnlyList<string> belongs = v.Plan.Belongs(s.Slot.Key, s.Index, (s.Own ?? s.Best)?.Lines ?? 0, s.Rating?.Lines ?? Array.Empty<GearLine>());
+        List<Wish> first = wishes.Where(w => belongs.Contains(w.Key)).ToList(), rest = wishes.Except(first).ToList();
+        bool read = wishes.Any(w => w.Own is not null); // of a piece whose lines are not known nothing is "missing"
         GearPlanStep? next = v.Plan.Steps.FirstOrDefault(x => x.Piece.Index == s.Index);
         (TableShape shape, TableWidths widths) = Table();
 
@@ -374,13 +378,13 @@ public sealed partial class GearCalcPage
         Grid head = Columns(-1, 0);
         Put(head, HubLook.Heading(Loc("GearCalc.Binding")), 0);
         var legend = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        if (have.Any(w => w.Own!.Wisdom))
+        if (wishes.Any(w => w.Own is { Wisdom: true }))
         {
             legend.Children.Add(WisdomMark());
             legend.Children.Add(HubLook.Text(Loc("GearCalc.Wisdom.Line"), "Brush.TextMuted", 12));
         }
 
-        if (!CapWords && have.Concat(lack).FirstOrDefault(w => AtCap(v, w.Key)) is { } full)
+        if (!CapWords && wishes.FirstOrDefault(w => AtCap(v, w.Key)) is { } full)
         {
             TextBlock limit = HubLook.Text("", "Brush.TextMuted", 12);
             MarkCap(limit, v, full.Key);
@@ -398,7 +402,7 @@ public sealed partial class GearCalcPage
             Put(head, legend, 1);
         }
 
-        FrameworkElement? advice = Advice(v, s, next, lack);
+        FrameworkElement? advice = Advice(v, s, next, first.FirstOrDefault(w => w.Own is null));
         if (advice is not null)
         {
             var box = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 7, 12, 8), Margin = new Thickness(0, 8, 0, 0), Background = Solid(Tone("Brush.Inset")), Child = advice };
@@ -421,47 +425,43 @@ public sealed partial class GearCalcPage
 
         top.Children.Add(names);
 
-        void Block(string title, string tone, List<Wish> wishes)
+        void Block(string? title, string tone, IEnumerable<Wish> lines)
         {
-            TextBlock words = Words(title, Ink(tone), 13, true);
-            words.Margin = new Thickness(0, 5, 0, 4);
-            top.Children.Add(words);
-            foreach (Wish w in wishes)
+            if (title is not null)
             {
-                top.Children.Add(WishRow(v, w, shape, widths, w.Own is not null ? ReferenceEquals(w.Own, next?.Line) ? "Brush.Danger" : null : next is not null && next.Target.Token == w.Key ? "Brush.Heal" : null));
+                TextBlock words = Words(title, Ink(tone), 13, true);
+                words.Margin = new Thickness(0, 5, 0, 4);
+                top.Children.Add(words);
+            }
+
+            foreach (Wish w in lines)
+            {
+                top.Children.Add(WishRow(v, w, shape, widths, read && first.Contains(w), w.Own is not null ? ReferenceEquals(w.Own, next?.Line) ? "Brush.Danger" : null : next is not null && next.Target.Token == w.Key ? "Brush.Heal" : null));
             }
         }
 
-        if (have.Count > 0)
+        Block(s.Piece is not null && advice is null && !read ? Loc("GearCalc.NoLinesRead") : null, "Brush.Accent", first);
+        foreach (IGrouping<bool, Wish> others in rest.GroupBy(w => w.Own is null).OrderBy(g => g.Key))
         {
-            Block(string.Format(Loc(have.Count == 1 ? "GearCalc.HaveNowOne" : "GearCalc.HaveNow"), have.Count), "Brush.Heal", have);
-        }
-        else if (s.Piece is not null && advice is null)
-        {
-            Block(Loc("GearCalc.NoLinesRead"), "Brush.Accent", have);
-        }
-
-        if (lack.Count > 0)
-        {
-            Block(Loc("GearCalc.MissingNow"), "Brush.Danger", lack);
+            Block(Loc(others.Key ? "GearCalc.MoreOptions" : "GearCalc.AlsoOn"), "Brush.TextSubtle", others);
         }
 
         // at the bottom of the card: what else can come
         var bottom = new StackPanel { Margin = new Thickness(0, 9, 0, 0) };
-        if (have.Concat(lack).Any(w => w.Chance.EndsWith('*')))
+        if (wishes.Any(w => w.Chance.EndsWith('*')))
         {
             bottom.Children.Add(Note(Loc("GearCalc.PassiveNote")));
         }
 
-        var placed = have.Concat(lack).Select(w => w.Key).ToHashSet();
-        if (s.Best?.Pool.Where(p => !placed.Contains(p.Token)).OrderByDescending(p => p.Weight).ToList() is { Count: > 0 } others)
+        var placed = wishes.Select(w => w.Key).ToHashSet();
+        if (s.Best?.Pool.Where(p => !placed.Contains(p.Token)).OrderByDescending(p => p.Weight).ToList() is { Count: > 0 } further)
         {
             TextBlock title = HubLook.Text(Loc("GearCalc.OtherLines"), "Brush.TextMuted", 12);
             title.Margin = new Thickness(0, bottom.Children.Count > 0 ? 7 : 0, 0, 3);
             title.HorizontalAlignment = HorizontalAlignment.Left;
             bottom.Children.Add(title);
             var wrap = new WrapPanel();
-            foreach (GearPoolEntry e in others)
+            foreach (GearPoolEntry e in further)
             {
                 TextBlock other = Sentence(v.Data.StatName(e.Token, UiLanguage) + "  {0}", 12, "Brush.TextSubtle", (ChanceText(e.Weight, s.Best.TotalWeight), Solid(Tone("Brush.Text"))));
                 other.Margin = new Thickness(0, 0, 16, 3);
@@ -480,7 +480,7 @@ public sealed partial class GearCalcPage
     }
 
     /// <summary>The lines the piece has and the ones the guide wants that it lacks, both with the most important first.</summary>
-    private static (List<Wish> Have, List<Wish> Lack) Wishes(Sheet v, SlotView s)
+    private static List<Wish> Wishes(Sheet v, SlotView s)
     {
         GearCalcData data = v.Data;
         GearPrio prio = data.Prios.GetValueOrDefault(s.Slot.Key) ?? new GearPrio();
@@ -488,7 +488,6 @@ public sealed partial class GearCalcPage
         IReadOnlyList<GearLine> lines = s.Rating?.Lines ?? Array.Empty<GearLine>();
         double all = s.Best?.TotalWeight ?? 0, passives = cls.Passives.Sum(p => p[1]);
         GearPoolEntry? InPool(string token) => s.Best?.Pool.Where(p => p.Token == token).Select(p => (GearPoolEntry?)p).FirstOrDefault();
-        string Place(int number) => number <= 1 ? Loc("GearCalc.Must") : string.Format(Loc("GearCalc.PrioN"), number);
         string SkillChance(int skill) => prio.Passives && cls.Passives.FirstOrDefault(p => p[0] == skill) is { } passive ? ChanceText(passive[1], passives) + "*" : "–"; // only its share among the skills is known
 
         var have = new List<Wish>();
@@ -499,7 +498,7 @@ public sealed partial class GearCalcPage
                 : line.Role.Length > 1 ? int.Parse(line.Role[1..], CultureInfo.InvariantCulture) : 0;
             string key = GearWeights.KeyOf(line);
             GearPoolEntry? entry = InPool(line.Token);
-            have.Add(new Wish(key, place == 0 ? Loc("GearCalc.NoGuide") : Place(place), place == 1, place > 0, line.Label, v.Plan.Weights.Of(s.Slot.Key, key),
+            have.Add(new Wish(key, place, line.Label, v.Plan.Weights.Of(s.Slot.Key, key),
                 entry is { } e ? RangeText(data, e) : place > 1 ? Loc("GearCalc.Level1") : "–", entry is { } e2 ? ChanceText(e2.Weight, all) : place > 1 ? SkillChance(line.StatId) : "–", line.Kind == GearLineKind.Skill ? line.StatId : 0, line));
         }
 
@@ -509,7 +508,7 @@ public sealed partial class GearCalcPage
         {
             if (lack.All(w => w.Key != key))
             {
-                lack.Add(new Wish(key, Place(place), place == 1, true, name, v.Plan.Weights.Of(s.Slot.Key, key), range, chance, skill, null));
+                lack.Add(new Wish(key, place, name, v.Plan.Weights.Of(s.Slot.Key, key), range, chance, skill, null));
             }
         }
 
@@ -544,11 +543,11 @@ public sealed partial class GearCalcPage
             }
         }
 
-        return (have.OrderByDescending(w => w.Worth).ToList(), lack.OrderByDescending(w => w.Worth).ToList());
+        return have.Concat(lack).OrderBy(w => w.Place == 0).ThenBy(w => w.Place).ThenByDescending(w => w.Worth).ToList();
     }
 
     /// <summary>One sentence about the piece: the next change, or why there is none.</summary>
-    private static FrameworkElement? Advice(Sheet v, SlotView s, GearPlanStep? next, List<Wish> lack)
+    private static FrameworkElement? Advice(Sheet v, SlotView s, GearPlanStep? next, Wish? missing)
     {
         Brush green = Ink("Brush.Heal"), red = Ink("Brush.Danger");
         if (next is not null)
@@ -578,7 +577,7 @@ public sealed partial class GearCalcPage
             return Say(Loc("GearCalc.Tip.Quest"), "Brush.Text");
         }
 
-        if (s.Goal is not { } reached)
+        if (s.Goal is null)
         {
             return s.Rating is { Total: 0 } ? Say(Loc("GearCalc.Unbound"), "Brush.Accent") : null;
         }
@@ -588,12 +587,12 @@ public sealed partial class GearCalcPage
             return Say(string.Format(Loc("GearCalc.Swap.Low"), v.Data.FromLevel), "Brush.Accent");
         }
 
-        return reached.Now < 80 && lack.FirstOrDefault(w => GearWeights.IsSkillLevels(w.Key)) is { } unknown
-            ? Say(string.Format(Loc("GearCalc.Swap.Unknown"), unknown.Name), "Brush.Text")
+        return missing is not null
+            ? Say(string.Format(Loc("GearCalc.Swap.Unknown"), missing.Name), "Brush.Text")
             : Say(Loc("GearCalc.Swap.None"), "Brush.Heal");
     }
 
-    private Grid WishRow(Sheet v, Wish w, TableShape shape, TableWidths widths, string? mark)
+    private Grid WishRow(Sheet v, Wish w, TableShape shape, TableWidths widths, bool belongs, string? mark)
     {
         Grid row = widths.Row();
         row.Height = 25;
@@ -607,37 +606,36 @@ public sealed partial class GearCalcPage
         SetColumnSpan(line, 7);
         row.Children.Add(line);
 
-        // does the piece have it
-        if (w.Own is not null)
+        // does the piece have it: a tick or a cross only for what belongs there
+        if (belongs || w.Own is not null)
         {
-            var state = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            state.Children.Add(HubLook.Icon("check", 14, "Brush.Heal", 3));
+            string tone = !belongs ? "Brush.TextMuted" : w.Own is null ? "Brush.Danger" : "Brush.Heal", says = Loc(w.Own is null ? "GearCalc.Missing" : "GearCalc.Has");
+            var state = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, ToolTip = says };
+            if (belongs)
+            {
+                state.Children.Add(HubLook.Icon(w.Own is null ? "close" : "check", 14, tone, 3));
+            }
+
             if (shape != TableShape.Short)
             {
-                TextBlock has = Words(Loc("GearCalc.Has"), Ink("Brush.Heal"), 12.5, true);
-                has.Margin = new Thickness(4, 0, 0, 1);
-                state.Children.Add(has);
+                TextBlock word = Words(says, Ink(tone), 12.5, belongs);
+                word.Margin = new Thickness(belongs ? 4 : 18, 0, 0, 1);
+                state.Children.Add(word);
             }
 
             Put(row, state, 0);
         }
-        else if (shape != TableShape.Short)
-        {
-            TextBlock misses = Words(Loc("GearCalc.Missing"), Ink("Brush.Danger"), 12.5);
-            misses.Margin = new Thickness(18, 0, 0, 1);
-            Put(row, misses, 0);
-        }
 
         // its place in the guide
-        if (w.Must)
+        if (w.Place == 1)
         {
-            TextBlock must = HubLook.Text(w.Place, "Brush.OnAccent", 12, true);
+            TextBlock must = HubLook.Text(Loc("GearCalc.Must"), "Brush.OnAccent", 12, true);
             must.Margin = new Thickness(0, 0, 0, 1);
             Put(row, new Border { CornerRadius = new CornerRadius(9.5), Height = 19, Padding = new Thickness(9, 0, 9, 0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Background = Solid(Tone("Brush.Accent")), Child = must }, 1);
         }
         else
         {
-            Put(row, HubLook.Text(w.Place, w.Wanted ? "Brush.TextSubtle" : "Brush.TextMuted", 12), 1);
+            Put(row, w.Place > 0 ? HubLook.Text(string.Format(Loc("GearCalc.PrioN"), w.Place), "Brush.TextSubtle", 12) : HubLook.Text(Loc("GearCalc.NoGuide"), "Brush.TextMuted", 12), 1);
         }
 
         // the stat
