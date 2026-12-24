@@ -2038,11 +2038,14 @@ public static class SelfCheckAion2
             fresh.SetLocalDaevanion(new[] { new Aion2DaevanionBoard(11, new[] { 110113 }) });
             bool freshOk = !fresh.LoginPending && fresh.ToSaved() is { } f && f.Daevanion.Count == 1;
 
+            // In 442 logins the lists came 7.9 s after the previous record at the earliest (a switch back after a few seconds): the guard must be open by then.
+            bool early = settled < TimeSpan.FromSeconds(7.8);
+            Console.WriteLine($"  -> the guard opens before the lists of the quickest switch can come: {early} ({settled.TotalSeconds:0} s after a record)");
             Console.WriteLine($"  -> the first character is saved as he is: {sameBefore}");
             Console.WriteLine($"  -> the boards of the next character, before his record, are not saved nor uploaded: {gap}");
             Console.WriteLine($"  -> with his record the boards are saved under his own name: {after}");
             Console.WriteLine($"  -> boards right after a fresh record are saved at once: {freshOk}");
-            return sameBefore && gap && after && freshOk;
+            return sameBefore && gap && after && freshOk && early;
         }
         finally
         {

@@ -473,7 +473,8 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     // A login of another character sends its lists (settings with the macros, the Daevanion boards) a few seconds BEFORE the character record that names it.
     // Whatever is saved or uploaded in that gap would carry the new lists under the previous character's name (a twink switch wrote the new character's boards
     // into the file of the old one). The frames that only a login or zone change sends mark the gap; the record ends it.
-    internal static TimeSpan RecordSettled = TimeSpan.FromSeconds(20); // settable for the self-check only
+    // 5 s: in 442 logins the lists never came sooner than 7.9 s after the previous record. With 20 s a switch back after 14 s wrote the next character's gear into the file of the previous one.
+    internal static TimeSpan RecordSettled = TimeSpan.FromSeconds(5); // settable for the self-check only
     private static readonly TimeSpan LoginGapMax = TimeSpan.FromSeconds(15);
     private DateTime _characterAt = DateTime.MinValue;
     private DateTime _loginFramesAt = DateTime.MinValue;
