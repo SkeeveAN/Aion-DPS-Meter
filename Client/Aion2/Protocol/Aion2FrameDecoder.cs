@@ -3295,10 +3295,11 @@ public sealed class Aion2FrameDecoder
         bool differs = false;
         foreach (Aion2EquippedItem item in changed)
         {
-            // the game also sends the whole piece again after a re-roll or a changed line (a new value in the rolled lines, the stones, the godstone)
+            // the game also sends the whole piece again after a re-roll or a changed line (a new value in the rolled lines, another skill, the stones, the godstone)
             if (!bySlot.TryGetValue(item.SlotIndex, out Aion2EquippedItem? old) || old.ItemId != item.ItemId || old.Enchant != item.Enchant || old.Uid != item.Uid
                 || old.GodstoneId != item.GodstoneId
                 || !(old.Stats ?? Array.Empty<Aion2RolledStat>()).SequenceEqual(item.Stats ?? Array.Empty<Aion2RolledStat>())
+                || !(old.SkillBonuses ?? Array.Empty<Aion2SkillBonus>()).SequenceEqual(item.SkillBonuses ?? Array.Empty<Aion2SkillBonus>())
                 || !(old.Stones ?? Array.Empty<Aion2Stone>()).SequenceEqual(item.Stones ?? Array.Empty<Aion2Stone>()))
             {
                 differs = true;
@@ -3386,14 +3387,15 @@ public sealed class Aion2FrameDecoder
     /// <summary>
     /// The end of the crafter's name in an equipment entry, or -1 when there is none: crafted pieces (checked 2026-11-03 against 99
     /// entries of the login dumps: Pencilgon's "Splendent White Dragon Lord Dagger", crafted earrings and rings) have, within eight bytes
-    /// behind the slot index, a length-prefixed name behind a zero byte. Plain entries are all zero there.
+    /// behind the slot index, a length-prefixed name. The byte in front of it is a flag, mostly 00, but 08 or 40 on some pieces (31 of 14,631 worn
+    /// entries, checked 2026-12-24). Plain entries are all zero there.
     /// </summary>
     private static int CrafterNameEnd(ReadOnlySpan<byte> frame, int from)
     {
         for (int o = 0; o < 8 && from + o < frame.Length; o++)
         {
             int length = frame[from + o];
-            if (length is < 2 or > 24 || from + o + 1 + length > frame.Length || (o > 0 && frame[from + o - 1] != 0))
+            if (length is < 2 or > 24 || from + o + 1 + length > frame.Length)
             {
                 continue;
             }
@@ -3639,27 +3641,22 @@ public sealed class Aion2FrameDecoder
                 baseCount = stats.Count;
                 // a second list with the same stat ids (all values 0 so far, not used), then the skill level bonuses:
                 // count (u8), per skill id (u32) + bonus levels (u8); a copy of the list with base levels follows
-                if (TryReadStatList(frame, ref at, out _) && at < frame.Length && frame[at] <= 8 && at + 1 + frame[at] * 5 <= frame.Length)
+                if (TryReadStatList(frame, ref at, out _) && TryReadSkillLevels(frame, ref at, out var skills))
                 {
-                    var skills = new List<Aion2SkillBonus>(frame[at]);
-                    for (int i = 0; i < frame[at]; i++)
-                    {
-                        int o = at + 1 + i * 5;
-                        skills.Add(new Aion2SkillBonus(unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[o..])), frame[o + 4]));
-                    }
-
                     bonuses = skills;
 
-                    // Behind the skill bonuses and their copy (count u8, id u32 + level u8 each) comes one more stat list: the purple
-                    // extra line of the tooltip (weapon: Amplification (Weapon Damage) 9.1 %, earring: Critical Hit 36). It was dropped
-                    // until 2.4.18, so every piece with such a line looked one line short in the profile. Same shape as the rolled stats.
-                    int extraAt = at + 1 + skills.Count * 5;
-                    if (extraAt < frame.Length && frame[extraAt] <= 8 && extraAt + 1 + frame[extraAt] * 5 <= frame.Length)
+                    // Behind the skill bonuses and their copy (count u8, id u32 + level u8 each) comes one more stat list and one more skill list: the
+                    // purple extra line of the tooltip, which is either a stat (weapon: Amplification (Weapon Damage) 9.1 %, earring: Critical Hit 36)
+                    // or a skill (shield of 2026-12-21: Downward Slash +1). The stat was dropped until 2.4.18, the skill until 2.14.1.
+                    if (TryReadSkillLevels(frame, ref at, out _) && TryReadStatList(frame, ref at, out var extra))
                     {
-                        extraAt += 1 + frame[extraAt] * 5;
-                        if (TryReadStatList(frame, ref extraAt, out var extra) && extra.Count is >= 1 and <= 2 && extra.All(e => e.StatId is > 0 and < 700 && e.Value is > 0 and < 1_000_000))
+                        if (extra.Count is >= 1 and <= 2 && extra.All(e => e.StatId is > 0 and < 700 && e.Value is > 0 and < 1_000_000))
                         {
                             rolled = stats.Concat(extra).ToList();
+                        }
+                        else if (extra.Count == 0 && TryReadSkillLevels(frame, ref at, out var extraSkills) && extraSkills is [var skill])
+                        {
+                            bonuses = skills.Append(skill with { Extra = true }).ToList();
                         }
                     }
                 }

@@ -28,8 +28,8 @@ public sealed record Aion2ArcanaDetails(int EnchantExp, int GodStatId, int GodVa
 /// <summary>One god stat of an arcana piece: the lord's id (7-11, 13-17) and its value.</summary>
 public sealed record Aion2GodStat(int Id, int Value);
 
-/// <summary>A skill level bonus on an item ("Abwärtsschlag St. +1").</summary>
-public sealed record Aion2SkillBonus(int SkillId, int Level);
+/// <summary>A skill level bonus on an item ("Abwärtsschlag St. +1"). <paramref name="Extra"/>: it is the purple extra line of the Philosopher's Stone.</summary>
+public sealed record Aion2SkillBonus(int SkillId, int Level, bool Extra = false);
 
 /// <summary>What an equipment entry carries behind the enchant level (see Aion2FrameDecoder.TryReadItemDetails).</summary>
 public sealed record Aion2ItemDetails(IReadOnlyList<Aion2Stone> Stones, IReadOnlyList<Aion2RolledStat>? Stats, int GodstoneId, IReadOnlyList<Aion2SkillBonus>? SkillBonuses, int BaseStatCount = -1, int ItemLevel = 0);

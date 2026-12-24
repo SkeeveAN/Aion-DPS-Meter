@@ -75,11 +75,60 @@ public static class SelfCheckGearCalc
         bool swapped = worn.LocalEquipment.Count == 10 && worn.LocalEquipment.First(i => i.SlotIndex == 1).ItemId == 110130097 && worn.LocalEquipment.First(i => i.SlotIndex == 2).ItemId == 210330055 && worn.LocalEquipment.First(i => i.SlotIndex == 1).Stats is { Count: > 0 };
         Console.WriteLine($"  -> a piece put on in the game replaces the one of its slot, the other slots stay: {swapped}");
 
+        bool live = LiveChanges(data);
         bool plan = Plan(data) && Limits(data);
 
-        ok &= chances && bestGloves && chain && tiers && rolls && rated && wisdom && read && replaced && lineRead && lineApplied && swapped && plan;
+        ok &= live && chances && bestGloves && chain && tiers && rolls && rated && wisdom && read && replaced && lineRead && lineApplied && swapped && plan;
         Console.WriteLine($"  -> {(ok ? "OK" : "FAILED")}");
         return ok;
+    }
+
+    /// <summary>What the game sends about a worn piece, in frames of the recordings of December 2026: a login entry with a flag byte before the crafter's name, and changes that touch only a skill line.</summary>
+    private static bool LiveChanges(GearCalcData data)
+    {
+        string Lines(Aion2EntityDirectory directory, int slot)
+        {
+            Aion2EquippedItem piece = directory.LocalEquipment.First(i => i.SlotIndex == slot);
+            return $"+{piece.Enchant} {string.Join(" ", (piece.Stats ?? Array.Empty<Aion2RolledStat>()).Select(s => s.StatId + ":" + s.Value))} | {string.Join(" ", (piece.SkillBonuses ?? Array.Empty<Aion2SkillBonus>()).Select(b => (b.Extra ? "extra " : "") + b.SkillId + "+" + b.Level))}";
+        }
+
+        // reads a frame while the piece is worn among nine others
+        Aion2EntityDirectory After(string hex, params Aion2EquippedItem[] piece)
+        {
+            var directory = new Aion2EntityDirectory();
+            directory.SetLocalEquipment(piece.Concat(Enumerable.Range(20, 9).Select(slot => new Aion2EquippedItem(slot, 210330053 + slot))).ToList());
+            new Aion2.Protocol.Aion2FrameDecoder(Aion2.Protocol.Aion2Protocol.Load(), directory).Decode(Convert.FromHexString(hex), new DateTime(2026, 12, 10, 11, 40, 2, DateTimeKind.Utc)).ToList();
+            return directory;
+        }
+
+        bool Same(string what, string expected, string got)
+        {
+            Console.WriteLine($"  -> {what}: {expected == got}{(expected == got ? "" : $"{Environment.NewLine}     expected {expected}{Environment.NewLine}     got      {got}")}");
+            return expected == got;
+        }
+
+        // 2026-12-23 23:13:32, the second earring of the login list: a 40 stands before the length of the crafter's name (elsewhere 00)
+        bool ok = Same("a crafted piece with a flag before the crafter's name is read whole", "+20 1:16 318:47 317:23 200:31 128:36 | 11790000+1",
+            Lines(After("11560000000000005D0D0D000027000069BC7D1201000000000000000B0C00000040044161687A00000000000000001400000000000000000000000000940000000C04C34D9C1E740001C34D9C1E850003C34D9C1EFF0001C34D9C1EC10001"
+                + "353B0300000018050A0300000000000000000000000000040100100000003E012F0000003D0117000000C8001F000000040100000000003E01000000003D0100000000C8000000000001B0E6B3000101B0E6B300000180002400000000000000000000000000"), 12));
+
+        // 2026-12-10 12:40:02, a skill line became another skill, every stat stayed
+        ok &= Same("a skill line that becomes another skill is taken over", "+18 318:47 133:49 193:214 128:36 | 11740000+1",
+            Lines(After("1B56030100CFCC0A0000780000F152FC1F0300000000000000013300000000000000000000000000003F000000E29B0D0000450000F152FC1F010000000000000012000000000000000000000000005900000101856E0E00004E000069BC7D1201000000000000000B0B"
+                + "000000044161687A00000000000000001200000000000000000000000000900000000B04C47ACD1F680002C47ACD1FC10001C47ACD1F680003C47ACD1F740002353B030000001805010300000000000000000000000000043E012F000000850031000000C100D6000000"
+                + "800024000000043E0100000000850000000000C10000000000800000000000016023B30001016023B30000000000003F03",
+                new Aion2EquippedItem(11, 310230121, 18, Stats: new[] { new Aion2RolledStat(318, 47), new Aion2RolledStat(133, 49), new Aion2RolledStat(193, 214), new Aion2RolledStat(128, 36) }, SkillBonuses: new[] { new Aion2SkillBonus(11710000, 1) },
+                    Stones: new[] { new Aion2Stone(104, 2), new Aion2Stone(193, 1), new Aion2Stone(104, 3), new Aion2Stone(116, 2) }, Uid: 0x00004E00000E6E85L)), 11));
+
+        // 2026-12-21 19:26:45, the Philosopher's Stone gave a skill on a shield: it stands in a list of its own behind the extra stats
+        Aion2EntityDirectory shield = After("1B560201014D97060000AA010051BC7D120100000000000000124D00000000000000000000000000000000000000000000000000000000062000000000400000000000000000000000000000000000000000000000000000000000353B0300000018050103000000000000"
+            + "0000000000000003C8001A000000850033000000FF001C00000003C80000000000850000000000FF000000000001704AB3000101704AB30000000000000000010101E7080000B401002538DB0601000000000000000B020000000000000000000000001300000000BC02"
+            + "0000000000000087000000020404E9AB1F74000104E9AB1FC1000204E9AB1F80000104E9AB1F800003353B0300000018050E03BC693001000000000000000000041A01BD0300000100170000002000BB0200009200AB020000041A01000000000100000000002000000000"
+            + "0092000000000000000001D070AA000100003F03");
+        ok &= Same("a skill of the Philosopher's Stone is read", "+19 282:957 1:23 32:699 146:683 | extra 11170000+1", Lines(shield, 2));
+        Aion2EquippedItem worn = shield.LocalEquipment.First(i => i.SlotIndex == 2);
+        GearRating? rating = GearScoring.Rate(data, "offhand", "gladiator", worn.ItemId, worn.Stats, worn.SkillBonuses, "en");
+        return Same("and counts as its line, the rolled ones stay rolled", "used: 0 0 0 0 1", $"{(rating is { WisdomUsed: true } ? "used" : "free")}: {string.Join(" ", (rating?.Lines ?? Array.Empty<GearLine>()).Select(l => l.Wisdom ? 1 : 0))}") && ok;
     }
 
     /// <summary>The plan of a real Gladiator (24 December 2026): what every piece reaches, the changes in their order and what they bring.</summary>

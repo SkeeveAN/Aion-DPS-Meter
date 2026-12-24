@@ -368,15 +368,15 @@ public static class GearScoring
             bool skillLevels = prio is not null && (prio.Must.Concat(prio.List.SelectMany(g => g)).Any(t => t.StartsWith("SkillsLevel", StringComparison.Ordinal)));
             bool inGuide = (prio is { Passives: true } && rank >= 0) || skillLevels;
             string role = inGuide ? (rank >= 0 ? "pass" + (rank + 1) : "skill") : "";
-            lines.Add(new GearLine(GearLineKind.Skill, "", b.SkillId, b.Level, Aion2SkillNames.Display(Aion2SkillNames.NameOf(b.SkillId)), "+" + b.Level, inGuide, role, null, false));
+            lines.Add(new GearLine(GearLineKind.Skill, "", b.SkillId, b.Level, Aion2SkillNames.Display(Aion2SkillNames.NameOf(b.SkillId)), "+" + b.Level, inGuide, role, null, b.Extra));
         }
 
         int total = lines.Count;
         int baseLines = item?.Lines ?? 0;
         bool wisdomUsed = baseLines > 0 && total > baseLines;
-        for (int i = stat - 1, extra = wisdomUsed ? total - baseLines : 0; i >= 0 && extra > 0; i--, extra--)
+        for (int i = stat - 1, extra = wisdomUsed && !lines.Any(l => l.Wisdom) ? total - baseLines : 0; i >= 0 && extra > 0; i--, extra--)
         {
-            lines[i] = lines[i] with { Wisdom = true }; // the stream sends the extra line behind the rolled stats
+            lines[i] = lines[i] with { Wisdom = true }; // the stream sends the extra line behind the rolled stats (an extra skill says so itself)
         }
 
         int inGuideCount = lines.Count(l => l.InGuide);
