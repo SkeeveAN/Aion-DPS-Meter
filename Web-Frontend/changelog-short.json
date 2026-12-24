@@ -1392,5 +1392,25 @@
   "A debug recording is closed however the program ends, and one that breaks off in the middle of a line is read with everything else in it instead of failing again at every start": {
     "en": "Debug recordings are always closed and broken ones can be read",
     "de": "Debug-Aufzeichnungen werden immer abgeschlossen, abgebrochene sind lesbar"
+  },
+  "The statistics page takes the width of the window: the list of changes on the left, the figures on the right, instances and their bosses in one list with the names of the game and each instance once": {
+    "en": "Statistics page uses the whole window width",
+    "de": "Die Statistikseite nutzt die ganze Fensterbreite"
+  },
+  "The fight history counts every moment and every boss fight once: a map stay that goes on during an instance run, the same stay from a second recording and another character logged in for a while no longer add up in the recorded time, the stays and the boss fights": {
+    "en": "Fight history no longer counts time and boss fights twice",
+    "de": "Der Kampfverlauf zählt Zeit und Bosskämpfe nicht mehr doppelt"
+  },
+  "Statistics: instances that have a name in the game only together with their mode, the bosses and the Daevanion boards are named in every language, long names are no longer cut, every character has a colour of its own": {
+    "en": "Statistics: names in every language, a colour per character",
+    "de": "Statistik: Namen in jeder Sprache, eigene Farbe je Charakter"
+  },
+  "Kinah and Abyss Points in the new look: the period at the top of the page, totals and events beside each other, class and faction in the chosen language, a purchase names its items": {
+    "en": "Kinah and Abyss Points in the new look",
+    "de": "Kinah und Abyss-Punkte im neuen Look"
+  },
+  "Black Cloud shop: what you have of each pet stands on its card (level, species and progress; a pet you lack as level 0 with its souls out of 5; the top level in green) instead of in a list beside the shop": {
+    "en": "Black Cloud shop: your progress stands on every pet card",
+    "de": "Schwarzwolke-Shop: dein Fortschritt steht auf jeder Pet-Karte"
   }
 }
