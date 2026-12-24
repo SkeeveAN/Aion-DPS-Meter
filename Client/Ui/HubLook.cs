@@ -19,7 +19,7 @@ internal static class HubLook
     /// <summary>The font of the big numbers (part of Windows since 10); without it the normal one.</summary>
     internal static readonly FontFamily Numbers = new("Bahnschrift, Segoe UI");
 
-    internal const double CardRadius = 12, Gap = 14;
+    internal const double CardRadius = 12, Gap = 14, CardGap = 12;
 
     // ───────────────────────────── symbols ─────────────────────────────
 
@@ -76,6 +76,9 @@ internal static class HubLook
         ["paw"] = "M12,13 C9,13 7,15.5 7,17.5 C7,19.5 8.5,20 12,20 C15.5,20 17,19.5 17,17.5 C17,15.5 15,13 12,13 Z M6,9 V10 M18,9 V10 M10,5 V7 M14,5 V7",
         ["card"] = "M7,3 H17 V21 H7 Z M10,8 H14 M10,12 H14",
         ["next"] = "M9,6 L15,12 L9,18",
+        ["back"] = "M15,6 L9,12 L15,18",
+        ["last"] = "M5.5,6 L11.5,12 L5.5,18 M12.5,6 L18.5,12 L12.5,18",
+        ["first"] = "M18.5,6 L12.5,12 L18.5,18 M11.5,6 L5.5,12 L11.5,18",
     };
 
     private static readonly Dictionary<string, Geometry> Shapes = new();
@@ -331,6 +334,33 @@ internal static class HubLook
         grid.Children.Add(element);
     }
 
+    /// <summary>Cards one below the other; the one with the number <paramref name="fill"/> takes the room that is left.</summary>
+    internal static Grid Below(int fill, params FrameworkElement[] cards)
+    {
+        var grid = new Grid();
+        for (int i = 0; i < cards.Length; i++)
+        {
+            grid.RowDefinitions.Add(new RowDefinition { Height = i == fill ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
+            cards[i].Margin = new Thickness(0, i == 0 ? 0 : CardGap, 0, 0);
+            Grid.SetRow(cards[i], i);
+            grid.Children.Add(cards[i]);
+        }
+
+        return grid;
+    }
+
+    /// <summary>Cards side by side with these shares of the width.</summary>
+    internal static Grid Beside(double[] shares, params FrameworkElement[] cards)
+    {
+        Grid grid = Columns(shares.SelectMany((s, i) => i == 0 ? new[] { -s } : new[] { CardGap, -s }).ToArray());
+        for (int i = 0; i < cards.Length; i++)
+        {
+            Put(grid, cards[i], i * 2);
+        }
+
+        return grid;
+    }
+
     /// <summary>The colon, the comma and the full stop as the language writes them.</summary>
     internal static (string Colon, string Comma, string Stop) Marks => LocalizationManager.Instance.Language switch { "fr" => (" : ", ", ", "."), "zh" or "zh-TW" => ("：", "，", "。"), "ja" => ("：", "、", "。"), _ => (": ", ", ", ".") };
 
@@ -346,6 +376,38 @@ internal static class HubLook
         }
 
         return chip;
+    }
+
+    /// <summary>A switch between a few things of which one is on.</summary>
+    internal static Border Switch(IEnumerable<(string Name, bool On, Action Click, string? Tip)> choices, double size = 12)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        foreach ((string name, bool on, Action click, string? tip) in choices)
+        {
+            var pill = new Border { CornerRadius = new CornerRadius(6), Padding = new Thickness(size - 2, 3, size - 2, 3), Background = Brushes.Transparent, Child = Text(name, on ? "Brush.OnAccent" : "Brush.TextSubtle", size, on) };
+            if (on)
+            {
+                pill.SetResourceReference(Border.BackgroundProperty, "Brush.Accent");
+            }
+
+            row.Children.Add(new PlainButton(pill, name, click) { ToolTip = tip });
+        }
+
+        var ground = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(2), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Child = row };
+        ground.SetResourceReference(Border.BackgroundProperty, "Brush.Inset");
+        return ground;
+    }
+
+    /// <summary>Whether a tooltip is open under the pointer: drawing the page again would close it while it is being read.</summary>
+    internal static bool TooltipOpen()
+    {
+        DependencyObject? at = Mouse.DirectlyOver as DependencyObject;
+        while (at is not null && !ToolTipService.GetIsOpen(at))
+        {
+            at = at is Visual ? VisualTreeHelper.GetParent(at) : LogicalTreeHelper.GetParent(at);
+        }
+
+        return at is not null;
     }
 
     // ───────────────────────────── pictures of the game ─────────────────────────────

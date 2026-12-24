@@ -1,14 +1,10 @@
 using System.Globalization;
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using AionDPS.Aion2;
 using AionDPS.Aion2.Protocol;
-using AionDPS.Data;
 using static AionDPS.Ui.HubLook;
 
 namespace AionDPS.Ui;
@@ -30,7 +26,7 @@ public sealed partial class CharacterPage : Grid
     };
 
     private const string Overview = "character";
-    private const double Edge = 16, CardGap = 12;
+    private const double Edge = 16;
     private const int ArcanaPlaces = 6, TopSpeciesLevel = 10;
 
     /// <summary>How much room the page has.</summary>
@@ -103,8 +99,6 @@ public sealed partial class CharacterPage : Grid
     private bool _pictureMode;
     private Upload.RemoteCharacter? _pictureRemote;
     private string? _pointed;
-    private readonly HashSet<string> _portraitAsked = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, BitmapImage> _portraits = new(StringComparer.Ordinal);
 
     /// <param name="openGearCalc">Opens the gear calculator with a character and one of its pieces (null: the plan).</param>
     public CharacterPage(Aion2EntityDirectory directory, Action<string, string?>? openGearCalc = null)
@@ -150,20 +144,9 @@ public sealed partial class CharacterPage : Grid
         };
         _refresh.Start();
         _live.CharacterChanged += OnCharacterChanged;
+        WhoCard.PortraitCame += Render;
         LocalizationManager.Instance.PropertyChanged += OnLanguage;
         Render();
-    }
-
-    /// <summary>Whether a tooltip is open under the pointer: drawing the page again would close it while it is being read.</summary>
-    private static bool TooltipOpen()
-    {
-        DependencyObject? at = Mouse.DirectlyOver as DependencyObject;
-        while (at is not null && !ToolTipService.GetIsOpen(at))
-        {
-            at = at is Visual ? VisualTreeHelper.GetParent(at) : LogicalTreeHelper.GetParent(at);
-        }
-
-        return at is not null;
     }
 
     private Room RoomNow => _width >= 1390 ? Room.Wide : _width >= 1220 ? Room.Medium : Room.Small;
@@ -172,6 +155,7 @@ public sealed partial class CharacterPage : Grid
     {
         _refresh.Stop();
         _live.CharacterChanged -= OnCharacterChanged;
+        WhoCard.PortraitCame -= Render;
         LocalizationManager.Instance.PropertyChanged -= OnLanguage;
     }
 
@@ -210,7 +194,7 @@ public sealed partial class CharacterPage : Grid
         {
             if (portrait is { Length: > 0 })
             {
-                _portraits[v.ServerId + "/" + v.Name] = Picture(portrait);
+                WhoCard.SetPortrait(v.Name, v.ServerId, portrait);
             }
 
             if (int.TryParse(power, out int value))
@@ -292,7 +276,6 @@ public sealed partial class CharacterPage : Grid
         IReadOnlyList<Aion2DaevanionBoard> boards = d.LocalDaevanion;
         IReadOnlyList<Aion2PetState> pets = d.LocalPetStates;
         int pet = d.LocalActivePet ?? 0;
-        StartPortraitLoad(c.Name, c.ServerId);
         return WithGear(new Shown(c.Name, d.ClassOf(c.CombatId) ?? Aion2SkillNames.ClassFromCode(c.ClassCode) ?? "?")
         {
             ServerId = c.ServerId, Level = c.Level, Legion = d.GuildOf(c.CombatId) ?? listed?.Legion,
@@ -330,8 +313,7 @@ public sealed partial class CharacterPage : Grid
         }
         else
         {
-            StartPortraitLoad(listed.Name, listed.ServerId);
-            string key = FingerprintOf(listed.ServerId) + "/" + listed.Name;
+            string key = WhoCard.FingerprintOf(listed.ServerId) + "/" + listed.Name;
             if (_remoteKey != key)
             {
                 _remoteKey = key;
@@ -368,7 +350,7 @@ public sealed partial class CharacterPage : Grid
 
     private async Task LoadRemoteAsync(string name, int serverId, string key)
     {
-        Upload.RemoteLookup result = await Upload.RemoteCharacterClient.GetAsync(name, FingerprintOf(serverId));
+        Upload.RemoteLookup result = await Upload.RemoteCharacterClient.GetAsync(name, WhoCard.FingerprintOf(serverId));
         await Dispatcher.BeginInvoke(() =>
         {
             if (_remoteKey == key)
@@ -395,54 +377,6 @@ public sealed partial class CharacterPage : Grid
     }
 
     private static Dictionary<int, int> Sum(IEnumerable<(int Skill, int Level)> bonuses) => bonuses.GroupBy(b => b.Skill).ToDictionary(g => g.Key, g => g.Sum(b => b.Level));
-
-    private static string FingerprintOf(int serverId) =>
-        "aion2:" + System.Text.RegularExpressions.Regex.Replace(Aion2Servers.NameOf(serverId).ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
-
-    /// <summary>Fetches the portrait once per character and session (what the website holds for the character can always be read; the restricted mode excepted), never in the headless picture modes. Errors leave the page without it.</summary>
-    private void StartPortraitLoad(string name, int serverId)
-    {
-        string key = serverId + "/" + name;
-        if (AppCore.Headless || PrivacyConsent.Restricted || serverId <= 0 || string.IsNullOrEmpty(name) || _portraits.ContainsKey(key) || _portraitAsked.Contains(key) || !MeterSettings.Load().AutoUploadProfile)
-        {
-            return;
-        }
-
-        _portraitAsked.Add(key);
-        string fingerprint = FingerprintOf(serverId);
-        _ = Task.Run(async () =>
-        {
-            if (await Upload.PortraitClient.GetAsync(name, fingerprint) is not { } file)
-            {
-                return;
-            }
-
-            try
-            {
-                BitmapImage image = Picture(file);
-                await Dispatcher.BeginInvoke(() =>
-                {
-                    _portraits[key] = image;
-                    Render();
-                });
-            }
-            catch (Exception ex) when (ex is IOException or NotSupportedException or InvalidOperationException or TaskCanceledException)
-            {
-                // no portrait
-            }
-        });
-    }
-
-    private static BitmapImage Picture(string file)
-    {
-        var image = new BitmapImage();
-        image.BeginInit();
-        image.CacheOption = BitmapCacheOption.OnLoad;
-        image.UriSource = new Uri(file, UriKind.Absolute);
-        image.EndInit();
-        image.Freeze();
-        return image;
-    }
 
     // ---------------------------------------------------------------- the page
 
@@ -551,40 +485,6 @@ public sealed partial class CharacterPage : Grid
     /// <summary>Who it is: portrait (when the website has one), name, class, server and legion, and the two numbers of the game.</summary>
     private FrameworkElement Identity(Shown v, bool stacked)
     {
-        Color panel = Tone("Brush.Panel"), blue = Color.FromRgb(0x2A, 0x62, 0x93);
-        double strength = ThemeManager.IsDark(panel) ? 0.385 : 0.2;
-        var ground = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0.3) };
-        ground.GradientStops.Add(new GradientStop(ThemeManager.Mix(panel, blue, strength), 0));
-        ground.GradientStops.Add(new GradientStop(ThemeManager.Mix(panel, blue, strength * 0.3), 0.55));
-        ground.GradientStops.Add(new GradientStop(panel, 1));
-
-        Grid row = Columns(0, -1, 0);
-        BitmapImage? portrait = _portraits.GetValueOrDefault(v.ServerId + "/" + v.Name);
-        if (portrait is not null)
-        {
-            var picture = new Image { Source = portrait, Width = 154, Stretch = Stretch.Uniform, Margin = new Thickness(-35, -2, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
-            RenderOptions.SetBitmapScalingMode(picture, BitmapScalingMode.HighQuality);
-            // a canvas does not cut the picture to its own size while measuring it, only when it is drawn
-            var frame = new Canvas { Width = 86, ClipToBounds = true, OpacityMask = Fixed(new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0), GradientStops = { new GradientStop(Colors.Black, 0.78), new GradientStop(Colors.Transparent, 1) } }) };
-            frame.Children.Add(picture);
-            Put(row, frame, 0);
-        }
-        else if (OverlayPictures.Load(Aion2Artwork.ClassEmblemPath(v.ClassName)) is { } emblem)
-        {
-            Put(row, new Image { Source = emblem, Width = 58, Height = 58, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }, 0);
-        }
-
-        var who = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(portrait is null ? 16 : 10, 0, 12, 2) };
-        TextBlock name = Text(v.Name, "Brush.Text", 27);
-        name.FontWeight = FontWeights.Bold;
-        name.LineHeight = 31;
-        name.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
-        who.Children.Add(name);
-        string server = v.ServerId > 0 ? Aion2Servers.ShortNameOf(v.ServerId, UiLanguage) : "", legion = v.Legion is { Length: > 0 } l ? $"{Loc("Main.FilterLegion")} {l}" : "";
-        who.Children.Add(PictureLine(Aion2Artwork.ClassEmblemPath(v.ClassName), $"{ClassCatalog.DisplayName(v.ClassName, UiLanguage)} · {Say("PetFarm.Level", v.Level)}"));
-        who.Children.Add(PictureLine(v.Faction is null ? null : Path.Combine(AppContext.BaseDirectory, "assets", "races", "icons", v.Faction + ".png"), string.Join(" · ", new[] { server, legion }.Where(x => x.Length > 0))));
-        Put(row, who, 1);
-
         var numbers = new StackPanel { Orientation = stacked ? Orientation.Vertical : Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, stacked ? 16 : 22, 0) };
         foreach ((int value, string label, string tone) in new[] { (v.CombatPower, "Character.CombatPower", "Brush.Accent"), (v.ItemLevel, "Character.ItemLevel", "Brush.Text") })
         {
@@ -604,25 +504,7 @@ public sealed partial class CharacterPage : Grid
             numbers.Children.Add(number);
         }
 
-        Put(row, numbers, 2);
-        var card = new RoundedBox { Height = 110, CornerRadius = new CornerRadius(CardRadius), Background = Fixed(ground), Child = row };
-        card.SetResourceReference(Border.BorderBrushProperty, "Brush.CardEdge");
-        card.SetResourceReference(Border.BorderThicknessProperty, "Thickness.CardEdge");
-        return card;
-    }
-
-    /// <summary>A small picture and the words behind it.</summary>
-    private static Grid PictureLine(string? picture, string text)
-    {
-        Grid line = Columns(0, -1);
-        line.Margin = new Thickness(0, 3, 0, 0);
-        if (OverlayPictures.Load(picture) is { } image)
-        {
-            Put(line, new Image { Source = image, Width = 16, Height = 16, Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center }, 0);
-        }
-
-        Put(line, new Fitted(Text(text, "Brush.TextSubtle", 13)) { ToolTip = text }, 1);
-        return line;
+        return WhoCard.Build(v.Name, v.ClassName, v.Level, v.Faction, v.ServerId, v.Legion, numbers);
     }
 
     private List<PlainButton> Tiles(Shown v)
@@ -729,33 +611,6 @@ public sealed partial class CharacterPage : Grid
     }
 
     // ---------------------------------------------------------------- small parts
-
-    /// <summary>Cards one below the other; the one with the number <paramref name="fill"/> takes the room that is left.</summary>
-    private static Grid Below(int fill, params FrameworkElement[] cards)
-    {
-        var grid = new Grid();
-        for (int i = 0; i < cards.Length; i++)
-        {
-            grid.RowDefinitions.Add(new RowDefinition { Height = i == fill ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
-            cards[i].Margin = new Thickness(0, i == 0 ? 0 : CardGap, 0, 0);
-            SetRow(cards[i], i);
-            grid.Children.Add(cards[i]);
-        }
-
-        return grid;
-    }
-
-    /// <summary>Cards side by side with these shares of the width.</summary>
-    private static Grid Beside(double[] shares, params FrameworkElement[] cards)
-    {
-        Grid grid = Columns(shares.SelectMany((s, i) => i == 0 ? new[] { -s } : new[] { CardGap, -s }).ToArray());
-        for (int i = 0; i < cards.Length; i++)
-        {
-            Put(grid, cards[i], i * 2);
-        }
-
-        return grid;
-    }
 
     /// <summary>A card with its title, a quiet word behind it and something to click at the right.</summary>
     private static Border Section(string title, string? sub, FrameworkElement? right, FrameworkElement body, Thickness padding, double under = 8)

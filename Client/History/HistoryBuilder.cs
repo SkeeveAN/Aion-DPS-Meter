@@ -17,8 +17,8 @@ public static class HistoryBuilder
     /// <summary>Added to the key of a recording that was read for the personal best fights too.</summary>
     private const string BestFightsMarker = "|best1";
 
-    /// <summary>Added to the key of a recording that was read for the Kinah/AP history too.</summary>
-    private const string WalletMarker = "|wallet1";
+    /// <summary>Added to the key of a recording that was read for the Kinah/AP history too. A new number reads every recording once more: the rows that are there take the names newer rules give them.</summary>
+    private const string WalletMarker = "|wallet2";
 
     /// <summary>What the child hands back: the stays with their boss fights, the looks at the account's characters at the logins, the Kinah/AP rows of the recording (inside the file only, see
     /// <see cref="WalletLog.AddHistoric(IReadOnlyList{WalletEntry}, IReadOnlyList{WalletLog.HistoricName})"/>) and the names of the characters they belong to.</summary>

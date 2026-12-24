@@ -26,7 +26,7 @@ def main():
     found = strings(table)
     out = {}
     for index, (offset, text) in enumerate(found):
-        if not text.startswith("STR_ITEM_") or text.endswith("_DESC") or index == 0:
+        if not text.startswith(("STR_ITEM_", "G_STR_ITEM_")) or text.endswith("_DESC") or index == 0:
             continue
         item_id = struct.unpack_from("<I", table, found[index - 1][0] - 4)[0]
         if item_id < 1000:
@@ -37,7 +37,7 @@ def main():
             continue
         grade = 0
         for _, s in found[index + 1:index + 14]:
-            if s.startswith("STR_ITEM_") and not s.endswith("_DESC"):
+            if s.startswith(("STR_ITEM_", "G_STR_ITEM_")) and not s.endswith("_DESC"):
                 break
             if s.startswith("EItemGrade::"):
                 label = s.split("::", 1)[1]

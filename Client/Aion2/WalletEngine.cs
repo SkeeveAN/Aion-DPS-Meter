@@ -35,6 +35,23 @@ public enum WalletSource
     Conversion,
     PremiumTicket,
     StatReroll,
+    /// <summary>Rewards collected in a window of the game: growth support, season missions, attendance list, achievements.</summary>
+    Growth,
+    Season,
+    Attendance,
+    Achievement,
+    /// <summary>Quests handed in: the two kinds of duty quests of the day, and every other quest (<see cref="Quest"/> is the name of the supply requests).</summary>
+    DutyMission,
+    DutyScroll,
+    QuestReward,
+    /// <summary>Supply requests of the day and of the week; the other tabs stay <see cref="Quest"/>.</summary>
+    SupplyDaily,
+    SupplyWeekly,
+    /// <summary>The chests of the Abyss Corridor.</summary>
+    Corridor,
+    SoulBind,
+    /// <summary>Appearances combined in the wardrobe.</summary>
+    SkinCombine,
     /// <summary>A thinned old day (see the history's upkeep): the day's sum, no single sources.</summary>
     Day,
 }
@@ -58,10 +75,15 @@ public sealed record WalletEntry(long TsMs, int CharId, int ServerId, WalletCurr
 /// <summary>The currencies in a storage as a login listed them (the character storage of one character, the account storage of all).</summary>
 public sealed record WalletStorageReading(long TsMs, int CharId, int ServerId, int Place, long Bound, long Free);
 
-/// <summary>Client tables the sources are checked against: shop prices (goods id -> bundle size, Kinah price, AP price), the Kinah cost of extracting an item, the redraw costs of the duty quests.</summary>
+/// <summary>Client tables the sources are checked against: shop goods (goods id -> bundle size, Kinah price, AP price, the item), the Kinah cost of extracting an item, the redraw costs of the duty quests,
+/// the currencies of a reward to collect (achievement, step) and the fixed ones of a quest. Built by Tools/aion2-dat/build_wallet_tables.py.</summary>
 public sealed class WalletTables
 {
-    public Dictionary<int, (int Bundle, long Kinah, long Ap)> Shop { get; } = new();
+    public Dictionary<int, (int Bundle, long Kinah, long Ap, int Item)> Shop { get; } = new();
+
+    public Dictionary<(int Achievement, int Step), (long Bound, long Free, long Ap)> Rewards { get; } = new();
+
+    public Dictionary<int, (WalletSource Source, long Bound, long Free, long Ap)> Quests { get; } = new();
 
     public Dictionary<int, long> Decompose { get; } = new();
 
@@ -86,7 +108,7 @@ public sealed class WalletTables
             using JsonDocument doc = JsonDocument.Parse(File.ReadAllBytes(path));
             foreach (JsonProperty p in doc.RootElement.GetProperty("shop").EnumerateObject())
             {
-                tables.Shop[int.Parse(p.Name)] = (p.Value[0].GetInt32(), p.Value[1].GetInt64(), p.Value[2].GetInt64());
+                tables.Shop[int.Parse(p.Name)] = (p.Value[0].GetInt32(), p.Value[1].GetInt64(), p.Value[2].GetInt64(), p.Value[3].GetInt32());
             }
 
             foreach (JsonProperty p in doc.RootElement.GetProperty("decompose").EnumerateObject())
@@ -97,6 +119,23 @@ public sealed class WalletTables
             foreach (JsonElement e in doc.RootElement.GetProperty("redraw").EnumerateArray())
             {
                 tables.Redraw.Add(e.GetInt64());
+            }
+
+            foreach (JsonElement e in doc.RootElement.GetProperty("rewards").EnumerateArray())
+            {
+                foreach (JsonElement id in e[3].EnumerateArray())
+                {
+                    tables.Rewards[((int)(id.GetInt64() / 1000), (int)(id.GetInt64() % 1000))] = (e[0].GetInt64(), e[1].GetInt64(), e[2].GetInt64());
+                }
+            }
+
+            foreach (JsonElement e in doc.RootElement.GetProperty("quests").EnumerateArray())
+            {
+                WalletSource source = e[0].GetString() switch { "m" => WalletSource.DutyMission, "s" => WalletSource.DutyScroll, _ => WalletSource.QuestReward };
+                foreach (JsonElement id in e[4].EnumerateArray())
+                {
+                    tables.Quests[id.GetInt32()] = (source, e[1].GetInt64(), e[2].GetInt64(), e[3].GetInt64());
+                }
             }
         }
         catch (Exception ex) when (ex is IOException or JsonException or KeyNotFoundException or FormatException or InvalidOperationException or UnauthorizedAccessException)
@@ -116,6 +155,8 @@ public sealed class WalletTables
 /// <para>The cause is not in the frame. It is taken from the frames of the same moment (the time is the arrival of the TCP segment, all frames of a segment share it):
 /// +-150 ms around the change, and 0.2 to 0.55 s later for the marketplace (its frame 0x6DE2 comes about 0.3 s after the deduction). So a change is held for
 /// <see cref="Hold"/> before it is written. Only the rules proven on the 218 debug recordings apply; whatever they do not catch is <see cref="WalletSource.Unknown"/>.</para>
+/// <para>Rewards collected (growth support, season missions, attendance, achievements) and quests handed in name only the reward: what it pays comes from the client's tables (<see cref="WalletTables"/>).
+/// A quest is handed in by its instance number, so the quests taken (0x118D), drawn again (0x148D) and listed by the login (0x098D) are remembered.</para>
 /// </summary>
 public sealed class WalletEngine
 {
@@ -130,8 +171,10 @@ public sealed class WalletEngine
     // opcodes (as the frame decoder reads them)
     public const int OpLoginStart = 0x5ae2, OpOwnId = 0x43e3, OpSnapshot = 0x1156, OpChange = 0x1b56;
     private const int OpKill = 0x048d, OpShopAp = 0x098c, OpShopKinah = 0x038c, OpDungeonReward = 0x1557, OpTicketInstant = 0x3257, OpDeposit = 0x4356, OpWithdraw = 0x4556,
-        OpQuestReward = 0x3fe2, OpChestA = 0x1556, OpChestB = 0x1356, OpDecompose = 0x4156, OpMarket = 0x6de2, OpPremium = 0x2ee3, OpVendor = 0x9556, OpRedrawA = 0x1e8d,
-        OpRedrawB = 0x1c8d, OpConversion = 0x8b8d, OpEnhanceA = 0x2356, OpEnhanceB = 0x2656, OpRerollA = 0x2a56, OpRerollB = 0x5636, OpRerollC = 0x1d56;
+        OpSupply = 0x3fe2, OpChestA = 0x1556, OpChestB = 0x1356, OpDecompose = 0x4156, OpMarket = 0x6de2, OpPremium = 0x2ee3, OpVendor = 0x9556, OpRedrawA = 0x1e8d,
+        OpRedrawB = 0x1c8d, OpRedrawScroll = 0x148d, OpConversion = 0x8b8d, OpEnhanceA = 0x2356, OpEnhanceB = 0x2656, OpEnhanceArcana = 0xba56, OpReroll = 0x2a56, OpShopLimited = 0x8c56, OpMarketSale = 0x70e2,
+        OpDailyDungeon = 0x1560, OpChestList = 0x3ae3, OpSoulBind = 0x3056, OpSoulReset = 0x2c56, OpSoulLine = 0xb356, OpSkinCombine = 0x5c8d, OpGrowth = 0x23e3, OpRewards = 0x8a56,
+        OpQuestList = 0x098d, OpQuestTaken = 0x118d, OpQuestDone = 0x0f8d;
 
     private static readonly bool[] Relevant = BuildRelevant();
     private static readonly bool[] WithBytes = BuildWithBytes();
@@ -139,8 +182,9 @@ public sealed class WalletEngine
     private static bool[] BuildRelevant()
     {
         var map = new bool[65536];
-        foreach (int op in new[] { OpLoginStart, OpOwnId, OpSnapshot, OpChange, OpKill, OpShopAp, OpShopKinah, OpDungeonReward, OpTicketInstant, OpDeposit, OpWithdraw, OpQuestReward, OpChestA, OpChestB,
-            OpDecompose, OpMarket, OpPremium, OpVendor, OpRedrawA, OpRedrawB, OpConversion, OpEnhanceA, OpEnhanceB, OpRerollA, OpRerollB, OpRerollC })
+        foreach (int op in new[] { OpLoginStart, OpOwnId, OpSnapshot, OpChange, OpKill, OpShopAp, OpShopKinah, OpDungeonReward, OpTicketInstant, OpDeposit, OpWithdraw, OpSupply, OpChestA, OpChestB,
+            OpDecompose, OpMarket, OpPremium, OpVendor, OpRedrawA, OpRedrawB, OpRedrawScroll, OpConversion, OpEnhanceA, OpEnhanceB, OpEnhanceArcana, OpReroll, OpShopLimited, OpMarketSale, OpDailyDungeon, OpChestList,
+            OpSoulBind, OpSoulReset, OpSoulLine, OpSkinCombine, OpGrowth, OpRewards, OpQuestList, OpQuestTaken, OpQuestDone })
         {
             map[op] = true;
         }
@@ -151,7 +195,8 @@ public sealed class WalletEngine
     private static bool[] BuildWithBytes()
     {
         var map = new bool[65536];
-        foreach (int op in new[] { OpOwnId, OpSnapshot, OpChange, OpShopAp, OpShopKinah, OpDungeonReward, OpTicketInstant, OpDeposit, OpWithdraw, OpQuestReward })
+        foreach (int op in new[] { OpOwnId, OpSnapshot, OpChange, OpShopAp, OpShopKinah, OpDungeonReward, OpTicketInstant, OpDeposit, OpWithdraw, OpSupply, OpShopLimited, OpRedrawScroll,
+            OpChestList, OpGrowth, OpRewards, OpQuestList, OpQuestTaken, OpQuestDone })
         {
             map[op] = true;
         }
@@ -172,6 +217,7 @@ public sealed class WalletEngine
     private readonly List<WalletStorageReading> _storage = new();
     private readonly Dictionary<int, CharState> _chars = new();
     private readonly List<(int Op, byte[] Frame, DateTime At, int Zone)> _held = new();
+    private readonly Dictionary<int, (int Quest, (int Item, long Amount)[] Extras)> _quests = new();
     private int _charId;
     private int _server;
     private bool _loginOpen;
@@ -195,7 +241,10 @@ public sealed class WalletEngine
         public bool Seeded;
     }
 
-    private sealed record RingFrame(DateTime At, int Op, byte[]? Frame, List<(int Item, long Count)>? Vanished);
+    private sealed record RingFrame(DateTime At, int Op, byte[]? Frame, List<(int Item, long Count)>? Vanished, Claim? Claim = null);
+
+    /// <summary>A reward collected or a quest handed in: its source and what the client's tables say it pays, per currency.</summary>
+    private sealed record Claim(WalletSource Source, long[] Paid);
 
     private sealed record Pending(DateTime At, int CharId, int ServerId, WalletCurrency Currency, long Balance, long Delta, int Zone);
 
@@ -220,6 +269,7 @@ public sealed class WalletEngine
                 _charId = 0;
                 _server = 0;
                 _held.Clear();
+                _quests.Clear(); // the instance numbers are given anew to every login
                 return;
             case OpOwnId:
                 if (frame is { Length: >= 40 })
@@ -245,9 +295,142 @@ public sealed class WalletEngine
 
                 Apply(opcode, frame, at, zone);
                 return;
+            case OpQuestList:
+            case OpQuestTaken:
+                if (frame is not null)
+                {
+                    ReadQuests(frame, 2, opcode == OpQuestList);
+                }
+
+                return;
+            case OpRedrawScroll when frame is not null: // the quest it became, and the moment its Kinah was spent
+                ReadQuests(frame, 4, false);
+                break;
         }
 
-        _ring.Add(new RingFrame(at, opcode, frame, null));
+        _ring.Add(new RingFrame(at, opcode, frame, null, frame is null ? null : ReadClaim(opcode, frame)));
+    }
+
+    /// <summary>The quests of 0x098D (their number, then each), 0x118D (one taken) and 0x148D (one drawn again, from byte 4), by the instance number a turn-in names: <c>quest u32 | state, step | 6 counters (varint) | instance u32 | 5 bytes |
+    /// count | count x (item u32, amount varint, 00, weight u32, 0 u32)</c>, the list being the extra rewards the quest draws from.</summary>
+    private void ReadQuests(byte[] f, int p, bool list)
+    {
+        try
+        {
+            for (long n = list ? VarInt(f, ref p) : 1; n > 0; n--)
+            {
+                int quest = Int32(f, ref p);
+                p += 2;
+                for (int i = 0; i < 6; i++)
+                {
+                    VarInt(f, ref p);
+                }
+
+                int instance = Int32(f, ref p);
+                p += 5;
+                var extras = new (int Item, long Amount)[f[p++]];
+                for (int i = 0; i < extras.Length; i++)
+                {
+                    extras[i] = (Int32(f, ref p), VarInt(f, ref p));
+                    p += 9;
+                }
+
+                _quests[instance] = (quest, extras);
+            }
+        }
+        catch (Exception ex) when (ex is IndexOutOfRangeException or ArgumentException)
+        {
+            // a cut frame: the quests read before stay
+        }
+    }
+
+    /// <summary>What a frame says was collected or handed in; null for every other frame. The amounts are worked out here because an instance number is used again later.</summary>
+    private Claim? ReadClaim(int opcode, byte[] f)
+    {
+        var paid = new long[3];
+        void Add((long Bound, long Free, long Ap) r)
+        {
+            paid[0] += r.Bound;
+            paid[1] += r.Free;
+            paid[2] += r.Ap;
+        }
+
+        void Rewards(ref int p)
+        {
+            for (int n = f[p++]; n > 0; n--)
+            {
+                Add(_tables.Rewards.GetValueOrDefault((Int32(f, ref p), f[p++])));
+            }
+        }
+
+        try
+        {
+            int p;
+            switch (opcode)
+            {
+                case OpGrowth: // count at 13 | count x (achievement u32, step u8)
+                    p = 13;
+                    Rewards(ref p);
+                    return new Claim(WalletSource.Growth, paid);
+                case OpRewards when f[4] is 1 or 4 or 7 or 10: // window at 4 | groups at 10 | per group: id u32, flag (1: one more byte), count, count x (achievement u32, step u8)
+                    p = 11;
+                    for (int n = f[10]; n > 0; n--)
+                    {
+                        p += 4;
+                        p += f[p] == 1 ? 2 : 1;
+                        Rewards(ref p);
+                    }
+
+                    return new Claim(f[4] switch { 1 => WalletSource.Achievement, 7 => WalletSource.Attendance, _ => WalletSource.Season }, paid);
+                case OpQuestDone: // instance u32 at 4 | count | count x (index u32 into the quest's extra rewards)
+                    p = 4;
+                    if (!_quests.TryGetValue(Int32(f, ref p), out var quest) || !_tables.Quests.TryGetValue(quest.Quest, out var reward))
+                    {
+                        return new Claim(WalletSource.QuestReward, paid);
+                    }
+
+                    Add((reward.Bound, reward.Free, reward.Ap));
+                    for (int n = f[p++]; n > 0; n--)
+                    {
+                        (int item, long amount) = quest.Extras.ElementAtOrDefault(Int32(f, ref p));
+                        if (CurrencyIndex(item) is >= 0 and int currency)
+                        {
+                            paid[currency] += amount;
+                        }
+                    }
+
+                    return new Claim(reward.Source, paid);
+            }
+        }
+        catch (Exception ex) when (ex is IndexOutOfRangeException or ArgumentException)
+        {
+            // a cut frame says nothing
+        }
+
+        return null;
+    }
+
+    private static int Int32(byte[] f, ref int p)
+    {
+        int v = BinaryPrimitives.ReadInt32LittleEndian(f.AsSpan(p));
+        p += 4;
+        return v;
+    }
+
+    private static long VarInt(byte[] f, ref int p)
+    {
+        long v = 0;
+        for (int shift = 0; shift < 63; shift += 7)
+        {
+            byte b = f[p++];
+            v |= (long)(b & 0x7f) << shift;
+            if (b < 0x80)
+            {
+                break;
+            }
+        }
+
+        return v;
     }
 
     /// <summary>The login named its character (or waited too long): the frames held back since 0x5AE2 are read now, for that character.</summary>
@@ -503,11 +686,13 @@ public sealed class WalletEngine
 
         bool Has(int op) => early.Any(f => f.Op == op);
         long amount = Math.Abs(dl);
+        List<Claim> claims = dl > 0 ? early.Where(f => f.Claim is not null).Select(f => f.Claim!).ToList() : new List<Claim>();
+        long Paid(Claim c) => c.Paid[(int)p.Currency];
 
         // 1. shop purchase: the price of the goods times the quantity, from the client's table
         if (dl < 0)
         {
-            foreach (RingFrame f in early.Where(f => f.Op is OpShopAp or OpShopKinah && f.Frame is not null))
+            foreach (RingFrame f in early.Where(f => f.Op is OpShopAp or OpShopKinah or OpShopLimited && f.Frame is not null))
             {
                 if (TryShop(f.Frame!, p.Currency, out long expected, out string detail) && expected > 0 && expected >= amount)
                 {
@@ -530,9 +715,22 @@ public sealed class WalletEngine
                     return (WalletSource.WarehouseDeposit, "", WalletFlags.None);
                 case OpWithdraw when kinah && dl > 0 && Contains(b, U32(amount)):
                     return (WalletSource.WarehouseWithdraw, "", WalletFlags.None);
-                case OpQuestReward when dl > 0 && RewardListHas(b, item, amount):
-                    return (WalletSource.Quest, "", WalletFlags.None);
+                case OpSupply when dl > 0 && RewardListHas(b, 14, item, amount): // the tab of the request is the tens digit of its group
+                    return ((BinaryPrimitives.ReadUInt32LittleEndian(b.AsSpan(2)) / 10 % 10) switch { 1 => WalletSource.SupplyDaily, 2 => WalletSource.SupplyWeekly, _ => WalletSource.Quest }, "", WalletFlags.None);
+                case OpChestList when dl > 0 && RewardListHas(b, 18, item, amount):
+                    return (p.Zone is 504013 or 504014 ? WalletSource.Corridor : WalletSource.Dungeon, "", WalletFlags.None);
             }
+        }
+
+        // rewards collected and quests handed in: one of them pays exactly this, or all of the moment together
+        if (claims.Find(c => Paid(c) == dl) is { } one)
+        {
+            return (one.Source, "", WalletFlags.None);
+        }
+
+        if (claims.Count > 0 && claims.Sum(Paid) == dl)
+        {
+            return (claims.MaxBy(Paid)!.Source, "", WalletFlags.None);
         }
 
         // 3. Kinah chest opened: the chest stack vanishes (its name carries the value: "Kina Chest: 10,000,000 Kina") and the Kinah comes
@@ -583,7 +781,7 @@ public sealed class WalletEngine
                 return (WalletSource.Vendor, "", WalletFlags.FrameOnly);
             }
 
-            if (kinah && (Has(OpRedrawA) || Has(OpRedrawB)) && _tables.Redraw.Contains(amount))
+            if (kinah && (Has(OpRedrawA) || Has(OpRedrawB) || Has(OpRedrawScroll)) && _tables.Redraw.Contains(amount))
             {
                 return (WalletSource.DutyRedraw, "", WalletFlags.None);
             }
@@ -593,21 +791,66 @@ public sealed class WalletEngine
                 return (WalletSource.Conversion, "", WalletFlags.FrameOnly);
             }
 
-            if (Has(OpEnhanceA) || Has(OpEnhanceB))
+            if (Has(OpEnhanceA) || Has(OpEnhanceB) || Has(OpEnhanceArcana))
             {
                 return (WalletSource.Enhance, "", WalletFlags.FrameOnly);
             }
 
-            if (kinah && Has(OpRerollA) && Has(OpRerollB) && Has(OpRerollC))
+            if (kinah && Has(OpReroll))
             {
                 return (WalletSource.StatReroll, "", WalletFlags.FrameOnly);
             }
+
+            if (kinah && (Has(OpSoulBind) || Has(OpSoulReset) || Has(OpSoulLine)))
+            {
+                return (WalletSource.SoulBind, "", WalletFlags.FrameOnly);
+            }
+
+            if (kinah && Has(OpSkinCombine))
+            {
+                return (WalletSource.SkinCombine, "", WalletFlags.FrameOnly);
+            }
+
+            if (Has(OpShopLimited))
+            {
+                return (WalletSource.Shop, "", WalletFlags.FrameOnly);
+            }
         }
 
-        // 6. a kill at that moment (a correlation: the amount is not checked)
-        if (dl > 0 && Has(OpKill))
+        if (dl > 0)
         {
-            return (WalletSource.Kill, "", WalletFlags.FrameOnly);
+            // more came than the table says: a bonus of the window that stands in no table, or something else at the same moment
+            if (claims.Where(c => Paid(c) > 0 && Paid(c) < dl).MaxBy(Paid) is { } part)
+            {
+                return (part.Source, "", WalletFlags.FrameOnly);
+            }
+
+            if (kinah && Has(OpMarketSale))
+            {
+                return (WalletSource.Market, "", WalletFlags.FrameOnly);
+            }
+
+            if (Has(OpConversion))
+            {
+                return (WalletSource.Conversion, "", WalletFlags.FrameOnly);
+            }
+
+            if (kinah && Has(OpDailyDungeon))
+            {
+                return (WalletSource.Dungeon, "", WalletFlags.FrameOnly);
+            }
+
+            // 6. a kill at that moment (a correlation: the amount is not checked)
+            if (Has(OpKill))
+            {
+                return (WalletSource.Kill, "", WalletFlags.FrameOnly);
+            }
+
+            // a quest handed in whose reward is not known (taken before the program started, or it pays what the table does not list)
+            if (claims.Find(c => c.Source is WalletSource.DutyMission or WalletSource.DutyScroll or WalletSource.QuestReward) is { } quest)
+            {
+                return (quest.Source, "", WalletFlags.FrameOnly);
+            }
         }
 
         return (WalletSource.Unknown, "", WalletFlags.None);
@@ -662,23 +905,17 @@ public sealed class WalletEngine
 
     private static bool Contains(byte[] frame, byte[] needle) => frame.Length > 2 && frame.AsSpan(2).IndexOf(needle) >= 0;
 
-    /// <summary>The reward list of 0x3FE2: <c>... | count at byte 14 | count x (item u32, amount u32)</c> from byte 15.</summary>
-    private static bool RewardListHas(byte[] f, int item, long amount)
+    /// <summary>A reward list (of 0x3FE2 at byte 14, of 0x3AE3 at byte 18): <c>count | count x (item u32, amount u32)</c>.</summary>
+    private static bool RewardListHas(byte[] f, int at, int item, long amount)
     {
-        if (f.Length < 15)
+        if (f.Length <= at || at + 1 + 8 * f[at] > f.Length)
         {
             return false;
         }
 
-        int n = f[14];
-        if (15 + 8 * n > f.Length)
+        for (int i = 0; i < f[at]; i++)
         {
-            return false;
-        }
-
-        for (int i = 0; i < n; i++)
-        {
-            if (BinaryPrimitives.ReadUInt32LittleEndian(f.AsSpan(15 + 8 * i)) == (uint)item && BinaryPrimitives.ReadUInt32LittleEndian(f.AsSpan(19 + 8 * i)) == (uint)amount)
+            if (BinaryPrimitives.ReadUInt32LittleEndian(f.AsSpan(at + 1 + 8 * i)) == (uint)item && BinaryPrimitives.ReadUInt32LittleEndian(f.AsSpan(at + 5 + 8 * i)) == (uint)amount)
             {
                 return true;
             }
@@ -687,28 +924,31 @@ public sealed class WalletEngine
         return false;
     }
 
-    /// <summary>A shop purchase frame (0x098C for AP and coins, 0x038C for Kinah): <c>... | shop id u32 at 4 | count at byte 8 | count x (goods id u32, quantity u32)</c>; the expected price in the currency from the table.</summary>
+    /// <summary>A shop purchase frame (0x098C for AP and coins, 0x038C for Kinah): <c>... | shop id u32 at 4 | count at byte 8 | count x (goods id u32, quantity u32)</c>; the shop with purchase limits (0x8C56)
+    /// names one good: <c>... | goods id u32 at 4 | quantity u32</c>. The expected price in the currency from the table.</summary>
     private bool TryShop(byte[] f, WalletCurrency currency, out long expected, out string detail)
     {
         expected = 0;
         detail = "";
-        if (f.Length < 9)
+        bool limited = f is [0x8c, 0x56, ..];
+        int first = limited ? 4 : 9;
+        if (f.Length < first)
         {
             return false;
         }
 
-        int n = f[8];
-        if (n == 0 || 9 + 8 * n > f.Length)
+        int n = limited ? 1 : f[8];
+        if (n == 0 || first + 8 * n > f.Length)
         {
             return false;
         }
 
-        uint shop = BinaryPrimitives.ReadUInt32LittleEndian(f.AsSpan(4));
+        uint shop = limited ? 0 : BinaryPrimitives.ReadUInt32LittleEndian(f.AsSpan(4));
         var parts = new List<string>();
         for (int i = 0; i < n; i++)
         {
-            int goods = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(f.AsSpan(9 + 8 * i)));
-            long quantity = BinaryPrimitives.ReadUInt32LittleEndian(f.AsSpan(13 + 8 * i));
+            int goods = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(f.AsSpan(first + 8 * i)));
+            long quantity = BinaryPrimitives.ReadUInt32LittleEndian(f.AsSpan(first + 4 + 8 * i));
             if (!_tables.Shop.TryGetValue(goods, out var price))
             {
                 continue;

@@ -700,6 +700,13 @@ public static class ToolRender
             profile.ChooseForRender(Asked("CHAR"), Asked("TAB"), Asked("PRESET"), Asked("POINT"), Asked("PORTRAIT"), Asked("POWER"));
         }
 
+        if (page?.Content is WalletPage wallet)
+        {
+            // what is looked at: AIONDPS_WALLET_CHAR=<name>, _DAYS=0, _ONLY=AbyssPoints, _PICK=growth:in:ap, _OPEN=ap, _POINT=400, _PORTRAIT=<file>
+            string? Asked(string what) => Environment.GetEnvironmentVariable("AIONDPS_WALLET_" + what);
+            wallet.ChooseForRender(Asked("CHAR"), Asked("DAYS"), Asked("ONLY"), Asked("PICK"), Asked("OPEN"), Asked("POINT"), Asked("PORTRAIT"));
+        }
+
         return page;
     }
 

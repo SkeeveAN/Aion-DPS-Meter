@@ -114,27 +114,11 @@ public sealed partial class CharacterPage
             return null;
         }
 
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
-        foreach (Aion2PresetInfo preset in v.Presets.OrderBy(p => p.Index))
+        return Switch(v.Presets.OrderBy(p => p.Index).Select(preset => (Say("Profile.Preset", preset.Index), preset == PresetOf(v), (Action)(() =>
         {
-            bool on = preset == PresetOf(v);
-            string name = Say("Profile.Preset", preset.Index);
-            var pill = new Border { CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 3, 10, 3), Background = Brushes.Transparent, Child = Text(name, on ? "Brush.OnAccent" : "Brush.TextSubtle", 12, on) };
-            if (on)
-            {
-                pill.SetResourceReference(Border.BackgroundProperty, "Brush.Accent");
-            }
-
-            row.Children.Add(new PlainButton(pill, name, () =>
-            {
-                _preset = preset.Active ? 0 : preset.Index;
-                Render();
-            }) { ToolTip = preset.Active ? Loc("Profile.Preset.Active") : Say("Profile.Preset.Seen", preset.SeenAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)) });
-        }
-
-        var ground = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(2), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Child = row };
-        ground.SetResourceReference(Border.BackgroundProperty, "Brush.Inset");
-        return ground;
+            _preset = preset.Active ? 0 : preset.Index;
+            Render();
+        }), (string?)(preset.Active ? Loc("Profile.Preset.Active") : Say("Profile.Preset.Seen", preset.SeenAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture))))));
     }
 
     /// <summary>The skills in the groups of the game's window, each by level: active, passive, the stigmas in use and the ones that are not.</summary>

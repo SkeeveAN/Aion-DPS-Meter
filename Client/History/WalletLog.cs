@@ -89,7 +89,9 @@ public static class WalletLog
     /// <summary>
     /// Puts the rows a replay of an old recording calculated into the ledger, in any order of the recordings and without doubling what the live capture wrote already. Returns the number of rows added.
     /// <para>A row is not added when (1) the live run or an earlier read has it: same character and currency, within one second, same balance and same change (a start or gap row: same balance only - its
-    /// change depends on what lay before it, see below), each existing row matching once; or (2) the day was thinned already (a "day" row of that character and currency): its single rows are gone, adding them would count the day twice.
+    /// change depends on what lay before it, see below), each existing row matching once; or (2) the day was thinned already (a "day" row of that character and currency): its single rows are gone, adding them would count the day twice
+    /// (the same for a kill of a day whose kills are bundled).
+    /// A row that is there already takes the source of this reading when the rules know more by now (<see cref="Rename"/>): that is how a recording read again names old rows.
     /// Rows of the unknown character (a recording that began in the middle of a session) are not added.</para>
     /// <para>The balance before the first login of a recording is unknown to the replay (it begins with the start row, change 0). The change of such a row, and of the first row after a
     /// stretch with no recording, is the difference to the balance before it in the database, so it is settled here and again after every insert (<see cref="Relink"/>): whichever recording
@@ -128,7 +130,8 @@ public static class WalletLog
             using (SqliteCommand day = db.CreateCommand())
             {
                 day.Transaction = tx;
-                day.CommandText = "SELECT 1 FROM wallet_log WHERE char_id=$c AND currency=$u AND source='day' AND ts_ms/86400000=$d LIMIT 1";
+                day.CommandText = "SELECT 1 FROM wallet_log WHERE char_id=$c AND currency=$u AND (source='day' OR $k AND source='kill' AND detail LIKE 'n=%') AND ts_ms/86400000=$d LIMIT 1";
+                day.Parameters.AddWithValue("$k", e.Source == WalletSource.Kill);
                 day.Parameters.AddWithValue("$c", e.CharId);
                 day.Parameters.AddWithValue("$u", (int)e.Currency);
                 day.Parameters.AddWithValue("$d", e.TsMs / Day);
@@ -138,7 +141,7 @@ public static class WalletLog
                 }
             }
 
-            bool known = false;
+            long known = 0;
             using (SqliteCommand find = db.CreateCommand())
             {
                 find.Transaction = tx;
@@ -154,14 +157,19 @@ public static class WalletLog
                     bool theirBoundary = (r.GetInt32(2) & (int)(WalletFlags.StartUnknown | WalletFlags.Gap)) != 0;
                     if ((boundary && theirBoundary || !boundary && !theirBoundary && r.GetInt64(1) == e.Delta) && used.Add(r.GetInt64(0)))
                     {
-                        known = true;
+                        known = r.GetInt64(0);
                         break;
                     }
                 }
             }
 
-            if (known)
+            if (known != 0)
             {
+                if (e.Source != WalletSource.Unknown)
+                {
+                    Rename(db, tx, known, e);
+                }
+
                 continue;
             }
 
@@ -200,6 +208,19 @@ public static class WalletLog
         }
 
         return added;
+    }
+
+    /// <summary>Gives a row the source, detail and proof of a newer reading, unless the row has a proven source and the reading only one told from the moment.</summary>
+    private static void Rename(SqliteConnection db, SqliteTransaction tx, long rowId, WalletEntry e)
+    {
+        using SqliteCommand q = db.CreateCommand();
+        q.Transaction = tx;
+        q.CommandText = "UPDATE wallet_log SET source=$o, detail=$e, flags=$f WHERE rowid=$r AND ($f & 2 = 0 OR source='unknown' OR flags & 2 <> 0)";
+        q.Parameters.AddWithValue("$o", e.Source.ToString().ToLowerInvariant());
+        q.Parameters.AddWithValue("$e", e.Detail);
+        q.Parameters.AddWithValue("$f", (int)e.Flags);
+        q.Parameters.AddWithValue("$r", rowId);
+        q.ExecuteNonQuery();
     }
 
     /// <summary>

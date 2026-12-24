@@ -28,8 +28,6 @@ public sealed partial class GearCalcPage : Grid
     /// <summary>The first entry of the list, what to change first. The other keys are a slot and its place in the equipment ("ring:13").</summary>
     private const string PlanKey = "plan";
 
-    private const double CardGap = 12;
-
     /// <summary>A slot of the character: the piece it wears there, the best one and what the calculator says about it.</summary>
     internal sealed record SlotView(GearSlotDef Slot, int Index, GearPiece? Piece, int Level, GearItem? Own, int BestId, GearItem? Best, GearRating? Rating, GearPlanPiece? Goal)
     {

@@ -66,8 +66,8 @@ public static class SelfCheckWallet
     {
         Console.WriteLine("[selftest] Kinah/AP ledger (delta per character, start in a session, source rules, sums):");
         var tables = new WalletTables();
-        tables.Shop[1001] = (1, 250, 0);
-        tables.Shop[1002] = (10, 0, 500);
+        tables.Shop[1001] = (1, 250, 0, 0);
+        tables.Shop[1002] = (10, 0, 500, 0);
         tables.Redraw.Add(2500);
         int gear = WalletTables.Shipped.Decompose.Keys.FirstOrDefault(Aion2.Protocol.Aion2ItemNames.Knows);
         if (gear != 0)
@@ -172,12 +172,43 @@ public static class SelfCheckWallet
             E(100, WalletCurrency.KinahBound, 600, -300, WalletSource.Unknown),
         };
         List<WalletRow> view = WalletModel.Rows(list);
-        List<WalletSum> sums = WalletModel.Sums(view, c => c != WalletCurrency.AbyssPoints);
-        WalletSum? kill = sums.FirstOrDefault(s => s.SourceKey == "kill"), unk = sums.FirstOrDefault(s => s.SourceKey == WalletModel.UnknownKey);
-        bool model = view.Count(r => r.SourceKey == "kill") == 1 && view.First(r => r.SourceKey == "kill") is { Delta: 500, Balance: 1500, Count: 2 }
-            && view.Count(r => r.Transfer) == 2 && kill is { Income: 500, Star: true } && unk is { Income: 0, Expense: -300 } && sums.All(s => s.SourceKey != WalletModel.TransferKey && s.SourceKey != WalletModel.StartKey)
-            && sums.First(s => s.SourceKey == "quest").Income == 400;
-        Console.WriteLine($"  -> page model: two kills of one minute are one row of +500, the transfer of 1000 is in neither income nor expense, unknown (-300) is its own group and not spread, start row not counted: {model}");
+        static bool kinah(WalletCurrency c) => c != WalletCurrency.AbyssPoints;
+        List<WalletBar> came = WalletModel.Bars(view, kinah, true, tables), went = WalletModel.Bars(view, kinah, false, tables);
+        bool model = view.Count(r => r.SourceKey == "kill") == 1 && view.First(r => r.SourceKey == "kill") is { Delta: 500, Balance: 1500, Count: 2 } && view.Count(r => r.Transfer) == 2
+            && came.SequenceEqual(new[] { new WalletBar("kill", 0, 500, 2, false), new WalletBar("quest", 0, 400, 1, true) }) && went.SequenceEqual(new[] { new WalletBar(WalletModel.UnknownKey, 0, 300, 1, true) });
+        Console.WriteLine($"  -> page model: two kills of one minute are one row of +500, the transfer of 1000 is in neither list, unknown (-300) is its own group and not spread, start row not counted: {model}");
+
+        // the bars: biggest first with the bookings of their own direction, what nobody knows at the end; Abyss Points by the item bought; the rest in one bar when the room ends
+        tables.Shop[2001] = (1, 0, 100, 7001);
+        tables.Shop[2002] = (1, 0, 40, 7002);
+        WalletEntry A(int s, long delta, WalletSource src, string detail = "") => new(ms(s), 1, 1304, WalletCurrency.AbyssPoints, 0, delta, src, detail, 1, WalletFlags.None);
+        List<WalletRow> points = WalletModel.Rows(new[]
+        {
+            A(1, 900, WalletSource.Unknown), A(2, 50, WalletSource.Growth), A(3, 70, WalletSource.DecomposeReward), A(4, -30, WalletSource.Decompose), A(5, 60, WalletSource.Quest), A(6, 40, WalletSource.Season), A(7, 45, WalletSource.Corridor),
+            A(8, -300, WalletSource.Shop, "shop 9: 2001x3"), A(9, -280, WalletSource.Shop, "shop 9: 2001x2, 2002x2"), A(10, -90, WalletSource.Shop, "shop 9: 2001x1"), A(11, -5, WalletSource.Conversion),
+        });
+        static bool ap(WalletCurrency c) => c == WalletCurrency.AbyssPoints;
+        List<WalletBar> gained = WalletModel.Bars(points, ap, true, tables), spent = WalletModel.Bars(points, ap, false, tables), folded = WalletModel.Fold(gained, 4);
+        bool bars = gained.Select(x => x.SourceKey).SequenceEqual(new[] { "decompose", "quest", "growth", "corridor", "season", "unknown" }) && gained[0] is { Amount: 70, Count: 1 }
+            && spent.SequenceEqual(new[] { new WalletBar("shop", 7001, 500, 5, true), new WalletBar("shop", 0, 90, 1, true), new WalletBar("shop", 7002, 80, 2, true), new WalletBar("decompose", 0, 30, 1, true), new WalletBar("conversion", 0, 5, 1, true) })
+            && folded.SequenceEqual(new[] { gained[0], gained[1], new WalletBar(WalletModel.MoreKey, 0, 135, 3, true), gained[5] }) && WalletModel.Fold(gained, 6).Count == 6 && WalletModel.Fold(spent, 3).Select(x => x.Amount).SequenceEqual(new long[] { 500, 90, 115 });
+        Console.WriteLine($"  -> bars: biggest first, unknown last, each direction with its own bookings, Abyss Points by the item bought (a price that does not fit stays with the shop), the rest folded into one: {bars}");
+
+        // a click on a bar: exactly the bookings that are in it; what came or went while the tool was off is a reason of its own and not "unknown"
+        List<WalletRow> away = WalletModel.Rows(new[] { A(1, 500, WalletSource.Unknown) with { Flags = WalletFlags.Gap }, A(2, 7, WalletSource.Unknown) });
+        bool belongs = gained.Concat(spent).All(bar => points.Where(r => WalletModel.Belongs(r, bar, gained.Contains(bar), tables)).Sum(r => Math.Abs(r.Delta)) is var sum && (bar.Item == 7001 ? sum == 580 : bar.Item == 7002 ? sum == 280 : sum == bar.Amount))
+            && WalletModel.Bars(away, ap, true, tables).Select(x => (x.SourceKey, x.Amount)).SequenceEqual(new[] { ("gap", 500L), ("unknown", 7L) });
+        // the rows of the lists: all of them when they fit, else two fifths for the Kinah and the rest for the Abyss Points; what one pair does not need goes to the other
+        bool shared = WalletModel.Share(15, 7, 5) == (7, 5) && WalletModel.Share(15, 12, 13) == (6, 9) && WalletModel.Share(15, 12, 4) == (11, 4) && WalletModel.Share(15, 3, 13) == (3, 12);
+        Console.WriteLine($"  -> a bar stands for exactly its bookings, a change while the tool was off is no unknown one: {belongs}; the room is shared between the lists: {shared}");
+
+        // the curve: the highest total of every pixel column with the bound part of that moment, the balance before the period as its start; short amounts
+        var line = new List<WalletEntry> { E(0, WalletCurrency.KinahBound, 100, 100, WalletSource.Kill), E(1, WalletCurrency.KinahFree, 50, 20, WalletSource.Kill), E(50, WalletCurrency.KinahFree, 900, 850, WalletSource.Kill), E(51, WalletCurrency.KinahFree, 10, -890, WalletSource.Market), E(80, WalletCurrency.KinahBound, 130, 30, WalletSource.Kill) };
+        bool curve = WalletModel.Curve(line, kinah, ms(10), ms(90), 5).SequenceEqual(new (long, long)[] { (150, 100), (150, 100), (1000, 100), (140, 130), (140, 130) })
+            && WalletModel.Curve(line.Take(2).ToList(), kinah, ms(0), ms(90), 3).SequenceEqual(new (long, long)[] { (150, 100), (150, 100), (150, 100) }) && WalletModel.Curve(new List<WalletEntry>(), kinah, 0, 9, 2).All(x => x == (0, 0));
+        var german = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+        bool amounts = new (long V, string T)[] { (342_000_172, "342 Mio"), (71_260_000, "71,3 Mio"), (5_142_400, "5,14 Mio"), (2_000_000, "2 Mio"), (999_999, "999.999"), (1_979_600_000, "1.980 Mio"), (0, "0") }.All(x => WalletModel.Big(x.V, "Mio", german) == x.T);
+        Console.WriteLine($"  -> chart: a short peak stays visible in its pixel column, the period starts with the balance before it: {curve}; amounts with three digits (342 Mio, 71,3 Mio, 5,14 Mio, 999.999): {amounts}");
 
         // 8. the thinning of old rows: kill rows older than 30 days bundled per day, everything older than 90 days one row per day
         bool thin;
@@ -225,9 +256,107 @@ public static class SelfCheckWallet
 
         Console.WriteLine($"  -> upkeep: kills of an old day become one row (sum, last balance), rows older than 90 days one row per day: {thin}");
 
-        bool historic = RunHistoric();
+        bool historic = RunHistoric(), sources = RunSources();
         Aion2Stock.Reset();
-        return historic && deltaOk && separate && gap && midOk && seedOk && shopKinah && shopAp && shopWrong && dungeon && dungeonOther && ticket && deposit && redraw && redrawOther && unknown && market && marketLate && chestOk && extract && model && thin;
+        return historic && sources && bars && belongs && shared && curve && amounts && deltaOk && separate && gap && midOk && seedOk && shopKinah && shopAp && shopWrong && dungeon && dungeonOther && ticket && deposit && redraw && redrawOther && unknown && market && marketLate && chestOk && extract && model && thin;
+    }
+
+    private static byte[] Int(long v)
+    {
+        var b = new byte[4];
+        BinaryPrimitives.WriteUInt32LittleEndian(b, (uint)v);
+        return b;
+    }
+
+    private static byte[] Join(params byte[][] parts) => parts.SelectMany(x => x).ToArray();
+
+    /// <summary>One quest as 0x118D and the quest list of the login (0x098D) write it: quest, state, step, six counters, instance, the extra rewards it may bring.</summary>
+    private static byte[] Quest(int quest, int instance, params (int Item, byte Amount)[] extras) =>
+        Join(new[] { Int(quest), new byte[] { 2, 1, 0x94, 1, 0, 0, 0, 0, 0 }, Int(instance), new byte[5], new[] { (byte)extras.Length } }.Concat(extras.Select(x => Join(Int(x.Item), new byte[] { x.Amount, 0 }, new byte[8]))).ToArray());
+
+    /// <summary>The sources the game names by a number (rewards collected, quests handed in, supply requests, the chests of the Abyss Corridor) and what is only told from the frame of the moment.</summary>
+    private static bool RunSources()
+    {
+        var tables = new WalletTables();
+        tables.Rewards[(7321, 2)] = (300_000, 0, 100_000);
+        tables.Rewards[(2344, 1)] = (0, 0, 20_000);
+        tables.Rewards[(3001, 6)] = (8_000, 0, 0);
+        tables.Quests[1302110] = (WalletSource.DutyMission, 50_000, 0, 2_500);
+        tables.Quests[1309012] = (WalletSource.DutyScroll, 0, 0, 1_000);
+        tables.Quests[1100010] = (WalletSource.QuestReward, 1_400, 0, 0);
+        tables.Shop[100348] = (1, 30_000, 0, 0);
+
+        // the frames of one moment (before: what came earlier), one change; the row it becomes
+        WalletEntry? Row(WalletCurrency currency, long delta, int zone, byte[][] now, params byte[][] before)
+        {
+            var e = new WalletEngine(tables);
+            Login(e, T0, 1, (1, Bound, 5_000_000), (2, Ap, 500_000), (3, Free, 5_000_000));
+            foreach (byte[] f in before)
+            {
+                e.Feed(f[0] << 8 | f[1], f, T0.AddSeconds(5), zone);
+            }
+
+            e.Flush(T0.AddSeconds(10));
+            DateTime at = T0.AddSeconds(30);
+            foreach (byte[] f in now)
+            {
+                e.Feed(f[0] << 8 | f[1], f, at, zone);
+            }
+
+            (byte slot, int item, long stock) = currency switch { WalletCurrency.KinahBound => ((byte)1, Bound, 5_000_000L), WalletCurrency.AbyssPoints => ((byte)2, Ap, 500_000L), _ => ((byte)3, Free, 5_000_000L) };
+            e.Feed(WalletEngine.OpChange, Inventory(0x1b56, 0, (1, slot, item, stock + delta)), at, zone);
+            return e.Flush(at.AddSeconds(2)).LastOrDefault();
+        }
+
+        bool Is(WalletEntry? r, WalletSource source, bool sure) => r is not null && r.Source == source && (r.Flags & WalletFlags.FrameOnly) == 0 == sure;
+        const WalletCurrency K = WalletCurrency.KinahBound, F = WalletCurrency.KinahFree, A = WalletCurrency.AbyssPoints;
+
+        // rewards collected: 0x23E3 is the growth support, 0x8A56 names the window (4 and 10 season missions, 7 attendance, 1 achievements); the amount is the one of the game's table
+        byte[] growth = Raw(0x23e3, Join(new byte[11], new byte[] { 1 }, Int(7321), new byte[] { 2 }));
+        byte[] Window(byte kind, params (int Id, byte Step)[] list) => Raw(0x8a56, Join(new byte[] { 0, 0, kind }, Int(9), new byte[] { 0, 1 }, Int(9), new byte[] { 0, (byte)list.Length }, list.SelectMany(x => Join(Int(x.Id), new[] { x.Step })).ToArray()));
+        byte[] staged = Raw(0x8a56, Join(new byte[] { 0, 0, 1 }, Int(0), new byte[] { 0, 2 }, Int(9), new byte[] { 1, 4, 1 }, Int(3001), new byte[] { 6 }, Int(8), new byte[] { 0, 1 }, Int(3001), new byte[] { 6 }));
+        bool claims = Is(Row(A, 100_000, 1, new[] { growth }), WalletSource.Growth, true) && Is(Row(K, 300_000, 1, new[] { growth }), WalletSource.Growth, true)
+            && Is(Row(K, 600_000, 1, new[] { growth, growth }), WalletSource.Growth, true) && Is(Row(A, 100_700, 1, new[] { growth }), WalletSource.Growth, false)
+            && Is(Row(A, 20_000, 1, new[] { Window(4, (2344, 1)) }), WalletSource.Season, true) && Is(Row(A, 20_000, 1, new[] { Window(10, (2344, 1)) }), WalletSource.Season, true)
+            && Is(Row(A, 40_000, 1, new[] { Window(4, (2344, 1), (2344, 1)) }), WalletSource.Season, true) && Is(Row(A, 20_000, 1, new[] { Window(7, (2344, 1)) }), WalletSource.Attendance, true)
+            && Is(Row(K, 16_000, 1, new[] { staged }), WalletSource.Achievement, true) && Is(Row(A, 500, 1, new[] { Window(4, (3001, 6)) }), WalletSource.Unknown, true);
+        Console.WriteLine($"  -> rewards collected (growth support, season missions, attendance, achievements) by the game's table, more than the table says is only told, a reward without that currency is no source: {claims}");
+
+        // quests handed in (0x0F8D names the instance): accepted before (0x118D) or listed by the login (0x098D); the fixed reward plus the extra rewards it drew
+        byte[] Done(int instance, params int[] drawn) => Raw(0x0f8d, Join(new byte[2], Int(instance), new[] { (byte)drawn.Length }, drawn.SelectMany(x => Int(x)).ToArray()));
+        byte[] mission = Raw(0x118d, Quest(1302110, 77, (Bound, 100), (Ap, 90), (531900005, 1))), scroll = Raw(0x118d, Quest(1309012, 78, (Ap, 90), (Ap, 100), (Ap, 120)));
+        byte[] again = Raw(0x148d, Join(new byte[2], Quest(1309012, 78, (Ap, 40)))); // drawn again after it was taken: the new quest counts
+        byte[] list = Raw(0x098d, Join(new byte[] { 2 }, Quest(1100010, 5), Quest(1309012, 79, (Ap, 7))));
+        bool quests = Is(Row(A, 2_500, 1, new[] { Done(77, 0) }, mission), WalletSource.DutyMission, true) && Is(Row(K, 50_100, 1, new[] { Done(77, 0) }, mission), WalletSource.DutyMission, true)
+            && Is(Row(A, 1_220, 1, new[] { Done(78, 1, 2) }, scroll), WalletSource.DutyScroll, true) && Is(Row(A, 1_300, 1, new[] { Done(78, 0) }, scroll), WalletSource.DutyScroll, false)
+            && Is(Row(A, 3_500, 1, new[] { Done(77), Done(78) }, mission, scroll), WalletSource.DutyMission, true)
+            && Is(Row(K, 1_400, 1, new[] { Done(5) }, list), WalletSource.QuestReward, true) && Is(Row(A, 1_007, 1, new[] { Done(79, 0) }, list), WalletSource.DutyScroll, true)
+            && Is(Row(A, 1_040, 1, new[] { Done(78, 0) }, scroll, again), WalletSource.DutyScroll, true) && Is(Row(A, 1_000, 1, new[] { Done(80) }, scroll), WalletSource.QuestReward, false);
+        Console.WriteLine($"  -> quests handed in: duty missions and duty scrolls with their extra rewards, one drawn again, quests of the login's list, a quest nobody named is only told: {quests}");
+
+        // supply requests: the tab is the tens digit of the group (1 daily, 2 weekly); the chests of the Abyss Corridor name their amounts, the same message elsewhere is a chest of that instance
+        byte[] Supply(int group, long ap) => Raw(0x3fe2, Join(Int(group), Int(1), new byte[4], new byte[] { 1 }, Int(Ap), Int(ap)));
+        byte[] chest = Raw(0x3ae3, Join(new byte[16], new byte[] { 2 }, Int(Ap), Int(23_021), Int(Bound), Int(75_983)));
+        bool named = Is(Row(A, 980, 1, new[] { Supply(5401513, 980) }), WalletSource.SupplyDaily, true) && Is(Row(A, 4_743, 1, new[] { Supply(5401521, 4_743) }), WalletSource.SupplyWeekly, true)
+            && Is(Row(A, 1_990, 1, new[] { Supply(5403141, 1_990) }), WalletSource.Quest, true) && Is(Row(A, 23_021, 504013, new[] { chest }), WalletSource.Corridor, true)
+            && Is(Row(K, 75_983, 504014, new[] { chest }), WalletSource.Corridor, true) && Is(Row(K, 75_983, 600011, new[] { chest }), WalletSource.Dungeon, true) && Is(Row(K, 75_984, 504013, new[] { chest }), WalletSource.Unknown, true);
+        Console.WriteLine($"  -> supply requests of the day and of the week, chests of the Abyss Corridor with the amount they name: {named}");
+
+        // told from the frame of the moment only; the cost of drawing a duty scroll again and the goods of the shop with purchase limits are checked against the table
+        byte[] Limited(int goods, int quantity) => Raw(0x8c56, Join(new byte[2], Int(goods), Int(quantity)));
+        tables.Redraw.Add(1_900);
+        bool told = Row(F, -420_000, 1, new[] { Limited(100348, 14) }) is { Source: WalletSource.Shop, Flags: WalletFlags.None, Detail: "shop 0: 100348x14" } && Is(Row(K, -1_900, 1, new[] { Raw(0x148d) }), WalletSource.DutyRedraw, true) && Is(Row(K, -1_901, 1, new[] { Raw(0x148d) }), WalletSource.Unknown, true)
+            && Is(Row(F, -300_000, 1, new[] { Raw(0x3056) }), WalletSource.SoulBind, false) && Is(Row(F, -1_000_000, 1, new[] { Raw(0xb356) }), WalletSource.SoulBind, false) && Is(Row(A, -300, 1, new[] { Raw(0x3056) }), WalletSource.Unknown, true)
+            && Is(Row(F, -500_000, 1, new[] { Limited(1262, 1) }), WalletSource.Shop, false) && Is(Row(K, -18_000, 1, new[] { Raw(0x5c8d) }), WalletSource.SkinCombine, false) && Is(Row(K, -100_000, 1, new[] { Raw(0xba56) }), WalletSource.Enhance, false) && Is(Row(F, 1_404_000, 1, new[] { Raw(0x70e2) }), WalletSource.Market, false)
+            && Is(Row(A, 100_000, 1, new[] { Raw(0x8b8d) }), WalletSource.Conversion, false) && Is(Row(K, 420_000, 900003, new[] { Raw(0x1560) }), WalletSource.Dungeon, false) && Is(Row(K, -2_000, 1, new[] { Raw(0x2a56) }), WalletSource.StatReroll, false);
+        Console.WriteLine($"  -> drawing a duty scroll again, soul binding, strengthening an arcana, combining appearances, shops with a purchase limit, a sale on the market, conversion, the daily dungeon: {told}");
+
+        // the shipped tables know today's rewards, quests and goods
+        WalletTables shipped = WalletTables.Shipped;
+        bool data = shipped.Rewards.GetValueOrDefault((234411700, 3)) == (0, 0, 20_000) && shipped.Quests.GetValueOrDefault(1302110) == (WalletSource.DutyMission, 50_000, 0, 2_500)
+            && shipped.Quests.GetValueOrDefault(1309012).Source == WalletSource.DutyScroll && shipped.Shop.Values.All(g => Aion2.Protocol.Aion2ItemNames.Knows(g.Item));
+        Console.WriteLine($"  -> the shipped tables: weekly mission 3 of 3 = 20,000 AP, a duty mission = 2,500 AP and 50,000 Kinah, every shop good has an item with a name: {data}");
+        return claims && quests && named && told && data;
     }
 
     private static SqliteConnection NewLedger()
@@ -313,7 +442,28 @@ public static class SelfCheckWallet
         using SqliteCommand nm = same.CreateCommand();
         nm.CommandText = "SELECT name FROM wallet_char WHERE char_id=7";
         bool names = nm.ExecuteScalar() as string == "Aahz" && !Dump(same).Contains("/unknown/4;");
+        // a recording read once more with newer rules: a row gets the name it lacked or a finer one, nothing is added; never back to unknown, a proven source is not replaced by one only told from the moment
+        using SqliteConnection renamed = NewLedger();
+        WalletSource[] old = { WalletSource.Unknown, WalletSource.Quest, WalletSource.Kill, WalletSource.DutyMission, WalletSource.Market }, now = { WalletSource.Shop, WalletSource.SupplyDaily, WalletSource.Dungeon, WalletSource.QuestReward, WalletSource.Unknown };
+        WalletFlags[] oldFlags = { 0, 0, WalletFlags.FrameOnly, 0, WalletFlags.FrameOnly }, nowFlags = { 0, 0, WalletFlags.FrameOnly, WalletFlags.FrameOnly, 0 };
+        List<WalletEntry> Five(WalletSource[] s, WalletFlags[] f) => s.Select((x, i) => W(d1 + 10_000 * i, 1000 + 500 * i, 500, x, f[i]) with { Detail = x == WalletSource.Shop ? "shop 0: 5x1" : "" }).ToList();
+        Historic(renamed, Five(old, oldFlags));
+        int none = Historic(renamed, Five(now, nowFlags));
+        using SqliteCommand src = renamed.CreateCommand();
+        src.CommandText = "SELECT group_concat(source || detail || flags) FROM (SELECT * FROM wallet_log ORDER BY ts_ms)";
+        bool relabel = none == 0 && src.ExecuteScalar() as string == "shopshop 0: 5x10,supplydaily0,dungeon2,dutymission0,market2";
+
+        // the kills of a day bundled into one row are not added again
+        using SqliteConnection bundled = NewLedger();
+        using (SqliteCommand kill = bundled.CreateCommand())
+        {
+            kill.CommandText = $"INSERT INTO wallet_log (ts_ms,char_id,server_id,currency,balance,delta,source,detail,flags) VALUES ({d1 + 50_000},7,1304,0,1500,500,'kill','n=3',2)";
+            kill.ExecuteNonQuery();
+        }
+
+        bool bundle = Historic(bundled, file1) == 2 && Dump(bundled).Split(';').Count(x => x.Contains("/kill/")) == 1;
+        Console.WriteLine($"  -> a recording read again names what was unknown (never back, nothing doubled)={relabel}; bundled kills are not added again={bundle}");
         Console.WriteLine($"  -> history from recordings: any order of the recordings gives the rows of the time order (start row turns into a gap of +700 once the earlier one is there)={order}; the live rows are not doubled, a second read adds nothing={noDoubles}; equal kills in one second kept={twins}; a thinned day is left alone, character 0 not added={skipDay}; a known name stays={names}");
-        return order && noDoubles && twins && skipDay && names;
+        return order && noDoubles && twins && skipDay && names && relabel && bundle;
     }
 }

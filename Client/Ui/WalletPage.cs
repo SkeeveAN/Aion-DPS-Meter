@@ -1,93 +1,137 @@
 using System.Globalization;
-using System.IO;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 using AionDPS.Aion2;
 using AionDPS.Aion2.Protocol;
 using AionDPS.History;
+using AionDPS.Update;
+using static AionDPS.Ui.HubLook;
 
 namespace AionDPS.Ui;
 
 /// <summary>
-/// Kinah and Abyss Points (Character tab, between the profile and the gear calculator): the balance of the chosen character over time, the sums per source (what came in green, what went out
-/// red, "unknown" as a group of its own and never spread over the others), and the list of the single changes with filters. The data is the ledger (<see cref="WalletLog"/>), kept only on this PC.
-/// The database is read on a worker thread; the page itself only draws.
+/// Kinah and Abyss Points of a character. On top how much there is, a click on a currency shows only that one; under it how much there was, and as bars like in a list of damage what brought it and what
+/// it went on. A click on a bar shows its bookings in the list of what happened last. The data is the ledger (<see cref="WalletLog"/>), kept only on this PC and read on a worker thread.
 /// </summary>
 public sealed class WalletPage : Grid
 {
+    private sealed record Loaded(List<WalletCharacter> Characters, int CharId, List<WalletEntry> Entries, WalletStorageReading? Own, WalletStorageReading? Account);
+
+    /// <summary>What the list of events is narrowed to: a source, or with <see cref="Income"/> exactly the bookings behind one bar.</summary>
+    private sealed record Pick(string Key, int Item = 0, bool? Income = null, bool Points = false);
+
     private sealed record Choice(string Text, object Value)
     {
         public override string ToString() => Text;
     }
 
-    private sealed record Loaded(List<WalletCharacter> Characters, List<WalletEntry> Entries, WalletStorageReading? CharacterStorage, WalletStorageReading? AccountStorage, Dictionary<string, (string Class, string Race, int Level)> Classes, int CharId);
+    private const int EventsPerPage = 25;
 
-    private static readonly Color Gold = Color.FromRgb(0xFF, 0xC9, 0x48), Blue = Color.FromRgb(0x4B, 0x92, 0xC4), Green = Color.FromRgb(0x5F, 0xD3, 0x9A),
-        Good = Color.FromRgb(0x6F, 0xCF, 0x8E), Bad = Color.FromRgb(0xE8, 0x80, 0x6F), Warn = Color.FromRgb(0xFF, 0x93, 0x3B);
+    /// <summary>The height of a list without its bars (with the edge a design draws around its cards), and the least and the most a bar takes with the gap above it.</summary>
+    private const double ListHead = 52, LeastBar = 31, MostBar = 36, BarGap = 5;
 
-    private const int PageRows = 25;
+    /// <summary>The number font sits higher in its line than the words beside it.</summary>
+    private static readonly Thickness NumberDrop = new(0, 3, 0, 0);
+
+    // the game writes behind the names of almost everything its shops sell that it gets bound
+    private static readonly Regex BoundMark = new(@"\s?\((Bound|Gebunden|lié\w*|vinculado|Vinculado|привяз\.|刻印|각인)\)$", RegexOptions.Compiled);
 
     private readonly Func<Aion2EntityDirectory?>? _directory;
     private readonly SharedTimer _refresh = new() { Interval = TimeSpan.FromSeconds(5) };
-    private readonly StackPanel _body = new() { Margin = new Thickness(0, 0, 10, 0) };
+    private readonly TextBlock _title = Text("", "Brush.Text", 20, true);
+    private readonly WrapPanel _names = new() { VerticalAlignment = VerticalAlignment.Center };
+    private readonly Border _periods = new() { VerticalAlignment = VerticalAlignment.Center }, _head = new(), _side = new();
+    private readonly QuietScroll _main = new(null, CardGap);
+    private readonly List<ComboBox> _filters = new();
+    private QuietScroll? _list;
+    private WalletChart? _chart;
     private Loaded? _data;
+    private string _drawn = "";
     private bool _loading;
-    private string _signature = "";
-    private int _charId;
-    private int _days = 14;
-    private string _source = "";
-    private int _currency = -1;
-    private long _min;
-    private int _eventPage; // page of the event list, 0 = the newest
-    private bool _drawnWide;
-    private Canvas? _chart;
-    private Action? _drawChart;
+
+    // what is looked at: the character (0: the one in the game), the days (0: all), one currency only, the pair of lists shown in full (the Abyss Points' or not), the bar or source, the least amount
+    private int _charId, _days = 14, _eventPage;
+    private WalletCurrency? _only;
+    private bool? _open;
+    private Pick? _pick;
+    private long _least;
+    private double _pointed = -1;
+
+    // the period and what happened in it
+    private DateTime _from, _to;
+    private string _period = "";
+    private List<WalletEntry> _entries = new();
+    private List<WalletRow> _rows = new();
 
     public WalletPage(Func<Aion2EntityDirectory?>? directory = null)
     {
         _directory = directory;
-        Margin = new Thickness(14, 10, 14, 0);
-        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _body };
-        Children.Add(scroll);
-        _body.SizeChanged += (_, _) =>
-        {
-            if (Wide != _drawnWide && _data is not null)
-            {
-                Dispatcher.BeginInvoke(() => Render()); // beside each other or under each other
-            }
-        };
+        Margin = new Thickness(16, CardGap, 16, 8);
+        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        RowDefinitions.Add(new RowDefinition());
+
+        Grid top = Columns(0, -1, 0);
+        top.RowDefinitions.Add(new RowDefinition { MinHeight = 34 });
+        top.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        Put(top, _title, 0);
+        Put(top, _names, 1);
+        Put(top, _periods, 2);
+        Children.Add(top);
+        SetRow(_head, 1);
+        Children.Add(_head);
+
+        // the chart and the lists, beside them the events; in a narrow window everything one below the other
+        Grid body = Columns(-900, CardGap, -520);
+        body.ColumnDefinitions[2].MaxWidth = 560;
+        body.Margin = new Thickness(0, CardGap, 0, 0);
+        Put(body, _main, 0);
+        Put(body, _side, 2);
+        SetRow(body, 2);
+        Children.Add(body);
+
+        _main.SizeChanged += (_, _) => Render();
         _refresh.Tick += (_, _) => _ = Reload();
         _refresh.Start();
+        WhoCard.PortraitCame += Render;
         LocalizationManager.Instance.PropertyChanged += OnLanguage;
+        Render();
         _ = Reload();
     }
 
     public void Stop()
     {
         _refresh.Stop();
+        WhoCard.PortraitCame -= Render;
         LocalizationManager.Instance.PropertyChanged -= OnLanguage;
     }
 
-    private void OnLanguage(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => Dispatcher.BeginInvoke(() => Render());
+    private void OnLanguage(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => Dispatcher.BeginInvoke(Render);
 
-    /// <summary>Room for the sums and the events beside each other.</summary>
-    private bool Wide => _body.ActualWidth >= 1150;
+    private bool Wide => ActualWidth >= 1150;
+
+    /// <summary>Room for the big coins and numbers on top.</summary>
+    private bool Roomy => ActualWidth >= 1390;
 
     private static string Loc(string key) => LocalizationManager.Instance[key];
 
-    private static Brush Res(string key) => (Brush)Application.Current.FindResource(key);
+    private static string Say(string key, params object[] parts) => string.Format(CultureInfo.CurrentCulture, Loc(key), parts);
 
-    private static Brush Solid(Color c) => new SolidColorBrush(c);
+    /// <summary>Days and months are written in the language of the page.</summary>
+    private static CultureInfo Words => CultureInfo.GetCultureInfo(LocalizationManager.Instance.Language);
 
     private static string Num(long n) => n.ToString("N0", CultureInfo.CurrentCulture);
 
-    private static string Signed(long n) => n == 0 ? "–" : (n > 0 ? "+" : "−") + Num(Math.Abs(n));
+    private static string Signed(long n) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Num(Math.Abs(n));
 
-    // ---------------------------------------------------------------- loading (worker thread)
+    private static string Big(long n) => WalletModel.Big(n, Loc("Wallet.Million"), CultureInfo.CurrentCulture);
+
+    // ---------------------------------------------------------------- the data (worker thread)
 
     private async Task Reload()
     {
@@ -99,14 +143,22 @@ public sealed class WalletPage : Grid
         _loading = true;
         try
         {
-            int wanted = _charId;
-            Func<Aion2EntityDirectory?>? directory = _directory;
-            string? liveName = directory?.Invoke()?.LocalCharacter?.Name;
-            Loaded loaded = await Task.Run(() => Load(wanted, liveName));
-            string signature = $"{loaded.Characters.Count}|{loaded.Characters.FirstOrDefault()?.LastMs}|{loaded.Entries.Count}|{loaded.Entries.LastOrDefault()?.TsMs}|{string.Join(",", loaded.Characters.Select(c => c.Name))}";
-            if (signature != _signature || _data is null)
+            int wanted;
+            Loaded loaded;
+            do
             {
-                _signature = signature;
+                wanted = _charId;
+                string? inGame = _directory?.Invoke()?.LocalCharacter?.Name;
+                loaded = await Task.Run(() => Load(wanted, inGame));
+            }
+            while (wanted != _charId); // another character was chosen meanwhile
+
+            // a booking can get its name later: the sources count too
+            string signature = string.Join("|", loaded.CharId, loaded.Entries.Count, loaded.Entries.LastOrDefault()?.TsMs, loaded.Entries.Aggregate(0, (h, e) => h * 31 + (int)e.Source), loaded.Own, loaded.Account, DateTime.Today.Ticks,
+                string.Join(",", loaded.Characters.Select(c => c.Name)));
+            if (signature != _drawn && (_data is null || !TooltipOpen() && !_filters.Any(f => f.IsDropDownOpen)))
+            {
+                _drawn = signature;
                 _data = loaded;
                 Render();
             }
@@ -121,586 +173,485 @@ public sealed class WalletPage : Grid
         }
     }
 
-    private Loaded Load(int wantedChar, string? liveName)
+    private static Loaded Load(int wanted, string? inGame)
     {
         List<WalletCharacter> chars = WalletLog.Characters();
-        // rows of the time before the login named its character (id 0) are no character of their own: no chip for them while there are real ones
         if (chars.Any(c => c.CharId != 0))
         {
-            chars = chars.Where(c => c.CharId != 0).ToList();
+            chars.RemoveAll(c => c.CharId == 0); // rows of the time before the login named its character are no character of their own
         }
 
-        int id = chars.Any(c => c.CharId == wantedChar) ? wantedChar : chars.FirstOrDefault()?.CharId ?? 0;
-        if (wantedChar == 0 && liveName is not null && chars.FirstOrDefault(c => c.Name == liveName) is { } live)
-        {
-            id = live.CharId; // the character in the game first
-        }
-
-        List<WalletEntry> entries = id == 0 ? new() : WalletLog.Query(id);
-        var classes = new Dictionary<string, (string, string, int)>();
-        try
-        {
-            foreach (Aion2SavedCharacter saved in Aion2CharacterStore.LoadAll(Aion2CharacterStore.DefaultPath))
-            {
-                if (Aion2SkillNames.ClassFromCode(saved.ClassCode) is { } cls)
-                {
-                    classes[saved.Name] = (cls, Aion2SkillNames.FactionOfCode(saved.ClassCode) ?? "Elyos", saved.Level);
-                }
-            }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
-        {
-            // no class capsule
-        }
-
-        return new Loaded(chars, entries, id == 0 ? null : WalletLog.Storage(id, Aion2Stock.CharacterStorageContainer), id == 0 ? null : WalletLog.Storage(id, Aion2Stock.AccountStorageContainer), classes, id);
+        int id = (chars.Find(c => wanted != 0 ? c.CharId == wanted : c.Name == inGame) ?? chars.FirstOrDefault())?.CharId ?? 0;
+        return new Loaded(chars, id, chars.Count == 0 ? new() : WalletLog.Query(id), WalletLog.Storage(id, Aion2Stock.CharacterStorageContainer), WalletLog.Storage(id, Aion2Stock.AccountStorageContainer));
     }
 
     // ---------------------------------------------------------------- the page
 
+    /// <summary>Another character: its newest events, all of its sources.</summary>
+    private void Choose(int id)
+    {
+        if (id == _data?.CharId)
+        {
+            return;
+        }
+
+        (_charId, _pick, _open, _eventPage, _list) = (id, null, null, 0, null);
+        _main.ScrollToTop();
+        _ = Reload();
+    }
+
+    /// <summary>Something else is looked at: the events start with the newest again.</summary>
+    private void Show(Action change)
+    {
+        change();
+        (_eventPage, _list) = (0, null);
+        Render();
+    }
+
     private void Render()
     {
-        _drawnWide = Wide;
-        _body.Children.Clear();
-        _chart = null;
-        _drawChart = null;
-        Loaded? data = _data;
-        if (data is null)
+        _title.Text = Loc("Hub.Wallet");
+        if (_data is not { } d || ActualWidth == 0)
         {
             return;
         }
 
-        if (data.Characters.Count == 0)
+        _names.Children.Clear();
+        foreach (WalletCharacter c in d.Characters)
         {
-            _body.Children.Add(Card(Muted(Loc("Wallet.NoData"), 13)));
+            _names.Children.Add(NameChip(NameOf(c), c.CharId == d.CharId, () => Choose(c.CharId)));
+        }
+
+        // in a narrow window the names get a line of their own
+        SetRow(_names, Wide ? 0 : 1);
+        SetColumn(_names, Wide ? 1 : 0);
+        SetColumnSpan(_names, Wide ? 1 : 3);
+        _names.Margin = Wide ? new Thickness(14, 0, 14, 0) : new Thickness(0, 6, 0, 0);
+        _head.Child = _side.Child = null;
+        SetColumnSpan(_main, Wide && d.Entries.Count > 0 ? 1 : 3);
+        if (d.Entries.Count == 0)
+        {
+            TextBlock none = Text(Loc("Wallet.NoData"), "Brush.TextSubtle");
+            none.TextWrapping = TextWrapping.Wrap;
+            _main.Content = Card(none);
             return;
         }
 
-        WalletCharacter current = data.Characters.FirstOrDefault(c => c.CharId == data.CharId) ?? data.Characters.First();
-        _charId = current.CharId;
+        Border periods = Switch(new[] { 7, 14, 30, 90, 0 }.Select(days => (days == 0 ? Loc("Wallet.PeriodAll") : Say("Wallet.Days", days), days == _days, (Action)(() => Show(() => _days = days)), (string?)null)), 13);
+        periods.SetResourceReference(Border.BackgroundProperty, "Brush.Panel");
+        _periods.Child = periods;
 
-        // the characters as chips with the class capsule behind them; the period on the right, it sets everything on the page
-        var head = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
-        foreach (WalletCharacter c in data.Characters)
+        // a period that starts before the first booking starts with it, and says so
+        DateTime first = DateTimeOffset.FromUnixTimeMilliseconds(d.Entries[0].TsMs).LocalDateTime;
+        _to = DateTime.Now;
+        bool whole = _days > 0 && _to.AddDays(-_days) >= first;
+        _from = whole ? _to.AddDays(-_days) : first < _to.AddHours(-1) ? first : _to.AddHours(-1);
+        _period = whole ? Say("Wallet.InDays", _days) : Say("Wallet.Since", first.ToString("M", Words));
+        long since = new DateTimeOffset(_from).ToUnixTimeMilliseconds();
+        _entries = d.Entries;
+        _rows = WalletModel.Rows(d.Entries.Where(e => e.TsMs >= since).ToList());
+
+        FrameworkElement head = Head(d), events = Events();
+        if (Wide)
         {
-            WalletCharacter chosen = c;
-            head.Children.Add(HubLook.NameChip(NameOf(c), c.CharId == _charId, () =>
+            head.Margin = new Thickness(0, CardGap, 0, 0);
+            _head.Child = head;
+            _side.Child = events;
+            _main.Content = Lists(Math.Floor(_main.ActualHeight));
+        }
+        else
+        {
+            _main.Content = Below(-1, head, Lists(double.PositiveInfinity), events);
+        }
+    }
+
+    private static string NameOf(WalletCharacter c) => c.Name.Length > 0 ? c.Name : c.CharId == 0 ? "?" : "#" + c.CharId;
+
+    // ---------------------------------------------------------------- how much there is
+
+    private FrameworkElement Head(Loaded d)
+    {
+        WalletCharacter who = d.Characters.First(c => c.CharId == d.CharId);
+        long Balance(WalletCurrency c) => d.Entries.LastOrDefault(e => e.Currency == c)?.Balance ?? 0;
+        long Change(WalletCurrency c) => _rows.Where(r => r.Currency == c && r.SourceKey != WalletModel.StartKey).Sum(r => r.Delta);
+
+        var total = new StackPanel();
+        total.Children.Add(Text(Loc("Wallet.Total"), "Brush.TextSubtle", 13, true));
+        TextBlock sum = Number(Num(Balance(WalletCurrency.KinahBound) + Balance(WalletCurrency.KinahFree)), Roomy ? 31 : 27);
+        sum.Foreground = Ink("Brush.Accent");
+        total.Children.Add(sum);
+        total.Children.Add(ChangeLine(Change(WalletCurrency.KinahBound) + Change(WalletCurrency.KinahFree), 13));
+        Grid right = Columns(0, 0);
+        right.VerticalAlignment = VerticalAlignment.Center;
+        right.Margin = new Thickness(0, 0, Roomy ? 22 : 14, 0);
+        Put(right, Coin("all", Roomy ? 58 : 44), 0);
+        total.Margin = new Thickness(Roomy ? 12 : 9, 0, 0, 0);
+        Put(right, total, 1);
+        (string cls, int level, string? faction, int server, string? legion) = Identity(who.Name);
+        FrameworkElement card = WhoCard.Build(NameOf(who), cls, level, faction, server, legion, right);
+
+        FrameworkElement Kinah(WalletCurrency c, Func<WalletStorageReading, long> part)
+        {
+            long own = d.Own is { } o ? part(o) : 0, account = d.Account is { } a ? part(a) : 0;
+            bool read = d.Own is not null || d.Account is not null;
+            return Tile(c, Balance(c), Change(c), read ? Say("Wallet.InStorage", Num(own + account)) : "", read ? Say("Wallet.Storage", Num(own), Num(account)) : null);
+        }
+
+        DateTime reset = WalletModel.WeeklyResets(_to.AddDays(-8), _to)[^1];
+        long resetMs = new DateTimeOffset(reset).ToUnixTimeMilliseconds();
+        long week = d.Entries.Where(e => e.Currency == WalletCurrency.AbyssPoints && e.TsMs >= resetMs && e.Delta > 0 && (e.Flags & WalletFlags.StartUnknown) == 0).Sum(e => e.Delta);
+        FrameworkElement[] tiles =
+        {
+            Kinah(WalletCurrency.KinahFree, s => s.Free), Kinah(WalletCurrency.KinahBound, s => s.Bound),
+            Tile(WalletCurrency.AbyssPoints, Balance(WalletCurrency.AbyssPoints), Change(WalletCurrency.AbyssPoints), Say("Wallet.SinceReset", reset.ToString("ddd HH:mm", Words), Signed(week)), null),
+        };
+        return Wide ? Beside(new[] { 547.0, 283, 283, 283 }, tiles.Prepend(card).ToArray()) : Below(-1, card, Beside(new[] { 1.0, 1, 1 }, tiles));
+    }
+
+    /// <summary>Class, level, faction, server and legion of a character as the character list of the login has them, else its file on this computer.</summary>
+    private static (string Class, int Level, string? Faction, int Server, string? Legion) Identity(string name)
+    {
+        TicketCharacter? listed = Aion2Tickets.Snapshot().FirstOrDefault(c => c.Name == name && c.ClassCode > 0);
+        Aion2SavedCharacter? saved = listed is null ? Aion2CharacterStore.Saved().FirstOrDefault(c => c.Name == name) : null;
+        int code = listed?.ClassCode ?? saved?.ClassCode ?? 0;
+        return (Aion2SkillNames.ClassFromCode(code) ?? "?", listed?.Level ?? saved?.Level ?? 0, Aion2SkillNames.FactionOfCode(code), listed?.ServerId ?? saved?.ServerId ?? 0, listed?.Legion);
+    }
+
+    /// <summary>What a currency changed by in the period.</summary>
+    private Fitted ChangeLine(long change, double size)
+    {
+        TextBlock line = Text("", "Brush.TextSubtle", size);
+        line.Inlines.Add(new Run(Signed(change)) { FontWeight = FontWeights.Bold, Foreground = change == 0 ? Solid(Tone("Brush.TextSubtle")) : Ink(change > 0 ? "Brush.Heal" : "Brush.Danger") });
+        line.Inlines.Add(new Run(" " + _period));
+        return new Fitted(line);
+    }
+
+    /// <summary>A currency; a click shows only this one on the whole page, another click shows all again.</summary>
+    private PlainButton Tile(WalletCurrency currency, long balance, long change, string small, string? tip)
+    {
+        string name = NameOf(currency);
+        double pad = Roomy ? 16 : 12;
+        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(Roomy ? 13 : 9, 0, 0, 0) };
+        words.Children.Add(new Fitted(Text(name, "Brush.TextSubtle", 13, true)));
+        words.Children.Add(new Fitted(Number(Num(balance), 25, "Brush.Text")));
+        words.Children.Add(ChangeLine(change, 12.5));
+        if (small.Length > 0)
+        {
+            words.Children.Add(new Fitted(Text(small, "Brush.TextMuted", 11.5)) { Margin = new Thickness(0, 1, 0, 0) });
+        }
+
+        Grid row = Columns(0, -1);
+        Put(row, Coin(currency, Roomy ? 50 : 40), 0);
+        Put(row, words, 1);
+        bool on = _only == currency;
+        Border card = Card(row, new Thickness(on ? pad - 1.5 : pad, 0, on ? pad - 1.5 : pad, 0));
+        card.Height = WhoCard.Height;
+        if (on)
+        {
+            card.BorderBrush = Ink("Brush.Accent");
+            card.BorderThickness = new Thickness(1.5);
+        }
+
+        var button = new PlainButton(card, $"{name}: {Num(balance)}", () => Show(() => (_only, _pick, _open) = (on ? null : currency, null, null))) { ToolTip = tip ?? small };
+        button.MouseEnter += (_, _) => card.SetResourceReference(Border.BackgroundProperty, "Brush.Control");
+        button.MouseLeave += (_, _) => card.SetResourceReference(Border.BackgroundProperty, "Brush.Panel");
+        return button;
+    }
+
+    // ---------------------------------------------------------------- how much there was, what brought it, what it went on
+
+    /// <summary>The chart and under it the lists, with as many bars as there is room for; the rest of them is one bar that shows them all when clicked.</summary>
+    private Grid Lists(double room)
+    {
+        var pairs = new List<(bool Points, List<WalletBar> In, List<WalletBar> Out)>();
+        foreach (bool points in new[] { false, true })
+        {
+            bool Include(WalletCurrency c) => _only is null ? points == (c == WalletCurrency.AbyssPoints) : c == _only;
+            if (_only is null || points == (_only == WalletCurrency.AbyssPoints))
             {
-                _charId = chosen.CharId;
-                _eventPage = 0;
-                _data = null;
-                _signature = "";
-                _ = Reload();
-            }));
+                pairs.Add((points, WalletModel.Bars(_rows, Include, true, WalletTables.Shipped), WalletModel.Bars(_rows, Include, false, WalletTables.Shipped)));
+            }
         }
 
-        if (data.Classes.TryGetValue(current.Name, out var info))
+        bool endless = double.IsInfinity(room);
+        int[] all = pairs.Select(p => Math.Max(1, Math.Max(p.In.Count, p.Out.Count))).ToArray();
+        double heads = pairs.Count * (CardGap + ListHead), chart = endless ? 232 : Math.Clamp(room - heads - all.Sum() * MostBar, Math.Clamp(room * 0.27, 190, 276), 276), left = room - heads - chart;
+        int rows = endless ? 14 : Math.Max(5 * pairs.Count, (int)(left / LeastBar));
+        (int kinah, int ap) = WalletModel.Share(rows, all[0], all[^1]);
+        int[] shown = pairs.Count == 1 ? new[] { Math.Min(rows, all[0]) } : new[] { kinah, ap };
+        double pitch = endless ? MostBar - 1 : Math.Floor(Math.Clamp(left / shown.Sum(), LeastBar, MostBar));
+
+        var cards = new List<FrameworkElement> { ChartCard(chart) };
+        for (int i = 0; i < pairs.Count; i++)
         {
-            UIElement capsule = ClassCapsule(info.Class, info.Race, info.Level);
-            ((FrameworkElement)capsule).Margin = new Thickness(10, 0, 0, 0);
-            head.Children.Add(capsule);
+            (bool points, List<WalletBar> brought, List<WalletBar> spent) = pairs[i];
+            bool open = _open == points;
+            List<WalletBar> Fold(List<WalletBar> bars) => open ? bars : WalletModel.Fold(bars, shown[i]);
+            List<WalletBar> up = Fold(brought), down = Fold(spent);
+            double most = up.Concat(down).Select(b => b.Amount).DefaultIfEmpty(1).Max(); // one scale for what came and what went
+            cards.Add(Beside(new[] { 1.0, 1 }, BarCard(brought, up, true, points, most, pitch, shown[i]), BarCard(spent, down, false, points, most, pitch, shown[i])));
         }
 
-        var periods = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
-        foreach (int days in new[] { 7, 14, 30, 90, 0 })
-        {
-            int chosen = days;
-            periods.Children.Add(HubLook.NameChip(days == 0 ? Loc("Wallet.PeriodAll") : string.Format(Loc("Wallet.Days"), days), days == _days, () =>
-            {
-                _days = chosen;
-                _eventPage = 0;
-                Render();
-            }));
-        }
-
-        var top = new DockPanel { Margin = new Thickness(0, 2, 0, 10) };
-        DockPanel.SetDock(periods, Wide ? Dock.Right : Dock.Bottom);
-        periods.Margin = Wide ? new Thickness(20, 0, 0, 0) : new Thickness(0, 6, 0, 0);
-        top.Children.Add(periods);
-        top.Children.Add(head);
-        _body.Children.Add(top);
-
-        DateTime now = DateTime.Now;
-        DateTime from = _days == 0 ? DateTime.MinValue : now.AddDays(-_days);
-        long fromMs = _days == 0 ? 0 : new DateTimeOffset(from).ToUnixTimeMilliseconds();
-        List<WalletEntry> period = data.Entries.Where(e => e.TsMs >= fromMs).ToList();
-        List<WalletRow> rows = WalletModel.Rows(period);
-        long Last(WalletCurrency c) => data.Entries.LastOrDefault(e => e.Currency == c)?.Balance ?? 0;
-        bool has(WalletCurrency c) => data.Entries.Any(e => e.Currency == c);
-
-        // the four tiles
-        List<WalletSum> kinahSums = WalletModel.Sums(rows, c => c != WalletCurrency.AbyssPoints);
-        long income = kinahSums.Sum(s => s.Income), expense = kinahSums.Sum(s => s.Expense);
-        var tiles = new UniformGrid { Columns = 4, Margin = new Thickness(0, 0, -Gap, Gap) };
-        tiles.Children.Add(Tile(Loc("Wallet.Bound"), has(WalletCurrency.KinahBound) ? Num(Last(WalletCurrency.KinahBound)) : "–", Gold, StorageLine(data)));
-        tiles.Children.Add(Tile(Loc("Wallet.Free"), has(WalletCurrency.KinahFree) ? Num(Last(WalletCurrency.KinahFree)) : "–", Blue, ""));
-        tiles.Children.Add(Tile(Loc("Wallet.Ap"), has(WalletCurrency.AbyssPoints) ? Num(Last(WalletCurrency.AbyssPoints)) : "–", Green, string.Format(Loc("Wallet.ApReset"), ResetText(now))));
-        tiles.Children.Add(Tile(string.Format(Loc("Wallet.Net"), PeriodName()), Signed(income + expense), Gold, string.Format(Loc("Wallet.NetFoot"), Signed(income), Signed(expense))));
-        _body.Children.Add(tiles);
-
-        _body.Children.Add(ChartCard(data.Entries, fromMs, from, now));
-        UIElement sums = SumsCard(rows), events = EventsCard(rows);
-        if (!Wide)
-        {
-            _body.Children.Add(sums);
-            _body.Children.Add(events);
-            return;
-        }
-
-        Grid both = HubLook.Columns(-0.86, -1);
-        ((FrameworkElement)sums).Margin = new Thickness(0, 0, Gap, Gap);
-        ((FrameworkElement)sums).VerticalAlignment = ((FrameworkElement)events).VerticalAlignment = VerticalAlignment.Top;
-        HubLook.Put(both, sums, 0);
-        HubLook.Put(both, events, 1);
-        _body.Children.Add(both);
+        Grid page = Below(cards.Count - 1, cards.ToArray());
+        page.MinHeight = endless ? 0 : room;
+        return page;
     }
 
-    private string NameOf(WalletCharacter c) => c.Name.Length > 0 ? c.Name : "#" + c.CharId;
-
-    private string PeriodName() => _days == 0 ? Loc("Wallet.PeriodAll").ToLowerInvariant() : string.Format(Loc("Wallet.Days"), _days);
-
-    private static string ResetText(DateTime now)
+    private Border ChartCard(double height)
     {
-        List<DateTime> next = WalletModel.WeeklyResets(now, now.AddDays(8));
-        return next.Count == 0 ? "" : next[0].ToString("ddd HH:mm", CultureInfo.CurrentCulture);
-    }
-
-    private string StorageLine(Loaded data)
-    {
-        if (data.CharacterStorage is null && data.AccountStorage is null)
+        var legend = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right };
+        foreach (WalletCurrency c in new[] { WalletCurrency.KinahFree, WalletCurrency.KinahBound, WalletCurrency.AbyssPoints }.Where(c => _only is null || c == _only))
         {
-            return "";
+            Grid one = Columns(0, 0);
+            one.Margin = new Thickness(16, 0, 0, 0);
+            Put(one, Coin(c, 18), 0);
+            TextBlock name = Text(NameOf(c), "Brush.TextSubtle", 12.5);
+            name.Margin = new Thickness(6, 0, 0, 0);
+            Put(one, name, 1);
+            legend.Children.Add(one);
         }
 
-        long Sum(WalletStorageReading? r) => r is null ? 0 : r.Bound + r.Free;
-        return string.Format(Loc("Wallet.Storage"), Num(Sum(data.CharacterStorage)), Num(Sum(data.AccountStorage)));
-    }
-
-    private const double Gap = 14;
-
-    private static Border Card(UIElement content)
-    {
-        Border card = HubLook.Card(content);
-        card.Margin = new Thickness(0, 0, 0, Gap);
+        Grid head = Columns(0, -1);
+        Put(head, Text(Loc("Wallet.Chart"), "Brush.Text", 15, true), 0);
+        Put(head, legend, 1);
+        double pointed = _chart is { IsMouseOver: true } old ? Mouse.GetPosition(old).X : _pointed;
+        _chart = new WalletChart(_entries, _from, _to, _only, pointed) { Margin = new Thickness(0, 6, 0, 0) };
+        Border card = Card(Below(1, head, _chart), new Thickness(16, 11, 16, 8));
+        _chart.Margin = new Thickness(0, 6, 0, 0);
+        card.Height = height;
         return card;
     }
 
-    private static TextBlock Muted(string text, double size) => new() { Text = text, FontSize = size, Foreground = Res("Brush.TextSubtle"), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-
-    private static TextBlock Text(string text, double size, Brush brush, bool bold = false) => new() { Text = text, FontSize = size, Foreground = brush, FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal, VerticalAlignment = VerticalAlignment.Center };
-
-    private static Border Tile(string label, string value, Color color, string foot)
+    /// <param name="all">Every bar there is; <paramref name="shown"/> are the ones to draw, the small ones as one when there is no room for all.</param>
+    private Border BarCard(List<WalletBar> all, List<WalletBar> shown, bool income, bool points, double most, double pitch, int room)
     {
+        string title = Loc(points ? income ? "Wallet.ApIn" : "Wallet.ApOut" : income ? "Wallet.KinahIn" : "Wallet.KinahOut");
+        Grid head = Columns(0, -1, 0);
+        head.Height = 26;
+        Put(head, _only is { } only ? Coin(only, 24) : Coin(points ? "ap" : "all", 24), 0);
+        Put(head, new Fitted(Text(title, "Brush.Text", 14.5, true)) { Margin = new Thickness(8, 0, 10, 0) }, 1);
+        TextBlock total = Number(Big(all.Sum(b => b.Amount)), 19);
+        total.Foreground = all.Count == 0 ? Solid(Tone("Brush.TextMuted")) : Ink(income ? "Brush.Heal" : "Brush.Danger");
+        Put(head, total, 2);
         var stack = new StackPanel();
-        stack.Children.Add(HubLook.Text(label, "Brush.TextMuted", 13));
-        TextBlock big = HubLook.Number(value, 27);
-        big.Foreground = Solid(color);
-        big.Margin = new Thickness(0, 6, 0, 2);
-        stack.Children.Add(big);
-        if (foot.Length > 0)
-        {
-            TextBlock f = Muted(foot, 12);
-            f.Margin = new Thickness(0, 3, 0, 0);
-            stack.Children.Add(f);
-        }
-
-        Border card = Card(stack);
-        card.Margin = new Thickness(0, 0, Gap, 0);
-        return card;
-    }
-
-    private static Button Chip(string text, bool on) => new()
-    {
-        Content = text, Padding = new Thickness(14, 3, 14, 3), Margin = new Thickness(0, 0, 6, 4), FontWeight = FontWeights.SemiBold, Cursor = System.Windows.Input.Cursors.Hand,
-        Foreground = on ? Solid(Gold) : Res("Brush.Text"), BorderBrush = on ? Solid(Gold) : Res("Brush.Border"), Background = Res("Brush.Control"), BorderThickness = new Thickness(1),
-    };
-
-    private static UIElement ClassCapsule(string className, string race, int level)
-    {
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
-        string icon = System.IO.Path.Combine(AppContext.BaseDirectory, "assets", "classes", "icons", className + ".png");
-        if (File.Exists(icon))
-        {
-            row.Children.Add(new Image { Source = new BitmapImage(new Uri(icon)), Width = 24, Height = 24, Margin = new Thickness(0, 0, 8, 0) });
-        }
-
-        row.Children.Add(Text(Data.ClassCatalog.DisplayName(className, LocalizationManager.Instance.Language), 12, Res("Brush.Text"), bold: true));
-        var rest = Text($"  · {Loc(race == "Asmodian" ? "Settings.FarmMap.Asmodians" : "Settings.FarmMap.Elyos")} · {level}", 12, Res("Brush.TextSubtle"));
-        row.Children.Add(rest);
-        return new Border { CornerRadius = new CornerRadius(16), Padding = new Thickness(8, 3, 12, 3), Background = Res("Brush.Control"), BorderBrush = Res("Brush.Border"), BorderThickness = new Thickness(1), Child = row, HorizontalAlignment = HorizontalAlignment.Left };
-    }
-
-    // ---------------------------------------------------------------- the chart
-
-    private UIElement ChartCard(List<WalletEntry> all, long fromMs, DateTime from, DateTime now)
-    {
-        var stack = new StackPanel();
-        stack.Children.Add(Text(Loc("Wallet.Chart"), 15, Res("Brush.Text"), bold: true));
-        var legend = new WrapPanel { Margin = new Thickness(0, 2, 0, 4) };
-        foreach ((string key, Color color) in new[] { ("Wallet.LegBound", Gold), ("Wallet.LegFree", Blue), ("Wallet.LegAp", Green), ("Wallet.LegReset", Warn) })
-        {
-            var item = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 16, 0) };
-            item.Children.Add(new Border { Width = 16, Height = 3, Background = Solid(color), Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center });
-            item.Children.Add(Text(Loc(key), 11, Res("Brush.TextSubtle")));
-            legend.Children.Add(item);
-        }
-
-        stack.Children.Add(legend);
-        var canvas = new Canvas { Height = 230, ClipToBounds = true };
-        _chart = canvas;
-        stack.Children.Add(canvas);
-        List<WalletEntry> shown = all.Where(e => e.TsMs >= fromMs).ToList();
-        _drawChart = () => DrawChart(canvas, all, shown, fromMs, now);
-        canvas.SizeChanged += (_, _) => _drawChart?.Invoke();
-        return Card(stack);
-    }
-
-    private void DrawChart(Canvas canvas, List<WalletEntry> all, List<WalletEntry> shown, long fromMs, DateTime now)
-    {
-        canvas.Children.Clear();
-        double width = canvas.ActualWidth, height = canvas.ActualHeight;
-        const double left = 62, right = 70, top = 8, bottom = 22;
-        if (width < 200 || shown.Count == 0)
-        {
-            return;
-        }
-
-        long t0 = fromMs == 0 ? shown[0].TsMs : fromMs, t1 = Math.Max(shown[^1].TsMs, new DateTimeOffset(now).ToUnixTimeMilliseconds());
-        if (t1 <= t0)
-        {
-            return;
-        }
-
-        double X(long t) => left + (double)(t - t0) / (t1 - t0) * (width - left - right);
-
-        // one series per currency: the balance before the period as its start, then every change
-        List<(long T, long V)> Series(WalletCurrency c)
-        {
-            var list = new List<(long, long)>();
-            WalletEntry? before = all.LastOrDefault(e => e.Currency == c && e.TsMs < t0);
-            if (before is not null)
-            {
-                list.Add((t0, before.Balance));
-            }
-
-            list.AddRange(shown.Where(e => e.Currency == c).Select(e => (e.TsMs, e.Balance)));
-            if (list.Count > 0)
-            {
-                list.Add((t1, list[^1].Item2));
-            }
-
-            return list;
-        }
-
-        var bound = Series(WalletCurrency.KinahBound);
-        var free = Series(WalletCurrency.KinahFree);
-        var ap = Series(WalletCurrency.AbyssPoints);
-        long maxKinah = Math.Max(1, bound.Concat(free).DefaultIfEmpty().Max(p => p.V)), maxAp = Math.Max(1, ap.DefaultIfEmpty().Max(p => p.V));
-        double Y(long v, long max) => height - bottom - (double)v / max * (height - top - bottom);
-
-        for (int i = 0; i <= 4; i++)
-        {
-            double y = height - bottom - i * (height - top - bottom) / 4;
-            canvas.Children.Add(new Line { X1 = left, X2 = width - right, Y1 = y, Y2 = y, Stroke = Res("Brush.Border"), StrokeThickness = 1, Opacity = 0.6 });
-            AddLabel(canvas, Short(maxKinah * i / 4), 2, y - 8, Res("Brush.TextSubtle"), 10);
-            AddLabel(canvas, Short(maxAp * i / 4), width - right + 6, y - 8, Res("Brush.TextSubtle"), 10);
-        }
-
-        // the weekly reset of the Abyss Points (Wednesday 16:00 Korean time)
-        DateTime fromTime = DateTimeOffset.FromUnixTimeMilliseconds(t0).LocalDateTime, toTime = DateTimeOffset.FromUnixTimeMilliseconds(t1).LocalDateTime;
-        foreach (DateTime reset in WalletModel.WeeklyResets(fromTime, toTime))
-        {
-            double x = X(new DateTimeOffset(reset).ToUnixTimeMilliseconds());
-            canvas.Children.Add(new Line { X1 = x, X2 = x, Y1 = top, Y2 = height - bottom, Stroke = Solid(Warn), StrokeThickness = 1, StrokeDashArray = new DoubleCollection { 4, 4 } });
-            AddLabel(canvas, string.Format(Loc("Wallet.ResetMark"), reset.ToString("ddd HH:mm", CultureInfo.CurrentCulture)), x - 100, top, Solid(Warn), 10, width: 96, right: true);
-        }
-
-        // the days along the bottom
-        double span = (toTime - fromTime).TotalDays;
-        int step = span > 60 ? 14 : span > 20 ? 4 : span > 8 ? 2 : 1;
-        for (DateTime day = fromTime.Date.AddDays(1); day < toTime; day = day.AddDays(step))
-        {
-            AddLabel(canvas, day.ToString("dd.MM.", CultureInfo.CurrentCulture), X(new DateTimeOffset(day).ToUnixTimeMilliseconds()) - 18, height - 16, Res("Brush.TextSubtle"), 10);
-        }
-
-        void Line2(List<(long T, long V)> s, long max, Color color, double thickness)
-        {
-            if (s.Count < 2)
-            {
-                return;
-            }
-
-            // at most one point per pixel column keeps a long period light
-            var pts = new PointCollection();
-            double lastX = double.NegativeInfinity;
-            foreach ((long t, long v) in s)
-            {
-                double x = X(t);
-                if (x - lastX < 1 && pts.Count > 0)
-                {
-                    pts[^1] = new Point(x, Y(v, max));
-                    continue;
-                }
-
-                pts.Add(new Point(x, Y(v, max)));
-                lastX = x;
-            }
-
-            canvas.Children.Add(new Polyline { Points = pts, Stroke = Solid(color), StrokeThickness = thickness, StrokeLineJoin = PenLineJoin.Round });
-        }
-
-        Line2(bound, maxKinah, Gold, 1.6);
-        Line2(free, maxKinah, Blue, 1.6);
-        Line2(ap, maxAp, Green, 1.4);
-    }
-
-    private static string Short(long v) => v >= 1_000_000 ? (v / 1_000_000.0).ToString("0.#", CultureInfo.CurrentCulture) + " " + Loc("Wallet.Million") : v >= 10_000 ? (v / 1000) + "k" : v.ToString(CultureInfo.CurrentCulture);
-
-    private static void AddLabel(Canvas canvas, string text, double x, double y, Brush brush, double size, double width = 0, bool right = false)
-    {
-        var t = new TextBlock { Text = text, FontSize = size, Foreground = brush };
-        if (width > 0)
-        {
-            t.Width = width;
-            t.TextAlignment = right ? TextAlignment.Right : TextAlignment.Left;
-        }
-
-        Canvas.SetLeft(t, x);
-        Canvas.SetTop(t, y);
-        canvas.Children.Add(t);
-    }
-
-    // ---------------------------------------------------------------- the sums per source
-
-    private string SourceName(string key) => Loc("Wallet.Src." + key);
-
-    private UIElement SumsCard(List<WalletRow> rows)
-    {
-        bool ap = _currency == (int)WalletCurrency.AbyssPoints;
-        List<WalletSum> sums = WalletModel.Sums(rows, c => _currency < 0 ? c != WalletCurrency.AbyssPoints : (int)c == _currency);
-        var stack = new StackPanel();
-        var head = new WrapPanel();
-        head.Children.Add(Text(Loc("Wallet.Sums"), 15, Res("Brush.Text"), bold: true));
-        var sub = Text("  · " + string.Format(Loc("Wallet.SumsSub"), ap ? Loc("Wallet.Ap") : _currency < 0 ? Loc("Wallet.KinahBoth") : _currency == 0 ? Loc("Wallet.Bound") : Loc("Wallet.Free"), PeriodName()), 11, Res("Brush.TextSubtle"));
-        head.Children.Add(sub);
         stack.Children.Add(head);
-        long maxBar = Math.Max(1, sums.Select(s => Math.Max(s.Income, -s.Expense)).DefaultIfEmpty(1).Max());
-        if (sums.Count == 0)
+        if (all.Count == 0)
         {
-            stack.Children.Add(Muted(Loc("Wallet.NoRows"), 12));
+            stack.Children.Add(Quiet(Loc("Wallet.NoRows")));
         }
 
-        foreach (WalletSum s in sums)
+        List<WalletBar> hidden = all.Except(shown).ToList();
+        foreach (WalletBar bar in shown)
         {
-            var grid = new Grid { Margin = new Thickness(0, 0, 0, 0) };
-            foreach (GridLength w in new[] { new GridLength(2.2, GridUnitType.Star), new GridLength(1, GridUnitType.Star), new GridLength(92), new GridLength(96), new GridLength(48) })
+            bool more = bar.SourceKey == WalletModel.MoreKey;
+            bool? picked = _pick is null ? null : (more ? hidden : new List<WalletBar> { bar }).Any(b => IsPicked(b, income, points));
+            string tip = more ? string.Join("\n", hidden.Select(b => $"{NameOf(b)}: {Num(b.Amount)}")) : string.Join("\n", new[]
             {
-                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = w });
-            }
-
-            bool unknown = s.SourceKey == WalletModel.UnknownKey;
-            grid.Children.Add(new Fitted(Text(SourceName(s.SourceKey) + (s.Star ? "*" : ""), 13, unknown ? Solid(Warn) : Res("Brush.Text"))));
-            var bars = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 10, 0) };
-            double scale = 1.0 / maxBar;
-            foreach ((long value, Color color) in new[] { (s.Income, Green), (-s.Expense, Bad) })
-            {
-                if (value > 0)
-                {
-                    bars.Children.Add(new Border { Height = 5, CornerRadius = new CornerRadius(3), Background = Solid(color), HorizontalAlignment = HorizontalAlignment.Left, Width = 1, Tag = value * scale, Margin = new Thickness(0, 1, 0, 1) });
-                }
-            }
-
-            // the bar width follows the free width of the column (a bar is a share of it)
-            bars.SizeChanged += (_, _) =>
-            {
-                foreach (Border b in bars.Children.OfType<Border>())
-                {
-                    b.Width = Math.Max(2, (double)b.Tag * Math.Max(0, bars.ActualWidth));
-                }
-            };
-            Grid.SetColumn(bars, 1);
-            grid.Children.Add(bars);
-            TextBlock inc = Text(s.Income == 0 ? "–" : Signed(s.Income), 12, Solid(s.Income == 0 ? Bad : Good), bold: true);
-            inc.Foreground = s.Income == 0 ? Res("Brush.TextSubtle") : Solid(Good);
-            inc.HorizontalAlignment = HorizontalAlignment.Right;
-            Grid.SetColumn(inc, 2);
-            grid.Children.Add(inc);
-            TextBlock exp = Text(s.Expense == 0 ? "–" : Signed(s.Expense), 12, s.Expense == 0 ? Res("Brush.TextSubtle") : Solid(Bad), bold: true);
-            exp.HorizontalAlignment = HorizontalAlignment.Right;
-            Grid.SetColumn(exp, 3);
-            grid.Children.Add(exp);
-            TextBlock count = Text(s.Count.ToString("N0", CultureInfo.CurrentCulture) + "×", 11, Res("Brush.TextSubtle"));
-            count.HorizontalAlignment = HorizontalAlignment.Right;
-            Grid.SetColumn(count, 4);
-            grid.Children.Add(count);
-            stack.Children.Add(Row(grid));
+                NameOf(bar), $"{Num(bar.Amount)} {Loc(points ? "Wallet.Ap" : "Wallet.Free")} · {Num(bar.Count)}×", Certainty(bar.SourceKey, bar.Sure),
+            }.Where(x => x.Length > 0));
+            stack.Children.Add(BarRow(bar, bar.Amount / most, income, pitch - BarGap, picked, tip, more
+                ? () => Show(() => _open = points)
+                : () => Show(() => (_pick, _least) = (picked == true ? null : new Pick(bar.SourceKey, bar.Item, income, points), 0))));
         }
 
-        TextBlock note = Muted(Loc("Wallet.SumsNote"), 10.5);
-        note.Margin = new Thickness(0, 8, 0, 0);
-        stack.Children.Add(note);
-        return Card(stack);
+        if (_open == points && all.Count > room)
+        {
+            TextBlock less = Text(Loc("Wallet.Less"), "Brush.TextSubtle", 13, true);
+            stack.Children.Add(new PlainButton(new Border { Height = pitch, Background = Brushes.Transparent, Child = less }, less.Text, () => Show(() => _open = null)));
+        }
+
+        return Card(stack, new Thickness(16, 12, 16, 12));
     }
 
-    private static Border Row(UIElement row) => new() { BorderBrush = Res("Brush.Border"), BorderThickness = new Thickness(0, 1, 0, 0), Padding = new Thickness(0, 5, 0, 5), Child = row };
+    private bool IsPicked(WalletBar bar, bool income, bool points) => _pick is { } p && p.Key == bar.SourceKey && (p.Income is null || p.Income == income && p.Points == points && p.Item == bar.Item);
 
-    // ---------------------------------------------------------------- the event list
-
-    private UIElement EventsCard(List<WalletRow> rows)
+    /// <summary>A source as a bar as long as its share of the longest one, with its symbol, its name, how often and how much.</summary>
+    private static PlainButton BarRow(WalletBar bar, double share, bool income, double height, bool? picked, string tip, Action click)
     {
-        var stack = new StackPanel();
-        stack.Children.Add(Text(Loc("Wallet.Events"), 15, Res("Brush.Text"), bold: true));
+        Color track = Tone("Brush.Inset"), tone = Tone(bar.SourceKey is WalletModel.UnknownKey or WalletModel.GapKey ? "Brush.TextSubtle" : income ? "Brush.Heal" : "Brush.Danger");
+        Grid ground = Columns(-share, -(1 - share));
+        ground.ColumnDefinitions[0].MinWidth = 3;
+        // a hardly visible one is a thin line in the full colour
+        ground.Children.Add(new Border { CornerRadius = new CornerRadius(8), Background = share < 0.012 ? Solid(tone) : Fixed(new LinearGradientBrush(ThemeManager.Mix(track, tone, 0.27), ThemeManager.Mix(track, tone, 0.47), 0)) });
 
-        // the filters (the period is at the top of the page)
-        var filters = new WrapPanel { Margin = new Thickness(0, 8, 0, 8) };
-        var sources = new List<Choice> { new(Loc("Wallet.All"), "") };
-        sources.AddRange(rows.Select(r => r.SourceKey == WalletModel.GapKey ? WalletModel.UnknownKey : r.SourceKey).Where(k => k != WalletModel.StartKey).Distinct().OrderBy(k => SourceName(k), StringComparer.CurrentCultureIgnoreCase).Select(k => new Choice(SourceName(k), k)));
-        filters.Children.Add(Filter("Wallet.Source", sources, _source, v => _source = (string)v));
-        filters.Children.Add(Filter("Wallet.Currency", new[]
+        string name = NameOf(bar), amount = Big(bar.Amount);
+        var words = new DockPanel { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(9, 0, 12, 0) };
+        if (bar.SourceKey != WalletModel.MoreKey)
         {
-            new Choice(Loc("Wallet.All"), -1), new Choice(Loc("Wallet.Bound"), 0), new Choice(Loc("Wallet.Free"), 1), new Choice(Loc("Wallet.Ap"), 2),
-        }, _currency, v => _currency = (int)v));
-        filters.Children.Add(Filter("Wallet.Min", new[] { 0L, 1_000, 10_000, 100_000, 1_000_000, 10_000_000 }.Select(n => new Choice(Num(n), n)), _min, v => _min = (long)v));
-        stack.Children.Add(filters);
-
-        List<WalletRow> shown = rows.Where(r =>
-            (_currency < 0 || (int)r.Currency == _currency)
-            && (_source.Length == 0 || r.SourceKey == _source || (_source == WalletModel.UnknownKey && r.SourceKey == WalletModel.GapKey))
-            && (_min == 0 || (Math.Abs(r.Delta) >= _min && r.SourceKey != WalletModel.StartKey))).OrderByDescending(r => r.Time).ToList();
-
-        var header = new Grid();
-        AddColumns(header);
-        foreach ((string key, int col) in new[] { ("Wallet.Col.Time", 0), ("Wallet.Col.Currency", 1), ("Wallet.Col.Change", 2), ("Wallet.Col.Balance", 3), ("Wallet.Col.Source", 4) })
-        {
-            TextBlock h = Text(Loc(key).ToUpperInvariant(), 10.5, Res("Brush.TextSubtle"));
-            if (col is 2 or 3)
-            {
-                h.HorizontalAlignment = HorizontalAlignment.Right;
-            }
-
-            Put(header, h, col);
+            TextBlock count = Text(Num(bar.Count) + "×", "Brush.TextSubtle", 12);
+            count.Foreground = Solid(ThemeManager.Mix(Tone("Brush.TextSubtle"), Tone("Brush.Text"), 0.45)); // it can stand on the filled part
+            count.Margin = new Thickness(9, 1, 0, 0);
+            DockPanel.SetDock(count, Dock.Right);
+            words.Children.Add(count);
         }
 
-        stack.Children.Add(header);
-        if (shown.Count == 0)
-        {
-            stack.Children.Add(Muted(Loc("Wallet.NoRows"), 12));
-            return Card(stack);
-        }
+        words.Children.Add(new Fitted(Text(name, "Brush.Text", 14, true)));
+        Grid line = Columns(0, -1, 0);
+        line.Margin = new Thickness(6, 0, 12, 0);
+        Put(line, Symbol(bar.SourceKey, bar.Item, 24), 0);
+        Put(line, words, 1);
+        TextBlock number = Number(amount, 15.5, "Brush.Text");
+        number.Margin = NumberDrop;
+        Put(line, number, 2);
 
-        var list = new StackPanel();
-        stack.Children.Add(list);
-        int pages = (shown.Count + PageRows - 1) / PageRows;
-        TextBlock range = Muted("", 11), number = Text("", 12, Res("Brush.Text"), bold: true);
-        number.MinWidth = 70;
-        number.TextAlignment = TextAlignment.Center;
-        Button first = Chip("«", false), previous = Chip("‹", false), next = Chip("›", false), last = Chip("»", false);
+        var box = new RoundedBox { CornerRadius = new CornerRadius(8), Background = Solid(track), Child = new Grid { Children = { ground, line } } };
+        var veil = new Border { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(2), BorderBrush = picked == true ? Ink("Brush.Accent") : Brushes.Transparent, IsHitTestVisible = false };
+        var row = new Grid { Height = height, Margin = new Thickness(0, BarGap, 0, 0), Opacity = picked == false ? 0.3 : 1, Children = { box, veil } };
+        var button = new PlainButton(row, $"{name}: {amount}", click) { ToolTip = tip };
+        button.MouseEnter += (_, _) => veil.Background = Alpha(Tone("Brush.Text"), 0x12);
+        button.MouseLeave += (_, _) => veil.Background = null;
+        return button;
+    }
 
-        // only the rows change with the page, the rest of the window stays as it is
-        void ShowPage(int page)
+    // ---------------------------------------------------------------- what happened last
+
+    private Border Events()
+    {
+        _filters.Clear();
+        Grid head = Columns(0, -1, 0);
+        Put(head, Text(Loc("Wallet.Events"), "Brush.Text", 15, true), 0);
+        IEnumerable<Choice> sources = _rows.Where(r => _only is null || r.Currency == _only).Select(r => r.SourceKey).Where(k => k != WalletModel.StartKey).Distinct().Select(k => new Choice(SourceName(k), k)).OrderBy(c => c.Text, StringComparer.CurrentCultureIgnoreCase);
+        Put(head, Filter(sources.Prepend(new Choice(Loc("Wallet.AllSources"), "")), _pick?.Key ?? "", key => _pick = key is "" ? null : new Pick((string)key)), 1);
+        Put(head, Filter(new[] { 1_000L, 10_000, 100_000, 1_000_000, 10_000_000 }.Select(n => new Choice(Say("Wallet.From", Num(n)), n)).Prepend(new Choice(Loc("Wallet.AllAmounts"), 0L)), _least, n => _least = (long)n), 2);
+
+        WalletBar? bar = _pick is { Income: not null } p ? new WalletBar(p.Key, p.Item, 0, 0, true) : null;
+        List<WalletRow> shown = Enumerable.Reverse(_rows).Where(r => (_only is null || r.Currency == _only)
+            && (bar is null ? _pick is null || r.SourceKey == _pick.Key : (r.Currency == WalletCurrency.AbyssPoints) == _pick!.Points && WalletModel.Belongs(r, bar, _pick.Income!.Value, WalletTables.Shipped))
+            && (_least == 0 || Math.Abs(r.Delta) >= _least && r.SourceKey != WalletModel.StartKey)).OrderByDescending(r => r.Time).ToList();
+
+        var rows = new StackPanel();
+        double at = _list?.VerticalOffset ?? 0;
+        _list = new QuietScroll(rows, 16);
+        _list.ScrollToVerticalOffset(at);
+        int pages = Math.Max(1, (shown.Count + EventsPerPage - 1) / EventsPerPage);
+        TextBlock range = Text("", "Brush.TextSubtle", 12.5);
+        var turns = new StackPanel { Orientation = Orientation.Horizontal, Visibility = pages > 1 ? Visibility.Visible : Visibility.Collapsed };
+        var buttons = new List<(PlainButton Button, Func<int> Page)>();
+
+        string Range(int page) => Say("Wallet.PageRange", Num(shown.Count == 0 ? 0 : page * EventsPerPage + 1), Num(Math.Min(shown.Count, (page + 1) * EventsPerPage)), Num(shown.Count));
+
+        // only the rows change with the page, the rest stays as it is
+        void Turn(int page)
         {
             _eventPage = Math.Clamp(page, 0, pages - 1);
-            list.Children.Clear();
-            foreach (WalletRow r in shown.Skip(_eventPage * PageRows).Take(PageRows))
+            rows.Children.Clear();
+            DateTime day = default;
+            foreach (WalletRow r in shown.Skip(_eventPage * EventsPerPage).Take(EventsPerPage))
             {
-                var grid = new Grid();
-                AddColumns(grid);
-                bool unknown = r.SourceKey is WalletModel.UnknownKey or WalletModel.GapKey;
-                Put(grid, Text(r.Time.ToString("dd.MM. HH:mm:ss", CultureInfo.CurrentCulture), 12, Res("Brush.TextSubtle")), 0);
-                Put(grid, new Fitted(Text(CurrencyName(r.Currency), 12, Res("Brush.Text"))) { Margin = new Thickness(0, 0, 8, 0) }, 1);
-                TextBlock delta = Text(r.SourceKey == WalletModel.StartKey ? "–" : Signed(r.Delta), 12, r.Delta >= 0 ? Solid(Good) : Solid(Bad), bold: true);
-                delta.HorizontalAlignment = HorizontalAlignment.Right;
-                Put(grid, delta, 2);
-                TextBlock balance = Text(Num(r.Balance), 12, Res("Brush.TextSubtle"));
-                balance.HorizontalAlignment = HorizontalAlignment.Right;
-                Put(grid, balance, 3);
-                var source = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
-                source.Children.Add(new Fitted(Text(SourceName(r.SourceKey) + (r.Star ? "*" : ""), 12, unknown ? Solid(Warn) : Res("Brush.Text"))));
-                string extra = (r.Count > 1 ? $"  ×{r.Count}" : "") + (r.Detail.Length > 0 ? "  " + DetailText(r.Detail) : "");
-                if (extra.Length > 0)
+                if (r.Time.Date != day)
                 {
-                    source.Children.Add(Text(extra, 11, Res("Brush.TextSubtle")));
+                    day = r.Time.Date;
+                    string date = day.ToString("M", Words);
+                    TextBlock name = Text(day == DateTime.Today ? $"{Loc("Sessions.Today")}, {date}" : day == DateTime.Today.AddDays(-1) ? $"{Loc("Sessions.Yesterday")}, {date}" : date, "Brush.TextMuted", 12, true);
+                    name.Margin = new Thickness(0, rows.Children.Count == 0 ? 8 : 12, 0, 6);
+                    rows.Children.Add(name);
                 }
 
-                Put(grid, source, 4);
-                list.Children.Add(Row(grid));
+                rows.Children.Add(EventRow(r));
             }
 
-            range.Text = string.Format(Loc("Wallet.PageRange"), Num(_eventPage * PageRows + 1), Num(Math.Min(shown.Count, (_eventPage + 1) * PageRows)), Num(shown.Count));
-            number.Text = $"{Num(_eventPage + 1)} / {Num(pages)}";
-            foreach ((Button button, bool on) in new[] { (first, _eventPage > 0), (previous, _eventPage > 0), (next, _eventPage < pages - 1), (last, _eventPage < pages - 1) })
+            range.Text = Range(_eventPage);
+            foreach ((PlainButton button, Func<int> to) in buttons)
             {
-                button.IsEnabled = on;
+                int target = Math.Clamp(to(), 0, pages - 1);
+                button.IsEnabled = target != _eventPage;
+                button.Opacity = button.IsEnabled ? 1 : 0.4;
+                button.ToolTip = Range(target);
+                System.Windows.Automation.AutomationProperties.SetName(button, Range(target));
             }
         }
 
-        foreach (Button button in new[] { first, previous, next, last })
+        foreach ((string icon, Func<int> to) in new (string, Func<int>)[] { ("first", () => 0), ("back", () => _eventPage - 1), ("next", () => _eventPage + 1), ("last", () => pages - 1) })
         {
-            button.FontSize = 16;
-            button.Padding = new Thickness(12, 0, 12, 3);
-            button.Margin = new Thickness(3, 0, 3, 0);
-        }
-
-        first.Click += (_, _) => ShowPage(0);
-        previous.Click += (_, _) => ShowPage(_eventPage - 1);
-        next.Click += (_, _) => ShowPage(_eventPage + 1);
-        last.Click += (_, _) => ShowPage(pages - 1);
-        ShowPage(_eventPage);
-
-        var pager = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
-        if (pages > 1)
-        {
-            var buttons = new StackPanel { Orientation = Orientation.Horizontal };
-            foreach (UIElement part in new UIElement[] { first, previous, number, next, last })
+            var frame = new Border { Width = 28, Height = 26, CornerRadius = new CornerRadius(7), Child = Icon(icon, 15, "Brush.Text", 2) };
+            frame.SetResourceReference(Border.BackgroundProperty, "Brush.Inset");
+            var button = new PlainButton(frame, "", () =>
             {
-                buttons.Children.Add(part);
-            }
-
-            DockPanel.SetDock(buttons, Dock.Right);
-            pager.Children.Add(buttons);
+                Turn(to());
+                _list?.ScrollToTop();
+            }) { Margin = new Thickness(5, 0, 0, 0) };
+            button.MouseEnter += (_, _) => frame.SetResourceReference(Border.BackgroundProperty, "Brush.Control");
+            button.MouseLeave += (_, _) => frame.SetResourceReference(Border.BackgroundProperty, "Brush.Inset");
+            buttons.Add((button, to));
+            turns.Children.Add(button);
         }
 
-        pager.Children.Add(range);
-        stack.Children.Add(pager);
-        return Card(stack);
-    }
-
-    /// <summary>What was bought, by name: "shop 22771: 133019901x12" becomes the item and how many of it.</summary>
-    private static string DetailText(string detail)
-    {
-        var items = System.Text.RegularExpressions.Regex.Matches(detail, @"\b(\d{6,})x(\d+)");
-        return items.Count == 0 ? detail : string.Join(", ", items.Select(m => (Aion2ItemNames.NameOf(int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), LocalizationManager.Instance.Language) ?? "#" + m.Groups[1].Value) + (m.Groups[2].Value == "1" ? "" : " ×" + m.Groups[2].Value)));
-    }
-
-    private static void AddColumns(Grid grid)
-    {
-        foreach (GridLength w in new[] { new GridLength(104), new GridLength(118), new GridLength(100), new GridLength(100), new GridLength(1, GridUnitType.Star) })
+        Turn(_eventPage);
+        if (shown.Count == 0)
         {
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = w });
+            rows.Children.Add(Quiet(Loc("Wallet.NoRows")));
         }
+
+        Grid foot = Columns(-1, 0);
+        foot.MinHeight = 26;
+        Put(foot, range, 0);
+        Put(foot, turns, 1);
+        Grid all = Below(1, head, _list, foot);
+        _list.Margin = new Thickness(0, 0, -16, 0);
+        foot.Margin = new Thickness(0, 10, 0, 0);
+        return Card(all, new Thickness(16, 11, 16, 12));
     }
 
-    private static void Put(Grid grid, UIElement element, int column)
+    private Grid EventRow(WalletRow r)
     {
-        if (element is FrameworkElement f && column is 2 or 3)
+        bool start = r.SourceKey == WalletModel.StartKey;
+        List<(int Item, long Quantity, long Price)> goods = WalletModel.Goods(r, WalletTables.Shipped);
+        string Bought((int Item, long Quantity, long Price) g) => ItemName(g.Item) + (g.Quantity == 1 ? "" : $" {Num(g.Quantity)}×");
+        string name = goods.Count == 0 ? SourceName(r.SourceKey) : goods.Count == 1 ? ItemName(goods[0].Item) : string.Join(", ", goods.Select(Bought));
+        long count = goods.Count == 1 ? goods[0].Quantity : goods.Count == 0 ? r.Count : 1;
+        bool quiet = start || r.SourceKey is WalletModel.UnknownKey or WalletModel.GapKey;
+
+        Grid row = Columns(40, 32, -1, 0, 26);
+        row.Height = 27;
+        row.Background = Brushes.Transparent;
+        Border above = RowLine();
+        SetColumnSpan(above, 5);
+        row.Children.Add(above);
+        Put(row, Text(r.Time.ToString("HH:mm", CultureInfo.InvariantCulture), "Brush.TextMuted", 12.5), 0);
+        FrameworkElement symbol = Symbol(r.SourceKey, goods.FirstOrDefault().Item, 23);
+        symbol.HorizontalAlignment = HorizontalAlignment.Left;
+        Put(row, symbol, 1);
+        var words = new DockPanel { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 10, 0) };
+        if (count > 1)
         {
-            f.Margin = new Thickness(0, 0, 14, 0);
+            TextBlock often = Text(Num(count) + "×", "Brush.TextMuted", 12);
+            often.Margin = new Thickness(6, 1, 0, 0);
+            DockPanel.SetDock(often, Dock.Right);
+            words.Children.Add(often);
         }
 
-        Grid.SetColumn(element, column);
-        grid.Children.Add(element);
+        words.Children.Add(new Fitted(Text(name, quiet ? "Brush.TextMuted" : "Brush.Text", 13)));
+        Put(row, words, 2);
+        TextBlock amount = Number(start ? Num(r.Balance) : Signed(r.Delta), 13.5, "Brush.TextMuted");
+        amount.Margin = NumberDrop;
+        if (!start)
+        {
+            amount.Foreground = Ink(r.Delta > 0 ? "Brush.Heal" : "Brush.Danger");
+        }
+
+        Put(row, amount, 3);
+        FrameworkElement coin = Coin(r.Currency, 18);
+        coin.HorizontalAlignment = HorizontalAlignment.Right;
+        Put(row, coin, 4);
+        row.ToolTip = string.Join("\n", new[]
+        {
+            goods.Count == 0 ? name : string.Join("\n", goods.Select(Bought)), $"{r.Time.ToString("D", Words)}, {r.Time.ToString("HH:mm:ss", CultureInfo.InvariantCulture)}",
+            start ? "" : $"{Say("Wallet.After", Num(r.Balance))} {NameOf(r.Currency)}", Certainty(r.SourceKey, !r.Star),
+        }.Where(x => x.Length > 0));
+        return row;
     }
 
-    private string CurrencyName(WalletCurrency c) => Loc(c switch { WalletCurrency.KinahBound => "Wallet.Bound", WalletCurrency.KinahFree => "Wallet.Free", _ => "Wallet.Ap" });
-
-    private UIElement Filter(string labelKey, IEnumerable<Choice> choices, object selected, Action<object> set)
+    private ComboBox Filter(IEnumerable<Choice> choices, object selected, Action<object> set)
     {
-        var box = new ComboBox { MinWidth = 120, Margin = new Thickness(0, 0, 8, 4), FontSize = 11.5 };
-        if (ControlStyles.Of(typeof(ComboBox)) is { } style)
+        var words = new FrameworkElementFactory(typeof(TextBlock));
+        words.SetBinding(TextBlock.TextProperty, new Binding(nameof(Choice.Text)));
+        words.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
+        var box = new ComboBox
         {
-            box.Style = style;
-        }
-
+            Style = ControlStyles.Of(typeof(ComboBox)), ItemTemplate = new DataTemplate { VisualTree = words }, MinWidth = 0, Margin = new Thickness(6, 0, 0, 0), FontSize = 12,
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center,
+        };
+        box.SetResourceReference(BackgroundProperty, "Brush.Inset");
         foreach (Choice c in choices)
         {
             box.Items.Add(c);
@@ -710,20 +661,102 @@ public sealed class WalletPage : Grid
             }
         }
 
+        if (box.SelectedIndex > 0)
+        {
+            box.BorderBrush = box.Foreground = Ink("Brush.Accent"); // the list is narrowed down
+            box.ToolTip = box.SelectedItem.ToString();
+        }
+
         box.SelectionChanged += (_, _) =>
         {
-            if (box.SelectedItem is Choice c && !Equals(c.Value, selected))
+            if (box.SelectedItem is Choice c)
             {
-                set(c.Value);
-                _eventPage = 0;
-                Dispatcher.BeginInvoke(() => Render());
+                Dispatcher.BeginInvoke(() => Show(() => set(c.Value)));
             }
         };
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 4, 0) };
-        var label = Text(Loc(labelKey), 11.5, Res("Brush.TextSubtle"));
-        label.Margin = new Thickness(0, 0, 6, 4);
-        row.Children.Add(label);
-        row.Children.Add(box);
-        return row;
+        _filters.Add(box);
+        return box;
+    }
+
+    // ---------------------------------------------------------------- names and symbols
+
+    private static string SourceName(string key) => Loc("Wallet.Src." + key);
+
+    private static string NameOf(WalletBar bar) => bar.Item > 0 ? ItemName(bar.Item) : bar.SourceKey == WalletModel.MoreKey ? Say("Wallet.More", bar.Count) : SourceName(bar.SourceKey);
+
+    private static string NameOf(WalletCurrency c) => Loc(c switch { WalletCurrency.KinahBound => "Wallet.Bound", WalletCurrency.KinahFree => "Wallet.Free", _ => "Wallet.Ap" });
+
+    private static string ItemName(int item) => Aion2ItemNames.NameOf(item, LocalizationManager.Instance.Language) is { } name ? BoundMark.Replace(name, "") : "#" + item;
+
+    /// <summary>How sure a source is; nothing where the name says it already.</summary>
+    private static string Certainty(string key, bool sure) => key switch
+    {
+        WalletModel.UnknownKey => Loc("Wallet.NotKnown"),
+        WalletModel.GapKey or WalletModel.StartKey or WalletModel.DayKey or WalletModel.TransferKey => "",
+        _ => Loc(sure ? "Wallet.Sure" : "Wallet.Guessed"),
+    };
+
+    private static TextBlock Quiet(string text)
+    {
+        TextBlock block = Text(text, "Brush.TextMuted", 13);
+        block.Margin = new Thickness(0, 10, 0, 0);
+        block.TextWrapping = TextWrapping.Wrap;
+        return block;
+    }
+
+    private static FrameworkElement Coin(WalletCurrency c, double size) => Coin(c switch { WalletCurrency.KinahBound => "bound", WalletCurrency.KinahFree => "free", _ => "ap" }, size);
+
+    private static FrameworkElement Coin(string kind, double size) => (FrameworkElement?)Picture(AssetStore.Path("aion2", "wallet", $"coin_{kind}.png"), size) ?? new Border { Width = size };
+
+    /// <summary>The game's symbol of a source, or the picture of the item bought.</summary>
+    private static FrameworkElement Symbol(string key, int item, double size)
+    {
+        string file = key switch
+        {
+            "supplydaily" or "supplyweekly" or "quest" => "supply",
+            "warehousedeposit" or "warehousewithdraw" => "warehouse",
+            WalletModel.TransferKey => "coin_all",
+            _ => key,
+        };
+        if ((Picture(Aion2Artwork.ItemIconPath(item), size) ?? Picture(AssetStore.Path("aion2", "wallet", file + ".png"), size)) is { } picture)
+        {
+            return picture;
+        }
+
+        TextBlock unknown = Text("?", "Brush.TextMuted", 15, true);
+        unknown.HorizontalAlignment = HorizontalAlignment.Center;
+        return new Border { Width = size, Child = key == WalletModel.UnknownKey ? unknown : key == WalletModel.MoreKey ? Icon("dots", 17, "Brush.TextSubtle", 3) : Icon("clock", 16, "Brush.TextMuted") };
+    }
+
+    private static Image? Picture(string? path, double size)
+    {
+        if (OverlayPictures.Load(path) is not { } source)
+        {
+            return null;
+        }
+
+        var image = new Image { Source = source, Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center };
+        RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
+        return image;
+    }
+
+    // ---------------------------------------------------------------- pictures
+
+    /// <summary>For the pictures: a character by name, the days (0: all), one currency ("AbyssPoints"), a bar ("growth:in:ap", "shop:out:ap:503700152") or a source ("season"), the pair of lists shown in full
+    /// ("ap", "kinah"), the pointer on the chart, and the portrait no saved file has.</summary>
+    internal void ChooseForRender(string? name, string? days, string? only, string? pick, string? open, string? point, string? portrait)
+    {
+        _charId = WalletLog.Characters().Find(c => c.Name == name)?.CharId ?? 0;
+        _days = int.TryParse(days, out int period) ? period : _days;
+        _only = Enum.TryParse(only, out WalletCurrency currency) ? currency : null;
+        _pick = pick?.Split(':') is { Length: > 0 } p && p[0].Length > 0 ? new Pick(p[0], p.Length > 3 ? int.Parse(p[3], CultureInfo.InvariantCulture) : 0, p.Length > 1 ? p[1] == "in" : null, p.Length > 2 && p[2] == "ap") : null;
+        _open = open switch { "ap" => true, "kinah" => false, _ => null };
+        _pointed = double.TryParse(point, NumberStyles.Float, CultureInfo.InvariantCulture, out double x) ? x : -1;
+        if (portrait is { Length: > 0 } && name is { Length: > 0 })
+        {
+            WhoCard.SetPortrait(name, Identity(name).Server, portrait);
+        }
+
+        _ = Reload();
     }
 }
