@@ -1167,7 +1167,7 @@ public static class HubDashboard
         return block;
     }
 
-    private static readonly System.Windows.Media.Brush OdyleStonesBrush = Frozen(System.Windows.Media.Color.FromRgb(0x6C, 0xB4, 0xFF));
+    internal static readonly System.Windows.Media.Brush OdyleStonesBrush = Frozen(System.Windows.Media.Color.FromRgb(0x6C, 0xB4, 0xFF));
 
     private static System.Windows.Media.Brush Frozen(System.Windows.Media.Color c)
     {

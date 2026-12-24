@@ -10,7 +10,7 @@ namespace AionDPS.Ui;
 /// <summary>
 /// The general checklist: what all characters of the account have left, side by side. On top the sums of what they own (Kinah, Enhance Stones, Hidden Cube keys, Odyle
 /// energy) with a bar that shows each character's share, below one line per character with a chip for each content (entered, still open, locked). One body for the
-/// window (the entry above the characters), the dashboard widget and the overlay.
+/// dashboard widget and the overlay; the page of the checklist is <see cref="ChecklistTable"/>.
 /// </summary>
 internal static class ChecklistOverview
 {
@@ -29,9 +29,8 @@ internal static class ChecklistOverview
         public bool Done => Brush == "Brush.Heal";
     }
 
-    /// <summary>The checklist of all characters: dense for the overlay over the game (<paramref name="compact"/>), else in the look of the main window - as a widget, or as a page of its own
-    /// (<paramref name="page"/>: on a card, with the Kinah of every character).</summary>
-    internal static UIElement Build(bool compact, bool page = false)
+    /// <summary>The checklist of all characters: dense for the overlay over the game (<paramref name="compact"/>), else in the look of the main window (the widget).</summary>
+    internal static UIElement Build(bool compact)
     {
         LocalizationManager loc = LocalizationManager.Instance;
         string language = loc.Language;
@@ -65,12 +64,12 @@ internal static class ChecklistOverview
 
         var table = new FitRows { Head = 2 };
         table.Children.Add(SumTiles(characters, language));
-        foreach (UIElement line in RowsOf(characters, rows, loc, page))
+        foreach (UIElement line in RowsOf(characters, rows, loc))
         {
             table.Children.Add(line);
         }
 
-        return page ? HubLook.Card(table) : new QuietScroll(table);
+        return new QuietScroll(table);
     }
 
     // ───────────────────────────── the sums ─────────────────────────────
@@ -138,7 +137,7 @@ internal static class ChecklistOverview
     }
 
     /// <summary>The name of the key without its "Key:" in front ("Hidden Cube"): short enough for a column.</summary>
-    private static string CubeName(LocalizationManager loc)
+    internal static string CubeName(LocalizationManager loc)
     {
         string name = loc["Checklist.CubeKeys"];
         int colon = name.LastIndexOf(':');
@@ -183,7 +182,7 @@ internal static class ChecklistOverview
         return bar;
     }
 
-    private static string? ClassOf(TicketCharacter c) => c.ClassCode > 0 ? Aion2.Protocol.Aion2SkillNames.ClassFromCode(c.ClassCode) : null;
+    internal static string? ClassOf(TicketCharacter c) => c.ClassCode > 0 ? Aion2.Protocol.Aion2SkillNames.ClassFromCode(c.ClassCode) : null;
 
     // ───────────────────────────── one line per character, in the look of the main window ─────────────────────────────
 
@@ -201,9 +200,9 @@ internal static class ChecklistOverview
     }
 
     /// <summary>The line of headings, then a row per character.</summary>
-    private static IEnumerable<UIElement> RowsOf(List<TicketCharacter> characters, Dictionary<string, List<ChecklistRow>> rows, LocalizationManager loc, bool page)
+    private static IEnumerable<UIElement> RowsOf(List<TicketCharacter> characters, Dictionary<string, List<ChecklistRow>> rows, LocalizationManager loc)
     {
-        List<Column> columns = Columns(rows, loc, withKinah: page, always: true);
+        List<Column> columns = Columns(rows, loc, withKinah: false, always: true);
         Grid heads = RowGrid(columns.Count);
         heads.Margin = new Thickness(0, 10, 0, 0);
         TextBlock first = HubLook.Text(loc["Checklist.Character"], "Brush.TextMuted", 12, true);

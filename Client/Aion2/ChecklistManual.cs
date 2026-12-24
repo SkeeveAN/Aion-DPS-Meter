@@ -87,6 +87,13 @@ public static class ChecklistManual
         return d;
     }
 
+    /// <summary>The next reset of the Abyss Corridors: Thursday or Saturday 21:30.</summary>
+    public static DateTime NextCorridorReset(DateTime now)
+    {
+        DateTime last = LastCorridorReset(now);
+        return last.AddDays(last.DayOfWeek == DayOfWeek.Thursday ? 2 : 5);
+    }
+
     /// <summary>The character entered an Abyss Corridor (a zone frame with a new corridor zone id, 503001 and up; seen 19 November 21:48 and 21:58, each time from the lower Reshanta map).</summary>
     public static void NoteCorridorEntry(string character, int zone, DateTime now)
     {

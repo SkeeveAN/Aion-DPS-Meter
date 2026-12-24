@@ -448,8 +448,26 @@ public static class SelfCheckTickets
             && bareRemote is { Name: "Heimdall", ItemLevel: 40, Attributes: null } && bareRemote.Gear.Count == 0
             && AionDPS.Upload.RemoteCharacterClient.Parse(nothing.RootElement) is null;
         Console.WriteLine($"  -> the server's answer for another character read (equipment with stones and god stone, attributes, wings, pet, titles; a character without a profile; no player)={remoteRead}");
+        // the Odyle energy: 15 every three hours in step with 16:00, also overnight and offline, never over the cap; the numbers of the login of 24 December 2026 (0 at 20:06, 60 at 09:44, here on the server's clock)
+        var out1 = new DateTime(2026, 12, 24, 4, 6, 0);
+        bool odyleRefill = Aion2Tickets.NextOdyleRefill(out1) == new DateTime(2026, 12, 24, 7, 0, 0) && Aion2Tickets.NextOdyleRefill(new DateTime(2026, 12, 24, 22, 0, 0)) == new DateTime(2026, 12, 25, 1, 0, 0)
+            && Aion2Tickets.NextOdyleRefill(new DateTime(2026, 12, 24, 15, 59, 0)).Hour == 16
+            && Aion2Tickets.ExpectedOdyle(15, out1, new DateTime(2026, 12, 24, 17, 44, 0), 840) == 75 && Aion2Tickets.ExpectedOdyle(15, out1, out1.AddHours(2), 840) == 15
+            && Aion2Tickets.ExpectedOdyle(830, out1, out1.AddDays(9), 840) == 840 && Aion2Tickets.ExpectedOdyle(900, out1, out1.AddDays(9), 840) == 900;
+        // what lies in items: the own stacks and the newest reading of the account storage, without what ran out
+        long nowMs = new DateTimeOffset(out1, TimeSpan.Zero).ToUnixTimeMilliseconds();
+        var stocks = new Dictionary<string, Aion2OdyleItems.Reading>
+        {
+            ["Aahz"] = new(new() { new(400, 0, false), new(40, nowMs - 1, false), new(80, nowMs + 1000, true) }, out1.AddDays(-1)),
+            ["Skeeve"] = new(new() { new(10, 0, false), new(120, 0, true) }, out1),
+        };
+        bool odyleItems = Aion2OdyleItems.Energy(stocks, "Aahz", out1) == 520 && Aion2OdyleItems.Energy(stocks, "Skeeve", out1) == 130 && Aion2OdyleItems.Energy(stocks, "Tanda", out1) is null;
+        bool corridorNext = ChecklistManual.NextCorridorReset(new DateTime(2026, 12, 24, 21, 0, 0)) == new DateTime(2026, 12, 24, 21, 30, 0)
+            && ChecklistManual.NextCorridorReset(new DateTime(2026, 12, 24, 21, 30, 0)) == new DateTime(2026, 12, 26, 21, 30, 0)
+            && ChecklistManual.NextCorridorReset(new DateTime(2026, 12, 27, 8, 0, 0)) == new DateTime(2026, 12, 31, 21, 30, 0);
+        Console.WriteLine($"  -> Odyle energy worked out from its refills={odyleRefill}, what lies in items per character={odyleItems}, the next reset of the corridors={corridorNext}");
         Aion2Tickets.Reset();
-        bool ok = missionsReset && missionsStale && stamped && firstLogin && sameDay && newcomer && maskBit2 && startedInGame && relogKeeps && remoteRead && listRead && listedEntries && deletedGone && listKept && membership && premiumKnown && plainCaps && ticketFrame && noTicket && ticketAlone && passFrame && passLevels && lostTomorrow && rules && weeklyWarn && rowReading && dungeonRefill && korean && locks && convRead && targetSide && goodsRead && missionsRead && ticks && keptUntilReset && dailyCleared && weeklyCleared && resetTimes && cooldownOk && shortKeeps && rateNotYet && rateOk && jumpOk && restartOk && listOk && truncated && gain && used && refill && notYet && bound && changed && refills && Aion2Tickets.Catalog.Count == 70;
+        bool ok = odyleRefill && odyleItems && corridorNext && missionsReset && missionsStale && stamped && firstLogin && sameDay && newcomer && maskBit2 && startedInGame && relogKeeps && remoteRead && listRead && listedEntries && deletedGone && listKept && membership && premiumKnown && plainCaps && ticketFrame && noTicket && ticketAlone && passFrame && passLevels && lostTomorrow && rules && weeklyWarn && rowReading && dungeonRefill && korean && locks && convRead && targetSide && goodsRead && missionsRead && ticks && keptUntilReset && dailyCleared && weeklyCleared && resetTimes && cooldownOk && shortKeeps && rateNotYet && rateOk && jumpOk && restartOk && listOk && truncated && gain && used && refill && notYet && bound && changed && refills && Aion2Tickets.Catalog.Count == 70;
         Console.WriteLine(ok ? "  -> OK" : "  -> FAILED");
         ServerTime.Reset();
         return ok;

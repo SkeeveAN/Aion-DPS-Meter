@@ -663,6 +663,10 @@ public static class ToolRender
         {
             window.ShowAll();
         }
+        else if ((Environment.GetEnvironmentVariable("AIONDPS_CHECKLIST_CHAR") ?? Aion2.Aion2Tickets.CurrentName) is { Length: > 0 } one)
+        {
+            window.ShowCharacter(one);
+        }
 
         return window;
     }

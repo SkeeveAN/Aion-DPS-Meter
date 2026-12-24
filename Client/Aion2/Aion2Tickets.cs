@@ -1375,6 +1375,40 @@ public static class Aion2Tickets
         return value;
     }
 
+    /// <summary>What one refill of the Odyle energy brings.</summary>
+    public const int OdyleStep = 15;
+
+    /// <summary>The time between two refills of the Odyle energy.</summary>
+    public const int OdyleHours = 3;
+
+    /// <summary>The next refill of the Odyle energy after <paramref name="now"/> (local time). It comes every three hours in step with the 16:00 of the other counters (02:00, 05:00, 08:00 ... in
+    /// Central Europe in winter) and also while the character is offline: read in the change frames of nine evenings (reason 2 at 17:00, 20:00, 23:00 and 02:00, 0 to 15 each time) and at the
+    /// login of 24 December 2026 (0 at 20:06, 60 at 09:44 the next morning).</summary>
+    public static DateTime NextOdyleRefill(DateTime now)
+    {
+        DateTime server = ServerTime.FromLocal(now);
+        DateTime at = server.Date.AddHours(1); // 16:00 is one of them, so the first of the day is 01:00
+        while (at <= server)
+        {
+            at = at.AddHours(OdyleHours);
+        }
+
+        return ServerTime.ToLocal(at);
+    }
+
+    /// <summary>The Odyle energy now, from what was reported at <paramref name="seenAt"/> (local time) and the refills since, up to the cap.</summary>
+    public static int ExpectedOdyle(int count, DateTime seenAt, DateTime now, int cap)
+    {
+        DateTime at = NextOdyleRefill(seenAt);
+        if (count >= cap || at > now)
+        {
+            return count;
+        }
+
+        long refills = 1 + (long)((now - at).TotalHours / OdyleHours);
+        return (int)Math.Min(cap, count + refills * OdyleStep);
+    }
+
     // ---- catalog and file ----
 
     private static List<TicketDef> LoadCatalog()

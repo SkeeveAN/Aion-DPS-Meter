@@ -20,6 +20,7 @@ public sealed class ChecklistWindow : Window
     private readonly StackPanel _characters = new();
     private readonly TextBlock _seen = new();
     private readonly StackPanel _body = new();
+    private readonly ScrollViewer _sidebar;
 
     /// <summary>The access times shown (the user's choice): the lower level of the Abyss.</summary>
     private static readonly int[] TimeTickets = { 3 };
@@ -43,9 +44,10 @@ public sealed class ChecklistWindow : Window
 
         var root = new DockPanel { Margin = new Thickness(12, 10, 12, 12) };
         // the characters as a column of cards on the left (Stacy's fork has the idea: class icon, name in the class colour, class and level below)
-        var sidebar = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Width = 184, Margin = new Thickness(0, 0, 2, 0), Content = _characters };
-        DockPanel.SetDock(sidebar, Dock.Left);
-        root.Children.Add(sidebar);
+        // (not beside the table of all characters: there they stand as its columns)
+        _sidebar = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Width = 184, Margin = new Thickness(0, 0, 2, 0), Content = _characters };
+        DockPanel.SetDock(_sidebar, Dock.Left);
+        root.Children.Add(_sidebar);
         // the "Stand: date" line is no longer shown (_seen is still kept up to date)
 
         var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _body };
@@ -54,7 +56,13 @@ public sealed class ChecklistWindow : Window
         ThemedChrome.Apply(this);
 
         Aion2Tickets.Changed += OnTicketsChanged;
-        _tick.Tick += (_, _) => Render();
+        _tick.Tick += (_, _) =>
+        {
+            if (!HubLook.TooltipOpen())
+            {
+                Render();
+            }
+        };
         _tick.Start();
         Closed += (_, _) =>
         {
@@ -95,6 +103,11 @@ public sealed class ChecklistWindow : Window
     {
         IReadOnlyList<TicketCharacter> all = CharacterOrder.Sort(Aion2Tickets.Snapshot());
         string? current = Aion2Tickets.CurrentName;
+        if (_selected is null && all.Count(c => c.Tickets.Count > 0) > 1)
+        {
+            _selected = ChecklistOverview.AllKey; // with more than one character the page starts with all of them
+        }
+
         string? wanted = _selected is not null && all.Any(c => c.Name == _selected) ? _selected : current is not null && all.Any(c => c.Name == current) ? current : all.FirstOrDefault()?.Name;
         _characters.Children.Clear();
         // the entry above the characters: what all of them have left and own together
@@ -259,10 +272,11 @@ public sealed class ChecklistWindow : Window
         LocalizationManager loc = LocalizationManager.Instance;
         string language = loc.Language;
         _body.Children.Clear();
+        _sidebar.Visibility = _selected == ChecklistOverview.AllKey ? Visibility.Collapsed : Visibility.Visible;
         if (_selected == ChecklistOverview.AllKey)
         {
             _seen.Text = "";
-            _body.Children.Add(ChecklistOverview.Build(false, page: true));
+            _body.Children.Add(ChecklistTable.Build(ShowCharacter, Refresh, Render));
             return;
         }
 
@@ -428,8 +442,9 @@ public sealed class ChecklistWindow : Window
         stack.Children.Add(head);
         if (!locked)
         {
-            // as the guild list shows it: now (+ already charged) (+ still in items); the items are known for the character in the game only
+            // as the guild list shows it: now (+ already charged) (+ still in items); the items of a character that is not in the game are those of its last login
             int? items = string.Equals(characterName, Aion2Tickets.CurrentName, StringComparison.OrdinalIgnoreCase) ? Aion2.Aion2Stock.OdyleItemEnergy() : null;
+            items ??= (int?)Aion2OdyleItems.Energy(characterName, DateTime.UtcNow);
             TextBlock summary = HubDashboard.OdyleSummary(value.Count, value.Bonus, items, 19);
             summary.Margin = new Thickness(0, 0, 0, 3);
             summary.ToolTip = loc["Checklist.OdyleSummaryHint"];

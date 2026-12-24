@@ -569,6 +569,9 @@ public sealed class MeterSettings
     /// <summary>The order of the characters in the lists of the checklist, the week points, the overview and its widget (chosen by dragging; empty = last logged in first).</summary>
     public List<string> ChecklistOrder { get; set; } = new();
 
+    /// <summary>The checklist of all characters shows only what is still open.</summary>
+    public bool ChecklistOnlyOpen { get; set; }
+
     public double? HotkeyOverlayLeft { get; set; }
     public double? HotkeyOverlayTop { get; set; }
     public double HotkeyOverlayScale { get; set; } = 1.0;

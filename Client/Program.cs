@@ -1816,6 +1816,10 @@ internal static class Program
         {
             window.ShowAll();
         }
+        else if (Aion2.Aion2Tickets.CurrentName is { } shown)
+        {
+            window.ShowCharacter(shown);
+        }
 
         if (Environment.GetEnvironmentVariable("AIONDPS_CHECKLIST_CHAR") is { Length: > 0 } picked)
         {
