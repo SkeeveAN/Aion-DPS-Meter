@@ -148,7 +148,14 @@ public sealed record Aion2DirectorySnapshot(
     Dictionary<int, string> Classes,
     Dictionary<int, string> Guilds,
     Dictionary<int, int> BossNpcs,
-    int LocalPlayerId);
+    int LocalPlayerId,
+    // null in a file of a version before 2.14.3
+    Dictionary<string, int>? Servers = null,
+    Dictionary<string, int>? PartyPowers = null,
+    Dictionary<int, int>? SummonOwners = null,
+    Dictionary<int, string>? SummonOwnerNames = null,
+    Dictionary<int, int>? Npcs = null,
+    Dictionary<string, int>? Ids = null);
 
 public sealed class Aion2EntityDirectory : IEntityDirectory
 {
@@ -3033,7 +3040,13 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 _classVotes.Where(kv => kv.Value.Count > 0).ToDictionary(kv => kv.Key, kv => kv.Value.MaxBy(v => v.Value).Key),
                 new Dictionary<int, string>(_guilds),
                 new Dictionary<int, int>(_bossNpcs),
-                _explicitLocalId);
+                _explicitLocalId,
+                new Dictionary<string, int>(_serverOfName),
+                _partyPower.ToDictionary(kv => kv.Key, kv => kv.Value.Value),
+                new Dictionary<int, int>(_summonOwners),
+                new Dictionary<int, string>(_summonOwnerNames),
+                new Dictionary<int, int>(_npcIds),
+                new Dictionary<string, int>(_ids));
         }
     }
 
@@ -3043,12 +3056,14 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     {
         lock (_gate)
         {
+            HashSet<string> live = _ids.Keys.ToHashSet();
             foreach ((int id, string name) in snapshot.Names)
             {
-                if (!_names.ContainsKey(id) && !_ids.ContainsKey(name))
+                // A player who was given another number on the way (a map change) stands there with every one of them: the name leads to the current one.
+                if (!live.Contains(name) && _names.TryAdd(id, name) && (snapshot.Ids is not { } current || current.GetValueOrDefault(name, id) == id))
                 {
-                    _names[id] = name;
                     _ids[name] = id;
+                    _idOfName.TryAdd(name, id); // so that the next change of his number is noticed as well
                 }
             }
 
@@ -3072,6 +3087,32 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             foreach ((int entityId, int npcId) in snapshot.BossNpcs)
             {
                 _bossNpcs.TryAdd(entityId, npcId);
+            }
+
+            foreach ((string name, int server) in snapshot.Servers ?? new())
+            {
+                _serverOfName.TryAdd(name, server);
+            }
+
+            foreach ((string name, int power) in snapshot.PartyPowers ?? new())
+            {
+                _partyPower.TryAdd(name, new PartyPower { Value = power });
+            }
+
+            foreach ((int summon, int owner) in snapshot.SummonOwners ?? new())
+            {
+                _summonOwners.TryAdd(summon, owner);
+            }
+
+            foreach ((int summon, string ownerName) in snapshot.SummonOwnerNames ?? new())
+            {
+                _summonOwnerNames.TryAdd(summon, ownerName);
+            }
+
+            foreach ((int entityId, int npcId) in snapshot.Npcs ?? new())
+            {
+                _npcIds.TryAdd(entityId, npcId);
+                _spawned.Add(entityId);
             }
 
             if (_explicitLocalId < 0 && snapshot.LocalPlayerId >= 0)

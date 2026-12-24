@@ -372,7 +372,10 @@ public sealed partial class AppCore
         StartCapture(settings);
         SessionDataService.DeleteLegacyFightHistory();
         RefreshCharacterSettings(settings);
-        TrayUpdates.TryRestoreRestartSnapshot();
+        if (!Headless)
+        {
+            TrayUpdates.TryRestoreRestartSnapshot(TrayAndUpdateService.RestartSnapshotPath);
+        }
 
         // A fresh install, or a lost or broken settings file: the wizard asks for the language and the
         // upload options that are off by default (see WizardWindow). Never in the headless test modes.

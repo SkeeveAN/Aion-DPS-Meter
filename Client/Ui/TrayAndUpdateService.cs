@@ -74,19 +74,21 @@ internal sealed class TrayAndUpdateService
 
 
 
-    internal void SaveRestartSnapshot()
+    internal void SaveRestartSnapshot(string? path = null)
     {
-        if (_h._historyMode || _h._aggregator.Events.Count == 0)
-        {
-            return;
-        }
-
+        path ??= RestartSnapshotPath;
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(RestartSnapshotPath)!);
+            // Who is who is kept even without a fight in the list (the first minutes of an instance, an old session on show): the game names a player only when he comes into sight.
+            Aion2DirectorySnapshot? directory = (_h._liveSource?.Entities as Aion2EntityDirectory)?.Snapshot();
+            if (_h._historyMode)
+            {
+                SessionFile.Save(path, Array.Empty<DamageEvent>(), Array.Empty<AvoidEvent>(), Array.Empty<KillEvent>(), new Dictionary<int, string>(), directory);
+                return;
+            }
+
             Dictionary<int, string> names = _h.SessionData.CollectSessionNames();
-            SessionFile.Save(RestartSnapshotPath, _h._aggregator.Events, _h._avoids, _h._kills, names,
-                (_h._source?.Entities as Aion2EntityDirectory)?.Snapshot(), _h.SessionData.CollectSessionPlayers(names.Keys), _h.SessionData.SessionMetaNow());
+            SessionFile.Save(path, _h._aggregator.Events, _h._avoids, _h._kills, names, directory, _h.SessionData.CollectSessionPlayers(names.Keys), _h.SessionData.SessionMetaNow());
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -94,10 +96,9 @@ internal sealed class TrayAndUpdateService
         }
     }
 
-    internal void TryRestoreRestartSnapshot()
+    internal void TryRestoreRestartSnapshot(string path)
     {
-        string path = RestartSnapshotPath;
-        if (AppCore.Headless || !File.Exists(path))
+        if (!File.Exists(path))
         {
             return;
         }
@@ -106,7 +107,7 @@ internal sealed class TrayAndUpdateService
         {
             SessionFile.LoadedSession session = SessionFile.Load(path);
             File.Delete(path);
-            if (DateTime.Now - session.SavedAt > RestartSnapshotMaxAge || session.Events.Count == 0)
+            if (DateTime.Now - session.SavedAt > RestartSnapshotMaxAge)
             {
                 return;
             }
@@ -114,6 +115,11 @@ internal sealed class TrayAndUpdateService
             if (session.Directory is { } directory && _h._source?.Entities is Aion2EntityDirectory live)
             {
                 live.RestoreFrom(directory);
+            }
+
+            if (session.Events.Count == 0)
+            {
+                return;
             }
 
             _h._avoids.AddRange(session.Avoids);

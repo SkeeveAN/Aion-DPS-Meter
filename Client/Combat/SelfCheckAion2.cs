@@ -2366,6 +2366,15 @@ public static class SelfCheckAion2
             before.NoteClass(5875, "Gladiator");
             before.RegisterNpc(30410, 2300104);
             before.SetGuild(5875, "Akatsuki");
+            before.NoteServerOfName("Aahz", 1304);
+            before.NotePartyPower("Aahz", 272_501, DateTime.Now);
+            before.SetSummonOwner(164286, 5875);
+            before.SetSummonOwnerName(164287, "Aahz");
+            before.Register(16367, "Kaelith"); // a map change gave him another number on the way
+            before.Register(7180, "Kaelith");
+            before.SetSummonOwnerName(164288, "Kaelith");
+            before.NoteSpawned(30411);
+            before.RegisterNpc(30411, 2300709);
             var events = new List<DamageEvent> { new(DateTime.Now, 5875, 30410, 1234, IsHeal: false, Skill: "Rending Blow") };
             History.SessionFile.Save(path, events, new List<AvoidEvent>(), new List<KillEvent>(), new Dictionary<int, string> { [5875] = "Aahz" }, before.Snapshot());
 
@@ -2376,6 +2385,10 @@ public static class SelfCheckAion2
             bool eventsBack = loaded.Events.Count == 1 && loaded.Events[0].Amount == 1234;
             bool named = after.NameFor(5875) == "Aahz" && after.ClassOf(5875) == "Gladiator" && after.GuildOf(5875) == "Akatsuki";
             bool boss = after.NameFor(30410) == "Enhanced Harcon" && after.BossNpcIdOf(30410) == 2300104;
+            bool rest = after.ServerIdOf(5875) == 1304 && after.CombatPowerOfName("Aahz") == 272_501;
+            bool summons = after.SummonOwnerOf(164286) == 5875 && after.SummonOwnerOf(164287) == 5875;
+            bool current = after.NameFor(7180) == "Kaelith" && after.SummonOwnerOf(164288) == 7180;
+            bool monster = after.IsKnownMonster(30411) && after.MonsterNameFor(30411) is { Length: > 0 };
 
             // What the live stream already knows wins over the snapshot.
             var live = new Aion2EntityDirectory();
@@ -2385,8 +2398,12 @@ public static class SelfCheckAion2
             Console.WriteLine($"  -> events come back: {eventsBack}");
             Console.WriteLine($"  -> names, classes and legion come back: {named}");
             Console.WriteLine($"  -> a recognised boss keeps its name: {boss}");
+            Console.WriteLine($"  -> server and combat power come back: {rest}");
+            Console.WriteLine($"  -> what a summon does stays with its owner: {summons}");
+            Console.WriteLine($"  -> a player who got another number on the way is known under the current one: {current}");
+            Console.WriteLine($"  -> a monster stays a monster with its name: {monster}");
             Console.WriteLine($"  -> what the live stream already knows wins: {liveWins}");
-            return eventsBack && named && boss && liveWins;
+            return eventsBack && named && boss && rest && summons && current && monster && liveWins;
         }
         finally
         {

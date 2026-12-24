@@ -138,6 +138,15 @@ internal static class ViewCheck
         var core = new Ui.AppCore();
         Check("the core is made without a window and has its dispatcher", core.Dispatcher is not null && core.OwnerWindow is null);
         Check("a run without windows records no network traffic, whatever the settings say", !DebugRecording.Enabled);
+
+        // an update in the middle of an instance, the list still empty: the game names the players in sight only once, so the next start has to know them
+        string restart = Path.Combine(dataDir, "restart.aiondps");
+        ((Aion2.Aion2EntityDirectory)core._liveSource!.Entities).Register(7180, "Somebody");
+        core.TrayUpdates.SaveRestartSnapshot(restart);
+        var next = new Ui.AppCore();
+        next.TrayUpdates.TryRestoreRestartSnapshot(restart);
+        Check("after an update with an empty list the players keep their names", ((Aion2.Aion2EntityDirectory)next._liveSource!.Entities).NameFor(7180) == "Somebody" && !File.Exists(restart));
+        next.Stop();
         core.Stop();
         Check("the core stops again", true);
         bool ownFolder = DebugRecording.FolderPath.StartsWith(dataDir, StringComparison.OrdinalIgnoreCase);
