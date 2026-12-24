@@ -59,6 +59,7 @@ public static class SelfCheck
         ok &= SelfCheckIdentity.Run();
         ok &= SelfCheckStatCalc.Run();
         ok &= SelfCheckGearCalc.Run();
+        ok &= SelfCheckProfile.Run();
         ok &= SelfCheckEstimateRescale.Run();
         ok &= SelfCheckPlacement.Run();
         ok &= SelfCheckWallet.Run();

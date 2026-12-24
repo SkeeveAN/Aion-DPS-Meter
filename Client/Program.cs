@@ -1136,8 +1136,8 @@ internal static class Program
             directory.SetLocalStats(frameValues);
         }
 
-        var window = new Ui.CharacterWindow(directory);
-        window.ShowTab(tab);
+        var page = new Ui.CharacterPage(directory);
+        page.ShowTab(tab);
         // AIONDPS_OTHER = "name|class code|level|item level|server id|legion" shows another character of the account instead; AIONDPS_OTHER_JSON is the file with
         // the server's answer for it (GET /api/players/:id), none = the character the server does not know.
         if (Environment.GetEnvironmentVariable("AIONDPS_OTHER") is { Length: > 0 } other)
@@ -1153,14 +1153,11 @@ internal static class Program
                 remote = Upload.RemoteCharacterClient.Parse(answer.RootElement);
             }
 
-            window.ShowOtherForPicture(f[0], remote);
+            page.ShowOtherForPicture(f[0], remote);
         }
 
         double width = Environment.GetEnvironmentVariable("AIONDPS_STATS") is { Length: > 0 } ? 1900 : 1180, height = Environment.GetEnvironmentVariable("AIONDPS_HEIGHT") is { Length: > 0 } tall ? int.Parse(tall) : 1000;
-        // a Window cannot be the child of a border: its content (the page inside the window's chrome) is drawn instead
-        System.Windows.UIElement? inner = window.Content as System.Windows.UIElement;
-        window.Content = null;
-        var content = new System.Windows.Controls.Border { Child = inner };
+        var content = new System.Windows.Controls.Border { Child = page };
         content.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x0E, 0x18, 0x20));
         content.Measure(new System.Windows.Size(width, height));
         content.Arrange(new System.Windows.Rect(0, 0, width, height));
@@ -2263,7 +2260,7 @@ internal static class Program
         var page = saved ? new Ui.GearCalcPage(() => null) : new Ui.GearCalcPage(() => null, fixture);
         if (slot.Length > 0)
         {
-            page.ChooseForRender(null, slot);
+            page.Choose(null, slot);
         }
 
         const int width = 1650, height = 990;

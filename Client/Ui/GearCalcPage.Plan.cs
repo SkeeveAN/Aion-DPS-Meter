@@ -5,6 +5,7 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using AionDPS.Aion2;
 using AionDPS.Aion2.Protocol;
+using static AionDPS.Ui.HubLook;
 
 namespace AionDPS.Ui;
 
@@ -330,9 +331,6 @@ public sealed partial class GearCalcPage
         card.Children.Add(note);
         return HubLook.Card(card, new Thickness(16, 12, 16, 11));
     }
-
-    /// <summary>The colon, the comma and the full stop as the language writes them.</summary>
-    private static (string Colon, string Comma, string Stop) Marks => UiLanguage switch { "fr" => (" : ", ", ", "."), "zh" or "zh-TW" => ("：", "，", "。"), "ja" => ("：", "、", "。"), _ => (": ", ", ", ".") };
 
     /// <summary>Something else to do. A hint about one piece opens that piece.</summary>
     private sealed record Hint(string Head, string Text, SlotView? About = null, string? Tip = null, bool Flag = false);

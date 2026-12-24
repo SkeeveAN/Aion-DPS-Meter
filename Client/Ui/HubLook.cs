@@ -5,6 +5,8 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using AionDPS.Aion2;
+using AionDPS.Aion2.Protocol;
 
 namespace AionDPS.Ui;
 
@@ -70,6 +72,10 @@ internal static class HubLook
         ["traffic"] = "M8,20 V5 M4,9 L8,5 L12,9 M16,4 V19 M12,15 L16,19 L20,15",
         ["arrow"] = "M3,12 H21 M15,6 L21,12 L15,18",
         ["dots"] = "M5,12 V12.1 M12,12 V12.1 M19,12 V12.1",
+        ["grid"] = "M4,4 H10 V10 H4 Z M14,4 H20 V10 H14 Z M4,14 H10 V20 H4 Z M14,14 H20 V20 H14 Z",
+        ["paw"] = "M12,13 C9,13 7,15.5 7,17.5 C7,19.5 8.5,20 12,20 C15.5,20 17,19.5 17,17.5 C17,15.5 15,13 12,13 Z M6,9 V10 M18,9 V10 M10,5 V7 M14,5 V7",
+        ["card"] = "M7,3 H17 V21 H7 Z M10,8 H14 M10,12 H14",
+        ["next"] = "M9,6 L15,12 L9,18",
     };
 
     private static readonly Dictionary<string, Geometry> Shapes = new();
@@ -287,6 +293,97 @@ internal static class HubLook
         return grid;
     }
 
+    // ───────────────────────────── colours, columns, chips ─────────────────────────────
+
+    internal static Color Tone(string key) => ((SolidColorBrush)ThemeManager.Resolve(key, Colors.Gray)).Color;
+
+    internal static Brush Solid(Color c) => Fixed(new SolidColorBrush(c));
+
+    internal static Brush Alpha(Color c, byte a) => Solid(Color.FromArgb(a, c.R, c.G, c.B));
+
+    internal static Brush Fixed(Brush brush)
+    {
+        brush.Freeze();
+        return brush;
+    }
+
+    /// <summary>A colour of the theme as writing on a card: light or dark enough to be read there.</summary>
+    internal static Brush Ink(string key) => Solid(ThemeManager.Readable(Tone(key)));
+
+    /// <summary>The colour of "how good": green, yellow or red.</summary>
+    internal static string GoalTone(double percent, double middle = 45) => Math.Round(percent) is var shown && shown >= 80 ? "Brush.Heal" : shown >= middle ? "Brush.Warning" : "Brush.Danger";
+
+    /// <summary>A grid with these columns: a width, 0 for as wide as needed, a negative number for a share of the room that is left.</summary>
+    internal static Grid Columns(params double[] widths)
+    {
+        var grid = new Grid();
+        foreach (double width in widths)
+        {
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = width > 0 ? new GridLength(width) : width < 0 ? new GridLength(-width, GridUnitType.Star) : GridLength.Auto });
+        }
+
+        return grid;
+    }
+
+    internal static void Put(Grid grid, UIElement element, int column)
+    {
+        Grid.SetColumn(element, column);
+        grid.Children.Add(element);
+    }
+
+    /// <summary>The colon, the comma and the full stop as the language writes them.</summary>
+    internal static (string Colon, string Comma, string Stop) Marks => LocalizationManager.Instance.Language switch { "fr" => (" : ", ", ", "."), "zh" or "zh-TW" => ("：", "，", "。"), "ja" => ("：", "、", "。"), _ => (": ", ", ", ".") };
+
+    /// <summary>A name to choose from in a row of them (the characters); the chosen one is filled.</summary>
+    internal static PlainButton NameChip(string name, bool on, Action click)
+    {
+        var frame = new Border { Height = 30, CornerRadius = new CornerRadius(8), Padding = new Thickness(13, 0, 13, 1), Background = on ? Solid(Tone("Brush.Accent")) : Brushes.Transparent, Child = Text(name, on ? "Brush.OnAccent" : "Brush.TextSubtle", 13.5, true) };
+        var chip = new PlainButton(frame, name, click) { Margin = new Thickness(0, 0, 4, 0) };
+        if (!on)
+        {
+            chip.MouseEnter += (_, _) => frame.Background = Solid(Tone("Brush.Control"));
+            chip.MouseLeave += (_, _) => frame.Background = Brushes.Transparent;
+        }
+
+        return chip;
+    }
+
+    // ───────────────────────────── pictures of the game ─────────────────────────────
+
+    /// <summary>A picture in a square with round corners; without the picture the square stays empty.</summary>
+    internal static RoundedBox PictureBox(string? path, double size, double radius)
+    {
+        var box = new RoundedBox { Width = size, Height = size, CornerRadius = new CornerRadius(radius), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+        if (OverlayPictures.Load(path) is { } image)
+        {
+            var picture = new Image { Source = image };
+            RenderOptions.SetBitmapScalingMode(picture, BitmapScalingMode.HighQuality);
+            box.Child = picture;
+        }
+        else
+        {
+            box.SetResourceReference(Border.BackgroundProperty, "Brush.Inset");
+        }
+
+        return box;
+    }
+
+    internal static RoundedBox SkillPicture(int skillId, double size, double radius) => PictureBox(Aion2SkillIcons.PathFor(skillId), size, radius);
+
+    /// <summary>The picture of an item on a ground in the colour of its grade; <paramref name="ring"/> marks it.</summary>
+    internal static RoundedBox ItemPicture(int itemId, Color grade, double size, double radius, double opacity = 1, Color? ring = null)
+    {
+        var ground = new RadialGradientBrush { GradientOrigin = new Point(0.3, 0.25), Center = new Point(0.3, 0.25), RadiusX = 1, RadiusY = 1 };
+        ground.GradientStops.Add(new GradientStop(ThemeManager.Mix(Color.FromRgb(0x20, 0x17, 0x0A), grade, 0.55), 0));
+        ground.GradientStops.Add(new GradientStop(ThemeManager.Mix(Color.FromRgb(0x0C, 0x0A, 0x08), grade, 0.22), 1));
+        RoundedBox box = PictureBox(Aion2Artwork.ItemIconPath(itemId), size, radius);
+        box.Background = Fixed(ground);
+        box.BorderBrush = ring is { } mark ? Solid(mark) : Alpha(grade, 0xA6);
+        box.BorderThickness = new Thickness(ring is null ? 1 : 2);
+        box.Opacity = opacity;
+        return box;
+    }
+
     /// <summary>A word to click in the accent colour ("To the checklist ›").</summary>
     internal static TextBlock Link(string text, Action click)
     {
@@ -312,6 +409,24 @@ internal sealed class PlainButton : Button
         Cursor = Cursors.Hand;
         System.Windows.Automation.AutomationProperties.SetName(this, name);
         Click += (_, _) => click();
+    }
+}
+
+/// <summary>Words that get a little smaller where their place is too narrow, instead of losing their end. Below four fifths of their size they do end in an ellipsis.</summary>
+internal sealed class Fitted : Viewbox
+{
+    public Fitted(TextBlock words)
+    {
+        StretchDirection = StretchDirection.DownOnly;
+        HorizontalAlignment = words.HorizontalAlignment == HorizontalAlignment.Stretch ? HorizontalAlignment.Left : words.HorizontalAlignment;
+        VerticalAlignment = words.VerticalAlignment;
+        Child = words;
+    }
+
+    protected override Size MeasureOverride(Size room)
+    {
+        ((TextBlock)Child).MaxWidth = room.Width / 0.8;
+        return base.MeasureOverride(room);
     }
 }
 
@@ -421,6 +536,51 @@ internal sealed class FitRows : Panel
             double height = i < Head ? InternalChildren[i].DesiredSize.Height : _row;
             InternalChildren[i].Arrange(new Rect(0, y, final.Width, height));
             y += height;
+        }
+
+        return final;
+    }
+}
+
+/// <summary>Cards in columns that are at least so wide: each one goes under the shortest column, so cards of different heights leave no holes.</summary>
+internal sealed class FlowColumns : Panel
+{
+    private readonly double _gap, _least;
+    private readonly List<Rect> _places = new();
+
+    public FlowColumns(double gap, double least, IEnumerable<UIElement> cards)
+    {
+        _gap = gap;
+        _least = least;
+        foreach (UIElement card in cards)
+        {
+            Children.Add(card);
+        }
+    }
+
+    protected override Size MeasureOverride(Size available)
+    {
+        double width = double.IsInfinity(available.Width) ? _least : available.Width;
+        int columns = Math.Max(1, (int)((width + _gap) / (_least + _gap)));
+        double wide = Math.Max(0, (width - (columns - 1) * _gap) / columns);
+        var down = new double[columns];
+        _places.Clear();
+        foreach (UIElement card in InternalChildren)
+        {
+            int column = Array.IndexOf(down, down.Min());
+            card.Measure(new Size(wide, double.PositiveInfinity));
+            _places.Add(new Rect(column * (wide + _gap), down[column], wide, card.DesiredSize.Height));
+            down[column] += card.DesiredSize.Height + _gap;
+        }
+
+        return new Size(width, Math.Max(0, down.Max() - _gap));
+    }
+
+    protected override Size ArrangeOverride(Size final)
+    {
+        for (int i = 0; i < InternalChildren.Count; i++)
+        {
+            InternalChildren[i].Arrange(_places[i]);
         }
 
         return final;

@@ -40,6 +40,13 @@ public static class Aion2ArcanaCatalog
         return table[level];
     }
 
+    /// <summary>The last level a piece of a grade can reach; null for a grade the table does not have.</summary>
+    public static int? MaxLevel(int grade)
+    {
+        Load();
+        return _exp!.TryGetValue(grade, out int[]? table) ? table.Length - 1 : null;
+    }
+
     public static Aion2ArcanaSet? SetFor(int itemId)
     {
         Load();

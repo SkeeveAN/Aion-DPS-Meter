@@ -23,7 +23,7 @@ public static class LootText
             grade = info.Grade;
         }
 
-        return CharacterWindow.GradeColors.GetValueOrDefault(grade, CharacterWindow.GradeColors[1]);
+        return CharacterPage.GradeColors.GetValueOrDefault(grade, CharacterPage.GradeColors[1]);
     }
 
     public static bool IsCommon(int itemId) => Aion2ItemNames.GradeOf(itemId) is 0 or 1;
@@ -63,7 +63,7 @@ public static class LootText
         var lines = new List<(string, Color)>();
         foreach ((string text, int grade) in new[] { (loc["Loot.Sample.1"] + "  ×3", 4), (loc["Loot.Sample.2"], 3), (loc["Loot.Sample.3"] + "  ×12", 2), (loc["Loot.Sample.4"] + "  ×25", 1) })
         {
-            lines.Add((text, CharacterWindow.GradeColors[grade]));
+            lines.Add((text, CharacterPage.GradeColors[grade]));
         }
 
         return (loc["Loot.Session"], lines);

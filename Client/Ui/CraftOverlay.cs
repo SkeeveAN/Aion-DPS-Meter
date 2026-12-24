@@ -150,8 +150,8 @@ public sealed class CraftOverlayController : IDisposable
         string? more = null;
         if (lines.Count == 0 && sample)
         {
-            Color grade = CharacterWindow.GradeColors[2];
-            lines = new() { (loc["Craft.Sample.1"], CharacterWindow.GradeColors[1], "3 / 50"), (loc["Craft.Sample.2"], grade, "0 / 20"), (loc["Craft.Sample.3"], CharacterWindow.GradeColors[3], "0 / 6") };
+            Color grade = CharacterPage.GradeColors[2];
+            lines = new() { (loc["Craft.Sample.1"], CharacterPage.GradeColors[1], "3 / 50"), (loc["Craft.Sample.2"], grade, "0 / 20"), (loc["Craft.Sample.3"], CharacterPage.GradeColors[3], "0 / 6") };
         }
 
         return (loc["Craft.Missing"], lines, more);

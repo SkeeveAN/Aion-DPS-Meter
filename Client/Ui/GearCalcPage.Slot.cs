@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using AionDPS.Aion2;
 using AionDPS.Aion2.Protocol;
+using static AionDPS.Ui.HubLook;
 
 namespace AionDPS.Ui;
 
@@ -640,10 +641,10 @@ public sealed partial class GearCalcPage
 
         // the stat
         var name = new DockPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
-        if (w.Skill > 0 && Picture(Aion2SkillIcons.PathFor(w.Skill)) is { } image)
+        if (w.Skill > 0)
         {
-            var icon = new RoundedBox { Width = 20, Height = 20, CornerRadius = new CornerRadius(5), Margin = new Thickness(0, 1, 8, 0), Child = new Image { Source = image } };
-            RenderOptions.SetBitmapScalingMode(icon.Child, BitmapScalingMode.HighQuality);
+            RoundedBox icon = SkillPicture(w.Skill, 20, 5);
+            icon.Margin = new Thickness(0, 1, 8, 0);
             name.Children.Add(icon);
         }
 
@@ -705,7 +706,7 @@ public sealed partial class GearCalcPage
     }
 
     /// <summary>Marks the line of the Philosopher's Stone in the purple the game writes it in.</summary>
-    private static Border WisdomMark() => new()
+    internal static Border WisdomMark() => new()
     {
         Width = 7, Height = 7, CornerRadius = new CornerRadius(3.5), Margin = new Thickness(1, 1, 7, 0), VerticalAlignment = VerticalAlignment.Center, Background = Solid(ThemeManager.Readable(TierColors["S"])), ToolTip = Loc("GearCalc.Wisdom.Line"),
     };
@@ -720,10 +721,9 @@ public sealed partial class GearCalcPage
         row.Children.Add(title);
         foreach (Aion2Stone stone in (s.Piece?.Stones ?? Array.Empty<Aion2Stone>()).Where(x => x.StatId > 0))
         {
-            Color tone = stone.Tier switch { <= 1 => Color.FromRgb(0xDC, 0xDF, 0xE0), 2 => Tone("Brush.Heal"), 3 => Color.FromRgb(0x68, 0xA6, 0xD3), 4 => TierColors["S"], _ => TierColors["S+"] };
-            var gem = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 15, 2), Background = Brushes.Transparent, ToolTip = string.Format(Loc("GearCalc.Stones.Tier"), stone.Tier) };
-            gem.Children.Add(new Border { Width = 9, Height = 9, CornerRadius = new CornerRadius(2), Margin = new Thickness(2, 1, 9, 0), Background = Solid(tone), RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new RotateTransform(45), VerticalAlignment = VerticalAlignment.Center });
-            gem.Children.Add(Words(StoneName(stone.StatId), Solid(ThemeManager.Readable(tone)), 13));
+            Grid gem = Gem(stone, 13);
+            gem.Margin = new Thickness(0, 0, 15, 2);
+            gem.ToolTip = string.Format(Loc("GearCalc.Stones.Tier"), stone.Tier);
             row.Children.Add(gem);
         }
 
@@ -738,7 +738,16 @@ public sealed partial class GearCalcPage
         return HubLook.Card(card, new Thickness(16, 11, 16, 11));
     }
 
-    /// <summary>The stat of a stone: the calculator's own table first (it knows the stats of the equipment), then the species table.</summary>
-    private string StoneName(int statId) =>
-        _data is not null && _data.Ids.TryGetValue(statId, out string? token) ? _data.StatName(token, UiLanguage) : Aion2Artwork.SpeciesStat(statId, UiLanguage).Name;
+    /// <summary>A stone: a gem in the colour of its tier (white, green and blue so far) and the stat it gives. An empty place is only the outline of one.</summary>
+    internal static Grid Gem(Aion2Stone stone, double size)
+    {
+        bool empty = stone.StatId <= 0;
+        Color tone = empty ? Tone("Brush.TextMuted") : stone.Tier switch { <= 1 => Color.FromRgb(0xDC, 0xDF, 0xE0), 2 => Tone("Brush.Heal"), 3 => Color.FromRgb(0x68, 0xA6, 0xD3), _ => TierColors["S+"] };
+        Color ink = ThemeManager.Readable(tone);
+        Grid gem = Columns(20, -1);
+        gem.Background = Brushes.Transparent;
+        Put(gem, new Border { Width = 9, Height = 9, CornerRadius = new CornerRadius(2), Margin = new Thickness(2, 1, 9, 0), Background = empty ? null : Solid(tone), BorderBrush = Solid(ink), BorderThickness = new Thickness(empty || ink != tone ? 1 : 0), RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new RotateTransform(45), VerticalAlignment = VerticalAlignment.Center }, 0);
+        Put(gem, new Fitted(Words(empty ? Loc("Profile.Item.Empty") : GearCalcData.Load()?.NameOf(stone.StatId, UiLanguage) ?? "", Solid(ink), size)), 1);
+        return gem;
+    }
 }

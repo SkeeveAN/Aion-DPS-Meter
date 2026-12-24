@@ -1101,7 +1101,7 @@ public sealed class HubWindow : Window
         symbol.Margin = new Thickness(0, 0, 12, 0);
         DockPanel.SetDock(symbol, Dock.Left);
         row.Children.Add(symbol);
-        row.Children.Add(new TextBlock { Text = entry.Title + (entry.Kind == "own" ? "  ↗" : ""), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+        row.Children.Add(new Fitted(new TextBlock { Text = entry.Title + (entry.Kind == "own" ? "  ↗" : ""), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis })); // the scroll bar of a low window takes some of the width
         return row;
     }
 

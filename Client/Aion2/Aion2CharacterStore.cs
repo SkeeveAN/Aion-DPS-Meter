@@ -181,6 +181,30 @@ public static class Aion2CharacterStore
         return all.OrderByDescending(c => c.SavedAt).ToList();
     }
 
+    private static IReadOnlyList<Aion2SavedCharacter> _saved = Array.Empty<Aion2SavedCharacter>();
+    private static string _savedStamp = "";
+
+    /// <summary>Every character kept on this computer, for the pages that show them (UI thread). The files are read again only when one of them changed.</summary>
+    public static IReadOnlyList<Aion2SavedCharacter> Saved()
+    {
+        try
+        {
+            string folder = FolderFor(DefaultPath);
+            string stamp = Directory.Exists(folder) ? string.Join("|", Directory.GetFiles(folder, "*.json").Select(f => f + File.GetLastWriteTimeUtc(f).Ticks)) : "";
+            if (stamp != _savedStamp)
+            {
+                _saved = LoadAll(DefaultPath);
+                _savedStamp = stamp;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // what was read last stays
+        }
+
+        return _saved;
+    }
+
     /// <summary>Writes the character into its own file when that is missing (the file of the last character played from before the folder existed).</summary>
     public static void EnsureCopy(string characterPath, Aion2SavedCharacter character)
     {

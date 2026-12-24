@@ -88,6 +88,13 @@ public static class Aion2Servers
         return _localNames.TryGetValue(baseName, out var byLanguage) && byLanguage.TryGetValue(language, out string? local) ? head + local + tail : name;
     }
 
+    /// <summary>The name of the server for the interface: "Kaisinel (EU)".</summary>
+    public static string ShortNameOf(int serverId, string language)
+    {
+        string name = LocalizedNameOf(serverId, language);
+        return name.StartsWith("Europe - ", StringComparison.Ordinal) ? name["Europe - ".Length..] + " (EU)" : name;
+    }
+
     private static Dictionary<string, Dictionary<string, string>> LoadLocalNames()
     {
         try

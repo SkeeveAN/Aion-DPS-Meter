@@ -60,6 +60,9 @@ internal sealed class HubController
 
     internal HubWindow? _hubWindow;
 
+    /// <summary>What the gear calculator opens with when the profile sends the player on to it.</summary>
+    private (string? Name, string? Slot) _gearAsked;
+
     internal bool _hubLanguageQueued;
 
     internal SessionInfo? _pendingCompare;
@@ -339,12 +342,7 @@ internal sealed class HubController
                 var directory = _h._source?.Entities as Aion2.Aion2EntityDirectory;
                 var own = directory?.LocalCharacter;
                 string? className = own is null ? null : Aion2.Protocol.Aion2SkillNames.ClassFromCode(own.ClassCode);
-                string? server = own is { ServerId: > 0 } ? Aion2.Protocol.Aion2Servers.NameOf(own.ServerId) : null;
-                if (server is not null && server.StartsWith("Europe - ", StringComparison.Ordinal))
-                {
-                    server = server["Europe - ".Length..] + " (EU)";
-                }
-
+                string? server = own is { ServerId: > 0 } ? Aion2.Protocol.Aion2Servers.ShortNameOf(own.ServerId, LocalizationManager.Instance.Language) : null;
                 return new HubStatus(own is not null, own?.Name, className, server);
             });
         // before the dashboard is built again with the sources: a widget that finds no list of the meter then would show a dash for good
@@ -1120,15 +1118,18 @@ internal sealed class HubController
 
         if (module.StartsWith("hub.char.", StringComparison.Ordinal))
         {
-            // the pages of the character tabs in the new interface: the character window's own tab, shown without its window
             if (_h._source?.Entities is not Aion2.Aion2EntityDirectory characterDirectory)
             {
                 return null;
             }
 
-            var characterWindow = new CharacterWindow(characterDirectory);
-            characterWindow.ShowTab(module["hub.char.".Length..]);
-            return Hosted(characterWindow);
+            var characterPage = new CharacterPage(characterDirectory, (name, slot) =>
+            {
+                _gearAsked = (name, slot);
+                _hubWindow?.GoTo("character", "gearcalc");
+            });
+            characterPage.ShowTab(module["hub.char.".Length..]);
+            return new ToolPage { Content = characterPage, Cleanup = characterPage.Stop };
         }
 
         switch (module)
@@ -1160,6 +1161,8 @@ internal sealed class HubController
             case "gearcalc":
             {
                 var gearPage = new GearCalcPage(() => _h._liveSource?.Entities as Aion2EntityDirectory);
+                gearPage.Choose(_gearAsked.Name, _gearAsked.Slot);
+                _gearAsked = default;
                 return new ToolPage { Content = gearPage, Cleanup = gearPage.Stop };
             }
 

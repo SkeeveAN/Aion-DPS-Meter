@@ -1,14 +1,13 @@
 using System.Globalization;
-using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
-using System.Windows.Media.Imaging;
 using AionDPS.Aion2;
 using AionDPS.Aion2.Protocol;
+using static AionDPS.Ui.HubLook;
 
 namespace AionDPS.Ui;
 
@@ -32,7 +31,7 @@ public sealed partial class GearCalcPage : Grid
     private const double CardGap = 12;
 
     /// <summary>A slot of the character: the piece it wears there, the best one and what the calculator says about it.</summary>
-    private sealed record SlotView(GearSlotDef Slot, int Index, GearPiece? Piece, int Level, GearItem? Own, int BestId, GearItem? Best, GearRating? Rating, GearPlanPiece? Goal)
+    internal sealed record SlotView(GearSlotDef Slot, int Index, GearPiece? Piece, int Level, GearItem? Own, int BestId, GearItem? Best, GearRating? Rating, GearPlanPiece? Goal)
     {
         public string Key => Slot.Key + ":" + Index;
 
@@ -42,7 +41,11 @@ public sealed partial class GearCalcPage : Grid
         public bool Reached => Own is not null && Best is not null && Own.Level >= Best.Level && (Best.Kind != "craft" || Own.Kind == "craft");
     }
 
-    private sealed record Sheet(GearCalcData Data, GearChar Char, IReadOnlyList<SlotView> Slots, GearPlan Plan);
+    internal sealed record Sheet(GearCalcData Data, GearChar Char, IReadOnlyList<SlotView> Slots, GearPlan Plan)
+    {
+        /// <summary>What has to come before the lines of all pieces can be swapped (a text key): a soul binding, or pieces of the guide's level. Null: nothing, a plan without swaps is finished.</summary>
+        internal string? Before => Slots.Any(IsUnbound) ? "Profile.Unbound" : Plan.Pieces.Any(p => p.Item.Level < Data.FromLevel) ? "GearCalc.Plan.Low" : null;
+    }
 
     /// <summary>How much room the right side has.</summary>
     private enum Room { Small, Medium, Wide }
@@ -70,7 +73,6 @@ public sealed partial class GearCalcPage : Grid
     private readonly Border _detail = new();
     private readonly QuietScroll _detailScroll;
     private readonly Dictionary<string, (PlainButton Button, Action<bool> Mark)> _entries = new();
-    private readonly Dictionary<string, BitmapImage?> _images = new();
     private List<GearChar> _chars = new();
     private int _charIndex;
     private string _selected = PlanKey;
@@ -173,8 +175,8 @@ public sealed partial class GearCalcPage : Grid
         _detailScroll.ScrollToTop();
     }
 
-    /// <summary>Another character and entry for the picture mode; "ring" is the first ring.</summary>
-    internal void ChooseForRender(string? character, string? key)
+    /// <summary>Shows a character and one of its entries, for the profile and the picture mode; "ring" is the first ring.</summary>
+    internal void Choose(string? character, string? key)
     {
         if (character is { Length: > 0 } && _chars.FindIndex(c => c.Name == character) is >= 0 and int index)
         {
@@ -223,7 +225,7 @@ public sealed partial class GearCalcPage : Grid
         if (live?.LocalCharacter is { } me)
         {
             string? cls = live.ClassOf(me.CombatId) ?? Aion2SkillNames.ClassFromCode(me.ClassCode);
-            List<GearPiece> worn = live.LocalEquipment.Select(e => new GearPiece(e.SlotIndex, e.ItemId, e.Enchant, e.Stones, e.Stats, e.SkillBonuses)).ToList();
+            List<GearPiece> worn = live.LocalEquipment.Select(PieceOf).ToList();
             if (worn.Count > 0)
             {
                 // nothing read yet (the game has not sent the equipment): the saved copy of the character stands in
@@ -231,44 +233,18 @@ public sealed partial class GearCalcPage : Grid
             }
         }
 
-        try
+        foreach (Aion2SavedCharacter saved in Aion2CharacterStore.Saved())
         {
-            foreach (Aion2SavedCharacter saved in SavedCharacters())
+            if (result.Any(c => c.Name == saved.Name) || saved.Equipment.Count == 0)
             {
-                if (result.Any(c => c.Name == saved.Name) || saved.Equipment.Count == 0)
-                {
-                    continue;
-                }
-
-                result.Add(MakeChar(saved.Name, saved.ClassCode, Aion2SkillNames.ClassFromCode(saved.ClassCode), saved.Level,
-                    saved.Equipment.Select(e => new GearPiece(e.Slot, e.ItemId, e.Enchant, e.Stones, e.Stats, e.SkillBonuses)).ToList(), saved.Stats));
+                continue;
             }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
-        {
-            // no saved characters: only the one in the game
+
+            result.Add(MakeChar(saved.Name, saved.ClassCode, Aion2SkillNames.ClassFromCode(saved.ClassCode), saved.Level,
+                saved.Equipment.Select(e => new GearPiece(e.Slot, e.ItemId, e.Enchant, e.Stones, e.Stats, e.SkillBonuses)).ToList(), saved.Stats));
         }
 
         return result;
-    }
-
-    private List<Aion2SavedCharacter> _saved = new();
-    private string _savedStamp = "";
-
-    /// <summary>The saved characters, read again only when one of the files changed.</summary>
-    private List<Aion2SavedCharacter> SavedCharacters()
-    {
-        string folder = Aion2CharacterStore.FolderFor(Aion2CharacterStore.DefaultPath);
-        string stamp = Directory.Exists(folder)
-            ? string.Join("|", Directory.GetFiles(folder, "*.json").Select(f => f + File.GetLastWriteTimeUtc(f).Ticks))
-            : "";
-        if (stamp != _savedStamp)
-        {
-            _saved = Aion2CharacterStore.LoadAll(Aion2CharacterStore.DefaultPath);
-            _savedStamp = stamp;
-        }
-
-        return _saved;
     }
 
     private static GearChar MakeChar(string name, int classCode, string? className, int level, IReadOnlyList<GearPiece> pieces, IReadOnlyDictionary<int, int>? stats)
@@ -291,7 +267,6 @@ public sealed partial class GearCalcPage : Grid
 
     private void Render()
     {
-        GearCalcData.AttributeSuffix = Loc("GearCalc.AttributeSuffix");
         _title.Text = Loc("Hub.GearCalc");
         _chips.Children.Clear();
         _list.Children.Clear();
@@ -305,7 +280,7 @@ public sealed partial class GearCalcPage : Grid
         for (int i = 0; i < _chars.Count; i++)
         {
             int index = i;
-            _chips.Children.Add(CharacterChip(_chars[i].Name, i == _charIndex, () => Show(index)));
+            _chips.Children.Add(NameChip(_chars[i].Name, i == _charIndex, () => Show(index)));
         }
 
         _who.Text = c is null ? "" : $"{Data.ClassCatalog.DisplayName(c.ClassName, UiLanguage)} · {Loc(c.Race == "dark" ? "Settings.FarmMap.Asmodians" : "Settings.FarmMap.Elyos")} · {c.Level}";
@@ -333,6 +308,7 @@ public sealed partial class GearCalcPage : Grid
     /// <summary>Everything the page says about a character: each slot with its notes, and the plan over all of them.</summary>
     private static Sheet Read(GearCalcData data, GearChar c)
     {
+        GearCalcData.AttributeSuffix = Loc("GearCalc.AttributeSuffix");
         GearClassDef cls = data.Classes[c.ClassKey];
         var rows = data.Slots.Where(slot => slot.Key != "offhand" || cls.Offhand.Length > 0).SelectMany(slot => slot.Indexes.Select(index => (Slot: slot, Index: index, Piece: c.Pieces.FirstOrDefault(p => p.SlotIndex == index))))
             .Select(r => (r.Slot, r.Index, r.Piece, Rating: r.Piece is null ? null : GearScoring.Rate(data, r.Slot.Key, c.ClassKey, r.Piece.ItemId, r.Piece.Stats, r.Piece.Skills, UiLanguage))).ToList();
@@ -347,6 +323,15 @@ public sealed partial class GearCalcPage : Grid
         }).ToList(), plan);
     }
 
+    /// <summary>The same for a character of the profile; null when the guide has nothing for its class.</summary>
+    internal static Sheet? SheetFor(GearCalcData data, string name, int classCode, string className, int level, IEnumerable<Aion2EquippedItem> worn)
+    {
+        GearChar c = MakeChar(name, classCode, className, level, worn.Select(PieceOf).ToList(), null);
+        return data.Classes.ContainsKey(c.ClassKey) ? Read(data, c) : null;
+    }
+
+    private static GearPiece PieceOf(Aion2EquippedItem e) => new(e.SlotIndex, e.ItemId, e.Enchant, e.Stones, e.Stats, e.SkillBonuses);
+
     private void ShowDetail()
     {
         if (_sheet is { } sheet)
@@ -355,31 +340,11 @@ public sealed partial class GearCalcPage : Grid
         }
     }
 
-    private static PlainButton CharacterChip(string name, bool on, Action click)
-    {
-        var frame = new Border { Height = 30, CornerRadius = new CornerRadius(8), Padding = new Thickness(13, 0, 13, 1), Background = on ? Solid(Tone("Brush.Accent")) : Brushes.Transparent, Child = HubLook.Text(name, on ? "Brush.OnAccent" : "Brush.TextSubtle", 13.5, true) };
-        var chip = new PlainButton(frame, name, click) { Margin = new Thickness(0, 0, 4, 0) };
-        if (!on)
-        {
-            chip.MouseEnter += (_, _) => frame.Background = Solid(Tone("Brush.Control"));
-            chip.MouseLeave += (_, _) => frame.Background = Brushes.Transparent;
-        }
-
-        return chip;
-    }
-
     // ---------------------------------------------------------------- the list
 
     private void FillList(Sheet v)
     {
-        // what to change first
-        Grid first = Columns(26, -1);
-        Put(first, HubLook.Icon("up", 18, "Brush.Heal", 1.9), 0);
-        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
-        words.Children.Add(Words(Loc("GearCalc.Plan.Title"), Ink("Brush.Heal"), 12.5, true));
-        words.Children.Add(HubLook.Text(PlanLine(v.Plan), "Brush.TextSubtle", 11.5));
-        Put(first, words, 1);
-        AddEntry(PlanKey, first, Loc("GearCalc.Plan.Title"), 42, Alpha(Tone("Brush.Heal"), 0x14));
+        AddEntry(PlanKey, PlanEntry(v.Plan), Loc("GearCalc.Plan.Title"), 42, Alpha(Tone("Brush.Heal"), 0x14));
 
         string group = "";
         foreach (SlotView s in v.Slots)
@@ -391,12 +356,7 @@ public sealed partial class GearCalcPage : Grid
                 Put(head, HubLook.Text(Loc("GearCalc.Group." + s.Slot.Group), "Brush.TextMuted", 12.5, true), 0);
                 if (group.Length == 0)
                 {
-                    TextBlock item = HubLook.Text(Loc("GearCalc.Item"), "Brush.TextMuted", 11), goal = HubLook.Text(Loc("GearCalc.Goal"), "Brush.TextMuted", 11);
-                    item.HorizontalAlignment = HorizontalAlignment.Center;
-                    item.Margin = new Thickness(-8, 0, -8, 0); // the word may be wider than the notes under it
-                    goal.HorizontalAlignment = HorizontalAlignment.Right;
-                    Put(head, item, 1);
-                    Put(head, goal, 2);
+                    PutHeads(head);
                 }
 
                 group = s.Slot.Group;
@@ -405,6 +365,18 @@ public sealed partial class GearCalcPage : Grid
 
             AddEntry(s.Key, ListRow(s), NameOf(s.Piece?.ItemId ?? s.BestId), 38, Brushes.Transparent);
         }
+    }
+
+    /// <summary>What to change first, in two lines.</summary>
+    internal static Grid PlanEntry(GearPlan plan)
+    {
+        Grid first = Columns(26, -1);
+        Put(first, HubLook.Icon("up", 18, "Brush.Heal", 1.9), 0);
+        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
+        words.Children.Add(Words(Loc("GearCalc.Plan.Title"), Ink("Brush.Heal"), 12.5, true));
+        words.Children.Add(HubLook.Text(PlanLine(plan), "Brush.TextSubtle", 11.5));
+        Put(first, words, 1);
+        return first;
     }
 
     private static string PlanLine(GearPlan plan) =>
@@ -435,80 +407,99 @@ public sealed partial class GearCalcPage : Grid
         _list.Children.Add(button);
     }
 
-    private Grid ListRow(SlotView s)
+    private static Grid ListRow(SlotView s)
     {
-        int shown = s.Piece?.ItemId ?? s.BestId;
+        if (s.Piece is not { } piece)
+        {
+            return PieceRow(s.BestId, null, new[] { new Run(Loc("GearCalc.NotRead.Title")) }, null, null, Loc("GearCalc.Tip.NotRead"));
+        }
+
+        var about = new List<Run>();
+        if (s.Reached)
+        {
+            about.Add(new Run(Loc("GearCalc.BestOption")) { Foreground = Ink("Brush.Heal") });
+        }
+        else if (s.Best is not null && s.Level > 0)
+        {
+            // "Level 98 → 126": where it goes is the brighter half
+            string change = string.Format(Loc("GearCalc.LevelChange"), s.Level, s.Best.Level);
+            int arrow = Math.Max(0, change.IndexOf('→'));
+            about.Add(new Run(change[..arrow]));
+            about.Add(new Run(change[arrow..]) { Foreground = Solid(Tone("Brush.TextSubtle")) });
+        }
+
+        about.Add(new Run((about.Count > 0 ? " · " : "") + (s.Rating is { Total: > 0 } r ? string.Format(Loc("GearCalc.InGuideShort"), r.InGuide, r.Total) : Loc("GearCalc.NoLines"))));
+        return PieceRow(piece.ItemId, piece.Enchant, about, s.Rating?.ItemTier, s.Goal?.Now, Loc(s.Own is null ? "GearCalc.Tip.NoData" : GearPlan.IsQuestBracelet(s.Slot.Key, s.Own) ? "GearCalc.Tip.Quest" : "GearCalc.NoLinesRead"));
+    }
+
+    /// <summary>A piece in a list, here and on the equipment page of the profile: its picture, the name with a line about it, the note of the item and how much of the guide's goal it reaches.</summary>
+    /// <param name="enchant">Null for a piece that is not worn.</param>
+    /// <param name="whyNoGoal">The tooltip of the dash; null for a piece the guide has no goal for.</param>
+    internal static Grid PieceRow(int itemId, int? enchant, IEnumerable<Run> about, string? tier, double? goal, string? whyNoGoal)
+    {
         Grid row = Columns(36, -1, 38, 46);
-        Put(row, ItemIcon(shown, 34, 7, s.Piece is null ? 0.45 : 1), 0);
+        Put(row, ItemIcon(itemId, 34, 7, enchant is null ? 0.45 : 1), 0);
 
         var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 4, 0) };
-        TextBlock name = HubLook.Text(NameOf(shown), s.Piece is null ? "Brush.TextMuted" : "Brush.Text", 12.5, true);
+        TextBlock name = HubLook.Text(NameOf(itemId), enchant is null ? "Brush.TextMuted" : "Brush.Text", 12.5, true);
         name.ToolTip = name.Text;
         TextBlock line = HubLook.Text("", "Brush.TextMuted", 11.5);
+        if (enchant > 0)
+        {
+            line.Inlines.Add(new Run("+" + enchant) { FontFamily = HubLook.Numbers, FontWeight = FontWeights.Bold, Foreground = Ink("Brush.Accent") });
+            line.Inlines.Add(new Run("  "));
+        }
+
+        line.Inlines.AddRange(about);
+        line.ToolTip = string.Concat(line.Inlines.OfType<Run>().Select(run => run.Text));
         names.Children.Add(name);
         names.Children.Add(line);
         Put(row, names, 1);
-        if (s.Piece is null)
+        SetColumnSpan(names, tier is null && goal is null && whyNoGoal is null ? 3 : 1);
+        if (tier is not null)
         {
-            line.Text = Loc("GearCalc.NotRead.Title");
-        }
-        else
-        {
-            if (s.Piece.Enchant > 0)
-            {
-                line.Inlines.Add(new Run("+" + s.Piece.Enchant) { FontFamily = HubLook.Numbers, FontWeight = FontWeights.Bold, Foreground = Ink("Brush.Accent") });
-                line.Inlines.Add(new Run("  "));
-            }
-
-            if (s.Reached)
-            {
-                line.Inlines.Add(new Run(Loc("GearCalc.BestOption")) { Foreground = Ink("Brush.Heal") });
-            }
-            else if (s.Best is not null && s.Level > 0)
-            {
-                // "Level 98 → 126": where it goes is the brighter half
-                string change = string.Format(Loc("GearCalc.LevelChange"), s.Level, s.Best.Level);
-                int arrow = Math.Max(0, change.IndexOf('→'));
-                line.Inlines.Add(new Run(change[..arrow]));
-                line.Inlines.Add(new Run(change[arrow..]) { Foreground = Solid(Tone("Brush.TextSubtle")) });
-            }
-
-            line.Inlines.Add(new Run((s.Reached || s.Best is not null && s.Level > 0 ? " · " : "") + (s.Rating is { Total: > 0 } r ? string.Format(Loc("GearCalc.InGuideShort"), r.InGuide, r.Total) : Loc("GearCalc.NoLines"))));
-            line.ToolTip = string.Concat(line.Inlines.OfType<Run>().Select(run => run.Text));
-        }
-
-        if (s.Rating is { } rating)
-        {
-            FrameworkElement badge = TierBadge(rating.ItemTier);
+            FrameworkElement badge = TierBadge(tier);
             badge.HorizontalAlignment = HorizontalAlignment.Center;
             Put(row, badge, 2);
         }
 
-        if (s.Goal is { } goal)
+        if (goal is { } percent)
         {
-            string tone = GoalTone(goal.Now);
+            string tone = GoalTone(percent);
             var reached = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Width = 38, HorizontalAlignment = HorizontalAlignment.Right, ToolTip = Loc("GearCalc.Tip.Goal") };
-            TextBlock number = HubLook.Number(Percent(goal.Now), 12.5);
+            TextBlock number = HubLook.Number(Percent(percent), 12.5);
             number.Foreground = Ink(tone);
             number.HorizontalAlignment = HorizontalAlignment.Right;
-            Grid bar = HubLook.Bar(goal.Now / 100, tone, 4);
+            Grid bar = HubLook.Bar(percent / 100, tone, 4);
             bar.Margin = new Thickness(0, 3, 0, 0);
             reached.Children.Add(number);
             reached.Children.Add(bar);
             Put(row, reached, 3);
         }
-        else
+        else if (whyNoGoal is not null)
         {
             TextBlock none = HubLook.Text("–", "Brush.TextMuted", 13);
             none.HorizontalAlignment = HorizontalAlignment.Center;
-            none.ToolTip = Loc(s.Piece is null ? "GearCalc.Tip.NotRead" : s.Own is null ? "GearCalc.Tip.NoData" : GearPlan.IsQuestBracelet(s.Slot.Key, s.Own) ? "GearCalc.Tip.Quest" : "GearCalc.NoLinesRead");
+            none.ToolTip = whyNoGoal;
             Put(row, none, 3);
         }
 
         return row;
     }
 
-    private void FillFoot(GearCalcData data)
+    /// <summary>The names of the last two columns of such a list.</summary>
+    internal static void PutHeads(Grid head)
+    {
+        TextBlock item = HubLook.Text(Loc("GearCalc.Item"), "Brush.TextMuted", 11), goal = HubLook.Text(Loc("GearCalc.Goal"), "Brush.TextMuted", 11);
+        item.HorizontalAlignment = HorizontalAlignment.Center;
+        item.Margin = new Thickness(-8, 0, -8, 0); // the word may be wider than the notes under it
+        goal.HorizontalAlignment = HorizontalAlignment.Right;
+        Put(head, item, 1);
+        Put(head, goal, 2);
+    }
+
+    /// <summary>What the notes of the items mean.</summary>
+    internal static WrapPanel TierNotes()
     {
         var notes = new WrapPanel();
         foreach ((string tier, string text) in new[] { ("S+", Loc("GearCalc.Tier.Craft")), ("S", Loc("GearCalc.Tier.S")), ("A", "70–85"), ("B", "54–69"), ("C", "45–53"), ("D", Loc("GearCalc.Tier.Below")) })
@@ -521,12 +512,17 @@ public sealed partial class GearCalcPage : Grid
             notes.Children.Add(note);
         }
 
+        return notes;
+    }
+
+    private void FillFoot(GearCalcData data)
+    {
         string rolls = Loc("GearCalc.RollsRules"), source = string.Format(Loc("GearCalc.Source"), data.GuideDate);
         _print.Children.Clear();
         _print.Children.Add(Note(rolls));
         _print.Children.Add(Note(source));
         _foot.ToolTip = rolls + "\n" + source;
-        _foot.Children.Add(notes);
+        _foot.Children.Add(TierNotes());
         _foot.Children.Add(_print);
     }
 
@@ -544,28 +540,10 @@ public sealed partial class GearCalcPage : Grid
 
     // ---------------------------------------------------------------- small parts
 
-    private static Color Tone(string key) => ((SolidColorBrush)ThemeManager.Resolve(key, Colors.Gray)).Color;
-
-    private static Brush Solid(Color c) => Fixed(new SolidColorBrush(c));
-
-    private static Brush Alpha(Color c, byte a) => Solid(Color.FromArgb(a, c.R, c.G, c.B));
-
     private static Brush Across(Color left, Color right) => Fixed(new LinearGradientBrush(left, right, 0));
-
-    private static Brush Fixed(Brush brush)
-    {
-        brush.Freeze();
-        return brush;
-    }
-
-    /// <summary>A colour of the theme as writing on a card: light or dark enough to be read there.</summary>
-    private static Brush Ink(string key) => Solid(ThemeManager.Readable(Tone(key)));
 
     /// <summary>A deep ground in a colour of the theme (the ends of the large card on top).</summary>
     private static Color Deep(string key) => ThemeManager.IsDark(Tone("Brush.Panel")) ? ThemeManager.Mix(Tone(key), Colors.Black, 0.8) : ThemeManager.Mix(Tone("Brush.Panel"), Tone(key), 0.22);
-
-    /// <summary>The colour of "how good": green, yellow or red.</summary>
-    private static string GoalTone(double percent, double middle = 45) => percent >= 80 ? "Brush.Heal" : percent >= middle ? "Brush.Warning" : "Brush.Danger";
 
     private static string Percent(double value) => value.ToString("0", CultureInfo.CurrentCulture) + " %";
 
@@ -590,7 +568,7 @@ public sealed partial class GearCalcPage : Grid
     /// <summary>The character has as much of the stat as the guide calls enough.</summary>
     private static bool AtCap(Sheet v, string token) => v.Data.AtCap(token, t => Total(v, t));
 
-    private static double? Total(Sheet v, string token) => CharacterWindow.StatTotal(v.Data.StatName(token, "en"), v.Char.Stats);
+    private static double? Total(Sheet v, string token) => CharacterPage.StatTotal(v.Data.StatName(token, "en"), v.Char.Stats);
 
     /// <summary>How much of these stats is enough and how much the character has.</summary>
     private static string CapsText(Sheet v, IEnumerable<string> tokens) => string.Join(Marks.Comma, tokens.OrderBy(t => v.Data.Caps[t]).Select(t => Total(v, t) is { } own
@@ -646,24 +624,6 @@ public sealed partial class GearCalcPage : Grid
         return line;
     }
 
-    /// <summary>A grid with these columns: a width, 0 for as wide as needed, a negative number for a share of the room that is left.</summary>
-    private static Grid Columns(params double[] widths)
-    {
-        var grid = new Grid();
-        foreach (double width in widths)
-        {
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = width > 0 ? new GridLength(width) : width < 0 ? new GridLength(-width, GridUnitType.Star) : GridLength.Auto });
-        }
-
-        return grid;
-    }
-
-    private static void Put(Grid grid, UIElement element, int column)
-    {
-        SetColumn(element, column);
-        grid.Children.Add(element);
-    }
-
     /// <summary>The note of a piece or of its rolls on its colour; the best one is filled.</summary>
     private static Border TierBadge(string tier, double width = 30, double height = 22, double size = 13)
     {
@@ -676,29 +636,10 @@ public sealed partial class GearCalcPage : Grid
     }
 
     /// <summary>The colour of an item's grade (the one the character window uses).</summary>
-    private static Color GradeColor(int itemId) => CharacterWindow.GradeColors.GetValueOrDefault(Aion2ItemNames.GradeOf(itemId), CharacterWindow.GradeColors[1]);
+    private static Color GradeColor(int itemId) => CharacterPage.GradeColors.GetValueOrDefault(Aion2ItemNames.GradeOf(itemId), CharacterPage.GradeColors[1]);
 
     /// <summary>The picture of an item on a ground in the colour of its grade; <paramref name="ring"/> marks it.</summary>
-    private RoundedBox ItemIcon(int itemId, double size, double radius, double opacity = 1, Color? ring = null)
-    {
-        Color grade = GradeColor(itemId);
-        var ground = new RadialGradientBrush { GradientOrigin = new Point(0.3, 0.25), Center = new Point(0.3, 0.25), RadiusX = 1, RadiusY = 1 };
-        ground.GradientStops.Add(new GradientStop(ThemeManager.Mix(Color.FromRgb(0x20, 0x17, 0x0A), grade, 0.55), 0));
-        ground.GradientStops.Add(new GradientStop(ThemeManager.Mix(Color.FromRgb(0x0C, 0x0A, 0x08), grade, 0.22), 1));
-        var box = new RoundedBox
-        {
-            Width = size, Height = size, CornerRadius = new CornerRadius(radius), Background = Fixed(ground), BorderBrush = ring is { } mark ? Solid(mark) : Alpha(grade, 0xA6), BorderThickness = new Thickness(ring is null ? 1 : 2),
-            Opacity = opacity, VerticalAlignment = VerticalAlignment.Center,
-        };
-        if (Picture(Aion2Artwork.ItemIconPath(itemId)) is { } image)
-        {
-            var picture = new Image { Source = image };
-            RenderOptions.SetBitmapScalingMode(picture, BitmapScalingMode.HighQuality);
-            box.Child = picture;
-        }
-
-        return box;
-    }
+    private static RoundedBox ItemIcon(int itemId, double size, double radius, double opacity = 1, Color? ring = null) => ItemPicture(itemId, GradeColor(itemId), size, radius, opacity, ring);
 
     /// <summary>A soft light in a colour around what stands on it.</summary>
     private static Grid OnGlow(FrameworkElement icon, Color color, double radius, double blur, double strength)
@@ -708,7 +649,7 @@ public sealed partial class GearCalcPage : Grid
     }
 
     /// <summary>The large picture of an item with its plus level at the corner.</summary>
-    private Grid LargeIcon(int itemId, double size, int enchant)
+    private static Grid LargeIcon(int itemId, double size, int enchant)
     {
         Grid icon = OnGlow(ItemIcon(itemId, size, 12, 1, GradeColor(itemId)), GradeColor(itemId), 12, 30, 0.4);
         if (enchant > 0)
@@ -742,36 +683,5 @@ public sealed partial class GearCalcPage : Grid
         row.Children.Add(bar);
         row.Children.Add(number);
         return row;
-    }
-
-    private BitmapImage? Picture(string? path)
-    {
-        if (string.IsNullOrEmpty(path) || !File.Exists(path))
-        {
-            return null;
-        }
-
-        if (_images.TryGetValue(path, out BitmapImage? cached))
-        {
-            return cached;
-        }
-
-        BitmapImage? image = null;
-        try
-        {
-            image = new BitmapImage();
-            image.BeginInit();
-            image.CacheOption = BitmapCacheOption.OnLoad;
-            image.UriSource = new Uri(path);
-            image.EndInit();
-            image.Freeze();
-        }
-        catch (Exception ex) when (ex is IOException or NotSupportedException or InvalidOperationException)
-        {
-            image = null;
-        }
-
-        _images[path] = image;
-        return image;
     }
 }

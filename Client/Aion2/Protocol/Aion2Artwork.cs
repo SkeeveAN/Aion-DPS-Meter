@@ -280,6 +280,7 @@ public static class Aion2Artwork
 
     private sealed class SpeciesNameEntry
     {
+        public string Key { get; set; } = "";
         public Dictionary<string, string> Names { get; set; } = new();
     }
 
@@ -326,6 +327,9 @@ public static class Aion2Artwork
         Texts().Species.TryGetValue(speciesId.ToString(), out SpeciesNameEntry? entry);
         return entry?.Names.GetValueOrDefault(language) ?? entry?.Names.GetValueOrDefault("en") ?? $"#{speciesId}";
     }
+
+    /// <summary>The fixed name of a species in the tables ("cognia"), the same in every language.</summary>
+    public static string SpeciesKey(int speciesId) => Texts().Species.GetValueOrDefault(speciesId.ToString())?.Key ?? "";
 
     /// <summary>A species effect's stat name in a language and whether its value is in hundredths of a percent.</summary>
     public static (string Name, bool Percent) SpeciesStat(int statId, string language)

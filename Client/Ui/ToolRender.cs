@@ -678,7 +678,14 @@ public static class ToolRender
         if (page?.Content is GearCalcPage gear)
         {
             // another character or piece than the first one: AIONDPS_GEAR_CHAR=Nunzio, AIONDPS_GEAR_SLOT=necklace:10
-            gear.ChooseForRender(Environment.GetEnvironmentVariable("AIONDPS_GEAR_CHAR"), Environment.GetEnvironmentVariable("AIONDPS_GEAR_SLOT"));
+            gear.Choose(Environment.GetEnvironmentVariable("AIONDPS_GEAR_CHAR"), Environment.GetEnvironmentVariable("AIONDPS_GEAR_SLOT"));
+        }
+
+        if (page?.Content is CharacterPage profile)
+        {
+            // another character, page or preset, the pointer on a value of the ring: AIONDPS_PROFILE_CHAR=Nunzio, _TAB=skills, _PRESET=1, _POINT=str, _PORTRAIT=<file>, _POWER=263343
+            string? Asked(string what) => Environment.GetEnvironmentVariable("AIONDPS_PROFILE_" + what);
+            profile.ChooseForRender(Asked("CHAR"), Asked("TAB"), Asked("PRESET"), Asked("POINT"), Asked("PORTRAIT"), Asked("POWER"));
         }
 
         return page;

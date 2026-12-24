@@ -259,6 +259,9 @@ public sealed class GearCalcData
 
         return name;
     }
+
+    /// <summary>The name of a stat by the number the stream has for it. The species table knows some that never come as a line.</summary>
+    public string NameOf(int statId, string language) => Ids.TryGetValue(statId, out string? token) ? StatName(token, language) : Aion2Artwork.SpeciesStat(statId, language).Name;
 }
 
 public enum GearLineKind { Stat, Skill, Unknown }
@@ -359,7 +362,8 @@ public static class GearScoring
         {
             if (!data.Ids.TryGetValue(s.StatId, out string? token))
             {
-                lines.Add(new GearLine(GearLineKind.Unknown, "", s.StatId, s.Value, "Stat " + s.StatId, s.Value.ToString(), false, "", null, false));
+                bool percent = Aion2Artwork.SpeciesStat(s.StatId, language).Percent;
+                lines.Add(new GearLine(GearLineKind.Unknown, "", s.StatId, s.Value, data.NameOf(s.StatId, language), FormatValue(percent ? new GearStatDef { Percent = true, Scale = 100 } : null, s.Value), false, "", null, false));
                 continue;
             }
 
