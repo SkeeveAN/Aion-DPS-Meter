@@ -683,7 +683,7 @@ public static class HubDashboard
         wrap.Children.Add(Card(loc["Hub.Dash.Best"], stack, 1100));
     }
 
-    private static string _statCharacter = "";
+    private static string _statCharacter = Environment.GetEnvironmentVariable("AIONDPS_STAT_CHAR") ?? ""; // the variable: for a picture of one character
 
     private sealed record BossStat(string Name, int Fights, double BestIdps);
 
@@ -912,7 +912,7 @@ public static class HubDashboard
         {
             // looks at the character itself (worn pieces, boards, combat power) when there are two or more, else the gear scores the logins listed
             var own = GameLog.Snapshots(lineNames[i]);
-            var points = own.Count >= 2 ? own : GameLog.GearScores(lineNames[i]);
+            var points = own.Count >= 2 ? CharacterSteps.Steady(own) : GameLog.GearScores(lineNames[i]);
             if (points.Count >= 2)
             {
                 lines.Add(new TimelineChart.Series(lineNames[i], TimelineChart.Palette[i % TimelineChart.Palette.Length], points));
@@ -920,7 +920,8 @@ public static class HubDashboard
         }
 
         var timeline = new StackPanel();
-        if (lines.Count == 0)
+        bool sample = lines.Count == 0;
+        if (sample)
         {
             timeline.Children.Add(MockTag());
             lines.Add(new TimelineChart.Series(_statCharacter.Length > 0 ? _statCharacter : "Veyra", TimelineChart.Palette[0], TimelineChart.Sample()));
@@ -928,6 +929,15 @@ public static class HubDashboard
 
         timeline.Children.Add(TimelineChart.Build(lines, withPower: lines.Count == 1));
         wrap.Children.Add(Card(loc["Hub.Stats.Timeline"], timeline, 1110));
+
+        // the single steps behind the lines; the card is kept over the redraws of the page
+        if (wrap.Tag is not StepsCard steps || steps.Language != loc.Language)
+        {
+            wrap.Tag = steps = new StepsCard(1110);
+        }
+
+        steps.Show(lines, sample);
+        wrap.Children.Add(steps.View);
 
         var shown = all.Where(s => _statCharacter.Length == 0 || s.Character == _statCharacter).ToList();
         bool mock = shown.Count == 0;

@@ -15878,6 +15878,66 @@
     "ja": "戦闘力",
     "ko": "전투력"
   },
+  "Hub.Stats.Changes": {
+    "en": "What changed",
+    "de": "Was hat sich geändert",
+    "fr": "Ce qui a changé",
+    "es": "Qué ha cambiado",
+    "ru": "Что изменилось",
+    "zh": "变化记录",
+    "zh-TW": "變化記錄",
+    "pt": "O que mudou",
+    "ja": "変更内容",
+    "ko": "변경 내역"
+  },
+  "Hub.Stats.Enchanted": {
+    "en": "Enchanting",
+    "de": "Verzaubern",
+    "fr": "Enchantement",
+    "es": "Encantamiento",
+    "ru": "Зачарование",
+    "zh": "强化",
+    "zh-TW": "強化",
+    "pt": "Encantamento",
+    "ja": "強化",
+    "ko": "강화"
+  },
+  "Hub.Stats.Before": {
+    "en": "before: {0}",
+    "de": "vorher: {0}",
+    "fr": "avant : {0}",
+    "es": "antes: {0}",
+    "ru": "раньше: {0}",
+    "zh": "之前：{0}",
+    "zh-TW": "之前：{0}",
+    "pt": "antes: {0}",
+    "ja": "以前：{0}",
+    "ko": "이전: {0}"
+  },
+  "Hub.Stats.Older": {
+    "en": "Show older changes ({0} more)",
+    "de": "Ältere Änderungen anzeigen ({0} weitere)",
+    "fr": "Afficher les changements plus anciens ({0} de plus)",
+    "es": "Mostrar cambios anteriores ({0} más)",
+    "ru": "Показать более ранние изменения (ещё {0})",
+    "zh": "显示更早的变化（还有 {0} 项）",
+    "zh-TW": "顯示更早的變化（還有 {0} 項）",
+    "pt": "Mostrar mudanças anteriores (mais {0})",
+    "ja": "以前の変更を表示（残り {0} 件）",
+    "ko": "이전 변경 보기 ({0}개 더)"
+  },
+  "Hub.Stats.NoChanges": {
+    "en": "Nothing changed yet.",
+    "de": "Noch keine Änderung.",
+    "fr": "Aucun changement pour l'instant.",
+    "es": "Todavía no hay cambios.",
+    "ru": "Изменений пока нет.",
+    "zh": "暂无变化。",
+    "zh-TW": "暫無變化。",
+    "pt": "Ainda sem mudanças.",
+    "ja": "まだ変更はありません。",
+    "ko": "아직 변경이 없습니다."
+  },
   "Hub.Stats.FromTo": {
     "en": "{0} from {1} to {2}",
     "de": "{0} von {1} auf {2}",

@@ -31,6 +31,7 @@ public static class SelfCheck
         ok &= SelfCheckAion2.Run();
         ok &= SelfCheckThemes.Run();
         ok &= SelfCheckHistory.Run();
+        ok &= SelfCheckSteps.Run();
         ok &= SelfCheckSessions.Run();
         ok &= SelfCheckCombatOverlay.Run();
         ok &= SelfCheckPvp.Run();
