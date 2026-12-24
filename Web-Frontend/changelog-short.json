@@ -1436,5 +1436,13 @@
   "new look for the main window, the dashboard, the gear calculator, the profile, the statistics, Kina and Abyss Points and best fights, and the checklist with all characters in one table": {
     "en": "New look: main window, dashboard, profile, gear calculator, statistics, Kina, best fights, checklist",
     "de": "Neuer Look: Hauptfenster, Dashboard, Profil, Gear-Rechner, Statistik, Kinah, Bestleistungen, Checkliste"
+  },
+  "Dashboard: when the last boss fight gets lower its empty space goes first, the picture keeps its height until none is left": {
+    "en": "Dashboard: the picture of the last boss fight keeps its height",
+    "de": "Dashboard: Das Bild beim letzten Bosskampf behält seine Höhe"
+  },
+  "An update or a restart in the middle of an instance keeps the names, the combat power and the summons of the players around, also while the damage list is still empty": {
+    "en": "An update in the middle of an instance no longer loses the names",
+    "de": "Ein Update mitten in der Instanz verliert die Namen nicht mehr"
   }
 }

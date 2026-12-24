@@ -1,5 +1,25 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-24",
+  "items": [
+   {
+    "text": "Dashboard: when the last boss fight gets lower its empty space goes first, the picture keeps its height until none is left",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "An update or a restart in the middle of an instance keeps the names, the combat power and the summons of the players around, also while the damage list is still empty",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
+   }
+  ]
+ },
+ {
   "version": "2.14.2",
   "date": "2026-12-24",
   "items": [
