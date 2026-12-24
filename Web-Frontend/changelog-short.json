@@ -1405,12 +1405,16 @@
     "en": "Statistics: names in every language, a colour per character",
     "de": "Statistik: Namen in jeder Sprache, eigene Farbe je Charakter"
   },
-  "Kinah and Abyss Points in the new look: the period at the top of the page, totals and events beside each other, class and faction in the chosen language, a purchase names its items": {
-    "en": "Kinah and Abyss Points in the new look",
-    "de": "Kinah und Abyss-Punkte im neuen Look"
-  },
   "Black Cloud shop: what you have of each pet stands on its card (level, species and progress; a pet you lack as level 0 with its souls out of 5; the top level in green) instead of in a list beside the shop": {
     "en": "Black Cloud shop: your progress stands on every pet card",
     "de": "Schwarzwolke-Shop: dein Fortschritt steht auf jeder Pet-Karte"
+  },
+  "Kina and Abyss Points in the new look: what you have stands at the top, below it the course of your balances and bars for what brought Kina and Abyss Points and what they went on; a click on a balance or a bar shows only what belongs to it": {
+    "en": "Kina and Abyss Points in the new look",
+    "de": "Kinah und Abysspunkte im neuen Look"
+  },
+  "Kina and Abyss Points know more sources by name: Growth Support, duty missions and commands, daily and weekly supply requests, season missions, the Abyss Corridor and shops with a purchase limit; entries already stored get their names where a recording of them is still on the PC": {
+    "en": "Kina and Abyss Points: duties, supply requests and Growth Support by name",
+    "de": "Kinah und Abysspunkte: Pflichten, Versorgungsgesuche und Wachstumsunterstützung mit Namen"
   }
 }
