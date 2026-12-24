@@ -46,6 +46,15 @@ public static class SelfCheckMaps
         // the pet monsters of an instance: its spawn tables (one per difficulty) give the points, a place of two difficulties once
         bool points = horn is not null && Aion2Maps.PointsOf(horn, Aion2Pets.AllPetIds.ToHashSet()).Count > 0;
         Console.WriteLine($"  -> pet spawn points in the Horn Den: {points}");
-        return open && abyss && zones && mapped && points;
+
+        // the list over the Black Cloud shop: a missing pet and one below the top level stay, one at the top level is left out, and with only such pets on offer nothing is left to show
+        var offers = new[] { new Aion2ShopPet(1128, 0, 90000), new Aion2ShopPet(1118, 0, 70000), new Aion2ShopPet(1041, 0, 70000) };
+        var owned = new[] { new Aion2PetState(1128, Aion2Pets.TopLevel, 0), new Aion2PetState(1118, Aion2Pets.TopLevel - 1, 17) };
+        var shop = Ui.PetMapController.ShopRowsOf(offers, owned);
+        string language = Ui.LocalizationManager.Instance.Language;
+        bool shopList = shop.Select(r => r.Item2).SequenceEqual(new[] { Aion2Pets.PetName(1041, language), Aion2Pets.PetName(1118, language) })
+            && Ui.PetMapController.ShopRowsOf(offers[..1], owned).Count == 0;
+        Console.WriteLine($"  -> shop pets: the missing one first, then the one below the top level, the finished one left out, nothing when all are finished: {shopList}");
+        return open && abyss && zones && mapped && points && shopList;
     }
 }

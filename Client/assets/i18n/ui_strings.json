@@ -16418,16 +16418,16 @@
     "zh-TW": "在黑雲商店中顯示缺少的寵物"
   },
   "Settings.PetMap.ShopPets.Tip": {
-    "en": "While the Black Cloud shop is open, a list names the pets it offers and what you have of each, the missing ones first. It shows whichever pets you picked for the map and even with the pet map switched off.",
-    "de": "Solange der Shop der Handelsgilde Schwarzwolke offen ist, nennt eine Liste die angebotenen Pets und was du davon hast, die fehlenden zuerst. Sie erscheint unabhängig davon, welche Pets du für die Karte gewählt hast, und auch bei ausgeschalteter Pet-Karte.",
-    "fr": "Tant que la boutique est ouverte, une liste nomme les familiers proposés et ce que vous en avez, les manquants d'abord. Elle s'affiche quels que soient les familiers choisis pour la carte, même carte désactivée.",
-    "es": "Mientras la tienda está abierta, una lista nombra las mascotas que ofrece y lo que tienes de cada una, las que faltan primero. Se muestra sea cual sea la selección del mapa, incluso con el mapa desactivado.",
-    "ru": "Пока магазин открыт, список показывает предлагаемых питомцев и что у вас есть, недостающие первыми. Он виден независимо от выбранных для карты питомцев и даже при выключенной карте.",
-    "pt": "Enquanto a loja está aberta, uma lista mostra os pets oferecidos e o que tens de cada, os em falta primeiro. Aparece quaisquer que sejam os pets escolhidos para o mapa, mesmo com o mapa desligado.",
-    "ja": "商店を開いている間、販売中のペットと所持状況を一覧で表示します（未所持が先頭）。マップ用に選んだペットに関係なく、ペットマップがオフでも表示されます。",
-    "ko": "상점이 열려 있는 동안 판매 중인 펫과 보유 현황을 목록으로 표시합니다(없는 펫이 먼저). 지도용으로 고른 펫과 관계없이, 펫 지도가 꺼져 있어도 표시됩니다.",
-    "zh": "商店打开期间，列表会显示其出售的宠物及你的拥有情况，缺少的排在前面。无论地图选择了哪些宠物，即使宠物地图已关闭也会显示。",
-    "zh-TW": "商店開啟期間，清單會顯示其販售的寵物及你的擁有情況，缺少的排在前面。無論地圖選擇了哪些寵物，即使寵物地圖已關閉也會顯示。"
+    "en": "While the Black Cloud shop is open, a list names the pets it offers and what you have of each, the missing ones first. Pets at level 3 are left out; if every offered pet is at level 3, the list stays away. It shows whichever pets you picked for the map and even with the pet map switched off.",
+    "de": "Solange der Shop der Handelsgilde Schwarzwolke offen ist, nennt eine Liste die angebotenen Pets und was du davon hast, die fehlenden zuerst. Pets auf Stufe 3 fehlen darin; sind alle angebotenen auf Stufe 3, bleibt die Liste weg. Sie erscheint unabhängig davon, welche Pets du für die Karte gewählt hast, und auch bei ausgeschalteter Pet-Karte.",
+    "fr": "Tant que la boutique est ouverte, une liste nomme les familiers proposés et ce que vous en avez, les manquants d'abord. Les familiers de niveau 3 n'y figurent pas ; si tous ceux proposés sont au niveau 3, la liste n'apparaît pas. Elle s'affiche quels que soient les familiers choisis pour la carte, même carte désactivée.",
+    "es": "Mientras la tienda está abierta, una lista nombra las mascotas que ofrece y lo que tienes de cada una, las que faltan primero. Las de nivel 3 no aparecen; si todas las ofrecidas son de nivel 3, la lista no se muestra. Se muestra sea cual sea la selección del mapa, incluso con el mapa desactivado.",
+    "ru": "Пока магазин открыт, список показывает предлагаемых питомцев и что у вас есть, недостающие первыми. Питомцы 3-го уровня не указываются; если все предлагаемые уже 3-го уровня, список не появляется. Он виден независимо от выбранных для карты питомцев и даже при выключенной карте.",
+    "pt": "Enquanto a loja está aberta, uma lista mostra os pets oferecidos e o que tens de cada, os em falta primeiro. Os de nível 3 ficam de fora; se todos os oferecidos forem de nível 3, a lista não aparece. Aparece quaisquer que sejam os pets escolhidos para o mapa, mesmo com o mapa desligado.",
+    "ja": "商店を開いている間、販売中のペットと所持状況を一覧で表示します（未所持が先頭）。レベル3のペットは表示されず、販売中のペットがすべてレベル3なら一覧は出ません。マップ用に選んだペットに関係なく、ペットマップがオフでも表示されます。",
+    "ko": "상점이 열려 있는 동안 판매 중인 펫과 보유 현황을 목록으로 표시합니다(없는 펫이 먼저). 레벨 3 펫은 제외되며, 판매 중인 펫이 모두 레벨 3이면 목록이 나타나지 않습니다. 지도용으로 고른 펫과 관계없이, 펫 지도가 꺼져 있어도 표시됩니다.",
+    "zh": "商店打开期间，列表会显示其出售的宠物及你的拥有情况，缺少的排在前面。3级宠物不会列出；若出售的宠物均已3级，列表不会显示。无论地图选择了哪些宠物，即使宠物地图已关闭也会显示。",
+    "zh-TW": "商店開啟期間，清單會顯示其販售的寵物及你的擁有情況，缺少的排在前面。3級寵物不會列出；若販售的寵物均已3級，清單不會顯示。無論地圖選擇了哪些寵物，即使寵物地圖已關閉也會顯示。"
   },
   "Hub.Sessions.Tip": {
     "en": "Sessions and combat analyzer",

@@ -711,17 +711,17 @@ public sealed class PetMapController : IDisposable
         foreach (var offer in offers)
         {
             owned.TryGetValue(offer.PetId, out var state);
+            if (state is { Level: >= Aion2Pets.TopLevel })
+            {
+                continue; // nothing left to buy it for; with every offered pet at the top level the list does not come at all
+            }
+
             string status;
             Color color;
             if (state is null)
             {
                 status = loc["PetShop.Missing"];
                 color = Color.FromRgb(0xFF, 0x5A, 0x4F);
-            }
-            else if (state.Level >= Aion2Pets.TopLevel)
-            {
-                status = string.Format(loc["PetFarm.Max"], state.Level);
-                color = Color.FromRgb(0x4C, 0xC8, 0x78);
             }
             else
             {
