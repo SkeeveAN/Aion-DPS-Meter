@@ -9,6 +9,76 @@
      "Client"
     ],
     "date": "2026-12-24"
+   },
+   {
+    "text": "New look of the main window and the dashboard: flat header with the dashboards in it, narrow menu with the Widget button, cards without frames, big numbers",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "Gear calculator: worth of every stat from the guide's Must and Prio, goal and progress per piece, order of the best swaps, limits and reset cost from the guide and the game data",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "Gear calculator: new look, a plan page with the best swaps in their order, what the piece has and what it lacks with the importance of every line, hints on resets, free Philosopher's Stones and the guide's limits",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "Gear calculator: columns wide enough for the names of all stats",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "A quick switch to another character and back no longer writes the gear and skills of the one into the saved file of the other",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "Gear: the skill a Philosopher's Stone gave is read, a skill line that becomes another skill shows at once, and crafted pieces with a mark before the crafter's name are read whole (a second earring stayed empty)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "Gear calculator: the plan says how many Sync Stones a change takes on average, two of the same piece are told apart by their enchant level, two stats and the class have their names, a long plan fits the window",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "Gear calculator: accuracy, critical hit and the attribute precision carry a hint once the character has reached the limit known today, the order and the importance stay as they are",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "Gear calculator: the soul binding is one list again in the guide's order, it starts with as many lines as the piece has places, and when all of them say \"have\" the piece is finished",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "Website footer: the About link sits on the left next to the terms of service, and the left links wrap in narrower windows",
+    "areas": [
+     "Website"
+    ],
+    "date": "2026-12-24"
    }
   ]
  },

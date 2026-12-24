@@ -1324,5 +1324,41 @@
   "Kinah page: the event list has pages of 25 rows and reaches every event of the period, column headings line up with their columns": {
     "en": "Kinah page: event list with pages, every event of the period can be reached",
     "de": "Kinah-Seite: Ereignisliste mit Seiten, jedes Ereignis des Zeitraums ist erreichbar"
+  },
+  "New look of the main window and the dashboard: flat header with the dashboards in it, narrow menu with the Widget button, cards without frames, big numbers": {
+    "en": "New look of the main window and the dashboard",
+    "de": "Neues Aussehen von Hauptfenster und Dashboard"
+  },
+  "Gear calculator: worth of every stat from the guide's Must and Prio, goal and progress per piece, order of the best swaps, limits and reset cost from the guide and the game data": {
+    "en": "Gear calculator: worth of every stat, goal and progress per piece",
+    "de": "Gear-Rechner: Wert jeder Eigenschaft, Ziel und Fortschritt je Teil"
+  },
+  "Gear calculator: new look, a plan page with the best swaps in their order, what the piece has and what it lacks with the importance of every line, hints on resets, free Philosopher's Stones and the guide's limits": {
+    "en": "Gear calculator: new look and a plan page with the best swaps in order",
+    "de": "Gear-Rechner: neues Aussehen und Plan-Seite mit den besten Wechseln der Reihe nach"
+  },
+  "Gear calculator: columns wide enough for the names of all stats": {
+    "en": "Gear calculator: columns fit the names of all stats",
+    "de": "Gear-Rechner: Spalten passen für die Namen aller Eigenschaften"
+  },
+  "A quick switch to another character and back no longer writes the gear and skills of the one into the saved file of the other": {
+    "en": "Quick character switches no longer mix up saved gear and skills",
+    "de": "Schneller Charakterwechsel vertauscht Ausrüstung und Skills nicht mehr"
+  },
+  "Gear: the skill a Philosopher's Stone gave is read, a skill line that becomes another skill shows at once, and crafted pieces with a mark before the crafter's name are read whole (a second earring stayed empty)": {
+    "en": "Gear: Philosopher's Stone skills and all crafted pieces are read",
+    "de": "Ausrüstung: Skills vom Stein der Weisen und alle hergestellten Teile werden gelesen"
+  },
+  "Gear calculator: the plan says how many Sync Stones a change takes on average, two of the same piece are told apart by their enchant level, two stats and the class have their names, a long plan fits the window": {
+    "en": "Gear calculator: the plan shows the average Sync Stone cost of a change",
+    "de": "Gear-Rechner: Der Plan zeigt, was eine Änderung im Schnitt an Konsonanzsteinen kostet"
+  },
+  "Gear calculator: accuracy, critical hit and the attribute precision carry a hint once the character has reached the limit known today, the order and the importance stay as they are": {
+    "en": "Gear calculator: hint when accuracy or critical hit has reached its known limit",
+    "de": "Gear-Rechner: Hinweis, wenn Präzision oder Kritischer Treffer die Grenze erreicht"
+  },
+  "Gear calculator: the soul binding is one list again in the guide's order, it starts with as many lines as the piece has places, and when all of them say \"have\" the piece is finished": {
+    "en": "Gear calculator: soul binding as one list in the guide's order",
+    "de": "Gear-Rechner: Seelenbindung als eine Liste in der Reihenfolge des Guides"
   }
 }
