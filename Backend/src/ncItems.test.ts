@@ -62,7 +62,8 @@ test("the item level bonus is the enchant, the stones by rarity, a god stone and
   assert.equal(levelBonusOf(10, 0, ["Legend", "Common", "Common", "Common"], ["Rare"]), 19, "the shield");
   assert.equal(levelBonusOf(10, 0, ["Rare", "Rare", "Rare", "Common"], []), 17, "the helm");
   assert.equal(levelBonusOf(9, 0, [], []), 9, "a belt has no stones");
-  assert.equal(levelBonusOf(10, 0, ["Unique"], []), null, "a rarity whose worth is not known shows no bonus");
+  assert.equal(levelBonusOf(20, 0, ["Legend", "Legend", "Unique", "Unique", "Unique"], ["Rare"]), 41, "Aahz' Ancient Spirit Guard");
+  assert.equal(levelBonusOf(10, 0, ["Epic"], []), null, "a rarity whose worth is not known shows no bonus");
   assert.equal(levelBonusOf(10, 0, [], ["Legend"]), null);
 });
 

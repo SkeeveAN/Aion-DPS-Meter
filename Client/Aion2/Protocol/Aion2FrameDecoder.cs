@@ -3584,8 +3584,8 @@ public sealed class Aion2FrameDecoder
     /// 2026-10-09, and against ~180 pieces of ten other players). <paramref name="sizePos"/> is the entry's size byte
     /// (the first non-zero byte after the enchant level, 14 bytes behind it). From there: size (u32), then up to two
     /// flag bytes (0xcc/0xce/0x20 or a zero), the slot index, the stone slot count (u8), that many 7 byte stone
-    /// records (a 4 byte constant of the item, stat id u16, tier u8: 1 white, 2 green, 3 blue; stat 0 / tier 0 = empty
-    /// slot), the owner block of 10 bytes (soul-binding character id u32, 00 00, server id u16, bound flag, 03), 13
+    /// records (the item id of the mana stone that was used u32, stat id u16, step u8: which of its three grades came out, see
+    /// <see cref="Aion2ItemCatalog.StoneGrade"/>; stat 0 / step 0 = empty slot), the owner block of 10 bytes (soul-binding character id u32, 00 00, server id u16, bound flag, 03), 13
     /// zero bytes and the rolled stats (count u8, then stat id u16 + value u32 each; MP 96, MP regen 23, attack 24 and
     /// evasion 24 of the earring matched the tooltip exactly). The first 4 of those 13 bytes are the godstone item id
     /// (19950016 = "Aulvicars Zauber" on the weapon). Behind the stat lists come the skill bonuses ("Abwärtsschlag St. +1"):
@@ -3622,10 +3622,11 @@ public sealed class Aion2FrameDecoder
                 continue;
             }
 
+            int stone = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[first..]));
             var list = new List<Aion2Stone>(count);
             for (int i = 0; i < count; i++)
             {
-                list.Add(new Aion2Stone(frame[first + i * 7 + 4] | frame[first + i * 7 + 5] << 8, frame[first + i * 7 + 6]));
+                list.Add(new Aion2Stone(frame[first + i * 7 + 4] | frame[first + i * 7 + 5] << 8, Aion2ItemCatalog.StoneGrade(stone, frame[first + i * 7 + 6])));
             }
 
             // The 13 bytes behind the owner block start with the id of the godstone set into the piece (u32, 0 = none).

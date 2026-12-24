@@ -46,7 +46,7 @@ export const profileSchema = z.object({
         slot: z.number().int().min(0).max(255),
         itemId: z.number().int().min(1).max(2_000_000_000),
         enchant: z.number().int().min(0).max(30).default(0),
-        // The mana stone slots of the piece: the stat the stone gives (0 = empty slot) and its tier (1 white, 2 green, 3 blue).
+        // The mana stone slots of the piece: the stat the stone gives (0 = empty slot) and its grade (1 white, 2 green, 3 blue, 4 gold).
         // The amount a stone adds is not part of the game's data frame. Optional: older clients send neither field.
         stones: z.array(z.object({ stat: z.number().int().min(0).max(100_000), tier: z.number().int().min(0).max(9) })).max(8).optional(),
         // Stats rolled on the piece itself (stat id and value in the game's units; percent stats in hundredths).

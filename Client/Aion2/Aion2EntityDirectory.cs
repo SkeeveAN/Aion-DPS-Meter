@@ -10,8 +10,8 @@ namespace AionDPS.Aion2;
 /// <paramref name="BaseStatCount"/>: how many of the <paramref name="Stats"/> are the rolled lines (the ones behind are the purple extra line of the Philosopher's Stone), -1 = not known.</summary>
 public sealed record Aion2EquippedItem(int SlotIndex, int ItemId, int Enchant = 0, IReadOnlyList<Aion2Stone>? Stones = null, IReadOnlyList<Aion2RolledStat>? Stats = null, int GodstoneId = 0, IReadOnlyList<Aion2SkillBonus>? SkillBonuses = null, Aion2ArcanaDetails? Arcana = null, long Uid = 0, int BaseStatCount = -1, int ItemLevel = 0);
 
-/// <summary>A mana stone slot of an item: the stat the stone gives (the game's stat id, 0 = empty slot) and its tier
-/// (1 white, 2 green, 3 blue; the amount the stone adds is not in the frame).</summary>
+/// <summary>A mana stone slot of an item: the stat the stone gives (the game's stat id, 0 = empty slot) and its grade
+/// (1 white, 2 green, 3 blue, 4 gold; the amount the stone adds is not in the frame).</summary>
 public sealed record Aion2Stone(int StatId, int Tier);
 
 /// <summary>What an arcana piece carries besides its level (login list; read for the screen only, never uploaded): the experience

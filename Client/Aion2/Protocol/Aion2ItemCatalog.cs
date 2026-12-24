@@ -53,4 +53,22 @@ public static class Aion2ItemCatalog
     }
 
     public static Aion2ItemInfo? Find(int itemId) => Load().GetValueOrDefault(itemId);
+
+    private static IReadOnlyDictionary<int, int>? _stones;
+
+    /// <summary>The grade of a stone in a piece (1 white, 2 green, 3 blue, 4 gold, 0 = empty place). The game sends which stone was used and which of its three
+    /// steps came out: the small stones begin at white, the ones of level 40 at green. A stone the table lacks is newer than it and begins at green too.</summary>
+    public static int StoneGrade(int stoneItemId, int step) => step <= 0 ? 0 : step - 1 + (_stones ??= LoadStones()).GetValueOrDefault(stoneItemId, 2);
+
+    private static IReadOnlyDictionary<int, int> LoadStones()
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<Dictionary<int, int>>(File.ReadAllText(AssetStore.Path("aion2", "items", "stone_grades.json"))) ?? new();
+        }
+        catch (Exception ex) when (ex is IOException or JsonException)
+        {
+            return new Dictionary<int, int>();
+        }
+    }
 }

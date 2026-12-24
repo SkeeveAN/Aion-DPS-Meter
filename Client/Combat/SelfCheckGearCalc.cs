@@ -91,11 +91,15 @@ public static class SelfCheckGearCalc
         string guardLines = string.Join(" ", guard?.Stats?.Select(s => s.StatId + ":" + s.Value) ?? Array.Empty<string>());
         bool newSet = guard is { ItemId: 115020011, Enchant: 20 } && guardLines == "282:1000 1:23 32:761 146:761 5:24" && worn.LocalEquipment.Count == 10;
         Console.WriteLine($"  -> a piece of the newest set takes its slot with its five lines: {newSet}");
+        // the tooltip of that evening: two blue stones, three golden ones, item level 110 (+41) = 20 plus steps, 3 for the god stone, 3 per blue and 4 per golden stone
+        string guardStones = string.Join(" ", guard?.Stones?.Select(s => s.StatId + "/" + s.Tier) ?? Array.Empty<string>());
+        bool stones = guardStones == "102/3 589/3 133/4 104/4 128/4" && guard!.Enchant + 3 + guard.Stones!.Sum(s => s.Tier) == 41;
+        Console.WriteLine($"  -> its stones have the colours of the tooltip (3 blue, 4 gold): {stones}{(stones ? "" : $" ({guardStones})")}");
 
         bool live = LiveChanges(data);
         bool plan = Plan(data) && Limits(data);
 
-        ok &= named && live && chances && bestGloves && chain && tiers && rolls && rated && wisdom && read && replaced && lineRead && lineApplied && swapped && newSet && listedAll && plan;
+        ok &= named && live && chances && bestGloves && chain && tiers && rolls && rated && wisdom && read && replaced && lineRead && lineApplied && swapped && newSet && stones && listedAll && plan;
         Console.WriteLine($"  -> {(ok ? "OK" : "FAILED")}");
         return ok;
     }
@@ -135,7 +139,7 @@ public static class SelfCheckGearCalc
                 + "000000044161687A00000000000000001200000000000000000000000000900000000B04C47ACD1F680002C47ACD1FC10001C47ACD1F680003C47ACD1F740002353B030000001805010300000000000000000000000000043E012F000000850031000000C100D6000000"
                 + "800024000000043E0100000000850000000000C10000000000800000000000016023B30001016023B30000000000003F03",
                 new Aion2EquippedItem(11, 310230121, 18, Stats: new[] { new Aion2RolledStat(318, 47), new Aion2RolledStat(133, 49), new Aion2RolledStat(193, 214), new Aion2RolledStat(128, 36) }, SkillBonuses: new[] { new Aion2SkillBonus(11710000, 1) },
-                    Stones: new[] { new Aion2Stone(104, 2), new Aion2Stone(193, 1), new Aion2Stone(104, 3), new Aion2Stone(116, 2) }, Uid: 0x00004E00000E6E85L)), 11));
+                    Stones: new[] { new Aion2Stone(104, 3), new Aion2Stone(193, 2), new Aion2Stone(104, 4), new Aion2Stone(116, 3) }, Uid: 0x00004E00000E6E85L)), 11));
 
         // 2026-12-21 19:26:45, the Philosopher's Stone gave a skill on a shield: it stands in a list of its own behind the extra stats
         Aion2EntityDirectory shield = After("1B560201014D97060000AA010051BC7D120100000000000000124D00000000000000000000000000000000000000000000000000000000062000000000400000000000000000000000000000000000000000000000000000000000353B0300000018050103000000000000"

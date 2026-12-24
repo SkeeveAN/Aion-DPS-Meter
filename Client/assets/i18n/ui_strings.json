@@ -20811,6 +20811,18 @@
     "ja": "この装備はまだ読み取られていません。装備するか、プログラムを起動したままログインしてください。",
     "ko": "프로그램이 이 장비를 아직 읽지 못했습니다. 장착하거나 프로그램을 켠 채로 한 번 로그인하세요."
   },
+  "GearCalc.NotRead.New": {
+    "en": "If this stays here after you put it on, the piece is new in the game and the program does not know it yet.",
+    "de": "Bleibt das nach dem Anlegen so, ist das Stück neu im Spiel und das Tool kennt es noch nicht.",
+    "fr": "Si rien ne change une fois la pièce équipée, elle est nouvelle dans le jeu et le programme ne la connaît pas encore.",
+    "es": "Si sigue igual después de equiparla, la pieza es nueva en el juego y el programa aún no la conoce.",
+    "ru": "Если после надевания ничего не изменилось, эта вещь новая в игре и программа её ещё не знает.",
+    "zh": "如果穿上后仍然如此，说明这件装备是游戏新增的，程序还不认识它。",
+    "zh-TW": "如果穿上後仍然如此，表示這件裝備是遊戲新增的，程式還不認識它。",
+    "pt": "Se continuar assim depois de equipá-la, a peça é nova no jogo e o programa ainda não a conhece.",
+    "ja": "装備しても変わらない場合は、ゲームに追加されたばかりの装備で、プログラムがまだ対応していません。",
+    "ko": "장착한 뒤에도 그대로라면 게임에 새로 추가된 장비라서 프로그램이 아직 알지 못하는 것입니다."
+  },
   "GearCalc.YourPiece": {
     "en": "Your piece",
     "de": "Dein Stück",
@@ -21578,18 +21590,6 @@
     "pt": "sem pedras",
     "ja": "石なし",
     "ko": "석 없음"
-  },
-  "GearCalc.Stones.Tier": {
-    "en": "Tier {0}",
-    "de": "Stufe {0}",
-    "fr": "Palier {0}",
-    "es": "Grado {0}",
-    "ru": "Ступень {0}",
-    "zh": "{0} 阶",
-    "zh-TW": "{0} 階",
-    "pt": "Grau {0}",
-    "ja": "ティア{0}",
-    "ko": "{0}단계"
   },
   "GearCalc.Plan.Now": {
     "en": "Where you stand, all pieces",

@@ -57,8 +57,8 @@ const strOrNull = (v: unknown): string | null => {
   return s === "" ? null : s;
 };
 
-/** What the game adds to the item level (the "(+n)" behind it), measured on 15 pieces: the enchant, each mana stone by rarity (white 1, green 2, blue 3), a god stone 3, every step over +15 five. */
-const STONE_POINTS: Record<string, number> = { Common: 1, Rare: 2, Legend: 3 };
+/** What the game adds to the item level (the "(+n)" behind it), measured on 15 pieces: the enchant, each mana stone by rarity (white 1, green 2, blue 3, gold 4: 11 pieces of 2026-12-24), a god stone 3, every step over +15 five. */
+const STONE_POINTS: Record<string, number> = { Common: 1, Rare: 2, Legend: 3, Unique: 4 };
 const GODSTONE_POINTS: Record<string, number> = { Rare: 3 };
 const EXCEED_POINTS = 5;
 

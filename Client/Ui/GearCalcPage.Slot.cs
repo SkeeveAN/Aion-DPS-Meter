@@ -68,7 +68,7 @@ public sealed partial class GearCalcPage
         else
         {
             var empty = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(12), Background = Solid(Tone("Brush.Inset")), Child = HubLook.Icon("dots", 26, "Brush.IconDim", 2.2), VerticalAlignment = VerticalAlignment.Center };
-            own = Side(Loc("GearCalc.YourPiece"), gold, empty, Loc("GearCalc.NotRead.Title"), Loc("GearCalc.NotRead.Text"), true);
+            own = Side(Loc("GearCalc.YourPiece"), gold, empty, Loc("GearCalc.NotRead.Title"), Loc("GearCalc.NotRead.Text") + " " + Loc("GearCalc.NotRead.New"), true);
         }
 
         int rise = s.Best is null || s.Piece is null || s.Level == 0 ? 0 : s.Best.Level - s.Level;
@@ -723,7 +723,7 @@ public sealed partial class GearCalcPage
         {
             Grid gem = Gem(stone, 13);
             gem.Margin = new Thickness(0, 0, 15, 2);
-            gem.ToolTip = string.Format(Loc("GearCalc.Stones.Tier"), stone.Tier);
+            gem.ToolTip = Loc("Profile.Grade." + stone.Tier);
             row.Children.Add(gem);
         }
 
@@ -738,7 +738,7 @@ public sealed partial class GearCalcPage
         return HubLook.Card(card, new Thickness(16, 11, 16, 11));
     }
 
-    /// <summary>A stone: a gem in the colour of its tier (white, green and blue so far) and the stat it gives. An empty place is only the outline of one.</summary>
+    /// <summary>A stone: a gem in the colour of its grade (white, green, blue, gold) and the stat it gives. An empty place is only the outline of one.</summary>
     internal static Grid Gem(Aion2Stone stone, double size)
     {
         bool empty = stone.StatId <= 0;
