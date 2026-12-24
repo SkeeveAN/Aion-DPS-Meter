@@ -541,10 +541,7 @@ public abstract class MovableOverlay : Window
 
     private byte? _baseAlpha;
 
-    /// <summary>A least opacity (0 to 1) the overlay keeps while set, whatever its own setting says (the pet list over the shop, where it sits on the game's own window text).</summary>
-    public double? OpacityFloor { get; set; }
-
-    /// <summary>The overlay's own opacity (0 to 1, set per overlay in its module; the key is its title) replaces the alpha of the body's dark background; <see cref="OpacityFloor"/> raises it.</summary>
+    /// <summary>The overlay's own opacity (0 to 1, set per overlay in its module; the key is its title) replaces the alpha of the body's dark background.</summary>
     public void ApplyStoredOpacity()
     {
         ApplyFontColor(MeterSettings.Load());
@@ -566,11 +563,6 @@ public abstract class MovableOverlay : Window
 
         _baseAlpha ??= bg.Color.A;
         double alpha = OverlayDesigner.TryGetBackground(MeterSettings.Load(), Title, out double v) ? Math.Clamp(v, 0, 1) : _baseAlpha.Value / 255.0;
-        if (OpacityFloor is { } floor)
-        {
-            alpha = Math.Max(alpha, floor);
-        }
-
         Color baseColor = bg.Color;
         if (MeterSettings.Load().OverlayBackColors.TryGetValue(Title, out string? hex) && TryColor(hex, out Color chosen))
         {

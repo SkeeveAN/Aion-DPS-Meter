@@ -8,8 +8,8 @@ namespace AionDPS.Aion2.Protocol;
 /// <summary>One pet of the local player as the login frame lists it: its level (1 to 3) and, below the top level, the progress towards the next.</summary>
 public sealed record Aion2PetState(int PetId, int Level, int Progress);
 
-/// <summary>A pet the Black Cloud shop offers: on which tab (0 special, 1 pet), at what price (after the discount).</summary>
-public sealed record Aion2ShopPet(int PetId, int Tab, long Price);
+/// <summary>A pet the Black Cloud shop offers, with the place of its card on the tab (0 to 9: six in the upper row, four in the lower one).</summary>
+public sealed record Aion2ShopPet(int PetId, int Slot);
 
 /// <summary>
 /// The pets of the pet window and which monsters belong to them (assets/aion2/pets/pets.json, built by Tools/aion2-dat/build_pets.py
@@ -41,7 +41,7 @@ public static class Aion2Pets
             .Select(kv => (kv.Key, PetName(kv.Key, language) ?? $"#{kv.Key}"))
             .OrderBy(p => p.Item2, StringComparer.CurrentCultureIgnoreCase).ToList();
 
-    /// <summary>Whether the pet's monster has a spawn point on a map; pets without one cannot be chosen for the map (the shop list shows them).</summary>
+    /// <summary>Whether the pet's monster has a spawn point on a map; pets without one cannot be chosen for the map (the shop shows them).</summary>
     public static bool HasSpawn(int petId) => Data.PetsWithSpawns.Contains(petId);
 
     private sealed class Catalog

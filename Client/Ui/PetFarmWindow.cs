@@ -304,6 +304,17 @@ internal static class GameWindow
     /// <summary>Whether a mouse button (left, right, middle) is held.</summary>
     public static bool MouseButtonDown() => (GetAsyncKeyState(0x01) & 0x8000) != 0 || (GetAsyncKeyState(0x02) & 0x8000) != 0 || (GetAsyncKeyState(0x04) & 0x8000) != 0;
 
+    public static bool LeftButtonDown() => (GetAsyncKeyState(0x01) & 0x8000) != 0;
+
+    public static bool EscapeDown() => (GetAsyncKeyState(0x1B) & 0x8000) != 0;
+
+    /// <summary>Where the mouse is, in screen pixels; null when Windows does not say.</summary>
+    public static System.Drawing.Point? CursorPosition()
+    {
+        var info = new CursorInfo { Size = Marshal.SizeOf<CursorInfo>() };
+        return GetCursorInfo(ref info) ? new System.Drawing.Point(info.Position.X, info.Position.Y) : null;
+    }
+
     /// <summary>Whether any keyboard key is held (not the lock keys, not the mouse buttons). Asked only while the cursor shows, to tell a menu from the show-cursor key being held.</summary>
     public static bool AnyKeyDown()
     {

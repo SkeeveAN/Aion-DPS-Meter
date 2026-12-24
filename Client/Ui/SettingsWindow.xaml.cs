@@ -1944,7 +1944,7 @@ public partial class SettingsWindow : Window
 
     private bool IsMax(int petId) => _petLevels.TryGetValue(petId, out int level) && level >= Aion2Pets.TopLevel;
 
-    /// <summary>Counts the pets that are on: those at the top level do not count; pets without a monster on a map are always on (the shop list shows them).</summary>
+    /// <summary>Counts the pets that are on: those at the top level do not count; pets without a monster on a map are always on (the shop shows them).</summary>
     private (int On, int All) PetCounts(string? species)
     {
         var pets = (species is null ? Aion2Pets.Species.SelectMany(PetsOfSpecies) : PetsOfSpecies(species)).ToList();
@@ -2029,7 +2029,7 @@ public partial class SettingsWindow : Window
         foreach ((int petId, string petName) in pets)
         {
             bool max = IsMax(petId);
-            bool noMonster = !Aion2Pets.HasSpawn(petId); // only the shop list knows these pets: no switch
+            bool noMonster = !Aion2Pets.HasSpawn(petId); // only the shop has these pets: no switch
             var row = new Grid { Margin = new Thickness(0, 2, 18, 2), Opacity = max ? 0.45 : 1.0 };
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });

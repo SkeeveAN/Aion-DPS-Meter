@@ -4531,30 +4531,6 @@
     "ja": "未所持",
     "ko": "미보유"
   },
-  "PetShop.TabSpecial": {
-    "en": "Shop: Special",
-    "de": "Shop: Spezial",
-    "fr": "Boutique : Spécial",
-    "es": "Tienda: Especial",
-    "ru": "Магазин: Особое",
-    "zh": "商店：特殊",
-    "zh-TW": "商店：特殊",
-    "pt": "Loja: Especial",
-    "ja": "ショップ：スペシャル",
-    "ko": "상점: 스페셜"
-  },
-  "PetShop.TabPet": {
-    "en": "Shop: Pets",
-    "de": "Shop: Pet",
-    "fr": "Boutique : Familiers",
-    "es": "Tienda: Mascotas",
-    "ru": "Магазин: Питомцы",
-    "zh": "商店：宠物",
-    "zh-TW": "商店：寵物",
-    "pt": "Loja: Pets",
-    "ja": "ショップ：ペット",
-    "ko": "상점: 펫"
-  },
   "Main.Announcements.Tooltip": {
     "en": "AION 2 announcements (opens aiondps.com)",
     "de": "AION 2 Ankündigungen (öffnet aiondps.com)",
@@ -16431,28 +16407,28 @@
     "zh-TW": "遊戲繪製在地圖上的黃色道路。關閉後只顯示地面。"
   },
   "Settings.PetMap.ShopPets": {
-    "en": "Show missing pets in the Black Cloud shop",
-    "de": "Fehlende Pets im Shop der Handelsgilde Schwarzwolke anzeigen",
-    "fr": "Afficher les familiers manquants dans la boutique Nuage noir",
-    "es": "Mostrar las mascotas que faltan en la tienda Nube Negra",
-    "ru": "Показывать недостающих питомцев в магазине «Чёрное облако»",
-    "pt": "Mostrar os pets em falta na loja Nuvem Negra",
-    "ja": "ブラッククラウド商店で未所持のペットを表示する",
-    "ko": "블랙 클라우드 상점에서 없는 펫 표시",
-    "zh": "在黑云商店中显示缺少的宠物",
-    "zh-TW": "在黑雲商店中顯示缺少的寵物"
+    "en": "Show on the pets in the Black Cloud shop what you have of them",
+    "de": "Im Shop der Handelsgilde Schwarzwolke auf den Pets anzeigen, was du davon hast",
+    "fr": "Afficher sur les familiers de la boutique Nuage noir ce que vous en avez",
+    "es": "Mostrar en las mascotas de la tienda Nube Negra lo que tienes de ellas",
+    "ru": "Показывать на питомцах в магазине «Чёрное облако», что у вас есть",
+    "pt": "Mostrar nos pets da loja Nuvem Negra o que tens de cada um",
+    "ja": "ブラッククラウド商店のペットに所持状況を表示する",
+    "ko": "블랙 클라우드 상점의 펫에 보유 현황 표시",
+    "zh": "在黑云商店的宠物上显示你的拥有情况",
+    "zh-TW": "在黑雲商店的寵物上顯示你的擁有情況"
   },
   "Settings.PetMap.ShopPets.Tip": {
-    "en": "While the Black Cloud shop is open, a list names the pets it offers and what you have of each, the missing ones first. Pets at level 3 are left out; if every offered pet is at level 3, the list stays away. It shows whichever pets you picked for the map and even with the pet map switched off.",
-    "de": "Solange der Shop der Handelsgilde Schwarzwolke offen ist, nennt eine Liste die angebotenen Pets und was du davon hast, die fehlenden zuerst. Pets auf Stufe 3 fehlen darin; sind alle angebotenen auf Stufe 3, bleibt die Liste weg. Sie erscheint unabhängig davon, welche Pets du für die Karte gewählt hast, und auch bei ausgeschalteter Pet-Karte.",
-    "fr": "Tant que la boutique est ouverte, une liste nomme les familiers proposés et ce que vous en avez, les manquants d'abord. Les familiers de niveau 3 n'y figurent pas ; si tous ceux proposés sont au niveau 3, la liste n'apparaît pas. Elle s'affiche quels que soient les familiers choisis pour la carte, même carte désactivée.",
-    "es": "Mientras la tienda está abierta, una lista nombra las mascotas que ofrece y lo que tienes de cada una, las que faltan primero. Las de nivel 3 no aparecen; si todas las ofrecidas son de nivel 3, la lista no se muestra. Se muestra sea cual sea la selección del mapa, incluso con el mapa desactivado.",
-    "ru": "Пока магазин открыт, список показывает предлагаемых питомцев и что у вас есть, недостающие первыми. Питомцы 3-го уровня не указываются; если все предлагаемые уже 3-го уровня, список не появляется. Он виден независимо от выбранных для карты питомцев и даже при выключенной карте.",
-    "pt": "Enquanto a loja está aberta, uma lista mostra os pets oferecidos e o que tens de cada, os em falta primeiro. Os de nível 3 ficam de fora; se todos os oferecidos forem de nível 3, a lista não aparece. Aparece quaisquer que sejam os pets escolhidos para o mapa, mesmo com o mapa desligado.",
-    "ja": "商店を開いている間、販売中のペットと所持状況を一覧で表示します（未所持が先頭）。レベル3のペットは表示されず、販売中のペットがすべてレベル3なら一覧は出ません。マップ用に選んだペットに関係なく、ペットマップがオフでも表示されます。",
-    "ko": "상점이 열려 있는 동안 판매 중인 펫과 보유 현황을 목록으로 표시합니다(없는 펫이 먼저). 레벨 3 펫은 제외되며, 판매 중인 펫이 모두 레벨 3이면 목록이 나타나지 않습니다. 지도용으로 고른 펫과 관계없이, 펫 지도가 꺼져 있어도 표시됩니다.",
-    "zh": "商店打开期间，列表会显示其出售的宠物及你的拥有情况，缺少的排在前面。3级宠物不会列出；若出售的宠物均已3级，列表不会显示。无论地图选择了哪些宠物，即使宠物地图已关闭也会显示。",
-    "zh-TW": "商店開啟期間，清單會顯示其販售的寵物及你的擁有情況，缺少的排在前面。3級寵物不會列出；若販售的寵物均已3級，清單不會顯示。無論地圖選擇了哪些寵物，即使寵物地圖已關閉也會顯示。"
+    "en": "While the Black Cloud shop is open, every pet card says what you have of that pet: level and progress, \"not owned\" in red, the top level in green. It works whichever pets you picked for the map and even with the pet map switched off.",
+    "de": "Solange der Shop der Handelsgilde Schwarzwolke offen ist, steht auf jeder Pet-Karte, was du von dem Pet hast: Stufe und Fortschritt, „fehlt noch“ in Rot, die höchste Stufe in Grün. Das gilt unabhängig davon, welche Pets du für die Karte gewählt hast, und auch bei ausgeschalteter Pet-Karte.",
+    "fr": "Tant que la boutique est ouverte, chaque carte de familier indique ce que vous en avez : niveau et progression, « manquant » en rouge, le niveau maximal en vert. Cela vaut quels que soient les familiers choisis pour la carte, même carte désactivée.",
+    "es": "Mientras la tienda está abierta, cada tarjeta de mascota indica lo que tienes de ella: nivel y progreso, «te falta» en rojo, el nivel máximo en verde. Funciona sea cual sea la selección del mapa, incluso con el mapa desactivado.",
+    "ru": "Пока магазин открыт, на карточке каждого питомца указано, что у вас есть: уровень и прогресс, «нет» красным, максимальный уровень зелёным. Это не зависит от выбранных для карты питомцев и работает даже при выключенной карте.",
+    "pt": "Enquanto a loja está aberta, cada cartão de pet indica o que tens dele: nível e progresso, \"falta\" a vermelho, o nível máximo a verde. Funciona quaisquer que sejam os pets escolhidos para o mapa, mesmo com o mapa desligado.",
+    "ja": "商店を開いている間、各ペットのカードに所持状況を表示します。レベルと進行度、未所持は赤、最大レベルは緑です。マップ用に選んだペットに関係なく、ペットマップがオフでも表示されます。",
+    "ko": "상점이 열려 있는 동안 각 펫 카드에 보유 현황을 표시합니다. 레벨과 진행도, 미보유는 빨간색, 최대 레벨은 초록색입니다. 지도용으로 고른 펫과 관계없이, 펫 지도가 꺼져 있어도 표시됩니다.",
+    "zh": "商店打开期间，每张宠物卡片上会显示你的拥有情况：等级和进度，未拥有为红色，满级为绿色。无论地图选择了哪些宠物，即使宠物地图已关闭也会显示。",
+    "zh-TW": "商店開啟期間，每張寵物卡片上會顯示你的擁有情況：等級和進度，未擁有為紅色，滿級為綠色。無論地圖選擇了哪些寵物，即使寵物地圖已關閉也會顯示。"
   },
   "Hub.Sessions.Tip": {
     "en": "Sessions and combat analyzer",

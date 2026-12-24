@@ -2680,6 +2680,7 @@ public sealed class Aion2FrameDecoder
     /// A tab of the Black Cloud shop (sent when the player opens the shop or switches the tab): <c>opcode | tab u8 | ... | offers</c>, an offer is
     /// <c>offer id u32, item id u32, quantity u64 (1), discount class u8, 0x5d, price before u64, price after u64</c>. Tab 0x65 = special, 0x68 = pets,
     /// 0x67 = skins (the tab bytes seen in one recording; the contents of each tab agree). The offers are found by their shape; only pet items count.
+    /// The frame has them in no order; the shop lays its cards out by ascending offer id (checked against pictures of two tabs, all 20 cards).
     /// </summary>
     private void DecodeShop(ReadOnlySpan<byte> frame)
     {
@@ -2689,26 +2690,29 @@ public sealed class Aion2FrameDecoder
         }
 
         int tab = frame[2] switch { 0x65 => 0, 0x68 => 1, 0x67 => 2, _ => -1 };
-        var pets = new List<Aion2ShopPet>();
-        int offers = 0;
-        for (int i = 3; i + 31 <= frame.Length; i++)
+        var offers = new List<(uint Offer, int Item)>();
+        for (int i = 7; i + 31 <= frame.Length; i++)
         {
             if (BinaryPrimitives.ReadUInt64LittleEndian(frame[(i + 4)..]) != 1 || frame[i + 13] != 0x5D)
             {
                 continue;
             }
 
-            offers++;
-            if (Aion2Pets.PetOfShopItem(unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[i..]))) is int pet && pets.All(p => p.PetId != pet))
-            {
-                pets.Add(new Aion2ShopPet(pet, tab, unchecked((long)BinaryPrimitives.ReadUInt64LittleEndian(frame[(i + 22)..]))));
-            }
-
+            offers.Add((BinaryPrimitives.ReadUInt32LittleEndian(frame[(i - 4)..]), unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[i..]))));
             i += 30;
         }
 
-        if (offers >= 1 && tab >= 0)
+        if (offers.Count >= 1 && tab >= 0)
         {
+            var pets = new List<Aion2ShopPet>();
+            foreach ((int slot, (uint _, int item)) in offers.OrderBy(o => o.Offer).Index())
+            {
+                if (Aion2Pets.PetOfShopItem(item) is int pet)
+                {
+                    pets.Add(new Aion2ShopPet(pet, slot));
+                }
+            }
+
             _entities.NoteShopTab(tab, pets);
         }
     }

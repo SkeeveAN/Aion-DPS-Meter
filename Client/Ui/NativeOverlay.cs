@@ -82,6 +82,9 @@ internal sealed class NativeOverlay : IDisposable
         }
     }
 
+    /// <summary>Puts a window on a rectangle of the screen (in screen pixels, whatever the scaling of the monitor), without activating it.</summary>
+    public static void Place(IntPtr hwnd, System.Drawing.Rectangle place) => SetWindowPos(hwnd, HwndTopmost, place.X, place.Y, place.Width, place.Height, SwpNoActivate);
+
     private const int WM_DWMSENDICONICTHUMBNAIL = 0x0323;
     private const int WM_DWMSENDICONICLIVEPREVIEWBITMAP = 0x0326;
     private const int DWMWA_FORCE_ICONIC_REPRESENTATION = 7;

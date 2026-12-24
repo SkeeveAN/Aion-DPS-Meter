@@ -30,7 +30,7 @@ public sealed class PetMapController : IDisposable
     private MeterSettings _settings = MeterSettings.Load();
     private DateTime _settingsAt = DateTime.UtcNow;
     private string? _faction = Aion2Gather.OwnFaction();
-    private HashSet<int> _savedMax = SavedMaxPets();
+    private Dictionary<int, Aion2PetState> _savedPets = SavedPets();
 
     public PetMapController(Func<Aion2EntityDirectory?> directory)
     {
@@ -102,13 +102,13 @@ public sealed class PetMapController : IDisposable
     private bool _shopOpen;
     private bool _inShop;
     private bool _listUseless;
-    private const double ShopListOpacity = 0.95;
 
     /// <summary>The Black Cloud shop counts as open from the moment it sends a tab until the player walks away from where they stood (a closed shop sends nothing, so there is no other end to read).</summary>
     private void UpdateShopOpen(Aion2EntityDirectory? directory)
     {
-        DateTime? at = directory?.ShopFrameAt;
-        if (directory is null || at is null)
+        var newest = directory?.NewestShopTab;
+        DateTime? at = newest?.At;
+        if (directory is null || newest is null || at is null)
         {
             _shopOpen = false;
             _shopSeenAt = null;
@@ -116,7 +116,7 @@ public sealed class PetMapController : IDisposable
         }
 
         // The shop needs the mouse cursor: where the game hides it while playing, a cursor that stays hidden for a while with the game in front means
-        // the shop was closed (crafting or standing around afterwards no longer keeps the list). Where the cursor is always shown there is no such end.
+        // the shop was closed (crafting or standing around afterwards no longer keeps the labels). Where the cursor is always shown there is no such end.
         bool cursorHidden = MenuWatcher.Mode != ControlMode.Classic && GameWindow.ForegroundIsGame() && !GameWindow.IsCursorVisible();
         if (!cursorHidden)
         {
@@ -144,6 +144,7 @@ public sealed class PetMapController : IDisposable
         if (at != _shopSeenAt)
         {
             _shopSeenAt = at;
+            _shopTab = newest.Value.Tab;
             _shopOpen = !closedByCursor;
             _shopFrom = position is { } p ? (p.X, p.Y) : null;
             _shopFromExact = exact;
@@ -189,14 +190,7 @@ public sealed class PetMapController : IDisposable
 
     private void ShowMapCore(bool visible) => _map.ShowOverlay(visible && !_hideOverlays && !InMenu && (_settings.PetMapShowMap || _cubeMapOverride));
 
-    /// <summary>The Black Cloud shop is open and the player wants its pet list (the setting): the list shows then whatever the module's switches and the list's eye say.</summary>
-    private bool _shopForced;
-
-    private void ShowList(bool visible)
-    {
-        _list.IgnoreEyeOff = _shopForced;
-        _list.ShowOverlay(visible && !_hideOverlays && ((_settings.ShowPetMap && _settings.PetMapShowList) || _shopForced));
-    }
+    private void ShowList(bool visible) => _list.ShowOverlay(visible && !_hideOverlays && !InMenu && _settings.ShowPetMap && _settings.PetMapShowList);
 
     /// <summary>Sample rows for the list while it is positioned: a few pets and collectibles of the game, in the settings' size.</summary>
     private static IReadOnlyList<(Color, string, string, string, bool)> SampleRows()
@@ -221,6 +215,7 @@ public sealed class PetMapController : IDisposable
     {
         _map.RaiseToFront();
         _list.RaiseToFront();
+        _shopCards?.RaiseToFront();
     }
 
     public void Dispose()
@@ -228,6 +223,7 @@ public sealed class PetMapController : IDisposable
         _timer.Stop();
         _map.Close();
         _list.Close();
+        _shopCards?.Close();
     }
 
     /// <summary>The pseudo pet id under which the live Hidden Cubes travel with the live monsters.</summary>
@@ -451,7 +447,7 @@ public sealed class PetMapController : IDisposable
         {
             _settings = MeterSettings.Load(); // the settings file is read once a second, not every tick
             _faction = Aion2Gather.OwnFaction();
-            _savedMax = SavedMaxPets();
+            _savedPets = SavedPets();
             _settingsAt = DateTime.UtcNow;
         }
 
@@ -465,13 +461,12 @@ public sealed class PetMapController : IDisposable
         _list.ApplyLockedIfChanged(listLocked);
         bool inGame = GameWindow.ForegroundClientArea(ignoreMenu: true) is not null;
         var directory = _directory();
-        // the pets the Black Cloud shop offers: shown as a list while the shop is open, whichever pets are chosen for the map and even with the module off
+        // the pets the Black Cloud shop offers: labelled on their cards while the shop is open, whichever pets are chosen for the map and even with the module off
         var states = directory?.LocalPetStates ?? Array.Empty<Aion2PetState>();
         UpdateShopOpen(directory);
-        var offeredRows = settings.ShowShopPets ? ShopRows(directory, states) : Array.Empty<(Color, string, string, string, bool)>();
-        _inShop = _shopOpen && offeredRows.Count > 0;
-        _shopForced = _inShop;
-        _hideOverlays = (!inGame && locked) || !(settings.ShowPetMap || _cubeMapOverride || _shopForced); // with the module's switch off only the tool window's views are fed (a cube that came into range shows the map all the same)
+        _inShop = _shopOpen && settings.ShowShopPets;
+        UpdateShopCards(directory, states);
+        _hideOverlays = (!inGame && locked) || !(settings.ShowPetMap || _cubeMapOverride); // with the module's switch off only the tool window's views are fed (a cube that came into range shows the map all the same)
         // the map is detected (and the farm map follows it) even where nothing of the pet map is shown: with the module off the farm map overlay still goes with the zone
         bool inInstance = directory is not null && Aion2Zones.IsInstance(directory.ZoneId);
 
@@ -533,32 +528,13 @@ public sealed class PetMapController : IDisposable
 
         // The chosen pets (those at the top level need no farming)
         // before the game's pet list has arrived (the meter started after the login) the levels saved at the last login stand in
-        var maxPets = states.Count > 0 ? states.Where(s => s.Level >= Aion2Pets.TopLevel).Select(s => s.PetId).ToHashSet() : _savedMax;
+        var maxPets = (states.Count > 0 ? states : (IEnumerable<Aion2PetState>)_savedPets.Values).Where(s => s.Level >= Aion2Pets.TopLevel).Select(s => s.PetId).ToHashSet();
         var chosen = settings.PetMapPets.Where(id => !maxPets.Contains(id)).ToHashSet();
         // only what the player's own faction can use (an earlier pick of the other side's plants no longer counts)
         var gatherKinds = Aion2Gather.Items().Where(i => settings.PetMapGatherItems.Contains(i.Key) && i.IsFor(_faction)).Select(i => i.Key).ToHashSet();
-        // the offers stay in memory for half an hour, but the list shows them only while the shop is open (not after the player left it)
-        var shopRows = _inShop ? offeredRows : Array.Empty<(Color, string, string, string, bool)>();
-        // over the shop the list sits on the game's own window text: it gets a nearly opaque background for as long as the shop is open
-        double? floor = InMenu && shopRows.Count > 0 ? ShopListOpacity : null;
-        if (_list.OpacityFloor != floor)
-        {
-            _list.OpacityFloor = floor;
-            _list.ApplyStoredOpacity();
-        }
-
         if (chosen.Count == 0 && gatherKinds.Count == 0)
         {
-            if (shopRows.Count == 0)
-            {
-                ShowEmpty(mapLocked, listLocked);
-                return;
-            }
-
-            // only the pets of the open shop to show: the list without a map
-            RenderList(shopRows.Take(_list.RowCapacity).ToList());
-            ShowList(true);
-            ShowMap(!mapLocked);
+            ShowEmpty(mapLocked, listLocked);
             return;
         }
 
@@ -684,60 +660,74 @@ public sealed class PetMapController : IDisposable
             _lastMenu = menuNow;
             _lastTarget = (tx, ty);
             _lastKnownFlag = known;
-            // a game menu is open: the list stays only for the shop's pets (no chosen pets, no collectibles), the map steps aside
-            var rows = InMenu ? shopRows : shopRows.Concat(Rows(petsHere, colors, tx, ty, states, live, known, gatherKinds)).ToList();
+            var rows = Rows(petsHere, colors, tx, ty, states, live, known, gatherKinds);
             RenderList(rows.Take(_list.RowCapacity).ToList()); // only what fits in the frame (plus a reserve)
-            // with nothing chosen to list, or in an instance with no pet or collectible to place (no distance in any row) and no shop prices the list has nothing to say: it stays hidden
+            // with nothing chosen to list, or in an instance with no pet or collectible to place (no distance in any row) the list has nothing to say: it stays hidden
             _listUseless = !InMenu && (rows.Count == 0 || (inInstance && rows.All(r => string.IsNullOrEmpty(r.Item4))));
         }
 
-        ShowList((!InMenu || shopRows.Count > 0) && !_listUseless);
+        ShowList(!_listUseless);
     }
 
     /// <summary>
-    /// The pets the Black Cloud shop offers on the tabs the player has opened, with what he has of them: the ones he lacks first, then by level (the ones he has stay in the list, up to the top level).
-    /// The right column names the tab and the price. Without the game's pet list (the meter started after the login) the pets saved at the last login stand in.
+    /// Writes onto the pet cards of the open Black Cloud shop what the player has of each pet. Without the game's pet list (the meter started after the login) the pets
+    /// saved at the last login stand in; with neither the cards stay as they are.
     /// </summary>
-    private static IReadOnlyList<(Color, string, string, string, bool)> ShopRows(Aion2EntityDirectory? directory, IReadOnlyList<Aion2PetState> states) =>
-        directory?.ShopPets is { Count: > 0 } offers ? ShopRowsOf(offers, states) : Array.Empty<(Color, string, string, string, bool)>();
-
-    public static IReadOnlyList<(Color, string, string, string, bool)> ShopRowsOf(IReadOnlyList<Aion2ShopPet> offers, IReadOnlyList<Aion2PetState> states)
+    private void UpdateShopCards(Aion2EntityDirectory? directory, IReadOnlyList<Aion2PetState> states)
     {
-        var loc = LocalizationManager.Instance;
-        var owned = states.Count > 0
-            ? states.ToDictionary(p => p.PetId)
-            : (Aion2CharacterStore.Load(Aion2CharacterStore.DefaultPath)?.Pets ?? new()).ToDictionary(p => p.Id, p => new Aion2PetState(p.Id, p.Level, p.Progress));
-        var rows = new List<(int Rank, int Level, (Color, string, string, string, bool) Row)>();
-        foreach (var offer in offers)
+        var game = _inShop ? GameWindow.ForegroundClientArea(ignoreMenu: true) : null;
+        if (game is { } window)
         {
-            owned.TryGetValue(offer.PetId, out var state);
-            if (state is { Level: >= Aion2Pets.TopLevel })
-            {
-                continue; // nothing left to buy it for; with every offered pet at the top level the list does not come at all
-            }
-
-            string status;
-            Color color;
-            if (state is null)
-            {
-                status = loc["PetShop.Missing"];
-                color = Color.FromRgb(0xFF, 0x5A, 0x4F);
-            }
-            else
-            {
-                status = string.Format(loc["PetFarm.Level"], state.Level) + $" · {state.Progress}/{Aion2Pets.ProgressNeeded(state.Level)}";
-                color = Color.FromRgb(0x9D, 0xB3, 0xC2);
-            }
-
-            string tab = loc[offer.Tab == 0 ? "PetShop.TabSpecial" : "PetShop.TabPet"];
-            rows.Add((state is null ? 0 : 1, state?.Level ?? 0, (color, Aion2Pets.PetName(offer.PetId, loc.Language) ?? $"#{offer.PetId}", status, $"{tab} · {offer.Price:N0}", true)));
+            FollowShopClicks(window);
         }
 
-        return rows.OrderBy(r => r.Rank).ThenBy(r => r.Level).Select(r => r.Row).ToList();
+        // the cursor went away: the shop is closing (a click in it hides the cursor for a moment too)
+        TimeSpan linger = DateTime.UtcNow - _shopClickAt < MenuDetector.ClickLinger ? MenuDetector.ClickLinger : MenuDetector.Linger;
+        bool closing = _cursorHiddenSince is { } hidden && DateTime.UtcNow - hidden >= linger;
+        var pets = directory?.ShopPetsOf(_shopTab) ?? Array.Empty<Aion2ShopPet>();
+        var owned = states.Count > 0 ? states.ToDictionary(p => p.PetId) : _savedPets;
+        if (game is { } area && _shopOpen && !closing && pets.Count > 0 && owned.Count > 0)
+        {
+            (_shopCards ??= new ShopCardsWindow()).ShowOver(area, pets, owned);
+        }
+        else if (_shopCards is { IsVisible: true })
+        {
+            _shopCards.Hide();
+        }
     }
 
-    private static HashSet<int> SavedMaxPets() =>
-        (Aion2CharacterStore.Load(Aion2CharacterStore.DefaultPath)?.Pets ?? new()).Where(p => p.Level >= Aion2Pets.TopLevel).Select(p => p.Id).ToHashSet();
+    /// <summary>Clicks on the shop's tabs and on its cross: going back to a tab already seen may send no frame, and closing the shop never does.</summary>
+    private void FollowShopClicks(System.Drawing.Rectangle game)
+    {
+        bool down = GameWindow.LeftButtonDown();
+        if (down && !_shopMouseDown && GameWindow.CursorPosition() is { } mouse)
+        {
+            _shopClickAt = DateTime.UtcNow;
+            double x = mouse.X - game.X, y = mouse.Y - game.Y;
+            if (ShopLayout.TabAt(x, y, game.Width, game.Height) is int tab)
+            {
+                _shopTab = tab;
+            }
+            else if (ShopLayout.OnClose(x, y, game.Width, game.Height))
+            {
+                _shopOpen = false;
+            }
+        }
+
+        _shopMouseDown = down;
+        if (MenuWatcher.Mode == ControlMode.Classic && GameWindow.EscapeDown())
+        {
+            _shopOpen = false; // with the cursor always shown nothing else tells that the shop was closed
+        }
+    }
+
+    private ShopCardsWindow? _shopCards;
+    private int _shopTab;
+    private bool _shopMouseDown;
+    private DateTime _shopClickAt = DateTime.MinValue;
+
+    private static Dictionary<int, Aion2PetState> SavedPets() =>
+        (Aion2CharacterStore.Load(Aion2CharacterStore.DefaultPath)?.Pets ?? new()).ToDictionary(p => p.Id, p => new Aion2PetState(p.Id, p.Level, p.Progress));
 
     private (float X, float Y)? _lastKnown;
     private bool _lastKnownFlag;

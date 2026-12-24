@@ -47,14 +47,18 @@ public static class SelfCheckMaps
         bool points = horn is not null && Aion2Maps.PointsOf(horn, Aion2Pets.AllPetIds.ToHashSet()).Count > 0;
         Console.WriteLine($"  -> pet spawn points in the Horn Den: {points}");
 
-        // the list over the Black Cloud shop: a missing pet and one below the top level stay, one at the top level is left out, and with only such pets on offer nothing is left to show
-        var offers = new[] { new Aion2ShopPet(1128, 0, 90000), new Aion2ShopPet(1118, 0, 70000), new Aion2ShopPet(1041, 0, 70000) };
-        var owned = new[] { new Aion2PetState(1128, Aion2Pets.TopLevel, 0), new Aion2PetState(1118, Aion2Pets.TopLevel - 1, 17) };
-        var shop = Ui.PetMapController.ShopRowsOf(offers, owned);
-        string language = Ui.LocalizationManager.Instance.Language;
-        bool shopList = shop.Select(r => r.Item2).SequenceEqual(new[] { Aion2Pets.PetName(1041, language), Aion2Pets.PetName(1118, language) })
-            && Ui.PetMapController.ShopRowsOf(offers[..1], owned).Count == 0;
-        Console.WriteLine($"  -> shop pets: the missing one first, then the one below the top level, the finished one left out, nothing when all are finished: {shopList}");
-        return open && abyss && zones && mapped && points && shopList;
+        // the labels on the cards of the Black Cloud shop: the special tab of 11 October, its pets on the places the picture of that shop shows them
+        // (bat upper row right, then the lower row: Krall fighter, bee, slime, floater), and the clicks on the tabs and the cross of that picture
+        const string ShopFrame = "9156650A6AB1010068CADF1F0100000000000000025DA086010000000000701101000000000055BBB10100DFCADF1F0100000000000000005DA086010000000000905F010000000000C2AD010081C0D11F0100000000000000005D007C92000000000000D683000000000020B10100A356F11F0100000000000000005D60350100000000007016010000000000AAB10100ABCADF1F0100000000000000015DA0860100000000008038010000000000551FB10100A156F11F0100000000000000005D60350100000000007016010000000000EEAD0100C44AEE1F0100000000000000015D0077010000000000002C010000000000D5B101000BCBDF1F0100000000000000015DA0860100000000008038010000000000B1B10100D5CADF1F0100000000000000025DA086010000000000701101000000000005D1AD010091C0D11F0100000000000000005D80EE3600000000004070310000000000809B9E2AA101000000000000";
+        var shopEntities = new AionDPS.Aion2.Aion2EntityDirectory();
+        new Aion2FrameDecoder(Aion2Protocol.Load(), shopEntities).Decode(Convert.FromHexString(ShopFrame), DateTime.UtcNow).ToList();
+        var places = shopEntities.ShopPetsOf(0).ToDictionary(p => p.Slot, p => p.PetId);
+        bool shopCards = shopEntities.NewestShopTab?.Tab == 0 && places.Count == 5 && places[5] == 1041 && places[6] == 1108 && places[7] == 1118 && places[8] == 1128 && places[9] == 1161
+            && shopEntities.ShopPetsOf(1).Count == 0;
+        bool shopClicks = Ui.ShopLayout.TabAt(1465, 104, 3440, 1440) == 0 && Ui.ShopLayout.TabAt(1720, 104, 3440, 1440) == 1 && Ui.ShopLayout.TabAt(1975, 104, 3440, 1440) == 2
+            && Ui.ShopLayout.TabAt(1720, 600, 3440, 1440) is null && Ui.ShopLayout.TabAt(2300, 104, 3440, 1440) is null
+            && Ui.ShopLayout.OnClose(3388, 55, 3440, 1440) && !Ui.ShopLayout.OnClose(1720, 104, 3440, 1440);
+        Console.WriteLine($"  -> shop cards: every pet on its place {shopCards}, clicks on tabs and cross {shopClicks}");
+        return open && abyss && zones && mapped && points && shopCards && shopClicks;
     }
 }

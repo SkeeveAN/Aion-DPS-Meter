@@ -697,33 +697,29 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
     private readonly Dictionary<int, (DateTime At, IReadOnlyList<Aion2ShopPet> Pets)> _shopPets = new();
 
-    /// <summary>How long a shop tab counts: the game sends one only when a tab is opened, so a player who stays in the shop for a while must keep his list.</summary>
+    /// <summary>How long a shop tab counts: the game sends one only when a tab is opened, so a player who stays in the shop for a while must keep what it says.</summary>
     private static readonly TimeSpan ShopKeep = TimeSpan.FromMinutes(30);
 
-    /// <summary>The pets the Black Cloud shop offers, from the tabs the player opened (the shop sends a tab when it is opened), newest tab first by
-    /// tab; each tab is dropped half an hour after its frame (the shop renews its offers every hour, a closed shop sends nothing).</summary>
-    public IReadOnlyList<Aion2ShopPet> ShopPets
+    /// <summary>The pets on a tab of the Black Cloud shop (0 special, 1 pets, 2 skins), empty until the player opened it (the shop sends a tab when it is opened);
+    /// dropped half an hour after its frame (the shop renews its offers every hour, a closed shop sends nothing).</summary>
+    public IReadOnlyList<Aion2ShopPet> ShopPetsOf(int tab)
     {
-        get
+        lock (_gate)
         {
-            lock (_gate)
-            {
-                var cutoff = DateTime.UtcNow - ShopKeep;
-                return _shopPets.Where(kv => kv.Value.At >= cutoff).OrderBy(kv => kv.Key).SelectMany(kv => kv.Value.Pets).ToList();
-            }
+            return _shopPets.TryGetValue(tab, out var offer) && offer.At >= DateTime.UtcNow - ShopKeep ? offer.Pets : Array.Empty<Aion2ShopPet>();
         }
     }
 
-    /// <summary>When the newest shop tab arrived (within the five minutes the offers are kept), else null: the shop was opened, or a tab of it, then.</summary>
-    public DateTime? ShopFrameAt
+    /// <summary>The newest shop tab and when it arrived (while its offers are kept), else null: the shop was opened, or a tab of it, then.</summary>
+    public (int Tab, DateTime At)? NewestShopTab
     {
         get
         {
             lock (_gate)
             {
                 var cutoff = DateTime.UtcNow - ShopKeep;
-                var fresh = _shopPets.Values.Where(v => v.At >= cutoff).Select(v => v.At).ToList();
-                return fresh.Count > 0 ? fresh.Max() : null;
+                var fresh = _shopPets.Where(kv => kv.Value.At >= cutoff).Select(kv => (kv.Key, kv.Value.At)).ToList();
+                return fresh.Count > 0 ? fresh.MaxBy(t => t.At) : null;
             }
         }
     }
