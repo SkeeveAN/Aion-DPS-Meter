@@ -641,7 +641,7 @@ public sealed class Aion2FrameDecoder
     internal static bool TryReadMacros(ReadOnlySpan<byte> frame, out Dictionary<int, IReadOnlyList<Aion2MacroStep>> macros)
     {
         macros = new Dictionary<int, IReadOnlyList<Aion2MacroStep>>();
-        for (int start = 10; start + 8 < frame.Length; start++)
+        for (int start = 2; start + 8 < frame.Length; start++) // behind the opcode: how much stands in front of the packed settings changes with the game (26 bytes, 8 since December 2026)
         {
             if (frame[start] != 0x78 || frame[start + 1] != 0x9c)
             {
@@ -3246,15 +3246,8 @@ public sealed class Aion2FrameDecoder
             }
         }
 
-        if (values.Count > 0)
-        {
-            _entities.SetLocalAttributes(values);
-        }
-
-        if (all.Count > 0)
-        {
-            _entities.SetLocalStats(all);
-        }
+        _entities.SetLocalAttributes(values);
+        _entities.SetLocalStats(all);
     }
 
     /// <summary>

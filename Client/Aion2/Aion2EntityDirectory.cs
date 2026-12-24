@@ -273,7 +273,6 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         lock (_gate)
         {
             _loginAt = Now;
-            NoteLoginFrame();
         }
 
         SwitchPreset(activePreset);
@@ -483,7 +482,8 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         }
     }
 
-    private bool LoginPendingLocked() => _loginFramesAt != DateTime.MinValue && Now - _loginFramesAt < LoginGapMax;
+    // The login state is always followed by the record (29 of 29 logins, 3 to 7 s later): the gap lasts until it is there. The boards and the settings can come outside of a login, too: their gap closes by itself.
+    private bool LoginPendingLocked() => _character is { Restored: false } && _loginAt > _characterAt || _loginFramesAt != DateTime.MinValue && Now - _loginFramesAt < LoginGapMax;
 
     /// <summary>Call under the lock when a frame that only a login or zone change sends has arrived: it opens the gap, unless the record is fresh (then it is the same login).</summary>
     private void NoteLoginFrame()

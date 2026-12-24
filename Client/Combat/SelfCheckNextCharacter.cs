@@ -25,7 +25,7 @@ internal static class SelfCheckNextCharacter
         public Aion2EntityDirectory Directory { get; }
 
         /// <summary>Returns whether nothing could be saved between the first lists and the record.</summary>
-        public bool Login(Who who)
+        public bool Login(Who who, int loading = 6)
         {
             _clock += TimeSpan.FromMinutes(2);
             Directory.SetLocalTitles(Enumerable.Range(1, who.Titles).Select(slot => new Aion2TitleSlot(slot, 1_000_000 + who.ClassCode)).ToList());
@@ -40,7 +40,8 @@ internal static class SelfCheckNextCharacter
             }
 
             bool closed = Directory.ToSaved() is null;
-            _clock += TimeSpan.FromSeconds(6);
+            _clock += TimeSpan.FromSeconds(loading);
+            closed &= Directory.ToSaved() is null;
             Directory.SetLocalSkills(who.Skills.Select(id => new Aion2SkillEntry(id, 10, 10)).ToList());
             Directory.SetLocalStigmas(who.Stigmas.ToHashSet(), who.Stigmas.ToHashSet());
             Directory.SetLocalCharacter(new Aion2CharacterInfo(331, who.Name, who.ClassCode, 45, Array.Empty<Aion2EquippedItem>(), _clock));
@@ -80,7 +81,7 @@ internal static class SelfCheckNextCharacter
         game.Login(Aahz);
 
         // The next character is another class without boards, with one title and no wing.
-        bool closed = game.Login(DonBruce);
+        bool closed = game.Login(DonBruce, loading: 40);
         bool presets = now.ActivePreset == 1 && Presets() == "1*:1901";
         bool lists = now.LocalDaevanion.Count == 0 && now.LocalTitles.Count == 1 && now.LocalWing is null && now.LocalPantheon!.Presets.Keys.SequenceEqual(new[] { 1 })
             && now.LocalAttributes![1] == 66 && now.LocalAttributes[3] == 0 && now.LocalStats!.Count == 1;
@@ -100,7 +101,7 @@ internal static class SelfCheckNextCharacter
         Console.WriteLine($"  -> two presets of the first character are known: {two}");
         Console.WriteLine($"  -> a zone change keeps what its frames leave out: {zone}");
         Console.WriteLine($"  -> the stat table replaces the one before, a value that is gone is gone: {table}");
-        Console.WriteLine($"  -> nothing is saved between the first frames of a login and the record, also for a character without boards: {closed}");
+        Console.WriteLine($"  -> nothing is saved between the first frames of a login and the record, however long the loading takes: {closed}");
         Console.WriteLine($"  -> the next character has his own preset only: {presets}");
         Console.WriteLine($"  -> and no board, title, wing, Pantheon setup or stat of the one before: {lists}");
         Console.WriteLine($"  -> back on the first one his other preset is there again: {back}");

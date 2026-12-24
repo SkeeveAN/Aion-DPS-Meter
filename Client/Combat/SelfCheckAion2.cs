@@ -1915,7 +1915,9 @@ public static class SelfCheckAion2
         using var movedSource = new Aion2PacketCombatSource(Aion2Protocol.Load());
         movedSource.Ingest(Segment(900, movedWire.ToArray()));
         bool macroMoved = ((Aion2EntityDirectory)movedSource.Entities).LocalMacros is { } movedMacros && movedMacros.Count == 3 && movedMacros[2][1].DelayMs == 25;
-        Console.WriteLine($"  -> the settings frame is found under another opcode too: {macroMoved}");
+        // seen on 2026-12-24: opcode be8a and only six bytes in front of the packed settings
+        macroMoved &= Aion2FrameDecoder.TryReadMacros(Convert.FromHexString("be8aed129c3a0000").Concat(SettingsFrame(settings)[26..]).ToArray(), out var shorter) && shorter.Count == 3;
+        Console.WriteLine($"  -> the settings frame is found under another opcode and with a shorter head too: {macroMoved}");
         var savedMacro = JsonSerializer.Deserialize<Aion2SavedCharacter>(JsonSerializer.Serialize(new Aion2SavedCharacter { Macros = new() { new(2, new() { new(1, 10), new(7, 25) }) } }));
         bool macroDisk = savedMacro?.Macros is { Count: 1 } sm && sm[0].Steps[1].DelayMs == 25 && older is { Macros: null };
         string macroSent = JsonSerializer.Serialize(new AionDPS.Upload.ProfileActionPageUpload(2, Array.Empty<AionDPS.Upload.ProfileActionSlotUpload>(), new[] { new AionDPS.Upload.ProfileMacroStepUpload(7, 25) }), uploadJson);
