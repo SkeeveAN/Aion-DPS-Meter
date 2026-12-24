@@ -394,6 +394,7 @@ public static class ToolRender
                 width = (int)hubWindow.Width;
                 height = (int)hubWindow.Height;
                 shown = new Border { Width = width, Height = height, Background = back, Child = shown };
+                System.Windows.Documents.TextElement.SetForeground(shown, hubWindow.Foreground); // texts without a colour of their own take the window's
                 break;
             }
 
