@@ -66,6 +66,7 @@ public sealed partial class GearCalcPage
             which.TextWrapping = TextWrapping.Wrap;
             swap.FontWeight = FontWeights.SemiBold;
             swap.Margin = new Thickness(0, 2, 0, 3);
+            MarkCap(swap, v, first.Target.Token);
             TextBlock how = HubLook.Text(string.Format(Loc("GearCalc.Plan.InGame"), target), "Brush.TextSubtle", 13);
             how.TextWrapping = TextWrapping.Wrap;
             words.Children.Add(which);
@@ -147,8 +148,15 @@ public sealed partial class GearCalcPage
     private Border OrderCard(Sheet v)
     {
         Room room = RoomNow;
+        TextBlock Range(GearPlanStep step)
+        {
+            TextBlock range = HubLook.Text(RangeText(v.Data, step.Target), "Brush.TextSubtle", 12);
+            MarkCap(range, v, step.Target.Token);
+            return range;
+        }
+
         // no new target is cut: its column is at least as wide as the longest one
-        double goals = Math.Min(200, 14 + v.Plan.Steps.Max(s => Wide("→ " + v.Data.StatName(s.Target.Token, UiLanguage), 13, true)));
+        double goals = Math.Min(200, 14 + v.Plan.Steps.Max(s => Math.Max(Wide("→ " + v.Data.StatName(s.Target.Token, UiLanguage), 13, true), Wide(Range(s)))));
         Grid Row()
         {
             Grid row = room switch { Room.Wide => Columns(22, 42, -1.7, -1, 80, 100, 48), Room.Medium => Columns(22, 44, -1, 168, 92, 48), _ => Columns(22, 42, -1, 44) };
@@ -213,6 +221,7 @@ public sealed partial class GearCalcPage
                 old.Inlines.Add(new Run(LineText(step.Line)));
                 old.Inlines.Add(new Run(" → " + target) { Foreground = green, FontWeight = FontWeights.SemiBold });
                 old.ToolTip = LineText(step.Line) + " → " + target;
+                MarkCap(old, v, step.Target.Token, words: false);
             }
 
             GearPiece worn = v.Char.Pieces.First(p => p.SlotIndex == step.Piece.Index);
@@ -234,7 +243,7 @@ public sealed partial class GearCalcPage
             {
                 TextBlock goal = Words("→ " + target, green, 13, true);
                 goal.ToolTip = target;
-                Put(row, Pair(goal, HubLook.Text(RangeText(v.Data, step.Target), "Brush.TextSubtle", 12)), 3);
+                Put(row, Pair(goal, Range(step)), 3);
                 TextBlock count = HubLook.Text(Stones(step.Stones), "Brush.TextSubtle", 13);
                 count.ToolTip = CostText(step);
                 Put(row, count, stones);
@@ -245,7 +254,7 @@ public sealed partial class GearCalcPage
                 Put(row, BarAndNumber(step.Worth, 46), 4);
             }
 
-            var button = new PlainButton(row, $"{i + 1}. {piece}: {LineText(step.Line)} → {target}", () => Select(KeyOf(step.Piece)));
+            var button = new PlainButton(row, $"{i + 1}. {piece}: {LineText(step.Line)} → {target}{(AtCap(v, step.Target.Token) ? Marks.Comma + Loc("GearCalc.AtCap") : "")}", () => Select(KeyOf(step.Piece)));
             button.MouseEnter += (_, _) => row.Background = Solid(Tone("Brush.Control"));
             button.MouseLeave += (_, _) => row.Background = Brushes.Transparent;
             card.Children.Add(button);
@@ -277,11 +286,18 @@ public sealed partial class GearCalcPage
         // the skills have their own places on every piece and the bracelets' stats are on nothing else: the list has what stands on several pieces
         var stats = v.Plan.Weights.Overall.Where(o => o.Worth > 0 && !GearWeights.IsSkillLevels(o.Key) && v.Data.Stats.ContainsKey(o.Key) && v.Plan.Weights.SlotsWanting(o.Key).Any(slot => slot != "bracelet")).ToList();
         int columns = RoomNow == Room.Small ? 1 : Broad ? 3 : 2, rows = (stats.Count + columns - 1) / columns;
-        List<string> names = stats.Select(o => v.Data.StatName(o.Key, UiLanguage)).ToList();
+        List<TextBlock> names = stats.Select(o =>
+        {
+            string stat = v.Data.StatName(o.Key, UiLanguage);
+            TextBlock name = HubLook.Text(stat, "Brush.TextSubtle", 12.5);
+            name.ToolTip = stat;
+            MarkCap(name, v, o.Key, words: false);
+            return name;
+        }).ToList();
         Grid table = columns == 1 ? Columns(-1, 0) : Columns(Enumerable.Repeat(new[] { -0.001, -1, 0 }, columns).SelectMany(part => part).Skip(1).ToArray());
         for (int column = 0; columns > 1 && column < Math.Min(columns, stats.Count); column++)
         {
-            table.ColumnDefinitions[column * 3].MaxWidth = names.Where((_, i) => i % columns == column).Max(name => Wide(name, 12.5)); // the bars stand beside the names, not at the far end
+            table.ColumnDefinitions[column * 3].MaxWidth = names.Where((_, i) => i % columns == column).Max(Wide); // the bars stand beside the names, not at the far end
             if (column > 0)
             {
                 table.ColumnDefinitions[column * 3 - 1].MinWidth = 16;
@@ -295,14 +311,12 @@ public sealed partial class GearCalcPage
 
         for (int i = 0; i < stats.Count; i++)
         {
-            TextBlock name = HubLook.Text(names[i], "Brush.TextSubtle", 12.5);
-            name.ToolTip = names[i];
             StackPanel worth = BarAndNumber(stats[i].Worth, 34);
             worth.MinWidth = 66;
             worth.Margin = new Thickness(9, 0, 0, 0);
-            SetRow(name, i / columns);
+            SetRow(names[i], i / columns);
             SetRow(worth, i / columns);
-            Put(table, name, i % columns * 3);
+            Put(table, names[i], i % columns * 3);
             Put(table, worth, i % columns * 3 + 1);
         }
 
@@ -321,7 +335,7 @@ public sealed partial class GearCalcPage
     private static (string Colon, string Comma, string Stop) Marks => UiLanguage switch { "fr" => (" : ", ", ", "."), "zh" or "zh-TW" => ("：", "，", "。"), "ja" => ("：", "、", "。"), _ => (": ", ", ", ".") };
 
     /// <summary>Something else to do. A hint about one piece opens that piece.</summary>
-    private sealed record Hint(string Head, string Text, SlotView? About = null, string? Tip = null);
+    private sealed record Hint(string Head, string Text, SlotView? About = null, string? Tip = null, bool Flag = false);
 
     private Border HintCard(List<Hint> hints)
     {
@@ -331,6 +345,11 @@ public sealed partial class GearCalcPage
         {
             TextBlock words = HubLook.Text("", "Brush.TextSubtle", 12.5);
             words.TextWrapping = TextWrapping.Wrap;
+            if (hint.Flag)
+            {
+                words.Inlines.Add(CapFlag(new Thickness(0, 0, 5, 0)));
+            }
+
             words.Inlines.Add(new Run(hint.Head + Marks.Colon) { FontWeight = FontWeights.SemiBold, Foreground = Solid(Tone("Brush.Text")) });
             words.Inlines.Add(new Run(hint.Text));
             words.ToolTip = hint.Tip;
@@ -372,11 +391,9 @@ public sealed partial class GearCalcPage
             hints.Add(new Hint(string.Format(Loc("GearCalc.Also.LowHead"), data.FromLevel), string.Format(Loc("GearCalc.Also.Low"), low, worn.Count)));
         }
 
-        if (data.Caps.Count > 0)
+        foreach (IGrouping<bool, string> caps in data.Caps.Keys.GroupBy(t => AtCap(v, t)).OrderBy(g => g.Key))
         {
-            hints.Add(new Hint(Loc("GearCalc.Also.CapsHead"), string.Join(Marks.Comma, data.Caps.OrderBy(c => c.Value).Select(c => CharacterWindow.StatTotal(data.StatName(c.Key, "en"), v.Char.Stats) is { } own
-                ? string.Format(Loc("GearCalc.Also.Cap"), data.StatName(c.Key, UiLanguage), N(c.Value), N(own))
-                : $"{data.StatName(c.Key, UiLanguage)} ~{N(c.Value)}")) + Marks.Stop));
+            hints.Add(caps.Key ? new Hint(Loc("GearCalc.AtCap"), string.Format(Loc("GearCalc.AtCap.Text"), CapsText(v, caps)), Flag: true) : new Hint(Loc("GearCalc.Also.CapsHead"), CapsText(v, caps) + Marks.Stop));
         }
 
         return hints;

@@ -83,6 +83,12 @@ public sealed class GearCalcData
     public int FromLevel { get; private set; }
     /// <summary>The guide's note: how much of a stat is enough for Ludra (accuracy, critical hit).</summary>
     public Dictionary<string, int> Caps { get; private set; } = new();
+
+    /// <summary>The limits a stat works on: its own, and for the attribute precision those of accuracy and critical hit, the only two stats it raises.</summary>
+    public string[] CapsOf(string token) => token == "AGI" ? Caps.Keys.ToArray() : Caps.ContainsKey(token) ? new[] { token } : Array.Empty<string>();
+
+    /// <summary>Whether a character has as much of a stat as the guide calls enough. <paramref name="own"/>: what the character has of a stat, null when it is not known.</summary>
+    public bool AtCap(string token, Func<string, double?> own) => CapsOf(token) is { Length: > 0 } caps && caps.All(t => own(t) >= Caps[t]);
     /// <summary>What a reset of all lines costs by the item's grade: Kinah and books.</summary>
     public Dictionary<int, int[]> ResetCost { get; private set; } = new();
     public Dictionary<string, GearStatDef> Stats { get; private set; } = new();

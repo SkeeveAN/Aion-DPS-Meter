@@ -189,8 +189,12 @@ public static class SelfCheckGearCalc
         GearPlan none = MakePlan(data, new[] { ("gloves", 7, 1, new[] { (193, 100) }, 0), ("cape", 19, 210730053, Array.Empty<(int, int)>(), 0) });
         bool empty = none is { Now: 0, Then: 0, Pieces.Count: 0, Steps.Count: 0 };
         bool classes = data.Classes.Keys.All(c => new GearWeights(data, "dark", c) is var w && w.Overall.Any() && w.Overall.All(o => o.Worth is > 0 and <= 100) && w.Goals("weapon").Count > 0 && (w.Goals("offhand").Count > 0) == (data.Classes[c].Offhand.Length > 0));
+        // the attribute precision raises accuracy and critical hit and nothing else: it has reached the limit only when both have
+        bool At(string token, double? accuracy, double? critical) => data.AtCap(token, t => t == "WeaponAccuracy" ? accuracy : t == "Critical" ? critical : null);
+        bool cap = At("WeaponAccuracy", 1400, 0) && !At("WeaponAccuracy", 1399, 9999) && At("Critical", 0, 1727) && !At("Critical", 9999, null) && At("AGI", 1606, 1727) && !At("AGI", 1606, 1499) && !At("AGI", 1399, 1727) && !At("STR", 1606, 1727);
+        Console.WriteLine($"  -> a stat that has reached the guide's limit is known, the attribute precision when both its stats have: {cap}");
         bool notes = data.FromLevel == 86 && data.Caps.GetValueOrDefault("WeaponAccuracy") == 1400 && data.Caps.GetValueOrDefault("Critical") == 1500 && data.ResetCost.GetValueOrDefault(4) is [300000, 3];
         Console.WriteLine($"  -> the extra line of the Philosopher's Stone is known and stays: {extra}, no changes under level {data.FromLevel}: {level}, nothing to rate gives an empty plan: {empty}, every class has its wishes: {classes}, the guide's limits and the reset cost: {notes}");
-        return extra && level && empty && classes && notes;
+        return extra && level && empty && classes && notes && cap;
     }
 }

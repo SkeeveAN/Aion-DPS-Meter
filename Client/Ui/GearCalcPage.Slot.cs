@@ -336,9 +336,15 @@ public sealed partial class GearCalcPage
     private sealed record TableWidths(double State, double Place, double Roll, double Worth, double Range, double Chance)
     {
         public Grid Row() => Columns(State, Place, -1, Roll, Worth, Range, Chance);
+
+        public double Fixed => State + Place + Roll + Worth + Range + Chance;
     }
 
     private TableShape ShapeNow => Table().Shape;
+
+    /// <summary>The words of a reached limit fit behind every stat that has one (41: the flag, the mark of the Philosopher's Stone and the margin). If not, the flags stand alone and the words beside the title.</summary>
+    private bool CapWords => _sheet?.Data is { } data && _width - 32 - Table().Widths.Fixed
+        >= data.Stats.Keys.Where(t => data.CapsOf(t).Length > 0).Max(t => Wide(data.StatName(t, UiLanguage), 13, true)) + Wide(" " + Loc("GearCalc.AtCap"), 11.5) + 41;
 
     private (TableShape Shape, TableWidths Widths) Table()
     {
@@ -355,7 +361,7 @@ public sealed partial class GearCalcPage
 
         return inner - (state + place + 80 + range + chance) >= 130
             ? (TableShape.Plain, new TableWidths(state, place, 80, 0.01, range, chance))
-            : (TableShape.Short, new TableWidths(22, place, 68, 0.01, 0.01, chance));
+            : (TableShape.Short, new TableWidths(22, place, Math.Max(68, Wide(Loc("GearCalc.Col.Roll").Split(" · ")[0], 12, true) + 8), 0.01, 0.01, chance));
     }
 
     private Border BindingCard(Sheet v, SlotView s)
@@ -367,15 +373,31 @@ public sealed partial class GearCalcPage
         var top = new StackPanel();
         Grid head = Columns(-1, 0);
         Put(head, HubLook.Heading(Loc("GearCalc.Binding")), 0);
+        var legend = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         if (have.Any(w => w.Own!.Wisdom))
         {
-            var legend = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             legend.Children.Add(WisdomMark());
             legend.Children.Add(HubLook.Text(Loc("GearCalc.Wisdom.Line"), "Brush.TextMuted", 12));
-            Put(head, legend, 1);
+        }
+
+        if (!CapWords && have.Concat(lack).FirstOrDefault(w => AtCap(v, w.Key)) is { } full)
+        {
+            TextBlock limit = HubLook.Text("", "Brush.TextMuted", 12);
+            MarkCap(limit, v, full.Key);
+            legend.Children.Add(limit);
         }
 
         top.Children.Add(head);
+        if (RoomNow == Room.Small)
+        {
+            legend.Margin = new Thickness(legend.Children.Count > 1 ? 0 : -7, 5, 0, 0); // no room beside the title, and a flag alone starts right under it
+            top.Children.Add(legend);
+        }
+        else
+        {
+            Put(head, legend, 1);
+        }
+
         FrameworkElement? advice = Advice(v, s, next, lack);
         if (advice is not null)
         {
@@ -406,7 +428,7 @@ public sealed partial class GearCalcPage
             top.Children.Add(words);
             foreach (Wish w in wishes)
             {
-                top.Children.Add(WishRow(w, shape, widths, w.Own is not null ? ReferenceEquals(w.Own, next?.Line) ? "Brush.Danger" : null : next is not null && next.Target.Token == w.Key ? "Brush.Heal" : null));
+                top.Children.Add(WishRow(v, w, shape, widths, w.Own is not null ? ReferenceEquals(w.Own, next?.Line) ? "Brush.Danger" : null : next is not null && next.Target.Token == w.Key ? "Brush.Heal" : null));
             }
         }
 
@@ -571,7 +593,7 @@ public sealed partial class GearCalcPage
             : Say(Loc("GearCalc.Swap.None"), "Brush.Heal");
     }
 
-    private Grid WishRow(Wish w, TableShape shape, TableWidths widths, string? mark)
+    private Grid WishRow(Sheet v, Wish w, TableShape shape, TableWidths widths, string? mark)
     {
         Grid row = widths.Row();
         row.Height = 25;
@@ -634,6 +656,7 @@ public sealed partial class GearCalcPage
 
         TextBlock label = HubLook.Text(w.Name, "Brush.Text", 13, true);
         label.ToolTip = w.Name;
+        MarkCap(label, v, w.Key, CapWords);
         name.Children.Add(label);
         Put(row, name, 2);
 

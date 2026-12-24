@@ -21901,6 +21901,30 @@
     "ja": "{0} 約{1}（現在：{2}）",
     "ko": "{0} 약 {1} (현재: {2})"
   },
+  "GearCalc.AtCap": {
+    "en": "Limit reached",
+    "de": "Grenze erreicht",
+    "fr": "Limite atteinte",
+    "es": "Límite alcanzado",
+    "ru": "Предел достигнут",
+    "zh": "已达上限",
+    "zh-TW": "已達上限",
+    "pt": "Limite atingido",
+    "ja": "上限到達",
+    "ko": "한도 도달"
+  },
+  "GearCalc.AtCap.Text": {
+    "en": "{0}. As far as known today, that is enough for Ludra per the guide. Whether you replace something here is up to you.",
+    "de": "{0}. So viel reicht nach aktuellem Stand laut Guide für Ludra. Ob du hier etwas ersetzt, entscheidest du.",
+    "fr": "{0}. D'après le guide, cela suffit pour Ludra à ce jour. À vous de décider si vous remplacez quelque chose ici.",
+    "es": "{0}. Según la guía, por ahora es suficiente para Ludra. Tú decides si reemplazas algo aquí.",
+    "ru": "{0}. По гайду этого на сегодня достаточно для Лудры. Заменять ли здесь что-то, решаете вы.",
+    "zh": "{0}。根据攻略，目前这对鲁德拉已经足够。是否替换由你决定。",
+    "zh-TW": "{0}。根據攻略，目前這對魯德拉已經足夠。是否替換由你決定。",
+    "pt": "{0}. Segundo o guia, por enquanto isso basta para Ludra. Você decide se substitui algo aqui.",
+    "ja": "{0}。ガイドによると、現時点ではルドラに十分な数値です。入れ替えるかどうかは自分で決められます。",
+    "ko": "{0}. 가이드에 따르면 현재로서는 루드라에 충분한 수치입니다. 여기서 교체할지는 직접 결정하세요."
+  },
   "Settings.Gather.CubeSoundOnlyWithKeys": {
     "en": "Sound and map only when enough keys are available",
     "de": "Ton und Karte nur, wenn genug Schlüssel vorhanden sind",

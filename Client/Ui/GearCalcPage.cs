@@ -127,9 +127,9 @@ public sealed partial class GearCalcPage : Grid
         _detailScroll.SizeChanged += (_, e) =>
         {
             _detail.MinHeight = Math.Floor(e.NewSize.Height);
-            (Room, TableShape, bool) before = (RoomNow, ShapeNow, Broad);
+            (Room, TableShape, bool, bool) before = (RoomNow, ShapeNow, Broad, CapWords);
             _width = e.NewSize.Width - Edge;
-            if (before != (RoomNow, ShapeNow, Broad))
+            if (before != (RoomNow, ShapeNow, Broad, CapWords))
             {
                 ShowDetail();
             }
@@ -579,11 +579,48 @@ public sealed partial class GearCalcPage : Grid
     }
 
     /// <summary>How wide a text is.</summary>
-    private static double Wide(string text, double size, bool bold = false)
+    private static double Wide(string text, double size, bool bold = false) => Wide(HubLook.Text(text, "Brush.Text", size, bold));
+
+    private static double Wide(TextBlock block)
     {
-        TextBlock block = HubLook.Text(text, "Brush.Text", size, bold);
         block.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         return Math.Ceiling(block.DesiredSize.Width);
+    }
+
+    /// <summary>The character has as much of the stat as the guide calls enough.</summary>
+    private static bool AtCap(Sheet v, string token) => v.Data.AtCap(token, t => Total(v, t));
+
+    private static double? Total(Sheet v, string token) => CharacterWindow.StatTotal(v.Data.StatName(token, "en"), v.Char.Stats);
+
+    /// <summary>How much of these stats is enough and how much the character has.</summary>
+    private static string CapsText(Sheet v, IEnumerable<string> tokens) => string.Join(Marks.Comma, tokens.OrderBy(t => v.Data.Caps[t]).Select(t => Total(v, t) is { } own
+        ? string.Format(Loc("GearCalc.Also.Cap"), v.Data.StatName(t, UiLanguage), v.Data.Caps[t].ToString("N0", CultureInfo.CurrentCulture), own.ToString("N0", CultureInfo.CurrentCulture))
+        : $"{v.Data.StatName(t, UiLanguage)} ~{v.Data.Caps[t].ToString("N0", CultureInfo.CurrentCulture)}"));
+
+    /// <summary>The flag of a limit that has been reached.</summary>
+    private static InlineUIContainer CapFlag(Thickness margin)
+    {
+        System.Windows.Shapes.Path flag = HubLook.Icon("flag", 12, null, 2);
+        flag.Stroke = Ink("Brush.Accent");
+        flag.Margin = margin;
+        return new InlineUIContainer(flag) { BaselineAlignment = BaselineAlignment.Center };
+    }
+
+    /// <summary>Behind a stat that has reached the limit known today: a flag, with words where there is room. It is only a hint, the player decides whether to replace such a line.</summary>
+    private static void MarkCap(TextBlock text, Sheet v, string token, bool words = true)
+    {
+        if (!AtCap(v, token))
+        {
+            return;
+        }
+
+        text.Inlines.Add(CapFlag(new Thickness(7, 0, 1, 0)));
+        if (words)
+        {
+            text.Inlines.Add(new Run(" " + Loc("GearCalc.AtCap")) { Foreground = Ink("Brush.Accent"), FontSize = 11.5, FontWeight = FontWeights.Normal });
+        }
+
+        text.ToolTip = (text.ToolTip is string tip ? tip + "\n" : "") + Loc("GearCalc.AtCap") + Marks.Colon + string.Format(Loc("GearCalc.AtCap.Text"), CapsText(v, v.Data.CapsOf(token)));
     }
 
     /// <summary>Small print that wraps.</summary>
