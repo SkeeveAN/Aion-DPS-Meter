@@ -324,8 +324,14 @@ public sealed class RoundedBox : Border
 /// <summary>A list that scrolls when it is longer than its card. While it fits, the mouse wheel belongs to the page around it.</summary>
 internal sealed class QuietScroll : ScrollViewer
 {
-    public QuietScroll(UIElement? content = null)
+    private readonly double _edge;
+
+    /// <param name="edge">The free margin beside it: the bar stands there, so that what it scrolls keeps its width.</param>
+    public QuietScroll(UIElement? content = null, double edge = 0)
     {
+        _edge = edge;
+        Margin = new Thickness(0, 0, -edge, 0);
+        Padding = new Thickness(0, 0, edge, 0);
         VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
         HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
         Focusable = false;
@@ -343,7 +349,7 @@ internal sealed class QuietScroll : ScrollViewer
         base.OnPropertyChanged(e);
         if (e.Property == ComputedVerticalScrollBarVisibilityProperty)
         {
-            Padding = new Thickness(0, 0, e.NewValue is Visibility.Visible ? 8 : 0, 0); // a little room before the bar
+            Padding = new Thickness(0, 0, e.NewValue is not Visibility.Visible ? _edge : _edge > 0 ? 2 : 8, 0); // a little room before the bar
         }
     }
 

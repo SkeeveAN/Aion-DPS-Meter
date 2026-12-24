@@ -20,6 +20,9 @@ public static class SelfCheckGearCalc
         bool chances = data.Items.Values.Where(i => i.Pool.Length > 0).All(i => i.TotalWeight == 100000);
         bool bestGloves = data.Best.TryGetValue("light", out var light) && light.TryGetValue("gladiator", out var gladiator) && gladiator.GetValueOrDefault("gloves") == 210520006;
         bool chain = data.Chains.TryGetValue("light", out var chains) && chains.TryGetValue("gloves", out var steps) && steps.Count >= 8 && steps[^1].Ids.Contains(210520006) && steps[0].Level == 62;
+        string[] unnamed = data.Items.Values.SelectMany(i => i.Pool).Select(p => p.Token).Distinct().Where(t => !data.Ids.ContainsValue(t)).ToArray();
+        bool named = unnamed.Length == 0;
+        Console.WriteLine($"  -> every stat that can be rolled has its number in the stream: {named}{(named ? "" : " (" + string.Join(", ", unnamed) + ")")}");
         Console.WriteLine($"  -> data: {data.Items.Count} items, {data.Stats.Count} stats, chances add up to 100 % in every pool: {chances}, best gloves of a light Gladiator: {bestGloves}, craft chain of eight steps: {chain}");
 
         bool tiers = GearScoring.ItemTier("craft", 102) == "S+" && GearScoring.ItemTier("ludra", 102) == "S" && GearScoring.ItemTier("drop", 86) == "S" && GearScoring.ItemTier("craft", 94) == "S"
@@ -78,7 +81,7 @@ public static class SelfCheckGearCalc
         bool live = LiveChanges(data);
         bool plan = Plan(data) && Limits(data);
 
-        ok &= live && chances && bestGloves && chain && tiers && rolls && rated && wisdom && read && replaced && lineRead && lineApplied && swapped && plan;
+        ok &= named && live && chances && bestGloves && chain && tiers && rolls && rated && wisdom && read && replaced && lineRead && lineApplied && swapped && plan;
         Console.WriteLine($"  -> {(ok ? "OK" : "FAILED")}");
         return ok;
     }
@@ -160,7 +163,8 @@ public static class SelfCheckGearCalc
         string steps = string.Join(" ", plan.Steps.Select(s => $"{s.Piece.Index}/{s.Line.StatId}>{s.Target.Token}:{s.From:0}-{s.To:0}"));
         bool order = steps == "10/199>CombatSpeed:12-35 4/11760000>HardHit:70-92 6/193>DamageRatio:47-69 8/133>Perfect:39-62 10/312>STR:35-56 11/133>MoveSpeed:45-65 11/193>STR:65-82 14/317>STR:65-80"
             + " 5/307>WeaponAccuracy:67-82 10/11720000>AGI:56-70 19/128>HardHit:52-65 2/146>AmplifyAllDamage:78-88 5/11730000>WeaponFixingDamage:82-91";
-        bool chance = plan.Steps.Count > 0 && Math.Abs(plan.Steps[0].Chance - 2) < 0.01 && Math.Round(plan.Steps[0].Worth) == 100 && Math.Round(plan.Weights.Of("necklace", "STR")) == 86 && Math.Round(plan.Weights.Of("weapon", "WeaponFixingDamage")) == 42;
+        bool chance = plan.Steps.Count > 0 && Math.Abs(plan.Steps[0].Chance - 100 * 0.8 * 2000 / 79000) < 0.001 && Math.Abs(plan.Steps[4].Chance - 100 * 0.8 * 2000 / 86000) < 0.001
+            && Math.Round(plan.Steps[0].Stones) == 49 && Math.Abs(plan.Steps[0].AnyChance - 100 * 0.8 * 18000 / 79000) < 0.001 && plan.Steps.All(s => s.AnyChance >= s.Chance) && Math.Round(plan.Steps[0].Worth) == 100 && Math.Round(plan.Weights.Of("necklace", "STR")) == 86 && Math.Round(plan.Weights.Of("weapon", "WeaponFixingDamage")) == 42;
         if (!reached || !order)
         {
             Console.WriteLine($"     pieces {pieces}{Environment.NewLine}     steps {steps}");

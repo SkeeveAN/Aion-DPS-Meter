@@ -53,6 +53,14 @@ public sealed class GearItem
     public int God { get; set; }
     public GearPoolEntry[] Pool { get; set; } = Array.Empty<GearPoolEntry>();
     public int TotalWeight => Pool.Sum(p => p.Weight);
+
+    /// <summary>How often one try of Sync (one Sync Stone) brings a stat that is wanted, in percent. A part of the new lines are skills (<see cref="SkillProb"/>, of 10,000), and a stat the piece has
+    /// does not come again. Checked on 190 tries in the recordings of December 2026: 34 skills, the stats spread like the weights, never the line that was replaced.</summary>
+    public double SyncChance(IReadOnlyCollection<string> have, Func<string, bool> wanted)
+    {
+        List<GearPoolEntry> open = Pool.Where(p => !have.Contains(p.Token)).ToList();
+        return open.Count == 0 ? 0 : (100 - SkillProb / 100.0) * open.Where(p => wanted(p.Token)).Sum(p => p.Weight) / open.Sum(p => p.Weight);
+    }
 }
 
 public sealed record GearChainStep(int Id, int Level, bool Shiny, int[] Ids);
@@ -473,13 +481,22 @@ public sealed class GearPlanPiece
     public double Now { get; internal set; }
     public double Then { get; internal set; }
     internal double[] Worths { get; init; } = Array.Empty<double>();
+    /// <summary>The stat of every line, empty for a skill and for the extra line (its stat can come among the rolled ones as well).</summary>
+    internal string[] Stats { get; init; } = Array.Empty<string>();
     internal double Goal { get; init; }
 
     internal double Reached(double[] worths) => Math.Min(100, worths.OrderByDescending(w => w).Take(Item.Lines).Sum() / Goal * 100);
 }
 
-/// <summary>One change: the weakest line of a piece against the most important one it lacks. From and To are what the piece reaches in the order of the list.</summary>
-public sealed record GearPlanStep(GearPlanPiece Piece, GearLine Line, GearPoolEntry Target, double Worth, double Chance, double From, double To);
+/// <summary>One change: the weakest line of a piece against the most important one it lacks. From and To are what the piece reaches in the order of the list. Chance is what one try of Sync has
+/// for this line, AnyChance for any line of the guide that is worth more than the one that goes (percent).</summary>
+public sealed record GearPlanStep(GearPlanPiece Piece, GearLine Line, GearPoolEntry Target, double Worth, double Chance, double AnyChance, double From, double To)
+{
+    /// <summary>The Sync Stones it takes on average, one per try.</summary>
+    public double Stones => 100 / Chance;
+
+    public double AnyStones => 100 / AnyChance;
+}
 
 /// <summary>What to change first: every worn piece against the guide's goal, and the changes of single lines in the order of what they gain.</summary>
 public sealed class GearPlan
@@ -518,7 +535,7 @@ public sealed class GearPlan
                 continue;
             }
 
-            var piece = new GearPlanPiece { Slot = slot, Index = index, ItemId = itemId, Item = item, Rating = rating, Goal = goal, Worths = rating.Lines.Select(l => weights.Of(slot, l)).ToArray() };
+            var piece = new GearPlanPiece { Slot = slot, Index = index, ItemId = itemId, Item = item, Rating = rating, Goal = goal, Worths = rating.Lines.Select(l => weights.Of(slot, l)).ToArray(), Stats = rating.Lines.Select(l => l.Wisdom ? "" : l.Token).ToArray() };
             piece.Now = piece.Then = piece.Reached(piece.Worths);
             pieces.Add(piece);
             if (item.Level < data.FromLevel)
@@ -550,10 +567,12 @@ public sealed class GearPlan
         foreach (var change in changes.OrderByDescending(c => Math.Round(c.Gain, 6))) // two that gain the same stay in the order of the slots
         {
             GearPlanPiece piece = change.Piece;
-            double from = piece.Then;
+            double from = piece.Then, old = piece.Worths[change.Line];
+            double chance = piece.Item.SyncChance(piece.Stats, stat => stat == change.Target.Token), any = piece.Item.SyncChance(piece.Stats, stat => weights.Of(piece.Slot, stat) * MiddlingRoll > old);
+            piece.Stats[change.Line] = change.Target.Token;
             piece.Worths[change.Line] = change.Worth * MiddlingRoll;
             piece.Then = piece.Reached(piece.Worths);
-            steps.Add(new GearPlanStep(piece, piece.Rating.Lines[change.Line], change.Target, change.Worth, 100.0 * change.Target.Weight / piece.Item.TotalWeight, from, piece.Then));
+            steps.Add(new GearPlanStep(piece, piece.Rating.Lines[change.Line], change.Target, change.Worth, chance, any, from, piece.Then));
         }
 
         return new GearPlan { Weights = weights, Pieces = pieces, Steps = steps };

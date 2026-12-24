@@ -71,6 +71,9 @@ public sealed partial class GearCalcPage
             words.Children.Add(which);
             words.Children.Add(swap);
             words.Children.Add(how);
+            TextBlock cost = HubLook.Text(CostText(first), "Brush.TextSubtle", 13);
+            cost.TextWrapping = TextWrapping.Wrap;
+            words.Children.Add(cost);
             Grid row = Columns(0, -1);
             row.Background = Brushes.Transparent;
             Put(row, LargeIcon(first.Piece.ItemId, 64, piece.Enchant), 0);
@@ -122,7 +125,7 @@ public sealed partial class GearCalcPage
             }
         }
 
-        Border card = HubLook.Card(content, new Thickness(22, 14, 22, 16));
+        Border card = HubLook.Card(content, new Thickness(22, 11, 22, 13));
         card.Background = Fixed(new LinearGradientBrush(new GradientStopCollection { new(Deep("Brush.Heal"), 0), new(Tone("Brush.Panel"), 0.6) }, new Point(0, 0.3), new Point(1, 0.7)));
         return card;
     }
@@ -131,6 +134,12 @@ public sealed partial class GearCalcPage
 
     private static string LineText(GearLine line) => line.Label + " " + line.Value;
 
+    private static string Stones(double count) => count.ToString("N0", CultureInfo.CurrentCulture);
+
+    /// <summary>The Sync Stones a change takes on average, and how much sooner any line of the guide comes.</summary>
+    private static string CostText(GearPlanStep step) => string.Format(Loc("GearCalc.Plan.Cost"), Stones(step.Stones))
+        + (Stones(step.AnyStones) == Stones(step.Stones) ? "" : " " + string.Format(Loc("GearCalc.Plan.CostAny"), Stones(step.AnyStones)));
+
     private static bool IsUnbound(SlotView s) => s is { Piece: not null, Own.Lines: > 0, Rating.Total: 0 } && !GearPlan.IsQuestBracelet(s.Slot.Key, s.Own);
 
     // ---------------------------------------------------------------- the order of the changes
@@ -138,8 +147,16 @@ public sealed partial class GearCalcPage
     private Border OrderCard(Sheet v)
     {
         Room room = RoomNow;
-        Grid Row() => room switch { Room.Wide => Columns(22, 42, -1.55, -1, 84, 100, 44), Room.Medium => Columns(22, 44, -1, 168, 92, 44), _ => Columns(22, 42, -1, 44) };
-        int reached = room == Room.Wide ? 5 : room == Room.Medium ? 4 : 3, chance = room == Room.Wide ? 6 : 5;
+        // no new target is cut: its column is at least as wide as the longest one
+        double goals = Math.Min(200, 14 + v.Plan.Steps.Max(s => Wide("→ " + v.Data.StatName(s.Target.Token, UiLanguage), 13, true)));
+        Grid Row()
+        {
+            Grid row = room switch { Room.Wide => Columns(22, 42, -1.7, -1, 80, 100, 48), Room.Medium => Columns(22, 44, -1, 168, 92, 48), _ => Columns(22, 42, -1, 44) };
+            row.ColumnDefinitions[3].MinWidth = room == Room.Small ? 0 : goals;
+            return row;
+        }
+
+        int reached = room == Room.Wide ? 5 : room == Room.Medium ? 4 : 3, stones = room == Room.Wide ? 6 : 5;
         var card = new StackPanel();
 
         Grid title = Columns(0, -1);
@@ -155,7 +172,7 @@ public sealed partial class GearCalcPage
         {
             Head(Loc("GearCalc.Plan.Col.New"), 3);
             Head(Loc("GearCalc.Plan.Col.Reached"), reached);
-            Head(Loc("GearCalc.Col.Chance"), chance);
+            Head(Loc("GearCalc.Col.Stones"), stones);
         }
 
         if (room == Room.Wide)
@@ -171,7 +188,7 @@ public sealed partial class GearCalcPage
             GearPlanStep step = v.Plan.Steps[i];
             string piece = NameOf(step.Piece.ItemId), target = v.Data.StatName(step.Target.Token, UiLanguage);
             Grid row = Row();
-            row.Height = 34;
+            row.Height = 32;
             row.Background = Brushes.Transparent;
             Border line = HubLook.RowLine();
             SetColumnSpan(line, row.ColumnDefinitions.Count);
@@ -185,16 +202,23 @@ public sealed partial class GearCalcPage
             icon.Margin = new Thickness(room == Room.Small ? 8 : 10, 0, 0, 0);
             Put(row, icon, 1);
 
-            StackPanel Pair(UIElement upper, UIElement lower) => new() { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 1), Children = { upper, lower } };
+            StackPanel Pair(UIElement upper, UIElement lower) => new() { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0), Children = { upper, lower } };
             TextBlock what = HubLook.Text(piece, "Brush.Text", 12.5, true);
             what.ToolTip = piece;
             TextBlock old = Words(LineText(step.Line), red, 12);
+            old.ToolTip = LineText(step.Line);
             if (room == Room.Small)
             {
                 old.Inlines.Clear();
                 old.Inlines.Add(new Run(LineText(step.Line)));
                 old.Inlines.Add(new Run(" → " + target) { Foreground = green, FontWeight = FontWeights.SemiBold });
                 old.ToolTip = LineText(step.Line) + " → " + target;
+            }
+
+            GearPiece worn = v.Char.Pieces.First(p => p.SlotIndex == step.Piece.Index);
+            if (v.Char.Pieces.Any(p => p.ItemId == worn.ItemId && p.Enchant != worn.Enchant))
+            {
+                old.Inlines.InsertBefore(old.Inlines.FirstInline, new Run($"+{worn.Enchant}  ") { Foreground = Ink("Brush.Accent"), FontWeight = FontWeights.SemiBold }); // two of the same: which of them
             }
 
             Put(row, Pair(what, old), 2);
@@ -211,7 +235,9 @@ public sealed partial class GearCalcPage
                 TextBlock goal = Words("→ " + target, green, 13, true);
                 goal.ToolTip = target;
                 Put(row, Pair(goal, HubLook.Text(RangeText(v.Data, step.Target), "Brush.TextSubtle", 12)), 3);
-                Put(row, HubLook.Text(ChanceText(step.Chance, 100), "Brush.TextSubtle", 13), chance);
+                TextBlock count = HubLook.Text(Stones(step.Stones), "Brush.TextSubtle", 13);
+                count.ToolTip = CostText(step);
+                Put(row, count, stones);
             }
 
             if (room == Room.Wide)
@@ -225,7 +251,7 @@ public sealed partial class GearCalcPage
             card.Children.Add(button);
         }
 
-        TextBlock note = Note(Loc("GearCalc.Plan.ChanceNote"));
+        TextBlock note = Note(Loc("GearCalc.Plan.StonesNote"));
         if (room == Room.Wide)
         {
             // there is room beside the title
@@ -264,7 +290,7 @@ public sealed partial class GearCalcPage
 
         for (int i = 0; i < rows; i++)
         {
-            table.RowDefinitions.Add(new RowDefinition { Height = new GridLength(19) });
+            table.RowDefinitions.Add(new RowDefinition { Height = new GridLength(18) });
         }
 
         for (int i = 0; i < stats.Count; i++)

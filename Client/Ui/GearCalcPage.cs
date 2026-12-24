@@ -78,12 +78,15 @@ public sealed partial class GearCalcPage : Grid
     private Sheet? _sheet;
     private double _width = 786;
 
+    /// <summary>The margin of the page at the sides.</summary>
+    private const double Edge = 16;
+
     public GearCalcPage(Func<Aion2EntityDirectory?> directory, IReadOnlyList<GearChar>? fixture = null)
     {
         _directory = directory;
         _fixture = fixture;
         _data = GearCalcData.Load();
-        Margin = new Thickness(16, 14, 16, 14);
+        Margin = new Thickness(Edge, 14, Edge, 14);
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         RowDefinitions.Add(new RowDefinition());
 
@@ -120,12 +123,12 @@ public sealed partial class GearCalcPage : Grid
         _listScroll.SizeChanged += (_, _) => FitFoot();
         _body.Children.Add(_listScroll);
 
-        _detailScroll = new QuietScroll(_detail);
+        _detailScroll = new QuietScroll(_detail, Edge);
         _detailScroll.SizeChanged += (_, e) =>
         {
             _detail.MinHeight = Math.Floor(e.NewSize.Height);
             (Room, TableShape, bool) before = (RoomNow, ShapeNow, Broad);
-            _width = e.NewSize.Width;
+            _width = e.NewSize.Width - Edge;
             if (before != (RoomNow, ShapeNow, Broad))
             {
                 ShowDetail();
@@ -305,7 +308,7 @@ public sealed partial class GearCalcPage : Grid
             _chips.Children.Add(CharacterChip(_chars[i].Name, i == _charIndex, () => Show(index)));
         }
 
-        _who.Text = c is null ? "" : $"{c.ClassName} · {(c.Race == "dark" ? "Asmodian" : "Elyos")} · {c.Level}";
+        _who.Text = c is null ? "" : $"{Data.ClassCatalog.DisplayName(c.ClassName, UiLanguage)} · {Loc(c.Race == "dark" ? "Settings.FarmMap.Asmodians" : "Settings.FarmMap.Elyos")} · {c.Level}";
         string? problem = _data is null ? "GearCalc.NoData" : c is null ? "GearCalc.NoCharacter" : _data.Classes.ContainsKey(c.ClassKey) ? null : "GearCalc.NoClass";
         _message.Text = problem is null ? "" : Loc(problem);
         _body.Visibility = problem is null ? Visibility.Visible : Visibility.Collapsed;

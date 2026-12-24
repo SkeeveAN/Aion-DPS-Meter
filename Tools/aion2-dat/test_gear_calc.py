@@ -42,6 +42,8 @@ for slot, pr in g["prios"].items():
             notes.append(f"prio token {t} of slot {slot} is in no item pool of that slot")
 for sid, tok in g["ids"].items():
     check(tok in g["stats"], f"id {sid} -> {tok} not in stats")
+rolled = set().union(*slot_tokens.values())
+check(rolled <= set(g["ids"].values()), f"stats of the pools without a stat id: {sorted(rolled - set(g['ids'].values()))}")
 for tok, st in g["stats"].items():
     if not st.get("pseudo"):
         check(all(st["names"].values()), f"{tok}: a name is missing")

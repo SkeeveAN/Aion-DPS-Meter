@@ -21037,6 +21037,18 @@
     "ja": "確率",
     "ko": "확률"
   },
+  "GearCalc.Col.Stones": {
+    "en": "Stones",
+    "de": "Steine",
+    "fr": "Pierres",
+    "es": "Piedras",
+    "ru": "Камни",
+    "zh": "石头",
+    "zh-TW": "石頭",
+    "pt": "Pedras",
+    "ja": "石",
+    "ko": "조율석"
+  },
   "GearCalc.Must": {
     "en": "Must",
     "de": "Pflicht",
@@ -21482,16 +21494,16 @@
     "ko": "현자의 돌 줄"
   },
   "GearCalc.PassiveNote": {
-    "en": "* Share among the skill lines. How often a skill line comes at all is not known.",
-    "de": "* Anteil unter den Fähigkeits-Zeilen. Wie oft überhaupt eine Fähigkeit kommt, ist nicht bekannt.",
-    "fr": "* Part parmi les lignes de compétence. La fréquence d'une ligne de compétence n'est pas connue.",
-    "es": "* Proporción entre las líneas de habilidad. No se sabe con qué frecuencia sale una habilidad.",
-    "ru": "* Доля среди строк с умениями. Как часто вообще выпадает умение, неизвестно.",
-    "zh": "* 在技能行中的占比。出现技能行的总概率未知。",
-    "zh-TW": "* 在技能行中的占比。出現技能行的總機率未知。",
-    "pt": "* Parte entre as linhas de habilidade. Não se sabe com que frequência uma habilidade aparece.",
-    "ja": "* スキル行の中での割合。スキル行自体が出る確率は不明です。",
-    "ko": "* 스킬 줄 중에서의 비율입니다. 스킬 줄이 나올 전체 확률은 알 수 없습니다."
+    "en": "* Share among the skill lines. About every fifth new line is a skill.",
+    "de": "* Anteil unter den Fähigkeits-Zeilen. Etwa jede fünfte neue Zeile ist eine Fähigkeit.",
+    "fr": "* Part parmi les lignes de compétence. Environ une nouvelle ligne sur cinq est une compétence.",
+    "es": "* Proporción entre las líneas de habilidad. Más o menos una de cada cinco líneas nuevas es una habilidad.",
+    "ru": "* Доля среди строк с умениями. Примерно каждая пятая новая строка — умение.",
+    "zh": "* 在技能行中的占比。大约每五条新属性行中有一条是技能。",
+    "zh-TW": "* 在技能行中的占比。大約每五條新屬性行中有一條是技能。",
+    "pt": "* Parte entre as linhas de habilidade. Cerca de uma em cada cinco linhas novas é uma habilidade.",
+    "ja": "* スキル行の中での割合。新しい行のおよそ5つに1つがスキルです。",
+    "ko": "* 스킬 줄 중에서의 비율입니다. 새 줄은 대략 다섯 줄 중 하나가 스킬입니다."
   },
   "GearCalc.NoLinesRead": {
     "en": "No soul binding read yet",
@@ -21733,17 +21745,41 @@
     "ja": "装備の達成度",
     "ko": "장비 달성도"
   },
-  "GearCalc.Plan.ChanceNote": {
-    "en": "Chance: the line's share when binding. Whether Sync rolls the same way is not known.",
-    "de": "Chance: Anteil der Zeile beim Binden. Ob Konsonanz genauso würfelt, ist nicht bekannt.",
-    "fr": "Chance : part de la ligne lors du lien. On ne sait pas si Harmoniser tire de la même façon.",
-    "es": "Prob.: proporción de la línea al vincular. No se sabe si Afinación tira igual.",
-    "ru": "Шанс: доля строки при привязке. Работает ли Гармония так же, неизвестно.",
-    "zh": "概率：绑定时该属性行的占比。调律是否相同尚不清楚。",
-    "zh-TW": "機率：綁定時該屬性行的占比。調律是否相同尚不清楚。",
-    "pt": "Chance: parte da linha ao vincular. Não se sabe se Sintonizar rola do mesmo jeito.",
-    "ja": "確率：刻印時にその行が出る割合。調律でも同じかは不明です。",
-    "ko": "확률: 각인할 때 해당 줄의 비율입니다. 조율도 같은지는 알 수 없습니다."
+  "GearCalc.Plan.StonesNote": {
+    "en": "Stones: the Sync Stones a line takes on average, one per try.",
+    "de": "Steine: im Schnitt nötige Konsonanzsteine, 1 je Versuch.",
+    "fr": "Pierres : pierres d'harmonisation nécessaires en moyenne, 1 par essai.",
+    "es": "Piedras: piedras de afinación necesarias de media, 1 por intento.",
+    "ru": "Камни: сколько камней гармонии нужно в среднем, 1 за попытку.",
+    "zh": "石头：平均所需的调律石，每次 1 个。",
+    "zh-TW": "石頭：平均所需的調律石，每次 1 個。",
+    "pt": "Pedras: Pedras de Sintonização necessárias em média, 1 por tentativa.",
+    "ja": "石：平均で必要な調律石の数、1回につき1個。",
+    "ko": "조율석: 평균적으로 필요한 개수, 1회당 1개."
+  },
+  "GearCalc.Plan.Cost": {
+    "en": "{0} Sync Stones on average.",
+    "de": "Im Schnitt {0} Konsonanzsteine.",
+    "fr": "Moyenne : {0} pierres d'harmonisation.",
+    "es": "{0} piedras de afinación de media.",
+    "ru": "Камней гармонии в среднем: {0}.",
+    "zh": "平均需要 {0} 个调律石。",
+    "zh-TW": "平均需要 {0} 個調律石。",
+    "pt": "{0} Pedras de Sintonização em média.",
+    "ja": "平均で調律石{0}個。",
+    "ko": "평균 조율석 {0}개."
+  },
+  "GearCalc.Plan.CostAny": {
+    "en": "Any wanted line after about {0}.",
+    "de": "Irgendeine gewünschte Zeile nach {0}.",
+    "fr": "Toute ligne voulue : ~{0}.",
+    "es": "Cualquier línea deseada: ~{0}.",
+    "ru": "Любая нужная строка: около {0}.",
+    "zh": "任意一条推荐属性约需 {0} 个。",
+    "zh-TW": "任一推薦屬性約需 {0} 個。",
+    "pt": "Qualquer linha desejada: ~{0}.",
+    "ja": "推奨行のどれか1つなら約{0}個。",
+    "ko": "권장 줄 중 아무거나 하나는 약 {0}개."
   },
   "GearCalc.Plan.Worth": {
     "en": "How important each stat is",

@@ -79,6 +79,7 @@ EXTRA_IDS = {
     "CombatSpeed": 282, "WeaponFixingDamage": 317, "DamageRatio": 425, "AmplifyWeaponDamage": 32,
     "AdditionalHitResistRate": 147,   # stat_sheet "Widerstand (Mehrfachtreffer)" = 147, same client name as the token
     "FPMax": 298,                     # stat_sheet resource row "FP" (div 100); pool values 26640..30643 fit; ASSUMED, not proven
+    "DecreaseWeaponDamage": 74, "AmplifyHpHealGet": 235,   # the same as in build_item_stats.py; rolled on a helm by Sync (16 Dec 2026: 689, 1664, 1702, all inside the ranges of the pool)
 }
 
 # percent stats come in hundredths (unit from item_details.json); lords are plain points
