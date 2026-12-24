@@ -1372,5 +1372,17 @@
   "Guide: the Questlog column of the comparison is read again (price with the website's subscription, upload defaults of 0.1.64, languages, rDPS, website tools), and our extras name the boss casts, the Ludra guide, the replay and the planners": {
     "en": "Guide: comparison with Questlog updated",
     "de": "Ratgeber: Vergleich mit Questlog aktualisiert"
+  },
+  "Pet shop list: pets at the top level are left out, and with only such pets on offer the list over the Black Cloud shop no longer appears": {
+    "en": "Pet shop list without pets that are already at level 3",
+    "de": "Pet-Shop-Liste ohne Pets, die schon auf Stufe 3 sind"
+  },
+  "Names from the game for the god stones, the arcana and the stats of the Daevanion boards in every language, and the ranger's Defiance has its picture": {
+    "en": "Names of god stones, arcana and Daevanion stats from the game in every language",
+    "de": "Namen von Göttersteinen, Arkana und Daevanion-Werten aus dem Spiel in jeder Sprache"
+  },
+  "The profile in the new look: five tiles say how far the gear, the skills, the Daevanion boards, the species knowledge and the arcana are and open their page, the ring shows which pieces a value comes from, and the equipment page reads like the gear calculator": {
+    "en": "The profile in the new look with five progress tiles",
+    "de": "Das Profil im neuen Look mit fünf Fortschrittskacheln"
   }
 }

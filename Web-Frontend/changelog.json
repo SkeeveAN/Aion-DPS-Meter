@@ -100,6 +100,28 @@
      "Website"
     ],
     "date": "2026-12-24"
+   },
+   {
+    "text": "Pet shop list: pets at the top level are left out, and with only such pets on offer the list over the Black Cloud shop no longer appears",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "Names from the game for the god stones, the arcana and the stats of the Daevanion boards in every language, and the ranger's Defiance has its picture",
+    "areas": [
+     "Client",
+     "Backend"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "The profile in the new look: five tiles say how far the gear, the skills, the Daevanion boards, the species knowledge and the arcana are and open their page, the ring shows which pieces a value comes from, and the equipment page reads like the gear calculator",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
    }
   ]
  },
