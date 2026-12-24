@@ -346,15 +346,15 @@ public sealed partial class GearCalcPage
         double place = Math.Max(66, Math.Max(Wide(Loc("GearCalc.Must"), 12, true) + 24, Math.Max(Wide(Loc("GearCalc.NoGuide"), 12), Wide(string.Format(Loc("GearCalc.PrioN"), 6), 12)) + 8));
         double chance = Math.Max(48, Wide(Loc("GearCalc.Col.Chance"), 12, true) + 4);
         double state = Math.Max(74, Math.Max(Wide(Loc("GearCalc.Has"), 12.5, true), Wide(Loc("GearCalc.Missing"), 12.5)) + 28);
-        double worth = Math.Max(92, Wide(Loc("GearCalc.Col.Worth"), 12, true) + 12);
-        var full = new TableWidths(state, place, 162, worth, 124, chance);
-        if (inner - (state + place + 162 + worth + 124 + chance) >= 150)
+        double worth = Math.Max(84, Wide(Loc("GearCalc.Col.Worth"), 12, true) + 10), roll = 158, range = 116;
+        var full = new TableWidths(state, place, roll, worth, range, chance);
+        if (inner - (state + place + roll + worth + range + chance) >= 150)
         {
             return (TableShape.Full, full);
         }
 
-        return inner - (state + place + 80 + 124 + chance) >= 130
-            ? (TableShape.Plain, new TableWidths(state, place, 80, 0.01, 124, chance))
+        return inner - (state + place + 80 + range + chance) >= 130
+            ? (TableShape.Plain, new TableWidths(state, place, 80, 0.01, range, chance))
             : (TableShape.Short, new TableWidths(22, place, 68, 0.01, 0.01, chance));
     }
 
@@ -647,7 +647,7 @@ public sealed partial class GearCalcPage
             string tone = GoalTone(quality, 40);
             if (shape == TableShape.Full)
             {
-                Grid roll = Columns(62, 44, -1);
+                Grid roll = Columns(54, 44, -1);
                 Put(roll, HubLook.Text(own.Value, "Brush.Text", 13, true), 0);
                 Grid bar = HubLook.Bar(Math.Max(quality, 3) / 100, tone, 6);
                 bar.VerticalAlignment = VerticalAlignment.Center;

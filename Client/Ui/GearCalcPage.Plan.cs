@@ -138,7 +138,7 @@ public sealed partial class GearCalcPage
     private Border OrderCard(Sheet v)
     {
         Room room = RoomNow;
-        Grid Row() => room switch { Room.Wide => Columns(22, 44, -1.3, -1, 98, 108, 44), Room.Medium => Columns(22, 44, -1, 168, 92, 44), _ => Columns(22, 42, -1, 44) };
+        Grid Row() => room switch { Room.Wide => Columns(22, 42, -1.55, -1, 84, 100, 44), Room.Medium => Columns(22, 44, -1, 168, 92, 44), _ => Columns(22, 42, -1, 44) };
         int reached = room == Room.Wide ? 5 : room == Room.Medium ? 4 : 3, chance = room == Room.Wide ? 6 : 5;
         var card = new StackPanel();
 
