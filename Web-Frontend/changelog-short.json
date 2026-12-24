@@ -1320,5 +1320,9 @@
   "Kinah and Abyss Points history from the recordings, character names in the ledger, best fights of earlier recordings": {
     "en": "Kinah and AP history built from your earlier recordings, character names in the history",
     "de": "Kinah- und AP-Verlauf aus deinen früheren Aufnahmen, Charakternamen im Verlauf"
+  },
+  "Kinah page: the event list has pages of 25 rows and reaches every event of the period, column headings line up with their columns": {
+    "en": "Kinah page: event list with pages, every event of the period can be reached",
+    "de": "Kinah-Seite: Ereignisliste mit Seiten, jedes Ereignis des Zeitraums ist erreichbar"
   }
 }
