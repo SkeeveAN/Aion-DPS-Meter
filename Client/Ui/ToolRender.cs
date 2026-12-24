@@ -38,6 +38,7 @@ public static class ToolRender
         AppCore.Headless = true;
         int scale = int.TryParse(Environment.GetEnvironmentVariable("AIONDPS_RENDER_SCALE"), out int sc) && sc is >= 1 and <= 4 ? sc : 1;
         // the styles the running meter takes from its main window (buttons, check boxes, combo boxes) are made to come from there, as the craft picture does
+        SynchronizationContext.SetSynchronizationContext(new System.Windows.Threading.DispatcherSynchronizationContext()); // as in the running program: what a page awaits comes back to this thread
         var hostWindow = new AppCore();
         SetLanguage(); // the core took the saved one
         foreach (var type in new[] { typeof(Button), typeof(ComboBox), typeof(ComboBoxItem), typeof(CheckBox) })
@@ -431,6 +432,17 @@ public static class ToolRender
             shown.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             width = (int)Math.Ceiling(shown.DesiredSize.Width);
             height = (int)Math.Ceiling(shown.DesiredSize.Height);
+        }
+
+        // a page that reads its data on a worker thread (the ledger, the best fights): the time its answer may take, in milliseconds (it comes back over the context set above)
+        if (int.TryParse(Environment.GetEnvironmentVariable("AIONDPS_RENDER_WAIT"), out int wait) && wait > 0)
+        {
+            var answer = new System.Windows.Threading.DispatcherFrame();
+            var over = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(wait) };
+            over.Tick += (_, _) => answer.Continue = false;
+            over.Start();
+            System.Windows.Threading.Dispatcher.PushFrame(answer);
+            over.Stop();
         }
 
         for (int pass = 0; pass < 3; pass++)
