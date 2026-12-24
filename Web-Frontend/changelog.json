@@ -16,6 +16,44 @@
      "Client"
     ],
     "date": "2026-12-24"
+   },
+   {
+    "text": "The weapons and the guard of the Ancient Spirit set and 25 more pieces are known in the gear calculator, the profile and on the player pages: a worn one was \"not read yet\"; grade and level of 62 others follow the game again",
+    "areas": [
+     "Client",
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "Profile: a long name of a stone gets a line of its own on the equipment page instead of losing its end",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "Closing the tool in the middle of an instance and starting it again within 15 minutes keeps the names of the players around",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "Mana stones have the colour the game gives them: the blue and golden ones of level 40 were shown green and blue; a worn piece that is not read says when it may be new in the game",
+    "areas": [
+     "Client",
+     "Backend"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "Gear calculator: a place whose piece was not read says so in the list and names the best option as such; it looked as if that one was worn",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
    }
   ]
  },

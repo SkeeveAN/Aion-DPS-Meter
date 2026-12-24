@@ -1444,5 +1444,25 @@
   "An update or a restart in the middle of an instance keeps the names, the combat power and the summons of the players around, also while the damage list is still empty": {
     "en": "An update in the middle of an instance no longer loses the names",
     "de": "Ein Update mitten in der Instanz verliert die Namen nicht mehr"
+  },
+  "The weapons and the guard of the Ancient Spirit set and 25 more pieces are known in the gear calculator, the profile and on the player pages: a worn one was \"not read yet\"; grade and level of 62 others follow the game again": {
+    "en": "New gear of the Ancient Spirit set is recognised",
+    "de": "Neue Teile des uralten Naturgeists werden erkannt"
+  },
+  "Profile: a long name of a stone gets a line of its own on the equipment page instead of losing its end": {
+    "en": "Profile: long names of stones are no longer cut off",
+    "de": "Profil: Lange Steinnamen werden nicht mehr abgeschnitten"
+  },
+  "Closing the tool in the middle of an instance and starting it again within 15 minutes keeps the names of the players around": {
+    "en": "The names also stay when you close the tool and start it again",
+    "de": "Die Namen bleiben auch, wenn du das Tool schließt und neu startest"
+  },
+  "Mana stones have the colour the game gives them: the blue and golden ones of level 40 were shown green and blue; a worn piece that is not read says when it may be new in the game": {
+    "en": "Mana stones have the same colours as in the game",
+    "de": "Manasteine haben dieselben Farben wie im Spiel"
+  },
+  "Gear calculator: a place whose piece was not read says so in the list and names the best option as such; it looked as if that one was worn": {
+    "en": "",
+    "de": ""
   }
 }
