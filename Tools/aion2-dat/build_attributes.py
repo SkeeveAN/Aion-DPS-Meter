@@ -24,6 +24,10 @@ MPUseIncrease MaxMPRatio HardHitResist CoolTimeIncrease CombatSpeed MoveSpeed Pe
 WeaponFixingDamage ArmorDefense WeaponAccuracy ArmorEvasion Critical CriticalResist HPMax MPMax DefensePierce SealStoneAddDamage CriticalAddDamage CriticalDamageDefense
 BackAttackDamage BackAttackDefense FrontAttackDamage FrontAttackDefense AmplifyAllDamage DecreaseDamage AmplifyWeaponDamage AmplifyCriticalDamage DecreaseCriticalDamage
 AdditionalHitRate BackAttackCritical BackAttackCriticalResist FrontAttackCritical FrontAttackCriticalResist BlockPierce Block""".split()
+# further stats the Daevanion boards give (nodes.json): the profile needs their names only
+BOARD_STATS = """Accuracy AdditionalHitResistRate BossNpcAddDamage BossNpcAmplifyDamage BossNpcDecreaseDamage BossNpcDefense CoolTimeDecrease DecreaseWeaponDamage Defense
+FixingDamage PvEAccuracy PvEAddDamage PvEAmplifyDamage PvEDamageDefense PvEDecreaseDamage PvEEvasion PvPAccuracy PvPAddDamage PvPAmplifyDamage PvPCritical
+PvPCriticalResist PvPDamageDefense PvPDecreaseDamage PvPEvasion""".split()
 GROUPS = ["Bookmark", "Attack", "Resist"]
 
 
@@ -55,6 +59,8 @@ for node, name in NODES.items():
 for stat in STATS:
     put(f"stat.{stat}", f"String_StatName_{stat}_body")
     put(f"tip.{stat}", f"String_UI_desc_{stat}") if f"String_UI_desc_{stat}" in texts["de"] else put(f"tip.{stat}", f"String_UI_desc_{stat}_body")
+for stat in BOARD_STATS:
+    put(f"stat.{stat}", f"String_StatName_{stat}_body")
 for group in GROUPS:
     put(f"grp.{group}", f"String_UI_CHARACTERSTATUS_SUBTITLE_{group}_body")
 

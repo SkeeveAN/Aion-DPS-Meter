@@ -1,11 +1,13 @@
 """Builds Client/assets/aion2/items/item_names.json: the name of every item in the eight languages of the client, and its grade.
 
-Usage:  python3 build_item_names.py <Item.bin> <l10n dir> <out.json>
+Usage:  python3 build_item_names.py <Item.bin> <l10n dir> <out.json> <item_info.json>
 
 Item.bin is the decrypted `Item` table (dectable.py, from pakchunk401000-Windows_0_P.pak), the l10n dir the output of extract_l10n.py.
 A row is `[u32 item id][internal name FString][STR_ITEM_<KEY> FString]...[EItemGrade::<grade> FString]...`; the text of the name is
 `String_<STR_ITEM_KEY>_body` in `L10NString.dat` (checked on 2026-10-17: "Ludra's Blade of Extinction"). Out: `{"<id>": [grade, en, de, fr, es, ru, pt, ja, ko]}`;
 a language whose text equals the English one is left as "" to keep the file small. Grade: the index of GRADES (the scale of the character window, 0 = none).
+Two kinds of items are not in the table. The god stones a weapon carries (19950001 + n) have numbered texts, as in build_item_stats.py, which has them for the website; the arcana are found by the
+English name item_info.json has for them, as in build_arcana.py.
 """
 import json
 import os
@@ -18,7 +20,7 @@ GRADES = ["", "Common", "Rare", "Legend", "Unique", "Epic", "Mythic", "Special"]
 
 
 def main():
-    item_path, l10n_dir, out_path = sys.argv[1:4]
+    item_path, l10n_dir, out_path, info_path = sys.argv[1:5]
     table = open(item_path, "rb").read()
     tables = [json.load(open(os.path.join(l10n_dir, f"l10n_{loc}.json"), encoding="utf-8")) for loc in LANGS]
     found = strings(table)
@@ -42,6 +44,13 @@ def main():
                 grade = GRADES.index(label) if label in GRADES else -1
                 break
         out[str(item_id)] = [grade, names[0]] + ["" if n == names[0] else n for n in names[1:]]
+    more = [(19950000 + n, 0, f"String_STR_GODSTONE_WEAPON_RARE_{n:02d}_body") for n in range(1, 19)]
+    arcana = {text: key for key, text in reversed(tables[0].items()) if key.startswith("String_STR_ARCANA_") and key.endswith("_body")}
+    more += [(item_id, v[2], arcana.get(v[0], "")) for item_id, v in json.load(open(info_path, encoding="utf-8")).items() if v[1] == "Arcana"]
+    for item_id, grade, key in more:
+        names = [t.get(key, "") for t in tables]
+        if names[0]:
+            out[str(item_id)] = [grade, names[0]] + ["" if name == names[0] else name for name in names[1:]]
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     labels = {}
