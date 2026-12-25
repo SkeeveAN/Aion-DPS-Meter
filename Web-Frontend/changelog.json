@@ -1,5 +1,39 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-25",
+  "items": [
+   {
+    "text": "Gear calculator: incoming healing counts on the helmet, right behind the required stats and before accuracy and critical hit",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-25"
+   },
+   {
+    "text": "Gear calculator: once accuracy and critical hit have reached the limit, attack counts more; the plan gives such lines away only while the character stays at the limit",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-25"
+   },
+   {
+    "text": "Gear calculator: the skills the guide wants on the rings by class, with the level the character has; the best passives on the armour can be planned; guide of 7 December with the new bracelet",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-25"
+   },
+   {
+    "text": "Meter: the line under the name is no longer cut off in a narrow overlay (\"Active 78\" without the %); the empty gap in it is gone, and it gets a little smaller where the room is short",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-25"
+   }
+  ]
+ },
+ {
   "version": "2.14.4",
   "date": "2026-12-25",
   "items": [

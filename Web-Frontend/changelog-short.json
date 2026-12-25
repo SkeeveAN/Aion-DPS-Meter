@@ -1500,5 +1500,21 @@
   "the dashboard keeps the size of its widgets, the Ascension rite opens at combat power 50,000, measured minutes for the week points": {
     "en": "",
     "de": ""
+  },
+  "Gear calculator: incoming healing counts on the helmet, right behind the required stats and before accuracy and critical hit": {
+    "en": "Gear calculator: incoming healing counts on the helmet",
+    "de": "Gear-Rechner: „Heilung erhalten“ zählt auf dem Helm"
+  },
+  "Gear calculator: once accuracy and critical hit have reached the limit, attack counts more; the plan gives such lines away only while the character stays at the limit": {
+    "en": "Gear calculator: attack counts more once accuracy and crit are at the limit",
+    "de": "Gear-Rechner: Angriffskraft zählt mehr, wenn Präzision und Krit an der Grenze sind"
+  },
+  "Gear calculator: the skills the guide wants on the rings by class, with the level the character has; the best passives on the armour can be planned; guide of 7 December with the new bracelet": {
+    "en": "Gear calculator: ring skills by class, plan the best armour passives",
+    "de": "Gear-Rechner: Ring-Skills je Klasse, beste passive Skills der Rüstung planbar"
+  },
+  "Meter: the line under the name is no longer cut off in a narrow overlay (\"Active 78\" without the %); the empty gap in it is gone, and it gets a little smaller where the room is short": {
+    "en": "Overlay: \"Active %\" is no longer cut off when it is narrow",
+    "de": "Overlay: „Aktiv %“ wird bei wenig Breite nicht mehr abgeschnitten"
   }
 }

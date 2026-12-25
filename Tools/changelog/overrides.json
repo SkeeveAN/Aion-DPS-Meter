@@ -1,4 +1,5 @@
 {
+  "54fda783": null,
   "7635883e": "the server libraries are updated to patched versions (database layer, static file server and others), the dependency audit is clean except for one validation library whose update is larger and follows later",
   "3b27f348": null,
   "7c925b6": null,
