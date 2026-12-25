@@ -1520,5 +1520,9 @@
   "Checklist: supply requests of the day and the week, Kinah from fights, the gathering limit of the server, unique field bosses, Odyle and monsters in the Abyss and the arena rewards of every character; each line can be hidden with an eye and brought back at the foot of the table": {
     "en": "Checklist: supply requests, arena, Kinah and gathering limits; lines can be hidden",
     "de": "Checkliste: Versorgungsgesuche, Arena, Kinah- und Sammellimit; Zeilen ausblendbar"
+  },
+  "the checklist shows supply requests, arena rewards, Abyss counters and the limits of the day for every character, more help in the gear calculator, the line under the name in a narrow overlay is complete": {
+    "en": "",
+    "de": ""
   }
 }
