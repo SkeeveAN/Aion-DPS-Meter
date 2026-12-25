@@ -1725,6 +1725,7 @@ internal sealed class UploadCoordinator
         }
 
         Aion2.Aion2Stones.Capture(own.Name); // the Enhance Stones of _h character, for the checklist
+        Aion2.Aion2Coins.Capture(own.Name); // its coins of the shops (kept here, not uploaded)
         Aion2.Aion2CubeKeys.Capture(own.Name); // its Hidden Cube keys
         Aion2.Aion2OdyleItems.Capture(own.Name); // the Odyle energy in its items
         Aion2.Aion2Kinah.Capture(own.Name); // and its Kinah, bound and unbound, for the checklist

@@ -349,7 +349,18 @@ internal static class ChecklistTable
             }
 
             var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            names.Children.Add(new Fitted(HubLook.Text(name, "Brush.Text", 15, true)) { ToolTip = name });
+            if (sum is not null && name.Length > 18)
+            {
+                // the sum stands beside it: a long name takes two small lines instead of being cut
+                TextBlock two = HubLook.Text(name, "Brush.Text", 12.5, true);
+                (two.TextWrapping, two.LineHeight, two.LineStackingStrategy, two.MaxHeight, two.ToolTip) = (TextWrapping.Wrap, 15, LineStackingStrategy.BlockLineHeight, 30, name);
+                names.Children.Add(two);
+            }
+            else
+            {
+                names.Children.Add(new Fitted(HubLook.Text(name, "Brush.Text", 15, true)) { ToolTip = name });
+            }
+
             if (sub is { Length: > 0 })
             {
                 names.Children.Add(new Fitted(HubLook.Text(sub, "Brush.TextMuted", 12)) { ToolTip = sub });
@@ -553,6 +564,13 @@ internal static class ChecklistTable
         yield return (Coin("ap"), Loc["Wallet.Ap"], Own(n => ledger.FirstOrDefault(w => w.Name == n) is { } w ? WalletLog.LastBalances(w.CharId)?[(int)WalletCurrency.AbyssPoints] : null), 0);
         yield return (Picture(Aion2Artwork.ItemIconPath(Aion2Stones.ItemId), 24), Item(Aion2Stones.ItemId, "Enhance Stone"), Own(n => Aion2Stones.Get(n) is { } s ? s.Inventory + s.CharacterStorage : null), Aion2Stones.AccountStorage() ?? 0);
         yield return (Symbol("cubekey", 24), ChecklistOverview.CubeName(Loc), Own(n => Aion2CubeKeys.Get(n) is { } k ? k.Valid + k.Storage : null), shown.Max(c => Aion2CubeKeys.Get(c.Name)?.Account ?? 0));
+
+        // the coins of the shops: season, nightmare, Shugo Festa, Daeva Pass (at the end: a hidden line is remembered by its place); the name without ": Season 2", which would not fit
+        var coins = shown.Select(c => Aion2Coins.Of(c.Name)).ToList();
+        foreach (int coin in new[] { Aion2Coins.Current(Aion2Coins.Oath, coins), Aion2Coins.PhantasmalFragment, Aion2Coins.CenturyrootToken, Aion2Coins.Current(Aion2Coins.DaevaPass, coins) })
+        {
+            yield return (Picture(Aion2Artwork.ItemIconPath(coin), 24), Item(coin, "Coin").Split(':', '：')[0].Trim(), Own(n => Aion2Coins.Get(n, coin)), 0);
+        }
     }
 
     /// <summary>The head of a column: a click opens the page of the character, dragging it moves the character.</summary>

@@ -71,6 +71,14 @@ public static class SelfCheckCraft
             && Aion2Stock.Count(Tinder, StockSources.Inventory) == 1;
         Console.WriteLine($"  -> a sort lists the inventory again: what is more than the single frames explain was taken from the storage (5 of 10 elixirs): {sort}");
 
+        // the coins of the shops lie in the inventory; the season's coin is the newest one any character has, an old one does not come back
+        Aion2Stock.NoteChange(Frame(0x1b, 0, (0, 1, 30, 930100029, 18410), (0, 1, 31, Aion2Coins.PhantasmalFragment, 11040), (0, 1, 32, Aion2Coins.CenturyrootToken, 840), (0, 1, 33, 930100032, 5500)), t.AddSeconds(31));
+        Dictionary<int, long> coins = Aion2Coins.Read();
+        int Season(params int[] owned) => Aion2Coins.Current(Aion2Coins.Oath, new IReadOnlyDictionary<int, long>?[] { null, owned.ToDictionary(id => id, _ => 5L) });
+        bool shops = coins[930100029] == 18410 && coins[Aion2Coins.PhantasmalFragment] == 11040 && coins[Aion2Coins.CenturyrootToken] == 840 && coins[930100032] == 5500
+            && Season() == 930100029 && Season(930100019) == 930100029 && Season(930100029, 930100033) == 930100033;
+        Console.WriteLine($"  -> the coins of the season, nightmare, Shugo Festa and Daeva Pass shops are counted, the running season's coin is shown: {shops}");
+
         // the recipes: three smithing hammers need 6 ingots each; an ingot is made of ore, so the list asks for the ore
         CraftRecipe? hammer = Aion2CraftData.Find(119016001);
         int ingot = hammer?.Components[0].Item ?? 0;
@@ -266,6 +274,6 @@ public static class SelfCheckCraft
         Console.WriteLine($"  -> the privacy answer: uploads only with the current version accepted, older or never asked is asked, declined is not asked again, eight tools stay: {consent}");
 
         Aion2Stock.Reset();
-        return consent && pointFirst && pointQuiet && pointAgain && pointCapped && pointHint && ranked && points && legion && chain && login && one && gone && loot && sort && oreAsked && plain && used && first && faction && known;
+        return consent && pointFirst && pointQuiet && pointAgain && pointCapped && pointHint && ranked && points && legion && chain && login && one && gone && loot && sort && shops && oreAsked && plain && used && first && faction && known;
     }
 }
