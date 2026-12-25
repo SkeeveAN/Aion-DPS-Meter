@@ -1524,5 +1524,9 @@
   "the checklist shows supply requests, arena rewards, Abyss counters and the limits of the day for every character, more help in the gear calculator, the line under the name in a narrow overlay is complete": {
     "en": "",
     "de": ""
+  },
+  "Gear calculator: a skill the guide does not require is suggested only when the lines can bring it to its level, and after the required lines; the rings say when the required skills are reached, optional skills carry their Prio": {
+    "en": "Gear calculator: optional skills are suggested only when their level can be reached",
+    "de": "Gear-Rechner: Prio-2-Skills nur noch, wenn ihre Zielstufe erreichbar ist"
   }
 }
