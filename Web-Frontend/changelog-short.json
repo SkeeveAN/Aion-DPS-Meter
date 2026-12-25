@@ -1532,5 +1532,13 @@
   "the gear calculator suggests optional skills only when their level can be reached": {
     "en": "",
     "de": ""
+  },
+  "Checklist: Oath Coins, Phantasmal Fragments, Centuryroot Tokens and Daeva Pass Shop Coins of every character under what you own; long names take two lines instead of being cut": {
+    "en": "Checklist: coins of the season, nightmare, Shugo Festa and Daeva Pass shops",
+    "de": "Checkliste: Münzen für Saison-, Albtraum-, Shugofesta- und Daeva-Pass-Shop"
+  },
+  "the checklist shows the coins of the season, nightmare, Shugo Festa and Daeva Pass shops for every character": {
+    "en": "",
+    "de": ""
   }
 }

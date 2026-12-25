@@ -1,5 +1,25 @@
 [
  {
+  "version": "2.14.7",
+  "date": "2026-12-25",
+  "items": [
+   {
+    "text": "Checklist: Oath Coins, Phantasmal Fragments, Centuryroot Tokens and Daeva Pass Shop Coins of every character under what you own; long names take two lines instead of being cut",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-25"
+   },
+   {
+    "text": "the checklist shows the coins of the season, nightmare, Shugo Festa and Daeva Pass shops for every character",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-25"
+   }
+  ]
+ },
+ {
   "version": "2.14.6",
   "date": "2026-12-25",
   "items": [
