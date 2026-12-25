@@ -44,8 +44,8 @@ without one, strings (UTF-16, XOR `25 00 a8 00 7e 00 91 00` per string) can be s
 `L10NString.dat` gives the names. `WorldMapFieldNamed` lists the named field bosses by internal NPC name.
 
 ## NPC names (2026-10-08)
-`build_npcs.py <NpcData.bin> <l10n dir> <out.json>` turns the decrypted `NpcData` table (`dectable.py`, from `pakchunk401000-Windows_0_P.pak`)
-into `{npcId: {en, de, fr, es, ru, pt, ja, ko}}` (12,589 monsters). The meter ships English, German, French, Spanish and
+`build_npcs.py <decoded NpcData.json> <l10n dir> <npc_names.json>` brings `{npcId: {en, de, fr, es, ru, pt, ja, ko}}` up to date from the
+decoded `NpcData` table (12,712 monsters on 2026-12-23); it merges, an NPC the game no longer has keeps its name. The meter ships English, German, French, Spanish and
 Russian as `Client/assets/aion2/npcs/npc_names.json` and names a monster from the NPC id of its spawn frame.
 
 ## Pets (2026-10-08)

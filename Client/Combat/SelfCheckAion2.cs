@@ -2733,7 +2733,7 @@ public static class SelfCheckAion2
         Aion2SkillNames.Language = "en";
         string english = Aion2SkillNames.Display(data);
         Aion2SkillNames.Language = before;
-        bool ok = data == "Bittercold Wind" && wind == "Vent glacial" && barrier == "Barrière d'acier" && english == "Bittercold Wind";
+        bool ok = data == "Bittercold Wind" && wind == "Vent glacial" && barrier == "Bouclier protecteur en acier" && english == "Bittercold Wind";
         Console.WriteLine($"  -> data stays \"{data}\"; shown fr \"{wind}\", \"{barrier}\"; en \"{english}\": {ok}");
         return ok;
     }

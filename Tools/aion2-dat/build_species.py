@@ -39,9 +39,19 @@ STATS = {
     # 444 Regeneration 2,9 % (player page, 2026-10-28, user); neighbours from the enum gap 442..448: Perfect, Regeneration, Perfect/Double Resist, Regeneration Penetration.
     442: "Perfect", 444: "Restoration", 446: "PerfectResist", 447: "HardHitResist", 448: "IgnoreRestoration",
     587: "FrontAttackDamage", 591: "FrontAttackCritical", 592: "FrontAttackCriticalResist",
+    # The twelve of the 89 stats VehicleCreatureOption can give that were missing here (2026-12-24; players saw "Stat 32"): each is the only token of its species and slot whose
+    # value range holds the uploaded values, and the enum order gives the same ids (always +13; 486 not seen yet).
+    32: "AmplifyWeaponDamage", 74: "DecreaseWeaponDamage", 146: "AdditionalHitRate", 147: "AdditionalHitResistRate",
+    483: "IntellectAmplifyDamage", 484: "IntellectDecreaseDamage", 485: "FeralAmplifyDamage", 486: "FeralDecreaseDamage",
+    487: "NatureAmplifyDamage", 488: "NatureDecreaseDamage", 489: "TransAmplifyDamage", 490: "TransDecreaseDamage",
+    # Not a species effect: the PvP stats of mana stones. The client takes the name of a stone's stat from here when the gear calculator does not have it (players saw "Stat 58").
+    # The 22 stats of ImprintMagicStoneProb are exactly the 22 ids seen on real pieces; 65 and 136 also follow from the enum order.
+    58: "PvPAddDamage", 61: "PvPDamageDefense", 65: "PvPAmplifyDamage", 113: "PvPAccuracy", 125: "PvPEvasion", 132: "PvPCritical", 136: "PvPCriticalResist", 569: "PvPBlock",
 }
 # Percent proven by the in-game pet window 2026-10-28: 28 "Schadensverstärkung" 2 % (sent 200), 196 "LP +" 0,8 % (sent 84); 379 follows 28 (same family, 226/272 on the site).
-PERCENT = {28, 44, 47, 196, 379, 158, 442, 443, 444, 445, 446, 447, 448}
+# The rest is what the game's own table StatCorrectionNumber says (IndicationStatWindow "PlusMinusPercent"); it agrees with all of the proven ones.
+PERCENT = {28, 32, 44, 47, 65, 70, 74, 102, 103, 146, 147, 158, 159, 196, 379, 380, 442, 443, 444, 445, 446, 447, 448, 449,
+           483, 484, 485, 486, 487, 488, 489, 490, 589, 590}
 SPECIES = {2: ("cognia", "INTELLECT"), 3: ("fera", "FERA"), 4: ("natura", "NATURE"), 5: ("varia", "TRANS"), 6: ("specia", "SPECIAL")}
 LOCALES = {"de": "de-DE", "en": "en-US", "es": "es-ES", "fr": "fr-FR", "ru": "ru-RU", "pt": "pt-BR", "ja": "ja-JP", "ko": "ko-KR"}
 

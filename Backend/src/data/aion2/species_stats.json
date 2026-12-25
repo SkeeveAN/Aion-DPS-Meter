@@ -804,7 +804,8 @@
     "pt": "Tolerância a Dano em JvA",
     "ja": "PvEダメージ耐性",
     "ko": "PVE 피해 내성"
-   }
+   },
+   "percent": true
   },
   "28": {
    "names": {
@@ -829,7 +830,8 @@
     "pt": "Tolerância a Dano",
     "ja": "ダメージ耐性",
     "ko": "피해 내성"
-   }
+   },
+   "percent": true
   },
   "159": {
    "names": {
@@ -841,7 +843,8 @@
     "pt": "Resistência a Alteração de Estado",
     "ja": "状態異常抵抗",
     "ko": "상태이상 저항"
-   }
+   },
+   "percent": true
   },
   "449": {
    "names": {
@@ -853,7 +856,8 @@
     "pt": "Penetração de Solidez",
     "ja": "鉄壁貫通",
     "ko": "철벽 관통"
-   }
+   },
+   "percent": true
   },
   "589": {
    "names": {
@@ -865,7 +869,8 @@
     "pt": "Amplificação de Dano de Ataque Frontal",
     "ja": "前方ダメージ増幅",
     "ko": "전방 피해 증폭"
-   }
+   },
+   "percent": true
   },
   "590": {
    "names": {
@@ -877,7 +882,8 @@
     "pt": "Tolerância a Dano de Ataque Frontal",
     "ja": "前方ダメージ耐性",
     "ko": "전방 피해 내성"
-   }
+   },
+   "percent": true
   },
   "102": {
    "names": {
@@ -889,7 +895,8 @@
     "pt": "Amplificação de Dano da Retaguarda",
     "ja": "後方ダメージ増幅",
     "ko": "후방 피해 증폭"
-   }
+   },
+   "percent": true
   },
   "103": {
    "names": {
@@ -901,7 +908,8 @@
     "pt": "Tolerância a Dano pela Retaguarda",
     "ja": "後方ダメージ耐性",
     "ko": "후방 피해 내성"
-   }
+   },
+   "percent": true
   },
   "442": {
    "names": {
@@ -1002,6 +1010,259 @@
     "pt": "Resistência a Acerto Crítico Frontal",
     "ja": "前方クリティカル抵抗",
     "ko": "전방 치명타 저항"
+   }
+  },
+  "32": {
+   "names": {
+    "de": "Verstärkung (Waffenschaden)",
+    "en": "Weapon Damage Boost",
+    "es": "Amplificación de Daño de Arma",
+    "fr": "Boost de DGT arme",
+    "ru": "Увелич. урона оружия",
+    "pt": "Amplificação de Dano de Arma",
+    "ja": "武器ダメージ増幅",
+    "ko": "무기 피해 증폭"
+   },
+   "percent": true
+  },
+  "74": {
+   "names": {
+    "de": "Schadensresistenz (Waffenschaden)",
+    "en": "Weapon Damage Tolerance",
+    "es": "Tolerancia a Daño de Arma",
+    "fr": "Tolérance aux DGT d'arme",
+    "ru": "Стойкость к урону от оружия",
+    "pt": "Tolerância a Dano de Arma",
+    "ja": "武器ダメージ耐性",
+    "ko": "무기 피해 내성"
+   },
+   "percent": true
+  },
+  "146": {
+   "names": {
+    "de": "Mehrfachtreffer",
+    "en": "Multi-Hit Chance",
+    "es": "Acierto de Multigolpe",
+    "fr": "Taux multi-coups",
+    "ru": "Попадание мультиударом",
+    "pt": "Acerto de Golpes Múltiplos",
+    "ja": "多段ヒット的中",
+    "ko": "다단 히트 적중"
+   },
+   "percent": true
+  },
+  "147": {
+   "names": {
+    "de": "Widerstand (Mehrfachtreffer)",
+    "en": "Multi-Hit Resist",
+    "es": "Resistencia a Multigolpe",
+    "fr": "RÉS multi-coups",
+    "ru": "Сопротивление мультиудару",
+    "pt": "Resistência a Golpes Múltiplos",
+    "ja": "多段ヒット抵抗",
+    "ko": "다단 히트 저항"
+   },
+   "percent": true
+  },
+  "483": {
+   "names": {
+    "de": "Schadensverstärkung (Cognia)",
+    "en": "Cogni Damage Boost",
+    "es": "Amplificación de Daño de Cognis",
+    "fr": "Boost de DGT Intellia",
+    "ru": "Увеличение урона разумным",
+    "pt": "Amplificação de Dano contra Intelectuais",
+    "ja": "知性族ダメージ増幅",
+    "ko": "지성족 피해 증폭"
+   },
+   "percent": true
+  },
+  "484": {
+   "names": {
+    "de": "Schadensresistenz (Cognia)",
+    "en": "Cogni Damage Tolerance",
+    "es": "Tolerancia a Daño de Cognis",
+    "fr": "Tolérance aux DGT Intellia",
+    "ru": "Стойкость к урону от разумных",
+    "pt": "Tolerância a Dano de Intelectuais",
+    "ja": "知性族ダメージ耐性",
+    "ko": "지성족 피해 내성"
+   },
+   "percent": true
+  },
+  "485": {
+   "names": {
+    "de": "Schadensverstärkung (Fera)",
+    "en": "Fera Damage Boost",
+    "es": "Amplificación de Daño de Feras",
+    "fr": "Boost de DGT Bestia",
+    "ru": "Увеличение урона по диким",
+    "pt": "Amplificação de Dano contra Ferais",
+    "ja": "野性族ダメージ増幅",
+    "ko": "야성족 피해 증폭"
+   },
+   "percent": true
+  },
+  "486": {
+   "names": {
+    "de": "Schadensresistenz (Fera)",
+    "en": "Fera Damage Tolerance",
+    "es": "Tolerancia a Daño de Feras",
+    "fr": "Tolérance aux DGT Bestia",
+    "ru": "Стойкость к урону от диких",
+    "pt": "Tolerância a Dano de Ferais",
+    "ja": "野性族ダメージ耐性",
+    "ko": "야성족 피해 내성"
+   },
+   "percent": true
+  },
+  "487": {
+   "names": {
+    "de": "Schadensverstärkung (Natura)",
+    "en": "Natura Damage Boost",
+    "es": "Amplificación de Daño de Naturas",
+    "fr": "Boost de DGT Natura",
+    "ru": "Увеличение урона по природным монстрам",
+    "pt": "Amplificação de Dano contra Naturais",
+    "ja": "自然族ダメージ増幅",
+    "ko": "자연족 피해 증폭"
+   },
+   "percent": true
+  },
+  "488": {
+   "names": {
+    "de": "Schadensresistenz (Natura)",
+    "en": "Natura Damage Tolerance",
+    "es": "Tolerancia a Daño de Naturas",
+    "fr": "Tolérance aux DGT Natura",
+    "ru": "Стойкость к урону от природных монстров",
+    "pt": "Tolerância a Dano de Naturais",
+    "ja": "自然族ダメージ耐性",
+    "ko": "자연족 피해 내성"
+   },
+   "percent": true
+  },
+  "489": {
+   "names": {
+    "de": "Schadensverstärkung (Varia)",
+    "en": "Varian Damage Boost",
+    "es": "Amplificación de Daño de Varians",
+    "fr": "Boost de DGT Varius",
+    "ru": "Увеличение урона по мутантам",
+    "pt": "Amplificação de Dano contra Variantes",
+    "ja": "変形族ダメージ増幅",
+    "ko": "변형족 피해 증폭"
+   },
+   "percent": true
+  },
+  "490": {
+   "names": {
+    "de": "Schadensresistenz (Varia)",
+    "en": "Varian Damage Tolerance",
+    "es": "Tolerancia a Daño de Varians",
+    "fr": "Tolérance aux DGT Varius",
+    "ru": "Стойкость к урону от мутантов",
+    "pt": "Tolerância a Dano de Variantes",
+    "ja": "変形族ダメージ耐性",
+    "ko": "변형족 피해 내성"
+   },
+   "percent": true
+  },
+  "58": {
+   "names": {
+    "de": "Angriffskraft (PvP)",
+    "en": "PvP Attack",
+    "es": "Ataque JcJ",
+    "fr": "ATQ JcJ",
+    "ru": "АТК в PvP",
+    "pt": "Ataque em JvJ",
+    "ja": "PvP攻撃力",
+    "ko": "PVP 공격력"
+   }
+  },
+  "61": {
+   "names": {
+    "de": "Verteidigung (PvP)",
+    "en": "PvP Defense",
+    "es": "Defensa JcJ",
+    "fr": "DÉF JcJ",
+    "ru": "ЗЩТ в PvP",
+    "pt": "Defesa em JvJ",
+    "ja": "PvP防御力",
+    "ko": "PVP 방어력"
+   }
+  },
+  "65": {
+   "names": {
+    "de": "Schadensverstärkung (PvP)",
+    "en": "PvP Damage Boost",
+    "es": "Amplificación de Daño JcJ",
+    "fr": "Boost de DGT JcJ",
+    "ru": "Увеличене урона в PvP",
+    "pt": "Amplificação de Dano em JvJ",
+    "ja": "PvPダメージ増幅",
+    "ko": "PVP 피해 증폭"
+   },
+   "percent": true
+  },
+  "113": {
+   "names": {
+    "de": "Präzision (PvP)",
+    "en": "PvP Accuracy",
+    "es": "Precisión JcJ",
+    "fr": "Précision JcJ",
+    "ru": "Меткость в PvP",
+    "pt": "Precisão em JvJ",
+    "ja": "PvP命中",
+    "ko": "PVP 명중"
+   }
+  },
+  "125": {
+   "names": {
+    "de": "Ausweichen (PvP)",
+    "en": "PvP Evasion",
+    "es": "Evasión JcJ",
+    "fr": "Esquive JcJ",
+    "ru": "УКЛ в PvP",
+    "pt": "Evasão em JvJ",
+    "ja": "PvP回避",
+    "ko": "PVP 회피"
+   }
+  },
+  "132": {
+   "names": {
+    "de": "Krit.-Treffer (PvP)",
+    "en": "PvP Critical Hit",
+    "es": "Crítico JcJ",
+    "fr": "CRIT JcJ",
+    "ru": "Крит. удар в PvP",
+    "pt": "Acerto Crítico em JvJ",
+    "ja": "PvPクリティカル",
+    "ko": "PVP 치명타"
+   }
+  },
+  "136": {
+   "names": {
+    "de": "Krit.-Widerstand (PvP)",
+    "en": "PvP Critical Hit Resist",
+    "es": "Resistencia Crítica JcJ",
+    "fr": "RÉS CRIT JcJ",
+    "ru": "Сопротивление крит. удару в PvP",
+    "pt": "Resistência a Acerto Crítico em JvJ",
+    "ja": "PvPクリティカル抵抗",
+    "ko": "PVP 치명타 저항"
+   }
+  },
+  "569": {
+   "names": {
+    "de": "Block (PvP)",
+    "en": "PvP Block",
+    "es": "Bloqueo JcJ",
+    "fr": "Blocage JcJ",
+    "ru": "Блок в PvP",
+    "pt": "Bloqueio em JvJ",
+    "ja": "PvPガード",
+    "ko": "PVP 막기"
    }
   }
  }

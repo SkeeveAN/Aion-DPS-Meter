@@ -131,11 +131,11 @@ public static class SelfCheckTickets
             && Aion2Tickets.Expected(dungeon, 3, new DateTime(2026, 10, 13, 17, 0, 0), new DateTime(2026, 10, 14, 17, 0, 0)) == 14
             && Aion2Tickets.Expected(dungeon, 5, new DateTime(2026, 10, 7, 17, 0, 0), new DateTime(2026, 10, 14, 15, 0, 0)) == 5
             && Aion2Tickets.Expected(dungeon, 3, new DateTime(2026, 10, 14, 17, 0, 0), new DateTime(2026, 10, 20, 17, 0, 0)) == 3;
-        // what the player confirmed: Shugo +3 and Nightmare +2 every day, the Ascension rite 3 every Wednesday, all at 16:00 game time
+        // what the player confirmed: Shugo +2 (3 before Season 2) and Nightmare +2 every day, the Ascension rite 3 every Wednesday, all at 16:00 game time
         TicketDef? shugo = Aion2Tickets.Find(1);
         TicketDef? awaken = Aion2Tickets.Find(80000001);
         bool rules = shugo is not null && awaken is not null && nightmare is not null
-            && Aion2Tickets.Expected(shugo, 6, new DateTime(2026, 10, 13, 17, 0, 0), new DateTime(2026, 10, 14, 17, 0, 0)) == 9
+            && Aion2Tickets.Expected(shugo, 6, new DateTime(2026, 10, 13, 17, 0, 0), new DateTime(2026, 10, 14, 17, 0, 0)) == 8
             && Aion2Tickets.Expected(shugo, 19, new DateTime(2026, 10, 13, 17, 0, 0), new DateTime(2026, 10, 14, 17, 0, 0)) == 21
             && Aion2Tickets.Expected(nightmare, 1, new DateTime(2026, 10, 13, 17, 0, 0), new DateTime(2026, 10, 14, 17, 0, 0)) == 3
             && Aion2Tickets.Expected(awaken, 1, new DateTime(2026, 10, 13, 17, 0, 0), new DateTime(2026, 10, 14, 17, 0, 0)) == 3
@@ -212,7 +212,7 @@ public static class SelfCheckTickets
         // the warning of the checklist: what the next daily refill brings beyond the cap is lost (Nightmare 14, Shugo 12 / 21 with the membership)
         bool lostTomorrow = shugo is not null && nightmare is not null && dungeon is not null
             && Aion2Tickets.LostAtNextRefill(nightmare, 13, true) == 1 && Aion2Tickets.LostAtNextRefill(nightmare, 14, true) == 2 && Aion2Tickets.LostAtNextRefill(nightmare, 12, true) == 0
-            && Aion2Tickets.LostAtNextRefill(shugo, 20, true) == 2 && Aion2Tickets.LostAtNextRefill(shugo, 18, true) == 0 && Aion2Tickets.LostAtNextRefill(shugo, 11, false) == 2
+            && Aion2Tickets.LostAtNextRefill(shugo, 20, true) == 1 && Aion2Tickets.LostAtNextRefill(shugo, 18, true) == 0 && Aion2Tickets.LostAtNextRefill(shugo, 11, false) == 1
             && Aion2Tickets.LostAtNextRefill(dungeon, 14, true) == 0;
         Console.WriteLine($"  -> pet auto-loot ticket read / none / alone / empty={ticketFrame}/{noTicket}/{ticketAlone}, Daeva pass frames={passFrame}, pass levels={passLevels}, lost at the next refill={lostTomorrow}");
         // game time is Korean time: 16:00 there is 07:00 UTC
@@ -467,7 +467,7 @@ public static class SelfCheckTickets
             && ChecklistManual.NextCorridorReset(new DateTime(2026, 12, 27, 8, 0, 0)) == new DateTime(2026, 12, 31, 21, 30, 0);
         Console.WriteLine($"  -> Odyle energy worked out from its refills={odyleRefill}, what lies in items per character={odyleItems}, the next reset of the corridors={corridorNext}");
         Aion2Tickets.Reset();
-        bool ok = odyleRefill && odyleItems && corridorNext && missionsReset && missionsStale && stamped && firstLogin && sameDay && newcomer && maskBit2 && startedInGame && relogKeeps && remoteRead && listRead && listedEntries && deletedGone && listKept && membership && premiumKnown && plainCaps && ticketFrame && noTicket && ticketAlone && passFrame && passLevels && lostTomorrow && rules && weeklyWarn && rowReading && dungeonRefill && korean && locks && convRead && targetSide && goodsRead && missionsRead && ticks && keptUntilReset && dailyCleared && weeklyCleared && resetTimes && cooldownOk && shortKeeps && rateNotYet && rateOk && jumpOk && restartOk && listOk && truncated && gain && used && refill && notYet && bound && changed && refills && Aion2Tickets.Catalog.Count == 70;
+        bool ok = odyleRefill && odyleItems && corridorNext && missionsReset && missionsStale && stamped && firstLogin && sameDay && newcomer && maskBit2 && startedInGame && relogKeeps && remoteRead && listRead && listedEntries && deletedGone && listKept && membership && premiumKnown && plainCaps && ticketFrame && noTicket && ticketAlone && passFrame && passLevels && lostTomorrow && rules && weeklyWarn && rowReading && dungeonRefill && korean && locks && convRead && targetSide && goodsRead && missionsRead && ticks && keptUntilReset && dailyCleared && weeklyCleared && resetTimes && cooldownOk && shortKeeps && rateNotYet && rateOk && jumpOk && restartOk && listOk && truncated && gain && used && refill && notYet && bound && changed && refills && Aion2Tickets.Catalog.Count == 74;
         Console.WriteLine(ok ? "  -> OK" : "  -> FAILED");
         ServerTime.Reset();
         return ok;

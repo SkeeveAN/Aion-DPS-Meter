@@ -1,4 +1,344 @@
 {
+ "19930001": {
+  "de": "Götterstein: Fregions List",
+  "en": "Theostone: Fregion's Schemes",
+  "es": "Piedra sagrada: Treta de Fregion",
+  "fr": "Pierre sacrée : Ruse de Fregion",
+  "ru": "Священный камень: Замысел Фрегиона",
+  "pt": "Pedra Divina: Tramoia de Fregion",
+  "ja": "神石：フレギオンの術策",
+  "ko": "신석: 프레기온의 술책"
+ },
+ "19930003": {
+  "de": "Götterstein: Beritras Verschwörung",
+  "en": "Theostone: Beritra's Conspiracy",
+  "es": "Piedra sagrada: Conspiración de Beritra",
+  "fr": "Pierre sacrée : Conspiration de Beritra",
+  "ru": "Священный камень: Заговор Бритры",
+  "pt": "Pedra Divina: Conspiração de Beritra",
+  "ja": "神石：ベリトラの陰謀",
+  "ko": "신석: 브리트라의 음모"
+ },
+ "19930004": {
+  "de": "Götterstein: Nezekans Marsch",
+  "en": "Theostone: Nezekan's March",
+  "es": "Piedra sagrada: Marcha de Nezekan",
+  "fr": "Pierre sacrée : Marche de Nezekan",
+  "ru": "Священный камень: Наступление Неджакана",
+  "pt": "Pedra Divina: Marcha de Nezekan",
+  "ja": "神石：ネザカンの進軍",
+  "ko": "신석: 네자칸의 진군"
+ },
+ "19930005": {
+  "de": "Götterstein: Meslamtaedas Gier",
+  "en": "Theostone: Meslamtaeda's Greed",
+  "es": "Piedra sagrada: Codicia de Meslamtaeda",
+  "fr": "Pierre sacrée : Avidité de Meslamtaeda",
+  "ru": "Священный камень: Алчность Мирастада",
+  "pt": "Pedra Divina: Ganância de Meslamtaeda",
+  "ja": "神石：ミスランテイダの欲",
+  "ko": "신석: 메스람타에다의 욕심"
+ },
+ "19930006": {
+  "de": "Götterstein: Ereshkigals Ehre",
+  "en": "Theostone: Ereshkigal's Honor",
+  "es": "Piedra sagrada: Honor de Ereshkigal",
+  "fr": "Pierre sacrée : Honneur d'Ereshkigal",
+  "ru": "Священный камень: Честь Эрискаль",
+  "pt": "Pedra Divina: Honra de Ereshkigal",
+  "ja": "神石：エレスギガルの名誉",
+  "ko": "신석: 에레슈키갈의 명예"
+ },
+ "19930007": {
+  "de": "Götterstein: Kaisinels Träumerei",
+  "en": "Theostone: Kaisinel's Reverie",
+  "es": "Piedra sagrada: Fantasía de Kaisinel",
+  "fr": "Pierre sacrée : Rêverie de Kaisinel",
+  "ru": "Священный камень: Видение Кайсинеля",
+  "pt": "Pedra Divina: Ilusão de Kaisinel",
+  "ja": "神石：カイジネルの幻想",
+  "ko": "신석: 카이시넬의 환상"
+ },
+ "19930008": {
+  "de": "Götterstein: Lumiels Einmischung",
+  "en": "Theostone: Lumiel's Interference",
+  "es": "Piedra sagrada: Injerencia de Lumiel",
+  "fr": "Pierre sacrée : Ingérence de Lumiel",
+  "ru": "Священный камень: Вмешательство Румиэль",
+  "pt": "Pedra Divina: Interferência de Lumiel",
+  "ja": "神石：ルミエルのお節介",
+  "ko": "신석: 루미엘의 참견"
+ },
+ "19930009": {
+  "de": "Götterstein: Zikels Hochmut",
+  "en": "Theostone: Zikel's Arrogance",
+  "es": "Piedra sagrada: Arrogancia de Zikel",
+  "fr": "Pierre sacrée : Arrogance de Zikel",
+  "ru": "Священный камень: Высокомерие Джикела",
+  "pt": "Pedra Divina: Soberba de Zikel",
+  "ja": "神石：ジケルの傲慢",
+  "ko": "신석: 지켈의 오만"
+ },
+ "19930010": {
+  "de": "Götterstein: Fregions Strategie",
+  "en": "Theostone: Fregion's Strategy",
+  "es": "Piedra sagrada: Estratagema de Fregion",
+  "fr": "Pierre sacrée : Stratagème de Fregion",
+  "ru": "Священный камень: Уловка Фрегиона",
+  "pt": "Pedra Divina: Estratégia de Fregion",
+  "ja": "神石：フレギオンの策略",
+  "ko": "신석: 프레기온의 책략"
+ },
+ "19930011": {
+  "de": "Götterstein: Tiamats Wut",
+  "en": "Theostone: Tiamat's Rage",
+  "es": "Piedra sagrada: Furia de Tiamat",
+  "fr": "Pierre sacrée : Fureur de Tiamat",
+  "ru": "Священный камень: Негодование Тиамат",
+  "pt": "Pedra Divina: Cólera de Tiamat",
+  "ja": "神石：ティアマトの激憤",
+  "ko": "신석: 티아마트의 격분"
+ },
+ "19930012": {
+  "de": "Götterstein: Triniels Vernunft",
+  "en": "Theostone: Triniel's Rationality",
+  "es": "Piedra sagrada: Cordura de Triniel",
+  "fr": "Pierre sacrée : Raison de Triniel",
+  "ru": "Священный камень: Разум Триниэль",
+  "pt": "Pedra Divina: Razão de Triniel",
+  "ja": "神石：トリニエルの理性",
+  "ko": "신석: 트리니엘의 이성"
+ },
+ "19930013": {
+  "de": "Götterstein: Vaizels Schwur",
+  "en": "Theostone: Vaizel's Oath",
+  "es": "Piedra sagrada: Voto de Vaizel",
+  "fr": "Pierre sacrée : Serment de Vaizel",
+  "ru": "Священный камень: Обет Байзела",
+  "pt": "Pedra Divina: Juramento de Vaizel",
+  "ja": "神石：バイゼルの誓い",
+  "ko": "신석: 바이젤의 맹세"
+ },
+ "19930014": {
+  "de": "Götterstein: Meslamtaedas Reue",
+  "en": "Theostone: Meslamtaeda's Regret",
+  "es": "Piedra sagrada: Lamento de Meslamtaeda",
+  "fr": "Pierre sacrée : Regret de Meslamtaeda",
+  "ru": "Священный камень: Сожаление Мирастада",
+  "pt": "Pedra Divina: Arrependimento de Meslamtaeda",
+  "ja": "神石：ミスランテイダの後悔",
+  "ko": "신석: 메스람타에다의 후회"
+ },
+ "19930015": {
+  "de": "Götterstein: Tiamats Konter",
+  "en": "Theostone: Tiamat's Counterstrike",
+  "es": "Piedra sagrada: Contraataque de Tiamat",
+  "fr": "Pierre sacrée : Contre-attaque de Tiamat",
+  "ru": "Священный камень: Контратака Тиамат",
+  "pt": "Pedra Divina: Contra-ataque de Tiamat",
+  "ja": "神石：ティアマトの反撃",
+  "ko": "신석: 티아마트의 반격"
+ },
+ "19930016": {
+  "de": "Götterstein: Marchutans Gerechtigkeit",
+  "en": "Theostone: Marchutan's Justice",
+  "es": "Piedra sagrada: Imparcialidad de Marchutan",
+  "fr": "Pierre sacrée : Équité de Marchutan",
+  "ru": "Священный камень: Справедливость Маркутана",
+  "pt": "Pedra Divina: Justiça de Marchutan",
+  "ja": "神石：マルクタンの公正",
+  "ko": "신석: 마르쿠탄의 공정"
+ },
+ "19930017": {
+  "de": "Götterstein: Yustiels Gnade",
+  "en": "Theostone: Yustiel's Compassion",
+  "es": "Piedra sagrada: Calidez de Yustiel",
+  "fr": "Pierre sacrée : Bonté de Yustiel",
+  "ru": "Священный камень: Милосердие Юстиэль",
+  "pt": "Pedra Divina: Bondade de Yustiel",
+  "ja": "神石：ユスティエルの温情",
+  "ko": "신석: 유스티엘의 온정"
+ },
+ "19930018": {
+  "de": "Götterstein: Beritras Egoismus",
+  "en": "Theostone: Beritra's Selfishness",
+  "es": "Piedra sagrada: Egoísmo de Beritra",
+  "fr": "Pierre sacrée : Égoïsme de Beritra",
+  "ru": "Священный камень: Эгоизм Бритры",
+  "pt": "Pedra Divina: Egoísmo de Beritra",
+  "ja": "神石：ベリトラの利己心",
+  "ko": "신석: 브리트라의 이기심"
+ },
+ "19940001": {
+  "de": "Götterstein: Rasbergs Tragödie",
+  "en": "Theostone: Bollvig's Tragedy",
+  "es": "Piedra sagrada: Tragedia de Rasberg",
+  "fr": "Pierre sacrée : Tragédie de Rasberg",
+  "ru": "Священный камень: Трагедия Расберга",
+  "pt": "Pedra Divina: Tragédia de Rasberg",
+  "ja": "神石：ラスベルグの悲劇",
+  "ko": "신석: 라스베르그의 비극"
+ },
+ "19940003": {
+  "de": "Götterstein: Srudgelmirs Stille",
+  "en": "Theostone: Khrudgelmir's Silence",
+  "es": "Piedra sagrada: Restricción de Srudgelmir",
+  "fr": "Pierre sacrée : Silence de Srudgelmir",
+  "ru": "Священный камень: Молчание Трудгельмира",
+  "pt": "Pedra Divina: Silêncio de Srudgelmir",
+  "ja": "神石：スルドゲルミルの暗黙",
+  "ko": "신석: 스루드겔미르의 암묵"
+ },
+ "19940004": {
+  "de": "Götterstein: Hecates Bann",
+  "en": "Theostone: Charna's Root",
+  "es": "Piedra sagrada: Atadura de Hecate",
+  "fr": "Pierre sacrée : Entrave d'Hécate",
+  "ru": "Священный камень: Оковы Гекаты",
+  "pt": "Pedra Divina: Contenção de Hécate",
+  "ja": "神石：ヘカテの束縛",
+  "ko": "신석: 헤카테의 속박"
+ },
+ "19940005": {
+  "de": "Götterstein: Fasimedes' Würde",
+  "en": "Theostone: Fasimedes's Dignity",
+  "es": "Piedra sagrada: Amenaza de Fasimedes",
+  "fr": "Pierre sacrée : Dignité de Fasimedes",
+  "ru": "Священный камень: Величие Фасимедеса",
+  "pt": "Pedra Divina: Majestade de Fasimedes",
+  "ja": "神石：ファシメデスの威厳",
+  "ko": "신석: 파시메데스의 위엄"
+ },
+ "19940006": {
+  "de": "Götterstein: Vidars Würde",
+  "en": "Theostone: Vidar's Dignity",
+  "es": "Piedra sagrada: Respeto de Vidar",
+  "fr": "Pierre sacrée : Dignité de Vidar",
+  "ru": "Священный камень: Достоинство Видара",
+  "pt": "Pedra Divina: Dignidade de Vidar",
+  "ja": "神石：ヴィーダルの尊厳",
+  "ko": "신석: 비다르의 존엄"
+ },
+ "19940007": {
+  "de": "Götterstein: Deltras' Treue",
+  "en": "Theostone: Deltras's Loyalty",
+  "es": "Piedra sagrada: Lealtad de Deltras",
+  "fr": "Pierre sacrée : Loyauté de Deltras",
+  "ru": "Священный камень: Верность Дельтраса",
+  "pt": "Pedra Divina: Lealdade de Deltras",
+  "ja": "神石：デルトラスの忠誠",
+  "ko": "신석: 델트라스의 충성"
+ },
+ "19940008": {
+  "de": "Götterstein: Ios Trauer",
+  "en": "Theostone: Io's Sadness",
+  "es": "Piedra sagrada: Tristeza de Io",
+  "fr": "Pierre sacrée : Tristesse d'Io",
+  "ru": "Священный камень: Печаль Ио",
+  "pt": "Pedra Divina: Tristeza de Io",
+  "ja": "神石：イーオの悲しみ",
+  "ko": "신석: 이오의 슬픔"
+ },
+ "19940009": {
+  "de": "Götterstein: Orissans Blut",
+  "en": "Theostone: Orissan's Blood",
+  "es": "Piedra sagrada: Sangre de Orissa",
+  "fr": "Pierre sacrée : Sang d'Orissan",
+  "ru": "Священный камень: Кровь Ориссы",
+  "pt": "Pedra Divina: Sangue de Orissan",
+  "ja": "神石：オリッサの血",
+  "ko": "신석: 오릿사의 피"
+ },
+ "19940010": {
+  "de": "Götterstein: Mahishas Zorn",
+  "en": "Theostone: Mahisha's Wrath",
+  "es": "Piedra sagrada: Ira de Mahisha",
+  "fr": "Pierre sacrée : Colère de Mahisha",
+  "ru": "Священный камень: Ярость Махиши",
+  "pt": "Pedra Divina: Fúria de Mahisha",
+  "ja": "神石：マヒシャの怒り",
+  "ko": "신석: 마히샤의 분노"
+ },
+ "19940011": {
+  "de": "Götterstein: Trauphnirs Mut",
+  "en": "Theostone: Traufnir's Courage",
+  "es": "Piedra sagrada: Valentía de Traufnir",
+  "fr": "Pierre sacrée : Courage de Traufnir",
+  "ru": "Священный камень: Отвага Трауфнира",
+  "pt": "Pedra Divina: Coragem de Traufnir",
+  "ja": "神石：トラウフニールの勇気",
+  "ko": "신석: 트라우프니르의 용기"
+ },
+ "19940012": {
+  "de": "Götterstein: Sifs Intelligenz",
+  "en": "Theostone: Sif's Knowledge",
+  "es": "Piedra sagrada: Conocimiento de Sif",
+  "fr": "Pierre sacrée : Connaissance de Sif",
+  "ru": "Священный камень: Интеллект Сиф",
+  "pt": "Pedra Divina: Conhecimento de Sif",
+  "ja": "神石：シーフの知識",
+  "ko": "신석: 시프의 지식"
+ },
+ "19940013": {
+  "de": "Götterstein: Freyrs Weisheit",
+  "en": "Theostone: Freyr's Wisdom",
+  "es": "Piedra sagrada: Sabiduría de Freyr",
+  "fr": "Pierre sacrée : Sagesse de Freyr",
+  "ru": "Священный камень: Мудрость Фрейра",
+  "pt": "Pedra Divina: Sabedoria de Freyr",
+  "ja": "神石：フレイールの知恵",
+  "ko": "신석: 프레이르의 지혜"
+ },
+ "19940014": {
+  "de": "Götterstein: Sigyns Brillanz",
+  "en": "Theostone: Sigyn's Brilliance",
+  "es": "Piedra sagrada: Brillantez de Sigyn",
+  "fr": "Pierre sacrée : Sagacité de Sigyn",
+  "ru": "Священный камень: Сообразительность Сигин",
+  "pt": "Pedra Divina: Esperteza de Sigyn",
+  "ja": "神石：シギンの英明",
+  "ko": "신석: 시긴의 영특"
+ },
+ "19940015": {
+  "de": "Götterstein: Boreas' Ermutigung",
+  "en": "Theostone: Boreas's Encouragement",
+  "es": "Piedra sagrada: Ánimo de Boreas",
+  "fr": "Pierre sacrée : Encouragement de Boréas",
+  "ru": "Священный камень: Ободрение Борея",
+  "pt": "Pedra Divina: Encorajamento de Boreas",
+  "ja": "神石：ボレアスの激励",
+  "ko": "신석: 보레아스의 격려"
+ },
+ "19940016": {
+  "de": "Götterstein: Hecates Scharfsinn",
+  "en": "Theostone: Charna's Acumen",
+  "es": "Piedra sagrada: Astucia de Hecate",
+  "fr": "Pierre sacrée : Intelligence d'Hécate",
+  "ru": "Священный камень: Проницательность Гекаты",
+  "pt": "Pedra Divina: Discernimento de Hécate",
+  "ja": "神石：ヘカテの聡明",
+  "ko": "신석: 헤카테의 총명"
+ },
+ "19940017": {
+  "de": "Götterstein: Thrasymedes' Weisheit",
+  "en": "Theostone: Thrasymedes's Wisdom",
+  "es": "Piedra sagrada: Prudencia de Thrasymedes",
+  "fr": "Pierre sacrée : Sagesse de Thrasymède",
+  "ru": "Священный камень: Благоразумие Трасимеда",
+  "pt": "Pedra Divina: Sagacidade de Thrasymedes",
+  "ja": "神石：トラシメンデスの賢明",
+  "ko": "신석: 트라시메데스의 현명"
+ },
+ "19940018": {
+  "de": "Götterstein: Juventus' Agilität",
+  "en": "Theostone: Jumentis's Dexterity",
+  "es": "Piedra sagrada: Destreza de Juventus",
+  "fr": "Pierre sacrée : Dextérité de Jumentis",
+  "ru": "Священный камень: Ловкость Ювентос",
+  "pt": "Pedra Divina: Agilidade de Juventus",
+  "ja": "神石：ユベントスの敏捷",
+  "ko": "신석: 유벤투스의 민첩"
+ },
  "19950001": {
   "de": "Götterstein: Kaisinels Splitter",
   "en": "Theostone: Kaisinel's Vestige",

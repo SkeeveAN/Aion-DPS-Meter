@@ -79,8 +79,8 @@ test("a boss comes with its portrait and the loot of the possible-reward window"
   assert.deepEqual(easy.rolls.map((r: { chance: number; times: number }) => [r.chance, r.times]), [[7.5, 1], [100, 1], [100, 3], [60, 1]]);
   const unique = easy.rolls[0];
   assert.equal(unique.gradeName, "Einzigartig");
-  assert.equal(unique.items.length, 8);
-  assert.ok(unique.items.every((i: { chance: number }) => i.chance === 12.5));
+  assert.equal(unique.items.length, 9);
+  assert.ok(unique.items.every((i: { chance: number }) => Math.abs(i.chance - 100 / 9) < 0.01));
   assert.equal(unique.items[0].name, "Kromedes Zweihandschwert");
   // the three steps are three bosses of their own and drop different gear: exploration low level pieces, conquest the level 86 ones
   const top = async (slug: string, mode: string) => {

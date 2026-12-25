@@ -794,5 +794,168 @@
    "ja": "前方防御力",
    "ko": "전방 방어력"
   }
+ },
+ "7": {
+  "names": {
+   "de": "Gerechtigkeit [Nezekan]",
+   "en": "Justice [Nezekan]",
+   "es": "Justicia [Nezekan]",
+   "fr": "Justice [Nezekan]",
+   "ru": "[Неджакан] Справедливость",
+   "pt": "Justiça [Nezekan]",
+   "ja": "正義[ネザカン]",
+   "ko": "정의[네자칸]"
+  }
+ },
+ "8": {
+  "names": {
+   "de": "Freiheit [Vaizel]",
+   "en": "Freedom [Vaizel]",
+   "es": "Libertad [Vaizel]",
+   "fr": "Liberté [Vaizel]",
+   "ru": "[Байзел] Свобода",
+   "pt": "Liberdade [Vaizel]",
+   "ja": "自由[バイゼル]",
+   "ko": "자유[바이젤]"
+  }
+ },
+ "9": {
+  "names": {
+   "de": "Illusion [Kaisinel]",
+   "en": "Illusion [Kaisinel]",
+   "es": "Fantasía [Kaisinel]",
+   "fr": "Illusion [Kaisinel]",
+   "ru": "[Кайсинель] Видение",
+   "pt": "Ilusão [Kaisinel]",
+   "ja": "幻想[カイジネル]",
+   "ko": "환상[카이시넬]"
+  }
+ },
+ "10": {
+  "names": {
+   "de": "Leben [Yustiel]",
+   "en": "Life [Yustiel]",
+   "es": "Vida [Yustiel]",
+   "fr": "Vie [Yustiel]",
+   "ru": "[Юстиэль] Жизнь",
+   "pt": "Vida [Yustiel]",
+   "ja": "生命[ユスティエル]",
+   "ko": "생명[유스티엘]"
+  }
+ },
+ "11": {
+  "names": {
+   "de": "Zeit [Siel]",
+   "en": "Time [Siel]",
+   "es": "Tiempo [Siel]",
+   "fr": "Temps [Siel]",
+   "ru": "[Сиэль] Время",
+   "pt": "Tempo [Siel]",
+   "ja": "時間[シエル]",
+   "ko": "시간[시엘]"
+  }
+ },
+ "13": {
+  "names": {
+   "de": "Zerstörung [Zikel]",
+   "en": "Destruction [Zikel]",
+   "es": "Destrucción [Zikel]",
+   "fr": "Destruction [Zikel]",
+   "ru": "[Джикел] Разрушение",
+   "pt": "Destruição [Zikel]",
+   "ja": "破壊[ジケル]",
+   "ko": "파괴[지켈]"
+  }
+ },
+ "14": {
+  "names": {
+   "de": "Tod [Triniel]",
+   "en": "Death [Triniel]",
+   "es": "Muerte [Triniel]",
+   "fr": "Mort [Triniel]",
+   "ru": "[Триниэль] Смерть",
+   "pt": "Morte [Triniel]",
+   "ja": "死[トリニエル]",
+   "ko": "죽음[트리니엘]"
+  }
+ },
+ "15": {
+  "names": {
+   "de": "Weisheit [Lumiel]",
+   "en": "Wisdom [Lumiel]",
+   "es": "Sabiduría [Lumiel]",
+   "fr": "Sagesse [Lumiel]",
+   "ru": "[Румиэль] Мудрость",
+   "pt": "Sabedoria [Lumiel]",
+   "ja": "知恵[ルミエル]",
+   "ko": "지혜[루미엘]"
+  }
+ },
+ "16": {
+  "names": {
+   "de": "Schicksal [Marchutan]",
+   "en": "Destiny [Marchutan]",
+   "es": "Destino [Marchutan]",
+   "fr": "Destinée [Marchutan]",
+   "ru": "[Маркутан] Судьба",
+   "pt": "Destino [Marchutan]",
+   "ja": "運命[マルクタン]",
+   "ko": "운명[마르쿠탄]"
+  }
+ },
+ "17": {
+  "names": {
+   "de": "Raum [Israphel]",
+   "en": "Space [Israphel]",
+   "es": "Espacio [Israphel]",
+   "fr": "Espace [Israphel]",
+   "ru": "[Израфель] Пространство",
+   "pt": "Espaço [Israphel]",
+   "ja": "空間[イズラフェル]",
+   "ko": "공간[이스라펠]"
+  }
+ },
+ "65": {
+  "names": {
+   "de": "Schadensverstärkung (PvP)",
+   "en": "PvP Damage Boost",
+   "es": "Amplificación de Daño JcJ",
+   "fr": "Boost de DGT JcJ",
+   "ru": "Увеличене урона в PvP",
+   "pt": "Amplificação de Dano em JvJ",
+   "ja": "PvPダメージ増幅",
+   "ko": "PVP 피해 증폭"
+  },
+  "percent": true
+ },
+ "136": {
+  "names": {
+   "de": "Krit.-Widerstand (PvP)",
+   "en": "PvP Critical Hit Resist",
+   "es": "Resistencia Crítica JcJ",
+   "fr": "RÉS CRIT JcJ",
+   "ru": "Сопротивление крит. удару в PvP",
+   "pt": "Resistência a Acerto Crítico em JvJ",
+   "ja": "PvPクリティカル抵抗",
+   "ko": "PVP 치명타 저항"
+  },
+  "stone": {
+   "1": 10,
+   "2": 14,
+   "3": 20
+  }
+ },
+ "589": {
+  "names": {
+   "de": "Schadensverstärkung (Frontal)",
+   "en": "Front Attack Damage Boost",
+   "es": "Amplificación de Daño Frontal",
+   "fr": "Boost de DGT frontaux",
+   "ru": "Увеличение урона от атаки спереди",
+   "pt": "Amplificação de Dano de Ataque Frontal",
+   "ja": "前方ダメージ増幅",
+   "ko": "전방 피해 증폭"
+  },
+  "percent": true
  }
 }

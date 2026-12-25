@@ -1,5 +1,5 @@
 {
- "_note": "Layouts for client 2.0.16, second round (decoded 2026-12-18). WorldMapFieldNamed got a trailing Array<Struct<TableItemId>> (AchievementIdList, empty in all rows). ItemGetRoute: ItemGetRouteDailyData got a third list AwakenDungeonIds, and the row two more Map<ERace,TableData> at the end (names Unknown_RaceTableInfo3/4 are ours). Unknown* names are ours.",
+ "_note": "Layouts for client 2.0.16, second round (decoded 2026-12-18). WorldMapFieldNamed got a trailing Array<Struct<TableItemId>> (AchievementIdList, empty in all rows). ItemGetRoute: ItemGetRouteDailyData got a third list AwakenDungeonIds, and the row two more Map<ERace,TableData> at the end (names Unknown_RaceTableInfo3/4 are ours). RewardOdEnergyCube (2026-12-24): a Name before the list CeilingItems and a Name after it, the list holds names now; empty in all 59 rows. Unknown* names are ours.",
  "structs": {
   "worldmapfieldnamedtableitem": [
    [
@@ -205,6 +205,84 @@
    [
     "Unknown_RaceTableInfo4",
     "Map<Enum<ERace>,Struct<ItemGetRouteTableData>>"
+   ]
+  ],
+  "rewardodenergycubetableitem": [
+   [
+    "ID",
+    "Struct<TableItemId>"
+   ],
+   [
+    "Name",
+    "Name"
+   ],
+   [
+    "GroupName",
+    "Name"
+   ],
+   [
+    "DungeonLevelMin",
+    "Byte"
+   ],
+   [
+    "DungeonLevelMax",
+    "Byte"
+   ],
+   [
+    "TicketName",
+    "Name"
+   ],
+   [
+    "ConsumeTicketCount",
+    "UInt32"
+   ],
+   [
+    "ConsumeMaxCount",
+    "UInt32"
+   ],
+   [
+    "SubcribeConsumeMaxCount",
+    "UInt32"
+   ],
+   [
+    "CeilingMaxCount",
+    "UInt32"
+   ],
+   [
+    "CeilingRewardCount",
+    "UInt32"
+   ],
+   [
+    "SpwanDelay",
+    "UInt32"
+   ],
+   [
+    "FinalBossName",
+    "Name"
+   ],
+   [
+    "FinalBossPortrait",
+    "Name"
+   ],
+   [
+    "RewardCommon",
+    "Name"
+   ],
+   [
+    "RewardMiddleBossList",
+    "Array<Struct<RewardMiddleBoss>>"
+   ],
+   [
+    "Unknown17_Name",
+    "Name"
+   ],
+   [
+    "CeilingItems",
+    "Array<Name>"
+   ],
+   [
+    "Unknown19_Name",
+    "Name"
    ]
   ]
  }

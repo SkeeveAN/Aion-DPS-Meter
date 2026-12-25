@@ -708,7 +708,7 @@ export function instancePage(game: Game, idOrSlug: string): Page | null {
   const factText = [
     level !== undefined ? `from level ${level}` : "",
     facts.players ? `${facts.players} players` : "",
-    facts.itemLevel ? `item level ${formatInt(facts.itemLevel)}` : "",
+    facts.combatPower ? `from combat power ${formatInt(facts.combatPower)}` : facts.itemLevel ? `item level ${formatInt(facts.itemLevel)}` : "",
     facts.stars ? `Conquest ${facts.stars}` : "",
   ].filter(Boolean);
   const photo = INSTANCE_IMAGES[instance.name];

@@ -502,8 +502,8 @@ export const BOSS_IMAGES = {
   "Watcher Kaira": "/images/aion2/bosses/mob-beritrad-01.webp",
 };
 
-// What the game's instance window shows next to an instance: players, item level and (Conquest) the star rating.
-// Read from in-game screenshots (EU client, 2026-10). A missing entry simply shows nothing.
+// What the game's instance window shows next to an instance: players, combat power (item level before season 2) and (Conquest) the star rating.
+// Compared with the game's own table of the entrances (MapEntrance, client of 2026-12-23). A missing entry simply shows nothing.
 export const INSTANCE_FACTS = {
   "Krao Cave": { players: "1-5", combatPower: 0 },
   "Urugugu Canyon": { players: "2-5", combatPower: 0 },
@@ -527,14 +527,17 @@ export const INSTANCE_FACTS = {
   "Corroded Decontamination Facility": { players: "10", itemLevel: 2100 },
   "Vakron Sky Island (Conquest, Hard)": { players: "2-5", stars: 2, combatPower: 120000 },
   "Ferocious Horn Den (Conquest, Hard)": { players: "1-5", stars: 3, combatPower: 120000 },
-  "Shattered Arkanis": { players: "2-5", itemLevel: 1600 },
-  "Deus Research Base": { players: "2-5", itemLevel: 1600 },
-  "Sanctum of Loathing": { itemLevel: 1000 },
+  // Transcendence and Ascension Trial ask for more on every stage; the number here is the one of the first stage.
+  "Shattered Arkanis": { players: "2-5", combatPower: 60000 }, // stage 2: 100,000
+  "Deus Research Base": { players: "2-5", combatPower: 60000 }, // stage 2: 100,000
+  "Submerged Life Temple": { players: "2-5", combatPower: 180000 }, // stage 2: 210,000, stage 3: 240,000
+  "Tyrant's Hideout": { combatPower: 50000 }, // Normal 75,000, Hard 100,000, Challenge 150,000
+  "Depository of Fates": { combatPower: 50000 }, // as Tyrant's Hideout
   "Cradle of Nihility": { players: "1-5", combatPower: 180000 },
   "Cradle of Nihility (Conquest)": { players: "2-5", combatPower: 180000 },
   "Cradle of Nihility (Conquest, Hard)": { players: "2-5", combatPower: 220000 },
-  "Dying Dramata's Nest (Conquest)": { players: "1-5", combatPower: 180000 },
-  "Dying Dramata's Nest (Conquest, Hard)": { players: "1-5", combatPower: 220000 },
+  "Dying Dramata's Nest (Conquest)": { players: "2-5", combatPower: 180000 },
+  "Dying Dramata's Nest (Conquest, Hard)": { players: "2-5", combatPower: 220000 },
 };
 
 // Minimum character level to enter, by English instance name - the "Entry requirements" of the game's own
@@ -567,6 +570,11 @@ export const INSTANCE_MIN_LEVEL = {
   "Cradle of Nihility (Conquest, Hard)": 45,
   "Dying Dramata's Nest (Conquest)": 45,
   "Dying Dramata's Nest (Conquest, Hard)": 45,
+  "Shattered Arkanis": 45,
+  "Deus Research Base": 45,
+  "Submerged Life Temple": 45,
+  "Tyrant's Hideout": 45,
+  "Depository of Fates": 45,
   "Root Cellar": 45,
   "Dranactus Underkeep": 45,
   "Root of the Sacred Tree": 45,

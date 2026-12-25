@@ -57,7 +57,7 @@
       "modes": {
         "explore": {
           "minLevel": 45,
-          "players": "1-5",
+          "players": "2-5",
           "combatPower": 180000
         }
       }
@@ -81,7 +81,7 @@
       "modes": {
         "conquest": {
           "minLevel": 45,
-          "players": "1-5",
+          "players": "2-5",
           "combatPower": 180000
         }
       },
@@ -106,7 +106,7 @@
       "modes": {
         "advanced": {
           "minLevel": 45,
-          "players": "1-5",
+          "players": "2-5",
           "combatPower": 220000
         }
       },

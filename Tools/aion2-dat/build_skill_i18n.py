@@ -1,29 +1,95 @@
-"""Adds the monster/item/misc skills of the client's text tables to skill_names_i18n.json (player skills stay as they are).
+"""Builds the names of the skills and effects in Client/assets/aion2/skills from the client's own texts and tables. Run it after every patch.
 
-Usage:  python3 build_skill_i18n.py <l10n dir from extract_l10n.py> <skill_names_i18n.json>
+Usage:  python3 build_skill_i18n.py <l10n dir from extract_l10n.py> <decoded Data/Table dir> <Client/assets/aion2/skills>
 
-Keys: SkillString_STR_SKILL_PC_<CLASS>_<id>_skill_name (players), SkillString_SkillString_<NPC|ETC|ITEM|Polymorph|...>_<id>_skill_name.
-A boss skill's English name in skill_names.json is mostly just "Attack"; the client's text has the real one ("Shuriken Toss").
+- skill_names_i18n.json {"<skill id>": {de, en, es, fr, ja, ko, pt, ru}}: every skill with a text of its own, SkillString_STR_SKILL_PC_<CLASS>_<id>_skill_name (players) and
+  SkillString_SkillString_<NPC|ETC|ITEM|Polymorph|...>_<id>_skill_name. The game's text replaces ours (until 2026-12-24 only new ids were added, so the Brawler had no name but the
+  Japanese and Korean one and renamed skills kept their old name). Ids the game has no text for stay as they are: they were named by hand (Ludra's attacks).
+- The same file also names the effects no skill explains. An effect (SkillAbnormal) is the skill id and a level digit; the tool shows it by the skill id. When neither that id nor its rank
+  base (id rounded down to 10,000) is a skill with a name, the effect's own text (SkillAbnormalString_<key>_desc_name) is taken ("Holiday Blessing", 2700503). Texts of the developers' tests are left out.
+- abnormal_names_en.json {"<effect id>": English name}: the same effects for the client's English name (Aion2SkillNames.NameOf, the name in uploads).
+- skill_names.json, skill_names_de.json {"<skill id>": name}: only ids that are missing are added. The English names are what uploads are grouped by, a renamed skill keeps its old one there.
+- effect_types.json {"<effect id>": "B"|"D"|"P"}: SkillAbnormal.AbnormalType (buff, debuff, passive or item passive).
+Copy skill_names.json and skill_names_i18n.json to Backend/src/data/aion2 afterwards (assetCopies.test.ts checks it).
 """
 import json
 import os
 import re
 import sys
 
-locales = {"de": "de-DE", "en": "en-US", "es": "es-ES", "fr": "fr-FR", "ja": "ja-JP", "ko": "ko-KR", "pt": "pt-BR", "ru": "ru-RU"}
-texts = {code: json.load(open(os.path.join(sys.argv[1], f"l10n_{loc}.json"), encoding="utf-8")) for code, loc in locales.items()}
-target = sys.argv[2]
-table = json.load(open(target, encoding="utf-8"))
-pattern = re.compile(r"^SkillString_(?:SkillString_)?(?:STR_SKILL_PC_[A-Z]+|NPC|ETC|ITEM|Polymorph|GuardianGeneral|FE_Polymorph)_(\d+)_skill_name$")
-added = 0
-for key in texts["en"]:
-    m = pattern.match(key)
-    if not m or m.group(1) in table:
-        continue
-    names = {code: t[key].strip() for code, t in texts.items() if t.get(key, "").strip() and t[key].strip() != "???"}
-    if names:
-        table[m.group(1)] = dict(sorted(names.items()))
-        added += 1
-with open(target, "w", encoding="utf-8") as f:
-    json.dump(dict(sorted(table.items(), key=lambda kv: int(kv[0]))), f, ensure_ascii=False, separators=(",", ":"))
-print(f"added {added}, total {len(table)}")
+LOCALES = {"de": "de-DE", "en": "en-US", "es": "es-ES", "fr": "fr-FR", "ja": "ja-JP", "ko": "ko-KR", "pt": "pt-BR", "ru": "ru-RU"}
+PATTERN = re.compile(r"^SkillString_(?:SkillString_)?(?:STR_SKILL_PC_[A-Z]+|NPC|ETC|ITEM|Polymorph|GuardianGeneral|FE_Polymorph)_(\d+)_skill_name$")
+TYPES = {"Buff": "B", "DeBuff": "D", "Passive": "P", "ItemPassive": "P"}
+TEST = re.compile(r"test|unused|not displayed|dummy", re.I)
+
+
+def main():
+    l10n_dir, table_dir, out_dir = sys.argv[1:4]
+    texts = {code: json.load(open(os.path.join(l10n_dir, f"l10n_{loc}.json"), encoding="utf-8")) for code, loc in LOCALES.items()}
+
+    def rows(name):
+        return json.load(open(os.path.join(table_dir, name + ".json"), encoding="utf-8"))["Properties"]["Data"]
+
+    def load(name):
+        return json.load(open(os.path.join(out_dir, name), encoding="utf-8"))
+
+    def save(name, data, newline="\n", **layout):
+        with open(os.path.join(out_dir, name), "w", encoding="utf-8", newline=newline) as f:
+            json.dump(data, f, ensure_ascii=False, **(layout or {"separators": (",", ":")}))
+
+    def names_of(key):
+        got = {code: t.get(key, "").strip() for code, t in texts.items()}
+        return {code: n for code, n in sorted(got.items()) if n and n != "???"}
+
+    localized, english, german = load("skill_names_i18n.json"), load("skill_names.json"), load("skill_names_de.json")
+    effect_names, types = load("abnormal_names_en.json"), load("effect_types.json")
+    skills = {str(r["ID"]["Value"]) for r in rows("Skill")}
+    before = {k: dict(v) for k, v in localized.items()}
+    own = set()  # the skills with a text of their own
+    for key in texts["en"]:
+        m = PATTERN.match(key)
+        names = names_of(key) if m else None
+        if names:
+            own.add(m.group(1))
+            localized[m.group(1)] = dict(sorted({**localized.get(m.group(1), {}), **names}.items()))
+    added = [k for k in localized if k not in before]
+    changed = [k for k in before if localized[k] != before[k]]
+    print(f"skill_names_i18n: {len(added)} skills added, {len(changed)} changed")
+
+    new_english = [k for k in skills & own if k not in english and localized[k].get("en")]
+    for k in new_english:
+        english[k] = localized[k]["en"]
+        german.setdefault(k, localized[k].get("de", localized[k]["en"]))
+    print(f"skill_names: {len(new_english)} added")
+
+    named = typed = translated = 0
+    for r in rows("SkillAbnormal"):
+        effect, skill = r["ID"]["Value"], r["ID"]["Value"] // 10
+        kind = TYPES[r["AbnormalType"].split("::")[1]]
+        typed += types.get(str(effect)) != kind
+        types[str(effect)] = kind
+        if str(skill) in english or str(skill // 10000 * 10000) in english:
+            continue
+        names = names_of(f"SkillAbnormalString_{r['SkillAbnormalString_Key']}_desc_name")
+        if not names.get("en") or TEST.search(names["en"]):
+            continue
+        named += effect_names.get(str(effect)) != names["en"]
+        effect_names[str(effect)] = names["en"]
+        if str(skill) not in localized:
+            translated += 1
+            localized[str(skill)] = names
+    print(f"effects: {named} English names new or changed, {translated} with their names in every language, {typed} types new or changed")
+
+    def by_id(table):
+        return dict(sorted(table.items(), key=lambda kv: int(kv[0])))
+
+    save("skill_names_i18n.json", by_id(localized))
+    save("skill_names.json", by_id(english), "\r\n", indent=2)
+    save("skill_names_de.json", by_id(german), "\r\n", indent=2)
+    save("abnormal_names_en.json", by_id(effect_names))
+    save("effect_types.json", by_id(types))
+    print(len(localized), "names in all languages,", len(english), "English,", len(effect_names), "effects named,", len(types), "typed")
+
+
+if __name__ == "__main__":
+    main()

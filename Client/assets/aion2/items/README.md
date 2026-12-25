@@ -9,6 +9,6 @@ Genutzt von `Aion2ItemCatalog`.
 selben Skript. Das Spiel schickt je Stein nur, welcher Manastein benutzt wurde und welche seiner drei Stufen herauskam: kleine Steine gehen von weiß bis
 blau, Steine der Stufe 40 von grün bis gold (geprüft am Zusatz "(+n)" der Gegenstandsstufe von 17 Teilen, 24.12.2026).
 
-`item_names.json` — Gegenstands-ID -> `[Grad, en, de, fr, es, ru, pt, ja, ko]` fuer 9.163 Gegenstaende (Ausruestung, Material, Seelen ...),
-gebaut mit `Tools/aion2-dat/build_item_names.py` aus der Tabelle `Item` und den Texten des installierten Clients (Stand 2026-10-21). Ein
+`item_names.json` — Gegenstands-ID -> `[Grad, en, de, fr, es, ru, pt, ja, ko]` fuer 10.735 Gegenstaende (Ausruestung, Material, Seelen ...),
+gebaut mit `Tools/aion2-dat/build_item_names.py` aus der Tabelle `Item` und den Texten des installierten Clients (Stand 2026-12-23). Ein
 leerer Text heisst: wie Englisch. Grad = Skala des Charakterfensters (1 Common ... 7 Special, 0 = keiner). Genutzt vom Beute-Protokoll.
