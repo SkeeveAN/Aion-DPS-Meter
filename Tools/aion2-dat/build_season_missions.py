@@ -182,7 +182,7 @@ def main():
             kind = parts.pop() if len(parts) == 1 else "ArcanaExtract" if all(p.startswith("Arcana") for p in parts) else kind
         return kind
 
-    missions, counters, prefix = [], {"transcendence": [0, 0, 0], "shugofestival": [0, 0, 0]}, f"Group_Season_G{season}_"
+    missions, counters, prefix = [], {"transcendence": [0, 0, 0], "shugofestival": [0, 0, 0], "fieldbosses": [0, 0, 0], "abyssodyle": [0, 0, 0], "abyssmonsters": [0, 0, 0]}, f"Group_Season_G{season}_"
     for achievement, a in achievements.items():
         group = a["GroupName"]
         if not group.startswith(prefix) or group[len(prefix) + 2:] not in TABS:
@@ -190,7 +190,8 @@ def main():
         race, tab, weekly, kind, values = group[len(prefix)], group[len(prefix) + 2:], "Weekly" in a["ResetCycleType"], kind_of(a), values_of(a)
         if not ordered(achievement):
             continue
-        counter = "transcendence" if (tab, kind) == ("PartyChallenge", "ClearDungeon") else "shugofestival" if values == ["ShugoFesta"] else None
+        counter = "transcendence" if (tab, kind) == ("PartyChallenge", "ClearDungeon") else "shugofestival" if values == ["ShugoFesta"] \
+            else {("Thema", "GatherCategorySuccess"): "abyssodyle", ("Abyss", "KillNpcAll"): "abyssmonsters"}.get((tab, kind)) or ("fieldbosses" if (tab, kind) == ("Thema", "KillNpc") and len(ordered(achievement)) == 5 else None)  # the Abyss bosses beside it have three steps
         if weekly and counter:
             counters[counter]["LD".index(race)], counters[counter][2] = achievement, ordered(achievement)[-1]["Count"]
         if not any(points(achievement, s["Step"]) for s in ordered(achievement)):

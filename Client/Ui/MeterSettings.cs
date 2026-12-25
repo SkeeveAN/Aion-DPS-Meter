@@ -572,6 +572,9 @@ public sealed class MeterSettings
     /// <summary>The checklist of all characters shows only what is still open.</summary>
     public bool ChecklistOnlyOpen { get; set; }
 
+    /// <summary>The lines of the checklist of all characters that the player has hidden with the eye.</summary>
+    public List<string> ChecklistHidden { get; set; } = new();
+
     public double? HotkeyOverlayLeft { get; set; }
     public double? HotkeyOverlayTop { get; set; }
     public double HotkeyOverlayScale { get; set; } = 1.0;

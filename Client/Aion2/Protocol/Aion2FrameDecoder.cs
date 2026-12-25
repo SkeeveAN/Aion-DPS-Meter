@@ -77,6 +77,8 @@ public sealed class Aion2FrameDecoder
     private const int GoodsCounterOpenOpcode = 0x018c;
 
     /// <summary>The achievements and season missions of the login (the week's points are read from it).</summary>
+    /// <summary>The limits of the day and the week, see <see cref="Aion2Limits"/>.</summary>
+    private const int SupplyListOpcode = 0x56e2, SupplyHandInOpcode = 0x3ee2, ArenaRewardsOpcode = 0xaaff, FightKinahOpcode = 0xa6ff, GatheredOpcode = 0xa8ff;
     private const int AchievementsOpcode = 0x8356;
 
     /// <summary>The live achievement counters (a counter or level changed while playing): the weekly season missions and the week's points.</summary>
@@ -1056,6 +1058,49 @@ public sealed class Aion2FrameDecoder
                 {
                     Aion2Tickets.ReceiveUpdate(reading, timestamp);
                 }
+            }
+
+            return Array.Empty<DamageEvent>();
+        }
+
+        if (opcode == SupplyListOpcode)
+        {
+            if (Aion2Limits.TryParseSupply(frame, out List<TicketReading> supply))
+            {
+                foreach (TicketReading reading in supply)
+                {
+                    Aion2Tickets.ReceiveUpdate(reading, timestamp);
+                }
+            }
+
+            return Array.Empty<DamageEvent>();
+        }
+
+        if (opcode == SupplyHandInOpcode)
+        {
+            if (Aion2Limits.TryParseHandIn(frame, out int supplyList))
+            {
+                Aion2Tickets.CountSupply(supplyList, timestamp);
+            }
+
+            return Array.Empty<DamageEvent>();
+        }
+
+        if (opcode == ArenaRewardsOpcode)
+        {
+            if (Aion2Limits.TryParseArena(frame, timestamp, out TicketReading arena))
+            {
+                Aion2Tickets.ReceiveUpdate(arena, timestamp);
+            }
+
+            return Array.Empty<DamageEvent>();
+        }
+
+        if (opcode is FightKinahOpcode or GatheredOpcode)
+        {
+            if (Aion2Limits.TryParseDay(frame, opcode == FightKinahOpcode ? Aion2Limits.KinahId : Aion2Limits.GatherId, out TicketReading day))
+            {
+                Aion2Tickets.ReceiveUpdate(day, timestamp);
             }
 
             return Array.Empty<DamageEvent>();

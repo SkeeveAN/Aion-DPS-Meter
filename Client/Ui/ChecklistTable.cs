@@ -26,6 +26,9 @@ internal static class ChecklistTable
 
     private const double HeadHeight = 58, GroupHeight = 30, RowHeight = 62, SumHeight = 35;
 
+    /// <summary>The hidden lines are listed under the table (kept when the page is drawn again).</summary>
+    private static bool _showHidden = Environment.GetEnvironmentVariable("AIONDPS_CHECKLIST_HIDDEN") == "1"; // set by the picture mode
+
     /// <summary>Below this level nothing of the table is open to a character (the Shugofesta begins at 13): it stands in the line under the table.</summary>
     private const int SmallBelow = 13;
 
@@ -72,7 +75,7 @@ internal static class ChecklistTable
         // the shared counters stand on top once; with characters of two accounts they are lines of the table like the others
         bool oneAccount = shown.Select(c => c.Account).Where(a => !string.IsNullOrEmpty(a)).Distinct().Count() <= 1;
         page.Children.Add(Shared(shown, rows, now, oneAccount));
-        page.Children.Add(Table(shown, rows, now, current, oneAccount, onlyOpen, choose, reordered));
+        page.Children.Add(Table(shown, rows, now, current, oneAccount, onlyOpen, choose, reordered, redraw));
         AddNames(page, Say("Small", SmallBelow), read.Except(shown), choose);
         AddNames(page, Loc["Checklist.NotSeen"], all.Except(read), choose);
         return page;
@@ -204,7 +207,11 @@ internal static class ChecklistTable
             head.Children.Add(icon);
             var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             names.Children.Add(new Fitted(HubLook.Text(name, "Brush.Text", 15, true)) { ToolTip = name });
-            names.Children.Add(new Fitted(HubLook.Text(sub, "Brush.TextMuted", 12)));
+            if (sub.Length > 0)
+            {
+                names.Children.Add(new Fitted(HubLook.Text(sub, "Brush.TextMuted", 12)));
+            }
+
             head.Children.Add(names);
             DockPanel.SetDock(head, Dock.Top);
             place.Children.Add(head);
@@ -226,14 +233,31 @@ internal static class ChecklistTable
             }
         }
 
+        // the gathering limit is one for the whole server; with characters of several servers it is a line of the table
+        if (oneAccount && OneServer(shown) && rows.Values.SelectMany(r => r).FirstOrDefault(r => r.Key == "daily:gather") is { } gather)
+        {
+            Add(Picture(AssetStore.Path("aion2", "season", "gather.png"), 32), gather.Label, Say("PerDay", Digits(gather.Cap)), Progress(gather.Used, gather.Cap).View);
+        }
+
+        var resets = new StackPanel();
         foreach ((string key, DateTime? next) in new[] { ("DailyNew", DailyReset(now)), ("WeeklyNew", WeeklyReset(now)) })
         {
             if (next is { } time)
             {
-                TextBlock left = HubLook.Number(Left(time - now), 19, "Brush.Text");
-                left.Margin = new Thickness(0, 6, 0, 0);
-                Add(new Border { Width = 32, Child = HubLook.Icon("clock", 28, "Brush.TextMuted", 1.5) }, Loc["Checklist." + key], When(time, now), new Fitted(left));
+                var line = new DockPanel { ToolTip = When(time, now), Background = Brushes.Transparent };
+                TextBlock left = HubLook.Number(Left(time - now), 16, "Brush.Text");
+                DockPanel.SetDock(left, Dock.Right);
+                line.Children.Add(left);
+                TextBlock name = HubLook.Text(Loc["Checklist." + key], "Brush.TextMuted", 12);
+                name.VerticalAlignment = VerticalAlignment.Center;
+                line.Children.Add(new Fitted(name) { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+                resets.Children.Add(line);
             }
+        }
+
+        if (resets.Children.Count > 0)
+        {
+            Add(new Border { Width = 32, Child = HubLook.Icon("clock", 28, "Brush.TextMuted", 1.5) }, Loc["Checklist.Resets"], "", resets);
         }
 
         var lanes = new StackPanel();
@@ -243,13 +267,15 @@ internal static class ChecklistTable
 
     private static readonly (int Id, string Icon)[] SharedTickets = { (1, "shugofesta"), (8, "invasion"), (ChecklistRows.DailyDungeonTicket, "dailydungeon") };
 
+    private static bool OneServer(List<TicketCharacter> shown) => shown.Select(c => c.ServerId).Distinct().Count() <= 1;
+
     private static DateTime? DailyReset(DateTime now) => Aion2Tickets.Find(4) is { } def ? Aion2Tickets.NextReset(def, now) : null;
 
     private static DateTime? WeeklyReset(DateTime now) => Aion2Tickets.Find(ChecklistRows.DailyDungeonTicket) is { } def ? Aion2Tickets.NextReset(def, now) : null;
 
     // ───────────────────────────── the table ─────────────────────────────
 
-    private static UIElement Table(List<TicketCharacter> shown, Dictionary<string, List<ChecklistRow>> rows, DateTime now, string? current, bool oneAccount, bool onlyOpen, Action<string> choose, Action reordered)
+    private static UIElement Table(List<TicketCharacter> shown, Dictionary<string, List<ChecklistRow>> rows, DateTime now, string? current, bool oneAccount, bool onlyOpen, Action<string> choose, Action reordered, Action redraw)
     {
         string language = Loc.Language;
         var labels = new StackPanel();
@@ -276,8 +302,16 @@ internal static class ChecklistTable
         (string Title, string Sub)? group = null;
         void Group(string title, string sub) => group = (title, sub);
 
-        void Line(FrameworkElement icon, string name, string? sub, Func<TicketCharacter, Cell> cell, long? sum = null, string? sumTip = null)
+        List<string> hidden = MeterSettings.Load().ChecklistHidden;
+        var away = new List<(string Key, FrameworkElement Icon, string Name)>();
+        void Line(string key, FrameworkElement icon, string name, string? sub, Func<TicketCharacter, Cell> cell, long? sum = null, string? sumTip = null, bool low = false)
         {
+            if (hidden.Contains(key))
+            {
+                away.Add((key, icon, name));
+                return;
+            }
+
             List<Cell> cells = shown.Select(cell).ToList();
             if (onlyOpen && !cells.Any(c => c.Open))
             {
@@ -296,9 +330,13 @@ internal static class ChecklistTable
                 lanes.Children.Add(Lined(new Grid(), GroupHeight));
             }
 
-            bool tall = sum is null;
+            bool tall = sum is null && !low;
             double height = tall ? RowHeight : SumHeight;
             var label = new DockPanel { Margin = new Thickness(16, 0, 14, 0) };
+            Border eye = HubLook.HeadIcon("eyeoff", Loc["Checklist.HideLine"], () => Hide(key, true, redraw), size: 16);
+            eye.Visibility = Visibility.Collapsed; // takes no room from the name until it is needed
+            DockPanel.SetDock(eye, Dock.Right);
+            label.Children.Add(eye);
             icon.Margin = new Thickness(tall ? 0 : 4, 0, tall ? 12 : 16, 0);
             label.Children.Add(icon);
             if (sum is { } total)
@@ -318,7 +356,11 @@ internal static class ChecklistTable
             }
 
             label.Children.Add(names);
-            labels.Children.Add(Lined(label, height));
+            Grid labelLine = Lined(label, height);
+            labelLine.Background = Brushes.Transparent; // the eye comes with the mouse anywhere on the words of the line
+            labelLine.MouseEnter += (_, _) => eye.Visibility = Visibility.Visible;
+            labelLine.MouseLeave += (_, _) => eye.Visibility = Visibility.Collapsed;
+            labels.Children.Add(labelLine);
 
             Grid lane = Lane(shown.Count);
             for (int i = 0; i < shown.Count; i++)
@@ -342,7 +384,7 @@ internal static class ChecklistTable
         {
             bool quai = shown.Any(Premium);
             Group(Loc["Checklist.Energy"], Say("EveryHours", Aion2Tickets.OdyleStep, Aion2Tickets.OdyleHours));
-            Line(Picture(AssetStore.Path("aion2", "items", "icons", "Icon_Item_Odenergy_A_001.png"), 32), odyle.ShortIn(language), Say(quai ? "CapQuai" : "Cap", quai ? odyle.SubscribeMax : odyle.Max), c => Odyle(c, odyle, now));
+            Line("odyle", Picture(AssetStore.Path("aion2", "items", "icons", "Icon_Item_Odenergy_A_001.png"), 32), odyle.ShortIn(language), Say(quai ? "CapQuai" : "Cap", quai ? odyle.SubscribeMax : odyle.Max), c => Odyle(c, odyle, now));
         }
 
         string dailyAt = DailyReset(now) is { } daily ? Say("New", When(daily, now)) : "";
@@ -351,7 +393,7 @@ internal static class ChecklistTable
         {
             if (Aion2Tickets.Find(id) is { } def)
             {
-                Line(Symbol(icon, 32), def.ShortIn(language), Refill(def), c => Ticket(c, rows[c.Name], id, now));
+                Line("ticket:" + id, Symbol(icon, 32), def.ShortIn(language), Refill(def), c => Ticket(c, rows[c.Name], id, now));
             }
         }
 
@@ -365,7 +407,25 @@ internal static class ChecklistTable
         TicketLine(4, "nightmare");
         // the mandatory tasks have a reset of their own (09:00 on the German clock)
         DateTime duties = Aion2Tickets.LastMissionsReset(now).AddDays(1);
-        Line(Symbol("duties", 32), Loc["Checklist.Duties"], Say("PerDay", Aion2Tickets.MissionsPerDay) + " · " + Say("New", When(duties, now)), c => Count(c, rows[c.Name].Where(r => r.Key == "daily:missions"), "daily:missions"));
+        Line("daily:missions", Symbol("duties", 32), Loc["Checklist.Duties"], Say("PerDay", Aion2Tickets.MissionsPerDay) + " · " + Say("New", When(duties, now)), c => Count(c, rows[c.Name].Where(r => r.Key == "daily:missions"), "daily:missions"));
+
+        // the plain counters: low lines with the number only; the name comes from the row of any character
+        void Low(string key, FrameworkElement icon)
+        {
+            if (shown.SelectMany(c => rows[c.Name]).FirstOrDefault(r => r.Key == key) is { } any)
+            {
+                Line(key, icon, any.Label, null, c => Plain(c, rows[c.Name], key), low: true);
+            }
+        }
+
+        FrameworkElement Season(string name) => Picture(AssetStore.Path("aion2", "season", name + ".png"), 24);
+        FrameworkElement Wallet(string name) => Picture(AssetStore.Path("aion2", "wallet", name + ".png"), 24);
+        Low("daily:supply", Wallet("supply"));
+        Low("daily:kinah", Wallet("coin_free"));
+        if (!oneAccount || !OneServer(shown))
+        {
+            Low("daily:gather", Season("gather"));
+        }
 
         Group(Loc["Checklist.Weekly"], weeklyAt);
         if (!oneAccount)
@@ -374,27 +434,101 @@ internal static class ChecklistTable
         }
 
         TicketLine(80000001, "ascension");
-        Line(Symbol("corridors", 32), Loc["Checklist.AllCorridors"], Say("New", When(ChecklistManual.NextCorridorReset(now), now)), c => Count(c, rows[c.Name].Where(r => r.Key.StartsWith("corridor:", StringComparison.Ordinal)), "corridor:entries"));
+        Line("corridors", Symbol("corridors", 32), Loc["Checklist.AllCorridors"], Say("New", When(ChecklistManual.NextCorridorReset(now), now)), c => Count(c, rows[c.Name].Where(r => r.Key.StartsWith("corridor:", StringComparison.Ordinal)), "corridor:entries"));
         if (Aion2Missions.EventRunning(DateTime.UtcNow))
         {
-            Line(Symbol("events", 32), Loc["Checklist.EventAll"], Say("PerWeek", Aion2Missions.EventTargets.Length), c =>
+            Line("events", Symbol("events", 32), Loc["Checklist.EventAll"], Say("PerWeek", Aion2Missions.EventTargets.Length), c =>
             {
                 List<ChecklistRow> events = rows[c.Name].Where(r => r.Key.StartsWith("weekly:event", StringComparison.Ordinal)).ToList();
                 return Progress(events.Count(r => r.Used >= r.Cap), events.Count);
             });
         }
 
+        Low("weekly:points", Wallet("season"));
+        Low("weekly:supply", Wallet("supply"));
+        Low("weekly:transcendence", Season("transcendence"));
+        Low("weekly:shugofesta", Symbol("shugofesta", 24));
+        Low("weekly:bosses", Season("boss"));
+        Low("weekly:odyle", Season("gather"));
+        Low("weekly:monsters", Season("monsters"));
+        foreach ((int kind, _, _, _) in Aion2Limits.Arena)
+        {
+            Low("weekly:arena" + kind, Season("arena"));
+        }
+
         if (!onlyOpen)
         {
             Group(Loc["Checklist.Owned"], Loc["Checklist.OwnedSub"]);
+            int place = 0;
             foreach ((FrameworkElement icon, string name, Dictionary<string, long?> own, long account) in Owned(shown, language))
             {
                 string? tip = account > 0 ? Loc["Checklist.StonesAccount"] + HubLook.Marks.Colon + Digits(account) : null;
-                Line(icon, name, null, c => new Cell(own[c.Name] is { } v ? HubLook.Number(Digits(v), 16, v == 0 ? "Brush.TextDisabled" : "Brush.Text") : Unknown(), false), own.Values.Sum(v => v ?? 0) + account, tip);
+                Line("own:" + ++place, icon, name, null, c => new Cell(own[c.Name] is { } v ? HubLook.Number(Digits(v), 16, v == 0 ? "Brush.TextDisabled" : "Brush.Text") : Unknown(), false), own.Values.Sum(v => v ?? 0) + account, tip);
             }
         }
 
-        return Block(Split(labels, new SideScroll(lanes, shown.Count, keepPlace: true)));
+        var table = new StackPanel();
+        table.Children.Add(Split(labels, new SideScroll(lanes, shown.Count, keepPlace: true)));
+        if (away.Count > 0)
+        {
+            table.Children.Add(HiddenLines(away, redraw));
+        }
+
+        return Block(table);
+    }
+
+    private static void Hide(string key, bool hide, Action redraw)
+    {
+        MeterSettings settings = MeterSettings.Load();
+        settings.ChecklistHidden.Remove(key);
+        if (hide)
+        {
+            settings.ChecklistHidden.Add(key);
+        }
+
+        settings.Save();
+        redraw();
+    }
+
+    /// <summary>The foot of the table: how many lines are hidden; a click lists them, each with an eye that brings it back.</summary>
+    private static UIElement HiddenLines(List<(string Key, FrameworkElement Icon, string Name)> away, Action redraw)
+    {
+        var all = new StackPanel();
+        var words = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(14, 0, 0, 0) };
+        words.Children.Add(HubLook.Icon(_showHidden ? "chevron" : "next", 16, "Brush.TextMuted", 1.8));
+        TextBlock count = HubLook.Text(Say("HiddenLines", away.Count), "Brush.TextMuted", 13, true);
+        count.Margin = new Thickness(6, 0, 0, 0);
+        count.VerticalAlignment = VerticalAlignment.Center;
+        words.Children.Add(count);
+        Grid head = Lined(words, SumHeight);
+        head.Background = Brushes.Transparent;
+        head.Cursor = Cursors.Hand;
+        head.MouseLeftButtonUp += (_, _) =>
+        {
+            _showHidden = !_showHidden;
+            redraw();
+        };
+        all.Children.Add(head);
+        if (_showHidden)
+        {
+            var list = new WrapPanel { Margin = new Thickness(16, 0, 16, 8) };
+            foreach ((string key, FrameworkElement icon, string name) in away)
+            {
+                var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 24, 2) };
+                line.Children.Add(HubLook.HeadIcon("eye", Loc["Checklist.ShowLine"], () => Hide(key, false, redraw), size: 16));
+                icon.Width = icon.Height = 20;
+                icon.Margin = new Thickness(4, 0, 8, 0);
+                line.Children.Add(icon);
+                TextBlock text = HubLook.Text(name, "Brush.TextMuted", 14);
+                text.VerticalAlignment = VerticalAlignment.Center;
+                line.Children.Add(text);
+                list.Children.Add(line);
+            }
+
+            all.Children.Add(list);
+        }
+
+        return all;
     }
 
     /// <summary>A line of the table: its height, and the thin line above it.</summary>
@@ -609,6 +743,36 @@ internal static class ChecklistTable
 
         List<ChecklistRow> counted = rows.Where(r => r.Cap > 0).ToList();
         return counted.Count == 0 ? new(Unknown(), false) : Progress(counted.Sum(r => r.Used), counted.Sum(r => r.Cap));
+    }
+
+    /// <summary>A plain counter in a low line: the number, in green with a tick when it is done.</summary>
+    private static Cell Plain(TicketCharacter c, List<ChecklistRow> rows, string key)
+    {
+        if (Locked(c, key, 0) is { } locked)
+        {
+            return locked;
+        }
+
+        if (rows.FirstOrDefault(r => r.Key == key) is not { } row)
+        {
+            return new(Unknown(), false);
+        }
+
+        bool done = row.Used >= row.Cap;
+        var line = new StackPanel { Orientation = Orientation.Horizontal };
+        TextBlock number = HubLook.Number(Digits(row.Used), 16, done ? "Brush.Heal" : row.Used == 0 ? "Brush.TextMuted" : "Brush.Text");
+        var of = new Run(" /" + Digits(row.Cap)) { FontSize = 13, FontWeight = FontWeights.Normal };
+        of.SetResourceReference(TextElement.ForegroundProperty, done ? "Brush.Heal" : "Brush.TextMuted");
+        number.Inlines.Add(of);
+        line.Children.Add(number);
+        if (done)
+        {
+            FrameworkElement tick = HubLook.Icon("check", 15, "Brush.Heal", 2.4);
+            tick.Margin = new Thickness(8, 0, 0, 0);
+            line.Children.Add(tick);
+        }
+
+        return new(line, !done);
     }
 
     private static Cell Progress(int done, int all, int extra = 0, string? warning = null)

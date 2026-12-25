@@ -123,6 +123,32 @@ public static class ChecklistRows
         string region = loc[character.ServerId / 1000 == 2 ? "Checklist.RegionAsmodian" : "Checklist.RegionElyos"];
         rows.Add(new ChecklistRow("daily:missions", ChecklistGroup.Daily, string.Format(CultureInfo.CurrentCulture, loc["Checklist.DailyTasks"], region), stale ? 0 : missions.Count, Aion2.Aion2Tickets.MissionsPerDay, stale, true));
 
+        // the limits of the day: a stand from before the last reset (or a list of supply requests that has ended) is yesterday's
+        long atMs = new DateTimeOffset(now).ToUnixTimeMilliseconds();
+        long dayMs = Aion2.Aion2Tickets.Find(4) is { } clock && Aion2.Aion2Tickets.NextReset(clock, now) is { } nextDay ? new DateTimeOffset(nextDay.AddDays(-1)).ToUnixTimeMilliseconds() : 0;
+        void Supply(string key, ChecklistGroup group, int id)
+        {
+            if (character.Tickets.TryGetValue(id, out Aion2.TicketValue supply))
+            {
+                rows.Add(new ChecklistRow(key, group, loc["Checklist.Supply"], supply.TimeMs > atMs ? supply.Count : 0, Aion2.Aion2Limits.SupplyMax, false, true));
+            }
+        }
+
+        Supply("daily:supply", ChecklistGroup.Daily, Aion2.Aion2Limits.SupplyDailyId);
+        bool limitsRead = character.Tickets.TryGetValue(Aion2.Aion2Limits.KinahId, out Aion2.TicketValue fightKinah);
+        if (limitsRead)
+        {
+            rows.Add(new ChecklistRow("daily:kinah", ChecklistGroup.Daily, loc["Checklist.FightKinah"], fightKinah.TimeMs >= dayMs ? fightKinah.Count : 0, Aion2.Aion2Limits.KinahMax, false, true));
+        }
+
+        // the gathering limit is one for all characters of a server: the newest reading of any of them
+        Aion2.TicketValue gathered = Aion2.Aion2Tickets.Snapshot().Append(character).Where(c => c.ServerId == character.ServerId && c.Account == character.Account)
+            .Select(c => c.Tickets.TryGetValue(Aion2.Aion2Limits.GatherId, out Aion2.TicketValue g) ? g : default).MaxBy(g => g.TimeMs);
+        if (gathered.TimeMs > 0)
+        {
+            rows.Add(new ChecklistRow("daily:gather", ChecklistGroup.Daily, loc["Checklist.GatherLimit"], gathered.TimeMs >= dayMs ? gathered.Count : 0, Aion2.Aion2Limits.GatherMax, false, true));
+        }
+
         // weekly: the "Daily Dungeon" counter (cap 14, extra entries behind it as the bonus), the scroll purchases, the trade guild, the season points, the conversions
         Aion2.ChecklistManual.State shared = Aion2.ChecklistManual.Get(Aion2.ChecklistManual.SharedKey, now);
         bool dungeonLocked = Aion2.Aion2Tickets.IsLocked(character, DailyDungeonTicket);
@@ -165,12 +191,24 @@ public static class ChecklistRows
         // the runs of the week of this character: Transcendence dungeon (10) and Shugo Festival (9), read from the achievements list of the login (so runs without the meter count too); a stand from before the last weekly reset is last week's
         bool asmodian = character.ServerId / 1000 == 2;
         long weeklyResetMs = new DateTimeOffset(Aion2.ChecklistManual.LastWeeklyReset(now)).ToUnixTimeMilliseconds();
-        foreach ((string key, string counter, string label) in new[] { ("weekly:transcendence", "transcendence", loc["Checklist.WeeklyTranscendence"]), ("weekly:shugofesta", "shugofestival", loc["Checklist.WeeklyShugoFestival"]) })
+        foreach ((string key, string counter, string label) in new[] { ("weekly:transcendence", "transcendence", loc["Checklist.WeeklyTranscendence"]), ("weekly:shugofesta", "shugofestival", loc["Checklist.WeeklyShugoFestival"]),
+            ("weekly:bosses", "fieldbosses", loc["Checklist.FieldBosses"]), ("weekly:odyle", "abyssodyle", loc["Checklist.AbyssOdyle"]), ("weekly:monsters", "abyssmonsters", loc["Checklist.AbyssMonsters"]) })
         {
             (int id, int cap) = Aion2.Aion2Missions.Counter(counter, asmodian);
-            if (character.Tickets.TryGetValue(id, out Aion2.TicketValue runs))
+            if (id != 0 && character.Tickets.TryGetValue(id, out Aion2.TicketValue runs))
             {
                 rows.Add(new ChecklistRow(key, ChecklistGroup.Weekly, label, runs.TimeMs >= weeklyResetMs ? Math.Min(runs.Count, cap) : 0, cap, false, true));
+            }
+        }
+
+        Supply("weekly:supply", ChecklistGroup.Weekly, Aion2.Aion2Limits.SupplyWeeklyId);
+        // the arena rewards of the week: the game sends a counter only to characters that have one, so without it nothing was done yet
+        foreach ((int kind, int cap, string arena, string reward) in Aion2.Aion2Limits.Arena)
+        {
+            if (limitsRead)
+            {
+                Aion2.TicketValue won = character.Tickets.GetValueOrDefault(Aion2.Aion2Limits.ArenaId + kind);
+                rows.Add(new ChecklistRow("weekly:arena" + kind, ChecklistGroup.Weekly, loc[arena] + HubLook.Marks.Colon + loc[reward], won.TimeMs >= weeklyResetMs ? Math.Min(won.Count, cap) : 0, cap, false, true));
             }
         }
 

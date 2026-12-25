@@ -114,6 +114,31 @@ public static class SelfCheckTickets
         Console.WriteLine($"  -> missions: reset 09:00 German clock in winter and summer={missionsReset}, stale before it={missionsStale}, read with its time={stamped}, first login of the day leaves yesterday's head out={firstLogin}, relog the same day keeps it={sameDay}, a new character takes it={newcomer}");
         Aion2Tickets.Reset();
 
+        // the limits of the login (recording of 25 December 2026): 5 of 10 requests of the day and 2 of 10 of the week are finished, a hand-in adds one, after the end of the list the count starts again
+        byte[] supplyList = Convert.FromHexString("56e2022d6f52000168d9ffaba2010000673526b1a20100000a2d6f520055940f0000000000e42d6f520063940f00000000002d6f520084940f00030000002d6f520088940f00000000002d6f52008b940f00000000002d6f5200af940f00050000002d6f5200bc940f00050000002d6f5200bd940f00080000002d6f5200e2940f0005000000852d6f5200e3940f0000000000356f5200026821b3a1a201000067a5bfc5a20100000a356f520035980f0007000000356f520062980f0000000000356f520081980f0000000000356f52008f980f0000000000356f5200bb980f0000000000356f52000a990f0003000000356f52000d990f0000000000f0356f520010990f0000000000356f520012990f0000000000356f520015990f0000000000");
+        bool supplyOk = Aion2Limits.TryParseSupply(supplyList, out List<TicketReading> supply) && supply.Count == 2
+            && supply[0].Id == Aion2Limits.SupplyDailyId && supply[0].Value.Count == 5 && supply[1].Id == Aion2Limits.SupplyWeeklyId && supply[1].Value.Count == 2
+            && !Aion2Limits.TryParseSupply(supplyList.AsSpan(0, supplyList.Length - 1), out _);
+        var limitsAt = new DateTime(2026, 12, 25, 12, 24, 34, DateTimeKind.Utc);
+        Aion2Tickets.ReceiveList(entries, limitsAt);
+        foreach (TicketReading limit in supply)
+        {
+            Aion2Tickets.ReceiveUpdate(limit, limitsAt);
+        }
+
+        bool arenaOk = Aion2Limits.TryParseArena(Convert.FromHexString("aaff0201"), limitsAt, out TicketReading arenaWin) && arenaWin.Id == Aion2Limits.ArenaId + 1 && arenaWin.Value.Count == 1
+            && !Aion2Limits.TryParseArena(Convert.FromHexString("aaff0801"), limitsAt, out _);
+        bool dayOk = Aion2Limits.TryParseDay(Convert.FromHexString("a6ff818c000000000000a3e69aa9a2010000"), Aion2Limits.KinahId, out TicketReading kinahDay) && kinahDay.Value.Count == 35_969;
+        Aion2Tickets.NoteCharacter("Aahz", 1304, limitsAt.AddSeconds(5));
+        int DailyNow() => Aion2Tickets.Snapshot().First(c => c.Name == "Aahz").Tickets[Aion2Limits.SupplyDailyId].Count;
+        bool handIn = Aion2Limits.TryParseHandIn(Convert.FromHexString("3ee200002d6f5200bc940f000500000001010000000000000000c2da9925050000000f"), out int handList) && handList == Aion2Limits.SupplyDailyId;
+        Aion2Tickets.CountSupply(handList, limitsAt.AddMinutes(1));
+        handIn = handIn && DailyNow() == 6;
+        Aion2Tickets.CountSupply(handList, limitsAt.AddDays(1));
+        handIn = handIn && DailyNow() == 1;
+        Console.WriteLine($"  -> limits: supply requests={supplyOk}, arena={arenaOk}, Kinah of the day={dayOk}, a hand-in counts and starts again after the reset={handIn}");
+        Aion2Tickets.Reset();
+
         // refills since the last sight: daily +2 up to 14 (16:00), weekly 35 on Wednesday 16:00
         TicketDef? nightmare = Aion2Tickets.Find(4);
         TicketDef? kills = Aion2Tickets.Find(60000007);
@@ -468,7 +493,7 @@ public static class SelfCheckTickets
             && ChecklistManual.NextCorridorReset(new DateTime(2026, 12, 27, 8, 0, 0)) == new DateTime(2026, 12, 31, 21, 30, 0);
         Console.WriteLine($"  -> Odyle energy worked out from its refills={odyleRefill}, what lies in items per character={odyleItems}, the next reset of the corridors={corridorNext}");
         Aion2Tickets.Reset();
-        bool ok = odyleRefill && odyleItems && corridorNext && missionsReset && missionsStale && stamped && firstLogin && sameDay && newcomer && maskBit2 && startedInGame && relogKeeps && remoteRead && listRead && listedEntries && deletedGone && listKept && membership && premiumKnown && plainCaps && ticketFrame && noTicket && ticketAlone && passFrame && passLevels && lostTomorrow && rules && weeklyWarn && rowReading && dungeonRefill && korean && locks && convRead && targetSide && goodsRead && missionsRead && ticks && keptUntilReset && dailyCleared && weeklyCleared && resetTimes && cooldownOk && shortKeeps && rateNotYet && rateOk && jumpOk && restartOk && listOk && truncated && gain && used && refill && notYet && bound && changed && refills && Aion2Tickets.Catalog.Count == 74;
+        bool ok = supplyOk && arenaOk && dayOk && handIn && odyleRefill && odyleItems && corridorNext && missionsReset && missionsStale && stamped && firstLogin && sameDay && newcomer && maskBit2 && startedInGame && relogKeeps && remoteRead && listRead && listedEntries && deletedGone && listKept && membership && premiumKnown && plainCaps && ticketFrame && noTicket && ticketAlone && passFrame && passLevels && lostTomorrow && rules && weeklyWarn && rowReading && dungeonRefill && korean && locks && convRead && targetSide && goodsRead && missionsRead && ticks && keptUntilReset && dailyCleared && weeklyCleared && resetTimes && cooldownOk && shortKeeps && rateNotYet && rateOk && jumpOk && restartOk && listOk && truncated && gain && used && refill && notYet && bound && changed && refills && Aion2Tickets.Catalog.Count == 74;
         Console.WriteLine(ok ? "  -> OK" : "  -> FAILED");
         ServerTime.Reset();
         return ok;

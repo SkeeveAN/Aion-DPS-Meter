@@ -1077,6 +1077,27 @@ public static class Aion2Tickets
         }
     }
 
+    /// <summary>One more finished supply request of the day or the week (<see cref="Aion2Limits.SupplyDailyId"/>, <see cref="Aion2Limits.SupplyWeeklyId"/>). After the reset the count starts again.</summary>
+    public static void CountSupply(int id, DateTime at)
+    {
+        TicketValue old = default;
+        lock (Gate)
+        {
+            IReadOnlyDictionary<int, TicketValue>? tickets = _awaitingName && _pending is not null ? _pending : (_current ?? _likely) is { } name && Characters.TryGetValue(name, out TicketCharacter? known) ? known.Tickets : null;
+            if (tickets is null || !tickets.TryGetValue(id, out old))
+            {
+                return; // the list of this login was not read: a single hand-in says nothing about the others
+            }
+        }
+
+        if (old.TimeMs <= new DateTimeOffset(at.ToUniversalTime()).ToUnixTimeMilliseconds() && Find(id == Aion2Limits.SupplyDailyId ? 4 : 101) is { } clock && NextReset(clock, at.ToLocalTime()) is { } next)
+        {
+            old = new TicketValue(0, 0, new DateTimeOffset(next).ToUnixTimeMilliseconds());
+        }
+
+        ReceiveUpdate(new TicketReading(id, old with { Count = Math.Min(Aion2Limits.SupplyMax, old.Count + 1) }), at);
+    }
+
     /// <summary>No Abyss (so no corridors and no Abyss scrolls) below this level.</summary>
     public const int CorridorMinLevel = 45;
 

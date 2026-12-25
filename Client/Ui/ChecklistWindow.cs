@@ -683,7 +683,9 @@ public sealed class ChecklistWindow : Window
     internal static (int Level, int ItemLevel)? Requirement(string key) => key switch
     {
         "ticket:101" => (30, 0),
-        "ticket:4" or "ticket:80000001" or "daily:missions" or "weekly:verteron" or "weekly:outer" => (45, 0),
+        "ticket:4" or "ticket:80000001" or "daily:missions" or "weekly:verteron" or "weekly:outer" or "weekly:odyle" or "weekly:monsters" => (45, 0),
+        "daily:supply" or "weekly:supply" => (25, 0),
+        _ when key.StartsWith("weekly:arena", StringComparison.Ordinal) => (45, 0),
         "weekly:abyss" => (45, 1000),
         _ when key.StartsWith("corridor:", StringComparison.Ordinal) => (45, 1000),
         _ => null,
