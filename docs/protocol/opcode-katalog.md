@@ -39,6 +39,9 @@ Dokumente: [login-und-fenster-frames.md](login-und-fenster-frames.md), [skill-fr
 | `0x56e2` | Versorgungsgesuche (4 Tabs) | neu 23.10. | login-und-fenster-frames |
 | `0x3ee2` | Versorgungsgesuch: Fortschritt gesetzt (Abgabe) | neu 23.10. | login-und-fenster-frames |
 | `0x3fe2` | Versorgungsgesuch: Belohnung (Abgabe) | neu 23.10. | login-und-fenster-frames |
+| `0xaaff` | Arena: Teilnahme- und Siegesbelohnungen der Woche | belegt 25.12. | login-und-fenster-frames |
+| `0xa6ff` | Kinah aus Kämpfen heute | 25.12., Obergrenze nicht belegt | login-und-fenster-frames |
+| `0xa8ff` | Sammellimit des Tages (je Server) | 25.12., Obergrenze nicht belegt | login-und-fenster-frames |
 | `0x1257` | Garantierte Belohnung je Dungeon | neu 23.10. | login-und-fenster-frames |
 | `0x37e2` | Albtraum-Rekorde je Boss | neu 23.10. | login-und-fenster-frames |
 | `0x3193` | Transzendenz-Rekorde | neu 23.10. | login-und-fenster-frames |

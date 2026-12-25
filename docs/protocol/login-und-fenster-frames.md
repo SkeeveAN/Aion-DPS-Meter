@@ -39,6 +39,14 @@ Die Rezeptzahl ändert sich mit Patches (21.10.2026: acht Rezepte entfernt, sieb
 
 Die Gesuch-ID steht in `PeriodItemCollectionList` (Titel-Key, `TargetCount`, `TargetItems`, `RewardItems`). Erledigt = Fortschritt >= `TargetCount`. Belegt gegen die Fenster (Wöchentlich 4/10, Herstellung 12/54, Boss mit 6 angefangenen).
 
+**Füllbyte in der Liste (25.12.2026):** nach dem ersten und dann nach jedem achten Eintrag (über die Gruppen hinweg gezählt) steht ein zusätzliches Byte mit acht Merkern "erledigt", niedrigstes Bit = erster Eintrag der Achtergruppe (Beispiel `e4` = Einträge 3, 6, 7, 8). Wer fest mit 12 Byte je Eintrag liest, verrutscht nach dem ersten Eintrag.
+
+### Tages- und Wochenlimits beim Login (belegt 25.12.2026)
+
+- `0xaaff` = `u8 Art + 1 | u8 Anzahl`, ein Frame je Art der Tabelle `RewardLimit`, wöchentlich: 2 Stille Sieg (30), 3 Kooperation Sieg (30), 4 Strategie Sieg (3), 5 Stille Teilnahme (10), 6 Kooperation Teilnahme (10), 7 Strategie Teilnahme (3). Beleg: vor einem gewonnenen Kampf 1 gegen 1 alle 0, danach Art 2 und 5 auf 1, am nächsten Tag unverändert. Belegt sind damit 2 und 5, die übrigen folgen aus der Tabelle. Fehlt der Frame, wurde kein Zähler gemeldet (Charaktere ohne Arena).
+- `0xa6ff` = `u64 Kinah | u64 Zeit ms`: heute aus Kämpfen erhaltene Kinah, je Charakter. Die Obergrenze (1.000.000) steht nicht im Frame und wurde in den Tabellen nicht gefunden.
+- `0xa8ff` = `u64 Anzahl | u64 Zeit ms`: heute gesammelt, je Server (Text "Sammellimit pro Server"). Obergrenze (1.000) ebenso nur aus einem fremden Programm.
+
 ### Abgabe eines Versorgungsgesuchs (Änderung während der Sitzung, belegt 23.10.2026)
 
 Bei jeder Abgabe kommen in derselben Millisekunde drei Frames (Beispiel: Notfall-Gesuch 1011116 "5 Silentium" und 1011118 "10 Silentium", Belohnung 980 und 2.240 Abyss-Punkte, 250 und 570 Verzauberungsmünzen):
