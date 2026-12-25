@@ -195,10 +195,14 @@ public sealed partial class GearCalcPage : Grid
 
     // ---------------------------------------------------------------- the characters
 
+    /// <summary>All of a piece the page shows: when this changes the page is drawn again. The skills by their id, not their number: a skill line changed into another skill keeps the number.</summary>
+    internal static string MarkOf(GearPiece p) =>
+        $"{p.SlotIndex}={p.ItemId}+{p.Enchant}/{string.Join(' ', p.Stats?.Select(k => $"{k.StatId}:{k.Value}") ?? Array.Empty<string>())}/{string.Join(' ', p.Skills?.Select(k => $"{k.SkillId}:{k.Level}:{k.Extra}") ?? Array.Empty<string>())}/{string.Join(' ', p.Stones?.Select(k => $"{k.StatId}:{k.Tier}") ?? Array.Empty<string>())}";
+
     private void Poll(bool force = false)
     {
         List<GearChar> chars = LoadCharacters();
-        string signature = string.Join("|", chars.Select(c => $"{c.Name}:{string.Join(',', _data?.Caps.Keys.Where(t => _data.AtCap(t, k => CharacterPage.StatTotal(_data.StatName(k, "en"), c.Stats))) ?? Array.Empty<string>())}:{string.Join(',', c.Pieces.Select(p => $"{p.SlotIndex}={p.ItemId}+{p.Enchant}/{string.Join(' ', p.Stats?.Select(k => $"{k.StatId}:{k.Value}") ?? Array.Empty<string>())}/{p.Skills?.Count}"))}:{string.Join(',', _data?.Classes.GetValueOrDefault(c.ClassKey)?.Rings.Values.SelectMany(ids => ids).Select(id => c.SkillLevels?.GetValueOrDefault(id)) ?? Array.Empty<int?>())}"));
+        string signature = string.Join("|", chars.Select(c => $"{c.Name}:{string.Join(',', _data?.Caps.Keys.Where(t => _data.AtCap(t, k => CharacterPage.StatTotal(_data.StatName(k, "en"), c.Stats))) ?? Array.Empty<string>())}:{string.Join(',', c.Pieces.Select(MarkOf))}:{string.Join(',', _data?.Classes.GetValueOrDefault(c.ClassKey)?.Rings.Values.SelectMany(ids => ids).Select(id => c.SkillLevels?.GetValueOrDefault(id)) ?? Array.Empty<int?>())}"));
         if (!force && signature == _signature)
         {
             return;

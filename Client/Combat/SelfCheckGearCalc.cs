@@ -96,10 +96,16 @@ public static class SelfCheckGearCalc
         bool stones = guardStones == "102/3 589/3 133/4 104/4 128/4" && guard!.Enchant + 3 + guard.Stones!.Sum(s => s.Tier) == 41;
         Console.WriteLine($"  -> its stones have the colours of the tooltip (3 blue, 4 gold): {stones}{(stones ? "" : $" ({guardStones})")}");
 
+        // 2026-12-25 18:35:15, shoulders: Shock Hit +1 became Protection Armor +1, the page stayed as it was because it only looked at the number of skills
+        Ui.GearPiece Shoulders(int skill, int stone) => new(4, 210430053, 17, new[] { new Aion2Stone(stone, 2) }, new[] { new Aion2RolledStat(128, 32) }, new[] { new Aion2SkillBonus(skill, 1) });
+        string shown = Ui.GearCalcPage.MarkOf(Shoulders(11760000, 128));
+        bool redrawn = shown == Ui.GearCalcPage.MarkOf(Shoulders(11760000, 128)) && shown != Ui.GearCalcPage.MarkOf(Shoulders(11720000, 128)) && shown != Ui.GearCalcPage.MarkOf(Shoulders(11760000, 116));
+        Console.WriteLine($"  -> the page is drawn again when a skill line becomes another skill or a stone changes: {redrawn}");
+
         bool live = LiveChanges(data);
         bool plan = Plan(data) && Limits(data);
 
-        ok &= named && live && chances && bestGloves && chain && tiers && rolls && rated && wisdom && read && replaced && lineRead && lineApplied && swapped && newSet && stones && listedAll && plan;
+        ok &= named && live && redrawn && chances && bestGloves && chain && tiers && rolls && rated && wisdom && read && replaced && lineRead && lineApplied && swapped && newSet && stones && listedAll && plan;
         Console.WriteLine($"  -> {(ok ? "OK" : "FAILED")}");
         return ok;
     }
