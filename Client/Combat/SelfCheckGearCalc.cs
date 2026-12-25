@@ -176,10 +176,10 @@ public static class SelfCheckGearCalc
         GearPlan plan = MakePlan(data, worn);
 
         string pieces = string.Join(" ", plan.Pieces.Select(p => $"{p.Index}:{p.Now:0}"));
-        bool reached = pieces == "1:98 2:78 3:96 4:70 5:67 6:47 7:100 19:52 8:39 11:45 10:12 13:74 14:65";
-        bool total = Math.Round(plan.Now) == 65 && Math.Round(plan.Then) == 82;
+        bool reached = pieces == "1:99 2:78 3:88 4:70 5:67 6:47 7:100 19:52 8:39 11:45 10:12 13:74 14:64";
+        bool total = Math.Round(plan.Now) == 64 && Math.Round(plan.Then) == 82;
         string steps = string.Join(" ", plan.Steps.Select(s => $"{s.Piece.Index}/{s.Line.StatId}>{s.Target.Token}:{s.From:0}-{s.To:0}"));
-        bool order = steps == "10/199>CombatSpeed:12-35 4/11760000>HardHit:70-92 6/193>DamageRatio:47-69 8/133>Perfect:39-62 10/312>STR:35-56 11/133>MoveSpeed:45-65 11/193>STR:65-82 14/317>STR:65-80"
+        bool order = steps == "10/199>CombatSpeed:12-35 4/11760000>HardHit:70-92 6/193>DamageRatio:47-69 8/133>Perfect:39-62 10/312>STR:35-56 11/133>MoveSpeed:45-64 11/193>STR:64-82 14/317>STR:64-80"
             + " 5/307>WeaponAccuracy:67-82 10/11720000>AGI:56-70 19/128>HardHit:52-65 2/146>AmplifyAllDamage:78-88 5/11730000>WeaponFixingDamage:82-91";
         bool chance = plan.Steps.Count > 0 && Math.Abs(plan.Steps[0].Chance - 100 * 0.8 * 2000 / 79000) < 0.001 && Math.Abs(plan.Steps[4].Chance - 100 * 0.8 * 2000 / 86000) < 0.001
             && Math.Round(plan.Steps[0].Stones) == 49 && Math.Abs(plan.Steps[0].AnyChance - 100 * 0.8 * 18000 / 79000) < 0.001 && plan.Steps.All(s => s.AnyChance >= s.Chance) && Math.Round(plan.Steps[0].Worth) == 100 && Math.Round(plan.Weights.Of("necklace", "STR")) == 86 && Math.Round(plan.Weights.Of("weapon", "WeaponFixingDamage")) == 42;
@@ -213,6 +213,10 @@ public static class SelfCheckGearCalc
         }
 
         Same("a finished helmet", "+Critical +DamageRatio +HardHit +WeaponAccuracy", Piece(plan, 3));
+        GearPlan Helmet(params (int Id, int Value)[] stats) => MakePlan(data, new[] { ("helm", 3, 210330053, stats, 0) });
+        string Swaps(GearPlan of) => string.Join(" ", of.Steps.Select(s => $"{s.Line.StatId}>{s.Target.Token}"));
+        Same("a helmet's poor critical hit goes for incoming healing", "128>AmplifyHpHealGet", Swaps(Helmet((128, 28), (425, 208), (318, 49), (443, 202))));
+        Same("a helmet with incoming healing keeps it", "+AmplifyHpHealGet +DamageRatio +HardHit +WeaponAccuracy", Piece(Helmet((443, 202), (425, 208), (318, 49), (235, 1700)), 3));
         Same("an earring that lacks two, its extra line is not wanted", "+AGI +Critical -MoveSpeed -STR +WeaponAccuracy", Piece(plan, 11));
         Same("a cape whose poor critical hit goes", "+DamageRatio -HardHit +WeaponAccuracy +WeaponFixingDamage", Piece(plan, 19));
         Same("a ring, one of two skills is there and the guide wants three lines only", "+11170000 +STR -SkillsLevel16", Piece(plan, 13));

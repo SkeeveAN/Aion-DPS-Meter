@@ -63,6 +63,9 @@ OPTION_TOKEN = {
     "multiHit": "AdditionalHitRate", "moveSpeed": "MoveSpeed", "time": "Time", "wisdom": "Wisdom", "destruction": "Destruction",
     "illusion": "Illusion", "skillsLevel20": "SkillsLevel20", "skillsLevel16": "SkillsLevel16",
 }
+# Wishes the guide does not have, slot -> tokens, each a priority of its own right behind the required stats. Incoming healing: only a helmet can have it, and it is worth
+# more there than accuracy and critical hit, which come from nearly every other piece.
+OWN_WISHES = {"helm": ["AmplifyHpHealGet"]}
 PSEUDO = {"SkillsLevel20", "SkillsLevel16"}
 GUIDE_SLOT = {"Weapon": "weapon", "Guard": "offhand", "Helm": "helm", "Shoulder": "shoulder", "Chest": "torso", "Leg": "pants",
               "Glove": "gloves", "Cloak": "cape", "Boots": "boots", "Earring": "earring", "Necklace": "necklace", "Ring": "ring", "Bracelet": "bracelet"}
@@ -224,7 +227,7 @@ def main():
     prios = {}
     for gs in guide["block"]["slots"]:
         key = GUIDE_SLOT[gs["nameEn"]]
-        lst, passives = [], False
+        lst, passives = [[t] for t in OWN_WISHES.get(key, [])], False
         for pr in gs["priorities"]:
             opts = [o for o in pr["options"] if o not in ("passive1", "passive2")]
             if len(opts) != len(pr["options"]):
