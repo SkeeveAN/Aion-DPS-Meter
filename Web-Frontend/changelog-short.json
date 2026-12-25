@@ -1516,5 +1516,9 @@
   "Meter: the line under the name is no longer cut off in a narrow overlay (\"Active 78\" without the %); the empty gap in it is gone, and it gets a little smaller where the room is short": {
     "en": "Overlay: \"Active %\" is no longer cut off when it is narrow",
     "de": "Overlay: „Aktiv %“ wird bei wenig Breite nicht mehr abgeschnitten"
+  },
+  "Checklist: supply requests of the day and the week, Kinah from fights, the gathering limit of the server, unique field bosses, Odyle and monsters in the Abyss and the arena rewards of every character; each line can be hidden with an eye and brought back at the foot of the table": {
+    "en": "Checklist: supply requests, arena, Kinah and gathering limits; lines can be hidden",
+    "de": "Checkliste: Versorgungsgesuche, Arena, Kinah- und Sammellimit; Zeilen ausblendbar"
   }
 }
