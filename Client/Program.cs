@@ -1512,7 +1512,7 @@ internal static class Program
             var row = new Ui.PlayerRow(++rank)
             {
                 Name = x.Name, ClassName = x.Class, Level = 55, Damage = x.Damage, Dps = x.Dps, SharePercent = 100.0 * x.Damage / samples.Sum(y => y.Damage), FillPercent = 100.0 * x.Damage / top, Rank = rank,
-                Deaths = x.Deaths, ActivePercent = x.Active, ShowCombatPower = true, CombatPower = 240_000 + rank * 3000, Faction = rank % 2 == 1 ? "Elyos" : "Asmodian",
+                Deaths = x.Deaths, ShowDamageTaken = true, DamageTaken = 4_770 + (rank % 2) * 31_868, ActivePercent = x.Active, ShowCombatPower = true, CombatPower = 240_000 + rank * 3000, Faction = rank % 2 == 1 ? "Elyos" : "Asmodian",
             };
             if (Environment.GetEnvironmentVariable("AIONDPS_CHIPS") == "1")
             {
@@ -1630,10 +1630,11 @@ internal static class Program
             }
         }
 
-        var card = new System.Windows.Controls.Border { Width = 520, Child = stack };
+        int w = int.TryParse(Environment.GetEnvironmentVariable("AIONDPS_WIDTH"), out int asked) ? asked : 520; // a narrow overlay shows what no longer fits
+        var card = new System.Windows.Controls.Border { Width = w, Child = stack };
         card.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, "Brush.Window");
-        card.Measure(new System.Windows.Size(520, 2000));
-        int w = 520, h = (int)Math.Ceiling(card.DesiredSize.Height);
+        card.Measure(new System.Windows.Size(w, 2000));
+        int h = (int)Math.Ceiling(card.DesiredSize.Height);
         card.Arrange(new System.Windows.Rect(0, 0, w, h));
         card.UpdateLayout();
         System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);

@@ -513,14 +513,18 @@
                                             <TextBlock Text="{Binding Deaths}" FontSize="13" FontWeight="Bold" Foreground="White" Margin="4,0,0,0" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </StackPanel>
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding CombatPowerLine}" FontFamily="Segoe UI Symbol" FontSize="10" Margin="0,0,10,0" Foreground="{DynamicResource Brush.OverlayText}" Opacity="0.85"/>
-                                        <TextBlock Text="{Binding TakenDisplay}" Style="{StaticResource AllTakenSubtle}" FontSize="10" Margin="0,0,10,0"/>
-                                        <TextBlock Text="{Binding AbsorbedDisplay}" Foreground="#3AA0FF" FontSize="10" Margin="0,0,10,0" ToolTip="Damage the group shield absorbed on this player"/>
-                                        <local:AllLine FontSize="10" TextElement.Foreground="{DynamicResource Brush.OverlayText}"/>
-                                        <TextBlock Text="{Binding ActiveDisplay}" FontSize="10" Margin="0,0,10,0" Foreground="{DynamicResource Brush.OverlayText}" Opacity="0.85"
-                                                   Visibility="{Binding HasActive, Converter={StaticResource BoolToVis}}"/>
-                                    </StackPanel>
+                                    <!-- a narrow overlay makes the line a little smaller instead of cutting its end off ("Active 78" without the %) -->
+                                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" MinHeight="13">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding CombatPowerLine}" FontFamily="Segoe UI Symbol" FontSize="10" Margin="0,0,10,0" Foreground="{DynamicResource Brush.OverlayText}" Opacity="0.85"/>
+                                            <TextBlock Text="{Binding TakenDisplay}" Style="{StaticResource AllTakenSubtle}" FontSize="10" Margin="0,0,10,0"/>
+                                            <TextBlock Text="{Binding AbsorbedDisplay}" Foreground="#3AA0FF" FontSize="10" Margin="0,0,10,0" ToolTip="Damage the group shield absorbed on this player"
+                                                       Visibility="{Binding HasAbsorbed, Converter={StaticResource BoolToVis}}"/>
+                                            <local:AllLine FontSize="10" TextElement.Foreground="{DynamicResource Brush.OverlayText}"/>
+                                            <TextBlock Text="{Binding ActiveDisplay}" FontSize="10" Margin="0,0,10,0" Foreground="{DynamicResource Brush.OverlayText}" Opacity="0.85"
+                                                       Visibility="{Binding HasActive, Converter={StaticResource BoolToVis}}"/>
+                                        </StackPanel>
+                                    </Viewbox>
                                 </StackPanel>
                                 <StackPanel Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,0,0,0">
                                     <TextBlock Text="{Binding Damage, StringFormat=N0}" Foreground="{DynamicResource Brush.OverlayText}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
