@@ -41,25 +41,27 @@ public sealed record WeekPlan(bool HasData, int Claimed, int Waiting, DateTime R
 /// </summary>
 public static class WeekPlanner
 {
-    /// <summary>The estimated minutes of play per fight or unit of a mission's counter, by the game's objective type (the tab where the type means different things).</summary>
+    /// <summary>The estimated minutes of play per fight or unit of a mission's counter, by the game's objective type (the tab where the type means different things).
+    /// Measured on real play of November and December 2026, rounded up: monsters in the Abyss (1,058 in 96 min), a Transcendence run from start to start (median of 47: 7.6 min), a Nightmare boss
+    /// (median of 69: 2.2 min, about 1,800 fragments), Abyss scrolls (14 in 22 min). The others are guesses; clearing a stage stands between Deus / Arkanis (7 min) and the Life Temple (30 min).</summary>
     public static (double PerUnit, bool Passive) Cost(SeasonMission mission) => mission.Kind switch
     {
         "ElapsedTime" => (1, true),
         "KillPC" or "DieFromPC" => (4, false),
         "KillNpcAll" => (0.09, false),
-        "KillNpc" => (mission.Tab == "PartyChallenge" ? 20 : 8, false),
+        "KillNpc" => (mission.Tab == "PartyChallenge" ? 10 : 8, false),
         "AbyssArtifactEventComplete" or "AbyssArtifactEventWin" => (30, false),
         "ArenaWin" => (8, false),
         "ArenaKill" or "ArenaAssist" or "ArenaDie" => (3, false),
-        "ClearDungeon" => (mission.Tab == "Arena" ? 6 : mission.Tab == "PartyChallenge" ? 20 : 25, false),
-        "ClearDungeonLimitDeath" => (22, false),
-        "ClearDungeonLimitTime" => (15, false),
+        "ClearDungeon" => (mission.Tab == "Arena" ? 6 : mission.Tab == "PartyChallenge" ? 10 : 25, false),
+        "ClearDungeonLimitDeath" => (10, false),
+        "ClearDungeonLimitTime" => (10, false),
         "ClearAchievement" or "ArcanaExtract" => (20, false),
-        "ClearBossChallenge" => (8, false),
-        "GetItem" => (0.03, false),
+        "ClearBossChallenge" => (3, false),
+        "GetItem" => (0.003, false),
         "KillPCAbyssGrade" => (5, false),
         "GatherCategorySuccess" => (1.5, false),
-        "ClearQuest" => (6, false),
+        "ClearQuest" => (2, false),
         _ => (10, false),
     };
 

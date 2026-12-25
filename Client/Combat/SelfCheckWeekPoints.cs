@@ -152,10 +152,10 @@ public static class SelfCheckWeekPoints
         bool kept = Row(old, 2001) is { Count: 30, Target: 60, Points: 300, Passive: true } && Row(old, 2002, PlanState.Waiting) is { Points: 300 } && old.Waiting == 300 && levels.Claimed == 230;
         Console.WriteLine($"  -> a mission of the season keeps its counter over the weekly reset, its points of last week are not this week's: {kept}");
 
-        // the next stage of a boss beaten before (8 min) is one of the week's bosses too; a boss never beaten, the last stage (within one minute) and 50 players are only offered
+        // the next stage of a boss beaten before (3 min) is one of the week's bosses too; a boss never beaten, the last stage (within one minute) and 50 players are only offered
         WeekPlan stage = Plan(0, 10, Unknown, (2002, 1, 1, stale), (2003, 0, 0, 0), (2004, 4, 0, fresh), (2010, 0, 0, 0));
         List<PlanRow> planned = stage.Rows.Where(r => r.State == PlanState.Plan).ToList();
-        bool stages = planned.Count == 2 && planned[0] is { Mission.Id: 2002, Target: 2, With: false } && planned[1] is { Mission.Id: 2004, Target: 5, With: true, Minutes: 0 } && Math.Abs(stage.PlannedMinutes - 8) < 0.01
+        bool stages = planned.Count == 2 && planned[0] is { Mission.Id: 2002, Target: 2, With: false } && planned[1] is { Mission.Id: 2004, Target: 5, With: true, Minutes: 0 } && Math.Abs(stage.PlannedMinutes - 3) < 0.01
             && Row(stage, 2003, PlanState.Spare) is not null && Row(stage, 2010, PlanState.Spare) is not null && Row(stage, 2002, PlanState.Spare) is { Target: 3 };
         Console.WriteLine($"  -> a stage of a Nightmare boss counts for the week's bosses too, what nobody can estimate is not planned: {stages}");
 
@@ -188,7 +188,7 @@ public static class SelfCheckWeekPoints
         WeekPlan full = Plan(8000, 0, Unknown, (2009, 0, 0, 0)), nearly = Plan(7850, 0, Unknown, (2002, 1, 1, stale), (2006, 1, 1, fresh), (2009, 0, 0, 0));
         WeekPlan tidy = Plan(7700, 0, Unknown, (2002, 1, 1, stale), (2009, 390, 0, fresh)); // the ten monsters come first, the stage alone fills the rest
         bool end = full.Rows.All(r => r.State == PlanState.Spare) && nearly.Rows.Count(r => r.State == PlanState.Plan) == 1 && Row(nearly, 2002) is not null && nearly.Final == 8160
-            && tidy.Rows.Single(r => r.State == PlanState.Plan) is { Mission.Id: 2002 } && tidy.Final == 8010 && Math.Abs(tidy.PlannedMinutes - 8) < 0.01;
+            && tidy.Rows.Single(r => r.State == PlanState.Plan) is { Mission.Id: 2002 } && tidy.Final == 8010 && Math.Abs(tidy.PlannedMinutes - 3) < 0.01;
         Console.WriteLine($"  -> the plan ends at 8,000 points and has nothing too much ({tidy.PlannedMinutes:0} min for the last 300): {end}");
         bool counter = Aion2Missions.Counter("transcendence", true) == (3002, 10) && Aion2Missions.Counter("shugofestival", false) == (0, 0) && Aion2Missions.IsChecklistCounter(3001) && !Aion2Missions.IsChecklistCounter(3003);
         Console.WriteLine($"  -> the counters of the checklist come from the list: {counter}");
