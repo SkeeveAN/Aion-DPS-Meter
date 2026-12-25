@@ -30,7 +30,7 @@ public readonly record struct TicketReading(int Id, TicketValue Value);
 /// <summary>What was last seen of one character's tickets.</summary>
 public sealed record TicketCharacter(
     string Name, int ServerId, DateTime SavedAt, IReadOnlyDictionary<int, TicketValue> Tickets, int Level = 0,
-    string? Account = null, int ClassCode = 0, int ItemLevel = 0, long LastOnlineMs = 0, string? Legion = null);
+    string? Account = null, int ClassCode = 0, int ItemLevel = 0, long LastOnlineMs = 0, string? Legion = null, int CombatPower = 0);
 
 /// <summary>
 /// The tickets of the characters (Tools > Checklist; no overlay). The server sends them twice:
@@ -64,10 +64,10 @@ public static class Aion2Tickets
     /// <summary>True when the character's level is known and below what the counter needs (a character seen before levels were saved counts as unlocked).</summary>
     public static bool IsLocked(TicketCharacter character, int ticketId) =>
         (character.Level > 0 && UnlockLevel(ticketId) > character.Level)
-        || (character.ItemLevel > 0 && UnlockItemLevel(ticketId) > character.ItemLevel);
+        || (character.CombatPower > 0 && UnlockCombatPower(ticketId) > character.CombatPower);
 
-    /// <summary>The item level a counter needs besides the character level: the Ascension rite wants 1000 (told by the player; the client's ContentsUnlock table has no value for it). 0 = no known limit.</summary>
-    public static int UnlockItemLevel(int ticketId) => ticketId == 80000001 ? 1000 : 0;
+    /// <summary>The combat power a counter needs besides the character level: the Ascension rite 50,000 for its easiest mode (the client's MapEntrance table; item level 1000 before season 2). 0 = no limit.</summary>
+    public static int UnlockCombatPower(int ticketId) => ticketId == 80000001 ? 50_000 : 0;
 
     /// <summary>The Quai premium membership as a ticket of our own: the time field holds the end of the membership as milliseconds since 1970 (0 = none). The id is no game id.</summary>
     public const int PremiumId = 99000002;
@@ -152,6 +152,7 @@ public static class Aion2Tickets
         public int CombatPower { get; set; } // 1.10.1 saved the item level under this name; read on, no longer written
         public long LastOnlineMs { get; set; }
         public string? Legion { get; set; }
+        public int Power { get; set; } // the combat power as the character was last played
     }
 
     private static readonly object Gate = new();
@@ -1184,6 +1185,21 @@ public static class Aion2Tickets
         }
     }
 
+    /// <summary>The combat power of the character that is played (the character list of the login has none).</summary>
+    public static void NoteCombatPower(string name, int power)
+    {
+        lock (Gate)
+        {
+            if (power <= 0 || !Characters.TryGetValue(name, out TicketCharacter? known) || known.CombatPower == power)
+            {
+                return;
+            }
+
+            Characters[name] = known with { CombatPower = power };
+            _dirty = true;
+        }
+    }
+
     /// <summary>The character list of a login: every character of the account gets an entry (for the checklist's character switch), also those that never logged in
     /// with the meter and so have no counters yet. Basics (class, level, item level, legion, last online) are refreshed for all of them; an entry that
     /// is gone from the list (deleted) is removed again.</summary>
@@ -1446,7 +1462,7 @@ public static class Aion2Tickets
             {
                 var tickets = c.Tickets.Where(t => t.Value.Length == 3)
                     .ToDictionary(t => t.Key, t => new TicketValue((int)t.Value[0], (int)t.Value[1], t.Value[2]));
-                Characters[c.Name] = new TicketCharacter(c.Name, c.ServerId, DateTime.SpecifyKind(DateTimeOffset.FromUnixTimeMilliseconds(c.SavedMs).DateTime, DateTimeKind.Utc), tickets, c.Level, c.Account, c.ClassCode, c.ItemLevel != 0 ? c.ItemLevel : c.CombatPower, c.LastOnlineMs, c.Legion);
+                Characters[c.Name] = new TicketCharacter(c.Name, c.ServerId, DateTime.SpecifyKind(DateTimeOffset.FromUnixTimeMilliseconds(c.SavedMs).DateTime, DateTimeKind.Utc), tickets, c.Level, c.Account, c.ClassCode, c.ItemLevel != 0 ? c.ItemLevel : c.CombatPower, c.LastOnlineMs, c.Legion, c.Power);
             }
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
@@ -1480,6 +1496,7 @@ public static class Aion2Tickets
                     ItemLevel = c.ItemLevel,
                     LastOnlineMs = c.LastOnlineMs,
                     Legion = c.Legion,
+                    Power = c.CombatPower,
                 }).ToList(),
             };
             _dirty = false;

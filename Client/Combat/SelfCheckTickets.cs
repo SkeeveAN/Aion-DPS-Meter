@@ -391,6 +391,7 @@ public static class SelfCheckTickets
         var unknown = low with { Level = 0 };
         bool locks = Aion2Tickets.IsLocked(low, 101) && Aion2Tickets.IsLocked(low, 4) && Aion2Tickets.IsLocked(low, 80000001) && Aion2Tickets.IsLocked(low, 8)
             && !Aion2Tickets.IsLocked(low, Aion2Tickets.OdyleId) && !Aion2Tickets.IsLocked(low, 1) && !Aion2Tickets.IsLocked(high, 4) && !Aion2Tickets.IsLocked(unknown, 4)
+            && Aion2Tickets.IsLocked(high with { CombatPower = 49_999, ItemLevel = 3000 }, 80000001) && !Aion2Tickets.IsLocked(high with { CombatPower = 60_004, ItemLevel = 852 }, 80000001)
             && Aion2Tickets.UnlockLevel(101) == 30 && Aion2Tickets.UnlockLevel(Aion2Tickets.OdyleId) == 22;
         Console.WriteLine($"  -> counters locked by level (daily dungeon 30, Nightmare/Ascension/Invasion 45, Odyle 22, Shugo 13)={locks}");
 

@@ -637,8 +637,9 @@ internal static class ChecklistTable
     {
         (int level, int itemLevel) = key is null ? (0, 0) : ChecklistWindow.Requirement(key) ?? (0, 0);
         level = Math.Max(level, Aion2Tickets.UnlockLevel(ticket));
-        itemLevel = Math.Max(itemLevel, Aion2Tickets.UnlockItemLevel(ticket));
-        string? why = c.Level > 0 && c.Level < level ? Say("FromLevel", level) : c.ItemLevel > 0 && c.ItemLevel < itemLevel ? Say("FromItemLevel", Digits(itemLevel)) : null;
+        int power = Aion2Tickets.UnlockCombatPower(ticket);
+        string? why = c.Level > 0 && c.Level < level ? Say("FromLevel", level) : c.ItemLevel > 0 && c.ItemLevel < itemLevel ? Say("FromItemLevel", Digits(itemLevel))
+            : c.CombatPower > 0 && c.CombatPower < power ? Say("FromCombatPower", Digits(power)) : null;
         if (why is null)
         {
             return null;

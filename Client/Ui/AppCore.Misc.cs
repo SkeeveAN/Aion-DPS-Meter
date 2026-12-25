@@ -207,6 +207,7 @@ public partial class AppCore
         string boards = string.Concat(directory.LocalDaevanion.OrderBy(b => b.BoardId).Select(b => $"{b.BoardId}:{b.NodeIds.Count};"));
         int itemLevel = Aion2Tickets.Snapshot().FirstOrDefault(c => string.Equals(c.Name, me.Name, StringComparison.OrdinalIgnoreCase))?.ItemLevel ?? 0;
         int power = directory.CombatPowerOfName(me.Name) ?? 0;
+        Aion2Tickets.NoteCombatPower(me.Name, power);
         _ = Task.Run(() => GameLog.WriteSnapshot(me.Name, me.ServerId, itemLevel, power, equip, boards));
     }
 

@@ -26019,6 +26019,18 @@
     "ja": "レベル{0}から",
     "ko": "레벨 {0}부터"
   },
+  "Checklist.FromCombatPower": {
+    "en": "from combat power {0}",
+    "de": "ab Kampfkraft {0}",
+    "fr": "dès puiss. de combat {0}",
+    "es": "poder de combate {0}+",
+    "ru": "с боевой мощи {0}",
+    "zh": "战斗力 {0} 开放",
+    "zh-TW": "戰鬥力 {0} 開放",
+    "pt": "poder de combate {0}+",
+    "ja": "戦闘力{0}から",
+    "ko": "전투력 {0}부터"
+  },
   "Checklist.FromItemLevel": {
     "en": "from item level {0}",
     "de": "ab GS {0}",
