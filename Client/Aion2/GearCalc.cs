@@ -113,6 +113,13 @@ public sealed class GearCalcData
     // shortcut: two rings with the same skill both count, also when one of them alone would do; add up the lines when that comes up
     public bool SkillDone(string key) => SkillLevels.TryGetValue(key, out var s) && s.Level >= s.Goal;
 
+    /// <summary>The place of a wish in the guide's order on a slot: 1 for the Must, from 2 its Prio, 0 when it is not wanted.</summary>
+    public int PlaceOf(string slot, string key) => Prios.TryGetValue(slot, out GearPrio? prio) ? prio.List.Prepend(prio.Must).ToList().FindIndex(g => g.Contains(key)) + 1 : 0;
+
+    /// <summary>The level all required skills of a slot have reached, 0 while one is missing, not known, or none is required.</summary>
+    public int SkillsReached(string slot) => Prios.TryGetValue(slot, out GearPrio? prio) && prio.Must.Where(GearWeights.IsSkill).ToList() is { Count: > 0 } must && must.All(SkillDone)
+        ? must.Min(k => SkillLevels[k].Goal) : 0;
+
     /// <summary>The same data for a character: "skills on level 20" becomes the skills of its class and the best passives stand behind the stats of the armour. A stat that has reached its limit is
     /// worth less than attack and those passives, so it moves to the end. Below the limit, and on slots where attack is not wanted or comes first anyway, the order stays.</summary>
     public GearCalcData For(string classKey, Func<string, double?>? own = null, Func<int, int?>? skillLevel = null)
@@ -548,6 +555,9 @@ public sealed class GearReserve
 
     public void Take(GearLine line) => _stats = Without(line);
 
+    /// <summary>The same reserve for another try of the plan.</summary>
+    public GearReserve Copy() => (GearReserve)MemberwiseClone();
+
     private Dictionary<int, int> Without(GearLine line)
     {
         var left = new Dictionary<int, int>(_stats);
@@ -606,12 +616,47 @@ public sealed class GearPlan
     public required IReadOnlyList<GearPlanPiece> Pieces { get; init; }
     public required IReadOnlyList<GearPlanStep> Steps { get; init; }
 
+    /// <summary>Skills a piece needs no line of, by the piece's index: their level cannot be reached with the worn pieces, or others bring it already.</summary>
+    private IReadOnlySet<(int Index, string Key)> Spared { get; init; } = new HashSet<(int, string)>();
+
     /// <summary>The mean of all pieces, now and after every step.</summary>
     public double Now => Pieces.Count == 0 ? 0 : Pieces.Average(p => p.Now);
 
     public double Then => Pieces.Count == 0 ? 0 : Pieces.Average(p => p.Then);
 
+    /// <summary>The plan for the worn pieces. A skill gets only as many lines as its level needs, and one that is not required (Prio 2) none at all when the lines cannot bring it to its level.</summary>
     public static GearPlan Make(GearCalcData data, string race, string classKey, IEnumerable<(string Slot, int Index, int ItemId, GearRating? Rating)> worn, GearReserve? reserve = null)
+    {
+        var pieces = worn.ToList();
+        var spared = new HashSet<(int Index, string Key)>();
+        while (true)
+        {
+            GearPlan plan = Try(data, race, classKey, pieces, reserve?.Copy(), spared);
+            int before = spared.Count;
+            var open = data.SkillLevels.Where(s => s.Value.Level < s.Value.Goal)
+                .Select(s => (s.Key, Need: s.Value.Goal - s.Value.Level, On: plan.Steps.Where(x => x.Target.Token == s.Key).Select(x => x.Piece.Index).ToList())).ToList();
+            foreach ((string key, int need, List<int> on) in open.Where(o => o.On.Count >= o.Need))
+            {
+                Spare(key, on.Take(need));
+            }
+
+            // one at a time: without it the lines may be enough for the next one
+            if (spared.Count == before && open.Where(o => o.On.Count < o.Need && !data.Prios.Values.Any(p => p.Must.Contains(o.Key)) && !pieces.All(p => spared.Contains((p.Index, o.Key))))
+                .OrderByDescending(o => o.Need - o.On.Count).FirstOrDefault() is { Key: { } far })
+            {
+                Spare(far, Array.Empty<int>());
+            }
+
+            if (spared.Count == before)
+            {
+                return plan;
+            }
+        }
+
+        void Spare(string key, IEnumerable<int> but) => spared.UnionWith(pieces.Select(p => p.Index).Except(but).Select(i => (i, key)));
+    }
+
+    private static GearPlan Try(GearCalcData data, string race, string classKey, IEnumerable<(string Slot, int Index, int ItemId, GearRating? Rating)> worn, GearReserve? reserve, IReadOnlySet<(int Index, string Key)> spared)
     {
         var weights = new GearWeights(data, race, classKey);
         GearClassDef cls = data.Classes.GetValueOrDefault(classKey) ?? new GearClassDef();
@@ -625,7 +670,7 @@ public sealed class GearPlan
             }
 
             HashSet<string> have = rating.Lines.Select(GearWeights.KeyOf).ToHashSet();
-            List<(string Key, double Worth)> goals = weights.Goals(slot).Where(g => have.Contains(g.Key) || !data.SkillDone(g.Key)).ToList();
+            List<(string Key, double Worth)> goals = weights.Goals(slot).Where(g => have.Contains(g.Key) || (!data.SkillDone(g.Key) && !spared.Contains((index, g.Key)))).ToList();
             double goal = goals.Take(item.Lines).Sum(g => g.Worth);
             if (goal <= 0)
             {
@@ -645,11 +690,12 @@ public sealed class GearPlan
                 new(goals.Where(g => !have.Contains(g.Key)).Select(g => (g.Worth, Entry: pool.FirstOrDefault(p => p.Token == g.Key))).Where(g => g.Entry.Token is not null))));
         }
 
-        // always the change that gains most: on a piece the least worth line that can go, against the most important one that is missing and that the piece can get
+        // always the change that gains most: on a piece the least worth line that can go, against the most important one that is missing and that the piece can get;
+        // a skill that is not required waits until no piece lacks a required line any more
         var steps = new List<GearPlanStep>();
         while (true)
         {
-            (GearPlanPiece Piece, List<int> Lines, Queue<(double Worth, GearPoolEntry Entry)> Missing, int Line, double Gain) next = default;
+            (GearPlanPiece Piece, List<int> Lines, Queue<(double Worth, GearPoolEntry Entry)> Missing, int Line, double Gain, bool Must) next = default;
             foreach ((GearPlanPiece piece, List<int> lines, var missing) in open.Where(o => o.Missing.Count > 0))
             {
                 int line = lines.FindIndex(i => reserve?.Spares(piece.Rating.Lines[i]) != false);
@@ -661,9 +707,13 @@ public sealed class GearPlan
                 double[] worths = piece.Worths.ToArray();
                 worths[lines[line]] = missing.Peek().Worth * Expected(missing.Peek().Entry.Token);
                 double gain = Math.Round(piece.Reached(worths) - piece.Then, 6);
-                if (gain > LeastGain && gain > next.Gain) // two that gain the same stay in the order of the slots
+                string wish = missing.Peek().Entry.Token;
+                bool must = data.PlaceOf(piece.Slot, wish) == 1;
+                bool Waits(string key, bool required) => GearWeights.IsSkill(key) && !required;
+                bool sooner = next.Piece is null || (must && Waits(next.Missing.Peek().Entry.Token, next.Must)) || (gain > next.Gain && !(next.Must && Waits(wish, must)));
+                if (gain > LeastGain && sooner) // two that gain the same stay in the order of the slots
                 {
-                    next = (piece, lines, missing, lines[line], gain);
+                    next = (piece, lines, missing, lines[line], gain, must);
                 }
             }
 
@@ -684,7 +734,7 @@ public sealed class GearPlan
             steps.Add(new GearPlanStep(best, old, target, worth, chance, any, from, best.Then));
         }
 
-        return new GearPlan { Data = data, Weights = weights, Pieces = pieces, Steps = steps };
+        return new GearPlan { Data = data, Weights = weights, Pieces = pieces, Steps = steps, Spared = spared };
     }
 
     /// <summary>What belongs on a piece, one line for every place it has: the wanted lines it keeps, what the plan brings, and the guide's next wishes while a place is left. A piece that has all of it is finished.</summary>
@@ -693,7 +743,7 @@ public sealed class GearPlan
         List<GearPlanStep> steps = Steps.Where(s => s.Piece.Index == index).ToList();
         List<GearLine> keeps = lines.Where(l => l.InGuide && steps.All(s => s.Line != l)).ToList();
         List<string> keys = keeps.Select(GearWeights.KeyOf).Concat(steps.Select(s => s.Target.Token)).ToList();
-        IEnumerable<string> next = Weights.InOrder(slot).Where(k => !keys.Contains(k) && !Data.SkillDone(k));
+        IEnumerable<string> next = Weights.InOrder(slot).Where(k => !keys.Contains(k) && !Data.SkillDone(k) && !Spared.Contains((index, k)));
         return keys.Concat(next.Take(places + keeps.Count(l => l.Wisdom) - keys.Count)).ToList(); // a wanted extra line has a place of its own
     }
 

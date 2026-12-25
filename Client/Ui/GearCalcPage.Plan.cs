@@ -151,7 +151,9 @@ public sealed partial class GearCalcPage
         Room room = RoomNow;
         TextBlock Range(GearPlanStep step)
         {
-            TextBlock range = HubLook.Text(RangeText(v.Data, step.Target), "Brush.TextSubtle", 12);
+            // a skill that is not required says so: its importance alone looks like a required one
+            string prio = GearWeights.IsSkill(step.Target.Token) && v.Data.PlaceOf(step.Piece.Slot, step.Target.Token) is > 1 and int place ? string.Format(Loc("GearCalc.PrioN"), place) + " · " : "";
+            TextBlock range = HubLook.Text(prio + RangeText(v.Data, step.Target), "Brush.TextSubtle", 12);
             MarkCap(range, v, step.Target.Token);
             return range;
         }

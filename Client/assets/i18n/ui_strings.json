@@ -21483,6 +21483,18 @@
     "ja": "Lv{0}、目標{1}",
     "ko": "{0}레벨, 목표 {1}"
   },
+  "GearCalc.SkillsReached": {
+    "en": "Required skills reached (level {0})",
+    "de": "Pflicht-Skills erreicht (Stufe {0})",
+    "fr": "Compétences requises atteintes (niveau {0})",
+    "es": "Habilidades obligatorias alcanzadas (nivel {0})",
+    "ru": "Обязательные умения прокачаны (ур. {0})",
+    "zh": "必备技能已达成（等级 {0}）",
+    "zh-TW": "必備技能已達成（等級 {0}）",
+    "pt": "Habilidades obrigatórias alcançadas (nível {0})",
+    "ja": "必須スキル達成（Lv{0}）",
+    "ko": "필수 스킬 달성 ({0}레벨)"
+  },
   "GearCalc.Col.Roll": {
     "en": "Your roll · quality",
     "de": "Dein Wurf · Qualität",

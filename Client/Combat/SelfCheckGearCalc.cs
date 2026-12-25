@@ -180,7 +180,7 @@ public static class SelfCheckGearCalc
         bool total = Math.Round(plan.Now) == 61 && Math.Round(plan.Then) == 85;
         string steps = string.Join(" ", plan.Steps.Select(s => $"{s.Piece.Index}/{s.Line.StatId}>{s.Target.Token}:{s.From:0}-{s.To:0}"));
         bool order = steps == "10/199>CombatSpeed:12-35 13/317>11010000:49-71 14/317>11170000:42-65 4/11760000>HardHit:70-92 6/193>DamageRatio:47-69 8/133>Perfect:39-62 14/5>11010000:65-87 10/312>STR:35-56 11/133>MoveSpeed:45-64"
-            + " 13/318>11100000:71-90 11/193>STR:64-82 5/307>WeaponAccuracy:67-82 10/11720000>AGI:56-70 14/318>11290000:87-100 19/128>HardHit:52-65 2/146>AmplifyAllDamage:78-88 13/1>11290000:90-100 5/11730000>WeaponFixingDamage:82-91";
+            + " 13/318>11100000:71-90 11/193>STR:64-82 5/307>WeaponAccuracy:67-82 10/11720000>AGI:56-70 19/128>HardHit:52-65 14/318>11290000:87-100 2/146>AmplifyAllDamage:78-88 13/1>11290000:90-100 5/11730000>WeaponFixingDamage:82-91";
         bool chance = plan.Steps.Count > 0 && Math.Abs(plan.Steps[0].Chance - 100 * 0.8 * 2000 / 79000) < 0.001 && Math.Abs(plan.Steps[7].Chance - 100 * 0.8 * 2000 / 86000) < 0.001 && Math.Abs(plan.Steps[1].Chance - 100 * 0.2 / 11) < 0.01 /* one of twelve skills is on the ring */
             && Math.Round(plan.Steps[0].Stones) == 49 && Math.Abs(plan.Steps[0].AnyChance - 100 * 0.8 * 18000 / 79000) < 0.001 && plan.Steps.All(s => s.AnyChance >= s.Chance) && Math.Round(plan.Steps[0].Worth) == 100 && Math.Round(plan.Weights.Of("necklace", "STR")) == 86 && Math.Round(plan.Weights.Of("weapon", "WeaponFixingDamage")) == 42;
         if (!reached || !order)
@@ -222,7 +222,15 @@ public static class SelfCheckGearCalc
         Same("an earring that lacks two, its extra line is not wanted", "+AGI +Critical -MoveSpeed -STR +WeaponAccuracy", Piece(plan, 11));
         Same("a cape whose poor critical hit goes", "+DamageRatio -HardHit +WeaponAccuracy +WeaponFixingDamage", Piece(plan, 19));
         Same("a ring with one of the skills for level 20", "-11010000 -11100000 +11170000 -11290000", Piece(plan, 13));
-        Same("a ring whose skills are on level 20 already wants the one that is not on level 16", "+11170000 -11290000 -STR", Ring(20, 13));
+        Same("a ring whose skills are on level 20 already wants the one that is one short of level 16", "+11170000 -11290000 -STR", Ring(20, 15));
+        Same("but not when the ring cannot bring it there", "+11170000 -STR", Ring(20, 13));
+        string Rings(int level16) => string.Join(" ", MakePlan(data, new[]
+        {
+            ("ring", 13, 310330097, new[] { (1, 8), (317, 21), (318, 49) }, 11170000), ("ring", 14, 310330097, new[] { (317, 21), (318, 50), (5, 11) }, 11100000), ("cape", 19, 210730053, new[] { (318, 35), (317, 19), (128, 23), (425, 141) }, 0),
+        }, skill: id => id == 11290000 ? level16 : 20).Steps.Select(s => s.Piece.Index + ">" + s.Target.Token));
+        Same("two rings cannot bring a skill from 13 to 16", "19>HardHit 14>STR", Rings(13));
+        Same("from 14 both of them do, after the required line of the cape", "19>HardHit 14>11290000 13>11290000 14>STR", Rings(14));
+        Same("from 15 one is enough", "19>HardHit 14>11290000 14>STR", Rings(15));
         Same("and when that is reached too, only the stat", "+11170000 -STR", Ring(20, 16));
         Same("while a skill is below its level the ring wants it", "317>11010000 318>11100000", Swaps(RingPlan(19, 13)));
         Same("a weapon with a wanted extra line", "+AdditionalHitRate +AmplifyAllDamage +AmplifyWeaponDamage +CombatSpeed +STR +WeaponFixingDamage", Piece(plan, 1));

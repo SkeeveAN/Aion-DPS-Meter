@@ -410,6 +410,14 @@ public sealed partial class GearCalcPage
             top.Children.Add(box);
         }
 
+        if (v.Data.SkillsReached(s.Slot.Key) is > 0 and int level)
+        {
+            TextBlock done = Words(string.Format(Loc("GearCalc.SkillsReached"), level), Ink("Brush.Heal"), 13, true);
+            done.TextWrapping = TextWrapping.Wrap;
+            done.Margin = new Thickness(0, 8, 0, 0);
+            top.Children.Add(done);
+        }
+
         // the names of the columns
         Grid names = widths.Row();
         names.Margin = new Thickness(0, 9, 0, 2);
