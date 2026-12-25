@@ -370,7 +370,7 @@ public sealed partial class CharacterPage : Grid
         List<GearRow> gear = rows.Where(r => r.Info?.Slot != "Arcana").ToList(), arcana = rows.Where(r => r.Info?.Slot == "Arcana").ToList();
         return v with
         {
-            Gear = gear, Arcana = arcana, Guide = gear.Count > 0 && GearCalcData.Load() is { } data ? GearCalcPage.SheetFor(data, v.Name, classCode, v.ClassName, v.Level, worn) : null,
+            Gear = gear, Arcana = arcana, Guide = gear.Count > 0 && GearCalcData.Load() is { } data ? GearCalcPage.SheetFor(data, v.Name, classCode, v.ClassName, v.Level, worn, v.Stats) : null,
             FromGear = Sum(gear.SelectMany(r => r.Item.SkillBonuses ?? Array.Empty<Aion2SkillBonus>()).Select(b => (b.SkillId, b.Level))),
             FromArcana = Sum(arcana.SelectMany(r => r.Item.Arcana?.SkillBonuses ?? Array.Empty<Aion2SkillBonus>()).Select(b => (b.SkillId, b.Level))),
         };

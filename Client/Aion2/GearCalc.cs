@@ -89,6 +89,34 @@ public sealed class GearCalcData
 
     /// <summary>Whether a character has as much of a stat as the guide calls enough. <paramref name="own"/>: what the character has of a stat, null when it is not known.</summary>
     public bool AtCap(string token, Func<string, double?> own) => CapsOf(token) is { Length: > 0 } caps && caps.All(t => own(t) >= Caps[t]);
+    private const string Attack = "WeaponFixingDamage";
+
+    /// <summary>The same data for a character: a stat that has reached its limit is worth less than attack, so it moves right behind it. Below the limit, and on slots where attack is
+    /// not wanted or comes first anyway, the order stays.</summary>
+    public GearCalcData For(Func<string, double?> own)
+    {
+        HashSet<string> full = Caps.Keys.Append("AGI").Where(t => AtCap(t, own)).ToHashSet();
+        if (full.Count == 0)
+        {
+            return this;
+        }
+
+        var data = (GearCalcData)MemberwiseClone();
+        data.Prios = Prios.ToDictionary(p => p.Key, p =>
+        {
+            int attack = p.Value.List.FindIndex(g => g.Contains(Attack));
+            if (attack < 0)
+            {
+                return p.Value;
+            }
+
+            List<string[]> before = p.Value.List.Take(attack).ToList();
+            IEnumerable<string[]> list = before.Select(g => g.Where(t => !full.Contains(t)).ToArray()).Append(p.Value.List[attack]).Concat(before.Select(g => g.Where(full.Contains).ToArray())).Concat(p.Value.List.Skip(attack + 1));
+            return new GearPrio { Must = p.Value.Must, Passives = p.Value.Passives, List = list.Where(g => g.Length > 0).ToList() };
+        });
+        return data;
+    }
+
     /// <summary>What a reset of all lines costs by the item's grade: Kinah and books.</summary>
     public Dictionary<int, int[]> ResetCost { get; private set; } = new();
     public Dictionary<string, GearStatDef> Stats { get; private set; } = new();
@@ -483,6 +511,42 @@ public sealed class GearWeights
     public IEnumerable<string> InOrder(string slot) => Goals(slot).OrderByDescending(g => PlaceOf(slot, g.Key)).Select(g => g.Key);
 }
 
+/// <summary>What a character has above the limits: the plan gives a line away only while every limit that is reached stays reached.</summary>
+public sealed class GearReserve
+{
+    /// <summary>One point of the attribute precision is 0.1 % accuracy and 0.1 % critical hit (the multipliers of the stat window, in hundredths of a percent).</summary>
+    private static readonly int[] PrecisionRaises = { 427, 429 };
+
+    private readonly GearCalcData _data;
+    private readonly Func<string, IReadOnlyDictionary<int, int>, double?> _total;
+    private readonly string[] _reached;
+    private Dictionary<int, int> _stats;
+
+    /// <param name="total">The value of a stat in the game's stat window, from the character's raw stats.</param>
+    public GearReserve(GearCalcData data, IReadOnlyDictionary<int, int> stats, Func<string, IReadOnlyDictionary<int, int>, double?> total)
+    {
+        (_data, _total, _stats) = (data, total, stats.ToDictionary(s => s.Key, s => s.Value));
+        _reached = data.Caps.Keys.Where(t => total(t, _stats) >= data.Caps[t]).ToArray();
+    }
+
+    public bool Spares(GearLine line) => _data.CapsOf(line.Token).Length == 0 || Without(line) is var left && _reached.All(t => _total(t, left) >= _data.Caps[t]);
+
+    public void Take(GearLine line) => _stats = Without(line);
+
+    private Dictionary<int, int> Without(GearLine line)
+    {
+        var left = new Dictionary<int, int>(_stats);
+        void Less(int id, long value) => left[id] = left.GetValueOrDefault(id) - (int)value;
+        Less(line.StatId, line.Raw);
+        foreach (int id in line.Token == "AGI" ? PrecisionRaises : Array.Empty<int>())
+        {
+            Less(id, line.Raw * 10);
+        }
+
+        return left;
+    }
+}
+
 /// <summary>A worn piece as the plan sees it: how much of the guide's goal (as many of the most important lines as the piece has room for, all perfectly rolled) its lines reach, now and after the changes.</summary>
 public sealed class GearPlanPiece
 {
@@ -529,11 +593,11 @@ public sealed class GearPlan
 
     public double Then => Pieces.Count == 0 ? 0 : Pieces.Average(p => p.Then);
 
-    public static GearPlan Make(GearCalcData data, string race, string classKey, IEnumerable<(string Slot, int Index, int ItemId, GearRating? Rating)> worn)
+    public static GearPlan Make(GearCalcData data, string race, string classKey, IEnumerable<(string Slot, int Index, int ItemId, GearRating? Rating)> worn, GearReserve? reserve = null)
     {
         var weights = new GearWeights(data, race, classKey);
         var pieces = new List<GearPlanPiece>();
-        var changes = new List<(GearPlanPiece Piece, int Line, GearPoolEntry Target, double Worth, double Gain)>();
+        var open = new List<(GearPlanPiece Piece, List<int> Lines, Queue<(double Worth, GearPoolEntry Entry)> Missing)>();
         foreach ((string slot, int index, int itemId, GearRating? rating) in worn)
         {
             if (rating is not { Total: > 0 } || !data.Items.TryGetValue(itemId, out GearItem? item) || item.Lines == 0 || IsQuestBracelet(slot, item))
@@ -556,36 +620,48 @@ public sealed class GearPlan
                 continue;
             }
 
-            // the least worth line that can be changed against the most important one that is missing and that this piece can get, and so on
             HashSet<string> have = rating.Lines.Select(GearWeights.KeyOf).ToHashSet();
-            IEnumerable<int> weakest = Enumerable.Range(0, rating.Total).Where(i => !rating.Lines[i].Wisdom).OrderBy(i => piece.Worths[i]);
-            IEnumerable<(double Worth, GearPoolEntry Entry)> missing = goals.Where(g => !have.Contains(g.Key)).Select(g => (g.Worth, Entry: item.Pool.FirstOrDefault(p => p.Token == g.Key))).Where(g => g.Entry.Token is not null);
-            double[] worths = piece.Worths.ToArray();
-            double reached = piece.Now;
-            foreach ((int line, (double worth, GearPoolEntry entry)) in weakest.Zip(missing))
-            {
-                worths[line] = worth * MiddlingRoll;
-                double next = piece.Reached(worths);
-                if (next - reached <= LeastGain)
-                {
-                    break;
-                }
-
-                changes.Add((piece, line, entry, worth, next - reached));
-                reached = next;
-            }
+            open.Add((piece, Enumerable.Range(0, rating.Total).Where(i => !rating.Lines[i].Wisdom).OrderBy(i => piece.Worths[i]).ToList(),
+                new(goals.Where(g => !have.Contains(g.Key)).Select(g => (g.Worth, Entry: item.Pool.FirstOrDefault(p => p.Token == g.Key))).Where(g => g.Entry.Token is not null))));
         }
 
+        // always the change that gains most: on a piece the least worth line that can go, against the most important one that is missing and that the piece can get
         var steps = new List<GearPlanStep>();
-        foreach (var change in changes.OrderByDescending(c => Math.Round(c.Gain, 6))) // two that gain the same stay in the order of the slots
+        while (true)
         {
-            GearPlanPiece piece = change.Piece;
-            double from = piece.Then, old = piece.Worths[change.Line];
-            double chance = piece.Item.SyncChance(piece.Stats, stat => stat == change.Target.Token), any = piece.Item.SyncChance(piece.Stats, stat => weights.Of(piece.Slot, stat) * MiddlingRoll > old);
-            piece.Stats[change.Line] = change.Target.Token;
-            piece.Worths[change.Line] = change.Worth * MiddlingRoll;
-            piece.Then = piece.Reached(piece.Worths);
-            steps.Add(new GearPlanStep(piece, piece.Rating.Lines[change.Line], change.Target, change.Worth, chance, any, from, piece.Then));
+            (GearPlanPiece Piece, List<int> Lines, Queue<(double Worth, GearPoolEntry Entry)> Missing, int Line, double Gain) next = default;
+            foreach ((GearPlanPiece piece, List<int> lines, var missing) in open.Where(o => o.Missing.Count > 0))
+            {
+                int line = lines.FindIndex(i => reserve?.Spares(piece.Rating.Lines[i]) != false);
+                if (line < 0)
+                {
+                    continue;
+                }
+
+                double[] worths = piece.Worths.ToArray();
+                worths[lines[line]] = missing.Peek().Worth * MiddlingRoll;
+                double gain = Math.Round(piece.Reached(worths) - piece.Then, 6);
+                if (gain > LeastGain && gain > next.Gain) // two that gain the same stay in the order of the slots
+                {
+                    next = (piece, lines, missing, lines[line], gain);
+                }
+            }
+
+            if (next.Piece is not { } best)
+            {
+                break;
+            }
+
+            (double worth, GearPoolEntry target) = next.Missing.Dequeue();
+            next.Lines.Remove(next.Line);
+            GearLine old = best.Rating.Lines[next.Line];
+            reserve?.Take(old);
+            double from = best.Then, was = best.Worths[next.Line];
+            double chance = best.Item.SyncChance(best.Stats, stat => stat == target.Token), any = best.Item.SyncChance(best.Stats, stat => weights.Of(best.Slot, stat) * MiddlingRoll > was);
+            best.Stats[next.Line] = target.Token;
+            best.Worths[next.Line] = worth * MiddlingRoll;
+            best.Then = best.Reached(best.Worths);
+            steps.Add(new GearPlanStep(best, old, target, worth, chance, any, from, best.Then));
         }
 
         return new GearPlan { Weights = weights, Pieces = pieces, Steps = steps };

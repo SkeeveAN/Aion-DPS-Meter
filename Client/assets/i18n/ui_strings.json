@@ -21976,16 +21976,16 @@
     "ko": "한도 도달"
   },
   "GearCalc.AtCap.Text": {
-    "en": "{0}. As far as known today, that is enough for Ludra per the guide. Whether you replace something here is up to you.",
-    "de": "{0}. So viel reicht nach aktuellem Stand laut Guide für Ludra. Ob du hier etwas ersetzt, entscheidest du.",
-    "fr": "{0}. D'après le guide, cela suffit pour Ludra à ce jour. À vous de décider si vous remplacez quelque chose ici.",
-    "es": "{0}. Según la guía, por ahora es suficiente para Ludra. Tú decides si reemplazas algo aquí.",
-    "ru": "{0}. По гайду этого на сегодня достаточно для Лудры. Заменять ли здесь что-то, решаете вы.",
-    "zh": "{0}。根据攻略，目前这对鲁德拉已经足够。是否替换由你决定。",
-    "zh-TW": "{0}。根據攻略，目前這對魯德拉已經足夠。是否替換由你決定。",
-    "pt": "{0}. Segundo o guia, por enquanto isso basta para Ludra. Você decide se substitui algo aqui.",
-    "ja": "{0}。ガイドによると、現時点ではルドラに十分な数値です。入れ替えるかどうかは自分で決められます。",
-    "ko": "{0}. 가이드에 따르면 현재로서는 루드라에 충분한 수치입니다. 여기서 교체할지는 직접 결정하세요."
+    "en": "{0}. As far as known today, that is enough for Ludra per the guide. From here on, Attack counts more. The plan never takes you below the limit.",
+    "de": "{0}. So viel reicht nach aktuellem Stand laut Guide für Ludra. Ab hier zählt Angriffskraft mehr. Der Plan bringt dich nie unter die Grenze.",
+    "fr": "{0}. D'après le guide, cela suffit pour Ludra à ce jour. À partir de là, l'ATQ compte davantage. Le plan ne vous fait jamais passer sous la limite.",
+    "es": "{0}. Según la guía, por ahora es suficiente para Ludra. A partir de aquí cuenta más el Ataque. El plan nunca te deja por debajo del límite.",
+    "ru": "{0}. По гайду этого на сегодня достаточно для Лудры. Дальше важнее АТК. План никогда не опускает вас ниже предела.",
+    "zh": "{0}。根据攻略，目前这对鲁德拉已经足够。达到后攻击力更重要。计划不会让你低于上限。",
+    "zh-TW": "{0}。根據攻略，目前這對魯德拉已經足夠。達到後攻擊力更重要。計畫不會讓你低於上限。",
+    "pt": "{0}. Segundo o guia, por enquanto isso basta para Ludra. A partir daqui, Ataque conta mais. O plano nunca deixa você abaixo do limite.",
+    "ja": "{0}。ガイドによると、現時点ではルドラに十分な数値です。ここからは攻撃力を優先します。プランで上限を下回ることはありません。",
+    "ko": "{0}. 가이드에 따르면 현재로서는 루드라에 충분한 수치입니다. 이후에는 공격력이 더 중요합니다. 계획은 한도 아래로 내려가지 않습니다."
   },
   "Settings.Gather.CubeSoundOnlyWithKeys": {
     "en": "Sound and map only when enough keys are available",

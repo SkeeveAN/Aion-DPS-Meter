@@ -198,7 +198,7 @@ public sealed partial class GearCalcPage : Grid
     private void Poll(bool force = false)
     {
         List<GearChar> chars = LoadCharacters();
-        string signature = string.Join("|", chars.Select(c => $"{c.Name}:{string.Join(',', c.Pieces.Select(p => $"{p.SlotIndex}={p.ItemId}+{p.Enchant}/{string.Join(' ', p.Stats?.Select(k => $"{k.StatId}:{k.Value}") ?? Array.Empty<string>())}/{p.Skills?.Count}"))}"));
+        string signature = string.Join("|", chars.Select(c => $"{c.Name}:{string.Join(',', _data?.Caps.Keys.Where(t => _data.AtCap(t, k => CharacterPage.StatTotal(_data.StatName(k, "en"), c.Stats))) ?? Array.Empty<string>())}:{string.Join(',', c.Pieces.Select(p => $"{p.SlotIndex}={p.ItemId}+{p.Enchant}/{string.Join(' ', p.Stats?.Select(k => $"{k.StatId}:{k.Value}") ?? Array.Empty<string>())}/{p.Skills?.Count}"))}"));
         if (!force && signature == _signature)
         {
             return;
@@ -307,10 +307,13 @@ public sealed partial class GearCalcPage : Grid
     private static Sheet Read(GearCalcData data, GearChar c)
     {
         GearCalcData.AttributeSuffix = Loc("GearCalc.AttributeSuffix");
+        double? Own(string token, IReadOnlyDictionary<int, int>? stats) => CharacterPage.StatTotal(data.StatName(token, "en"), stats);
+        GearReserve? reserve = c.Stats is { Count: > 0 } own ? new GearReserve(data, own, Own) : null;
+        data = data.For(token => Own(token, c.Stats));
         GearClassDef cls = data.Classes[c.ClassKey];
         var rows = data.Slots.Where(slot => slot.Key != "offhand" || cls.Offhand.Length > 0).SelectMany(slot => slot.Indexes.Select(index => (Slot: slot, Index: index, Piece: c.Pieces.FirstOrDefault(p => p.SlotIndex == index))))
             .Select(r => (r.Slot, r.Index, r.Piece, Rating: r.Piece is null ? null : GearScoring.Rate(data, r.Slot.Key, c.ClassKey, r.Piece.ItemId, r.Piece.Stats, r.Piece.Skills, UiLanguage))).ToList();
-        GearPlan plan = GearPlan.Make(data, c.Race, c.ClassKey, rows.Where(r => r.Piece is not null).Select(r => (r.Slot.Key, r.Index, r.Piece!.ItemId, r.Rating)));
+        GearPlan plan = GearPlan.Make(data, c.Race, c.ClassKey, rows.Where(r => r.Piece is not null).Select(r => (r.Slot.Key, r.Index, r.Piece!.ItemId, r.Rating)), reserve);
         Dictionary<string, int>? best = data.Best.GetValueOrDefault(c.Race)?.GetValueOrDefault(c.ClassKey);
         return new Sheet(data, c, rows.Select(r =>
         {
@@ -322,9 +325,9 @@ public sealed partial class GearCalcPage : Grid
     }
 
     /// <summary>The same for a character of the profile; null when the guide has nothing for its class.</summary>
-    internal static Sheet? SheetFor(GearCalcData data, string name, int classCode, string className, int level, IEnumerable<Aion2EquippedItem> worn)
+    internal static Sheet? SheetFor(GearCalcData data, string name, int classCode, string className, int level, IEnumerable<Aion2EquippedItem> worn, IReadOnlyDictionary<int, int>? stats)
     {
-        GearChar c = MakeChar(name, classCode, className, level, worn.Select(PieceOf).ToList(), null);
+        GearChar c = MakeChar(name, classCode, className, level, worn.Select(PieceOf).ToList(), stats);
         return data.Classes.ContainsKey(c.ClassKey) ? Read(data, c) : null;
     }
 

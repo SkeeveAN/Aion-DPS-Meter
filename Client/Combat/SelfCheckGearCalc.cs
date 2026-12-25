@@ -189,7 +189,7 @@ public static class SelfCheckGearCalc
         }
 
         Console.WriteLine($"  -> the plan of a real character: every piece reaches what the draft says: {reached}, {plan.Now:0} % now and {plan.Then:0} % after {plan.Steps.Count} changes: {total}, the changes in their order: {order}, worth and chance: {chance}");
-        return Belongs(data, plan) && reached && total && order && chance;
+        return Belongs(data, plan) && Limit(data, worn) && reached && total && order && chance;
     }
 
     /// <summary>What belongs on a piece, one line for every place: the list in the window starts with it, and when the piece has all of it, it is finished.</summary>
@@ -231,9 +231,46 @@ public static class SelfCheckGearCalc
         return ok && finished;
     }
 
-    private static GearPlan MakePlan(GearCalcData data, IEnumerable<(string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)> worn, string classKey = "gladiator") =>
+    /// <summary>At the limit of accuracy and critical hit attack comes first; the plan gives such lines away only while the character stays at the limit.</summary>
+    private static bool Limit(GearCalcData data, (string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)[] worn)
+    {
+        string Order(string slot, double accuracy, double critical) => string.Join(" ", data.For(t => t == "WeaponAccuracy" ? accuracy : critical).Prios[slot].List.Select(g => string.Join("/", g)));
+        const string helmet = "AmplifyHpHealGet WeaponAccuracy Critical WeaponFixingDamage", necklace = "WeaponAccuracy/AGI Critical/AGI WeaponFixingDamage";
+        bool order = Order("helm", 1399, 1499) == helmet && Order("helm", 1400, 1500) == "AmplifyHpHealGet WeaponFixingDamage WeaponAccuracy Critical" && Order("helm", 1400, 1499) == "AmplifyHpHealGet Critical WeaponFixingDamage WeaponAccuracy"
+            && Order("necklace", 1399, 1499) == necklace && Order("necklace", 1400, 1499) == "AGI Critical/AGI WeaponFixingDamage WeaponAccuracy" && Order("necklace", 1400, 1500) == "WeaponFixingDamage WeaponAccuracy/AGI Critical/AGI"
+            && Order("weapon", 1400, 1500) == Order("weapon", 0, 0) && Order("ring", 1400, 1500) == Order("ring", 0, 0);
+
+        // the stat window's sums: accuracy 318 x (1 + 427), critical hit 128 x (1 + 429)
+        double? Total(string token, IReadOnlyDictionary<int, int> s) => token == "WeaponAccuracy" ? s[318] * (1 + s[427] / 10000.0) : s[128] * (1 + s[429] / 10000.0);
+        (GearPlan Plan, double Accuracy, double Critical, int Given) At(int accuracy, int critical)
+        {
+            var stats = new Dictionary<int, int> { [318] = accuracy, [427] = 1000, [128] = critical, [429] = 1000, [5] = 100 };
+            GearPlan plan = MakePlan(data.For(t => Total(t, stats)), worn, reserve: new GearReserve(data, stats, Total));
+            var given = plan.Steps.Select(x => x.Line).Where(l => data.CapsOf(l.Token).Length > 0).ToList();
+            foreach (GearLine l in given)
+            {
+                stats[l.StatId] -= (int)l.Raw;
+                foreach (int id in l.Token == "AGI" ? new[] { 427, 429 } : Array.Empty<int>())
+                {
+                    stats[id] -= (int)l.Raw * 10;
+                }
+            }
+
+            return (plan, Total("WeaponAccuracy", stats)!.Value, Total("Critical", stats)!.Value, given.Count);
+        }
+
+        var plenty = At(3000, 3000);
+        var tight = At(1310, 1400);  // 1,441 and 1,540: room for one line each
+        var none = At(1273, 1364);   // 1,400.3 and 1,500.4: nothing to give away
+        bool reserve = plenty.Given > tight.Given && tight.Given is > 0 and <= 2 && tight is { Accuracy: >= 1400, Critical: >= 1500 } && none.Given == 0 && none.Plan.Steps.Count > 0
+            && plenty.Plan.Steps.Any(x => x.Target.Token == "WeaponFixingDamage");
+        Console.WriteLine($"  -> at the limit attack comes before accuracy and critical hit, below it the order stays: {order}, a line is given away only while the limit is kept ({plenty.Given}, {tight.Given}, {none.Given}): {reserve}");
+        return order && reserve;
+    }
+
+    private static GearPlan MakePlan(GearCalcData data, IEnumerable<(string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)> worn, string classKey = "gladiator", GearReserve? reserve = null) =>
         GearPlan.Make(data, "light", classKey, worn.Select(w => (w.Slot, w.Index, w.Item, GearScoring.Rate(data, w.Slot, classKey, w.Item, w.Stats.Select(s => new Aion2RolledStat(s.Id, s.Value)).ToArray(),
-            w.Skill == 0 ? null : new[] { new Aion2SkillBonus(w.Skill, 1) }, "en"))));
+            w.Skill == 0 ? null : new[] { new Aion2SkillBonus(w.Skill, 1) }, "en"))), reserve);
 
     /// <summary>What the plan leaves out: the extra line of the Philosopher's Stone, pieces under the guide's level, unknown pieces and a character without lines; the data the guide's notes gave.</summary>
     private static bool Limits(GearCalcData data)
