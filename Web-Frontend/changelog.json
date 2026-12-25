@@ -1,5 +1,48 @@
 [
  {
+  "version": "2.14.4",
+  "date": "2026-12-25",
+  "items": [
+   {
+    "text": "Dashboard: a dashboard you arranged yourself keeps the size of its widgets when the window gets narrower or wider; what no longer fits is reached with the scroll bar",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-25"
+   },
+   {
+    "text": "Pictures of the abyssal manastones, the superior manastone and the pet Pagati",
+    "areas": [
+     "Client",
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-25"
+   },
+   {
+    "text": "Week points: the minutes for Transcendence, Nightmare bosses and Abyss scrolls come from measured runs (a run takes about 10 minutes, not 20 to 25), so the quickest missions stand in the right order",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-25"
+   },
+   {
+    "text": "Checklist: the Ascension rite opens at combat power 50,000, as in the game since season 2; it was shown locked for characters below item level 1,000",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-25"
+   },
+   {
+    "text": "the dashboard keeps the size of its widgets, the Ascension rite opens at combat power 50,000, measured minutes for the week points",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-25"
+   }
+  ]
+ },
+ {
   "version": "2.14.3",
   "date": "2026-12-25",
   "items": [

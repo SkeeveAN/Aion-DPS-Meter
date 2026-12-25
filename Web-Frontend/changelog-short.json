@@ -1480,5 +1480,25 @@
   "all items, godstones, stats and monsters of the patches since 16 December in every list, week points of season 2 with their new page, names stay after an update or a restart": {
     "en": "",
     "de": ""
+  },
+  "Dashboard: a dashboard you arranged yourself keeps the size of its widgets when the window gets narrower or wider; what no longer fits is reached with the scroll bar": {
+    "en": "Dashboard: your widgets keep their size when the window changes",
+    "de": "Dashboard: Deine Widgets behalten ihre Größe, wenn sich das Fenster ändert"
+  },
+  "Checklist: the Ascension rite opens at combat power 50,000, as in the game since season 2; it was shown locked for characters below item level 1,000": {
+    "en": "Checklist: Ascension rite opens at combat power 50,000",
+    "de": "Checkliste: Aszensusritus öffnet ab 50.000 Kampfkraft"
+  },
+  "Week points: the minutes for Transcendence, Nightmare bosses and Abyss scrolls come from measured runs (a run takes about 10 minutes, not 20 to 25), so the quickest missions stand in the right order": {
+    "en": "Week points: more accurate minutes per mission",
+    "de": "Wochenpunkte: genauere Minuten je Mission"
+  },
+  "Pictures of the abyssal manastones, the superior manastone and the pet Pagati": {
+    "en": "Pictures of abyssal manastones added",
+    "de": "Bilder der Manasteine des Abgrunds ergänzt"
+  },
+  "the dashboard keeps the size of its widgets, the Ascension rite opens at combat power 50,000, measured minutes for the week points": {
+    "en": "",
+    "de": ""
   }
 }
