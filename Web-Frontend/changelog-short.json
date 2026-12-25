@@ -1540,5 +1540,13 @@
   "the checklist shows the coins of the season, nightmare, Shugo Festa and Daeva Pass shops for every character": {
     "en": "",
     "de": ""
+  },
+  "Gear calculator: a skill line changed into another skill by consonance shows right away, and so does a changed mana stone": {
+    "en": "Gear calculator: skills changed by consonance show right away",
+    "de": "Gear-Rechner: per Konsonanz getauschte Fähigkeiten sofort sichtbar"
+  },
+  "the gear calculator shows a skill line changed by consonance right away": {
+    "en": "",
+    "de": ""
   }
 }

@@ -1,5 +1,25 @@
 [
  {
+  "version": "2.14.8",
+  "date": "2026-12-25",
+  "items": [
+   {
+    "text": "Gear calculator: a skill line changed into another skill by consonance shows right away, and so does a changed mana stone",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-25"
+   },
+   {
+    "text": "the gear calculator shows a skill line changed by consonance right away",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-25"
+   }
+  ]
+ },
+ {
   "version": "2.14.7",
   "date": "2026-12-25",
   "items": [
