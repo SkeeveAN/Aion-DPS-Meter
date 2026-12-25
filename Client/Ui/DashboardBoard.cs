@@ -11,7 +11,7 @@ namespace AionDPS.Ui;
 /// <summary>
 /// The overview of the dashboard as a board: every widget is a card that can be moved (by its title) and sized (by the corner), a ✕ takes it off and the button "Widget" at
 /// the bottom of the menu puts one on it. The dashboards to choose from stand in the header of the window. Places are kept in the settings with the size of the board they were
-/// made for, so the widgets grow and shrink with the window; the contents are drawn again every second.
+/// made for: a layout of ours follows the size of the window, one somebody arranged keeps its size (see Factor); the contents are drawn again every second.
 /// </summary>
 public sealed class DashboardBoard : DockPanel
 {
@@ -165,11 +165,11 @@ public sealed class DashboardBoard : DockPanel
 
     private double EndY => _places.Values.Select(p => p.Y + p.H).DefaultIfEmpty(0).Max();
 
-    /// <summary>How much larger the places are drawn than they say: as much as the window grew since they were made (never past its edge), as much smaller as it shrank (at least
-    /// <paramref name="least"/>, then it scrolls). A dashboard that was longer than its window scrolls anyway and keeps its size.</summary>
-    private static double Factor(double view, double board, double end, double least)
+    /// <summary>How much larger the places are drawn than they say. A dashboard somebody arranged keeps its size in every window (then it scrolls). One that still stands as it was delivered
+    /// follows the window: as much larger as the window is than its board (never past its edge), as much smaller (at least <paramref name="least"/>, then it scrolls).</summary>
+    internal static double Factor(double view, double board, double end, double least, bool delivered)
     {
-        if (view <= 0 || board <= 0)
+        if (!delivered || view <= 0 || board <= 0)
         {
             return 1;
         }
@@ -178,14 +178,17 @@ public sealed class DashboardBoard : DockPanel
         return grown >= 1 ? Math.Min(grown, Math.Max(1, (view + Gap) / (end + Gap))) : end > board + 0.5 ? 1 : Math.Max(least, grown);
     }
 
-    private double FactorY => Factor(ViewHeight, Set.BoardHeight, EndY, 0.75);
+    /// <summary>Whether the places are still the ones of a layout of ours: moving, sizing, adding or taking off a widget gives the board the size of the window (<see cref="Fix"/>).</summary>
+    private bool Delivered => Set.BoardWidth == StandardWidth && Set.BoardHeight == StandardHeight;
+
+    private double FactorY => Factor(ViewHeight, Set.BoardHeight, EndY, 0.75, Delivered);
 
     /// <summary>Whether the board is longer than the window (then a scroll bar takes a little of the width).</summary>
     private bool Scrolls => ViewHeight > 0 && Math.Round((EndY + Gap) * FactorY) - Gap > ViewHeight + 0.5;
 
     private double ViewWidth => Math.Max(0, Math.Floor(_scroll.ActualWidth) - 2 * Edge - (Scrolls ? ScrollBarWidth : 0));
 
-    private double FactorX => Factor(ViewWidth, Set.BoardWidth, EndX, 0.7);
+    private double FactorX => Factor(ViewWidth, Set.BoardWidth, EndX, 0.7, Delivered);
 
     /// <summary>Where a widget is drawn: its place, stretched to the size of the window. The gap between two widgets stays as it is.</summary>
     private static Rect Shown(DashboardPlace p, double fx, double fy)
