@@ -1464,5 +1464,21 @@
   "Gear calculator: a place whose piece was not read says so in the list and names the best option as such; it looked as if that one was worn": {
     "en": "",
     "de": ""
+  },
+  "Week points of season 2: the counters of the new season are read (since 16 December all characters stood at 0), and the page shows the stand, the next reward with what it brings and the quickest missions in one list, with everything else that gives points beside it; the checklist has the season's rows for the Transcendence dungeon and the Shugo Festival again": {
+    "en": "Week points of season 2 count again, on a new page",
+    "de": "Wochenpunkte der Saison 2 zählen wieder, mit neuer Seite"
+  },
+  "After an update the tool uses the lists it brings along; until the next check it went on with the older ones it had downloaded before": {
+    "en": "",
+    "de": ""
+  },
+  "All lists compared with the game data of 23 December and completed: 183 item names and 66 item pictures more, the golden and blue godstones, the new species stats, 18 monsters, effects and skills with the game's own names in every language; the Shugo Festival gives two keys a day since season 2 (the checklist counted three), group sizes and combat power of the new instances": {
+    "en": "All new items since 16 December are known",
+    "de": "Alle neuen Items seit dem 16. Dezember sind bekannt"
+  },
+  "all items, godstones, stats and monsters of the patches since 16 December in every list, week points of season 2 with their new page, names stay after an update or a restart": {
+    "en": "",
+    "de": ""
   }
 }

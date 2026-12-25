@@ -1,7 +1,7 @@
 [
  {
-  "version": "Unreleased",
-  "date": "2026-12-24",
+  "version": "2.14.3",
+  "date": "2026-12-25",
   "items": [
    {
     "text": "Dashboard: when the last boss fight gets lower its empty space goes first, the picture keeps its height until none is left",
@@ -54,6 +54,38 @@
      "Client"
     ],
     "date": "2026-12-24"
+   },
+   {
+    "text": "Week points of season 2: the counters of the new season are read (since 16 December all characters stood at 0), and the page shows the stand, the next reward with what it brings and the quickest missions in one list, with everything else that gives points beside it; the checklist has the season's rows for the Transcendence dungeon and the Shugo Festival again",
+    "areas": [
+     "Client",
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "After an update the tool uses the lists it brings along; until the next check it went on with the older ones it had downloaded before",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-24"
+   },
+   {
+    "text": "All lists compared with the game data of 23 December and completed: 183 item names and 66 item pictures more, the golden and blue godstones, the new species stats, 18 monsters, effects and skills with the game's own names in every language; the Shugo Festival gives two keys a day since season 2 (the checklist counted three), group sizes and combat power of the new instances",
+    "areas": [
+     "Client",
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-25"
+   },
+   {
+    "text": "all items, godstones, stats and monsters of the patches since 16 December in every list, week points of season 2 with their new page, names stay after an update or a restart",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-25"
    }
   ]
  },
