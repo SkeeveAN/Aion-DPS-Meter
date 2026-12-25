@@ -176,12 +176,12 @@ public static class SelfCheckGearCalc
         GearPlan plan = MakePlan(data, worn);
 
         string pieces = string.Join(" ", plan.Pieces.Select(p => $"{p.Index}:{p.Now:0}"));
-        bool reached = pieces == "1:99 2:78 3:88 4:70 5:67 6:47 7:100 19:52 8:39 11:45 10:12 13:74 14:64";
-        bool total = Math.Round(plan.Now) == 64 && Math.Round(plan.Then) == 82;
+        bool reached = pieces == "1:99 2:78 3:88 4:70 5:67 6:47 7:100 19:52 8:39 11:45 10:12 13:49 14:42";
+        bool total = Math.Round(plan.Now) == 61 && Math.Round(plan.Then) == 85;
         string steps = string.Join(" ", plan.Steps.Select(s => $"{s.Piece.Index}/{s.Line.StatId}>{s.Target.Token}:{s.From:0}-{s.To:0}"));
-        bool order = steps == "10/199>CombatSpeed:12-35 4/11760000>HardHit:70-92 6/193>DamageRatio:47-69 8/133>Perfect:39-62 10/312>STR:35-56 11/133>MoveSpeed:45-64 11/193>STR:64-82 14/317>STR:64-80"
-            + " 5/307>WeaponAccuracy:67-82 10/11720000>AGI:56-70 19/128>HardHit:52-65 2/146>AmplifyAllDamage:78-88 5/11730000>WeaponFixingDamage:82-91";
-        bool chance = plan.Steps.Count > 0 && Math.Abs(plan.Steps[0].Chance - 100 * 0.8 * 2000 / 79000) < 0.001 && Math.Abs(plan.Steps[4].Chance - 100 * 0.8 * 2000 / 86000) < 0.001
+        bool order = steps == "10/199>CombatSpeed:12-35 13/317>11010000:49-71 14/317>11170000:42-65 4/11760000>HardHit:70-92 6/193>DamageRatio:47-69 8/133>Perfect:39-62 14/5>11010000:65-87 10/312>STR:35-56 11/133>MoveSpeed:45-64"
+            + " 13/318>11100000:71-90 11/193>STR:64-82 5/307>WeaponAccuracy:67-82 10/11720000>AGI:56-70 14/318>11290000:87-100 19/128>HardHit:52-65 2/146>AmplifyAllDamage:78-88 13/1>11290000:90-100 5/11730000>WeaponFixingDamage:82-91";
+        bool chance = plan.Steps.Count > 0 && Math.Abs(plan.Steps[0].Chance - 100 * 0.8 * 2000 / 79000) < 0.001 && Math.Abs(plan.Steps[7].Chance - 100 * 0.8 * 2000 / 86000) < 0.001 && Math.Abs(plan.Steps[1].Chance - 100 * 0.2 / 11) < 0.01 /* one of twelve skills is on the ring */
             && Math.Round(plan.Steps[0].Stones) == 49 && Math.Abs(plan.Steps[0].AnyChance - 100 * 0.8 * 18000 / 79000) < 0.001 && plan.Steps.All(s => s.AnyChance >= s.Chance) && Math.Round(plan.Steps[0].Worth) == 100 && Math.Round(plan.Weights.Of("necklace", "STR")) == 86 && Math.Round(plan.Weights.Of("weapon", "WeaponFixingDamage")) == 42;
         if (!reached || !order)
         {
@@ -215,18 +215,22 @@ public static class SelfCheckGearCalc
         Same("a finished helmet", "+Critical +DamageRatio +HardHit +WeaponAccuracy", Piece(plan, 3));
         GearPlan Helmet(params (int Id, int Value)[] stats) => MakePlan(data, new[] { ("helm", 3, 210330053, stats, 0) });
         string Swaps(GearPlan of) => string.Join(" ", of.Steps.Select(s => $"{s.Line.StatId}>{s.Target.Token}"));
+        GearPlan RingPlan(int level20, int level16) => MakePlan(data, new[] { ("ring", 13, 310330097, new[] { (1, 14), (317, 21), (318, 49) }, 11170000) }, skill: id => id == 11290000 ? level16 : level20);
+        string Ring(int level20, int level16) => MakePlan(data, new[] { ("ring", 13, 310330097, new[] { (317, 21), (318, 49), (5, 11) }, 11170000) }, skill: id => id == 11290000 ? level16 : level20) is var p ? Piece(p, 13) : "";
         Same("a helmet's poor critical hit goes for incoming healing", "128>AmplifyHpHealGet", Swaps(Helmet((128, 28), (425, 208), (318, 49), (443, 202))));
         Same("a helmet with incoming healing keeps it", "+AmplifyHpHealGet +DamageRatio +HardHit +WeaponAccuracy", Piece(Helmet((443, 202), (425, 208), (318, 49), (235, 1700)), 3));
         Same("an earring that lacks two, its extra line is not wanted", "+AGI +Critical -MoveSpeed -STR +WeaponAccuracy", Piece(plan, 11));
         Same("a cape whose poor critical hit goes", "+DamageRatio -HardHit +WeaponAccuracy +WeaponFixingDamage", Piece(plan, 19));
-        Same("a ring, one of two skills is there and the guide wants three lines only", "+11170000 +STR -SkillsLevel16", Piece(plan, 13));
+        Same("a ring with one of the skills for level 20", "-11010000 -11100000 +11170000 -11290000", Piece(plan, 13));
+        Same("a ring whose skills are on level 20 already wants the one that is not on level 16", "+11170000 -11290000 -STR", Ring(20, 13));
+        Same("and when that is reached too, only the stat", "+11170000 -STR", Ring(20, 16));
+        Same("while a skill is below its level the ring wants it", "317>11010000 318>11100000", Swaps(RingPlan(19, 13)));
         Same("a weapon with a wanted extra line", "+AdditionalHitRate +AmplifyAllDamage +AmplifyWeaponDamage +CombatSpeed +STR +WeaponFixingDamage", Piece(plan, 1));
         GearPlan after = MakePlan(data, new[] { ("cape", 19, 210730053, new[] { (318, 35), (317, 19), (443, 150), (425, 141) }, 0) });
         Same("the cape after the swap", "+DamageRatio +HardHit +WeaponAccuracy +WeaponFixingDamage", Piece(after, 19));
         Same("a weapon that is not known, in the guide's order", "-AmplifyAllDamage -AmplifyWeaponDamage -CombatSpeed -STR -WeaponFixingDamage", Of(plan, "weapon", 99, 5, Array.Empty<GearLine>()));
 
-        // the ring's second skill is wanted, but its chance is not known, so the plan has no swap for it
-        bool finished = after.Steps.Count == 0 && plan.Pieces.All(p => Piece(plan, p.Index).Count(c => c == '-') == plan.Steps.Count(s => s.Piece == p) + (p.Slot == "ring" ? 1 : 0));
+        bool finished = after.Steps.Count == 0 && plan.Pieces.All(p => Piece(plan, p.Index).Count(c => c == '-') == plan.Steps.Count(s => s.Piece == p));
         Console.WriteLine($"  -> what belongs on a piece, a line for every place: {ok}, a piece that has all of it has nothing to swap and the other way round: {finished}");
         return ok && finished;
     }
@@ -234,9 +238,9 @@ public static class SelfCheckGearCalc
     /// <summary>At the limit of accuracy and critical hit attack comes first; the plan gives such lines away only while the character stays at the limit.</summary>
     private static bool Limit(GearCalcData data, (string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)[] worn)
     {
-        string Order(string slot, double accuracy, double critical) => string.Join(" ", data.For(t => t == "WeaponAccuracy" ? accuracy : critical).Prios[slot].List.Select(g => string.Join("/", g)));
-        const string helmet = "AmplifyHpHealGet WeaponAccuracy Critical WeaponFixingDamage", necklace = "WeaponAccuracy/AGI Critical/AGI WeaponFixingDamage";
-        bool order = Order("helm", 1399, 1499) == helmet && Order("helm", 1400, 1500) == "AmplifyHpHealGet WeaponFixingDamage WeaponAccuracy Critical" && Order("helm", 1400, 1499) == "AmplifyHpHealGet Critical WeaponFixingDamage WeaponAccuracy"
+        string Order(string slot, double accuracy, double critical) => string.Join(" ", data.For("gladiator", t => t == "WeaponAccuracy" ? accuracy : critical).Prios[slot].List.Select(g => string.Join("/", g)));
+        const string helmet = "AmplifyHpHealGet WeaponAccuracy Critical WeaponFixingDamage 11780000 11750000", necklace = "WeaponAccuracy/AGI Critical/AGI WeaponFixingDamage";
+        bool order = Order("helm", 1399, 1499) == helmet && Order("helm", 1400, 1500) == "AmplifyHpHealGet WeaponFixingDamage 11780000 11750000 WeaponAccuracy Critical" && Order("helm", 1400, 1499) == "AmplifyHpHealGet Critical WeaponFixingDamage 11780000 11750000 WeaponAccuracy"
             && Order("necklace", 1399, 1499) == necklace && Order("necklace", 1400, 1499) == "AGI Critical/AGI WeaponFixingDamage WeaponAccuracy" && Order("necklace", 1400, 1500) == "WeaponFixingDamage WeaponAccuracy/AGI Critical/AGI"
             && Order("weapon", 1400, 1500) == Order("weapon", 0, 0) && Order("ring", 1400, 1500) == Order("ring", 0, 0);
 
@@ -245,7 +249,7 @@ public static class SelfCheckGearCalc
         (GearPlan Plan, double Accuracy, double Critical, int Given) At(int accuracy, int critical)
         {
             var stats = new Dictionary<int, int> { [318] = accuracy, [427] = 1000, [128] = critical, [429] = 1000, [5] = 100 };
-            GearPlan plan = MakePlan(data.For(t => Total(t, stats)), worn, reserve: new GearReserve(data, stats, Total));
+            GearPlan plan = MakePlan(data, worn, reserve: new GearReserve(data, stats, Total), own: t => Total(t, stats));
             var given = plan.Steps.Select(x => x.Line).Where(l => data.CapsOf(l.Token).Length > 0).ToList();
             foreach (GearLine l in given)
             {
@@ -268,9 +272,12 @@ public static class SelfCheckGearCalc
         return order && reserve;
     }
 
-    private static GearPlan MakePlan(GearCalcData data, IEnumerable<(string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)> worn, string classKey = "gladiator", GearReserve? reserve = null) =>
-        GearPlan.Make(data, "light", classKey, worn.Select(w => (w.Slot, w.Index, w.Item, GearScoring.Rate(data, w.Slot, classKey, w.Item, w.Stats.Select(s => new Aion2RolledStat(s.Id, s.Value)).ToArray(),
+    private static GearPlan MakePlan(GearCalcData data, IEnumerable<(string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)> worn, string classKey = "gladiator", GearReserve? reserve = null, Func<string, double?>? own = null, Func<int, int?>? skill = null)
+    {
+        data = data.For(classKey, own, skill);
+        return GearPlan.Make(data, "light", classKey, worn.Select(w => (w.Slot, w.Index, w.Item, GearScoring.Rate(data, w.Slot, classKey, w.Item, w.Stats.Select(s => new Aion2RolledStat(s.Id, s.Value)).ToArray(),
             w.Skill == 0 ? null : new[] { new Aion2SkillBonus(w.Skill, 1) }, "en"))), reserve);
+    }
 
     /// <summary>What the plan leaves out: the extra line of the Philosopher's Stone, pieces under the guide's level, unknown pieces and a character without lines; the data the guide's notes gave.</summary>
     private static bool Limits(GearCalcData data)
@@ -282,7 +289,8 @@ public static class SelfCheckGearCalc
         bool level = under.Steps.Count == 0 && under.Pieces.Count == 1 && under.Now == under.Then;
         GearPlan none = MakePlan(data, new[] { ("gloves", 7, 1, new[] { (193, 100) }, 0), ("cape", 19, 210730053, Array.Empty<(int, int)>(), 0) });
         bool empty = none is { Now: 0, Then: 0, Pieces.Count: 0, Steps.Count: 0 };
-        bool classes = data.Classes.Keys.All(c => new GearWeights(data, "dark", c) is var w && w.Overall.Any() && w.Overall.All(o => o.Worth is > 0 and <= 100) && w.Goals("weapon").Count > 0 && (w.Goals("offhand").Count > 0) == (data.Classes[c].Offhand.Length > 0));
+        bool classes = data.Classes.Keys.All(c => new GearWeights(data.For(c), "dark", c) is var w && w.Overall.Any() && w.Overall.All(o => o.Worth is > 0 and <= 100) && w.Goals("weapon").Count > 0 && w.Goals("ring") is var ring && ring.Count(g => GearWeights.IsSkill(g.Key)) >= 4 && ring.All(g => g.Key == "STR" || data.Items[310330097].SkillPool(data.Classes[c]).Any(p => p.Token == g.Key))
+            && w.Goals("helm").Count(g => data.Items[210330053].SkillPool(data.Classes[c]).Any(p => p.Token == g.Key)) == 2 && (w.Goals("offhand").Count > 0) == (data.Classes[c].Offhand.Length > 0));
         // the attribute precision raises accuracy and critical hit and nothing else: it has reached the limit only when both have
         bool At(string token, double? accuracy, double? critical) => data.AtCap(token, t => t == "WeaponAccuracy" ? accuracy : t == "Critical" ? critical : null);
         bool cap = At("WeaponAccuracy", 1400, 0) && !At("WeaponAccuracy", 1399, 9999) && At("Critical", 0, 1727) && !At("Critical", 9999, null) && At("AGI", 1606, 1727) && !At("AGI", 1606, 1499) && !At("AGI", 1399, 1727) && !At("STR", 1606, 1727);

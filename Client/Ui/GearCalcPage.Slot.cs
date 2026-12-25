@@ -485,65 +485,22 @@ public sealed partial class GearCalcPage
     {
         GearCalcData data = v.Data;
         GearPrio prio = data.Prios.GetValueOrDefault(s.Slot.Key) ?? new GearPrio();
-        GearClassDef cls = data.Classes[v.Char.ClassKey];
         IReadOnlyList<GearLine> lines = s.Rating?.Lines ?? Array.Empty<GearLine>();
-        double all = s.Best?.TotalWeight ?? 0, passives = cls.Passives.Sum(p => p[1]);
-        GearPoolEntry? InPool(string token) => s.Best?.Pool.Where(p => p.Token == token).Select(p => (GearPoolEntry?)p).FirstOrDefault();
-        string SkillChance(int skill) => prio.Passives && cls.Passives.FirstOrDefault(p => p[0] == skill) is { } passive ? ChanceText(passive[1], passives) + "*" : "–"; // only its share among the skills is known
-
-        var have = new List<Wish>();
-        foreach (GearLine line in lines)
+        GearPoolEntry[] stats = s.Best?.Pool ?? Array.Empty<GearPoolEntry>(), skills = s.Best?.SkillPool(data.Classes[v.Char.ClassKey]) ?? Array.Empty<GearPoolEntry>();
+        Wish Of(string key, int place, string name, GearLine? own)
         {
-            // the role of a line: "must", "p2", "p3", … by the guide's list, "pass1", … one of the class's best passives, "skill" a skill level where the guide wants them, "" not wanted
-            int place = line.Role is "must" or "skill" ? 1 : line.Role.StartsWith("pass", StringComparison.Ordinal) ? prio.List.Count + 1 + int.Parse(line.Role[4..], CultureInfo.InvariantCulture)
-                : line.Role.Length > 1 ? int.Parse(line.Role[1..], CultureInfo.InvariantCulture) : 0;
-            string key = GearWeights.KeyOf(line);
-            GearPoolEntry? entry = InPool(line.Token);
-            have.Add(new Wish(key, place, line.Label, v.Plan.Weights.Of(s.Slot.Key, key),
-                entry is { } e ? RangeText(data, e) : place > 1 ? Loc("GearCalc.Level1") : "–", entry is { } e2 ? ChanceText(e2.Weight, all) : place > 1 ? SkillChance(line.StatId) : "–", line.Kind == GearLineKind.Skill ? line.StatId : 0, line));
+            GearPoolEntry[] pool = GearWeights.IsSkill(key) ? skills : stats;
+            GearPoolEntry entry = pool.FirstOrDefault(p => p.Token == key);
+            bool comes = entry.Token is not null;
+            return new Wish(key, place, name, v.Plan.Weights.Of(s.Slot.Key, key), comes ? RangeText(data, entry) : "–",
+                comes ? ChanceText(entry.Weight, pool.Sum(p => p.Weight)) + (pool == skills ? "*" : "") : "–", // of a skill: its share among the skills
+                GearWeights.IsSkill(key) ? int.Parse(key, CultureInfo.InvariantCulture) : 0, own);
         }
 
-        var lack = new List<Wish>();
-        int skills = lines.Count(l => l.Kind == GearLineKind.Skill);
-        void Lack(string key, int place, string name, string range, string chance, int skill = 0)
-        {
-            if (lack.All(w => w.Key != key))
-            {
-                lack.Add(new Wish(key, place, name, v.Plan.Weights.Of(s.Slot.Key, key), range, chance, skill, null));
-            }
-        }
-
-        foreach ((string[] group, int i) in prio.List.Prepend(prio.Must).Select((g, i) => (g, i)))
-        {
-            foreach (string token in group.Where(t => lines.All(l => l.Token != t)))
-            {
-                if (GearWeights.IsSkillLevels(token))
-                {
-                    // the guide wants levels of skills and does not say which: every skill line of the piece fulfils one of these wishes
-                    if (skills-- <= 0)
-                    {
-                        Lack(token, i + 1, string.Format(Loc("GearCalc.SkillLevel"), token["SkillsLevel".Length..]), Loc("GearCalc.Level1"), "–");
-                    }
-                }
-                else if (InPool(token) is { } entry)
-                {
-                    Lack(token, i + 1, data.StatName(token, UiLanguage), RangeText(data, entry), ChanceText(entry.Weight, all));
-                }
-            }
-        }
-
-        if (prio.Passives)
-        {
-            for (int i = 0; i < cls.Best.Length; i++)
-            {
-                int skill = cls.Best[i];
-                if (lines.All(l => l.Kind != GearLineKind.Skill || l.StatId != skill))
-                {
-                    Lack(GearWeights.SkillKey(skill), prio.List.Count + 2 + i, Aion2SkillNames.Display(Aion2SkillNames.NameOf(skill)), Loc("GearCalc.Level1"), SkillChance(skill), skill);
-                }
-            }
-        }
-
+        // the role of a line: "must", "p2", "p3", … by the guide's list, "" not wanted
+        List<Wish> have = lines.Select(l => Of(GearWeights.KeyOf(l), l.Role == "must" ? 1 : l.Role.Length > 1 ? int.Parse(l.Role[1..], CultureInfo.InvariantCulture) : 0, l.Label, l)).ToList();
+        IEnumerable<Wish> lack = prio.List.Prepend(prio.Must).SelectMany((group, i) => group.Select(key => (Key: key, Place: i + 1))).DistinctBy(w => w.Key)
+            .Where(w => have.All(h => h.Key != w.Key) && stats.Concat(skills).Any(p => p.Token == w.Key)).Select(w => Of(w.Key, w.Place, data.StatName(w.Key, UiLanguage), null));
         return have.Concat(lack).OrderBy(w => w.Place == 0).ThenBy(w => w.Place).ThenByDescending(w => w.Worth).ToList();
     }
 
@@ -589,7 +546,7 @@ public sealed partial class GearCalcPage
         }
 
         return missing is not null
-            ? Say(string.Format(Loc("GearCalc.Swap.Unknown"), missing.Name), "Brush.Text")
+            ? Say(string.Format(Loc("GearCalc.Swap.NotNow"), missing.Name), "Brush.Text")
             : Say(Loc("GearCalc.Swap.None"), "Brush.Heal");
     }
 

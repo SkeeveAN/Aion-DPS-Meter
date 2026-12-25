@@ -21459,29 +21459,29 @@
     "ja": "先に装備を交換：ガイドによると、行の変更はLv{0}以上から価値があります。",
     "ko": "먼저 장비를 교체하세요: 가이드에 따르면 {0}레벨 이상부터 바꿀 가치가 있습니다."
   },
-  "GearCalc.Swap.Unknown": {
-    "en": "Still missing: {0}. Its chance is not known, so it is not in the plan.",
-    "de": "Es fehlt noch: {0}. Die Chance dafür ist nicht bekannt, deshalb steht es nicht im Plan.",
-    "fr": "Il manque encore : {0}. Sa chance n'est pas connue, elle n'est donc pas dans le plan.",
-    "es": "Aún falta: {0}. Su probabilidad no se conoce, por eso no está en el plan.",
-    "ru": "Ещё не хватает: {0}. Шанс неизвестен, поэтому в плане этого нет.",
-    "zh": "仍缺少：{0}。其概率未知，因此不在计划中。",
-    "zh-TW": "仍缺少：{0}。其機率未知，因此不在計畫中。",
-    "pt": "Ainda falta: {0}. A chance não é conhecida, por isso não está no plano.",
-    "ja": "まだ不足：{0}。確率が不明なため、計画には含まれていません。",
-    "ko": "아직 부족함: {0}. 확률을 알 수 없어 계획에는 없습니다."
+  "GearCalc.Swap.NotNow": {
+    "en": "Still missing: {0}. A swap is not worth it here right now, so it is not in the plan.",
+    "de": "Es fehlt noch: {0}. Ein Tausch lohnt sich hier gerade nicht, deshalb steht es nicht im Plan.",
+    "fr": "Il manque encore : {0}. Un échange n'en vaut pas la peine ici pour l'instant, il n'est donc pas dans le plan.",
+    "es": "Aún falta: {0}. Ahora mismo no compensa cambiarlo aquí, por eso no está en el plan.",
+    "ru": "Ещё не хватает: {0}. Менять здесь сейчас невыгодно, поэтому в плане этого нет.",
+    "zh": "仍缺少：{0}。目前在这里替换并不划算，因此不在计划中。",
+    "zh-TW": "仍缺少：{0}。目前在這裡替換並不划算，因此不在計畫中。",
+    "pt": "Ainda falta: {0}. Trocar aqui não compensa agora, por isso não está no plano.",
+    "ja": "まだ不足：{0}。今はここを変更する価値がないため、計画には含まれていません。",
+    "ko": "아직 부족함: {0}. 지금은 여기서 바꿀 가치가 없어 계획에 없습니다."
   },
-  "GearCalc.SkillLevel": {
-    "en": "Skill to level {0}",
-    "de": "Fähigkeit auf Stufe {0}",
-    "fr": "Compétence au niveau {0}",
-    "es": "Habilidad a nivel {0}",
-    "ru": "Умение до уровня {0}",
-    "zh": "技能达到 {0} 级",
-    "zh-TW": "技能達到 {0} 級",
-    "pt": "Habilidade no nível {0}",
-    "ja": "スキルLv{0}",
-    "ko": "스킬 {0}레벨"
+  "GearCalc.SkillGoal": {
+    "en": "Level {0}, goal {1}",
+    "de": "Stufe {0}, Ziel {1}",
+    "fr": "Niveau {0}, but {1}",
+    "es": "Nivel {0}, meta {1}",
+    "ru": "Ур. {0}, цель {1}",
+    "zh": "等级 {0}，目标 {1}",
+    "zh-TW": "等級 {0}，目標 {1}",
+    "pt": "Nível {0}, meta {1}",
+    "ja": "Lv{0}、目標{1}",
+    "ko": "{0}레벨, 목표 {1}"
   },
   "GearCalc.Col.Roll": {
     "en": "Your roll · quality",

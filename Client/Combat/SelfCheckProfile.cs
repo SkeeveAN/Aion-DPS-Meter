@@ -67,7 +67,7 @@ public static class SelfCheckProfile
         Console.WriteLine($"  -> the lines of a piece have names: {named}, the god stone has one: {god}, every species has its symbol: {symbols}");
 
         // nothing to swap means finished only when no piece is under the guide's level and none lacks its soul binding: the gear of a level 45 character stood at 14 % and "done"
-        string? Before(int item, params Aion2RolledStat[] rolled) => data is null ? "" : GearCalcPage.SheetFor(data, "Aahz", 6, "Gladiator", 45, new[] { new Aion2EquippedItem(7, item, Stats: rolled) }, null)?.Before;
+        string? Before(int item, params Aion2RolledStat[] rolled) => data is null ? "" : GearCalcPage.SheetFor(data, "Aahz", 6, "Gladiator", 45, new[] { new Aion2EquippedItem(7, item, Stats: rolled) }, null, Array.Empty<Aion2SkillEntry>())?.Before;
         int low = data?.Items.First(i => i.Value is { Slot: "gloves", Level: 70, Lines: > 0 }).Key ?? 0, high = data?.Items.First(i => i.Value is { Slot: "gloves", Lines: > 0 } && i.Value.Level >= data.FromLevel).Key ?? 0;
         var rolls = new[] { new Aion2RolledStat(193, 100), new Aion2RolledStat(199, 50) };
         bool under = Before(low, rolls) == "GearCalc.Plan.Low", unbound = Before(high) == "Profile.Unbound", good = Before(high, rolls) is null;

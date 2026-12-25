@@ -285,7 +285,7 @@ public sealed partial class GearCalcPage
     private Border WorthCard(Sheet v)
     {
         // the skills have their own places on every piece and the bracelets' stats are on nothing else: the list has what stands on several pieces
-        var stats = v.Plan.Weights.Overall.Where(o => o.Worth > 0 && !GearWeights.IsSkillLevels(o.Key) && v.Data.Stats.ContainsKey(o.Key) && v.Plan.Weights.SlotsWanting(o.Key).Any(slot => slot != "bracelet")).ToList();
+        var stats = v.Plan.Weights.Overall.Where(o => o.Worth > 0 && v.Data.Stats.ContainsKey(o.Key) && v.Plan.Weights.SlotsWanting(o.Key).Any(slot => slot != "bracelet")).ToList();
         int columns = RoomNow == Room.Small ? 1 : Broad ? 3 : 2, rows = (stats.Count + columns - 1) / columns;
         List<TextBlock> names = stats.Select(o =>
         {

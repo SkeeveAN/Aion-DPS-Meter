@@ -15,7 +15,7 @@ namespace AionDPS.Ui;
 public sealed record GearPiece(int SlotIndex, int ItemId, int Enchant, IReadOnlyList<Aion2Stone>? Stones, IReadOnlyList<Aion2RolledStat>? Stats, IReadOnlyList<Aion2SkillBonus>? Skills);
 
 /// <summary>A character the gear calculator can look at: the one in the game and the ones the client has saved. <paramref name="Stats"/>: the values behind its stat window.</summary>
-public sealed record GearChar(string Name, string ClassKey, string ClassName, int Level, string Race, IReadOnlyList<GearPiece> Pieces, IReadOnlyDictionary<int, int>? Stats = null);
+public sealed record GearChar(string Name, string ClassKey, string ClassName, int Level, string Race, IReadOnlyList<GearPiece> Pieces, IReadOnlyDictionary<int, int>? Stats = null, IReadOnlyDictionary<int, int>? SkillLevels = null);
 
 /// <summary>
 /// The gear calculator. On the left every slot of the character with a note (S+ to F by where the piece comes from) and how much of the guide's goal its soul binding reaches; on the right either
@@ -198,7 +198,7 @@ public sealed partial class GearCalcPage : Grid
     private void Poll(bool force = false)
     {
         List<GearChar> chars = LoadCharacters();
-        string signature = string.Join("|", chars.Select(c => $"{c.Name}:{string.Join(',', _data?.Caps.Keys.Where(t => _data.AtCap(t, k => CharacterPage.StatTotal(_data.StatName(k, "en"), c.Stats))) ?? Array.Empty<string>())}:{string.Join(',', c.Pieces.Select(p => $"{p.SlotIndex}={p.ItemId}+{p.Enchant}/{string.Join(' ', p.Stats?.Select(k => $"{k.StatId}:{k.Value}") ?? Array.Empty<string>())}/{p.Skills?.Count}"))}"));
+        string signature = string.Join("|", chars.Select(c => $"{c.Name}:{string.Join(',', _data?.Caps.Keys.Where(t => _data.AtCap(t, k => CharacterPage.StatTotal(_data.StatName(k, "en"), c.Stats))) ?? Array.Empty<string>())}:{string.Join(',', c.Pieces.Select(p => $"{p.SlotIndex}={p.ItemId}+{p.Enchant}/{string.Join(' ', p.Stats?.Select(k => $"{k.StatId}:{k.Value}") ?? Array.Empty<string>())}/{p.Skills?.Count}"))}:{string.Join(',', _data?.Classes.GetValueOrDefault(c.ClassKey)?.Rings.Values.SelectMany(ids => ids).Select(id => c.SkillLevels?.GetValueOrDefault(id)) ?? Array.Empty<int?>())}"));
         if (!force && signature == _signature)
         {
             return;
@@ -227,7 +227,7 @@ public sealed partial class GearCalcPage : Grid
             if (worn.Count > 0)
             {
                 // nothing read yet (the game has not sent the equipment): the saved copy of the character stands in
-                result.Add(MakeChar(me.Name, me.ClassCode, cls, me.Level, worn, live.LocalStats));
+                result.Add(MakeChar(me.Name, me.ClassCode, cls, me.Level, worn, live.LocalStats, Levels(live.LocalSkills.Select(k => (k.SkillId, k.Level)))));
             }
         }
 
@@ -239,19 +239,21 @@ public sealed partial class GearCalcPage : Grid
             }
 
             result.Add(MakeChar(saved.Name, saved.ClassCode, Aion2SkillNames.ClassFromCode(saved.ClassCode), saved.Level,
-                saved.Equipment.Select(e => new GearPiece(e.Slot, e.ItemId, e.Enchant, e.Stones, e.Stats, e.SkillBonuses)).ToList(), saved.Stats));
+                saved.Equipment.Select(e => new GearPiece(e.Slot, e.ItemId, e.Enchant, e.Stones, e.Stats, e.SkillBonuses)).ToList(), saved.Stats, Levels(saved.Skills.Select(k => (k.Id, k.Level)))));
         }
 
         return result;
     }
 
-    private static GearChar MakeChar(string name, int classCode, string? className, int level, IReadOnlyList<GearPiece> pieces, IReadOnlyDictionary<int, int>? stats)
+    private static GearChar MakeChar(string name, int classCode, string? className, int level, IReadOnlyList<GearPiece> pieces, IReadOnlyDictionary<int, int>? stats, IReadOnlyDictionary<int, int>? skills)
     {
         string cls = className ?? "?";
         string key = cls.ToLowerInvariant() switch { "spiritmaster" => "elementalist", var other => other };
         string race = Aion2SkillNames.FactionOfCode(classCode) == "Asmodian" ? "dark" : "light";
-        return new GearChar(name, key, cls, level, race, pieces, stats);
+        return new GearChar(name, key, cls, level, race, pieces, stats, skills);
     }
+
+    private static Dictionary<int, int> Levels(IEnumerable<(int Id, int Level)> skills) => skills.GroupBy(s => s.Id).ToDictionary(g => g.Key, g => g.Max(s => s.Level));
 
     private void Show(int character)
     {
@@ -309,7 +311,7 @@ public sealed partial class GearCalcPage : Grid
         GearCalcData.AttributeSuffix = Loc("GearCalc.AttributeSuffix");
         double? Own(string token, IReadOnlyDictionary<int, int>? stats) => CharacterPage.StatTotal(data.StatName(token, "en"), stats);
         GearReserve? reserve = c.Stats is { Count: > 0 } own ? new GearReserve(data, own, Own) : null;
-        data = data.For(token => Own(token, c.Stats));
+        data = data.For(c.ClassKey, token => Own(token, c.Stats), skill => c.SkillLevels is { } levels && levels.TryGetValue(skill, out int at) ? at : null);
         GearClassDef cls = data.Classes[c.ClassKey];
         var rows = data.Slots.Where(slot => slot.Key != "offhand" || cls.Offhand.Length > 0).SelectMany(slot => slot.Indexes.Select(index => (Slot: slot, Index: index, Piece: c.Pieces.FirstOrDefault(p => p.SlotIndex == index))))
             .Select(r => (r.Slot, r.Index, r.Piece, Rating: r.Piece is null ? null : GearScoring.Rate(data, r.Slot.Key, c.ClassKey, r.Piece.ItemId, r.Piece.Stats, r.Piece.Skills, UiLanguage))).ToList();
@@ -325,9 +327,9 @@ public sealed partial class GearCalcPage : Grid
     }
 
     /// <summary>The same for a character of the profile; null when the guide has nothing for its class.</summary>
-    internal static Sheet? SheetFor(GearCalcData data, string name, int classCode, string className, int level, IEnumerable<Aion2EquippedItem> worn, IReadOnlyDictionary<int, int>? stats)
+    internal static Sheet? SheetFor(GearCalcData data, string name, int classCode, string className, int level, IEnumerable<Aion2EquippedItem> worn, IReadOnlyDictionary<int, int>? stats, IEnumerable<Aion2SkillEntry> skills)
     {
-        GearChar c = MakeChar(name, classCode, className, level, worn.Select(PieceOf).ToList(), stats);
+        GearChar c = MakeChar(name, classCode, className, level, worn.Select(PieceOf).ToList(), stats, Levels(skills.Select(k => (k.SkillId, k.Level))));
         return data.Classes.ContainsKey(c.ClassKey) ? Read(data, c) : null;
     }
 
@@ -665,6 +667,11 @@ public sealed partial class GearCalcPage : Grid
 
     private static string RangeText(GearCalcData data, GearPoolEntry e)
     {
+        if (GearWeights.IsSkill(e.Token))
+        {
+            return data.SkillLevels.TryGetValue(e.Token, out var skill) ? string.Format(Loc("GearCalc.SkillGoal"), skill.Level, skill.Goal) : Loc("GearCalc.Level1");
+        }
+
         GearStatDef? def = data.Stats.GetValueOrDefault(e.Token);
         return GearScoring.FormatValue(def, e.Min) + " – " + GearScoring.FormatValue(def, e.Max);
     }

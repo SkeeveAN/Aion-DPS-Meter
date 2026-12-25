@@ -9,12 +9,12 @@ Usage:  python3 -I Tools/aion2-dat/build_gear_calc.py [--fetch] [--tables DIR] [
 
 What comes from where (names ONLY from the client, never from the guide):
   Item.json                  items: slot, level, race, soul-binding pool (SubStats: weight, min, max), lines, slots, source kind
-  ItemEquipSubstatSkill.json passive pool per class (Group Passive_EnchantEffect)
+  ItemEquipSubstatSkill.json passive pool per class (Group Passive_EnchantEffect: armour and jewellery), active pool (Active_EnchantEffect: weapons and rings)
   CraftRecipe.json           craft chains, craft category, mastery levels
   PcData.json / TradeRecommend.json  main weapon per class (EWeaponType / EquipCategory, they agree)
   item_names.json            item names, item_details.json + l10n   stat names, skill_names_*.json  skill names
   SoulBindCost.json          what a reset of the soul binding costs per item grade
-  the guide snapshot         priorities per slot (option keys -> EStat tokens below), the ranked passives per class and two of its notes
+  the guide snapshot         priorities per slot (option keys -> EStat tokens below), the ranked passives per class, the skills it wants on level 20 and 16, and two of its notes
                              (the item level to start changing lines at, how much accuracy and critical hit are enough)
 Stat ids (Aion2RolledStat.StatId in the packet stream): build_species.py STATS, Client stat_sheet.json, Aion2AttributeTable
 (main attributes / lords) and value-range matching of saved equipment; a2meter StatMapping.cs has no licence and is NOT used.
@@ -61,10 +61,10 @@ OPTION_TOKEN = {
     "attack": "WeaponFixingDamage", "attackIncrease": "DamageRatio", "doubleChance": "HardHit", "perfection": "Perfect",
     "critDamageBoost": "AmplifyCriticalDamage", "critical": "Critical", "accuracy": "WeaponAccuracy", "precision": "AGI",
     "multiHit": "AdditionalHitRate", "moveSpeed": "MoveSpeed", "time": "Time", "wisdom": "Wisdom", "destruction": "Destruction",
-    "illusion": "Illusion", "skillsLevel20": "SkillsLevel20", "skillsLevel16": "SkillsLevel16",
+    "illusion": "Illusion", "justice": "Justice", "death": "Death", "skillsLevel20": "SkillsLevel20", "skillsLevel16": "SkillsLevel16",
 }
 # Wishes the guide does not have, slot -> tokens, each a priority of its own right behind the required stats. Incoming healing: only a helmet can have it, and it is worth
-# more there than accuracy and critical hit, which come from nearly every other piece.
+# more there than accuracy and critical hit, which come from nearly every other piece (aion2vault.com and cfnboost.com put it in the same place).
 OWN_WISHES = {"helm": ["AmplifyHpHealGet"]}
 PSEUDO = {"SkillsLevel20", "SkillsLevel16"}
 GUIDE_SLOT = {"Weapon": "weapon", "Guard": "offhand", "Helm": "helm", "Shoulder": "shoulder", "Chest": "torso", "Leg": "pants",
@@ -123,7 +123,8 @@ def fetch_guide():
         "block": block,
         "classes": [{"key": c["key"], "name": c["name"], "nameEn": c["nameEn"],
                      "passives": [{"rank": p["rank"], "name": p["name"], "nameEn": p["nameEn"], "kind": p["kind"], "unlockLevel": p["unlockLevel"]}
-                                  for p in c["passives"]]} for c in classes],
+                                  for p in c["passives"]],
+                     "skills": {level: [{"name": s["name"], "nameEn": s["nameEn"]} for s in v] for level, v in c["skillsByTargetLevel"].items()}} for c in classes],
     }
     os.makedirs(GUIDE_DIR, exist_ok=True)
     path = os.path.join(GUIDE_DIR, f"wakayashi_soulbinding_{block['updated']}.json")
@@ -165,11 +166,13 @@ def main():
     trade = {enum(r["Class"]).lower(): enum(r["EquipCategory"]).lower() for r in rows(os.path.join(T, "TradeRecommend.json")) if r["Class"] != "ECharacterClass::None"}
     for c in CLASSES:
         assert pc.get(c) == trade.get(c), (c, pc.get(c), trade.get(c))
-    passive_pool = {}
+    passive_pool, active_pool = {}, {}
     for r in rows(os.path.join(T, "ItemEquipSubstatSkill.json")):
         if r["Group"] == "Passive_EnchantEffect":
             passive_pool.setdefault(enum(r["Class"]).lower(), []).append((r["SkillId"]["Value"], r["SkillRandomProb"]))
-    guide_passives = {c["key"]: c for c in guide["classes"]}
+        elif r["Group"] == "Active_EnchantEffect":
+            active_pool.setdefault(enum(r["Class"]).lower(), []).append((r["SkillId"]["Value"], r["SkillRandomProb"]))
+    guide_passives = {{"brawler": "fighter"}.get(c["key"], c["key"]): c for c in guide["classes"]}
     classes = {}
     problems = []
     for c in CLASSES:
@@ -186,11 +189,24 @@ def main():
         rest = sorted(sid for sid, _ in pool if sid not in ranked)
         order = ranked + rest
         prob = dict(pool)
+        actives = active_pool.get(c, [])
+        act_de = {skill_de.get(str(sid)): sid for sid, _ in actives}
+        act_en = {skill_en.get(str(sid)): sid for sid, _ in actives}
+        rings = {}   # the level the guide wants a skill on -> the skills, in its order
+        for level in ("20", "16"):
+            rings[level] = []
+            for s in (guide_passives.get(c) or {"skills": {}})["skills"].get(level, []):
+                sid = act_de.get(s["name"]) or act_en.get(s["nameEn"])
+                if sid is None:
+                    problems.append(f"skill for level {level} not found in the client pool: {c} {s['name']} / {s['nameEn']}")
+                else:
+                    rings[level].append(sid)
         classes[c] = {
             "weapons": [pc[c]],
             "offhand": [] if c in NO_OFFHAND else ["guarder"],
             "passives": [[sid, prob[sid]] for sid in order],
             "best": order[:2] if len(ranked) >= 2 else [],
+            "actives": [list(a) for a in actives], "rings": rings,
         }
 
     # ---- items

@@ -25,8 +25,12 @@ public sealed class GearClassDef
 {
     public string[] Weapons { get; set; } = Array.Empty<string>();
     public string[] Offhand { get; set; } = Array.Empty<string>();
+    /// <summary>The skills a new line can bring, each with its weight: passives on armour and jewellery, actives on weapons and rings.</summary>
     public List<int[]> Passives { get; set; } = new();
+    public List<int[]> Actives { get; set; } = new();
+    /// <summary>The guide's two best passives, and the skills it wants on a level (16 or 20), which is what it wants on a ring.</summary>
     public int[] Best { get; set; } = Array.Empty<int>();
+    public Dictionary<int, int[]> Rings { get; set; } = new();
 }
 
 /// <summary>What the community guide wants on a slot: the required stats (priority 1, all of them), then the wished stats in order, then the class's best passives.</summary>
@@ -54,12 +58,23 @@ public sealed class GearItem
     public GearPoolEntry[] Pool { get; set; } = Array.Empty<GearPoolEntry>();
     public int TotalWeight => Pool.Sum(p => p.Weight);
 
-    /// <summary>How often one try of Sync (one Sync Stone) brings a stat that is wanted, in percent. A part of the new lines are skills (<see cref="SkillProb"/>, of 10,000), and a stat the piece has
-    /// does not come again. Checked on 190 tries in the recordings of December 2026: 34 skills, the stats spread like the weights, never the line that was replaced.</summary>
-    public double SyncChance(IReadOnlyCollection<string> have, Func<string, bool> wanted)
+    /// <summary>The skills a class can get on this piece, as entries of the pool.</summary>
+    public GearPoolEntry[] SkillPool(GearClassDef cls) => Skills == 0 ? Array.Empty<GearPoolEntry>()
+        : (Slot is "ring" or "weapon" or "offhand" ? cls.Actives : cls.Passives).Select(s => new GearPoolEntry(GearWeights.SkillKey(s[0]), s[1], 1, 1)).ToArray();
+
+    /// <summary>How often one try of Sync (one Sync Stone) brings a line that is wanted, in percent. A part of the new lines are skills (<see cref="SkillProb"/>, of 10,000), and a stat the piece has
+    /// does not come again. Checked on 190 tries in the recordings of December 2026: 34 skills, the stats spread like the weights, never the line that was replaced. That a skill does not come
+    /// again either is assumed.</summary>
+    public double SyncChance(GearClassDef cls, IReadOnlyCollection<string> have, Func<string, bool> wanted)
     {
-        List<GearPoolEntry> open = Pool.Where(p => !have.Contains(p.Token)).ToList();
-        return open.Count == 0 ? 0 : (100 - SkillProb / 100.0) * open.Where(p => wanted(p.Token)).Sum(p => p.Weight) / open.Sum(p => p.Weight);
+        double Share(IEnumerable<GearPoolEntry> pool)
+        {
+            List<GearPoolEntry> open = pool.Where(p => !have.Contains(p.Token)).ToList();
+            return open.Count == 0 ? 0 : (double)open.Where(p => wanted(p.Token)).Sum(p => p.Weight) / open.Sum(p => p.Weight);
+        }
+
+        double skills = SkillProb / 100.0;
+        return (100 - skills) * Share(Pool) + skills * Share(SkillPool(cls));
     }
 }
 
@@ -91,28 +106,36 @@ public sealed class GearCalcData
     public bool AtCap(string token, Func<string, double?> own) => CapsOf(token) is { Length: > 0 } caps && caps.All(t => own(t) >= Caps[t]);
     private const string Attack = "WeaponFixingDamage";
 
-    /// <summary>The same data for a character: a stat that has reached its limit is worth less than attack, so it moves right behind it. Below the limit, and on slots where attack is
-    /// not wanted or comes first anyway, the order stays.</summary>
-    public GearCalcData For(Func<string, double?> own)
+    /// <summary>The skills the guide wants on a level, by their key: the level the character has and the one that is wanted. Empty while the levels are not known.</summary>
+    public IReadOnlyDictionary<string, (int Level, int Goal)> SkillLevels { get; private set; } = new Dictionary<string, (int, int)>();
+
+    /// <summary>A skill that is on its level needs no further line; one that is there already stays wanted, as the level needs it.</summary>
+    // shortcut: two rings with the same skill both count, also when one of them alone would do; add up the lines when that comes up
+    public bool SkillDone(string key) => SkillLevels.TryGetValue(key, out var s) && s.Level >= s.Goal;
+
+    /// <summary>The same data for a character: "skills on level 20" becomes the skills of its class and the best passives stand behind the stats of the armour. A stat that has reached its limit is
+    /// worth less than attack and those passives, so it moves to the end. Below the limit, and on slots where attack is not wanted or comes first anyway, the order stays.</summary>
+    public GearCalcData For(string classKey, Func<string, double?>? own = null, Func<int, int?>? skillLevel = null)
     {
-        HashSet<string> full = Caps.Keys.Append("AGI").Where(t => AtCap(t, own)).ToHashSet();
-        if (full.Count == 0)
-        {
-            return this;
-        }
+        GearClassDef cls = Classes.GetValueOrDefault(classKey) ?? new GearClassDef();
+        HashSet<string> full = own is null ? new() : Caps.Keys.Append("AGI").Where(t => AtCap(t, own)).ToHashSet();
+        string[] Skills(string[] group) => group.SelectMany(t => t.StartsWith("SkillsLevel", StringComparison.Ordinal)
+            ? cls.Rings.GetValueOrDefault(int.Parse(t["SkillsLevel".Length..])) is { } ids ? ids.Select(GearWeights.SkillKey) : Array.Empty<string>() : new[] { t }).ToArray();
 
         var data = (GearCalcData)MemberwiseClone();
+        data.SkillLevels = cls.Rings.SelectMany(r => r.Value.Select(id => (Id: id, Level: skillLevel?.Invoke(id), Goal: r.Key))).Where(s => s.Level is not null)
+            .ToDictionary(s => GearWeights.SkillKey(s.Id), s => (s.Level!.Value, s.Goal));
         data.Prios = Prios.ToDictionary(p => p.Key, p =>
         {
-            int attack = p.Value.List.FindIndex(g => g.Contains(Attack));
-            if (attack < 0)
+            List<string[]> list = p.Value.List.Select(Skills).Concat(p.Value.Passives ? cls.Best.Select(id => new[] { GearWeights.SkillKey(id) }) : Array.Empty<string[]>()).ToList();
+            int attack = list.FindIndex(g => g.Contains(Attack));
+            if (attack > 0)
             {
-                return p.Value;
+                List<string[]> before = list.Take(attack).ToList();
+                list = before.Select(g => g.Where(t => !full.Contains(t)).ToArray()).Concat(list.Skip(attack)).Concat(before.Select(g => g.Where(full.Contains).ToArray())).ToList();
             }
 
-            List<string[]> before = p.Value.List.Take(attack).ToList();
-            IEnumerable<string[]> list = before.Select(g => g.Where(t => !full.Contains(t)).ToArray()).Append(p.Value.List[attack]).Concat(before.Select(g => g.Where(full.Contains).ToArray())).Concat(p.Value.List.Skip(attack + 1));
-            return new GearPrio { Must = p.Value.Must, Passives = p.Value.Passives, List = list.Where(g => g.Length > 0).ToList() };
+            return new GearPrio { Must = Skills(p.Value.Must), List = list.Where(g => g.Length > 0).ToList() };
         });
         return data;
     }
@@ -279,6 +302,11 @@ public sealed class GearCalcData
     /// <summary>The stat's name in a language, falling back to English and the token; a main attribute that shares its name with another stat gets the suffix.</summary>
     public string StatName(string token, string language)
     {
+        if (GearWeights.IsSkill(token))
+        {
+            return Aion2SkillNames.Display(Aion2SkillNames.NameOf(int.Parse(token)));
+        }
+
         string name = Stats.TryGetValue(token, out GearStatDef? s) ? s.Names.GetValueOrDefault(language) ?? s.Names.GetValueOrDefault("en") ?? token : token;
         if (Attributes.Contains(token) && Stats.Any(kv => kv.Key != token && !Attributes.Contains(kv.Key) && kv.Value.Names.GetValueOrDefault(language) == name))
         {
@@ -353,7 +381,6 @@ public static class GearScoring
     {
         data.Items.TryGetValue(itemId, out GearItem? item);
         data.Prios.TryGetValue(slotKey, out GearPrio? prio);
-        data.Classes.TryGetValue(classKey, out GearClassDef? cls);
         Aion2ItemInfo? info = Aion2ItemCatalog.Find(itemId);
         int level = item?.Level ?? info?.ItemLevel ?? 0;
         string itemTier = ItemTier(item?.Kind ?? "other", level);
@@ -410,11 +437,8 @@ public static class GearScoring
         int stat = lines.Count;
         foreach (Aion2SkillBonus b in skills ?? Array.Empty<Aion2SkillBonus>())
         {
-            int rank = cls is null ? -1 : Array.IndexOf(cls.Best, b.SkillId);
-            bool skillLevels = prio is not null && (prio.Must.Concat(prio.List.SelectMany(g => g)).Any(t => t.StartsWith("SkillsLevel", StringComparison.Ordinal)));
-            bool inGuide = (prio is { Passives: true } && rank >= 0) || skillLevels;
-            string role = inGuide ? (rank >= 0 ? "pass" + (rank + 1) : "skill") : "";
-            lines.Add(new GearLine(GearLineKind.Skill, "", b.SkillId, b.Level, Aion2SkillNames.Display(Aion2SkillNames.NameOf(b.SkillId)), "+" + b.Level, inGuide, role, null, b.Extra));
+            string role = RoleOf(GearWeights.SkillKey(b.SkillId));
+            lines.Add(new GearLine(GearLineKind.Skill, "", b.SkillId, b.Level, Aion2SkillNames.Display(Aion2SkillNames.NameOf(b.SkillId)), "+" + b.Level, role.Length > 0, role, null, b.Extra));
         }
 
         int total = lines.Count;
@@ -447,7 +471,7 @@ public sealed class GearWeights
 
     public GearWeights(GearCalcData data, string race, string classKey)
     {
-        if (!data.Classes.TryGetValue(classKey, out GearClassDef? cls) || !data.Best.TryGetValue(race, out var byClass) || !byClass.TryGetValue(classKey, out var best))
+        if (!data.Classes.ContainsKey(classKey) || !data.Best.TryGetValue(race, out var byClass) || !byClass.TryGetValue(classKey, out var best))
         {
             return;
         }
@@ -456,8 +480,7 @@ public sealed class GearWeights
         {
             GearPrio prio = data.Prios[slot];
             var wishes = new List<(string Key, int Points)>();
-            IEnumerable<string[]> order = prio.List.Prepend(prio.Must);
-            foreach ((string[] group, int place) in (prio.Passives ? order.Concat(cls.Best.Select(skill => new[] { SkillKey(skill) })) : order).Select((g, i) => (g, i)))
+            foreach ((string[] group, int place) in prio.List.Prepend(prio.Must).Select((g, i) => (g, i)))
             {
                 foreach (string key in group.Where(k => wishes.All(w => w.Key != k)))
                 {
@@ -486,19 +509,11 @@ public sealed class GearWeights
 
     public static string SkillKey(int skillId) => skillId.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    public static bool IsSkillLevels(string key) => key.StartsWith("SkillsLevel", StringComparison.Ordinal);
+    public static bool IsSkill(string key) => key.Length > 0 && char.IsDigit(key[0]);
 
     private double PlaceOf(string slot, string key) => _slots.GetValueOrDefault(slot)?.FirstOrDefault(w => w.Key == key).Points ?? 0;
 
-    public double Of(string slot, string key)
-    {
-        if (key.Length > 0 && char.IsDigit(key[0]) && _slots.GetValueOrDefault(slot)?.FirstOrDefault(w => IsSkillLevels(w.Key)).Key is { } levels)
-        {
-            key = levels; // the guide wants skill levels on a ring and does not say which: every skill line there counts as its first wish
-        }
-
-        return (PlaceOf(slot, key) + _overall.GetValueOrDefault(key)) / 2;
-    }
+    public double Of(string slot, string key) => (PlaceOf(slot, key) + _overall.GetValueOrDefault(key)) / 2;
 
     /// <summary>What a rolled line is worth: its importance, half of it for the line itself, the other half by the quality of the roll.</summary>
     public double Of(string slot, GearLine line) => Of(slot, KeyOf(line)) * (line.Quality is { } quality ? 0.5 + quality / 200 : 1);
@@ -558,8 +573,10 @@ public sealed class GearPlanPiece
     public double Now { get; internal set; }
     public double Then { get; internal set; }
     internal double[] Worths { get; init; } = Array.Empty<double>();
-    /// <summary>The stat of every line, empty for a skill and for the extra line (its stat can come among the rolled ones as well).</summary>
+    /// <summary>The key of every line, empty for the extra line (its stat can come among the rolled ones as well).</summary>
     internal string[] Stats { get; init; } = Array.Empty<string>();
+    /// <summary>The keys of the lines the guide wants on it.</summary>
+    internal IReadOnlySet<string> Wanted { get; init; } = new HashSet<string>();
     internal double Goal { get; init; }
 
     internal double Reached(double[] worths) => Math.Min(100, worths.OrderByDescending(w => w).Take(Item.Lines).Sum() / Goal * 100);
@@ -578,12 +595,13 @@ public sealed record GearPlanStep(GearPlanPiece Piece, GearLine Line, GearPoolEn
 /// <summary>What to change first: every worn piece against the guide's goal, and the changes of single lines in the order of what they gain.</summary>
 public sealed class GearPlan
 {
-    /// <summary>A new line counts as rolled in the middle of its range.</summary>
-    private const double MiddlingRoll = 0.75;
+    /// <summary>A new line counts as rolled in the middle of its range; a skill always comes with one level.</summary>
+    private static double Expected(string key) => GearWeights.IsSkill(key) ? 1 : 0.75;
 
     /// <summary>A change that gains less of a piece's goal than this (percent) is not worth its material.</summary>
     public const double LeastGain = 5;
 
+    public required GearCalcData Data { get; init; }
     public required GearWeights Weights { get; init; }
     public required IReadOnlyList<GearPlanPiece> Pieces { get; init; }
     public required IReadOnlyList<GearPlanStep> Steps { get; init; }
@@ -596,6 +614,7 @@ public sealed class GearPlan
     public static GearPlan Make(GearCalcData data, string race, string classKey, IEnumerable<(string Slot, int Index, int ItemId, GearRating? Rating)> worn, GearReserve? reserve = null)
     {
         var weights = new GearWeights(data, race, classKey);
+        GearClassDef cls = data.Classes.GetValueOrDefault(classKey) ?? new GearClassDef();
         var pieces = new List<GearPlanPiece>();
         var open = new List<(GearPlanPiece Piece, List<int> Lines, Queue<(double Worth, GearPoolEntry Entry)> Missing)>();
         foreach ((string slot, int index, int itemId, GearRating? rating) in worn)
@@ -605,14 +624,15 @@ public sealed class GearPlan
                 continue;
             }
 
-            IReadOnlyList<(string Key, double Worth)> goals = weights.Goals(slot);
+            HashSet<string> have = rating.Lines.Select(GearWeights.KeyOf).ToHashSet();
+            List<(string Key, double Worth)> goals = weights.Goals(slot).Where(g => have.Contains(g.Key) || !data.SkillDone(g.Key)).ToList();
             double goal = goals.Take(item.Lines).Sum(g => g.Worth);
             if (goal <= 0)
             {
                 continue;
             }
 
-            var piece = new GearPlanPiece { Slot = slot, Index = index, ItemId = itemId, Item = item, Rating = rating, Goal = goal, Worths = rating.Lines.Select(l => weights.Of(slot, l)).ToArray(), Stats = rating.Lines.Select(l => l.Wisdom ? "" : l.Token).ToArray() };
+            var piece = new GearPlanPiece { Slot = slot, Index = index, ItemId = itemId, Item = item, Rating = rating, Goal = goal, Wanted = goals.Select(g => g.Key).ToHashSet(), Worths = rating.Lines.Select(l => weights.Of(slot, l)).ToArray(), Stats = rating.Lines.Select(l => l.Wisdom ? "" : GearWeights.KeyOf(l)).ToArray() };
             piece.Now = piece.Then = piece.Reached(piece.Worths);
             pieces.Add(piece);
             if (item.Level < data.FromLevel)
@@ -620,9 +640,9 @@ public sealed class GearPlan
                 continue;
             }
 
-            HashSet<string> have = rating.Lines.Select(GearWeights.KeyOf).ToHashSet();
+            GearPoolEntry[] pool = item.Pool.Concat(item.SkillPool(cls)).ToArray();
             open.Add((piece, Enumerable.Range(0, rating.Total).Where(i => !rating.Lines[i].Wisdom).OrderBy(i => piece.Worths[i]).ToList(),
-                new(goals.Where(g => !have.Contains(g.Key)).Select(g => (g.Worth, Entry: item.Pool.FirstOrDefault(p => p.Token == g.Key))).Where(g => g.Entry.Token is not null))));
+                new(goals.Where(g => !have.Contains(g.Key)).Select(g => (g.Worth, Entry: pool.FirstOrDefault(p => p.Token == g.Key))).Where(g => g.Entry.Token is not null))));
         }
 
         // always the change that gains most: on a piece the least worth line that can go, against the most important one that is missing and that the piece can get
@@ -639,7 +659,7 @@ public sealed class GearPlan
                 }
 
                 double[] worths = piece.Worths.ToArray();
-                worths[lines[line]] = missing.Peek().Worth * MiddlingRoll;
+                worths[lines[line]] = missing.Peek().Worth * Expected(missing.Peek().Entry.Token);
                 double gain = Math.Round(piece.Reached(worths) - piece.Then, 6);
                 if (gain > LeastGain && gain > next.Gain) // two that gain the same stay in the order of the slots
                 {
@@ -657,14 +677,14 @@ public sealed class GearPlan
             GearLine old = best.Rating.Lines[next.Line];
             reserve?.Take(old);
             double from = best.Then, was = best.Worths[next.Line];
-            double chance = best.Item.SyncChance(best.Stats, stat => stat == target.Token), any = best.Item.SyncChance(best.Stats, stat => weights.Of(best.Slot, stat) * MiddlingRoll > was);
+            double chance = best.Item.SyncChance(cls, best.Stats, key => key == target.Token), any = best.Item.SyncChance(cls, best.Stats, key => best.Wanted.Contains(key) && weights.Of(best.Slot, key) * Expected(key) > was);
             best.Stats[next.Line] = target.Token;
-            best.Worths[next.Line] = worth * MiddlingRoll;
+            best.Worths[next.Line] = worth * Expected(target.Token);
             best.Then = best.Reached(best.Worths);
             steps.Add(new GearPlanStep(best, old, target, worth, chance, any, from, best.Then));
         }
 
-        return new GearPlan { Weights = weights, Pieces = pieces, Steps = steps };
+        return new GearPlan { Data = data, Weights = weights, Pieces = pieces, Steps = steps };
     }
 
     /// <summary>What belongs on a piece, one line for every place it has: the wanted lines it keeps, what the plan brings, and the guide's next wishes while a place is left. A piece that has all of it is finished.</summary>
@@ -673,8 +693,7 @@ public sealed class GearPlan
         List<GearPlanStep> steps = Steps.Where(s => s.Piece.Index == index).ToList();
         List<GearLine> keeps = lines.Where(l => l.InGuide && steps.All(s => s.Line != l)).ToList();
         List<string> keys = keeps.Select(GearWeights.KeyOf).Concat(steps.Select(s => s.Target.Token)).ToList();
-        int skills = keeps.Count(l => l.Kind == GearLineKind.Skill); // the guide wants skill levels on a ring and does not say which: every skill line fulfils one of these wishes
-        IEnumerable<string> next = Weights.InOrder(slot).Where(k => !keys.Contains(k) && !(GearWeights.IsSkillLevels(k) && skills-- > 0));
+        IEnumerable<string> next = Weights.InOrder(slot).Where(k => !keys.Contains(k) && !Data.SkillDone(k));
         return keys.Concat(next.Take(places + keeps.Count(l => l.Wisdom) - keys.Count)).ToList(); // a wanted extra line has a place of its own
     }
 
