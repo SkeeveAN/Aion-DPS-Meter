@@ -144,6 +144,12 @@ public static class NetworkLogUpload
 
         try
         {
+            (int errors, _) = await SendErrorsAsync(CrashLog.Path, Aion2.Capture.DebugRecording.FolderPath, Aion2.Capture.DebugRecording.FilesOfThisRun().Select(CharacterOf).LastOrDefault() ?? "unknown", UploadClient.SendNetworkLogPartAsync, guild, serverId, gameServer);
+            if (errors > 0)
+            {
+                AionDPS.Ui.AutoUploadLog.Write("network log: the program's error messages of the last days sent");
+            }
+
             return await SendFilesAsync(Aion2.Capture.DebugRecording.FolderPath, Aion2.Capture.DebugRecording.FlushForUpload(), UploadClient.SendNetworkLogPartAsync, guild, serverId, gameServer, wait, cancel);
         }
         finally
@@ -151,6 +157,84 @@ public static class NetworkLogUpload
             Busy.Release();
         }
     }
+
+    private const string ErrorsSentFile = "network-log-errors.txt";
+    private const int ErrorDays = 7;
+    private static readonly Regex UserFolder = new(@"(?<=[\\/]Users[\\/])[^\\/\r\n]+", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    /// <summary>The error messages of the last days out of crash.log, without the name of the Windows user in the paths; empty when there are none.</summary>
+    internal static string ErrorsOf(string crashFile, DateTime now)
+    {
+        try
+        {
+            if (!File.Exists(crashFile))
+            {
+                return "";
+            }
+
+            var kept = Regex.Split(File.ReadAllText(crashFile), @"(?m)^(?==== \d{4}-)")
+                .Where(e => e.Length > 23 && DateTime.TryParseExact(e.Substring(4, 19), "yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime at)
+                    && now - at < TimeSpan.FromDays(ErrorDays));
+            return UserFolder.Replace(string.Concat(kept), "user");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return "";
+        }
+    }
+
+    private static string HashOf(string text) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text)));
+
+    /// <summary>Whether crash.log holds messages that were not sent yet.</summary>
+    internal static bool HasNewErrors(string crashFile, string folder)
+    {
+        try
+        {
+            string text = ErrorsOf(crashFile, DateTime.Now), sent = Path.Combine(folder, ErrorsSentFile);
+            return text.Length > 0 && !(File.Exists(sent) && File.ReadAllText(sent) == HashOf(text));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Sends the program's own error messages beside the recording, as a small upload named crash.log, when something new is in them. Never throws.</summary>
+    internal static async Task<(int Sent, string? Error)> SendErrorsAsync(string crashFile, string folder, string character, Func<NetworkLogPartRequest, Task<UploadResult>> send, string guild, int serverId, string? gameServer)
+    {
+        try
+        {
+            if (!HasNewErrors(crashFile, folder))
+            {
+                return (0, null);
+            }
+
+            string text = ErrorsOf(crashFile, DateTime.Now);
+            byte[] raw = System.Text.Encoding.UTF8.GetBytes(text);
+            using var memory = new MemoryStream();
+            using (var zip = new GZipStream(memory, CompressionLevel.Fastest, leaveOpen: true))
+            {
+                zip.Write(raw);
+            }
+
+            UploadResult result = await send(new NetworkLogPartRequest(Update.AppVersion.Text, character, guild, serverId, gameServer, "crash.log", Guid.NewGuid().ToString("N"), 0, raw.Length, Convert.ToBase64String(memory.ToArray()), Array.Empty<string>()));
+            if (!result.Success)
+            {
+                return (0, result.Error);
+            }
+
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, ErrorsSentFile), HashOf(text));
+            return (1, null);
+        }
+        catch (Exception ex)
+        {
+            return (0, ex.Message);
+        }
+    }
+
+    /// <summary>The character a recording is named after, "unknown" before the game named one.</summary>
+    private static string CharacterOf(string file) => NameInFile.Match(Path.GetFileName(file)) is { Success: true } m ? m.Groups["n"].Value : "unknown";
 
     /// <param name="own">The files of this run; the others on the list are what earlier runs left.</param>
     internal static async Task<(int Sent, string? Error)> SendFilesAsync(string folder, IReadOnlyList<string> own, Func<NetworkLogPartRequest, Task<UploadResult>> send,
@@ -275,7 +359,7 @@ public static class NetworkLogUpload
         }
 
         string name = Path.GetFileName(file);
-        string character = NameInFile.Match(name) is { Success: true } m ? m.Groups["n"].Value : "unknown";
+        string character = CharacterOf(name);
         string[] marks;
         lock (Marks)
         {

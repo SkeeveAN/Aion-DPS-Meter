@@ -47,7 +47,20 @@ public static class SelfCheckNetworkLog
             // a recording that is not on the list (the Debug switch alone) is never sent
             File.WriteAllText(Path.Combine(folder, "aion2-2026-12-26_12-00-00-Aahz.jsonl"), "private\n");
             bool own = Go() is { Sent: 0, Error: null };
-            bool ok = left && first && failed && rest && same && own;
+            // the program's error messages: only the last days, without the Windows user's name, once until something new is in them
+            string crash = Path.Combine(folder, "crash.log");
+            File.WriteAllText(crash, $"=== {DateTime.Now.AddDays(-30):yyyy-MM-dd HH:mm:ss}  Aion DPS 1.0  old\r\nlong ago\r\n\r\n=== {DateTime.Now:yyyy-MM-dd HH:mm:ss}  Aion DPS 2.0  new\r\n   at X in C:\\Users\\Erika Muster\\AppData\\x.cs\r\n\r\n");
+            (int Sent, string? Error) Errors() => Task.Run(() => NetworkLogUpload.SendErrorsAsync(crash, folder, "Aahz", Send, "Akatsuki", 1304, null)).GetAwaiter().GetResult();
+            online = false;
+            bool errorsKept = Errors() is { Sent: 0, Error: not null } && NetworkLogUpload.HasNewErrors(crash, folder);
+            online = true;
+            bool errorsOnce = Errors() is { Sent: 1 } && Errors() is { Sent: 0, Error: null };
+            string errors = new StreamReader(new GZipStream(new MemoryStream(Convert.FromBase64String(got[^1].Data)), CompressionMode.Decompress), Encoding.UTF8).ReadToEnd();
+            File.AppendAllText(crash, $"=== {DateTime.Now:yyyy-MM-dd HH:mm:ss}  Aion DPS 2.0  another\r\n\r\n");
+            bool errorsOk = errorsKept && errorsOnce && got[^1].FileName == "crash.log" && errors.Contains("new", StringComparison.Ordinal) && errors.Contains(@"Users\user\AppData", StringComparison.Ordinal)
+                && !errors.Contains("Erika", StringComparison.Ordinal) && !errors.Contains("long ago", StringComparison.Ordinal) && Errors() is { Sent: 1 };
+            Console.WriteLine($"  -> the error messages go along once, only the last days and without the user's name: {errorsOk}");
+            bool ok = left && first && failed && rest && same && own && errorsOk;
             Console.WriteLine($"  -> the rest of an ended run is found={left}, sent={first}, kept while offline={failed}, finished={rest}, one upload without gap or repeat={same}, other recordings stay={own}: {(ok ? "OK" : "FAILED")}");
             return ok;
         }

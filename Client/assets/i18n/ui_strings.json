@@ -22948,16 +22948,16 @@
     "zh-TW": "遊戲啟動時會顯示約 30 秒始終置頂的啟動畫面。開啟後它會移到其他視窗之後且不搶占焦點，畫面本身繼續播放。預設為關閉。"
   },
   "Settings.NetworkLog.Hint": {
-    "en": "The program records the complete network traffic with the game on your PC (also when Debug is off) and sends it to aiondps.com when you press the hotkey, once an hour, when the program ends and when Windows shuts down. Off by default.",
-    "de": "Das Programm zeichnet den kompletten Netzwerkverkehr mit dem Spiel auf deinem PC auf (auch wenn Debug aus ist) und schickt ihn per Tastenkürzel, einmal pro Stunde, beim Beenden des Programms und beim Herunterfahren von Windows an aiondps.com. Standardmäßig aus.",
-    "fr": "Le programme enregistre tout le trafic réseau avec le jeu sur votre PC (même si Debug est désactivé) et l'envoie à aiondps.com avec le raccourci, une fois par heure, à la fermeture du programme et à l'arrêt de Windows. Désactivé par défaut.",
-    "es": "El programa registra todo el tráfico de red con el juego en tu PC (también con Debug desactivado) y lo envía a aiondps.com al pulsar el atajo, una vez por hora, al cerrar el programa y al apagar Windows. Desactivado por defecto.",
-    "ru": "Программа записывает весь сетевой трафик с игрой на вашем ПК (даже при выключенном Debug) и отправляет его на aiondps.com по горячей клавише, раз в час, при закрытии программы и при выключении Windows. По умолчанию выключено.",
-    "zh": "程序会记录您电脑上与游戏之间的全部网络流量（即使调试已关闭），并在按下快捷键、每小时一次、程序结束和 Windows 关机时发送到 aiondps.com。默认关闭。",
-    "zh-TW": "程式會記錄您電腦上與遊戲之間的全部網路流量（即使偵錯已關閉），並在按下快速鍵、每小時一次、程式結束和 Windows 關機時傳送到 aiondps.com。預設為關閉。",
-    "pt": "O programa grava todo o tráfego de rede com o jogo no seu PC (mesmo com o Debug desligado) e envia-o para aiondps.com ao premir o atalho, uma vez por hora, ao fechar o programa e ao desligar o Windows. Desativado por padrão.",
-    "ja": "プログラムは、このPCでのゲームとのネットワーク通信をすべて記録し（デバッグがオフでも）、ホットキーを押したとき、1時間ごと、プログラム終了時、Windows のシャットダウン時に aiondps.com へ送信します。初期設定はオフです。",
-    "ko": "프로그램은 이 PC에서 게임과 주고받는 전체 네트워크 트래픽을 기록하고(디버그가 꺼져 있어도), 단축키를 누를 때, 한 시간마다, 프로그램 종료 시, Windows 종료 시 aiondps.com으로 보냅니다. 기본값은 꺼짐입니다."
+    "en": "The program records the complete network traffic with the game on your PC (also when Debug is off) and sends it to aiondps.com when you press the hotkey, once an hour, when the program ends and when Windows shuts down. Off by default. The program's own error messages of the last 7 days go along.",
+    "de": "Das Programm zeichnet den kompletten Netzwerkverkehr mit dem Spiel auf deinem PC auf (auch wenn Debug aus ist) und schickt ihn per Tastenkürzel, einmal pro Stunde, beim Beenden des Programms und beim Herunterfahren von Windows an aiondps.com. Standardmäßig aus. Die Fehlermeldungen des Programms der letzten 7 Tage gehen mit.",
+    "fr": "Le programme enregistre tout le trafic réseau avec le jeu sur votre PC (même si Debug est désactivé) et l'envoie à aiondps.com avec le raccourci, une fois par heure, à la fermeture du programme et à l'arrêt de Windows. Désactivé par défaut. Les messages d'erreur du programme des 7 derniers jours sont joints.",
+    "es": "El programa registra todo el tráfico de red con el juego en tu PC (también con Debug desactivado) y lo envía a aiondps.com al pulsar el atajo, una vez por hora, al cerrar el programa y al apagar Windows. Desactivado por defecto. También se envían los mensajes de error del programa de los últimos 7 días.",
+    "ru": "Программа записывает весь сетевой трафик с игрой на вашем ПК (даже при выключенном Debug) и отправляет его на aiondps.com по горячей клавише, раз в час, при закрытии программы и при выключении Windows. По умолчанию выключено. Вместе с ним отправляются сообщения об ошибках программы за последние 7 дней.",
+    "zh": "程序会记录您电脑上与游戏之间的全部网络流量（即使调试已关闭），并在按下快捷键、每小时一次、程序结束和 Windows 关机时发送到 aiondps.com。默认关闭。程序最近 7 天的错误信息也会一并发送。",
+    "zh-TW": "程式會記錄您電腦上與遊戲之間的全部網路流量（即使偵錯已關閉），並在按下快速鍵、每小時一次、程式結束和 Windows 關機時傳送到 aiondps.com。預設為關閉。程式最近 7 天的錯誤訊息也會一併傳送。",
+    "pt": "O programa grava todo o tráfego de rede com o jogo no seu PC (mesmo com o Debug desligado) e envia-o para aiondps.com ao premir o atalho, uma vez por hora, ao fechar o programa e ao desligar o Windows. Desativado por padrão. As mensagens de erro do programa dos últimos 7 dias também são enviadas.",
+    "ja": "プログラムは、このPCでのゲームとのネットワーク通信をすべて記録し（デバッグがオフでも）、ホットキーを押したとき、1時間ごと、プログラム終了時、Windows のシャットダウン時に aiondps.com へ送信します。初期設定はオフです。プログラムの直近7日間のエラーメッセージも一緒に送信されます。",
+    "ko": "프로그램은 이 PC에서 게임과 주고받는 전체 네트워크 트래픽을 기록하고(디버그가 꺼져 있어도), 단축키를 누를 때, 한 시간마다, 프로그램 종료 시, Windows 종료 시 aiondps.com으로 보냅니다. 기본값은 꺼짐입니다. 프로그램의 최근 7일간 오류 메시지도 함께 보냅니다."
   },
   "Checklist.Event.0": {
     "en": "Hunt 10 monsters in Abyss",

@@ -898,7 +898,7 @@ internal sealed class UploadCoordinator
             {
                 await SendNetworkLogAsync("hourly");
             }
-            else if (minutes == 1 && Upload.NetworkLogUpload.HasLeftovers(folder, own))
+            else if (minutes == 1 && (Upload.NetworkLogUpload.HasLeftovers(folder, own) || Upload.NetworkLogUpload.HasNewErrors(CrashLog.Path, folder)))
             {
                 await SendNetworkLogAsync("rest of an earlier run"); // the program was ended by an update, or it crashed
             }
