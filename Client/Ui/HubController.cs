@@ -1389,7 +1389,7 @@ internal sealed class HubController
         }
 
         Aion2.Capture.DebugRecording.Enabled = settings.RecordsNetworkTraffic;
-        Aion2.Capture.LoginCapture.Enabled = settings.ShareLoginWithLegion;
+        Aion2.Capture.LoginCapture.Enabled = settings.SharesLogin;
         ThemeManager.Apply(Application.Current, settings); // repaints every open window
         OnLanguageChangedForHub(afterSave: true); // the shell of the new interface paints itself once: built again when the look changed
         foreach (PlayerRow row in _h._rows)

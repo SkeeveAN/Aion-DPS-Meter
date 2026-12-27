@@ -26,7 +26,7 @@ public static class ClientHotkeysPage
         };
         var list = new StackPanel();
         MeterSettings now = MeterSettings.Load();
-        if (now.LoginShareEligible || now.ShareNetworkLog)
+        if (LegionShare.IsMember(now))
         {
             // only members of the legion that has the network-log switch see this row
             rows = rows.Append((loc["Settings.Hotkey.NetworkLog"], s => s.HotkeyNetworkLog, (s, v) => s.HotkeyNetworkLog = v)).ToArray();

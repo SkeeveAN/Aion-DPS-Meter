@@ -48,10 +48,13 @@ public static class SelfCheckMenu
         bool placing = !d.Update(t + Ms(1000), true, true, false, true);
         Console.WriteLine($"  -> not with another window in front ({away}), not while overlays are being placed ({placing})");
 
-        // the legion's network log: a member whose legion only an earlier login named is still a member; one who is seen in another legion is none
-        bool member = UploadCoordinator.IsShareLegion(null, null, "Akatsuki") && UploadCoordinator.IsShareLegion("", "akatsuki ", null)
-            && !UploadCoordinator.IsShareLegion("Legends", null, "Akatsuki") && !UploadCoordinator.IsShareLegion(null, null, null);
-        Console.WriteLine($"  -> the legion of the network log is known after a late start: {member}; the overlays leave Alt alone until switched on: {!new MeterSettings().OverlaysReactToAlt}");
+        // the legion's switches: for a player with a character in the legion, whichever one is played; not for a namesake legion elsewhere, and not after leaving it
+        AionDPS.Aion2.TicketCharacter Own(string name, int server, string? legion) => new(name, server, t, new Dictionary<int, AionDPS.Aion2.TicketValue>(), Legion: legion);
+        var one = new[] { Own("A", 1304, "Akatsuki"), Own("B", 1304, null) };
+        bool member = LegionShare.HasMember(one) && LegionShare.HasMember(one, ("B", 1304, null)) && LegionShare.HasMember(one, ("A", 1304, null))
+            && LegionShare.HasMember(Array.Empty<AionDPS.Aion2.TicketCharacter>(), ("C", 1304, "akatsuki"))
+            && !LegionShare.HasMember(one, ("A", 1304, "Legends")) && !LegionShare.HasMember(new[] { Own("A", 2321, "Akatsuki"), Own("B", 1304, "Legends") });
+        Console.WriteLine($"  -> the legion's switches are for its members only: {member}; the overlays leave Alt alone until switched on: {!new MeterSettings().OverlaysReactToAlt}");
 
         // the control mode, learnt while dealing damage
         var learner = new ControlModeLearner();

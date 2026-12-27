@@ -151,7 +151,7 @@ internal sealed class OverlayService
             [HotkeyAction.UploadBoss] = HotkeyBinding.Parse(settings.HotkeyUploadBoss),
             [HotkeyAction.CopyDamageRanking] = HotkeyBinding.Parse(settings.HotkeyCopyDamage),
             // only while the legion switch is on: a key of its own that nobody else needs is never taken from the other programs
-            [HotkeyAction.UploadNetworkLog] = settings.ShareNetworkLog ? HotkeyBinding.Parse(settings.HotkeyNetworkLog) : default,
+            [HotkeyAction.UploadNetworkLog] = settings.ShareNetworkLog && LegionShare.IsMember(settings) ? HotkeyBinding.Parse(settings.HotkeyNetworkLog) : default,
         });
         if (failed.Count > 0)
         {

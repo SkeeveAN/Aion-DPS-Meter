@@ -58,9 +58,9 @@ internal sealed class UploadCoordinator
 
     internal bool _profileUploadHintShown;
 
-    internal const string LoginShareLegion = "Akatsuki";
+    internal const string LoginShareLegion = LegionShare.Legion;
 
-    internal const int LoginShareServerId = 1304; // Europe - Kaisinel (Elyos)
+    internal const int LoginShareServerId = LegionShare.ServerId; // Europe - Kaisinel (Elyos)
 
 
 
@@ -751,18 +751,13 @@ internal sealed class UploadCoordinator
         _profileUploadTimer.Start();
     }
 
+    /// <summary>Whether the player has a character in the legion (see <see cref="LegionShare"/>), with what the running game says about the one that is played.</summary>
     internal bool IsLoginShareEligible() =>
         _h._source?.Entities is Aion2.Aion2EntityDirectory { LocalCharacter: { } own } directory
-        && own.ServerId == LoginShareServerId
-        && IsShareLegion(directory.GuildOf(own.CombatId, own.Name), directory.AccountLegionOf(own.Name),
-            Aion2.Aion2Tickets.Snapshot().FirstOrDefault(c => c.Name == own.Name && c.ServerId == own.ServerId)?.Legion);
+        && LegionShare.HasMember(Aion2.Aion2Tickets.Snapshot(), (own.Name, own.ServerId,
+            directory.GuildOf(own.CombatId, own.Name) is { Length: > 0 } guild ? guild : directory.AccountLegionOf(own.Name)));
 
-    /// <summary>Whether the first legion that is known is that legion: what the game says now, else the login's character list, else what an earlier login said (a client started
-    /// after the login has seen neither of the first two; the member was taken for a stranger then and nothing was sent).</summary>
-    internal static bool IsShareLegion(params string?[] known) =>
-        string.Equals(known.FirstOrDefault(l => !string.IsNullOrWhiteSpace(l))?.Trim(), LoginShareLegion, StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>Remembers in the settings whether the logged-in character is in that legion (decides whether the settings show the switch).</summary>
+    /// <summary>Remembers in the settings whether the player is in that legion (decides whether the settings show the switches); a change starts or stops what hangs on it.</summary>
     internal void UpdateLoginShareEligibility()
     {
         if (_h._source?.Entities is not Aion2.Aion2EntityDirectory { LocalCharacter: not null })
@@ -776,13 +771,16 @@ internal sealed class UploadCoordinator
         {
             settings.LoginShareEligible = eligible;
             settings.Save();
+            Aion2.Capture.DebugRecording.Enabled = !AppCore.Headless && settings.RecordsNetworkTraffic;
+            Aion2.Capture.LoginCapture.Enabled = settings.SharesLogin;
+            _h.Overlays.ApplyHotkeys(settings);
         }
     }
 
     /// <summary>Its own timer: the profile upload waits for a quiet moment, which an active player never gives it (stat frames keep coming).</summary>
     internal void StartLoginDumpTimer()
     {
-        if (_loginDumpTimer is not null || !Aion2.Capture.LoginCapture.Available)
+        if (_loginDumpTimer is not null)
         {
             return;
         }
@@ -802,7 +800,7 @@ internal sealed class UploadCoordinator
         _loginDumpBusy = true;
         try
         {
-            if (!MeterSettings.Load().ShareLoginWithLegion)
+            if (!MeterSettings.Load().SharesLogin)
             {
                 return;
             }
@@ -838,18 +836,29 @@ internal sealed class UploadCoordinator
 
     /// <summary>True while the legion's network log may be sent: the switch is on, uploads are agreed to, and the character is (or was last seen) in that legion on that server.</summary>
     internal bool NetworkLogMaySend(MeterSettings settings) =>
-        settings.ShareNetworkLog && PrivacyConsent.IsAccepted(settings) && !AppCore.Headless && (IsLoginShareEligible() || settings.LoginShareEligible);
+        !AppCore.Headless && settings.SharesNetworkLog;
 
     /// <summary>The hotkey of the network log: notes the time of the press (it goes with the upload, so the file can be searched around it) and sends what is new. Silent.</summary>
     internal async Task UploadNetworkLogAsync()
     {
-        if (!NetworkLogMaySend(MeterSettings.Load()))
+        MeterSettings settings = MeterSettings.Load();
+        if (!NetworkLogMaySend(settings))
         {
+            NoteNetworkLogBlocked(settings);
             return;
         }
 
         Upload.NetworkLogUpload.Mark();
         await SendNetworkLogAsync("hotkey");
+    }
+
+    /// <summary>The switch is on and still nothing may go: the upload log says why.</summary>
+    private static void NoteNetworkLogBlocked(MeterSettings settings)
+    {
+        if (settings.ShareNetworkLog)
+        {
+            AutoUploadLog.Write(PrivacyConsent.IsAccepted(settings) ? "network log: not sent - no own character is known to be in the legion" : "network log: not sent - the privacy policy is not accepted");
+        }
     }
 
     private async Task SendNetworkLogAsync(string why)
@@ -874,9 +883,9 @@ internal sealed class UploadCoordinator
             {
                 await SendNetworkLogAsync("hourly");
             }
-            else if (settings.ShareNetworkLog)
+            else
             {
-                AutoUploadLog.Write(PrivacyConsent.IsAccepted(settings) ? "network log: not sent - the character is not known to be in the legion" : "network log: not sent - the privacy policy is not accepted");
+                NoteNetworkLogBlocked(settings);
             }
         };
         _networkLogTimer.Start();

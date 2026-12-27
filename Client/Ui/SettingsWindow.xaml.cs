@@ -65,10 +65,12 @@ public partial class SettingsWindow : Window
         {
             uploadSwitch.Checked += OnUploadSwitchChecked;
         }
-        // Only members of Akatsuki on Kaisinel see this switch (a member who switched it on and then left the legion keeps seeing it, to be able to switch it off).
-        LoginShareCard.Visibility = settings.LoginShareEligible || settings.ShareLoginWithLegion || settings.ShareNetworkLog ? Visibility.Visible : Visibility.Collapsed;
+        // Only members of Akatsuki on Kaisinel see these switches; for anybody else they do nothing, also when they were on before.
+        LoginShareCard.Visibility = LegionShare.IsMember(settings) ? Visibility.Visible : Visibility.Collapsed;
         ShareLoginBox.IsChecked = settings.ShareLoginWithLegion;
         ShareNetworkLogBox.IsChecked = settings.ShareNetworkLog;
+        ShareLoginBox.Checked += OnUploadSwitchChecked;
+        ShareNetworkLogBox.Checked += OnUploadSwitchChecked;
         SetHotkeyBox(HotkeyPauseBox, HotkeyBinding.Parse(settings.HotkeyPause).ToString());
         SetHotkeyBox(HotkeyCopyDamageBox, HotkeyBinding.Parse(settings.HotkeyCopyDamage).ToString());
         SetHotkeyBox(HotkeyClearBox, HotkeyBinding.Parse(settings.HotkeyClear).ToString());

@@ -133,7 +133,14 @@ public sealed class MeterSettings
     public string HotkeyNetworkLog { get; set; } = "F11";
 
     /// <summary>The traffic is written to a file: the Debug switch, or the legion's network log (which only counts while uploads are agreed to).</summary>
-    public bool RecordsNetworkTraffic => DebugRecording || (ShareNetworkLog && PrivacyConsent.IsAccepted(this));
+    public bool RecordsNetworkTraffic => DebugRecording || SharesNetworkLog;
+
+    /// <summary>The legion's switches as they count: on, the privacy policy accepted, and the player is in the legion.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool SharesNetworkLog => ShareNetworkLog && PrivacyConsent.IsAccepted(this) && LegionShare.IsMember(this);
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool SharesLogin => ShareLoginWithLegion && PrivacyConsent.IsAccepted(this) && LegionShare.IsMember(this);
 
     /// <summary>False until the first-start wizard (WizardWindow) has been through: a fresh install, or a
     /// settings file that was lost or broken. A settings file from before the wizard existed does not have
