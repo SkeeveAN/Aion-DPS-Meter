@@ -1548,5 +1548,9 @@
   "the gear calculator shows a skill line changed by consonance right away": {
     "en": "",
     "de": ""
+  },
+  "Upload: fights with a Brawler who opened the ranking window are taken again; the server knew class numbers only up to 9": {
+    "en": "Fights uploaded by Brawlers are accepted again",
+    "de": "Von Brawlern hochgeladene Kämpfe werden wieder angenommen"
   }
 }

@@ -1,5 +1,19 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-27",
+  "items": [
+   {
+    "text": "Upload: fights with a Brawler who opened the ranking window are taken again; the server knew class numbers only up to 9",
+    "areas": [
+     "Client",
+     "Backend"
+    ],
+    "date": "2026-12-27"
+   }
+  ]
+ },
+ {
   "version": "2.14.8",
   "date": "2026-12-25",
   "items": [
