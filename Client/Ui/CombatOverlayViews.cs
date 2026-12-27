@@ -398,6 +398,25 @@ public sealed class HpBarView : Border
 /// </summary>
 public sealed class OwnBarsView : Grid
 {
+    /// <summary>The ids of the bars, in the order they have until the player changes it.</summary>
+    public static readonly string[] Ids = { "hp", "mp", "stamina" };
+
+    /// <summary>The order the player chose; an unknown or double entry is left out, a missing bar comes last.</summary>
+    public static List<string> OrderOf(MeterSettings settings) => (settings.OwnBarsOrder ?? new()).Where(Ids.Contains).Concat(Ids).Distinct().ToList();
+
+    /// <summary>Moves a bar one place up (-1) or down (+1).</summary>
+    public static void Move(MeterSettings settings, string id, int by)
+    {
+        List<string> order = OrderOf(settings);
+        int from = order.IndexOf(id), to = from + by;
+        if (from >= 0 && to >= 0 && to < order.Count)
+        {
+            (order[from], order[to]) = (order[to], order[from]);
+        }
+
+        settings.OwnBarsOrder = order;
+    }
+
     private const double Gap = 3, Rim = 5;
     private static readonly Brush MpBlue = OverlayPictures.Brush(0x2F, 0x7F, 0xD8), StaminaYellow = OverlayPictures.Brush(0xC9, 0x9A, 0x2E);
 
@@ -435,20 +454,20 @@ public sealed class OwnBarsView : Grid
             new() { Child = child, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = side, VerticalAlignment = VerticalAlignment.Center };
     }
 
+    private readonly StackPanel _rows = new();
     private readonly Bar _hp = new(OverlayPictures.HpRed), _mp = new(MpBlue), _stamina = new(StaminaYellow);
 
     public OwnBarsView()
     {
-        var rows = new StackPanel();
         foreach (Bar bar in new[] { _hp, _mp, _stamina })
         {
-            rows.Children.Add(bar);
+            _rows.Children.Add(bar);
         }
 
         Children.Add(new Border
         {
             Background = OverlayPictures.Panel, BorderBrush = OverlayPictures.PanelBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
-            Padding = new Thickness(Rim - 1), VerticalAlignment = VerticalAlignment.Top, Child = rows,
+            Padding = new Thickness(Rim - 1), VerticalAlignment = VerticalAlignment.Top, Child = _rows,
         });
         SizeChanged += (_, e) => Fit(e.NewSize.Height);
         Fit(76);
@@ -480,9 +499,24 @@ public sealed class OwnBarsView : Grid
             }
         }
 
-        Row(_hp, settings.OwnBarsHp, "OwnBars.Hp", own?.Hp, own?.HpMax, true);
-        Row(_mp, settings.OwnBarsMp, "OwnBars.Mp", own?.Mp, own?.MpMax, true);
-        Row(_stamina, settings.OwnBarsStamina, "OwnBars.Stamina", own?.Stamina, own?.StaminaMax, false); // the game shows no number for it, so neither do we
+        List<string> order = OrderOf(settings);
+        for (int i = 0; i < order.Count; i++)
+        {
+            Bar bar = order[i] switch { "hp" => _hp, "mp" => _mp, _ => _stamina };
+            if (!ReferenceEquals(_rows.Children[i], bar))
+            {
+                _rows.Children.Remove(bar);
+                _rows.Children.Insert(i, bar);
+            }
+
+            switch (order[i])
+            {
+                case "hp": Row(bar, settings.OwnBarsHp, "OwnBars.Hp", own?.Hp, own?.HpMax, true); break;
+                case "mp": Row(bar, settings.OwnBarsMp, "OwnBars.Mp", own?.Mp, own?.MpMax, true); break;
+                default: Row(bar, settings.OwnBarsStamina, "OwnBars.Stamina", own?.Stamina, own?.StaminaMax, false); break; // the game shows no number for it, so neither do we
+            }
+        }
+
         return any;
     }
 }

@@ -855,6 +855,7 @@ public partial class SettingsWindow : Window
         _settings.OwnBarsHp = onDisk.OwnBarsHp;
         _settings.OwnBarsMp = onDisk.OwnBarsMp;
         _settings.OwnBarsStamina = onDisk.OwnBarsStamina;
+        _settings.OwnBarsOrder = onDisk.OwnBarsOrder;
         _settings.OwnBarsOverlayLeft = onDisk.OwnBarsOverlayLeft;
         _settings.OwnBarsOverlayTop = onDisk.OwnBarsOverlayTop;
         _settings.OwnBarsOverlayScale = onDisk.OwnBarsOverlayScale;

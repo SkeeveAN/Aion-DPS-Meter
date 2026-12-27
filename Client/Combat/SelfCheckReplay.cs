@@ -57,7 +57,16 @@ public static class SelfCheckReplay
         whose.NoteOwnVitals(9, Array.Empty<(byte, uint)>(), 100, 100);
         whose.NoteOwnVitals(7, Array.Empty<(byte, uint)>(), 500, null);
         bars &= whose.OwnVitals is { Entity: 7, Hp: 500, MpMax: 3702 };
-        Console.WriteLine($"  -> the own bars read hit points, MP and stamina from the character record and the stats frame, and nobody else's: {bars}");
+        var arranged = new Ui.MeterSettings();
+        Ui.OwnBarsView.Move(arranged, "stamina", -1);
+        Ui.OwnBarsView.Move(arranged, "stamina", -1);
+        Ui.OwnBarsView.Move(arranged, "stamina", -1); // already at the top
+        bars &= arranged.OwnBarsOrder.SequenceEqual(new[] { "stamina", "hp", "mp" });
+        arranged = System.Text.Json.JsonSerializer.Deserialize<Ui.MeterSettings>(System.Text.Json.JsonSerializer.Serialize(arranged))!;
+        bars &= Ui.OwnBarsView.OrderOf(arranged).SequenceEqual(new[] { "stamina", "hp", "mp" }); // kept in the file
+        arranged.OwnBarsOrder = new List<string> { "mp", "x", "mp" };
+        bars &= Ui.OwnBarsView.OrderOf(arranged).SequenceEqual(new[] { "mp", "hp", "stamina" }); // a damaged list is mended
+        Console.WriteLine($"  -> the own bars read hit points, MP and stamina from the character record and the stats frame, and nobody else's, and keep the chosen order: {bars}");
         ok &= bars;
 
         // the voice: several casters with the same attack are one announcement, everything else is said

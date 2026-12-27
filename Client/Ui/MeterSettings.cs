@@ -437,6 +437,9 @@ public sealed class MeterSettings
     public bool OwnBarsMp { get; set; } = true;
     public bool OwnBarsStamina { get; set; } = true;
 
+    /// <summary>The bars from top to bottom (see <see cref="OwnBarsView.OrderOf"/>, which mends a damaged list).</summary>
+    public List<string> OwnBarsOrder { get; set; } = new(OwnBarsView.Ids);
+
     /// <summary>Not stored: unlocked only while the designer runs (<see cref="OverlayDesigner.Override"/>).</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool OwnBarsOverlayLocked { get; set; } = true;

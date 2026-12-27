@@ -2285,6 +2285,10 @@ internal static class Program
         settings.OwnBarsHp = !barsOff.Contains("hp");
         settings.OwnBarsMp = !barsOff.Contains("mp");
         settings.OwnBarsStamina = !barsOff.Contains("stamina");
+        if (Environment.GetEnvironmentVariable("AIONDPS_OWNBARS_ORDER") is { Length: > 0 } barOrder)
+        {
+            settings.OwnBarsOrder = barOrder.Split(',').ToList();
+        }
         if (Environment.GetEnvironmentVariable("AIONDPS_LANG") is { Length: > 0 } language)
         {
             Ui.LocalizationManager.Instance.Language = language;
