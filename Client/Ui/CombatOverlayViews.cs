@@ -444,24 +444,31 @@ public sealed class OwnBarsView : Grid
 
         public Bar(Brush color)
         {
+            // the names of all bars share one column, so that the numbers stand in the middle of the same room on every bar
+            ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto, SharedSizeGroup = "OwnBarName" });
+            ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             Children.Add(new Border { Background = OverlayPictures.Track, CornerRadius = new CornerRadius(3) });
             Children.Add(new Border { Background = color, CornerRadius = new CornerRadius(3), RenderTransformOrigin = new Point(0, 0.5), RenderTransform = _scale });
             _nameBox = new BarWords(_name, HorizontalAlignment.Left) { Margin = new Thickness(6, 0, 0, 0) };
             _valueBox = new BarWords(_value);
+            foreach (UIElement ground in Children)
+            {
+                SetColumnSpan(ground, 2);
+            }
+
             Children.Add(_nameBox);
             Children.Add(_valueBox);
+            SetColumn(_valueBox, 1);
         }
 
         private readonly BarWords _nameBox, _valueBox;
 
-        /// <summary>The numbers stand in the middle of the bar and take the room the name leaves on both sides of it.</summary>
+        /// <summary>A long name takes at most a third of the bar.</summary>
         protected override Size MeasureOverride(Size room)
         {
             if (!double.IsInfinity(room.Width))
             {
                 _nameBox.MaxWidth = room.Width * 0.35;
-                _nameBox.Measure(room);
-                _valueBox.MaxWidth = Math.Max(10, room.Width - 2 * (_nameBox.DesiredSize.Width + 4));
             }
 
             return base.MeasureOverride(room);
@@ -488,6 +495,7 @@ public sealed class OwnBarsView : Grid
 
     public OwnBarsView()
     {
+        SetIsSharedSizeScope(_rows, true);
         foreach (Bar bar in new[] { _hp, _mp, _stamina })
         {
             _rows.Children.Add(bar);
