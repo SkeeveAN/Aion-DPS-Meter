@@ -1149,13 +1149,45 @@ public sealed partial class AppCore
         _index.StartOver();
     }
 
+    /// <summary>The hits of strangers on a training dummy are counted (see <see cref="MeterSettings.ShowDummyStrangers"/>).</summary>
+    internal bool _showDummyStrangers;
+
+    private (bool Hides, int Self) _dummyRule;
+
+    /// <summary>Which hits the live list leaves out: those of players outside the own group on a training dummy. Null: none (switched on, a stored fight on view, or the own character is
+    /// not known yet, so nobody can be told from it). They stay recorded; the switch brings them back at once.</summary>
+    private Func<DamageEvent, bool>? StrangersAtDummy()
+    {
+        var directory = _source?.Entities as Aion2.Aion2EntityDirectory;
+        int self = directory?.LocalPlayerId ?? -1;
+        bool hides = !_showDummyStrangers && !_historyMode && self >= 0;
+        bool Known(int id) => id == self || (directory!.NameFor(id) is { } name && (_groupNames.Contains(name) || name == directory.LocalCharacter?.Name));
+        if (_dummyRule != (hides, self) || (hides && _index.LeftOut.Any(Known)))
+        {
+            _dummyRule = (hides, self);
+            _index.StartOver(); // the switch was moved, or somebody left out turned out to be in the group
+        }
+
+        return hides ? hit => directory!.IsTrainingDummy(hit.TargetObjectId) && !Known(hit.SourceObjectId) : null;
+    }
+
     private void FillRows()
     {
+        if (_source?.Entities is Aion2.Aion2EntityDirectory rosterDirectory)
+        {
+            foreach (string member in rosterDirectory.PartyNames)
+            {
+                _groupNames.Add(member);
+            }
+        }
+
+        Func<DamageEvent, bool>? leaveOut = StrangersAtDummy();
+
         // The index takes in what is new in every view (a few events a second): the target list and the heals are read from it
         // everywhere, and the views that ask nothing of a picked target or the scope take their damage side from it too.
         if (!ForceFullRefresh)
         {
-            _index.Update(_aggregator);
+            _index.Update(_aggregator, leaveOut);
         }
 
         // The index answers the damage side of every view that asks nothing of a picked target or of the compact overlay's Group/Corps
@@ -1175,7 +1207,7 @@ public sealed partial class AppCore
         // TargetIDps/AllDpsWallClock already filter heals out for the rate but nothing filtered
         // this event set for the totals or the row list itself. Same underlying issue as
         // LiveAggregator.Summarize -- see its remarks.
-        var damageOnly = _aggregator.Events.Where(ev => !ev.IsHeal);
+        var damageOnly = _aggregator.Events.Where(ev => !ev.IsHeal && leaveOut?.Invoke(ev) != true);
 
         // A specific numbered run (both _selectedRunWindow* set - see MobBossTag's own remarks) narrows a picked target's hits
         // to that one run's own time span, not the target's whole history.
@@ -1185,15 +1217,6 @@ public sealed partial class AppCore
                 // The own-fight restriction belongs with the compact overlay's Group / Corps view; everywhere else the
                 // players around one count too, whatever they are fighting.
                 : damageOnly.ToList();
-
-        if (_source?.Entities is Aion2.Aion2EntityDirectory rosterDirectory)
-        {
-            foreach (string member in rosterDirectory.PartyNames)
-            {
-                _groupNames.Add(member);
-            }
-        }
-
 
         // A pure healer never hit the selected target, so `filtered` holds none of their events, yet
         // they belong in the list (and in an upload's roster). Heals inside the shown window by
@@ -1255,6 +1278,17 @@ public sealed partial class AppCore
             .Where(MeterRows.IsPlayerName)
             .ToList();
 
+        // Whoever only hit the dummy is no row at all, also when he healed himself there.
+        if (leaveOut is not null)
+        {
+            HashSet<int> leftOut = damageIndexed ? _index.LeftOut : _aggregator.Events.Where(ev => !ev.IsHeal && leaveOut(ev)).Select(ev => ev.SourceObjectId).ToHashSet();
+            if (leftOut.Count > 0)
+            {
+                HashSet<int> counted = damageIndexed ? _index.BySource.Keys.ToHashSet() : filtered.Select(ev => ev.SourceObjectId).ToHashSet();
+                sourceIds.RemoveAll(id => leftOut.Contains(id) && !counted.Contains(id));
+            }
+        }
+
         // Damage RECEIVED per row (PlayerRow.DamageTaken): everything that hit them inside the
         // shown window - from the selected target only when one is picked, so the figure answers
         // "how much did this boss put on whom", the same scope BuildEncounterUpload's damageTaken
@@ -1307,7 +1341,7 @@ public sealed partial class AppCore
         if (!damageIndexed && _selectedTargetId is null)
         {
             allBySource = new();
-            foreach (DamageEvent hit in _aggregator.Events)
+            foreach (DamageEvent hit in _aggregator.Events.Where(ev => ev.IsHeal || leaveOut?.Invoke(ev) != true))
             {
                 if (!allBySource.TryGetValue(hit.SourceObjectId, out var list))
                 {

@@ -630,6 +630,13 @@
                                 <TextBlock Style="{StaticResource CardHint}" Text="{local:Loc Settings.OverlayDocking.Hint}" Margin="0,8,0,0"/>
                             </StackPanel>
                         </Border>
+<Border Style="{StaticResource SettingsCard}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource CardTitle}" Text="{local:Loc Settings.Card.Dummy}"/>
+                                <CheckBox x:Name="ShowDummyStrangersBox" Content="{local:Loc Settings.ShowDummyStrangers}"/>
+                                <TextBlock Style="{StaticResource CardHint}" Text="{local:Loc Settings.ShowDummyStrangers.Hint}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
 <Border x:Name="OwnLookCard" Style="{StaticResource SettingsCard}">
                             <StackPanel>
                                 <!-- the title row carries the switch: it folds the rest of the card in and out -->

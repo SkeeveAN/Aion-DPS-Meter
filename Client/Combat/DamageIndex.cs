@@ -74,8 +74,12 @@ public sealed class DamageIndex
     /// <summary>The distinct targets of damage so far.</summary>
     public readonly HashSet<int> Targets = new();
 
-    /// <summary>Takes in the events added since the last call.</summary>
-    public void Update(LiveAggregator aggregator)
+    /// <summary>The sources of which at least one hit was left out (see <see cref="Update"/>).</summary>
+    public readonly HashSet<int> LeftOut = new();
+
+    /// <summary>Takes in the events added since the last call. Hits <paramref name="leaveOut"/> says yes to are not counted; when its answer changes for hits already
+    /// taken in, the caller has to <see cref="StartOver"/>.</summary>
+    public void Update(LiveAggregator aggregator, Func<DamageEvent, bool>? leaveOut = null)
     {
         IReadOnlyList<DamageEvent> events = aggregator.Events;
         if (!ReferenceEquals(aggregator, _aggregator) || aggregator.Version != _version || events.Count < _consumed)
@@ -88,6 +92,12 @@ public sealed class DamageIndex
         for (; _consumed < events.Count; _consumed++)
         {
             DamageEvent ev = events[_consumed];
+            if (!ev.IsHeal && leaveOut?.Invoke(ev) == true)
+            {
+                LeftOut.Add(ev.SourceObjectId);
+                continue;
+            }
+
             Activity.Add(ev.SourceObjectId, ev.Timestamp);
             if (ev.IsHeal)
             {
@@ -118,6 +128,7 @@ public sealed class DamageIndex
         BySource.Clear();
         TakenByTarget.Clear();
         Targets.Clear();
+        LeftOut.Clear();
         Heals.Clear();
         Activity.Clear();
         DamageCount = 0;

@@ -2289,6 +2289,15 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         return Protocol.Aion2Npcs.NameOf(npcId, Protocol.Aion2SkillNames.Language);
     }
 
+    /// <summary>Whether this entity is a training dummy.</summary>
+    public bool IsTrainingDummy(int entityId)
+    {
+        lock (_gate)
+        {
+            return _npcIds.TryGetValue(entityId, out int npcId) && Protocol.Aion2Npcs.IsTrainingDummy(npcId);
+        }
+    }
+
     // Entity id -> NPC id, kept only for monsters that are bosses (see Aion2BossCatalog).
     private readonly Dictionary<int, int> _bossNpcs = new();
 

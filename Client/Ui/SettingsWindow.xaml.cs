@@ -144,6 +144,7 @@ public partial class SettingsWindow : Window
         ShowShareBarsBox.IsChecked = settings.ShowShareBars;
         ShowDamageTakenBox.IsChecked = settings.ShowDamageTaken;
         ShowCombatPowerBox.IsChecked = settings.ShowCombatPower;
+        ShowDummyStrangersBox.IsChecked = settings.ShowDummyStrangers;
         ChipsShowInstanceBox.IsChecked = settings.ChipsShowInstance;
         ChipsShowBossBox.IsChecked = settings.ChipsShowBoss;
         ChipsShowOdyleBox.IsChecked = settings.ChipsShowOdyle;
@@ -985,6 +986,7 @@ public partial class SettingsWindow : Window
         _settings.ShowShareBars = ShowShareBarsBox.IsChecked ?? true;
         _settings.ShowDamageTaken = ShowDamageTakenBox.IsChecked ?? false;
         _settings.ShowCombatPower = ShowCombatPowerBox.IsChecked ?? true;
+        _settings.ShowDummyStrangers = ShowDummyStrangersBox.IsChecked ?? false;
         _settings.ChipsShowInstance = ChipsShowInstanceBox.IsChecked ?? true;
         _settings.ChipsShowBoss = ChipsShowBossBox.IsChecked ?? true;
         _settings.ChipsShowOdyle = ChipsShowOdyleBox.IsChecked ?? true;

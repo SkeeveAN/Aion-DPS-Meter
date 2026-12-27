@@ -161,6 +161,44 @@ internal static class ViewCheck
         Check($"after an error in the damage list it goes on counting ({counted}, {broken._rows.Count} row, {broken._rows.FirstOrDefault()?.Damage})", counted && broken._rows.Count == 1 && broken._rows[0].Damage == 4000);
         broken.Stop();
 
+        // the training dummy: strangers are left out until the switch is on; the group counts, also when it is known only later; every other target counts for everybody
+        var training = new Ui.AppCore();
+        var near = (Aion2.Aion2EntityDirectory)training._liveSource!.Entities;
+        foreach ((int id, string name) in new[] { (7001, "Myself"), (7002, "Friend"), (7003, "Stranger"), (7004, "Passerby") })
+        {
+            near.Register(id, name);
+            near.NoteClass(id, "Gladiator");
+        }
+
+        near.LocalPlayerId = 7001;
+        near.RegisterNpc(30500, 2300229); // Training Scarecrow
+        near.RegisterNpc(30501, 2000000); // Punching Bag
+        void Train(int from, int at, long amount, bool heal = false) => training.MeterRows.ApplyBatch(new Combat.Sources.CombatBatch(
+            new[] { new Combat.DamageEvent(DateTime.Now.AddSeconds(-1), from, at, amount, IsHeal: heal, Skill: "Rending Blow"), new Combat.DamageEvent(DateTime.Now, from, at, amount, IsHeal: heal, Skill: "Rending Blow") }, Array.Empty<Combat.Sources.AvoidEvent>(), Array.Empty<Combat.Sources.KillEvent>()));
+        string Shown() => string.Join(" ", training._rows.OrderBy(r => r.ObjectId).Select(r => $"{r.Name}={r.Damage}"));
+        Train(7001, 30500, 1000);
+        Train(7002, 30500, 2000);
+        Train(7003, 30500, 3000);
+        Train(7003, 30501, 500);
+        Train(7003, 7003, 50, heal: true);
+        Train(7004, 30410, 4000);
+        string alone = Shown();
+        near.NoteParty(new[] { "Myself", "Friend" }, DateTime.Now);
+        training.RefreshRows();
+        string grouped = Shown();
+        training.ForceFullRefresh = true;
+        training.RefreshRows();
+        string rescanned = Shown();
+        training.ForceFullRefresh = false;
+        training._showDummyStrangers = true;
+        training.RefreshRows();
+        string everybody = Shown();
+        training._showDummyStrangers = false;
+        training.RefreshRows();
+        Check($"at the training dummy strangers are left out ({alone} | {grouped} | {everybody})", alone == "Myself=2000 Passerby=8000" && grouped == "Myself=2000 Friend=4000 Passerby=8000"
+            && rescanned == grouped && everybody == "Myself=2000 Friend=4000 Stranger=7000 Passerby=8000" && Shown() == grouped && training._aggregator.Events.Count == 12);
+        training.Stop();
+
         // closed by hand in the middle of an instance: the next start knows the players again, its list is empty as after every normal start
         string closed = Path.Combine(dataDir, "closed.aiondps");
         next._aggregator.IngestEvents(new[] { new Combat.DamageEvent(DateTime.Now, 7180, 30410, 1234, IsHeal: false, Skill: "Rending Blow") });

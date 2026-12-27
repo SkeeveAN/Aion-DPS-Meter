@@ -59,6 +59,7 @@ public partial class AppCore
         _showShareBars = settings.ShowShareBars;
         _showDamageTaken = settings.ShowDamageTaken;
         _showCombatPower = settings.ShowCombatPower;
+        _showDummyStrangers = settings.ShowDummyStrangers;
         _showBossHp = settings.ShowBossHp;
         _autoBossView = settings.AutoBossView;
         _autoBossAfterDeath = TimeSpan.FromSeconds(Math.Clamp(settings.AutoBossSeconds, 0, 600));

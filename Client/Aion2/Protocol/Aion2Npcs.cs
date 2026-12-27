@@ -50,6 +50,12 @@ public static class Aion2Npcs
     /// <summary>True when the table lists this NPC id (used to tell the two layouts of a spawn frame apart).</summary>
     public static bool Knows(int npcId) => (_table ??= Load()).ContainsKey(npcId);
 
+    private static HashSet<int>? _dummies;
+
+    /// <summary>True for the training dummies ("Training Scarecrow", "Punching Bag" and their variants, see <see cref="History.DummyTargets"/>).</summary>
+    public static bool IsTrainingDummy(int npcId) =>
+        (_dummies ??= (_table ??= Load()).Where(n => History.DummyTargets.IsDummy(n.Value.GetValueOrDefault("en"))).Select(n => n.Key).ToHashSet()).Contains(npcId);
+
     /// <summary>The monster's name in a language, else English; null when the NPC id is unknown.</summary>
     public static string? NameOf(int npcId, string language)
     {

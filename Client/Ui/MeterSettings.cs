@@ -26,6 +26,9 @@ public sealed class MeterSettings
     /// <summary>The combat power behind each player's name in the list, where the game told it (the party's members); nothing is shown for the others.</summary>
     public bool ShowCombatPower { get; set; } = true;
 
+    /// <summary>Count what players outside the own group do to the training dummies. Off: the damage list shows only you and your group there.</summary>
+    public bool ShowDummyStrangers { get; set; }
+
 
 
     /// <summary>GUI display language, an ISO 639-1 code from LocalizationManager.SupportedLanguages

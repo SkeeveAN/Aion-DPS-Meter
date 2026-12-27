@@ -671,6 +671,42 @@
     "ja": "オード エネルギーを表示",
     "ko": "오드 에너지 표시"
   },
+  "Settings.Card.Dummy": {
+    "en": "Training Scarecrow and Punching Bag",
+    "de": "Trainingspuppe und Sandsack",
+    "fr": "Mannequin d'entraînement",
+    "es": "Muñeco de entrenamiento y saco de arena",
+    "ru": "Тренировочное чучело и мешок с песком",
+    "zh": "训练木桩和沙袋",
+    "zh-TW": "訓練木樁和沙袋",
+    "pt": "Espantalho de Treinamento e Saco de pancadas",
+    "ja": "訓練用カカシとサンドバッグ",
+    "ko": "훈련용 허수아비와 샌드백"
+  },
+  "Settings.ShowDummyStrangers": {
+    "en": "Show damage of other players",
+    "de": "Schaden fremder Spieler anzeigen",
+    "fr": "Afficher les dégâts des autres joueurs",
+    "es": "Mostrar el daño de otros jugadores",
+    "ru": "Показывать урон других игроков",
+    "zh": "显示其他玩家的伤害",
+    "zh-TW": "顯示其他玩家的傷害",
+    "pt": "Mostrar o dano de outros jogadores",
+    "ja": "他のプレイヤーのダメージを表示",
+    "ko": "다른 플레이어의 대미지 표시"
+  },
+  "Settings.ShowDummyStrangers.Hint": {
+    "en": "Off: there the list shows only you and your group.",
+    "de": "Aus: Dort zeigt die Liste nur dich und deine Gruppe.",
+    "fr": "Désactivé : la liste n'y affiche que vous et votre groupe.",
+    "es": "Desactivado: allí la lista solo te muestra a ti y a tu grupo.",
+    "ru": "Выключено: там в списке только вы и ваша группа.",
+    "zh": "关闭时：在那里列表只显示你和你的小队。",
+    "zh-TW": "關閉時：在那裡列表只顯示你和你的隊伍。",
+    "pt": "Desligado: ali a lista mostra apenas você e seu grupo.",
+    "ja": "オフ：そこでは自分とグループのメンバーだけがリストに表示されます。",
+    "ko": "끔: 그곳에서는 나와 내 그룹만 목록에 표시됩니다."
+  },
   "Settings.ShowCombatPower": {
     "en": "Show combat power behind the name (party members)",
     "de": "Kampfkraft hinter dem Namen anzeigen (Gruppenmitglieder)",
