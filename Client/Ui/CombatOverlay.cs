@@ -7,7 +7,7 @@ using AionDPS.Combat;
 namespace AionDPS.Ui;
 
 /// <summary>What the combat overlay shows at one moment: the casts (soonest first) and the target of the target. Each is null/empty when there is nothing to show.</summary>
-public sealed record CombatFrame(IReadOnlyList<CastRowData> Casts, TargetOfTargetData? TargetOfTarget, BossHpData? Boss = null, IReadOnlyList<ForecastRowData>? Forecast = null);
+public sealed record CombatFrame(IReadOnlyList<CastRowData> Casts, TargetOfTargetData? TargetOfTarget, BossHpData? Boss = null, IReadOnlyList<ForecastRowData>? Forecast = null, Aion2OwnVitals? Own = null);
 
 /// <summary>The fought boss's health: what it has now and the most it was seen with.</summary>
 public sealed record BossHpData(long Hp, long Max, int Id = 0, string Check = "", DateTime? Since = null, int RageSeconds = AionDPS.Aion2.Protocol.Aion2BossRage.DefaultSeconds);
@@ -50,7 +50,7 @@ public static class CombatOverlayData
         TargetOfTargetData? tot = settings.CombatShowTargetOfTarget ? TargetOfTarget(dir, settings, now, language) : null;
         // what comes next is no longer on the cast bar: it has its own widget and overlay (the Ludra guide, LudraGuideView)
         IReadOnlyList<ForecastRowData> forecast = Array.Empty<ForecastRowData>();
-        return new CombatFrame(casts, tot, settings.ShowBossHp ? BossHp(dir, now) : null, forecast);
+        return new CombatFrame(casts, tot, settings.ShowBossHp ? BossHp(dir, now) : null, forecast, dir.OwnVitals);
     }
 
     /// <summary>The boss being fought: the own target when it is a boss, else the one that cast most recently.</summary>
@@ -262,11 +262,11 @@ public static class CombatOverlayData
 /// </summary>
 public sealed class CombatOverlayWindow : MovableOverlay
 {
-    /// <summary>The overlay is three windows, each placed and scaled on its own: the boss cast bar, the target of the target (picture, name, effects) and its health bar.</summary>
-    public enum Part { Cast, Target, Hp }
+    /// <summary>The overlay is four windows, each placed and scaled on its own: the boss cast bar, the target of the target (picture, name, effects), the boss's health bar and the own bars.</summary>
+    public enum Part { Cast, Target, Hp, Own }
 
     public const string BossCastId = "BossCast",
-        BossHpId = "BossHp", TargetBlockId = "TargetBlock", TargetIconId = "TargetIcon", TargetNameId = "TargetName", TargetHpId = "TargetHp", TargetEffectsId = "TargetEffects";
+        BossHpId = "BossHp", OwnBarsId = "OwnBars", TargetBlockId = "TargetBlock", TargetIconId = "TargetIcon", TargetNameId = "TargetName", TargetHpId = "TargetHp", TargetEffectsId = "TargetEffects";
 
     private static CombatStage? _building;
     private static readonly List<CombatOverlayWindow> Instances = new();
@@ -278,6 +278,7 @@ public sealed class CombatOverlayWindow : MovableOverlay
     private readonly TargetNameView _targetName = new();
     private readonly HpBarView _targetHp = new();
     private readonly HpBarView _bossHp = new();
+    private readonly OwnBarsView _ownBars = new();
     private readonly EffectBarView _targetEffects = new();
     private readonly Dictionary<string, CombatElementHost> _hosts = new();
     private bool _editing;
@@ -290,8 +291,8 @@ public sealed class CombatOverlayWindow : MovableOverlay
 
     public Part PartKind => _part;
 
-    public CombatOverlayWindow(Part part) : base(part switch { Part.Cast => "Aion DPS Boss Cast", Part.Hp => "Aion DPS Target Health", _ => "Aion DPS Combat" }, NewStage(), () => Load(part), (l, t, sc) => Save(part, l, t, sc),
-        SystemParameters.WorkArea.Left + 40, part switch { Part.Cast => 200, Part.Hp => 540, _ => 360 }, () => LoadSize(part), (w, h) => SaveSize(part, w, h), part == Part.Target ? OverlayEdgeMode.Uniform : OverlayEdgeMode.Crop)
+    public CombatOverlayWindow(Part part) : base(part switch { Part.Cast => "Aion DPS Boss Cast", Part.Hp => "Aion DPS Target Health", Part.Own => OverlayPlaces.OwnBars, _ => "Aion DPS Combat" }, NewStage(), () => Load(part), (l, t, sc) => Save(part, l, t, sc),
+        SystemParameters.WorkArea.Left + 40, part switch { Part.Cast => 200, Part.Hp => 540, Part.Own => 610, _ => 360 }, () => LoadSize(part), (w, h) => SaveSize(part, w, h), part == Part.Target ? OverlayEdgeMode.Uniform : OverlayEdgeMode.Crop)
     {
         _part = part;
         Instances.Add(this);
@@ -309,6 +310,10 @@ public sealed class CombatOverlayWindow : MovableOverlay
         else if (part == Part.Hp)
         {
             AddElement(BossHpId, _bossHp, loc["Combat.Element.BossHp"], settings, _stage);
+        }
+        else if (part == Part.Own)
+        {
+            AddElement(OwnBarsId, _ownBars, loc["Settings.OwnBars"], settings, _stage);
         }
         else
         {
@@ -354,13 +359,14 @@ public sealed class CombatOverlayWindow : MovableOverlay
         TargetIconId => new CombatElementLayout { Left = 0, Top = 0, Width = 52, Height = 52 },
         TargetNameId => new CombatElementLayout { Left = 56, Top = 0, Width = 176, Height = 52 },
         BossHpId => new CombatElementLayout { Left = 0, Top = 0, Width = 280, Height = 30 },
+        OwnBarsId => new CombatElementLayout { Left = 0, Top = 0, Width = 280, Height = 76 },
         TargetHpId => new CombatElementLayout { Left = 0, Top = 56, Width = 232, Height = 30 },
         TargetEffectsId => new CombatElementLayout { Left = 0, Top = 90, Width = 232, Height = 54 },
         _ => new CombatElementLayout { Left = 0, Top = 0, Width = 100, Height = 40 },
     };
 
     /// <summary>The frame's size before anyone pulled it: the stage plus the rim (2 + 1 px each side) and the grip's row.</summary>
-    private static Size DefaultFrame(Part part) => part switch { Part.Cast => new Size(486, 152), Part.Hp => new Size(286, 50), _ => new Size(246, 172) };
+    private static Size DefaultFrame(Part part) => part switch { Part.Cast => new Size(486, 152), Part.Hp => new Size(286, 50), Part.Own => new Size(286, 96), _ => new Size(246, 172) };
 
     private static Size StageSize(Part part, double? frameWidth, double? frameHeight) =>
         new(Math.Max(60, (frameWidth is > 0 ? frameWidth.Value : DefaultFrame(part).Width) - 6), Math.Max(40, (frameHeight is > 0 ? frameHeight.Value : DefaultFrame(part).Height) - 20));
@@ -396,6 +402,7 @@ public sealed class CombatOverlayWindow : MovableOverlay
         {
             Part.Cast => (s.CombatCastOverlayWidth ?? DefaultFrame(part).Width, s.CombatCastOverlayHeight ?? DefaultFrame(part).Height),
             Part.Hp => (s.CombatHpOverlayWidth ?? DefaultFrame(part).Width, s.CombatHpOverlayHeight ?? DefaultFrame(part).Height),
+            Part.Own => (s.OwnBarsOverlayWidth ?? DefaultFrame(part).Width, s.OwnBarsOverlayHeight ?? DefaultFrame(part).Height),
             _ => (s.CombatOverlayWidth ?? DefaultFrame(part).Width, s.CombatOverlayHeight ?? DefaultFrame(part).Height),
         };
     }
@@ -412,6 +419,11 @@ public sealed class CombatOverlayWindow : MovableOverlay
         {
             s.CombatHpOverlayWidth = width;
             s.CombatHpOverlayHeight = height;
+        }
+        else if (part == Part.Own)
+        {
+            s.OwnBarsOverlayWidth = width;
+            s.OwnBarsOverlayHeight = height;
         }
         else
         {
@@ -454,6 +466,7 @@ public sealed class CombatOverlayWindow : MovableOverlay
         {
             Part.Cast => (s.CombatCastOverlayLeft, s.CombatCastOverlayTop, s.CombatCastOverlayScale),
             Part.Hp => (s.CombatHpOverlayLeft, s.CombatHpOverlayTop, s.CombatHpOverlayScale),
+            Part.Own => (s.OwnBarsOverlayLeft, s.OwnBarsOverlayTop, s.OwnBarsOverlayScale),
             _ => (s.CombatOverlayLeft, s.CombatOverlayTop, s.CombatOverlayScale),
         };
     }
@@ -472,6 +485,12 @@ public sealed class CombatOverlayWindow : MovableOverlay
             s.CombatHpOverlayLeft = left;
             s.CombatHpOverlayTop = top;
             s.CombatHpOverlayScale = scale;
+        }
+        else if (part == Part.Own)
+        {
+            s.OwnBarsOverlayLeft = left;
+            s.OwnBarsOverlayTop = top;
+            s.OwnBarsOverlayScale = scale;
         }
         else
         {
@@ -529,7 +548,7 @@ public sealed class CombatOverlayWindow : MovableOverlay
     public bool Render(CombatFrame frame, MeterSettings settings)
     {
         var loc = LocalizationManager.Instance;
-        bool shown = _part == Part.Cast ? RenderCast(frame, settings, loc) : _part == Part.Hp ? RenderHp(frame, settings, loc) : RenderTarget(frame, settings, loc);
+        bool shown = _part == Part.Cast ? RenderCast(frame, settings, loc) : _part == Part.Hp ? RenderHp(frame, settings, loc) : _part == Part.Own ? RenderOwn(frame, settings) : RenderTarget(frame, settings, loc);
         ApplyLook(settings); // after the content: rows made just now get the look too
         return shown;
     }
@@ -620,6 +639,16 @@ public sealed class CombatOverlayWindow : MovableOverlay
         return visible;
     }
 
+    private static readonly Aion2OwnVitals SampleOwn = new(0, 30348, 41434, 3018, 3702, 96500, 153200);
+
+    private bool RenderOwn(CombatFrame frame, MeterSettings settings)
+    {
+        bool on = settings.ShowOwnBars || Preview;
+        bool any = _ownBars.Show(on ? frame.Own ?? (_editing || SampleWhenIdle || Preview ? SampleOwn : null) : null, settings);
+        _hosts[OwnBarsId].Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+        return any;
+    }
+
     private bool RenderCast(CombatFrame frame, MeterSettings settings, LocalizationManager loc)
     {
         bool any = false;
@@ -683,7 +712,7 @@ public sealed class CombatOverlayController : IDisposable
     private DateTime _checkAt;
     private int _checkFor;
     private string _checkText = "";
-    private CombatOverlayWindow? _overlay, _castOverlay, _hpOverlay;
+    private CombatOverlayWindow? _overlay, _castOverlay, _hpOverlay, _ownOverlay;
     private readonly List<CombatOverlayWindow> _views = new();
 
     /// <summary>The copies that widgets show: they always show everything (every cast, up to three at once), whatever the overlay's filter says.</summary>
@@ -691,11 +720,11 @@ public sealed class CombatOverlayController : IDisposable
     private MeterSettings? _widgetSettings;
     private DateTime _widgetSettingsAt;
 
-    /// <summary>The three overlays as never shown copies whose content a tool window shows live, with sample values while nothing is going on.</summary>
+    /// <summary>The four overlays as never shown copies whose content a tool window shows live, with sample values while nothing is going on.</summary>
     public IReadOnlyList<(string TitleKey, CombatOverlayWindow View)> CreateViews()
     {
         var made = new List<(string, CombatOverlayWindow)>();
-        foreach (var (key, part) in new[] { ("Settings.Combat.CardBossHp", CombatOverlayWindow.Part.Hp), ("Settings.Combat.CardBossCast", CombatOverlayWindow.Part.Cast), ("Combat.Element.TargetOfTarget", CombatOverlayWindow.Part.Target) })
+        foreach (var (key, part) in new[] { ("Settings.Combat.CardBossHp", CombatOverlayWindow.Part.Hp), ("Settings.Combat.CardBossCast", CombatOverlayWindow.Part.Cast), ("Combat.Element.TargetOfTarget", CombatOverlayWindow.Part.Target), ("Settings.OwnBars", CombatOverlayWindow.Part.Own) })
         {
             var view = new CombatOverlayWindow(part) { Preview = true };
             _views.Add(view);
@@ -749,6 +778,7 @@ public sealed class CombatOverlayController : IDisposable
         _overlay?.RaiseToFront();
         _castOverlay?.RaiseToFront();
         _hpOverlay?.RaiseToFront();
+        _ownOverlay?.RaiseToFront();
     }
 
     public void Dispose()
@@ -758,6 +788,7 @@ public sealed class CombatOverlayController : IDisposable
         _overlay?.Close();
         _castOverlay?.Close();
         _hpOverlay?.Close();
+        _ownOverlay?.Close();
     }
 
     /// <summary>What the overlay shows now: the casts, the target of the target and the boss's health (with the check mark of its hit points).</summary>
@@ -818,6 +849,7 @@ public sealed class CombatOverlayController : IDisposable
                 {
                     CombatOverlayWindow.Part.Cast => settings.CombatCastOverlayLocked ?? settings.CombatOverlayLocked,
                     CombatOverlayWindow.Part.Hp => settings.CombatHpOverlayLocked ?? settings.CombatOverlayLocked,
+                    CombatOverlayWindow.Part.Own => settings.OwnBarsOverlayLocked,
                     _ => settings.CombatOverlayLocked,
                 });
                 view.Render(viewFrame, settings);
@@ -842,6 +874,7 @@ public sealed class CombatOverlayController : IDisposable
             }
         }
 
+        TickOwnBars(dir, settings);
         if (!settings.CombatOverlayAny)
         {
             _overlay?.ShowOverlay(false);
@@ -876,5 +909,21 @@ public sealed class CombatOverlayController : IDisposable
         _overlay.ShowOverlay(_overlay.Render(frame, settings) && (inGame || !lockedTarget));
         _castOverlay.ShowOverlay(_castOverlay.Render(frame, settings) && (inGame || !lockedCast));
         _hpOverlay.ShowOverlay(_hpOverlay.Render(frame, settings) && (inGame || !lockedHp));
+    }
+
+    /// <summary>The own bars have a switch of their own and do not follow the hotkey of the three fight overlays.</summary>
+    private void TickOwnBars(Aion2EntityDirectory? dir, MeterSettings settings)
+    {
+        bool locked = settings.OwnBarsOverlayLocked;
+        if (!settings.ShowOwnBars || (locked && GameWindow.ForegroundClientArea() is null))
+        {
+            _ownOverlay?.ShowOverlay(false);
+            return;
+        }
+
+        _ownOverlay ??= new CombatOverlayWindow(CombatOverlayWindow.Part.Own);
+        _ownOverlay.ApplyLockedIfChanged(locked);
+        _ownOverlay.SetEditing(!locked);
+        _ownOverlay.ShowOverlay(_ownOverlay.Render(new CombatFrame(Array.Empty<CastRowData>(), null, Own: dir?.OwnVitals), settings));
     }
 }

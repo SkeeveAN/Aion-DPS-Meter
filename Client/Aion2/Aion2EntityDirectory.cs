@@ -2338,6 +2338,31 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// to full health (a wipe and retry under the same entity id).</summary>
     public Aion2HitPoints HitPoints { get; } = new();
 
+    private volatile Aion2OwnVitals? _ownVitals;
+
+    /// <summary>The own character's hit points, MP and stamina; null before the server sent any.</summary>
+    public Aion2OwnVitals? OwnVitals => _ownVitals;
+
+    /// <summary>The full set, from the own character record.</summary>
+    public void SetOwnVitals(Aion2OwnVitals vitals) => _ownVitals = vitals;
+
+    /// <summary>A stats frame: the 4-byte kinds only ever go to the player they belong to, so they name the own entity (its id changes with the zone); one without them counts only for the entity already known.</summary>
+    public void NoteOwnVitals(int entity, IReadOnlyList<(byte Kind, uint Value)> small, long? hp, long? hpMax)
+    {
+        Aion2OwnVitals? now = _ownVitals;
+        if (now?.Entity != entity)
+        {
+            if (small.Count == 0)
+            {
+                return;
+            }
+
+            now = new Aion2OwnVitals(entity);
+        }
+
+        _ownVitals = now.With(small, hp, hpMax);
+    }
+
     private readonly Dictionary<int, DateTime> _engagedSince = new();
 
     /// <summary>An entity went into combat (the game's own signal 0x218d, which also fires when someone only stands too close to a boss).

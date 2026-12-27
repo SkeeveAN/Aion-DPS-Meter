@@ -851,6 +851,16 @@ public partial class SettingsWindow : Window
         _settings.CombatHpOverlayScale = onDisk.CombatHpOverlayScale;
         _settings.CombatHpOverlayWidth = onDisk.CombatHpOverlayWidth;
         _settings.CombatHpOverlayHeight = onDisk.CombatHpOverlayHeight;
+        _settings.ShowOwnBars = onDisk.ShowOwnBars;
+        _settings.OwnBarsHp = onDisk.OwnBarsHp;
+        _settings.OwnBarsMp = onDisk.OwnBarsMp;
+        _settings.OwnBarsStamina = onDisk.OwnBarsStamina;
+        _settings.OwnBarsOverlayLeft = onDisk.OwnBarsOverlayLeft;
+        _settings.OwnBarsOverlayTop = onDisk.OwnBarsOverlayTop;
+        _settings.OwnBarsOverlayScale = onDisk.OwnBarsOverlayScale;
+        _settings.OwnBarsOverlayWidth = onDisk.OwnBarsOverlayWidth;
+        _settings.OwnBarsOverlayHeight = onDisk.OwnBarsOverlayHeight;
+        _settings.OverlayOpacities[OverlayPlaces.OwnBars] = onDisk.OverlayOpacities.GetValueOrDefault(OverlayPlaces.OwnBars, 0.6);
         _settings.HotkeyOverlayLeft = onDisk.HotkeyOverlayLeft;
         _settings.HotkeyOverlayTop = onDisk.HotkeyOverlayTop;
         _settings.HotkeyOverlayScale = onDisk.HotkeyOverlayScale;

@@ -10,7 +10,7 @@ namespace AionDPS.Ui;
 public static class ToolSettingsPage
 {
     /// <summary>Whether the tool has settings of its own to show (the others get no Settings tab: it would only say there is nothing to set).</summary>
-    public static bool HasSettings(string tool) => tool is "timetable" or "boss" or "combat" or "network" or "stream" or "craft" or "petmap" or "petmap.pets" or "petmap.gather" or "combat.pvp" or "combat.cast" or "combat.target" or "timetable.events" or "petmap.farm" or "petmap.list" or "petmap.map";
+    public static bool HasSettings(string tool) => tool is "timetable" or "boss" or "combat" or "network" or "stream" or "craft" or "petmap" or "petmap.pets" or "petmap.gather" or "combat.pvp" or "combat.cast" or "combat.target" or "combat.own" or "timetable.events" or "petmap.farm" or "petmap.list" or "petmap.map";
 
     public static ToolPage Build(string tool, Action<MeterSettings> applied, Func<string, UIElement?> panelOf, Func<UIElement?> craftConfig, Action? cleanupExtra)
     {
@@ -52,10 +52,10 @@ public static class ToolSettingsPage
             return new ToolPage { Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = new StackPanel { Margin = new Thickness(14, 10, 14, 14), Children = { ToolConfigs.Timetable(applied, events: true) } } }, Cleanup = cleanupExtra };
         }
 
-        if (tool is "combat.cast" or "combat.target")
+        if (tool is "combat.cast" or "combat.target" or "combat.own")
         {
             // one overlay's part of the combat page (the gear of the boss cast bar / of the target of the target)
-            return new ToolPage { Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = new StackPanel { Margin = new Thickness(14, 10, 14, 14), Children = { ToolConfigs.Combat(applied, tool == "combat.cast" ? "cast" : "target") } } }, Cleanup = cleanupExtra };
+            return new ToolPage { Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = new StackPanel { Margin = new Thickness(14, 10, 14, 14), Children = { ToolConfigs.Combat(applied, tool["combat.".Length..]) } } }, Cleanup = cleanupExtra };
         }
 
         if (tool == "combat.pvp")

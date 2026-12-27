@@ -191,6 +191,15 @@ public static class ToolConfigs
             c.Switch(loc["Settings.Combat.TargetHpBar"], null, s => s.CombatHealerHpBar, (s, v) => s.CombatHealerHpBar = v),
             c.Switch(loc["Settings.Combat.TargetEffects"], null, s => s.CombatHealerEffects, (s, v) => s.CombatHealerEffects = v),
             ConfigControls.Note(loc["Settings.Combat.TargetHint2"]));
+        var own = ConfigControls.Card(loc["Settings.OwnBars"],
+            c.Switch(loc["Settings.OwnBars.Hp"], null, s => s.OwnBarsHp, (s, v) => s.OwnBarsHp = v),
+            c.Switch(loc["Settings.OwnBars.Mp"], null, s => s.OwnBarsMp, (s, v) => s.OwnBarsMp = v),
+            c.Switch(loc["Settings.OwnBars.Stamina"], null, s => s.OwnBarsStamina, (s, v) => s.OwnBarsStamina = v));
+        if (part == "own")
+        {
+            return Page(own);
+        }
+
         if (part == "target")
         {
             return Page(target);
@@ -244,7 +253,7 @@ public static class ToolConfigs
         both.Children.Add(places);
         both.Children.Add(splitter);
         both.Children.Add(speech);
-        return Page(cast, target, both);
+        return Page(cast, target, own, both);
     }
 
     /// <summary>The enemy alert (Abyss): when an enemy comes near or targets you, the volume, and a button for each sound.</summary>

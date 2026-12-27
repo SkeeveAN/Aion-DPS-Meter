@@ -17,7 +17,7 @@ public static class OverlayDesigner
     private static readonly string[] LockFlags =
     {
         "AssistOverlayLocked", "NetworkOverlayLocked", "LootOverlayLocked", "CraftOverlayLocked", "DummyOverlayLocked", "CombatOverlayLocked",
-        "CombatCastOverlayLocked", "CombatHpOverlayLocked", "PetFarmLocked", "PetInfoLocked", "BossOverlayLocked", "TimetableLocked", "PetListLocked", "HotkeyOverlayLocked", "WidgetOverlaysLocked",
+        "CombatCastOverlayLocked", "CombatHpOverlayLocked", "PetFarmLocked", "PetInfoLocked", "BossOverlayLocked", "TimetableLocked", "PetListLocked", "HotkeyOverlayLocked", "WidgetOverlaysLocked", "OwnBarsOverlayLocked",
     };
 
     private static readonly PropertyInfo[] LockProps = LockFlags.Select(n => typeof(MeterSettings).GetProperty(n)!).ToArray();
@@ -48,6 +48,7 @@ public static class OverlayDesigner
         string? key = title switch
         {
             OverlayPlaces.BossHp => "Settings.Combat.CardBossHp",
+            OverlayPlaces.OwnBars => "Settings.OwnBars",
             OverlayPlaces.BossCast => "Settings.Combat.CardBossCast",
             OverlayPlaces.TargetOfTarget => "Combat.Element.TargetOfTarget",
             OverlayPlaces.PetMap => "Designer.MapName",
@@ -176,7 +177,7 @@ public static class OverlayDesigner
         OverlayPlaces.Assist => "AssistOverlayLocked", OverlayPlaces.Network => "NetworkOverlayLocked", OverlayPlaces.Loot => "LootOverlayLocked", OverlayPlaces.Craft => "CraftOverlayLocked",
         OverlayPlaces.Dummy => "DummyOverlayLocked", OverlayPlaces.WorldBoss => "BossOverlayLocked", OverlayPlaces.Hotkeys => "HotkeyOverlayLocked", OverlayPlaces.Timetable => "TimetableLocked",
         OverlayPlaces.PetMap => "PetFarmLocked", OverlayPlaces.PetList => "PetListLocked", OverlayPlaces.PetInfo => "PetInfoLocked", OverlayPlaces.BossCast => "CombatCastOverlayLocked",
-        OverlayPlaces.BossHp => "CombatHpOverlayLocked", OverlayPlaces.TargetOfTarget => "CombatOverlayLocked",
+        OverlayPlaces.BossHp => "CombatHpOverlayLocked", OverlayPlaces.TargetOfTarget => "CombatOverlayLocked", OverlayPlaces.OwnBars => "OwnBarsOverlayLocked",
         _ when WidgetKind.IsOverlayTitle(title) => "WidgetOverlaysLocked",
         _ => null,
     };
@@ -265,6 +266,7 @@ public static class OverlayDesigner
         new("Settings.Combat.CardBossHp", s => s.ShowBossHp, s => s.ShowBossHp = true, OverlayPlaces.BossHp, s => s.ShowBossHp = false),
         new("Settings.Combat.CardBossCast", s => s.CombatShowBossCast, s => s.CombatShowBossCast = true, OverlayPlaces.BossCast, s => s.CombatShowBossCast = false),
         new("Combat.Element.TargetOfTarget", s => s.CombatShowTargetOfTarget, s => s.CombatShowTargetOfTarget = true, OverlayPlaces.TargetOfTarget, s => s.CombatShowTargetOfTarget = false),
+        new("Settings.OwnBars", s => s.ShowOwnBars, s => s.ShowOwnBars = true, OverlayPlaces.OwnBars, s => s.ShowOwnBars = false),
         new("Main.MenuTools.Loot", s => s.ShowLootOverlay, s => s.ShowLootOverlay = true, OverlayPlaces.Loot, s => s.ShowLootOverlay = false),
         new("Main.MenuTools.Craft", s => s.ShowCraftOverlay, s => s.ShowCraftOverlay = true, OverlayPlaces.Craft, s => s.ShowCraftOverlay = false),
         new("Settings.Nav.Network", s => s.ShowNetworkOverlay, s => s.ShowNetworkOverlay = true, OverlayPlaces.Network, s => s.ShowNetworkOverlay = false),
@@ -279,7 +281,7 @@ public static class OverlayDesigner
     private static readonly Dictionary<string, string> ToolOfName = new()
     {
         ["Designer.MapName"] = "petmap", ["Designer.PetListName"] = "petmap", ["Designer.PetInfo"] = "petmap",
-        ["Settings.Combat.CardBossHp"] = "combat", ["Settings.Combat.CardBossCast"] = "combat", ["Combat.Element.TargetOfTarget"] = "combat",
+        ["Settings.Combat.CardBossHp"] = "combat", ["Settings.Combat.CardBossCast"] = "combat", ["Combat.Element.TargetOfTarget"] = "combat", ["Settings.OwnBars"] = "combat",
         ["Main.MenuTools.Loot"] = "loot", ["Main.MenuTools.Craft"] = "craft", ["Settings.Nav.Network"] = "network", ["Main.MenuTools.Assist"] = "assist",
         ["Main.MenuTools.DummyTest"] = "dummy", ["Settings.Nav.Timetable"] = "timetable", ["Settings.Nav.Boss"] = "boss",
     };
@@ -379,7 +381,7 @@ public static class OverlayDesigner
         string[] order =
         {
             loc["Hub.LiveMeter"], loc["Hub.Dash.TodoTitle"], loc["Designer.PetInfo"], loc["Designer.PlayerInfo"], loc["Designer.MapName"], loc["Designer.PetListName"], loc["Settings.FarmMap.Title"],
-            loc["Settings.FarmMap.LegendTitle"], loc["Settings.Combat.CardBossHp"], loc["Settings.Combat.CardBossCast"], loc["Settings.Combat.LudraGuide"],
+            loc["Settings.FarmMap.LegendTitle"], loc["Settings.OwnBars"], loc["Settings.Combat.CardBossHp"], loc["Settings.Combat.CardBossCast"], loc["Settings.Combat.LudraGuide"],
             loc["Combat.Element.TargetOfTarget"], loc["Settings.Nav.Timetable"], loc["Settings.Nav.Boss"], loc["Main.MenuTools.Craft"], loc["Main.MenuTools.Assist"],
             loc["Main.MenuTools.Loot"], loc["Settings.Nav.Network"], loc["Main.MenuTools.DummyTest"], loc["Settings.Hotkey.HotkeyOverlay"],
         };
@@ -405,7 +407,7 @@ public static class OverlayDesigner
 
     private static string? ToolOf(string title) => title switch
     {
-        OverlayPlaces.Network => "network", OverlayPlaces.Craft => "craft", OverlayPlaces.Assist => "assist", OverlayPlaces.BossCast => "combat.cast", OverlayPlaces.TargetOfTarget => "combat.target",
+        OverlayPlaces.Network => "network", OverlayPlaces.Craft => "craft", OverlayPlaces.Assist => "assist", OverlayPlaces.BossCast => "combat.cast", OverlayPlaces.TargetOfTarget => "combat.target", OverlayPlaces.OwnBars => "combat.own",
         OverlayPlaces.Timetable => "timetable.events", OverlayPlaces.WorldBoss => "boss", OverlayPlaces.PetMap => "petmap.map", OverlayPlaces.PetList => "petmap.list", OverlayPlaces.PetInfo => "petmap.farm",
         _ => null,
     };

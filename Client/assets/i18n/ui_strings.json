@@ -26354,5 +26354,89 @@
     "pt": "online",
     "ja": "オンライン",
     "ko": "접속 중"
+  },
+  "Settings.OwnBars": {
+    "en": "My bars",
+    "de": "Eigene Leisten",
+    "fr": "Mes barres",
+    "es": "Mis barras",
+    "ru": "Мои полосы",
+    "zh": "自身状态条",
+    "zh-TW": "自身狀態條",
+    "pt": "Minhas barras",
+    "ja": "自分のバー",
+    "ko": "내 상태 바"
+  },
+  "Settings.OwnBars.Hp": {
+    "en": "HP",
+    "de": "LP (Leben)",
+    "fr": "PV",
+    "es": "PV",
+    "ru": "ОЗ",
+    "zh": "生命",
+    "zh-TW": "生命",
+    "pt": "PV",
+    "ja": "HP",
+    "ko": "생명력"
+  },
+  "Settings.OwnBars.Mp": {
+    "en": "MP",
+    "de": "MP (Mana)",
+    "fr": "PM",
+    "es": "PM",
+    "ru": "ОМ",
+    "zh": "魔力",
+    "zh-TW": "魔力",
+    "pt": "PM",
+    "ja": "MP",
+    "ko": "정신력"
+  },
+  "Settings.OwnBars.Stamina": {
+    "en": "Stamina",
+    "de": "SP (Ausdauer)",
+    "fr": "Endurance",
+    "es": "Vigor",
+    "ru": "ОД (выносливость)",
+    "zh": "体力",
+    "zh-TW": "體力",
+    "pt": "Vigor",
+    "ja": "行動力",
+    "ko": "행동력"
+  },
+  "OwnBars.Hp": {
+    "en": "HP",
+    "de": "LP",
+    "fr": "PV",
+    "es": "PV",
+    "ru": "ОЗ",
+    "zh": "生命",
+    "zh-TW": "生命",
+    "pt": "PV",
+    "ja": "HP",
+    "ko": "생명력"
+  },
+  "OwnBars.Mp": {
+    "en": "MP",
+    "de": "MP",
+    "fr": "PM",
+    "es": "PM",
+    "ru": "ОМ",
+    "zh": "魔力",
+    "zh-TW": "魔力",
+    "pt": "PM",
+    "ja": "MP",
+    "ko": "정신력"
+  },
+  "OwnBars.Stamina": {
+    "en": "SP",
+    "de": "SP",
+    "fr": "END",
+    "es": "VIG",
+    "ru": "ОД",
+    "zh": "体力",
+    "zh-TW": "體力",
+    "pt": "VIG",
+    "ja": "行動力",
+    "ko": "행동력"
   }
 }

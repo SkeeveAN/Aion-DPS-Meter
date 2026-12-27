@@ -431,6 +431,21 @@ public sealed class MeterSettings
     public double? CombatHpOverlayWidth { get; set; }
     public double? CombatHpOverlayHeight { get; set; }
 
+    /// <summary>The own bars (hit points, MP, stamina) as an overlay, off until switched on, and which of the three it shows.</summary>
+    public bool ShowOwnBars { get; set; }
+    public bool OwnBarsHp { get; set; } = true;
+    public bool OwnBarsMp { get; set; } = true;
+    public bool OwnBarsStamina { get; set; } = true;
+
+    /// <summary>Not stored: unlocked only while the designer runs (<see cref="OverlayDesigner.Override"/>).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool OwnBarsOverlayLocked { get; set; } = true;
+    public double? OwnBarsOverlayLeft { get; set; }
+    public double? OwnBarsOverlayTop { get; set; }
+    public double OwnBarsOverlayScale { get; set; } = 1.0;
+    public double? OwnBarsOverlayWidth { get; set; }
+    public double? OwnBarsOverlayHeight { get; set; }
+
     /// <summary>Place, size and scale of each element by its id ("BossCast", "TargetOfTarget", "Healer").</summary>
     public Dictionary<string, CombatElementLayout> CombatElements { get; set; } = new();
 
@@ -1053,13 +1068,13 @@ public sealed class MeterSettings
     /// <summary>The window mode (the "all overlays" hotkey): while it is on every file read shows the overlays as off, and no write puts that into the file. Which overlays the player keeps is never touched by it.</summary>
     public static bool OverlaysHidden { get; set; }
 
-    private (bool Hotkey, bool Timetable, bool PetMap, bool PetFarm, bool Boss, bool Network, bool BossHp, bool BossCast, bool TargetOfTarget, bool Dummy, bool Assist, bool Loot, bool Craft)? _overlaysBeforeHiding;
+    private (bool Hotkey, bool Timetable, bool PetMap, bool PetFarm, bool Boss, bool Network, bool BossHp, bool BossCast, bool TargetOfTarget, bool Dummy, bool Assist, bool Loot, bool Craft, bool OwnBars)? _overlaysBeforeHiding;
 
     /// <summary>Reads the overlays as switched off (the window mode), remembering what the file says.</summary>
     private void HideOverlays()
     {
-        _overlaysBeforeHiding = (ShowHotkeyOverlay, ShowTimetable, ShowPetMap, ShowPetFarm, ShowBossOverlay, ShowNetworkOverlay, ShowBossHp, CombatShowBossCast, CombatShowTargetOfTarget, ShowDummyOverlay, ShowAssistOverlay, ShowLootOverlay, ShowCraftOverlay);
-        ShowHotkeyOverlay = ShowTimetable = ShowPetMap = ShowPetFarm = ShowBossOverlay = ShowNetworkOverlay = ShowBossHp = CombatShowBossCast = CombatShowTargetOfTarget = ShowDummyOverlay = ShowAssistOverlay = ShowLootOverlay = ShowCraftOverlay = false;
+        _overlaysBeforeHiding = (ShowHotkeyOverlay, ShowTimetable, ShowPetMap, ShowPetFarm, ShowBossOverlay, ShowNetworkOverlay, ShowBossHp, CombatShowBossCast, CombatShowTargetOfTarget, ShowDummyOverlay, ShowAssistOverlay, ShowLootOverlay, ShowCraftOverlay, ShowOwnBars);
+        ShowHotkeyOverlay = ShowTimetable = ShowPetMap = ShowPetFarm = ShowBossOverlay = ShowNetworkOverlay = ShowBossHp = CombatShowBossCast = CombatShowTargetOfTarget = ShowDummyOverlay = ShowAssistOverlay = ShowLootOverlay = ShowCraftOverlay = ShowOwnBars = false;
     }
 
     /// <summary>Puts back what the file said before <see cref="HideOverlays"/> (a switch the player turned on meanwhile stays on); true when it was hidden.</summary>
@@ -1083,6 +1098,7 @@ public sealed class MeterSettings
         ShowAssistOverlay |= real.Assist;
         ShowLootOverlay |= real.Loot;
         ShowCraftOverlay |= real.Craft;
+        ShowOwnBars |= real.OwnBars;
         _overlaysBeforeHiding = null;
         return true;
     }

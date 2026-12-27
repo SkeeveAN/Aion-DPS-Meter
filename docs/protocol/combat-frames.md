@@ -71,3 +71,9 @@ Jedes `0238` eines Akteurs, der kein bekanntes Monster ist, wird als Skill-Benut
 ## Siehe auch
 
 Kettenskills (`0x1838`/`0x1938`), Skill-Quittung (`0x0138`), Ziel fremder Spieler (`0x3238`/`0x3138`), Skill-Liste einzeln, Ladungen und Verstärkung: [skill-frames.md](skill-frames.md). Alle bekannten Opcodes: [opcode-katalog.md](opcode-katalog.md).
+
+## Eigene LP, MP und Ausdauer (belegt 27.12.2026)
+
+- `0x008d`, 4-Byte-Arten (kommen nur für den eigenen Charakter): **1 = MP**, **8 = MP-Maximum**, **3 = Ausdauer (SP)**, **10 = Ausdauer-Maximum**, 4 / 11 = Daeva-Leiste und Maximum (150.000), 5 / 12 = ungedeutet (Maximum 100.000), **6 / 13 = Gleiten** (der Bogen beim Flug, nicht die Ausdauer). 8-Byte-Arten 0 / 7 = LP und Maximum. Ausdauer ändert sich beim Rennen etwa alle 100 ms.
+- Belege: Video derselben Minute (Zahlen der Spielleiste, dünne Leiste unter dem Namen 15 % bei 23.200 / 153.200); Art 10 ist immer gleich Stat 242 "Stamina" im Stat-Frame `0x4936`.
+- Nach einem Zonenwechsel nennt `0x008d` die Maxima in Schritten und hört dabei oft zu niedrig auf. Der volle Satz steht rund 5 s später im Charakter-Datensatz `0x3336`: `LP varint | max varint | MP u32 | max u32 | 0 | 0 | Ausdauer u32 | max u32 | Daeva-Leiste u32 | max u32 | Stufe u32 (0, 1, 2 ...) | u32 | 100000 | Gleiten u32 | max u32`. 98 von 98 Datensätzen aus drei Aufnahmen (fünf Charaktere) gelesen.

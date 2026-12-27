@@ -2280,7 +2280,11 @@ internal static class Program
         var app = new System.Windows.Application();
         app.Resources.MergedDictionaries.Add(
             (System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
-        var settings = new Ui.MeterSettings { CombatShowHealer = true, ShowBossHp = true };
+        var settings = new Ui.MeterSettings { CombatShowHealer = true, ShowBossHp = true, ShowOwnBars = true };
+        string barsOff = Environment.GetEnvironmentVariable("AIONDPS_OWNBARS_OFF") ?? ""; // "hp", "mp", "stamina" or several: that bar switched off
+        settings.OwnBarsHp = !barsOff.Contains("hp");
+        settings.OwnBarsMp = !barsOff.Contains("mp");
+        settings.OwnBarsStamina = !barsOff.Contains("stamina");
         if (Environment.GetEnvironmentVariable("AIONDPS_LANG") is { Length: > 0 } language)
         {
             Ui.LocalizationManager.Instance.Language = language;
@@ -2290,7 +2294,7 @@ internal static class Program
         Ui.AppCore.Headless = true;
         bool designer = mode == "designer"; // each part on its own, as the overlay designer shows it: frame, handles, and the eye and the gear above
         bool edit = mode == "edit" || designer;
-        var windows = new[] { new Ui.CombatOverlayWindow(Ui.CombatOverlayWindow.Part.Cast), new Ui.CombatOverlayWindow(Ui.CombatOverlayWindow.Part.Target), new Ui.CombatOverlayWindow(Ui.CombatOverlayWindow.Part.Hp) };
+        var windows = new[] { new Ui.CombatOverlayWindow(Ui.CombatOverlayWindow.Part.Cast), new Ui.CombatOverlayWindow(Ui.CombatOverlayWindow.Part.Target), new Ui.CombatOverlayWindow(Ui.CombatOverlayWindow.Part.Hp), new Ui.CombatOverlayWindow(Ui.CombatOverlayWindow.Part.Own) };
         foreach (var window in windows)
         {
             window.ApplyLocked(!edit);
@@ -2316,7 +2320,29 @@ internal static class Program
                         new Ui.EffectData("Slow", null, "5", true),
                         new Ui.EffectData("Bleed", null, "9", true),
                     }),
-                new Ui.BossHpData(1224000, 3400000, 1, "✓", Since: DateTime.Now - TimeSpan.FromSeconds(Environment.GetEnvironmentVariable("AIONDPS_FIGHT_SECONDS") is { Length: > 0 } sec ? int.Parse(sec) : 151)));
+                new Ui.BossHpData(1224000, 3400000, 1, "✓", Since: DateTime.Now - TimeSpan.FromSeconds(Environment.GetEnvironmentVariable("AIONDPS_FIGHT_SECONDS") is { Length: > 0 } sec ? int.Parse(sec) : 151)), Own: new Aion2.Aion2OwnVitals(0, 30348, 41434, 3018, 3702, 96500, 153200));
+
+        if (mode == "own")
+        {
+            // the own bars alone, locked and on nothing, to lay them over a picture of the game (values of 27 December 2026, 12:48:50)
+            var bars = windows[^1];
+            bars.Render(frame with { Own = new Aion2.Aion2OwnVitals(0, 30348, 41434, 3621, 3702, 23200, 153200) }, settings);
+            var alone = (System.Windows.UIElement)bars.Content;
+            alone.Measure(new System.Windows.Size(700, 500));
+            alone.Arrange(new System.Windows.Rect(alone.DesiredSize));
+            alone.UpdateLayout();
+            var picture = new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(alone.DesiredSize.Width) * scale, (int)Math.Ceiling(alone.DesiredSize.Height) * scale, 96 * scale, 96 * scale, System.Windows.Media.PixelFormats.Pbgra32);
+            picture.Render(alone);
+            var ownPng = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            ownPng.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(picture));
+            using (var ownFile = File.Create(path))
+            {
+                ownPng.Save(ownFile);
+            }
+
+            Console.WriteLine("render-combatoverlay: wrote " + path);
+            Environment.Exit(0);
+        }
 
         // the two windows one above the other, each as big as it wants to be
         var contents = new List<(System.Windows.UIElement Content, int Width, int Height)>();
@@ -2333,7 +2359,7 @@ internal static class Program
 
         if (designer)
         {
-            string[] names = { "cast", "target", "hp" };
+            string[] names = { "cast", "target", "hp", "own" };
             for (int i = 0; i < contents.Count; i++)
             {
                 var (content, cw, ch) = contents[i];

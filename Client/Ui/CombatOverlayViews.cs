@@ -393,6 +393,100 @@ public sealed class HpBarView : Border
     }
 }
 
+/// <summary>
+/// The own bars: hit points, MP and stamina below each other on one card, each of them can be switched off. A bar keeps its height when another one goes; the card gets shorter.
+/// </summary>
+public sealed class OwnBarsView : Grid
+{
+    private const double Gap = 3, Rim = 5;
+    private static readonly Brush MpBlue = OverlayPictures.Brush(0x2F, 0x7F, 0xD8), StaminaYellow = OverlayPictures.Brush(0xC9, 0x9A, 0x2E);
+
+    private sealed class Bar : Grid
+    {
+        private readonly ScaleTransform _scale = new(1, 1);
+        private readonly TextBlock _name = Line(HorizontalAlignment.Left), _value = Line(HorizontalAlignment.Center);
+
+        public Bar(Brush color)
+        {
+            Children.Add(new Border { Background = OverlayPictures.Track, CornerRadius = new CornerRadius(3) });
+            Children.Add(new Border { Background = color, CornerRadius = new CornerRadius(3), RenderTransformOrigin = new Point(0, 0.5), RenderTransform = _scale });
+            var name = Shrinking(_name, HorizontalAlignment.Left);
+            name.Margin = new Thickness(6, 0, 0, 0);
+            Children.Add(name);
+            Children.Add(Shrinking(_value, HorizontalAlignment.Center));
+        }
+
+        public void Show(string name, (long Value, long Max) bar, bool numbers)
+        {
+            double fraction = Math.Clamp((double)bar.Value / bar.Max, 0, 1);
+            _scale.ScaleX = fraction;
+            _name.Text = name;
+            string percent = $"{(bar.Value > 0 ? Math.Max(1, Math.Round(fraction * 100)) : 0):0}%"; // an almost empty bar is not empty
+            _value.Text = numbers ? $"{bar.Value:N0} / {bar.Max:N0}  ({percent})" : percent;
+        }
+
+        private static TextBlock Line(HorizontalAlignment side) => OverlayPictures.Scaled(new()
+        {
+            FontWeight = FontWeights.SemiBold, Foreground = OverlayPictures.Text, HorizontalAlignment = side, VerticalAlignment = VerticalAlignment.Center,
+            Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 3, ShadowDepth = 0, Opacity = 1 },
+        }, 11);
+
+        private static Viewbox Shrinking(UIElement child, HorizontalAlignment side) =>
+            new() { Child = child, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = side, VerticalAlignment = VerticalAlignment.Center };
+    }
+
+    private readonly Bar _hp = new(OverlayPictures.HpRed), _mp = new(MpBlue), _stamina = new(StaminaYellow);
+
+    public OwnBarsView()
+    {
+        var rows = new StackPanel();
+        foreach (Bar bar in new[] { _hp, _mp, _stamina })
+        {
+            rows.Children.Add(bar);
+        }
+
+        Children.Add(new Border
+        {
+            Background = OverlayPictures.Panel, BorderBrush = OverlayPictures.PanelBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6),
+            Padding = new Thickness(Rim - 1), VerticalAlignment = VerticalAlignment.Top, Child = rows,
+        });
+        SizeChanged += (_, e) => Fit(e.NewSize.Height);
+        Fit(76);
+    }
+
+    /// <summary>A third of the frame for each bar, however many are shown.</summary>
+    private void Fit(double height)
+    {
+        foreach (Bar bar in new[] { _hp, _mp, _stamina })
+        {
+            bar.Height = Math.Max(8, (height - 2 * Rim - 2 * Gap) / 3);
+        }
+    }
+
+    /// <summary>Shows the bars that are switched on and known; false when that is none.</summary>
+    public bool Show(AionDPS.Aion2.Aion2OwnVitals? own, MeterSettings settings)
+    {
+        var loc = LocalizationManager.Instance;
+        bool any = false;
+        void Row(Bar view, bool on, string key, long? value, long? max, bool numbers)
+        {
+            var bar = on ? AionDPS.Aion2.Aion2OwnVitals.Bar(value, max) : null;
+            view.Visibility = bar is null ? Visibility.Collapsed : Visibility.Visible;
+            if (bar is { } shown)
+            {
+                view.Margin = new Thickness(0, any ? Gap : 0, 0, 0);
+                view.Show(loc[key], shown, numbers);
+                any = true;
+            }
+        }
+
+        Row(_hp, settings.OwnBarsHp, "OwnBars.Hp", own?.Hp, own?.HpMax, true);
+        Row(_mp, settings.OwnBarsMp, "OwnBars.Mp", own?.Mp, own?.MpMax, true);
+        Row(_stamina, settings.OwnBarsStamina, "OwnBars.Stamina", own?.Stamina, own?.StaminaMax, false); // the game shows no number for it, so neither do we
+        return any;
+    }
+}
+
 /// <summary>The effects (debuffs, buffs or both, as chosen) as a bar of small pictures with their time left, on a card of its own.</summary>
 public sealed class EffectBarView : Border
 {

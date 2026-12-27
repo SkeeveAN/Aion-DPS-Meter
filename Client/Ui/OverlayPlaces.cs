@@ -8,19 +8,20 @@ public static class OverlayPlaces
 {
     public const string Assist = "Aion DPS Assist", Network = "Aion DPS Network", Dummy = "Aion DPS Dummy Test", WorldBoss = "Aion DPS World Boss", Hotkeys = "Aion DPS Hotkeys",
         Timetable = "Aion DPS Timetable", PetMap = "Aion DPS Pet Map", PetList = "Aion DPS Pet List", PetInfo = "Aion DPS Pet Farming",
-        Loot = "Aion DPS Loot", Craft = "Aion DPS Crafting", BossCast = "Aion DPS Boss Cast", BossHp = "Aion DPS Target Health", TargetOfTarget = "Aion DPS Combat";
+        Loot = "Aion DPS Loot", Craft = "Aion DPS Crafting", BossCast = "Aion DPS Boss Cast", BossHp = "Aion DPS Target Health", TargetOfTarget = "Aion DPS Combat", OwnBars = "Aion DPS Own Bars";
 
     private static readonly Dictionary<string, string> Prefixes = new()
     {
         [Assist] = "AssistOverlay", [Loot] = "LootOverlay", [Craft] = "CraftOverlay", [Network] = "NetworkOverlay", [Dummy] = "DummyOverlay", [WorldBoss] = "BossOverlay", [Hotkeys] = "HotkeyOverlay",
         [Timetable] = "Timetable", [PetMap] = "PetMap", [PetList] = "PetList", [PetInfo] = "PetFarm",
-        [BossCast] = "CombatCastOverlay", [BossHp] = "CombatHpOverlay", [TargetOfTarget] = "CombatOverlay",
+        [BossCast] = "CombatCastOverlay", [BossHp] = "CombatHpOverlay", [TargetOfTarget] = "CombatOverlay", [OwnBars] = "OwnBarsOverlay",
     };
 
     private static readonly Dictionary<string, string[]> CombatElements = new()
     {
         [BossCast] = new[] { CombatOverlayWindow.BossCastId },
         [BossHp] = new[] { CombatOverlayWindow.BossHpId },
+        [OwnBars] = new[] { CombatOverlayWindow.OwnBarsId },
         [TargetOfTarget] = new[] { CombatOverlayWindow.TargetIconId, CombatOverlayWindow.TargetNameId, CombatOverlayWindow.TargetHpId, CombatOverlayWindow.TargetEffectsId, CombatOverlayWindow.TargetBlockId },
     };
 

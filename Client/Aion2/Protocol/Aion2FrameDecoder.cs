@@ -2604,6 +2604,7 @@ public sealed class Aion2FrameDecoder
         }
 
         int format = frame[p++];
+        var small = new List<(byte Kind, uint Value)>();
         if ((format & 1) != 0)
         {
             // Detailed stats only ever go to the player they belong to - the local player.
@@ -2614,7 +2615,11 @@ public sealed class Aion2FrameDecoder
                 return;
             }
 
-            p += 1 + frame[p] * 5;
+            int kinds = frame[p++];
+            for (int i = 0; i < kinds && p + 5 <= frame.Length; i++, p += 5)
+            {
+                small.Add((frame[p], BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 1)..])));
+            }
         }
 
         long? current = null;
@@ -2647,6 +2652,7 @@ public sealed class Aion2FrameDecoder
             return;
         }
 
+        _entities.NoteOwnVitals(unchecked((int)entityId), small, current, reportedMax);
         if (reportedMax is long maxHp && maxHp > 0)
         {
             _entities.HitPoints.NoteMax(unchecked((int)entityId), maxHp);
@@ -3211,6 +3217,11 @@ public sealed class Aion2FrameDecoder
             if (TryReadWing(frame) is { } wing)
             {
                 _entities.SetLocalWing(wing);
+            }
+
+            if (Aion2OwnVitals.TryRead(frame, (int)id) is { } vitals)
+            {
+                _entities.SetOwnVitals(vitals);
             }
 
             return;

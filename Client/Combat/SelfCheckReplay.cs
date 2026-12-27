@@ -43,6 +43,23 @@ public static class SelfCheckReplay
         Console.WriteLine($"  -> a wrong reading (50,000 m away for a moment) is dropped, a real jump kept once confirmed: {jumps}");
         ok &= jumps;
 
+        // the own bars: the block of a real character record (27 December 2026), and what a stats frame changes in it
+        byte[] record = Convert.FromHexString("00ec624600009b4372dc01dac302dac302760e0000760e000000000000000000007056020070560200b0040000f049020001000000a0860100a086010090940d0090940d000108");
+        Aion2OwnVitals? own = Aion2OwnVitals.TryRead(record, 7);
+        bool bars = own is { Hp: 41434, HpMax: 41434, Mp: 3702, MpMax: 3702, Stamina: 153200, StaminaMax: 153200 }
+            && Aion2OwnVitals.TryRead(record.AsSpan(0, record.Length - 8), 7) is null // cut off: nothing instead of a guess
+            && own.With(new (byte, uint)[] { (1, 3454), (3, 18200), (6, 890000) }, 31379, null) is { Hp: 31379, HpMax: 41434, Mp: 3454, Stamina: 18200 }
+            && Aion2OwnVitals.Bar(null, 3702) == (3702, 3702) && Aion2OwnVitals.Bar(3702, 2000) == (3702, 3702) && Aion2OwnVitals.Bar(5, null) == (5, 5) && Aion2OwnVitals.Bar(null, null) is null;
+        var whose = new Aion2EntityDirectory();
+        whose.NoteOwnVitals(9, Array.Empty<(byte, uint)>(), 100, 100); // a frame without the small values can be anyone's
+        bars &= whose.OwnVitals is null;
+        whose.NoteOwnVitals(7, new (byte, uint)[] { (8, 3702) }, null, null);
+        whose.NoteOwnVitals(9, Array.Empty<(byte, uint)>(), 100, 100);
+        whose.NoteOwnVitals(7, Array.Empty<(byte, uint)>(), 500, null);
+        bars &= whose.OwnVitals is { Entity: 7, Hp: 500, MpMax: 3702 };
+        Console.WriteLine($"  -> the own bars read hit points, MP and stamina from the character record and the stats frame, and nobody else's: {bars}");
+        ok &= bars;
+
         // the voice: several casters with the same attack are one announcement, everything else is said
         var echo = new Ui.CastSpeech.EchoFilter();
         bool voice = !echo.IsEcho("circle", false, false, "1", at)
