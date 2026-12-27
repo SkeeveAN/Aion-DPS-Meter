@@ -21,6 +21,7 @@ public sealed class ChecklistWindow : Window
     private readonly TextBlock _seen = new();
     private readonly StackPanel _body = new();
     private readonly ScrollViewer _scroll = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+    private readonly System.Windows.Controls.Primitives.ScrollBar _aside = new() { Orientation = Orientation.Horizontal, Visibility = Visibility.Collapsed, Margin = new Thickness(4 + ChecklistTable.NamesWidth, 4, 21, 0) };
     private readonly ScrollViewer _sidebar;
 
     /// <summary>The access times shown (the user's choice): the lower level of the Abyss.</summary>
@@ -55,6 +56,9 @@ public sealed class ChecklistWindow : Window
         // the "Stand: date" line is no longer shown (_seen is still kept up to date)
 
         _body.HorizontalAlignment = HorizontalAlignment.Left;
+        // the bar for the characters' columns stands at the foot of the window, not under the long table
+        DockPanel.SetDock(_aside, Dock.Bottom);
+        root.Children.Add(_aside);
         _scroll.Content = _body;
         root.Children.Add(_scroll);
         Content = root;
@@ -284,10 +288,11 @@ public sealed class ChecklistWindow : Window
         if (_selected == ChecklistOverview.AllKey)
         {
             _seen.Text = "";
-            _body.Children.Add(ChecklistTable.Build(ShowCharacter, Refresh, Render));
+            _body.Children.Add(ChecklistTable.Build(ShowCharacter, Refresh, Render, _aside));
             return;
         }
 
+        _aside.Visibility = Visibility.Collapsed;
         TicketCharacter? character = Aion2Tickets.Snapshot().FirstOrDefault(c => c.Name == _selected);
         if (character is null)
         {

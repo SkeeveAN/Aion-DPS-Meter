@@ -21,6 +21,29 @@ public static class SelfCheckBoard
         }).ToArray();
         bool kept = widths.All(w => w == FixedPage.PageWidth);
         Console.WriteLine($"  -> a page is as wide in a small window as in a large one ({string.Join(" ", widths)}): {kept}");
-        return kept;
+
+        // the bar at the foot of the checklist moves the columns, and they move the bar (in a window that is never shown)
+        var bar = new System.Windows.Controls.Primitives.ScrollBar { Orientation = Orientation.Horizontal, Visibility = Visibility.Collapsed };
+        var lanes = new StackPanel { Width = 1000, Height = 50 };
+        var side = new ChecklistTable.SideScroll(lanes, bar) { Width = 400, Height = 50 };
+        bool moves;
+        using (var hidden = new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("selftest", 400, 50) { WindowStyle = unchecked((int)0x80000000) }) { RootVisual = side })
+        {
+            void Settle() => side.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            Settle();
+            bool seen = bar.Visibility == Visibility.Visible && bar.Maximum == 600;
+            bar.Value = 250;
+            Settle();
+            bool pulled = side.HorizontalOffset == 250;
+            side.ScrollToHorizontalOffset(400);
+            Settle();
+            bool followed = bar.Value == 400;
+            lanes.Width = 300;
+            Settle();
+            moves = seen && pulled && followed && bar.Visibility == Visibility.Collapsed;
+            Console.WriteLine($"  -> the bar of the checklist: there {seen}, moves the columns {pulled}, follows them {followed}, gone when all fit {bar.Visibility == Visibility.Collapsed}");
+        }
+
+        return kept && moves;
     }
 }

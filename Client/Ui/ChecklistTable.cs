@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -22,8 +23,9 @@ internal static class ChecklistTable
     /// <summary>The places of the upper block.</summary>
     private const int SharedPlaces = 5;
 
-    /// <summary>The width of the names on the left and of a character's column: wide enough for the longest words in them.</summary>
-    private const double NamesWidth = 286, ColumnWidth = 222;
+    /// <summary>The width of the names on the left, of a character's column (as narrow as its words allow, so that many characters stand side by side) and of a place of the upper block.</summary>
+    internal const double NamesWidth = 272;
+    private const double ColumnWidth = 156, PlaceWidth = 188, Inside = 10;
 
     private const double HeadHeight = 58, GroupHeight = 30, RowHeight = 62, SumHeight = 35;
 
@@ -48,7 +50,8 @@ internal static class ChecklistTable
     /// <param name="choose">Opens the page of one character.</param>
     /// <param name="reordered">The characters were dragged into another order.</param>
     /// <param name="redraw">Draws the page again (another choice in its head).</param>
-    internal static UIElement Build(Action<string> choose, Action reordered, Action redraw)
+    /// <param name="bar">The bar at the foot of the window that moves the characters' columns to the side.</param>
+    internal static UIElement Build(Action<string> choose, Action reordered, Action redraw, ScrollBar bar)
     {
         DateTime now = DateTime.Now;
         List<TicketCharacter> all = CharacterOrder.Sort(Aion2Tickets.Snapshot());
@@ -76,7 +79,7 @@ internal static class ChecklistTable
         // the shared counters stand on top once; with characters of two accounts they are lines of the table like the others
         bool oneAccount = shown.Select(c => c.Account).Where(a => !string.IsNullOrEmpty(a)).Distinct().Count() <= 1;
         page.Children.Add(Shared(shown, rows, now, oneAccount));
-        page.Children.Add(Table(shown, rows, now, current, oneAccount, onlyOpen, choose, reordered, redraw));
+        page.Children.Add(Table(shown, rows, now, current, oneAccount, onlyOpen, choose, reordered, redraw, bar));
         AddNames(page, Say("Small", SmallBelow), read.Except(shown), choose);
         AddNames(page, Loc["Checklist.NotSeen"], all.Except(read), choose);
         return page;
@@ -121,12 +124,12 @@ internal static class ChecklistTable
     }
 
     /// <summary>Equal columns, one per character.</summary>
-    private static Grid Lane(int columns)
+    private static Grid Lane(int columns, double width = ColumnWidth)
     {
         var grid = new Grid { HorizontalAlignment = HorizontalAlignment.Left };
         for (int i = 0; i < columns; i++)
         {
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(ColumnWidth) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
         }
 
         return grid;
@@ -140,23 +143,41 @@ internal static class ChecklistTable
     }
 
     /// <summary>The columns: what has no room is reached by scrolling to the side. The wheel belongs to the page (with Shift to the columns).</summary>
-    private sealed class SideScroll : ScrollViewer
+    internal sealed class SideScroll : ScrollViewer
     {
-        public SideScroll(StackPanel lanes, bool keepPlace = false)
+        /// <param name="bar">The bar that moves the columns: it stands outside of the page that scrolls down, so it is always in sight. Without one the bar is under the columns.</param>
+        public SideScroll(StackPanel lanes, ScrollBar? bar = null)
         {
             lanes.HorizontalAlignment = HorizontalAlignment.Left;
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
+            HorizontalScrollBarVisibility = bar is null ? ScrollBarVisibility.Auto : ScrollBarVisibility.Hidden;
             Focusable = false;
             Content = lanes;
-            if (keepPlace)
+            if (bar is null)
             {
-                Loaded += (_, _) =>
-                {
-                    ScrollToHorizontalOffset(_aside);
-                    ScrollChanged += (_, e) => _aside = e.HorizontalOffset;
-                };
+                return;
             }
+
+            bool placed = false;
+            void Pulled(object sender, RoutedPropertyChangedEventArgs<double> e) => ScrollToHorizontalOffset(e.NewValue);
+            ScrollChanged += (_, e) =>
+            {
+                bar.Visibility = ScrollableWidth > 0 ? Visibility.Visible : Visibility.Collapsed;
+                (bar.Maximum, bar.ViewportSize, bar.LargeChange, bar.SmallChange) = (ScrollableWidth, ViewportWidth, ViewportWidth, ColumnWidth);
+                if (placed)
+                {
+                    _aside = bar.Value = e.HorizontalOffset;
+                }
+            };
+            Loaded += (_, _) =>
+            {
+                ScrollToHorizontalOffset(_aside);
+                UpdateLayout();
+                placed = true;
+                bar.Value = HorizontalOffset;
+                bar.ValueChanged += Pulled;
+            };
+            Unloaded += (_, _) => bar.ValueChanged -= Pulled;
         }
 
         protected override void OnMouseWheel(MouseWheelEventArgs e)
@@ -176,14 +197,15 @@ internal static class ChecklistTable
         var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 10, 0) };
         words.Children.Add(new Fitted(HubLook.Text(Loc["Checklist.Shared"], "Brush.Text", 15, true)));
         words.Children.Add(new Fitted(HubLook.Text(Loc["Checklist.SharedSub"], "Brush.TextMuted", 12)));
-        Grid lane = Lane(SharedPlaces);
+        Grid lane = Lane(SharedPlaces, PlaceWidth);
         lane.Height = 104;
         int at = 0;
         void Add(FrameworkElement icon, string name, string sub, FrameworkElement below)
         {
-            var place = new DockPanel { Margin = new Thickness(16, 9, 16, 10) };
+            var place = new DockPanel { Margin = new Thickness(Inside, 9, Inside, 10) };
             var head = new DockPanel { Height = 36, Margin = new Thickness(0, 0, 0, 3) };
-            icon.Margin = new Thickness(0, 0, 10, 0);
+            icon.Width = 30;
+            icon.Margin = new Thickness(0, 0, 6, 0);
             head.Children.Add(icon);
             var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             names.Children.Add(new Fitted(HubLook.Text(name, "Brush.Text", 15, true)) { ToolTip = name });
@@ -240,6 +262,11 @@ internal static class ChecklistTable
             Add(new Border { Width = 32, Child = HubLook.Icon("clock", 28, "Brush.TextMuted", 1.5) }, Loc["Checklist.Resets"], "", resets);
         }
 
+        for (int empty = SharedPlaces; empty > at; empty--)
+        {
+            lane.ColumnDefinitions.RemoveAt(empty - 1);
+        }
+
         var lanes = new StackPanel();
         lanes.Children.Add(lane);
         return Block(Split(words, new SideScroll(lanes)));
@@ -255,7 +282,7 @@ internal static class ChecklistTable
 
     // ───────────────────────────── the table ─────────────────────────────
 
-    private static UIElement Table(List<TicketCharacter> shown, Dictionary<string, List<ChecklistRow>> rows, DateTime now, string? current, bool oneAccount, bool onlyOpen, Action<string> choose, Action reordered, Action redraw)
+    private static UIElement Table(List<TicketCharacter> shown, Dictionary<string, List<ChecklistRow>> rows, DateTime now, string? current, bool oneAccount, bool onlyOpen, Action<string> choose, Action reordered, Action redraw, ScrollBar bar)
     {
         string language = Loc.Language;
         var labels = new StackPanel();
@@ -358,7 +385,7 @@ internal static class ChecklistTable
             {
                 cells[i].View.VerticalAlignment = VerticalAlignment.Center;
                 cells[i].View.Opacity = onlyOpen && !cells[i].Open ? 0.35 : 1;
-                var place = new Border { Padding = new Thickness(16, 0, 16, 0), Child = cells[i].View };
+                var place = new Border { Padding = new Thickness(Inside, 0, Inside, 0), Child = cells[i].View };
                 if (shown[i].Name == marked)
                 {
                     place.Background = HubLook.Alpha(Color.FromRgb(0x5C, 0xB8, 0xFF), 0x0D);
@@ -459,7 +486,7 @@ internal static class ChecklistTable
         }
 
         var table = new StackPanel();
-        table.Children.Add(Split(labels, new SideScroll(lanes, keepPlace: true)));
+        table.Children.Add(Split(labels, new SideScroll(lanes, bar)));
         if (away.Count > 0)
         {
             table.Children.Add(HiddenLines(away, redraw));
@@ -557,10 +584,10 @@ internal static class ChecklistTable
     private static FrameworkElement Who(TicketCharacter c, bool marked, bool online, DateTime now, Action<string> choose, Action reordered)
     {
         string? className = ChecklistOverview.ClassOf(c);
-        var line = new DockPanel { Margin = new Thickness(16, 0, 10, 0) };
+        var line = new DockPanel { Margin = new Thickness(Inside, 0, 6, 0) };
         if (className is not null && new ClassIconConverter().Convert(className, typeof(ImageSource), null, CultureInfo.CurrentCulture) is ImageSource source)
         {
-            var emblem = new Image { Source = source, Width = 32, Height = 32, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
+            var emblem = new Image { Source = source, Width = 32, Height = 32, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
             RenderOptions.SetBitmapScalingMode(emblem, BitmapScalingMode.HighQuality);
             line.Children.Add(emblem);
         }
@@ -571,7 +598,9 @@ internal static class ChecklistTable
             name.Foreground = ClassBrushes.Name(className);
         }
 
-        TextBlock about = HubLook.Text(string.Join(" · ", new[] { className is null ? null : ClassCatalog.DisplayName(className, Loc.Language), c.Level > 0 ? c.Level.ToString(CultureInfo.CurrentCulture) : null }.Where(p => p is not null)), "Brush.TextMuted", 12);
+        // the class is said by its emblem (and the tooltip): its name would make the column wider
+        string? kind = className is null ? null : ClassCatalog.DisplayName(className, Loc.Language);
+        TextBlock about = HubLook.Text(c.Level > 0 ? c.Level.ToString(CultureInfo.CurrentCulture) : "", "Brush.TextMuted", 12);
         if (online)
         {
             var here = new Run((about.Text.Length > 0 ? " · " : "") + Loc["Checklist.Online"]) { FontWeight = FontWeights.SemiBold };
@@ -600,7 +629,7 @@ internal static class ChecklistTable
         }
 
         grid.Children.Add(line);
-        var head = new Border { Background = Brushes.Transparent, BorderBrush = Brushes.Transparent, BorderThickness = new Thickness(1), Child = grid, Cursor = Cursors.Hand, ToolTip = Say("OpenOne", c.Name) + "\n" + Say("Seen", c.SavedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)) };
+        var head = new Border { Background = Brushes.Transparent, BorderBrush = Brushes.Transparent, BorderThickness = new Thickness(1), Child = grid, Cursor = Cursors.Hand, ToolTip = Say("OpenOne", c.Name) + (kind is null ? "" : "\n" + kind) + "\n" + Say("Seen", c.SavedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)) };
         head.MouseEnter += (_, _) => head.Background = HubLook.Alpha(Colors.White, 0x0A);
         head.MouseLeave += (_, _) => head.Background = Brushes.Transparent;
         CharacterOrder.Enable(head, c.Name, reordered);
@@ -676,6 +705,7 @@ internal static class ChecklistTable
         }
 
         string sub;
+        string? tip = null;
         if (full)
         {
             sub = Loc["Checklist.FullStops"];
@@ -684,10 +714,11 @@ internal static class ChecklistTable
         {
             DateTime next = Aion2Tickets.NextOdyleRefill(now);
             int refills = (cap - count + Aion2Tickets.OdyleStep - 1) / Aion2Tickets.OdyleStep;
-            sub = Say("PlusIn", Aion2Tickets.OdyleStep, Left(next - now)) + " · " + Say("FullAt", When(next.AddHours(Aion2Tickets.OdyleHours * (refills - 1)), now));
+            sub = Say("FullAt", When(next.AddHours(Aion2Tickets.OdyleHours * (refills - 1)), now));
+            tip = Say("PlusIn", Aion2Tickets.OdyleStep, Left(next - now)) + " · " + sub;
         }
 
-        FrameworkElement view = Gauge(new Fitted(line), (double)count / Math.Max(1, cap), sub, full);
+        FrameworkElement view = Gauge(new Fitted(line), (double)count / Math.Max(1, cap), sub, full, tip);
         view.ToolTip = Loc["Checklist.OdyleSummaryHint"];
         return new(view, true);
     }
@@ -719,7 +750,7 @@ internal static class ChecklistTable
         {
             if (lost > 0)
             {
-                sub = (full ? sub + " · " : "") + Lost(lost, next, now);
+                sub = Lost(lost, next, now); // that it is full is said by the red bar
             }
             else if (!full)
             {
@@ -777,7 +808,7 @@ internal static class ChecklistTable
     {
         if (done >= all)
         {
-            var tick = new Grid { Width = 26, Height = 26, Margin = new Thickness(0, 0, 10, 0) };
+            var tick = new Grid { Width = 26, Height = 26, Margin = new Thickness(0, 0, 8, 0) };
             var ring = new Border { CornerRadius = new CornerRadius(13), Opacity = 0.14 };
             ring.SetResourceReference(Border.BackgroundProperty, "Brush.Heal");
             tick.Children.Add(ring);
@@ -818,14 +849,14 @@ internal static class ChecklistTable
     private static TextBlock Unknown() => HubLook.Text("–", "Brush.TextDisabled", 15);
 
     /// <summary>A number over a bar with a line of words below; <paramref name="bad"/> in red.</summary>
-    private static FrameworkElement Gauge(FrameworkElement number, double share, string sub, bool bad)
+    private static FrameworkElement Gauge(FrameworkElement number, double share, string sub, bool bad, string? tip = null)
     {
         var stack = new StackPanel();
         stack.Children.Add(number);
         Grid bar = HubLook.Bar(share, bad ? "Brush.Danger" : "Brush.Accent");
         bar.Margin = new Thickness(0, 2, 0, 2);
         stack.Children.Add(bar);
-        stack.Children.Add(new Fitted(HubLook.Text(sub, bad ? "Brush.Danger" : "Brush.TextMuted", 12)) { ToolTip = sub });
+        stack.Children.Add(new Fitted(HubLook.Text(sub, bad ? "Brush.Danger" : "Brush.TextMuted", 12)) { ToolTip = tip ?? sub });
         return stack;
     }
 
