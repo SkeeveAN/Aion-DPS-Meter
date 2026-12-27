@@ -68,7 +68,7 @@ public sealed partial class GearCalcPage : Grid
     private readonly StackPanel _print = new() { Margin = new Thickness(0, 3, 0, 0) };
     private readonly Grid _left = new();
     private readonly QuietScroll _listScroll;
-    private readonly Border _detail = new();
+    private readonly Border _detail = new() { VerticalAlignment = VerticalAlignment.Top }; // never pulled apart by a higher window
     private readonly QuietScroll _detailScroll;
     private readonly Dictionary<string, (PlainButton Button, Action<bool> Mark)> _entries = new();
     private List<GearChar> _chars = new();
@@ -126,7 +126,6 @@ public sealed partial class GearCalcPage : Grid
         _detailScroll = new QuietScroll(_detail, Edge);
         _detailScroll.SizeChanged += (_, e) =>
         {
-            _detail.MinHeight = Math.Floor(e.NewSize.Height);
             (Room, TableShape, bool, bool) before = (RoomNow, ShapeNow, Broad, CapWords);
             _width = e.NewSize.Width - Edge;
             if (before != (RoomNow, ShapeNow, Broad, CapWords))

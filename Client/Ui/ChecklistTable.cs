@@ -14,15 +14,16 @@ namespace AionDPS.Ui;
 
 /// <summary>
 /// The checklist of all characters as a page: a column per character, a line per content (energy, daily, weekly, what they own). On top, in the same columns, what counts
-/// for the whole account and the time to the next resets. Red is what is being lost: a full counter whose next refill brings nothing. Five characters fill the width; with
-/// more only the characters' columns scroll sideways.
+/// for the whole account and the time to the next resets. Red is what is being lost: a full counter whose next refill brings nothing. Every column has a fixed width: a wider
+/// window shows more characters, never larger ones, and what has no room is reached by scrolling the characters' columns sideways.
 /// </summary>
 internal static class ChecklistTable
 {
-    private const int ColumnsShown = 5;
+    /// <summary>The places of the upper block.</summary>
+    private const int SharedPlaces = 5;
 
-    /// <summary>The least width of a column.</summary>
-    private const double MinColumn = 165;
+    /// <summary>The width of the names on the left and of a character's column: wide enough for the longest words in them.</summary>
+    private const double NamesWidth = 286, ColumnWidth = 222;
 
     private const double HeadHeight = 58, GroupHeight = 30, RowHeight = 62, SumHeight = 35;
 
@@ -60,7 +61,7 @@ internal static class ChecklistTable
             shown = read;
         }
 
-        var page = new StackPanel { Margin = new Thickness(4, 0, 4, 0) };
+        var page = new StackPanel { Margin = new Thickness(4, 0, 4, 0), HorizontalAlignment = HorizontalAlignment.Left };
         bool onlyOpen = MeterSettings.Load().ChecklistOnlyOpen;
         page.Children.Add(Head(onlyOpen, redraw));
         if (shown.Count == 0)
@@ -108,24 +109,24 @@ internal static class ChecklistTable
         return head;
     }
 
-    /// <summary>The names on the left and the columns on the right: the upper block and the table share out the width in the same way, so they stand under each other.</summary>
+    /// <summary>The names on the left and the columns on the right: both of a fixed width, the same in the upper block and the table, so they stand under each other.</summary>
     private static Grid Split(FrameworkElement left, FrameworkElement right)
     {
         var grid = new Grid();
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 190, MaxWidth = 322 });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(4.1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(NamesWidth) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         HubLook.Put(grid, left, 0);
         HubLook.Put(grid, right, 1);
         return grid;
     }
 
-    /// <summary>Equal columns, one per character, and behind them one for the room that is left (<see cref="SideScroll"/> sets its share).</summary>
+    /// <summary>Equal columns, one per character.</summary>
     private static Grid Lane(int columns)
     {
-        var grid = new Grid();
-        for (int i = 0; i <= columns; i++)
+        var grid = new Grid { HorizontalAlignment = HorizontalAlignment.Left };
+        for (int i = 0; i < columns; i++)
         {
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(i < columns ? 1 : 0, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(ColumnWidth) });
         }
 
         return grid;
@@ -133,22 +134,16 @@ internal static class ChecklistTable
 
     private static RoundedBox Block(UIElement content)
     {
-        var block = new RoundedBox { CornerRadius = new CornerRadius(HubLook.CardRadius), Child = content, Margin = new Thickness(0, 0, 0, HubLook.CardGap) };
+        var block = new RoundedBox { CornerRadius = new CornerRadius(HubLook.CardRadius), Child = content, Margin = new Thickness(0, 0, 0, HubLook.CardGap), HorizontalAlignment = HorizontalAlignment.Left };
         block.SetResourceReference(Border.BackgroundProperty, "Brush.Panel");
         return block;
     }
 
-    /// <summary>The columns: each a fifth of the room (a narrow window shows fewer of them, so that the words keep their place), further ones are reached by scrolling to the side. The wheel belongs
-    /// to the page (with Shift to the columns).</summary>
+    /// <summary>The columns: what has no room is reached by scrolling to the side. The wheel belongs to the page (with Shift to the columns).</summary>
     private sealed class SideScroll : ScrollViewer
     {
-        private readonly StackPanel _lanes;
-        private readonly int _columns;
-
-        public SideScroll(StackPanel lanes, int columns, bool keepPlace = false)
+        public SideScroll(StackPanel lanes, bool keepPlace = false)
         {
-            _lanes = lanes;
-            _columns = columns;
             lanes.HorizontalAlignment = HorizontalAlignment.Left;
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
@@ -162,21 +157,6 @@ internal static class ChecklistTable
                     ScrollChanged += (_, e) => _aside = e.HorizontalOffset;
                 };
             }
-        }
-
-        protected override Size MeasureOverride(Size room)
-        {
-            if (!double.IsInfinity(room.Width))
-            {
-                int shown = Math.Clamp((int)(room.Width / MinColumn), 1, ColumnsShown);
-                _lanes.Width = _columns > shown ? room.Width * _columns / shown : room.Width;
-                foreach (Grid lane in _lanes.Children.OfType<Grid>().SelectMany(g => g.ColumnDefinitions.Count > 0 ? new[] { g } : g.Children.OfType<Grid>().Where(i => i.ColumnDefinitions.Count > 0)))
-                {
-                    lane.ColumnDefinitions[^1].Width = new GridLength(Math.Max(0, shown - _columns), GridUnitType.Star);
-                }
-            }
-
-            return base.MeasureOverride(room);
         }
 
         protected override void OnMouseWheel(MouseWheelEventArgs e)
@@ -196,7 +176,7 @@ internal static class ChecklistTable
         var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 10, 0) };
         words.Children.Add(new Fitted(HubLook.Text(Loc["Checklist.Shared"], "Brush.Text", 15, true)));
         words.Children.Add(new Fitted(HubLook.Text(Loc["Checklist.SharedSub"], "Brush.TextMuted", 12)));
-        Grid lane = Lane(ColumnsShown);
+        Grid lane = Lane(SharedPlaces);
         lane.Height = 104;
         int at = 0;
         void Add(FrameworkElement icon, string name, string sub, FrameworkElement below)
@@ -262,7 +242,7 @@ internal static class ChecklistTable
 
         var lanes = new StackPanel();
         lanes.Children.Add(lane);
-        return Block(Split(words, new SideScroll(lanes, ColumnsShown)));
+        return Block(Split(words, new SideScroll(lanes)));
     }
 
     private static readonly (int Id, string Icon)[] SharedTickets = { (1, "shugofesta"), (8, "invasion"), (ChecklistRows.DailyDungeonTicket, "dailydungeon") };
@@ -479,7 +459,7 @@ internal static class ChecklistTable
         }
 
         var table = new StackPanel();
-        table.Children.Add(Split(labels, new SideScroll(lanes, shown.Count, keepPlace: true)));
+        table.Children.Add(Split(labels, new SideScroll(lanes, keepPlace: true)));
         if (away.Count > 0)
         {
             table.Children.Add(HiddenLines(away, redraw));

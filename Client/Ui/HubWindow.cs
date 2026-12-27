@@ -50,6 +50,7 @@ public sealed class HubWindow : Window
     private readonly StackPanel _right = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
     private readonly StackPanel _menu = new() { Margin = MenuMargin };
     private readonly Border _host = new();
+    private readonly double _openWidth;
     private Border? _side;
 
     /// <summary>What the page shown puts into the header (the dashboards), and its button at the bottom of the menu ("Widget").</summary>
@@ -91,7 +92,7 @@ public sealed class HubWindow : Window
         _section = _sections[0];
         LocalizationManager loc = LocalizationManager.Instance;
         Title = "Daevas Power Suite";
-        Width = 1500;
+        Width = _openWidth = Math.Max(1500, MenuWidth() + FixedPage.PageWidth + 2); // in some languages the menu is wider
         Height = 900;
         MinWidth = 1000;
         MinHeight = 560;
@@ -166,7 +167,7 @@ public sealed class HubWindow : Window
         MeterSettings saved = MeterSettings.Load();
         if (saved.HubWindowWidth is > 0 && saved.HubWindowHeight is > 0)
         {
-            Rect want = new(saved.HubWindowLeft ?? 0, saved.HubWindowTop ?? 0, Math.Max(MinWidth, saved.HubWindowWidth.Value), Math.Max(MinHeight, saved.HubWindowHeight.Value));
+            Rect want = new(saved.HubWindowLeft ?? 0, saved.HubWindowTop ?? 0, saved.HubWindowWidth.Value == 1500 ? _openWidth : Math.Max(MinWidth, saved.HubWindowWidth.Value), Math.Max(MinHeight, saved.HubWindowHeight.Value));
             if (saved.HubWindowLeft is { } l && saved.HubWindowTop is { } t)
             {
                 Rect place = WindowPlacement.Resolve(want, out bool moved);
@@ -1264,7 +1265,7 @@ public sealed class HubWindow : Window
                 break;
             case "overview":
                 _page = HubDashboard.Build(entry.Target, Sources());
-                _host.Child = new Grid { Children = { _page.Content } };
+                _host.Child = entry.Target == "overview" ? new Grid { Children = { _page.Content } } : new FixedPage(_page.Content); // the dashboard is a board of its own
                 break;
             case "settings":
                 _host.Child = Message(entry.Title, null, (loc["Hub.OpenSettings"], _openSettings));
@@ -1287,6 +1288,12 @@ public sealed class HubWindow : Window
                 else if (ToolSwitch.All.Any(t => t.Id == entry.Target) && entry.Target != "analyzer")
                 {
                     content = WithSettingsTab(entry.Target, content);
+                }
+
+                // the checklist has columns of a fixed width of its own: a wider window shows more characters
+                if (entry.Target != "checklist")
+                {
+                    content = new FixedPage(content);
                 }
 
                 // tools that live on what the game sends say so while the game is off: what they show is a sample or the last thing they saw

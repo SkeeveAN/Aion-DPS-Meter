@@ -20,6 +20,7 @@ public sealed class ChecklistWindow : Window
     private readonly StackPanel _characters = new();
     private readonly TextBlock _seen = new();
     private readonly StackPanel _body = new();
+    private readonly ScrollViewer _scroll = new() { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     private readonly ScrollViewer _sidebar;
 
     /// <summary>The access times shown (the user's choice): the lower level of the Abyss.</summary>
@@ -30,6 +31,9 @@ public sealed class ChecklistWindow : Window
 
     /// <summary>Whether the shown character has the Quai premium membership (true when it is not known: the caps then are the member's, as before).</summary>
     private bool _premium = true;
+
+    /// <summary>The width of a character's cards: beside the list of characters, in the main window of the size it opens with.</summary>
+    private const double CardsWidth = FixedPage.PageWidth - 24 - 186 - 18;
 
     public ChecklistWindow()
     {
@@ -50,8 +54,9 @@ public sealed class ChecklistWindow : Window
         root.Children.Add(_sidebar);
         // the "Stand: date" line is no longer shown (_seen is still kept up to date)
 
-        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = _body };
-        root.Children.Add(scroll);
+        _body.HorizontalAlignment = HorizontalAlignment.Left;
+        _scroll.Content = _body;
+        root.Children.Add(_scroll);
         Content = root;
         ThemedChrome.Apply(this);
 
@@ -273,6 +278,9 @@ public sealed class ChecklistWindow : Window
         string language = loc.Language;
         _body.Children.Clear();
         _sidebar.Visibility = _selected == ChecklistOverview.AllKey ? Visibility.Collapsed : Visibility.Visible;
+        // one character: cards of a fixed width, whatever the size of the window
+        _body.Width = _selected == ChecklistOverview.AllKey ? double.NaN : CardsWidth;
+        _scroll.HorizontalScrollBarVisibility = _selected == ChecklistOverview.AllKey ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto; // the table scrolls its columns itself
         if (_selected == ChecklistOverview.AllKey)
         {
             _seen.Text = "";

@@ -33,7 +33,7 @@ public sealed class WalletPage : Grid
     private const int EventsPerPage = 25;
 
     /// <summary>The height of a list without its bars (with the edge a design draws around its cards), and the least and the most a bar takes with the gap above it.</summary>
-    private const double ListHead = 52, LeastBar = 31, MostBar = 36, BarGap = 5;
+    private const double ListHead = 52, BarPitch = 32, BarGap = 5;
 
     /// <summary>The number font sits higher in its line than the words beside it.</summary>
     private static readonly Thickness NumberDrop = new(0, 3, 0, 0);
@@ -367,11 +367,11 @@ public sealed class WalletPage : Grid
 
         bool endless = double.IsInfinity(room);
         int[] all = pairs.Select(p => Math.Max(1, Math.Max(p.In.Count, p.Out.Count))).ToArray();
-        double heads = pairs.Count * (CardGap + ListHead), chart = endless ? 232 : Math.Clamp(room - heads - all.Sum() * MostBar, Math.Clamp(room * 0.27, 190, 276), 276), left = room - heads - chart;
-        int rows = endless ? 14 : Math.Max(5 * pairs.Count, (int)(left / LeastBar));
+        double heads = pairs.Count * (CardGap + ListHead), chart = 232, left = room - heads - chart;
+        int rows = endless ? 14 : Math.Max(5 * pairs.Count, (int)(left / BarPitch));
         (int kinah, int ap) = WalletModel.Share(rows, all[0], all[^1]);
         int[] shown = pairs.Count == 1 ? new[] { Math.Min(rows, all[0]) } : new[] { kinah, ap };
-        double pitch = endless ? MostBar - 1 : Math.Floor(Math.Clamp(left / shown.Sum(), LeastBar, MostBar));
+        const double pitch = BarPitch; // a higher window shows more bars, not higher ones
 
         var cards = new List<FrameworkElement> { ChartCard(chart) };
         for (int i = 0; i < pairs.Count; i++)

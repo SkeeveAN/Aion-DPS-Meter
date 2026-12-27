@@ -85,7 +85,7 @@ public sealed partial class CharacterPage : Grid
     private readonly SharedTimer _refresh = new() { Interval = TimeSpan.FromSeconds(2) };
     private readonly WrapPanel _names = new() { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 14, 0) };
     private readonly TextBlock _title = Text("", "Brush.Text", 20, true), _stand = Text("", "Brush.TextSubtle", 13);
-    private readonly Border _head = new(), _page = new();
+    private readonly Border _head = new(), _page = new() { VerticalAlignment = VerticalAlignment.Top }; // never pulled apart by a higher window
     private readonly QuietScroll _scroll;
     private volatile bool _changed;
     private double _width = 1432;
@@ -123,7 +123,6 @@ public sealed partial class CharacterPage : Grid
         _scroll = new QuietScroll(_page, Edge) { Margin = new Thickness(0, CardGap, -Edge, 0) };
         _scroll.SizeChanged += (_, e) =>
         {
-            _page.MinHeight = Math.Floor(e.NewSize.Height);
             Room before = RoomNow;
             _width = e.NewSize.Width - Edge;
             if (before != RoomNow)

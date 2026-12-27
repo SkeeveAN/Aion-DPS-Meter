@@ -652,7 +652,7 @@ public sealed class BestFightsPage : Grid
 
     // ---------------------------------------------------------------- the boss clicked on
 
-    /// <summary>The card beside the bosses: a low window gets a lower picture and fewer or lower lines, and has the explanation as a tooltip.</summary>
+    /// <summary>The card beside the bosses: the picture and the lines have the same height in every window; a low one shows fewer lines and has the explanation as a tooltip.</summary>
     private RoundedBox Detail(Loaded d, BossTile t, double width, double room)
     {
         FrameworkElement facts = Facts(d, t), foot = Foot();
@@ -667,15 +667,14 @@ public sealed class BestFightsPage : Grid
         facts.Measure(new Size(width, double.PositiveInfinity));
         foot.Measure(new Size(width, double.PositiveInfinity));
         (List<Line> lines, string count) = Lines(t, MostFights);
-        double least = t.Top > 0 ? 27 : 33, left = room - facts.DesiredSize.Height - foot.DesiredSize.Height - ListHeadHeight - 2;
-        double picture = Math.Clamp(left - lines.Count * 38, t.Top > 0 ? Math.Clamp(left - lines.Count * least, 100, 150) : 150, 206);
-        left -= picture;
-        if (t.Top == 0 && lines.Count * least > left)
+        const double picture = 150;
+        double line = t.Top > 0 ? 29 : 35, left = room - facts.DesiredSize.Height - foot.DesiredSize.Height - ListHeadHeight - 2 - picture;
+        if (t.Top == 0 && lines.Count * line > left)
         {
-            (lines, count) = Lines(t, Math.Max(3, (int)(left / least)));
+            (lines, count) = Lines(t, Math.Max(3, (int)(left / line)));
         }
 
-        FrameworkElement list = List(d, t, lines, Math.Clamp(Math.Floor(left / lines.Count), least, 38));
+        FrameworkElement list = List(d, t, lines, line);
         list.Margin = new Thickness(16, 0, 16, 0);
         var all = new Grid();
         foreach (FrameworkElement part in new[] { Banner(t, picture), facts, ListHead(t, count), new QuietScroll(list), foot })

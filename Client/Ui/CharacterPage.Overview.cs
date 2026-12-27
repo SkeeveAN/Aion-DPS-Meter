@@ -16,7 +16,7 @@ namespace AionDPS.Ui;
 /// <summary>The overview of the profile: the gear around the ring of the game, the levels of the skills and their sources, the stats, the boards, species knowledge and arcana in small.</summary>
 public sealed partial class CharacterPage
 {
-    private const double RingSize = 440, PixelsPerLevel = 2.2;
+    private const double RingSize = 440, PixelsPerLevel = 3.2;
 
     /// <summary>A piece on the overview that lights up while the pointer is on a value of the ring it adds to. <paramref name="Usual"/> stands where the number appears then.</summary>
     private sealed record Source(Aion2EquippedItem Item, FrameworkElement Frame, Border Rim, FrameworkElement Adds, TextBlock Number, FrameworkElement? Usual, bool KeepUsual);
@@ -459,10 +459,10 @@ public sealed partial class CharacterPage
     private FrameworkElement SkillBar(Shown v, IReadOnlyList<Aion2SkillEntry> all, Aion2SkillEntry skill, bool stones, double opacity)
     {
         SkillParts p = Parts(v, skill, all);
-        // the levels share the height there is: in a tall window the bars grow
+        // a level has the same height in every window
         static void Row(Grid grid, int levels, FrameworkElement? part)
         {
-            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(levels, levels == 0 ? GridUnitType.Auto : GridUnitType.Star), MinHeight = levels * PixelsPerLevel });
+            grid.RowDefinitions.Add(new RowDefinition { Height = levels == 0 ? GridLength.Auto : new GridLength(levels * PixelsPerLevel) });
             if (part is not null)
             {
                 SetRow(part, grid.RowDefinitions.Count - 1);
