@@ -26,7 +26,14 @@ cleanup
 build_one() {
   local rep=$1 out=$2 pack=$3
   local raw="$AK/.roh-$out" tmp="$AK/.neu-$out" start=$(date +%s)
-  if ! "$LS" restore -o "$raw" "file://$WAL/$rep" > /dev/null 2> "$STATUS/restore-$rep.err"; then
+  # Solange restore den Mitschnitt liest, darf pull-wal.sh nichts dazulegen (gleiche Sperre wie dort): restore braucht Minuten fuer die Dateilisten und saehe sonst
+  # neue Dateien ohne die davor ("non-contiguous ltx files"). Das Abholen wartet und holt danach alles nach (der Server behaelt 10 Tage).
+  exec 8>/tmp/pull-wal-script.lock
+  if ! flock -w 900 8; then exec 8>&-; log "FEHLER: restore $rep: Abholen gibt die Sperre nicht frei"; return 1; fi
+  "$LS" restore -o "$raw" "file://$WAL/$rep" > /dev/null 2> "$STATUS/restore-$rep.err"
+  local rc=$?
+  exec 8>&-
+  if [ "$rc" -ne 0 ]; then
     log "FEHLER: restore $rep: $(tail -2 "$STATUS/restore-$rep.err" | tr '\n' ' ')"; return 1
   fi
   rm -f "$raw-wal" "$raw-shm"
