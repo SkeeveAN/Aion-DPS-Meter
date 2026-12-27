@@ -523,8 +523,10 @@ public sealed partial class AppCore
 
     internal void OnPollTimerTick(object? sender, EventArgs e)
     {
-        MeterRows.UpdateProtocolBreak();
-        Overlays.PollCubeMap();
+        // Everything beside the list runs guarded: an error there is noted in crash.log, and the hits of this second still reach the list. Unguarded, one failing step
+        // ended the tick before the list got its hits, second after second - the list stood still while the boss bar and the cast bar went on.
+        CrashLog.Guard("the protocol watch", MeterRows.UpdateProtocolBreak);
+        CrashLog.Guard("the cube map", Overlays.PollCubeMap);
         // The own server shows up when the character is seen: the timetable is asked again for its region (once per region and session; the timer retries).
         if (Uploads.Aion2OwnServerId() is int ownServer && Aion2Servers.RegionCodeOf(ownServer) is { } ownRegion && ownRegion != _scheduleRegion)
         {
@@ -534,8 +536,8 @@ public sealed partial class AppCore
 
         // The live capture is polled whatever the grid shows, so the session recording goes on while a stored session is on view.
         CombatBatch liveBatch = _liveSource?.Poll(_paused) ?? CombatBatch.Empty;
-        SessionData.FeedSessions(liveBatch);
-        Uploads.NoteArenaLeft(liveBatch);
+        CrashLog.Guard("the session recording", () => SessionData.FeedSessions(liveBatch));
+        CrashLog.Guard("the arena watch", () => Uploads.NoteArenaLeft(liveBatch));
         // A new stay began (map or instance change) while an older session or the all-sessions view is on show: the view follows
         // into the new stay, which the recorder has just opened. The grid is filled from the recorder, so this batch's hits are in it already.
         bool followed = liveBatch.ZoneChanges.Count > 0 && (_historyMode || _sessionView == SessionView.All);
@@ -568,7 +570,7 @@ public sealed partial class AppCore
             var resolved = resolvedIn.DrainResolvedOwners();
             foreach ((int summon, int owner) in resolved)
             {
-                _sessions.Reattribute(summon, owner);
+                CrashLog.Guard("a summon's hits in the session", () => _sessions.Reattribute(summon, owner));
                 if (viewingLive)
                 {
                     _aggregator.Reattribute(summon, owner);
@@ -1088,6 +1090,43 @@ public sealed partial class AppCore
     /// enough not to bother.
     /// </summary>
     internal void RefreshRows()
+    {
+        try
+        {
+            FillRows();
+            return;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            CrashLog.Skipped("the damage list, built anew", ex);
+        }
+
+        // What broke it is still there with the next hit, so the list would stand still for good: the rows and the running totals start over from the recorded hits, first with the
+        // chosen target, then without one.
+        try
+        {
+            ForgetRows();
+            FillRows();
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            CrashLog.Skipped("the damage list, shown without the chosen target", ex);
+            ForgetRows();
+            _selectedTargetId = null;
+            _selectedRunWindowStart = null;
+            _selectedRunWindowEnd = null;
+            CrashLog.Guard("the damage list", FillRows);
+        }
+    }
+
+    private void ForgetRows()
+    {
+        _rows.Clear();
+        _rowsByObjectId.Clear();
+        _index.StartOver();
+    }
+
+    private void FillRows()
     {
         // The index takes in what is new in every view (a few events a second): the target list and the heals are read from it
         // everywhere, and the views that ask nothing of a picked target or the scope take their damage side from it too.

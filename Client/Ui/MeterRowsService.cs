@@ -90,8 +90,8 @@ internal sealed class MeterRowsService
         // The automatic boss upload follows the boss's hit points (NoteDefeatedBosses), as it always did: the kills the stream now delivers are for the log, and
         // queueing a boss from them would move the moment of the upload.
         IReadOnlyList<DamageEvent> events = batch.Damage;
-        _h.Uploads.NoteBossActivity(events);
-        _h.Uploads.NoteDefeatedBosses();
+        CrashLog.Guard("the boss watch", () => _h.Uploads.NoteBossActivity(events));
+        CrashLog.Guard("the boss upload", _h.Uploads.NoteDefeatedBosses);
 
         if (events.Count > 0 || batch.Avoids.Count > 0 || batch.Kills.Count > 0)
         {

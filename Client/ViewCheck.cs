@@ -147,6 +147,20 @@ internal static class ViewCheck
         next.TrayUpdates.TryRestoreRestartSnapshot(restart);
         Check("after an update with an empty list the players keep their names", ((Aion2.Aion2EntityDirectory)next._liveSource!.Entities).NameFor(7180) == "Somebody" && !File.Exists(restart));
 
+        // an error in the list must not leave it standing still: with a broken row in it, the next hits still come in
+        var broken = new Ui.AppCore();
+        ((Aion2.Aion2EntityDirectory)broken._liveSource!.Entities).Register(7180, "Somebody");
+        ((Aion2.Aion2EntityDirectory)broken._liveSource!.Entities).NoteClass(7180, "Gladiator");
+        void Hit(int second) => broken.MeterRows.ApplyBatch(new Combat.Sources.CombatBatch(new[] { new Combat.DamageEvent(DateTime.Now.AddSeconds(second), 7180, 30410, 1000, IsHeal: false, Skill: "Rending Blow") }, Array.Empty<Combat.Sources.AvoidEvent>(), Array.Empty<Combat.Sources.KillEvent>()));
+        Hit(0);
+        Hit(1);
+        bool counted = broken._rows.Count == 1 && broken._rows[0].Damage == 2000;
+        broken._rowsByObjectId[7180] = null!;
+        Hit(2);
+        Hit(3);
+        Check($"after an error in the damage list it goes on counting ({counted}, {broken._rows.Count} row, {broken._rows.FirstOrDefault()?.Damage})", counted && broken._rows.Count == 1 && broken._rows[0].Damage == 4000);
+        broken.Stop();
+
         // closed by hand in the middle of an instance: the next start knows the players again, its list is empty as after every normal start
         string closed = Path.Combine(dataDir, "closed.aiondps");
         next._aggregator.IngestEvents(new[] { new Combat.DamageEvent(DateTime.Now, 7180, 30410, 1234, IsHeal: false, Skill: "Rending Blow") });

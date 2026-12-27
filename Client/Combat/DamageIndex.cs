@@ -109,6 +109,9 @@ public sealed class DamageIndex
         }
     }
 
+    /// <summary>The next <see cref="Update"/> counts everything from the first event again.</summary>
+    public void StartOver() => _aggregator = null;
+
     private void Reset()
     {
         _consumed = 0;
