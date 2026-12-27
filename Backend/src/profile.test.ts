@@ -569,6 +569,13 @@ test("migration 0059 adds the presets column with an empty default", () => {
   assert.equal(cols.find((c) => c.name === "presets_json")?.dflt_value, "'[]'");
 });
 
+test("a Brawler's class id (11) and class ranking (12) are taken: they cost whole fights until 2026-12-27", () => {
+  const parsed = profileSchema.safeParse({ source: "self", classId: 11, ranks: [{ type: 4, scope: 12, rank: 40, points: 100, change: 0, grade: 1, at: "2026-12-27T10:00:00Z" }] });
+  assert.ok(parsed.success);
+  assert.equal(parsed.data.classId, 11);
+  assert.equal(parsed.data.ranks[0]?.scope, 12);
+});
+
 test("own ranks: a new reading replaces the one of its type and scope, the others stay, an older one never wins", async () => {
   const { mergeRanks, profileSchema } = await import("./profile.js");
   const stored = JSON.stringify([

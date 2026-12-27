@@ -30,7 +30,8 @@ const skillSchema = z.object({
 export const profileSchema = z.object({
   source: z.enum(["self", "seen"]),
   level: z.number().int().min(1).max(200).optional(),
-  classId: z.number().int().min(1).max(9).optional(),
+  // The Brawler of 16 December 2026 is 11; room above it, because a class the server does not know yet must not cost the whole upload.
+  classId: z.number().int().min(1).max(99).optional(),
   // The last part of the class code (4 * class id + 1..4): 1 and 2 on Elyos characters, 3 on Asmodian ones (4 expected). Not a faction. Clients up to 0.27 sent them as "faction";
   // 1.5.9 sent the raw remainder (0 to 3) for Asmodians, so 0 is accepted too.
   classBits: z.number().int().min(0).max(4).optional(),
@@ -138,12 +139,12 @@ export const profileSchema = z.object({
     )
     .max(10)
     .default([]),
-  // Own character only: the ranks the game's ranking window showed (type 1 Abyss, 3 Nightmare, 4 Transcendence, 5 Arena 1v1, 6 Arena 5v5, 21 Ascension rite; scope 0 overall, 2 within the class).
+  // Own character only: the ranks the game's ranking window showed (type 1 Abyss, 3 Nightmare, 4 Transcendence, 5 Arena 1v1, 6 Arena 5v5, 21 Ascension rite; scope 0 overall, else the class of the list: class id + 1, 2 Gladiator to 9 Chanter, 12 Brawler).
   ranks: z
     .array(
       z.object({
         type: z.number().int().min(1).max(99),
-        scope: z.number().int().min(0).max(9),
+        scope: z.number().int().min(0).max(99),
         rank: z.number().int().min(1).max(10_000_000),
         points: z.number().int().min(0).max(1_000_000_000_000),
         // The rank movement; some rankings carry a different value in that place (more than a million either way), and one such field must not cost the whole profile: it counts as 0.
@@ -720,7 +721,7 @@ export type ProfileView = {
   species: SpeciesView[];
   /** The worn titles (slot 1..3); grade is the game's ETitleGrade (Common, Rare, Epic, Legend, Unique, Special). */
   titles: { slot: number; titleId: number; name: string; names: Record<string, string>; grade: string | null }[];
-  /** The own ranks the game's ranking window showed (own character only): type 1 Abyss, 3 Nightmare, 4 Transcendence, 5 Arena 1v1, 6 Arena 5v5, 21 Ascension rite; scope 0 overall, 2 within the class. */
+  /** The own ranks the game's ranking window showed (own character only): type 1 Abyss, 3 Nightmare, 4 Transcendence, 5 Arena 1v1, 6 Arena 5v5, 21 Ascension rite; scope 0 overall, else within the class (class id + 1: 2 Gladiator to 9 Chanter, 12 Brawler). */
   ranks: { type: number; scope: number; rank: number; points: number; change: number; grade: number; stats: Record<string, number> | null; at: string }[];
   /** The own action bars (own character only): one page per skill preset, each with its filled slots; null when never read. */
   actionBars: ActionBarsView | null;
