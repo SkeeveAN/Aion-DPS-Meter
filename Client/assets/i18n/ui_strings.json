@@ -20547,6 +20547,42 @@
     "ja": "次",
     "ko": "다음"
   },
+  "Guide.Ludra.attack.T": {
+    "en": "Attack",
+    "de": "Angriff",
+    "fr": "Attaque",
+    "es": "Ataque",
+    "ru": "Атака",
+    "zh": "攻击",
+    "zh-TW": "攻擊",
+    "pt": "Ataque",
+    "ja": "攻撃",
+    "ko": "공격"
+  },
+  "Guide.Ludra.attack.A": {
+    "en": "Then: Double jump",
+    "de": "Danach: Doppelsprung",
+    "fr": "Ensuite : Double saut",
+    "es": "Después: Doble salto",
+    "ru": "Затем: Двойной прыжок",
+    "zh": "之后：二段跳",
+    "zh-TW": "之後：二段跳",
+    "pt": "Depois: Pulo duplo",
+    "ja": "次：二段ジャンプ",
+    "ko": "다음: 이중 점프"
+  },
+  "Combat.Forecast.Likely": {
+    "en": "probably",
+    "de": "wahrscheinlich",
+    "fr": "probablement",
+    "es": "probablemente",
+    "ru": "вероятно",
+    "zh": "可能",
+    "zh-TW": "可能",
+    "pt": "provavelmente",
+    "ja": "おそらく",
+    "ko": "아마도"
+  },
   "Combat.Forecast.AtHp": {
     "en": "at {0} % HP",
     "de": "bei {0} % LP",

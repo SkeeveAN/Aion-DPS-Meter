@@ -1,5 +1,5 @@
 {
-  "_comment": "What the boss cast bar knows about a boss fight: which skill id is which mechanic, the fixed chains that follow a skill (offset in ms from the windup of the trigger) and the mechanics tied to hit points. Texts are in ui_strings.json (Guide.<boss>.<mechanic>.T / .A). Ids and offsets are the facts published by the AionFlex meter (data/boss_guides.json, measured there on dev captures, 2026-11); confirmed on our own Ludra Easy recording of 2026-12-04, which also gave the chains of the late phase (below 45 % hit points), of Bingo and of the second Zikel (below 30 %).",
+  "_comment": "What the boss cast bar knows about a boss fight: which skill id is which mechanic, what follows a mechanic (next: the first rule that fits) and the mechanics tied to hit points. Texts are in ui_strings.json (Guide.<boss>.<mechanic>.T / .A). Ids and offsets are the facts published by the AionFlex meter (data/boss_guides.json, measured there on dev captures, 2026-11); confirmed on our own Ludra Easy recording of 2026-12-04, which also gave the chains of the late phase (below 45 % hit points), of Bingo and of the second Zikel (below 30 %). The next rules replace those chains (2026-12-27): 38 own fights, 37 on Normal and one on Easy, 1,203 casts. A rule fits by the hit points (minHp <= hp < maxHp) and by how long ago a mechanic began when the next one is due (seconds; within: at most, after: at least, a mechanic not seen in this fight counts as long ago; seen: it must have come in this fight - a boss brought below 60 % without orbs never does them later). offsetMs counts from the begin of the mechanic before, or from the mechanic in since. retryMs / retries: the boss may also do it that much later. key: the skill whose rules follow when it has no name. likely: right in less than about nine of ten cases.",
   "version": 1,
   "bosses": [
     {
@@ -28,6 +28,7 @@
         { "id": "sweep", "codes": [1803280, 1803290], "severity": "wipe" },
         { "id": "feet", "codes": [1803380], "severity": "dodge" },
         { "id": "acid-rain", "codes": [1802840], "severity": "dodge" },
+        { "id": "attack", "codes": [], "severity": "dodge" },
         { "id": "attack-1", "codes": [1803225], "severity": "dodge" },
         { "id": "attack-2", "codes": [1803060], "severity": "dodge" },
         { "id": "attack-3", "codes": [1803070], "severity": "dodge" },
@@ -41,19 +42,144 @@
         { "hpPercent": 45, "mechanic": "zikel" },
         { "hpPercent": 33, "mechanic": "colors" }
       ],
-      "chains": [
-        { "trigger": [1803240], "steps": [
-          { "mechanic": "eye", "offsetMs": 6900 }, { "mechanic": "breath", "offsetMs": 12500 }, { "mechanic": "jump", "offsetMs": 17900 },
-          { "mechanic": "eye", "offsetMs": 21750 }, { "mechanic": "breath", "offsetMs": 27350 }, { "mechanic": "run-out", "offsetMs": 32750 } ] },
-        { "trigger": [1803225], "minHpPercent": 60, "steps": [ { "mechanic": "orbs", "offsetMs": 5450 } ] },
-        { "trigger": [1803225], "maxHpPercent": 60, "steps": [ { "mechanic": "bingo", "offsetMs": 5450 } ] },
-        { "trigger": [1803390], "minHpPercent": 30, "steps": [ { "mechanic": "orbs", "offsetMs": 16450 } ] },
-        { "trigger": [1803390], "maxHpPercent": 30, "steps": [ { "mechanic": "pizza", "offsetMs": 16450 } ] },
-        { "trigger": [1803010], "steps": [ { "mechanic": "line", "offsetMs": 8400 }, { "mechanic": "line", "offsetMs": 17150 } ] },
-        { "trigger": [1803200, 1803360], "maxHpPercent": 45, "steps": [ { "mechanic": "double-jump", "offsetMs": 6050 } ] },
-        { "trigger": [1803270, 1803271, 1803272, 1803273], "maxHpPercent": 45, "steps": [ { "mechanic": "double-jump", "offsetMs": 5200 } ] },
-        { "trigger": [1803040], "maxHpPercent": 45, "steps": [ { "mechanic": "double-jump", "offsetMs": 11000 } ] }
-      ]
+      "next": {
+        "tail": [
+          { "mechanic": "breath", "offsetMs": 7200 }
+        ],
+        "attack-3": [
+          { "mechanic": "breath", "offsetMs": 4700 }
+        ],
+        "attack-2": [
+          { "mechanic": "breath", "offsetMs": 4600 }
+        ],
+        "breath": [
+          { "mechanic": "jump", "offsetMs": 5400, "within": {"shrink": 22} },
+          { "mechanic": "run-out", "offsetMs": 5400, "within": {"shrink": 40} },
+          { "mechanic": "sides", "offsetMs": 5400 }
+        ],
+        "shrink": [
+          { "mechanic": "eye", "offsetMs": 6900 }
+        ],
+        "eye": [
+          { "mechanic": "breath", "offsetMs": 5600 }
+        ],
+        "jump": [
+          { "mechanic": "eye", "offsetMs": 3850 }
+        ],
+        "sides": [
+          { "mechanic": "attack-1", "offsetMs": 8050, "within": {"shrink": 90}, "likely": true },
+          { "mechanic": "leap", "offsetMs": 11450, "minHp": 90 },
+          { "mechanic": "attack-1", "offsetMs": 11450, "minHp": 85 },
+          { "mechanic": "shrink", "offsetMs": 11450 }
+        ],
+        "leap": [
+          { "mechanic": "sides", "offsetMs": 5500, "minHp": 60, "within": {"shrink": 90}, "likely": true },
+          { "mechanic": "attack-1", "offsetMs": 5550 }
+        ],
+        "slam": [
+          { "mechanic": "attack-1", "offsetMs": 4900 }
+        ],
+        "attack-1": [
+          { "mechanic": "orbs", "offsetMs": 5450, "minHp": 60 },
+          { "mechanic": "bingo", "offsetMs": 5450 }
+        ],
+        "run-out": [
+          { "mechanic": "tornados", "offsetMs": 9550, "minHp": 60, "within": {"orbs": 100} },
+          { "mechanic": "attack-1", "offsetMs": 9550 }
+        ],
+        "plus": [
+          { "mechanic": "shrink", "offsetMs": 4400, "minHp": 60, "within": {"orbs": 30} },
+          { "mechanic": "leap", "offsetMs": 4350, "minHp": 60 },
+          { "mechanic": "attack-1", "offsetMs": 4400 }
+        ],
+        "bingo": [
+          { "mechanic": "line", "offsetMs": 8400 }
+        ],
+        "line": [
+          { "mechanic": "line", "offsetMs": 8750, "within": {"bingo": 20} },
+          { "mechanic": "zikel", "offsetMs": 29100, "maxHp": 45, "retryMs": 3000, "retries": 2 },
+          { "mechanic": "double-jump", "offsetMs": 29000, "retryMs": 3000, "retries": 1, "likely": true }
+        ],
+        "orbs": [
+          { "mechanic": "double-jump", "offsetMs": 6050, "maxHp": 47 },
+          { "mechanic": "shrink", "offsetMs": 9350, "minHp": 60, "after": {"shrink": 70} },
+          { "mechanic": "tornados", "offsetMs": 9350, "minHp": 60 },
+          { "mechanic": "attack-1", "offsetMs": 9400 }
+        ],
+        "zikel": [
+          { "mechanic": "colors", "offsetMs": 19600, "maxHp": 33, "after": {"colors": 9999} },
+          { "mechanic": "orbs", "offsetMs": 16450, "after": {"orbs": 67}, "seen": ["orbs"] },
+          { "mechanic": "tornados", "offsetMs": 16400, "likely": true }
+        ],
+        "colors": [
+          { "mechanic": "tornados", "offsetMs": 6600, "after": {"tornados": 38}, "likely": true },
+          { "mechanic": "double-jump", "offsetMs": 6600 }
+        ],
+        "tornados": [
+          { "mechanic": "attack-1", "offsetMs": 5800, "minHp": 47, "maxHp": 60 },
+          { "mechanic": "plus", "offsetMs": 5750, "minHp": 60 },
+          { "mechanic": "colors", "offsetMs": 9650, "maxHp": 33, "after": {"colors": 9999} },
+          { "mechanic": "orbs", "offsetMs": 6400, "after": {"orbs": 60}, "seen": ["orbs"] },
+          { "mechanic": "feet", "offsetMs": 6400, "maxHp": 28, "within": {"pizza": 45}, "after": {"feet": 70}, "likely": true },
+          { "mechanic": "sweep", "offsetMs": 6400, "maxHp": 16, "likely": true },
+          { "mechanic": "double-jump", "offsetMs": 6450 }
+        ],
+        "pizza": [
+          { "mechanic": "colors", "offsetMs": 7200, "maxHp": 33, "after": {"colors": 9999} },
+          { "mechanic": "attack", "offsetMs": 14900, "key": "1803040", "since": "double-jump", "maxHp": 25, "after": {"1803040": 9999} },
+          { "mechanic": "tornados", "offsetMs": 14900, "since": "double-jump", "after": {"tornados": 38} },
+          { "mechanic": "feet", "offsetMs": 14900, "since": "double-jump" }
+        ],
+        "feet": [
+          { "mechanic": "colors", "offsetMs": 8800, "maxHp": 33, "after": {"colors": 9999} },
+          { "mechanic": "attack", "offsetMs": 8500, "key": "1803040", "maxHp": 25, "after": {"1803040": 9999} },
+          { "mechanic": "tornados", "offsetMs": 8500, "after": {"tornados": 38}, "likely": true },
+          { "mechanic": "sweep", "offsetMs": 8500, "likely": true }
+        ],
+        "sweep": [
+          { "mechanic": "zikel", "offsetMs": 9200, "minHp": 40, "likely": true },
+          { "mechanic": "colors", "offsetMs": 9300, "maxHp": 33, "after": {"colors": 9999} },
+          { "mechanic": "attack", "offsetMs": 9000, "key": "1803040", "maxHp": 25, "after": {"1803040": 9999} },
+          { "mechanic": "orbs", "offsetMs": 9000, "after": {"orbs": 59}, "seen": ["orbs"], "likely": true },
+          { "mechanic": "feet", "offsetMs": 9100 }
+        ],
+        "double-jump": [
+          { "mechanic": "sweep", "offsetMs": 5000, "minHp": 45 },
+          { "mechanic": "zikel", "offsetMs": 5200, "minHp": 38, "after": {"zikel": 200} },
+          { "mechanic": "attack", "offsetMs": 4950, "within": {"orbs": 12} },
+          { "mechanic": "attack", "offsetMs": 5000, "key": "1803040", "maxHp": 25, "after": {"1803040": 9999} },
+          { "mechanic": "attack", "offsetMs": 4950, "within": {"1803040": 20} },
+          { "mechanic": "colors", "offsetMs": 15250, "within": {"1803040": 40} },
+          { "mechanic": "tornados", "offsetMs": 4950, "within": {"orbs": 23}, "likely": true },
+          { "mechanic": "colors", "offsetMs": 11200, "maxHp": 33, "after": {"colors": 9999} },
+          { "mechanic": "tornados", "offsetMs": 4950, "after": {"tornados": 39}, "likely": true },
+          { "mechanic": "pizza", "offsetMs": 5000, "retryMs": 2950, "retries": 1 }
+        ],
+        "1803030": [
+          { "mechanic": "zikel", "offsetMs": 13100, "likely": true }
+        ],
+        "1803300": [
+          { "mechanic": "double-jump", "offsetMs": 5400 }
+        ],
+        "1803040": [
+          { "mechanic": "double-jump", "offsetMs": 11000 }
+        ],
+        "attack": [
+          { "mechanic": "double-jump", "offsetMs": 5200 }
+        ],
+        "attack-4": [
+          { "mechanic": "double-jump", "offsetMs": 5200 }
+        ],
+        "attack-5": [
+          { "mechanic": "double-jump", "offsetMs": 5200 }
+        ],
+        "1803271": [
+          { "mechanic": "double-jump", "offsetMs": 5200 }
+        ],
+        "1803273": [
+          { "mechanic": "double-jump", "offsetMs": 5200 }
+        ]
+      }
     }
   ]
 }

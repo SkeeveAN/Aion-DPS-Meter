@@ -9,6 +9,41 @@ public static class SelfCheckCombatOverlay
 {
     private static byte[] Hex(string hex) => Convert.FromHexString(hex);
 
+    /// <summary>What the Ludra guide announces next, on the casts of real fights: by her hit points, by what she did before, and nothing any more when it did not come.</summary>
+    private static bool RunBossGuide()
+    {
+        DateTime start = DateTime.Now;
+        (string First, bool Likely, double Seconds)? Next(double hp, double later, params (int Skill, double At)[] casts)
+        {
+            var dir = new Aion2EntityDirectory();
+            const int Ludra = 69594;
+            dir.RegisterNpc(Ludra, 2301014);
+            AionDPS.Ui.BossForecast.Reset();
+            dir.HitPoints.Note(Ludra, start, 1_000_000);
+            dir.HitPoints.Note(Ludra, start.AddMilliseconds(1), (long)(hp * 10_000));
+            DateTime now = start;
+            foreach ((int skill, double at) in casts)
+            {
+                now = start.AddSeconds(at);
+                dir.Combat.NoteWindup(new CastNotice(Ludra, skill, 0, now, 1500, 0, 0, 0, 0, false));
+                AionDPS.Ui.BossForecast.Build(dir, now);
+            }
+
+            var row = AionDPS.Ui.BossForecast.Build(dir, now.AddSeconds(later)).FirstOrDefault(r => r.SecondsLeft is not null);
+            return row is null ? null : (row.Title, row.Likely, row.SecondsLeft!.Value);
+        }
+
+        string Title(string mechanic) => AionDPS.Ui.LocalizationManager.Instance[$"Guide.Ludra.{mechanic}.T"];
+        const int Sides = 1803140, Zikel = 1803390, Orbs = 1803200, Line = 1803110, Bingo = 1803010;
+        bool sides = Next(92, 1, (Sides, 0))?.First == Title("leap") && Next(87, 1, (Sides, 0))?.First == Title("attack-1") && Next(84, 1, (Sides, 0)) is { } shrink && shrink.First == Title("shrink") && Math.Abs(shrink.Seconds - 10.45) < 0.1;
+        bool zikel = Next(38, 1, (Orbs, 0), (Zikel, 55))?.First == Title("orbs") && Next(32, 1, (Orbs, 0), (Zikel, 55))?.First == Title("colors") && Next(38, 1, (Zikel, 0)) is { Likely: true } none && none.First == Title("tornados");
+        bool retry = Next(40, 30, (Bingo, 0), (Line, 8.4), (Line, 17.1)) is { } later && later.First == Title("zikel") && Math.Abs(later.Seconds - 2.1) < 0.1;
+        bool gone = Next(84, 20, (Sides, 0)) is null;
+        AionDPS.Ui.BossForecast.Reset();
+        Console.WriteLine($"  -> Ludra guide: after the stomp by her hit points: {sides}; after Zikel orbs, colors or tornados: {zikel}; Zikel late, the next moment counts: {retry}; what did not come is dropped: {gone}");
+        return sides && zikel && retry && gone;
+    }
+
     /// <summary>Whose bar the boss HP overlay shows: the marked boss, unless it is dead or left behind while another boss is hit; a boss marked before the pull is whole.</summary>
     private static bool RunBossBar()
     {
@@ -111,6 +146,7 @@ public static class SelfCheckCombatOverlay
         Console.WriteLine($"  -> HP frame kind 7 is the maximum (7,349 on 15828): {max}");
         ok &= max;
         ok &= RunBossBar();
+        ok &= RunBossGuide();
         return ok;
     }
 }

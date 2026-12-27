@@ -8,16 +8,20 @@ namespace AionDPS.Ui;
 
 public sealed record GuideMechanic(string Id, int[] Codes, string Severity);
 
-public sealed record GuideStep(string Mechanic, int OffsetMs);
-
-public sealed record GuideChain(int[] Trigger, int? MinHp, int? MaxHp, GuideStep[] Steps);
+/// <summary>
+/// One rule for what follows a mechanic: it fits while the boss's hit points are in [<see cref="MinHp"/>, <see cref="MaxHp"/>) and the mechanics of <see cref="Within"/> / <see cref="After"/> began
+/// at most / at least that many seconds before this one is due, and those of <see cref="Seen"/> came in this fight. Counted from the begin of the mechanic before, or of the one named in <see cref="Since"/>; <see cref="Retries"/> times
+/// <see cref="RetryMs"/> later it may still come. <see cref="Key"/>: whose rules go on from here when that is not the mechanic itself.
+/// </summary>
+public sealed record GuideNext(string Mechanic, int OffsetMs, string Key, string? Since, int MinHp, int MaxHp, IReadOnlyDictionary<string, int> Within, IReadOnlyDictionary<string, int> After, string[] Seen,
+    int RetryMs, int Retries, bool Likely);
 
 public sealed record GuideGate(int HpPercent, string Mechanic);
 
-public sealed record BossGuide(string Id, int[] NpcIds, GuideMechanic[] Mechanics, GuideGate[] Gates, GuideChain[] Chains);
+public sealed record BossGuide(string Id, int[] NpcIds, GuideMechanic[] Mechanics, GuideGate[] Gates, IReadOnlyDictionary<string, GuideNext[]> Next);
 
 /// <summary>One line of the forecast under the boss cast bar: what comes next, with a countdown (<see cref="SecondsLeft"/>) or the hit points it is tied to (<see cref="Badge"/>).</summary>
-public sealed record ForecastRowData(string Title, string Action, string Badge, double? SecondsLeft, bool Wipe);
+public sealed record ForecastRowData(string Title, string Action, string Badge, double? SecondsLeft, bool Wipe, bool Likely = false);
 
 /// <summary>The boss guides of assets/aion2/bosses/boss_guides.json: the skill ids of a boss named as mechanics.</summary>
 public static class BossGuides
@@ -67,12 +71,8 @@ public static class BossGuides
                 var mechanics = b.GetProperty("mechanics").EnumerateArray()
                     .Select(m => new GuideMechanic(m.GetProperty("id").GetString()!, Ints(m.GetProperty("codes")), m.GetProperty("severity").GetString() ?? "dodge")).ToArray();
                 var gates = b.GetProperty("hpGates").EnumerateArray().Select(g => new GuideGate(g.GetProperty("hpPercent").GetInt32(), g.GetProperty("mechanic").GetString()!)).ToArray();
-                var chains = b.GetProperty("chains").EnumerateArray().Select(c => new GuideChain(
-                    Ints(c.GetProperty("trigger")),
-                    c.TryGetProperty("minHpPercent", out JsonElement mn) ? mn.GetInt32() : null,
-                    c.TryGetProperty("maxHpPercent", out JsonElement mx) ? mx.GetInt32() : null,
-                    c.GetProperty("steps").EnumerateArray().Select(s => new GuideStep(s.GetProperty("mechanic").GetString()!, s.GetProperty("offsetMs").GetInt32())).ToArray())).ToArray();
-                list.Add(new BossGuide(b.GetProperty("id").GetString()!, Ints(b.GetProperty("npcIds")), mechanics, gates, chains));
+                var next = b.GetProperty("next").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.EnumerateArray().Select(ReadNext).ToArray());
+                list.Add(new BossGuide(b.GetProperty("id").GetString()!, Ints(b.GetProperty("npcIds")), mechanics, gates, next));
             }
         }
         catch (Exception ex) when (ex is IOException or JsonException or KeyNotFoundException or InvalidOperationException)
@@ -83,23 +83,35 @@ public static class BossGuides
         return list;
     }
 
+    private static GuideNext ReadNext(JsonElement e)
+    {
+        int Number(string name, int otherwise) => e.TryGetProperty(name, out JsonElement v) ? v.GetInt32() : otherwise;
+        string? Word(string name) => e.TryGetProperty(name, out JsonElement v) ? v.GetString() : null;
+        IReadOnlyDictionary<string, int> Seconds(string name) => e.TryGetProperty(name, out JsonElement v) ? v.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetInt32()) : new Dictionary<string, int>();
+        string mechanic = e.GetProperty("mechanic").GetString()!;
+        return new GuideNext(mechanic, e.GetProperty("offsetMs").GetInt32(), Word("key") ?? mechanic, Word("since"), Number("minHp", 0), Number("maxHp", 101), Seconds("within"), Seconds("after"),
+            e.TryGetProperty("seen", out JsonElement seen) ? seen.EnumerateArray().Select(x => x.GetString()!).ToArray() : Array.Empty<string>(),
+            Number("retryMs", 0), Number("retries", 0), e.TryGetProperty("likely", out JsonElement likely) && likely.GetBoolean());
+    }
+
     private static int[] Ints(JsonElement array) => array.EnumerateArray().Select(e => e.GetInt32()).ToArray();
 }
 
 /// <summary>
-/// Remembers which fixed chain a boss started (the casts it was seen to make) and says what comes next: the pending steps of the chains with a countdown, and the next
-/// mechanic tied to the boss's hit points. Runs on the UI thread, fed by each refresh of the overlay.
+/// Remembers what a boss did in this fight and says what comes next: from its last mechanic the guide's rules are followed forward, with the hit points it has now, so the forecast
+/// turns by itself when a threshold falls. Runs on the UI thread, fed by each refresh of the overlay.
 /// </summary>
 public static class BossForecast
 {
-    private sealed record Pending(string Mechanic, int Chain, DateTime Due);
-
-    private static readonly List<Pending> Open = new();
     private static readonly HashSet<string> Seen = new();
+    /// <summary>When each mechanic (or skill without a name) of this fight began last, and the one that began last of all.</summary>
+    private static readonly Dictionary<string, DateTime> Began = new();
+    private static (string Key, DateTime At, double Hp)? _last;
     private static int _epoch = -1;
     private static int _boss = -1;
     private static BossGuide? _bossGuide;
     private static readonly TimeSpan Late = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan NewFight = TimeSpan.FromSeconds(60);
     private const int MostRows = 3;
     private const int BurstSize = 4;
 
@@ -150,9 +162,8 @@ public static class BossForecast
         if (dir.ZoneEpoch != _epoch)
         {
             _epoch = dir.ZoneEpoch;
-            Open.Clear();
+            Forget();
             Seen.Clear();
-            Recent.Clear();
             _boss = -1;
         }
 
@@ -163,11 +174,10 @@ public static class BossForecast
             .GroupBy(v => v.Notice.Start.Ticks).Where(g => g.Count() >= BurstSize).Select(g => g.Key).ToHashSet();
         if (burstStarts.Count > 0)
         {
-            Open.Clear();
-            Recent.Clear();
+            Forget();
         }
 
-        foreach (CastView view in seenCasts)
+        foreach (CastView view in seenCasts.OrderBy(v => v.Notice.Start))
         {
             CastNotice cast = view.Notice;
             if (burstStarts.Contains(cast.Start.Ticks))
@@ -180,6 +190,11 @@ public static class BossForecast
                 continue;
             }
 
+            if (cast.Actor != _boss)
+            {
+                Forget();
+            }
+
             _boss = cast.Actor;
             _bossGuide = guide;
             if (!Seen.Add($"{cast.Actor}:{cast.SkillId}:{cast.Start.Ticks}"))
@@ -187,40 +202,27 @@ public static class BossForecast
                 continue;
             }
 
-            int? hp = HpPercent(dir, cast.Actor);
+            double hp = HpExact(dir, cast.Actor) ?? 100;
+            if (_last is { } before && (cast.Start - before.At > NewFight || hp > before.Hp + 15))
+            {
+                Forget(); // the next attempt: what the boss did in the one before says nothing about this one
+            }
+
+            string key = cast.SkillId.ToString(System.Globalization.CultureInfo.InvariantCulture);
             if (BossGuides.MechanicOf(guide, cast.SkillId) is { } happened)
             {
+                key = happened.Id;
                 Recent.Add(new Happened(happened.Id, guide, cast.Start, cast.End));
                 if (Recent.Count > 20)
                 {
                     Recent.RemoveAt(0);
                 }
-
-                Pending? first = Open.Where(p => p.Mechanic == happened.Id).OrderBy(p => p.Due).FirstOrDefault();
-                if (first is not null)
-                {
-                    Open.Remove(first);
-                }
             }
 
-            for (int i = 0; i < guide.Chains.Length; i++)
-            {
-                GuideChain chain = guide.Chains[i];
-                if (!chain.Trigger.Contains(cast.SkillId) || (chain.MinHp is int min && hp is int h1 && h1 < min) || (chain.MaxHp is int max && hp is int h2 && h2 > max))
-                {
-                    continue;
-                }
-
-                int index = i;
-                Open.RemoveAll(p => p.Chain == index);
-                foreach (GuideStep step in chain.Steps)
-                {
-                    Open.Add(new Pending(step.Mechanic, index, cast.Start.AddMilliseconds(step.OffsetMs)));
-                }
-            }
+            Began[key] = cast.Start;
+            _last = (key, cast.Start, hp);
         }
 
-        Open.RemoveAll(p => now - p.Due > Late);
         if (Seen.Count > 2000)
         {
             Seen.Clear();
@@ -230,20 +232,19 @@ public static class BossForecast
         BossGuide? current = _boss >= 0 ? BossGuides.For(dir.NpcIdOf(_boss)) ?? _bossGuide : null;
         if (current is null || (_boss >= 0 && dir.HitPoints.Latest(_boss)?.Hp <= 0))
         {
-            Open.Clear();
-            Recent.Clear();
+            Forget();
             return rows;
         }
 
-        foreach (Pending p in Open.Where(p => p.Due > now).OrderBy(p => p.Due).Take(mostRows - 1))
+        foreach (Coming c in Follow(current, HpExact(dir, _boss) ?? 100, now, mostRows - 1))
         {
-            rows.Add(new ForecastRowData(BossGuides.Title(current, p.Mechanic), BossGuides.Action(current, p.Mechanic), "", (p.Due - now).TotalSeconds, Severity(current, p.Mechanic)));
+            rows.Add(new ForecastRowData(BossGuides.Title(current, c.Mechanic), BossGuides.Action(current, c.Mechanic), "", Math.Max(0, (c.Due - now).TotalSeconds), Severity(current, c.Mechanic), c.Likely));
         }
 
         if (HpPercent(dir, _boss) is int pct)
         {
             GuideGate? gate = current.Gates.Where(g => g.HpPercent < pct).OrderByDescending(g => g.HpPercent).FirstOrDefault();
-            if (gate is not null)
+            if (gate is not null && rows.All(r => r.Title != BossGuides.Title(current, gate.Mechanic)))
             {
                 rows.Add(new ForecastRowData(BossGuides.Title(current, gate.Mechanic), BossGuides.Action(current, gate.Mechanic),
                     string.Format(LocalizationManager.Instance["Combat.Forecast.AtHp"], gate.HpPercent), null, Severity(current, gate.Mechanic)));
@@ -253,11 +254,91 @@ public static class BossForecast
         return rows;
     }
 
+    private sealed record Coming(string Mechanic, DateTime Due, bool Likely);
+
+    /// <summary>
+    /// Follows the rules from the last mechanic on. The first step is as sure as its rule; a later one is only probable when it hangs on hit points that will have changed by then or
+    /// follows one that was probable itself.
+    /// </summary>
+    private static List<Coming> Follow(BossGuide guide, double hp, DateTime now, int most)
+    {
+        var coming = new List<Coming>();
+        if (_last is not { } last)
+        {
+            return coming;
+        }
+
+        var began = new Dictionary<string, DateTime>(Began);
+        string key = last.Key;
+        DateTime at = last.At;
+        bool likely = false;
+        while (coming.Count < most && guide.Next.TryGetValue(key, out GuideNext[]? rules))
+        {
+            GuideNext? fits = null;
+            DateTime due = default;
+            foreach (GuideNext rule in rules)
+            {
+                due = (rule.Since is { } since && began.TryGetValue(since, out DateTime anchor) ? anchor : at).AddMilliseconds(rule.OffsetMs);
+                if (due < at)
+                {
+                    due = at;
+                }
+
+                double Ago(string mechanic) => began.TryGetValue(mechanic, out DateTime b) ? (due - b).TotalSeconds : double.MaxValue;
+                if (hp >= rule.MinHp && hp < rule.MaxHp && rule.Within.All(w => Ago(w.Key) <= w.Value) && rule.After.All(a => Ago(a.Key) >= a.Value) && rule.Seen.All(began.ContainsKey))
+                {
+                    fits = rule;
+                    break;
+                }
+            }
+
+            if (fits is null)
+            {
+                break;
+            }
+
+            for (int i = 0; coming.Count == 0 && i < fits.Retries && now > due; i++)
+            {
+                due = due.AddMilliseconds(fits.RetryMs); // it did not come at the first moment: the next one
+            }
+
+            if (coming.Count == 0 && now - due > Late)
+            {
+                break; // it did not come at all: better no forecast than a wrong one
+            }
+
+            likely |= fits.Likely || (coming.Count > 0 && (fits.MinHp > 0 || fits.MaxHp <= 100));
+            coming.Add(new Coming(fits.Mechanic, due, likely));
+            key = fits.Key;
+            at = due;
+            began[key] = due;
+        }
+
+        return coming;
+    }
+
+    /// <summary>Starts over as if no fight had been seen (the checks).</summary>
+    internal static void Reset()
+    {
+        Forget();
+        Seen.Clear();
+        _boss = _epoch = -1;
+    }
+
+    private static void Forget()
+    {
+        Began.Clear();
+        Recent.Clear();
+        _last = null;
+    }
+
     private static bool Severity(BossGuide g, string mechanic) => g.Mechanics.FirstOrDefault(m => m.Id == mechanic)?.Severity == "wipe";
 
-    private static int? HpPercent(Aion2EntityDirectory dir, int boss)
+    private static int? HpPercent(Aion2EntityDirectory dir, int boss) => HpExact(dir, boss) is double hp ? (int)Math.Round(hp) : null;
+
+    private static double? HpExact(Aion2EntityDirectory dir, int boss)
     {
         long max = Aion2BossHp.RealMax(dir, boss) ?? 0;
-        return dir.HitPoints.Latest(boss)?.Hp is long hp && max > 0 ? (int)Math.Clamp(Math.Round(100.0 * hp / max), 0, 100) : null;
+        return dir.HitPoints.Latest(boss)?.Hp is long hp && max > 0 ? Math.Clamp(100.0 * hp / max, 0, 100) : null;
     }
 }

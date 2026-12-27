@@ -226,15 +226,15 @@ public static class ToolRender
 
             case "ludraguide-fight":
             {
-                // the guide in the middle of a fight, the boss at 48 % (made-up timings, the real texts)
-                ForecastRowData R(string m, double? secs, string badge, bool wipe) => new(loc[$"Guide.Ludra.{m}.T"], loc[$"Guide.Ludra.{m}.A"], badge, secs, wipe);
+                // the guide in the middle of a fight, the boss at 36 % (made-up timings, the real texts)
+                ForecastRowData R(string m, double? secs, string badge, bool wipe, bool likely = false) => new(loc[$"Guide.Ludra.{m}.T"], loc[$"Guide.Ludra.{m}.A"], badge, secs, wipe, likely);
                 var entries = new[]
                 {
-                    new GuideEntry(R("eye", null, "", false), GuideKind.Past),
-                    new GuideEntry(R("sides", null, "", false), GuideKind.Now),
-                    new GuideEntry(R("breath", 5, "", false), GuideKind.Next),
-                    new GuideEntry(R("double-jump", 11, "", false), GuideKind.Next),
-                    new GuideEntry(R("zikel", null, string.Format(loc["Combat.Forecast.AtHp"], 45), true), GuideKind.Next),
+                    new GuideEntry(R("double-jump", null, "", false), GuideKind.Past),
+                    new GuideEntry(R("pizza", null, "", false), GuideKind.Now),
+                    new GuideEntry(R("tornados", 7, "", false), GuideKind.Next),
+                    new GuideEntry(R("orbs", 13, "", true, true), GuideKind.Next),
+                    new GuideEntry(R("colors", null, string.Format(loc["Combat.Forecast.AtHp"], 33), true), GuideKind.Next),
                 };
                 var panel = new Border { Padding = new Thickness(4), Width = 380, Child = LudraGuideView.Body(entries, loc, false) };
                 shown = new Border { Padding = new Thickness(16), Background = new LinearGradientBrush(Color.FromRgb(0x3a, 0x4a, 0x3a), Color.FromRgb(0x24, 0x30, 0x40), 45), Child = panel };

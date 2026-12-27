@@ -63,7 +63,7 @@ public static class LudraGuideView
         var name = OverlayPictures.Scaled(new() { FontWeight = FontWeights.Bold, Foreground = OverlayPictures.Text, TextTrimming = TextTrimming.CharacterEllipsis }, now ? 15 : 12);
         name.Text = row.Title;
         var action = OverlayPictures.Scaled(new() { Foreground = now ? OverlayPictures.Text : OverlayPictures.Muted, TextTrimming = TextTrimming.CharacterEllipsis }, now ? 11 : 10);
-        action.Text = row.Action;
+        action.Text = row.Likely ? $"{loc["Combat.Forecast.Likely"]} · {row.Action}" : row.Action;
         string timeText = past ? "✓" : now ? loc["Hub.Dash.LudraGuideNow"] : row.SecondsLeft is double secs ? secs.ToString("0", System.Globalization.CultureInfo.CurrentCulture) + " s" : row.Badge;
         var when = OverlayPictures.Scaled(new() { FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0),
             Foreground = past ? OverlayPictures.Muted : row.Wipe ? OverlayPictures.Red : OverlayPictures.Amber }, now ? 15 : 12);

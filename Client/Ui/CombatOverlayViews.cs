@@ -139,7 +139,7 @@ public sealed class BossCastView : Border
         var name = OverlayPictures.Scaled(new() { FontWeight = FontWeights.Bold, Foreground = OverlayPictures.Text, TextTrimming = TextTrimming.CharacterEllipsis }, 12);
         name.Text = loc["Combat.Forecast.Next"] + ": " + row.Title;
         var action = OverlayPictures.Scaled(new() { Foreground = OverlayPictures.Muted, TextTrimming = TextTrimming.CharacterEllipsis }, 10);
-        action.Text = row.Action;
+        action.Text = row.Likely ? $"{loc["Combat.Forecast.Likely"]} · {row.Action}" : row.Action;
         var when = OverlayPictures.Scaled(new() { FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), Foreground = row.Wipe ? OverlayPictures.Red : OverlayPictures.Amber }, 12);
         when.Text = row.SecondsLeft is double secs ? secs.ToString(wholeSeconds ? "0" : "0.0", System.Globalization.CultureInfo.CurrentCulture) : row.Badge;
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
