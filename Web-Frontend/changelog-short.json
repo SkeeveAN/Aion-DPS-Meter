@@ -1612,5 +1612,13 @@
   "PAUSE stands large in the damage list while the counting is paused, the list no longer freezes after an error": {
     "en": "",
     "de": ""
+  },
+  "Boss HP: the bar is there, and full, as soon as the boss is marked, no longer only from the first damage": {
+    "en": "Boss HP bar shows as soon as the boss is marked",
+    "de": "Boss-HP-Balken erscheint schon beim Markieren"
+  },
+  "Boss HP and boss casts: they no longer vanish in the middle of a fight when the program was started inside the instance; an effect of a player's summon could make it take the boss for a player": {
+    "en": "Boss HP and boss casts no longer vanish during a fight",
+    "de": "Boss-HP und Boss-Zauber verschwinden nicht mehr im Kampf"
   }
 }
