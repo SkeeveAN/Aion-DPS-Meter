@@ -328,5 +328,9 @@
   "31966fbd": null,
   "6099662e": null,
   "e72245ec": null,
-  "25ea5af5": "When aiondps.com cannot be reached for more than ten minutes, the program says so: a red line at the bottom of the main window and once over the game, and once more when it is back"
+  "25ea5af5": "When aiondps.com cannot be reached for more than ten minutes, the program says so: a red line at the bottom of the main window and once over the game, and once more when it is back",
+  "5d484abd": null,
+  "0bf80729": "Boss fights the server could not take are no longer lost: they wait on your PC for up to 14 days, also over a restart or an update, and are sent as soon as aiondps.com answers again",
+  "b15eb068": "Damage list: while a fight was being uploaded and aiondps.com did not answer, the list could jump back to the dead boss and stay there; uploads now run entirely in the background and never touch the list",
+  "ceb57f77": "Damage list, look Chips: the instance and the boss now stand above the players, and under them your Odyle energy; each of the three has its own switch in the settings (DPS meter)"
 }

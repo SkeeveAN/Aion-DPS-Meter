@@ -1,5 +1,39 @@
 [
  {
+  "version": "2.14.14",
+  "date": "2026-12-27",
+  "items": [
+   {
+    "text": "Boss fights the server could not take are no longer lost: they wait on your PC for up to 14 days, also over a restart or an update, and are sent as soon as aiondps.com answers again",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "Damage list: while a fight was being uploaded and aiondps.com did not answer, the list could jump back to the dead boss and stay there; uploads now run entirely in the background and never touch the list",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "Damage list, look Chips: the instance and the boss now stand above the players, and under them your Odyle energy; each of the three has its own switch in the settings (DPS meter)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "the chips show the instance, the boss and the Odyle energy, boss fights the server missed are sent later, and an upload no longer freezes or moves the damage list",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   }
+  ]
+ },
+ {
   "version": "2.14.13",
   "date": "2026-12-27",
   "items": [

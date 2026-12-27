@@ -1648,5 +1648,21 @@
   "the program says when aiondps.com cannot be reached, the network log's key is Ctrl+Alt+N and answers on the screen": {
     "en": "",
     "de": ""
+  },
+  "Damage list, look Chips: the instance and the boss now stand above the players, and under them your Odyle energy; each of the three has its own switch in the settings (DPS meter)": {
+    "en": "Chips: instance, boss and Odyle energy on top",
+    "de": "Chips: Instanz, Boss und Odenergie oben"
+  },
+  "Boss fights the server could not take are no longer lost: they wait on your PC for up to 14 days, also over a restart or an update, and are sent as soon as aiondps.com answers again": {
+    "en": "Missed boss uploads are sent later",
+    "de": "Verpasste Boss-Uploads werden nachgeholt"
+  },
+  "Damage list: while a fight was being uploaded and aiondps.com did not answer, the list could jump back to the dead boss and stay there; uploads now run entirely in the background and never touch the list": {
+    "en": "Uploads no longer freeze the damage list",
+    "de": "Uploads frieren die Schadensliste nicht mehr ein"
+  },
+  "the chips show the instance, the boss and the Odyle energy, boss fights the server missed are sent later, and an upload no longer freezes or moves the damage list": {
+    "en": "",
+    "de": ""
   }
 }
