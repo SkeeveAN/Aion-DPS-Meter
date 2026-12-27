@@ -253,55 +253,21 @@ public static class ToolConfigs
         return Page(cast, target, own, both);
     }
 
-    /// <summary>The own bars in the order the overlay shows them, each with two arrows that move it and its switch.</summary>
-    private static StackPanel OwnBarRows(ConfigControls c)
+    /// <summary>The own bars in the order the overlay shows them, each with its switch; dragging a row by its dots changes the order.</summary>
+    internal static DragRows OwnBarRows(ConfigControls c)
     {
         var loc = LocalizationManager.Instance;
-        var rows = new StackPanel();
-        void Fill()
+        var rows = new DragRows(order => c.Change(s => s.OwnBarsOrder = order.ToList()));
+        foreach (string id in OwnBarsView.OrderOf(MeterSettings.Load()))
         {
-            rows.Children.Clear();
-            MeterSettings now = MeterSettings.Load();
-            List<string> order = OwnBarsView.OrderOf(now);
-            for (int i = 0; i < order.Count; i++)
+            rows.Add(id, id switch
             {
-                string id = order[i];
-                Button Arrow(string sign, string tip, int by, bool possible)
-                {
-                    var button = new Button
-                    {
-                        Content = new TextBlock { Text = sign, FontFamily = new FontFamily("Segoe UI Symbol"), FontSize = 10 }, Width = 28, Height = 24, Padding = new Thickness(0),
-                        Margin = new Thickness(0, 0, 4, 0), ToolTip = loc[tip], IsEnabled = possible, Opacity = possible ? 1 : 0.35, VerticalAlignment = VerticalAlignment.Center,
-                    };
-                    button.Click += (_, _) =>
-                    {
-                        c.Change(s => OwnBarsView.Move(s, id, by));
-                        Fill();
-                    };
-                    return button;
-                }
-
-                CheckBox box = ConfigControls.SwitchBox(id switch { "hp" => now.OwnBarsHp, "mp" => now.OwnBarsMp, _ => now.OwnBarsStamina });
-                box.Margin = new Thickness(10, 0, 0, 0);
-                box.Click += (_, _) => c.Change(s =>
-                {
-                    bool on = box.IsChecked == true;
-                    switch (id)
-                    {
-                        case "hp": s.OwnBarsHp = on; break;
-                        case "mp": s.OwnBarsMp = on; break;
-                        default: s.OwnBarsStamina = on; break;
-                    }
-                });
-                var controls = new StackPanel { Orientation = Orientation.Horizontal };
-                controls.Children.Add(Arrow("\u25B2", "Settings.OwnBars.Up", -1, i > 0));
-                controls.Children.Add(Arrow("\u25BC", "Settings.OwnBars.Down", 1, i < order.Count - 1));
-                controls.Children.Add(box);
-                rows.Children.Add(ConfigControls.Line(loc[id switch { "hp" => "Settings.OwnBars.Hp", "mp" => "Settings.OwnBars.Mp", _ => "Settings.OwnBars.Stamina" }], null, controls));
-            }
+                "hp" => c.Switch(loc["Settings.OwnBars.Hp"], null, s => s.OwnBarsHp, (s, v) => s.OwnBarsHp = v),
+                "mp" => c.Switch(loc["Settings.OwnBars.Mp"], null, s => s.OwnBarsMp, (s, v) => s.OwnBarsMp = v),
+                _ => c.Switch(loc["Settings.OwnBars.Stamina"], null, s => s.OwnBarsStamina, (s, v) => s.OwnBarsStamina = v),
+            });
         }
 
-        Fill();
         return rows;
     }
 

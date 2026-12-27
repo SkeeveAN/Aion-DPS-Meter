@@ -56,7 +56,7 @@ public sealed class ConfigControls
         return block;
     }
 
-    internal static Grid Line(string label, string? hint, UIElement control)
+    private static Grid Line(string label, string? hint, UIElement control)
     {
         var grid = new Grid { Margin = new Thickness(0, 6, 0, 6) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });

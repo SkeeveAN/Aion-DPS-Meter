@@ -58,10 +58,26 @@ public static class SelfCheckReplay
         whose.NoteOwnVitals(7, Array.Empty<(byte, uint)>(), 500, null);
         bars &= whose.OwnVitals is { Entity: 7, Hp: 500, MpMax: 3702 };
         var arranged = new Ui.MeterSettings();
-        Ui.OwnBarsView.Move(arranged, "stamina", -1);
-        Ui.OwnBarsView.Move(arranged, "stamina", -1);
-        Ui.OwnBarsView.Move(arranged, "stamina", -1); // already at the top
-        bars &= arranged.OwnBarsOrder.SequenceEqual(new[] { "stamina", "hp", "mp" });
+        IReadOnlyList<string> dropped = Array.Empty<string>();
+        int drops = 0;
+        var list = new Ui.DragRows(order => { dropped = order; drops++; });
+        foreach (string id in Ui.OwnBarsView.Ids)
+        {
+            list.Add(id, new System.Windows.Controls.Border { Height = 40 });
+        }
+
+        list.Measure(new System.Windows.Size(300, 400));
+        list.Arrange(new System.Windows.Rect(0, 0, 300, 120));
+        list.Grab(2, 100);
+        list.DragTo(85); // less than half a row: nothing moves
+        list.Drop();
+        bars &= drops == 0 && list.Order.SequenceEqual(Ui.OwnBarsView.Ids);
+        list.Grab(2, 100);
+        list.DragTo(50);
+        list.DragTo(-500); // far above the list: the first place
+        list.Drop();
+        bars &= drops == 1 && dropped.SequenceEqual(new[] { "stamina", "hp", "mp" });
+        arranged.OwnBarsOrder = dropped.ToList();
         arranged = System.Text.Json.JsonSerializer.Deserialize<Ui.MeterSettings>(System.Text.Json.JsonSerializer.Serialize(arranged))!;
         bars &= Ui.OwnBarsView.OrderOf(arranged).SequenceEqual(new[] { "stamina", "hp", "mp" }); // kept in the file
         arranged.OwnBarsOrder = new List<string> { "mp", "x", "mp" };

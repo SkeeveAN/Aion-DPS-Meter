@@ -26438,29 +26438,5 @@
     "pt": "VIG",
     "ja": "行動力",
     "ko": "행동력"
-  },
-  "Settings.OwnBars.Up": {
-    "en": "Move up",
-    "de": "Nach oben",
-    "fr": "Monter",
-    "es": "Subir",
-    "ru": "Выше",
-    "zh": "上移",
-    "zh-TW": "上移",
-    "pt": "Mover para cima",
-    "ja": "上へ",
-    "ko": "위로"
-  },
-  "Settings.OwnBars.Down": {
-    "en": "Move down",
-    "de": "Nach unten",
-    "fr": "Descendre",
-    "es": "Bajar",
-    "ru": "Ниже",
-    "zh": "下移",
-    "zh-TW": "下移",
-    "pt": "Mover para baixo",
-    "ja": "下へ",
-    "ko": "아래로"
   }
 }

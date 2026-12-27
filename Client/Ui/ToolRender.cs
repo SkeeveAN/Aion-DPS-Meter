@@ -563,6 +563,27 @@ public static class ToolRender
         double w = Math.Max(Math.Ceiling(root.DesiredSize.Width), win.MinWidth), h = Math.Ceiling(Math.Min(root.DesiredSize.Height, win.MaxHeight));
         root.Arrange(new Rect(0, 0, w, h));
         root.UpdateLayout();
+        if (Environment.GetEnvironmentVariable("AIONDPS_DRAG") is { Length: > 0 } drag && drag.Split(',') is { Length: 2 } parts && Find(root) is { } rows)
+        {
+            rows.Grab(int.Parse(parts[0]), 0); // "2,-50": the third row held and pulled up by 50
+            rows.DragTo(int.Parse(parts[1]));
+            root.UpdateLayout();
+        }
+
+        static DragRows? Find(DependencyObject node)
+        {
+            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(node); i++)
+            {
+                DependencyObject child = System.Windows.Media.VisualTreeHelper.GetChild(node, i);
+                if ((child as DragRows ?? Find(child)) is { } found)
+                {
+                    return found;
+                }
+            }
+
+            return null;
+        }
+
         root.Opacity = win.Opacity;
         var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)w, (int)h, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
         bitmap.Render(root);

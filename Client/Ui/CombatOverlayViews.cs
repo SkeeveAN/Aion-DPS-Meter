@@ -404,19 +404,6 @@ public sealed class OwnBarsView : Grid
     /// <summary>The order the player chose; an unknown or double entry is left out, a missing bar comes last.</summary>
     public static List<string> OrderOf(MeterSettings settings) => (settings.OwnBarsOrder ?? new()).Where(Ids.Contains).Concat(Ids).Distinct().ToList();
 
-    /// <summary>Moves a bar one place up (-1) or down (+1).</summary>
-    public static void Move(MeterSettings settings, string id, int by)
-    {
-        List<string> order = OrderOf(settings);
-        int from = order.IndexOf(id), to = from + by;
-        if (from >= 0 && to >= 0 && to < order.Count)
-        {
-            (order[from], order[to]) = (order[to], order[from]);
-        }
-
-        settings.OwnBarsOrder = order;
-    }
-
     private const double Gap = 3, Rim = 5;
     private static readonly Brush MpBlue = OverlayPictures.Brush(0x2F, 0x7F, 0xD8), StaminaYellow = OverlayPictures.Brush(0xC9, 0x9A, 0x2E);
 
