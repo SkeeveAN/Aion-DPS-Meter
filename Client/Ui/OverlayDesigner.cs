@@ -415,7 +415,7 @@ public static class OverlayDesigner
     /// <summary>The gear of an overlay: one window of its own with how the overlay looks (clearness, colours, reset, hide) above all the settings of its tool. Opens in the designer and while Alt is held.</summary>
     internal static void ShowOverlaySettings(Window overlay)
     {
-        if (!Active && !AltMode.Held)
+        if (!Active && !AltMode.Overlays)
         {
             return;
         }

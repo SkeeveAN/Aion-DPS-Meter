@@ -125,7 +125,7 @@ public sealed class MenuWatcher : IDisposable
             _lastClick = DateTime.UtcNow;
         }
 
-        bool menu = _detector.Update(DateTime.UtcNow, inGame, cursor, _held, !AllOverlaysLocked(_settings), _lastClick);
+        bool menu = _detector.Update(DateTime.UtcNow, inGame, cursor, _held, OverlayDesigner.Active || !AllOverlaysLocked(_settings), _lastClick);
         if (!menu)
         {
         }

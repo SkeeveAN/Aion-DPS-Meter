@@ -6296,6 +6296,30 @@
     "ko": "일시 중지됨: 잠금 해제된 오버레이: {0}. 다시 잠그면 메뉴가 열릴 때 오버레이가 숨겨집니다.",
     "zh-TW": "已暫停：未鎖定的浮動層：{0}。重新鎖定後，選單才會隱藏浮動層。"
   },
+  "Settings.AltOverlays": {
+    "en": "Overlays react to Alt",
+    "de": "Overlays reagieren auf Alt",
+    "fr": "Les overlays réagissent à Alt",
+    "es": "Los overlays reaccionan a Alt",
+    "ru": "Оверлеи реагируют на Alt",
+    "zh": "悬浮窗响应 Alt 键",
+    "pt": "Os overlays reagem ao Alt",
+    "ja": "オーバーレイをAltに反応させる",
+    "ko": "오버레이가 Alt에 반응",
+    "zh-TW": "浮層回應 Alt 鍵"
+  },
+  "Settings.AltOverlays.Hint": {
+    "en": "While you hold Alt, every overlay shows its frame with the lock, the eye and the gear and can be clicked. Switched off, the overlays ignore Alt; you arrange and set them up in the overlay designer.",
+    "de": "Solange du Alt hältst, zeigt jedes Overlay seinen Rahmen mit Schloss, Auge und Zahnrad und lässt sich anklicken. Ausgeschaltet reagieren die Overlays nicht auf Alt; anordnen und einstellen kannst du sie im Overlay-Designer.",
+    "fr": "Tant que vous maintenez Alt, chaque overlay affiche son cadre avec le cadenas, l’œil et l’engrenage et peut être cliqué. Désactivé, les overlays ignorent Alt ; vous les placez et les réglez dans le designer d’overlays.",
+    "es": "Mientras mantienes Alt, cada overlay muestra su marco con el candado, el ojo y el engranaje y se puede pulsar. Desactivado, los overlays ignoran Alt; los colocas y ajustas en el diseñador de overlays.",
+    "ru": "Пока вы удерживаете Alt, каждый оверлей показывает рамку с замком, глазом и шестерёнкой и реагирует на щелчки. Если выключено, оверлеи не реагируют на Alt; располагать и настраивать их можно в дизайнере оверлеев.",
+    "zh": "按住 Alt 时，每个悬浮窗都会显示带有锁、眼睛和齿轮的边框，并且可以点击。关闭后悬浮窗不响应 Alt；请在悬浮窗设计器中排列和设置。",
+    "pt": "Enquanto você segura Alt, cada overlay mostra sua moldura com o cadeado, o olho e a engrenagem e pode ser clicado. Desativado, os overlays ignoram Alt; você os posiciona e configura no designer de overlays.",
+    "ja": "Altを押している間、各オーバーレイにロック、目、歯車の付いた枠が表示され、クリックできます。オフにするとオーバーレイはAltに反応しません。配置と設定はオーバーレイデザイナーで行います。",
+    "ko": "Alt를 누르고 있는 동안 각 오버레이에 자물쇠, 눈, 톱니바퀴가 있는 테두리가 표시되고 클릭할 수 있습니다. 끄면 오버레이가 Alt에 반응하지 않으며, 배치와 설정은 오버레이 디자이너에서 합니다.",
+    "zh-TW": "按住 Alt 時，每個浮層都會顯示帶有鎖、眼睛和齒輪的邊框，並且可以點擊。關閉後浮層不回應 Alt；請在浮層設計器中排列和設定。"
+  },
   "Settings.Menu.Name.Assist": {
     "en": "Assist",
     "de": "Assist",

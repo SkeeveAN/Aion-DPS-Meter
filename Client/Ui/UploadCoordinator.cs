@@ -754,7 +754,13 @@ internal sealed class UploadCoordinator
     internal bool IsLoginShareEligible() =>
         _h._source?.Entities is Aion2.Aion2EntityDirectory { LocalCharacter: { } own } directory
         && own.ServerId == LoginShareServerId
-        && string.Equals((directory.GuildOf(own.CombatId, own.Name) ?? directory.AccountLegionOf(own.Name))?.Trim(), LoginShareLegion, StringComparison.OrdinalIgnoreCase);
+        && IsShareLegion(directory.GuildOf(own.CombatId, own.Name), directory.AccountLegionOf(own.Name),
+            Aion2.Aion2Tickets.Snapshot().FirstOrDefault(c => c.Name == own.Name && c.ServerId == own.ServerId)?.Legion);
+
+    /// <summary>Whether the first legion that is known is that legion: what the game says now, else the login's character list, else what an earlier login said (a client started
+    /// after the login has seen neither of the first two; the member was taken for a stranger then and nothing was sent).</summary>
+    internal static bool IsShareLegion(params string?[] known) =>
+        string.Equals(known.FirstOrDefault(l => !string.IsNullOrWhiteSpace(l))?.Trim(), LoginShareLegion, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Remembers in the settings whether the logged-in character is in that legion (decides whether the settings show the switch).</summary>
     internal void UpdateLoginShareEligibility()
@@ -863,9 +869,14 @@ internal sealed class UploadCoordinator
         _networkLogTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(60) };
         _networkLogTimer.Tick += async (_, _) =>
         {
-            if (NetworkLogMaySend(MeterSettings.Load()))
+            MeterSettings settings = MeterSettings.Load();
+            if (NetworkLogMaySend(settings))
             {
                 await SendNetworkLogAsync("hourly");
+            }
+            else if (settings.ShareNetworkLog)
+            {
+                AutoUploadLog.Write(PrivacyConsent.IsAccepted(settings) ? "network log: not sent - the character is not known to be in the legion" : "network log: not sent - the privacy policy is not accepted");
             }
         };
         _networkLogTimer.Start();

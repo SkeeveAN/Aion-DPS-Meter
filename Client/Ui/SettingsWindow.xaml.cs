@@ -146,6 +146,7 @@ public partial class SettingsWindow : Window
         AutoBossSecondsBox.Text = Math.Clamp(settings.AutoBossSeconds, 0, 600).ToString();
         CompactClickThroughBox.IsChecked = settings.CompactClickThrough;
         HideDuringMenusBox.IsChecked = settings.HideDuringMenus;
+        OverlaysReactToAltBox.IsChecked = settings.OverlaysReactToAlt;
         IntroWindowBehindBox.IsChecked = settings.IntroWindowBehind;
         StreamOverlayOnBox.IsChecked = settings.StreamOverlayOn;
         StreamShowNamesBox.IsChecked = settings.StreamShowNames;
@@ -984,6 +985,7 @@ public partial class SettingsWindow : Window
         _settings.OwnShareBars = OwnShareBarsBox.IsChecked ?? true;
         _settings.OwnClickThrough = OwnClickThroughBox.IsChecked ?? true;
         _settings.HideDuringMenus = HideDuringMenusBox.IsChecked ?? false;
+        _settings.OverlaysReactToAlt = OverlaysReactToAltBox.IsChecked ?? false;
         _settings.IntroWindowBehind = IntroWindowBehindBox.IsChecked ?? false;
         _settings.StreamOverlayOn = StreamOverlayOnBox.IsChecked ?? false;
         _settings.StreamShowNames = StreamShowNamesBox.IsChecked ?? false;

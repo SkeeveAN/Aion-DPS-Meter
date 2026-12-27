@@ -48,6 +48,11 @@ public static class SelfCheckMenu
         bool placing = !d.Update(t + Ms(1000), true, true, false, true);
         Console.WriteLine($"  -> not with another window in front ({away}), not while overlays are being placed ({placing})");
 
+        // the legion's network log: a member whose legion only an earlier login named is still a member; one who is seen in another legion is none
+        bool member = UploadCoordinator.IsShareLegion(null, null, "Akatsuki") && UploadCoordinator.IsShareLegion("", "akatsuki ", null)
+            && !UploadCoordinator.IsShareLegion("Legends", null, "Akatsuki") && !UploadCoordinator.IsShareLegion(null, null, null);
+        Console.WriteLine($"  -> the legion of the network log is known after a late start: {member}; the overlays leave Alt alone until switched on: {!new MeterSettings().OverlaysReactToAlt}");
+
         // the control mode, learnt while dealing damage
         var learner = new ControlModeLearner();
         for (int i = 0; i <= 26; i++)
@@ -71,6 +76,6 @@ public static class SelfCheckMenu
 
         bool quiet = learner.Mode == ControlMode.Unknown;
         Console.WriteLine($"  -> cursor shown while fighting for 13 s = classic ({classic}); hidden for 16 s = hidden ({hidden}); no fight, nothing learnt ({quiet})");
-        return early && menu && lingers && clickLinger && peek && stuck && keyInMenu && away && placing && classic && hidden && quiet;
+        return member && !new MeterSettings().OverlaysReactToAlt && early && menu && lingers && clickLinger && peek && stuck && keyInMenu && away && placing && classic && hidden && quiet;
     }
 }

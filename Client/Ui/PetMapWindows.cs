@@ -337,8 +337,8 @@ public abstract class MovableOverlay : Window
 
     public bool IsLocked => _locked;
 
-    /// <summary>The overlay takes clicks: the designer is on, or Alt is held. Otherwise it is click-through.</summary>
-    private static bool Interactive => OverlayDesigner.Active || AltMode.Held;
+    /// <summary>The overlay takes clicks: the designer is on, or Alt is held and the overlays react to it. Otherwise it is click-through.</summary>
+    private static bool Interactive => OverlayDesigner.Active || AltMode.Overlays;
 
     /// <summary>For the overlay designer's group frame: the scale and the size on the screen.</summary>
     public (double Scale, double Width, double Height) GroupStart() => (_scale.ScaleX, ActualWidth, ActualHeight);

@@ -342,6 +342,9 @@ public sealed class MeterSettings
     /// <summary>The overlays step aside while a game menu is open (the game shows the mouse cursor then). Only works in the control mode that hides the cursor while playing; off until switched on.</summary>
     public bool HideDuringMenus { get; set; }
 
+    /// <summary>While Alt is held the overlays take clicks and show their frame, lock, eye and gear (see <see cref="AltMode"/>). Off until switched on: they are arranged in the overlay designer.</summary>
+    public bool OverlaysReactToAlt { get; set; }
+
     /// <summary>The intro window AION 2 shows while it starts (class NCGIF, always on top, about 30 s) is put behind all other windows (see IntroWindowWatcher). Off until switched on.</summary>
     public bool IntroWindowBehind { get; set; }
 
