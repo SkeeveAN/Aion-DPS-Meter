@@ -797,7 +797,7 @@ internal sealed class HubController
         return fought.Count > 0 ? fought.MaxBy(b => b.Value.Last).Key : null;
     }
 
-    /// <summary>What stands above the chips over the game: "instance – boss" and under it the Odyle energy as "125 (+1.800) / 840", each part with its own switch in the settings. A part that is
+    /// <summary>What stands above the chips over the game: "instance – boss" and under it the Odyle energy as "125 (+1.800) (+900)" (now, charged, in items), each part with its own switch in the settings. A part that is
     /// not known (no boss chosen, no instance, the energy not read yet) takes no room. With the sample rows it shows a sample.</summary>
     private FrameworkElement ChipInfo(Func<bool> sample, out Action update)
     {
@@ -812,17 +812,17 @@ internal sealed class HubController
         var info = new StackPanel { Margin = new Thickness(8, 1, 8, 4) };
         info.Children.Add(names);
         info.Children.Add(energyLine);
-        (int Count, int Bonus, int Cap)? drawn = null;
+        (int Count, int Bonus, int? Items)? drawn = null;
         update = () =>
         {
             var s = MeterSettings.Load();
             string language = LocalizationManager.Instance.Language;
             string instance = "", boss = "";
-            (int Count, int Bonus, int Cap)? now;
+            (int Count, int Bonus, int? Items)? now;
             if (sample())
             {
                 var known = Aion2.Protocol.Aion2Zones.InstanceChoices(language).FirstOrDefault(i => i.Key == "Draupnir");
-                (instance, boss, now) = (known.Text ?? "", known.Boss ?? "", (125, 1800, 840));
+                (instance, boss, now) = (known.Text ?? "", known.Boss ?? "", (125, 1800, 900));
             }
             else
             {
@@ -839,9 +839,7 @@ internal sealed class HubController
             now = s.ChipsShowOdyle ? now : null;
             if (now is { } value && drawn != now)
             {
-                TextBlock text = HubDashboard.OdyleSummary(value.Count, value.Bonus, null, 13);
-                text.Inlines.Add(new System.Windows.Documents.Run($" / {value.Cap.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)}"));
-                energy.Content = text;
+                energy.Content = HubDashboard.OdyleSummary(value.Count, value.Bonus, value.Items, 13);
             }
 
             drawn = now;

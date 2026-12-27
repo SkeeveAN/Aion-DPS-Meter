@@ -203,15 +203,17 @@ public static class HubDashboard
         }
     }
 
-    /// <summary>The Odyle energy of the character in the game: the energy now, the part already charged and the most it can hold (840 with the membership, else 560); null while it was not read.</summary>
-    internal static (int Count, int Bonus, int Cap)? OdyleNow()
+    /// <summary>The Odyle energy of the character in the game: the energy now, the part already charged and the part still lying in items in the inventory and the storages (null while that is not known); null while it was not read.</summary>
+    internal static (int Count, int Bonus, int? Items)? OdyleNow()
     {
         if (ShownCharacter() is not { } me || Aion2Tickets.Find(Aion2Tickets.OdyleId) is not { } def || !me.Tickets.TryGetValue(def.Id, out TicketValue value))
         {
             return null;
         }
 
-        return (value.Count, value.Bonus, Aion2Tickets.HasPremium(me, DateTime.UtcNow) != false && def.SubscribeMax > def.Max ? def.SubscribeMax : def.Max);
+        // the item lists are those of the character in the game; before they were read, what its last login left
+        int? items = string.Equals(me.Name, Aion2Tickets.CurrentName, StringComparison.OrdinalIgnoreCase) ? Aion2.Aion2Stock.OdyleItemEnergy() : null;
+        return (value.Count, value.Bonus, items ?? (int?)Aion2OdyleItems.Energy(me.Name, DateTime.UtcNow));
     }
 
     /// <summary>What stands behind the title of a widget: the checklist says whose it is.</summary>
