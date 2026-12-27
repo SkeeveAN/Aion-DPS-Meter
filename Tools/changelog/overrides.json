@@ -319,5 +319,6 @@
   "60649b96": "Legion Akatsuki (Kaisinel): whoever sends the network log also sends the program's own error messages of the last 7 days, without the name of the Windows user",
   "fbd8e810": null,
   "b50830d9": "Boss HP: the bar is there, and full, as soon as the boss is marked, no longer only from the first damage",
-  "58e9f024": "Boss HP and boss casts: they no longer vanish in the middle of a fight when the program was started inside the instance; an effect of a player's summon could make it take the boss for a player"
+  "58e9f024": "Boss HP and boss casts: they no longer vanish in the middle of a fight when the program was started inside the instance; an effect of a player's summon could make it take the boss for a player",
+  "d92cb155": "Boss HP: the bar no longer stays empty when the marked target is already dead or left behind; it shows the boss you are hitting"
 }

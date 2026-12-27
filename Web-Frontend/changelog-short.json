@@ -1620,5 +1620,9 @@
   "Boss HP and boss casts: they no longer vanish in the middle of a fight when the program was started inside the instance; an effect of a player's summon could make it take the boss for a player": {
     "en": "Boss HP and boss casts no longer vanish during a fight",
     "de": "Boss-HP und Boss-Zauber verschwinden nicht mehr im Kampf"
+  },
+  "Boss HP: the bar no longer stays empty when the marked target is already dead or left behind; it shows the boss you are hitting": {
+    "en": "Boss HP bar follows the boss you hit when the marked target is dead",
+    "de": "Boss-HP zeigt den Boss, den du schlägst, wenn das markierte Ziel tot ist"
   }
 }

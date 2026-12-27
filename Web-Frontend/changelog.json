@@ -16,6 +16,13 @@
      "Client"
     ],
     "date": "2026-12-27"
+   },
+   {
+    "text": "Boss HP: the bar no longer stays empty when the marked target is already dead or left behind; it shows the boss you are hitting",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
    }
   ]
  },
