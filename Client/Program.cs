@@ -4510,7 +4510,7 @@ internal static class Program
                     Console.WriteLine($"aion2-replay: bosshp {segment.Timestamp:HH:mm:ss} {hpBar}{(hpNow is null ? "" : $" {hpNow.Hp}/{hpNow.Max}")}");
                 }
 
-                string guideNow = string.Join(" | ", Ui.BossForecast.BuildGuide(castWatch, segment.Timestamp).Select(g => $"{g.Kind}:{g.Row.Title}{(g.Row.SecondsLeft is double sl ? $" {sl:0}s" : g.Row.Badge.Length > 0 ? " " + g.Row.Badge : "")}{(g.Row.Likely ? "?" : "")}"));
+                string guideNow = string.Join(" | ", Ui.BossForecast.BuildGuide(castWatch, segment.Timestamp).Select(g => $"{g.Kind}:{g.Row.Title}{(g.Row.WholeSeconds is int sl ? $" {sl}s" : g.Row.Badge.Length > 0 ? " " + g.Row.Badge : "")}{(g.Row.Likely ? "?" : "")}"));
                 if (guideNow != lastGuide)
                 {
                     lastGuide = guideNow;

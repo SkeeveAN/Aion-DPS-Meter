@@ -231,7 +231,7 @@ public static class ToolRender
                 var entries = new[]
                 {
                     new GuideEntry(R("double-jump", null, "", false), GuideKind.Past),
-                    new GuideEntry(R("pizza", null, "", false), GuideKind.Now),
+                    new GuideEntry(R("run-out", 2.4, "", true), GuideKind.Now),
                     new GuideEntry(R("tornados", 7, "", false), GuideKind.Next),
                     new GuideEntry(R("orbs", 13, "", true, true), GuideKind.Next),
                     new GuideEntry(R("colors", null, string.Format(loc["Combat.Forecast.AtHp"], 33), true), GuideKind.Next),

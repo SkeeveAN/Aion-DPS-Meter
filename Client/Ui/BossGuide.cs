@@ -6,7 +6,8 @@ using AionDPS.Update;
 
 namespace AionDPS.Ui;
 
-public sealed record GuideMechanic(string Id, int[] Codes, string Severity);
+/// <summary><see cref="ImpactMs"/>: how long after the begin of the cast its first damage lands (0 = not known); <see cref="LastsMs"/>: the same for a second wave.</summary>
+public sealed record GuideMechanic(string Id, int[] Codes, string Severity, int ImpactMs = 0, int LastsMs = 0);
 
 /// <summary>
 /// One rule for what follows a mechanic: it fits while the boss's hit points are in [<see cref="MinHp"/>, <see cref="MaxHp"/>) and the mechanics of <see cref="Within"/> / <see cref="After"/> began
@@ -21,7 +22,11 @@ public sealed record GuideGate(int HpPercent, string Mechanic);
 public sealed record BossGuide(string Id, int[] NpcIds, GuideMechanic[] Mechanics, GuideGate[] Gates, IReadOnlyDictionary<string, GuideNext[]> Next);
 
 /// <summary>One line of the forecast under the boss cast bar: what comes next, with a countdown (<see cref="SecondsLeft"/>) or the hit points it is tied to (<see cref="Badge"/>).</summary>
-public sealed record ForecastRowData(string Title, string Action, string Badge, double? SecondsLeft, bool Wipe, bool Likely = false);
+public sealed record ForecastRowData(string Title, string Action, string Badge, double? SecondsLeft, bool Wipe, bool Likely = false)
+{
+    /// <summary>The countdown in whole seconds, rounded up: 0 only when the time is really over.</summary>
+    public int? WholeSeconds => SecondsLeft is double s ? (int)Math.Ceiling(s) : null;
+}
 
 /// <summary>The boss guides of assets/aion2/bosses/boss_guides.json: the skill ids of a boss named as mechanics.</summary>
 public static class BossGuides
@@ -69,7 +74,8 @@ public static class BossGuides
             foreach (JsonElement b in doc.RootElement.GetProperty("bosses").EnumerateArray())
             {
                 var mechanics = b.GetProperty("mechanics").EnumerateArray()
-                    .Select(m => new GuideMechanic(m.GetProperty("id").GetString()!, Ints(m.GetProperty("codes")), m.GetProperty("severity").GetString() ?? "dodge")).ToArray();
+                    .Select(m => new GuideMechanic(m.GetProperty("id").GetString()!, Ints(m.GetProperty("codes")), m.GetProperty("severity").GetString() ?? "dodge",
+                        m.TryGetProperty("impactMs", out JsonElement impact) ? impact.GetInt32() : 0, m.TryGetProperty("lastsMs", out JsonElement lasts) ? lasts.GetInt32() : 0)).ToArray();
                 var gates = b.GetProperty("hpGates").EnumerateArray().Select(g => new GuideGate(g.GetProperty("hpPercent").GetInt32(), g.GetProperty("mechanic").GetString()!)).ToArray();
                 var next = b.GetProperty("next").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.EnumerateArray().Select(ReadNext).ToArray());
                 list.Add(new BossGuide(b.GetProperty("id").GetString()!, Ints(b.GetProperty("npcIds")), mechanics, gates, next));
@@ -116,7 +122,13 @@ public static class BossForecast
     private const int BurstSize = 4;
 
     /// <summary>A mechanic the boss was seen to cast (what the guide names), for the lines "just done" and "going on now" of the guide overlay.</summary>
-    private sealed record Happened(string Mechanic, BossGuide Guide, DateTime Start, DateTime End);
+    private sealed record Happened(string Mechanic, BossGuide Guide, DateTime Start, DateTime End, DateTime? Impact, DateTime Lasts)
+    {
+        /// <summary>Over when the cast has ended and its damage has landed, whichever is later.</summary>
+        public DateTime Over { get; } = Lasts > End + AfterCast ? Lasts : End + AfterCast;
+    }
+
+    private static readonly TimeSpan AfterCast = TimeSpan.FromMilliseconds(600);
 
     private static readonly List<Happened> Recent = new();
 
@@ -133,19 +145,19 @@ public static class BossForecast
             return result;
         }
 
-        Happened? going = Recent.LastOrDefault(r => r.Start <= now && now <= r.End + TimeSpan.FromMilliseconds(600));
+        Happened? going = Recent.LastOrDefault(r => r.Start <= now && now <= r.Over);
         // Ludra's Bingo: the guide names the mechanic only. It does not read or show the safe floor tile that the server announces. NCsoft's Player Support
         // answered on 2026-12-01 that showing it would give players hidden information and fall under the rules on unauthorized programs (AION 2 Operation Policies).
         Happened? before = Recent.LastOrDefault(r => r != going && r.End <= now);
-        ForecastRowData Row(Happened h) => new(BossGuides.Title(h.Guide, h.Mechanic), BossGuides.Action(h.Guide, h.Mechanic), "", null, Severity(h.Guide, h.Mechanic));
+        ForecastRowData Row(Happened h, double? impact) => new(BossGuides.Title(h.Guide, h.Mechanic), BossGuides.Action(h.Guide, h.Mechanic), "", impact, Severity(h.Guide, h.Mechanic));
         if (before is not null)
         {
-            result.Add(new GuideEntry(Row(before), GuideKind.Past));
+            result.Add(new GuideEntry(Row(before, null), GuideKind.Past));
         }
 
         if (going is not null)
         {
-            result.Add(new GuideEntry(Row(going), GuideKind.Now));
+            result.Add(new GuideEntry(Row(going, going.Impact is { } hit && hit > now ? (hit - now).TotalSeconds : null), GuideKind.Now));
         }
 
         foreach (ForecastRowData next in coming.Take(3))
@@ -212,7 +224,8 @@ public static class BossForecast
             if (BossGuides.MechanicOf(guide, cast.SkillId) is { } happened)
             {
                 key = happened.Id;
-                Recent.Add(new Happened(happened.Id, guide, cast.Start, cast.End));
+                Recent.Add(new Happened(happened.Id, guide, cast.Start, cast.End, happened.ImpactMs > 0 ? cast.Start.AddMilliseconds(happened.ImpactMs) : null,
+                    cast.Start.AddMilliseconds(Math.Max(happened.ImpactMs, happened.LastsMs))));
                 if (Recent.Count > 20)
                 {
                     Recent.RemoveAt(0);

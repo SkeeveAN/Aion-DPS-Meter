@@ -55,7 +55,7 @@ public static class LudraGuideView
         return stack;
     }
 
-    /// <summary>One line: the past one dimmed with a tick, the one going on large with a gold frame and "now", the coming ones with their countdown or hit points.</summary>
+    /// <summary>One line: the past one dimmed with a tick, the one going on large with a gold frame, "now" and the seconds until it hits, the coming ones with their countdown or hit points.</summary>
     private static UIElement Line(GuideEntry entry, LocalizationManager loc)
     {
         ForecastRowData row = entry.Row;
@@ -64,7 +64,7 @@ public static class LudraGuideView
         name.Text = row.Title;
         var action = OverlayPictures.Scaled(new() { Foreground = now ? OverlayPictures.Text : OverlayPictures.Muted, TextTrimming = TextTrimming.CharacterEllipsis }, now ? 11 : 10);
         action.Text = row.Likely ? $"{loc["Combat.Forecast.Likely"]} · {row.Action}" : row.Action;
-        string timeText = past ? "✓" : now ? loc["Hub.Dash.LudraGuideNow"] : row.SecondsLeft is double secs ? secs.ToString("0", System.Globalization.CultureInfo.CurrentCulture) + " s" : row.Badge;
+        string timeText = past ? "✓" : now ? loc["Hub.Dash.LudraGuideNow"] + (row.WholeSeconds is int impact ? $" {impact} s" : "") : row.WholeSeconds is int secs ? $"{secs} s" : row.Badge;
         var when = OverlayPictures.Scaled(new() { FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0),
             Foreground = past ? OverlayPictures.Muted : row.Wipe ? OverlayPictures.Red : OverlayPictures.Amber }, now ? 15 : 12);
         when.Text = timeText;

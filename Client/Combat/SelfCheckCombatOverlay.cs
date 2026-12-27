@@ -39,9 +39,25 @@ public static class SelfCheckCombatOverlay
         bool zikel = Next(38, 1, (Orbs, 0), (Zikel, 55))?.First == Title("orbs") && Next(32, 1, (Orbs, 0), (Zikel, 55))?.First == Title("colors") && Next(38, 1, (Zikel, 0)) is { Likely: true } none && none.First == Title("tornados");
         bool retry = Next(40, 30, (Bingo, 0), (Line, 8.4), (Line, 17.1)) is { } later && later.First == Title("zikel") && Math.Abs(later.Seconds - 2.1) < 0.1;
         bool gone = Next(84, 20, (Sides, 0)) is null;
+
+        // the one going on counts down to its damage, not to the end of its cast, and is ticked off only then
+        AionDPS.Ui.GuideEntry? Going(int skill, double later)
+        {
+            var dir = new Aion2EntityDirectory();
+            dir.RegisterNpc(69594, 2301014);
+            AionDPS.Ui.BossForecast.Reset();
+            dir.Combat.NoteWindup(new CastNotice(69594, skill, 0, start, 1500, 0, 0, 0, 0, false));
+            AionDPS.Ui.BossForecast.Build(dir, start);
+            return AionDPS.Ui.BossForecast.BuildGuide(dir, start.AddSeconds(later)).FirstOrDefault(g => g.Kind == AionDPS.Ui.GuideKind.Now);
+        }
+
+        const int RunOut = 1803230;
+        bool impact = Going(RunOut, 0.1)?.Row.WholeSeconds == 5 && Going(RunOut, 4.4)?.Row.WholeSeconds == 1 && Going(RunOut, 4.6) is null
+            && Going(Orbs, 1) is { Row.WholeSeconds: null } && Going(Orbs, 2.2) is null
+            && Going(1803310, 1)?.Row.WholeSeconds == 1 && Going(1803310, 3) is { Row.WholeSeconds: null } && Going(1803310, 4.4) is null; // two rings: "now" until the second
         AionDPS.Ui.BossForecast.Reset();
-        Console.WriteLine($"  -> Ludra guide: after the stomp by her hit points: {sides}; after Zikel orbs, colors or tornados: {zikel}; Zikel late, the next moment counts: {retry}; what did not come is dropped: {gone}");
-        return sides && zikel && retry && gone;
+        Console.WriteLine($"  -> Ludra guide: after the stomp by her hit points: {sides}; after Zikel orbs, colors or tornados: {zikel}; Zikel late, the next moment counts: {retry}; what did not come is dropped: {gone}; now counts down to the damage: {impact}");
+        return sides && zikel && retry && gone && impact;
     }
 
     /// <summary>Whose bar the boss HP overlay shows: the marked boss, unless it is dead or left behind while another boss is hit; a boss marked before the pull is whole.</summary>
