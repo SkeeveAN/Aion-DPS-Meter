@@ -123,7 +123,7 @@ public static class HubDashboard
 
     /// <summary>The body of one widget, drawn from the live data.</summary>
     /// <summary>Set while the body of the live meter is built for an overlay over the game (not for the dashboard): the meter reads its own whose-damage choice then.</summary>
-    internal static bool MeterForOverlay { get; private set; }
+    internal static bool MeterForOverlay { get; set; }
 
     internal static UIElement WidgetBody(string id, DashboardSources src, DateTime now, bool overlay = false)
     {

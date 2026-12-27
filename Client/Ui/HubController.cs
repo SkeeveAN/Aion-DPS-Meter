@@ -726,8 +726,14 @@ internal sealed class HubController
         };
         Action follow = ApplyStyle;
         Panel stack = forOverlay ? new StackPanel() : new DockPanel();
+        // paused: nothing is counted and the list stands still, which looks like a frozen program - so it says so, large, above the list in every look
+        Border pauseBand = PauseBand(out Action updatePause);
+        DockPanel.SetDock(pauseBand, Dock.Top);
+        stack.Children.Add(pauseBand);
         stack.Loaded += (_, _) =>
         {
+            _h.PausedChanged += updatePause;
+            updatePause();
             OverlayDesigner.ActiveChanged += showMode;
             WidgetKind.MeterModeChanged += follow;
             WidgetKind.MeterScopeChanged += ApplyScope;
@@ -739,6 +745,7 @@ internal sealed class HubController
         };
         stack.Unloaded += (_, _) =>
         {
+            _h.PausedChanged -= updatePause;
             OverlayDesigner.ActiveChanged -= showMode;
             WidgetKind.MeterModeChanged -= follow;
             WidgetKind.MeterScopeChanged -= ApplyScope;
@@ -765,6 +772,29 @@ internal sealed class HubController
         stack.Children.Add(sampleNote);
         stack.Children.Add(new QuietScroll(body));
         return stack;
+    }
+
+    /// <summary>The band "PAUSE" over the damage list with the hotkey that goes on; collapsed while the meter counts. The letters keep their size and only get smaller where the list is too narrow for them.</summary>
+    private Border PauseBand(out Action update)
+    {
+        var word = new TextBlock { Text = "\u275A\u275A " + LocalizationManager.Instance["Main.Paused"], FontSize = 34, FontWeight = FontWeights.Black, Foreground = Brushes.Black, HorizontalAlignment = HorizontalAlignment.Center };
+        var hint = new TextBlock { FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Brushes.Black, HorizontalAlignment = HorizontalAlignment.Center };
+        var texts = new StackPanel();
+        texts.Children.Add(word);
+        texts.Children.Add(hint);
+        var band = new Border
+        {
+            Background = new SolidColorBrush(Color.FromRgb(0xFF, 0xB0, 0x20)), CornerRadius = new CornerRadius(5), Padding = new Thickness(10, 2, 10, 6), Margin = new Thickness(0, 0, 0, 6),
+            Child = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = texts },
+        };
+        update = () =>
+        {
+            string keys = HotkeyBinding.Parse(MeterSettings.Load().HotkeyPause).ToString();
+            hint.Text = keys.Length > 0 ? string.Format(LocalizationManager.Instance["Main.PausedHint"], keys) : LocalizationManager.Instance["Main.PausedNoKey"];
+            band.Visibility = _h._paused ? Visibility.Visible : Visibility.Collapsed;
+        };
+        update();
+        return band;
     }
 
     internal void OpenTool(string id)

@@ -398,6 +398,24 @@ public static class ToolRender
                 break;
             }
 
+            case var meter when meter.StartsWith("meter-overlay:", StringComparison.Ordinal):
+            {
+                // "meter-overlay:Compact:300": the paused damage list over the game in a look and a width, with sample rows
+                string[] look = meter.Split(':');
+                var saved = MeterSettings.Load();
+                saved.OverlayStyle = look[1];
+                saved.Save();
+                var core = new AppCore();
+                core.SetPaused(true);
+                HubDashboard.MeterForOverlay = true;
+                UIElement list = core.Hub.BuildMeterView(true);
+                HubDashboard.MeterForOverlay = false;
+                width = int.Parse(look[2]);
+                height = 330;
+                shown = new Border { Width = width, Height = height, Background = back, Padding = new Thickness(6, 4, 6, 4), Child = list };
+                break;
+            }
+
             case var cfg when cfg.StartsWith("config:", StringComparison.Ordinal):
             {
                 shown = (FrameworkElement)ConfigPage(cfg["config:".Length..], loc, none, applied).Content;

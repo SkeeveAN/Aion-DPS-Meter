@@ -147,8 +147,17 @@ public partial class AppCore
     /// <summary>Shared by the toolbar Pause/Resume button and the pause hotkey.</summary>
     internal void SetPaused(bool paused)
     {
+        if (_paused == paused)
+        {
+            return;
+        }
+
         _paused = paused;
+        PausedChanged?.Invoke();
     }
+
+    /// <summary>The counting was paused or goes on: the damage list shows it in large letters.</summary>
+    internal event Action? PausedChanged;
 
     /// <summary>The login data and the counters are written to the history database as a log of changes (see <see cref="GameLog"/>), a moment after each change.</summary>
     internal void StartGameLog()
