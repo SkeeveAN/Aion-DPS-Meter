@@ -1,5 +1,25 @@
 [
  {
+  "version": "2.14.15",
+  "date": "2026-12-27",
+  "items": [
+   {
+    "text": "Damage list: at the training dummies (Training Scarecrow, Punching Bag) it now shows only you and your group; if you want to see the other players there too, switch them on in the settings (DPS meter)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "at the training dummies the damage list shows only you and your group, with a switch for everybody",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   }
+  ]
+ },
+ {
   "version": "2.14.14",
   "date": "2026-12-27",
   "items": [

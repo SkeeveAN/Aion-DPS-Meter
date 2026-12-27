@@ -1664,5 +1664,13 @@
   "the chips show the instance, the boss and the Odyle energy, boss fights the server missed are sent later, and an upload no longer freezes or moves the damage list": {
     "en": "",
     "de": ""
+  },
+  "Damage list: at the training dummies (Training Scarecrow, Punching Bag) it now shows only you and your group; if you want to see the other players there too, switch them on in the settings (DPS meter)": {
+    "en": "Training dummies: only you and your group",
+    "de": "Übungspuppe: nur du und deine Gruppe"
+  },
+  "at the training dummies the damage list shows only you and your group, with a switch for everybody": {
+    "en": "",
+    "de": ""
   }
 }
