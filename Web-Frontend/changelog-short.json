@@ -1672,5 +1672,13 @@
   "at the training dummies the damage list shows only you and your group, with a switch for everybody": {
     "en": "",
     "de": ""
+  },
+  "Damage list, look Chips: behind your Odyle energy now stands, in gold, what you still have in items in the inventory and the storages, as in the checklist, instead of the maximum (840)": {
+    "en": "Chips: Odyle energy including items",
+    "de": "Chips: Odenergie samt Items"
+  },
+  "the chips show your Odyle energy with the part in items instead of the cap": {
+    "en": "",
+    "de": ""
   }
 }

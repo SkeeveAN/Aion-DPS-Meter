@@ -333,5 +333,6 @@
   "0bf80729": "Boss fights the server could not take are no longer lost: they wait on your PC for up to 14 days, also over a restart or an update, and are sent as soon as aiondps.com answers again",
   "b15eb068": "Damage list: while a fight was being uploaded and aiondps.com did not answer, the list could jump back to the dead boss and stay there; uploads now run entirely in the background and never touch the list",
   "ceb57f77": "Damage list, look Chips: the instance and the boss now stand above the players, and under them your Odyle energy; each of the three has its own switch in the settings (DPS meter)",
-  "f8d419ec": "Damage list: at the training dummies (Training Scarecrow, Punching Bag) it now shows only you and your group; if you want to see the other players there too, switch them on in the settings (DPS meter)"
+  "f8d419ec": "Damage list: at the training dummies (Training Scarecrow, Punching Bag) it now shows only you and your group; if you want to see the other players there too, switch them on in the settings (DPS meter)",
+  "ff203b13": "Damage list, look Chips: behind your Odyle energy now stands, in gold, what you still have in items in the inventory and the storages, as in the checklist, instead of the maximum (840)"
 }

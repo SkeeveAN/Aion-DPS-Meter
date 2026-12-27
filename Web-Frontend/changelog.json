@@ -1,5 +1,25 @@
 [
  {
+  "version": "2.14.16",
+  "date": "2026-12-27",
+  "items": [
+   {
+    "text": "Damage list, look Chips: behind your Odyle energy now stands, in gold, what you still have in items in the inventory and the storages, as in the checklist, instead of the maximum (840)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "the chips show your Odyle energy with the part in items instead of the cap",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   }
+  ]
+ },
+ {
   "version": "2.14.15",
   "date": "2026-12-27",
   "items": [
