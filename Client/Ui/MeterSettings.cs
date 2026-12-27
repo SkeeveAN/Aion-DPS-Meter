@@ -137,10 +137,10 @@ public sealed class MeterSettings
     /// <summary>Set once the key of the network log has been moved to Ctrl+Alt+N (<see cref="MigrateNetworkLogKey"/>).</summary>
     public bool NetworkLogKeyMigrated { get; set; }
 
-    /// <summary>The first default, F11, never reached the program on some keyboards: every client goes to Ctrl+Alt+N once, whatever key it had; one without a key stays without.</summary>
+    /// <summary>The first default, F11, never reached the program on some keyboards: every client goes to Ctrl+Alt+N once. A key the player chose with Ctrl+Alt stays, and one without a key stays without.</summary>
     internal void MigrateNetworkLogKey()
     {
-        if (!NetworkLogKeyMigrated && HotkeyNetworkLog.Length > 0)
+        if (!NetworkLogKeyMigrated && HotkeyNetworkLog.Length > 0 && HotkeyBinding.Parse(HotkeyNetworkLog) is not { Ctrl: true, Alt: true })
         {
             HotkeyNetworkLog = NetworkLogKey;
         }
