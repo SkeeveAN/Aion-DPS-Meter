@@ -779,7 +779,7 @@ internal sealed class HubController
         return stack;
     }
 
-    /// <summary>"PAUSE" and the hotkey that goes on, in the middle of the damage list on a layer of the list's own background, taken once more by the opacity that is set for it: at 80 % the layer is 80 % solid and 80 % as bright (the list is dimmed behind it); collapsed while the meter counts.
+    /// <summary>"PAUSE" and the hotkey that goes on, in the middle of the damage list on a layer of the list's own background, its opacity counted twice: set to 60 %, the layer has 60 % of the 60 %, 36 % (the list is dimmed behind it); collapsed while the meter counts.
     /// Clicks go through to the rows. The letters keep their size and only get smaller where the list is too narrow for them.</summary>
     private FrameworkElement PauseBand(UIElement list, out Action update)
     {
@@ -802,8 +802,8 @@ internal sealed class HubController
         {
             string keys = HotkeyBinding.Parse(MeterSettings.Load().HotkeyPause).ToString().ToUpperInvariant();
             hotkey.Text = LocalizationManager.Instance.Language == "de" ? keys.Replace("CTRL", "STRG", StringComparison.Ordinal) : keys;
-            // the background as it is set: the first coloured one around the list, else the theme's
-            Color ground = Color.FromArgb(204, behind.R, behind.G, behind.B);
+            // the background as it is set: the first coloured one around the list; none (0 %) means no layer either
+            Color ground = Colors.Transparent;
             for (DependencyObject? at = VisualTreeHelper.GetParent(list); at is not null; at = VisualTreeHelper.GetParent(at))
             {
                 if (at is Border { Background: SolidColorBrush { Color.A: > 0 } set })
@@ -813,8 +813,7 @@ internal sealed class HubController
                 }
             }
 
-            double level = Math.Max(ground.A / 255.0, 0.5), dark = Math.Min(level, 0.85); // a nearly clear overlay still gets a layer the word reads on, a solid one is still a little darker
-            var shade = Color.FromArgb((byte)(level * 255), (byte)(ground.R * dark), (byte)(ground.G * dark), (byte)(ground.B * dark));
+            var shade = Color.FromArgb((byte)Math.Round(ground.A * ground.A / 255.0), ground.R, ground.G, ground.B);
             if ((layer.Background as SolidColorBrush)?.Color != shade)
             {
                 layer.Background = new SolidColorBrush(shade);
