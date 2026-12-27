@@ -310,5 +310,11 @@
   "c34a6ca5": "Overlays: they no longer react to Alt; whoever wants the frame with lock, eye and gear back while holding Alt switches it on under Settings > General. The damage list hides in the game menus even when it is unlocked",
   "0a243af9": "Hide during game menus: a menu opened in the middle of a fight no longer makes the program believe the mouse cursor is always visible",
   "db54c38a": "Legion Akatsuki (Kaisinel): only its members see the two upload switches, a switch that is on really sends, and what an update or a crash left of the network log follows after the next start",
-  "0821387c": null
+  "0821387c": null,
+  "807cc999": "Damage list: while the counting is paused, PAUSE and the hotkey that goes on stand large in the middle of the numbers, in the overlay and in the main window",
+  "5c51fe6d": null,
+  "6296067a": null,
+  "7e1099ac": null,
+  "08587b4a": "Damage list: an error in the program no longer leaves the list standing still; it is built anew from the hits counted so far and goes on",
+  "60649b96": "Legion Akatsuki (Kaisinel): whoever sends the network log also sends the program's own error messages of the last 7 days, without the name of the Windows user"
 }

@@ -1,5 +1,39 @@
 [
  {
+  "version": "2.14.11",
+  "date": "2026-12-27",
+  "items": [
+   {
+    "text": "Damage list: while the counting is paused, PAUSE and the hotkey that goes on stand large in the middle of the numbers, in the overlay and in the main window",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "Damage list: an error in the program no longer leaves the list standing still; it is built anew from the hits counted so far and goes on",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "Legion Akatsuki (Kaisinel): whoever sends the network log also sends the program's own error messages of the last 7 days, without the name of the Windows user",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "PAUSE stands large in the damage list while the counting is paused, the list no longer freezes after an error",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   }
+  ]
+ },
+ {
   "version": "2.14.10",
   "date": "2026-12-27",
   "items": [
