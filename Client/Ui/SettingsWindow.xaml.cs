@@ -896,6 +896,7 @@ public partial class SettingsWindow : Window
         _settings.ShareLoginWithLegion = ShareLoginBox.IsChecked ?? false;
         _settings.ShareNetworkLog = ShareNetworkLogBox.IsChecked ?? false;
         _settings.LoginShareEligible = onDisk.LoginShareEligible;
+        _settings.HotkeyNetworkLog = onDisk.HotkeyNetworkLog; // set on the hotkeys page of the new interface
         _settings.HotkeyPause = (string?)HotkeyPauseBox.Tag ?? "";
         _settings.HotkeyCopyDamage = (string?)HotkeyCopyDamageBox.Tag ?? "";
         _settings.HotkeyClear = (string?)HotkeyClearBox.Tag ?? "";

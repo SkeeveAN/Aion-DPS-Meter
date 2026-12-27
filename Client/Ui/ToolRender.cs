@@ -224,6 +224,24 @@ public static class ToolRender
                 break;
             }
 
+            case "networklog-notice":
+            {
+                // the four lines the hotkey of the network log shows, one below the other (in the program one at a time)
+                var lines = new StackPanel();
+                foreach ((string text, bool good) in new[] { (loc["NetworkLog.Notice.Sending"], true), (UploadCoordinator.NetworkLogNotice(3, null), true), (UploadCoordinator.NetworkLogNotice(0, null), true), (loc["NetworkLog.Notice.Off"], false), (UploadCoordinator.NetworkLogNotice(0, "offline"), false) })
+                {
+                    Border line = HotkeyNotice.Face(text, good);
+                    line.HorizontalAlignment = HorizontalAlignment.Center;
+                    line.Margin = new Thickness(0, 0, 0, 10);
+                    lines.Children.Add(line);
+                }
+
+                shown = new Border { Padding = new Thickness(20, 20, 20, 10), Background = new LinearGradientBrush(Color.FromRgb(0x3a, 0x4a, 0x3a), Color.FromRgb(0x24, 0x30, 0x40), 45), Child = lines };
+                width = 0;
+                height = 0;
+                break;
+            }
+
             case "ludraguide-fight":
             {
                 // the guide in the middle of a fight, the boss at 36 % (made-up timings, the real texts)

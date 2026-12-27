@@ -838,18 +838,30 @@ internal sealed class UploadCoordinator
     internal bool NetworkLogMaySend(MeterSettings settings) =>
         !AppCore.Headless && settings.SharesNetworkLog;
 
-    /// <summary>The hotkey of the network log: notes the time of the press (it goes with the upload, so the file can be searched around it) and sends what is new. Silent.</summary>
+    /// <summary>The hotkey of the network log: notes the time of the press (it goes with the upload, so the file can be searched around it) and sends what is new. A short line over the game says what came of it.</summary>
     internal async Task UploadNetworkLogAsync()
     {
         MeterSettings settings = MeterSettings.Load();
         if (!NetworkLogMaySend(settings))
         {
             NoteNetworkLogBlocked(settings);
+            HotkeyNotice.Say(LocalizationManager.Instance[settings.ShareNetworkLog ? "NetworkLog.Notice.Privacy" : "NetworkLog.Notice.Off"], good: false);
             return;
         }
 
         Upload.NetworkLogUpload.Mark();
-        await SendNetworkLogAsync("hotkey");
+        HotkeyNotice.Say(LocalizationManager.Instance["NetworkLog.Notice.Sending"], good: true);
+        (int sent, string? error) = await SendNetworkLogAsync("hotkey");
+        HotkeyNotice.Say(NetworkLogNotice(sent, error), good: error is null);
+    }
+
+    /// <summary>What the player reads after the hotkey.</summary>
+    internal static string NetworkLogNotice(int sent, string? error)
+    {
+        var loc = LocalizationManager.Instance;
+        return error == Upload.NetworkLogUpload.StillRunning ? loc["NetworkLog.Notice.Running"]
+            : error is not null ? string.Format(loc["NetworkLog.Notice.Failed"], error.Length > 120 ? error[..120] + "…" : error)
+            : loc[sent > 0 ? "NetworkLog.Notice.Sent" : "NetworkLog.Notice.Nothing"];
     }
 
     /// <summary>The switch is on and still nothing may go: the upload log says why.</summary>
@@ -861,10 +873,11 @@ internal sealed class UploadCoordinator
         }
     }
 
-    private async Task SendNetworkLogAsync(string why)
+    private async Task<(int Sent, string? Error)> SendNetworkLogAsync(string why)
     {
         (int sent, string? error) = await Upload.NetworkLogUpload.SendAsync(LoginShareLegion, LoginShareServerId, Aion2GameServerAddress(), TimeSpan.Zero, CancellationToken.None);
         AutoUploadLog.Write(error is null ? $"network log ({why}): {sent} slice(s) sent" : $"network log ({why}): {sent} slice(s) sent, then stopped - {error}");
+        return (sent, error);
     }
 
     /// <summary>Every hour while the switch is on, the new part of the recording goes up, so what is left at the end is small; a minute after the start, what an earlier run left.</summary>

@@ -139,7 +139,7 @@ public static class NetworkLogUpload
     {
         if (!await Busy.WaitAsync(wait, cancel))
         {
-            return (0, "another upload is still running");
+            return (0, StillRunning);
         }
 
         try
@@ -157,6 +157,8 @@ public static class NetworkLogUpload
             Busy.Release();
         }
     }
+
+    internal const string StillRunning = "another upload is still running";
 
     private const string ErrorsSentFile = "network-log-errors.txt";
     private const int ErrorDays = 7;
@@ -254,7 +256,7 @@ public static class NetworkLogUpload
             {
                 if (DateTime.UtcNow >= until)
                 {
-                    return (0, "another upload is still running");
+                    return (0, StillRunning);
                 }
 
                 await Task.Delay(500, cancel);

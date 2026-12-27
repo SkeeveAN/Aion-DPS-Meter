@@ -67,7 +67,7 @@ public readonly record struct HotkeyBinding(bool Ctrl, bool Alt, bool Shift, boo
             }
         }
 
-        // a function key alone is allowed (the network log's F11); any other key without a modifier would swallow it in every program
+        // a function key alone is allowed; any other key without a modifier would swallow it in every program
         bool functionKey = key >= Key.F1 && key <= Key.F24;
         return key == Key.None || !(ctrl || alt || shift || win || functionKey) ? default : new HotkeyBinding(ctrl, alt, shift, win, key);
     }

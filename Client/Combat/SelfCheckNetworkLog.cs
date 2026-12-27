@@ -11,6 +11,22 @@ public static class SelfCheckNetworkLog
     public static bool Run()
     {
         Console.WriteLine("[selftest] Network log upload:");
+        AionDPS.Ui.MeterSettings Moved(string key, bool done)
+        {
+            var s = new AionDPS.Ui.MeterSettings { HotkeyNetworkLog = key, NetworkLogKeyMigrated = done };
+            s.MigrateNetworkLogKey();
+            return s;
+        }
+
+        bool keys = Moved("F11", false) is { HotkeyNetworkLog: "Ctrl+Alt+N", NetworkLogKeyMigrated: true } && Moved("F8", false).HotkeyNetworkLog == "Ctrl+Alt+N" && Moved("", false).HotkeyNetworkLog == "" && Moved("F8", true).HotkeyNetworkLog == "F8";
+        string Said(int sent, string? error) => AionDPS.Ui.UploadCoordinator.NetworkLogNotice(sent, error);
+        bool notice = new[] { Said(1, null), Said(0, null), Said(0, NetworkLogUpload.StillRunning), Said(2, "offline") }.Distinct().Count() == 4 && Said(2, "offline").Contains("offline", StringComparison.Ordinal);
+        Console.WriteLine($"  -> its key moves to Ctrl+Alt+N once, a key chosen later stays: {keys}; the line after the press tells sent, nothing new, running and failed apart: {notice}");
+        if (!keys || !notice)
+        {
+            return false;
+        }
+
         string folder = Path.Combine(Path.GetTempPath(), "aiondps-selftest-netlog-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         try

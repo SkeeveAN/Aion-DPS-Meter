@@ -129,8 +129,24 @@ public sealed class MeterSettings
     /// and the finished file is sent to the community server on the hotkey and when the program ends or Windows shuts down. Off by default.</summary>
     public bool ShareNetworkLog { get; set; }
 
-    /// <summary>Sends the network log (see <see cref="ShareNetworkLog"/>). F11 alone is allowed for this one hotkey.</summary>
-    public string HotkeyNetworkLog { get; set; } = "F11";
+    /// <summary>Sends the network log (see <see cref="ShareNetworkLog"/>). For the members of that legion the key also works while the switch is off: it then says so.</summary>
+    public string HotkeyNetworkLog { get; set; } = NetworkLogKey;
+
+    internal const string NetworkLogKey = "Ctrl+Alt+N";
+
+    /// <summary>Set once the key of the network log has been moved to Ctrl+Alt+N (<see cref="MigrateNetworkLogKey"/>).</summary>
+    public bool NetworkLogKeyMigrated { get; set; }
+
+    /// <summary>The first default, F11, never reached the program on some keyboards: every client goes to Ctrl+Alt+N once, whatever key it had; one without a key stays without.</summary>
+    internal void MigrateNetworkLogKey()
+    {
+        if (!NetworkLogKeyMigrated && HotkeyNetworkLog.Length > 0)
+        {
+            HotkeyNetworkLog = NetworkLogKey;
+        }
+
+        NetworkLogKeyMigrated = true;
+    }
 
     /// <summary>The traffic is written to a file: the Debug switch, or the legion's network log (which only counts while uploads are agreed to).</summary>
     public bool RecordsNetworkTraffic => DebugRecording || SharesNetworkLog;
@@ -930,6 +946,8 @@ public sealed class MeterSettings
 
             s.AllOverlaysF12Migrated = true;
         }
+
+        s.MigrateNetworkLogKey();
 
         OverlayDesigner.Override(s);
         s.ReplaceChecklistPage();
