@@ -1552,5 +1552,25 @@
   "Upload: fights with a Brawler who opened the ranking window are taken again; the server knew class numbers only up to 9": {
     "en": "Fights uploaded by Brawlers are accepted again",
     "de": "Von Brawlern hochgeladene Kämpfe werden wieder angenommen"
+  },
+  "New overlay: my bars - your own hit points, MP and stamina in one overlay; each bar can be switched off, and you drag them into the order you like": {
+    "en": "New overlay: your own HP, MP and stamina",
+    "de": "Neues Overlay: eigene LP, MP und Ausdauer"
+  },
+  "Main window: nothing on a page changes its size with the window any more; every page has a fixed width, the checklist fixed columns, bars, pictures and rows a fixed height; a larger window shows more, a smaller one scrolls": {
+    "en": "Contents keep their size when you resize the window",
+    "de": "Inhalte behalten beim Ziehen des Fensters ihre Größe"
+  },
+  "Checklist: narrower columns, so more characters stand side by side, and the bar that moves them sideways always stands at the foot of the window": {
+    "en": "Checklist: more characters side by side",
+    "de": "Checkliste: mehr Charaktere nebeneinander"
+  },
+  "Voice: the same attack of several clones or floor markers is announced once instead of over and over; one aimed at you, a lethal one and a boss's next cast are always said": {
+    "en": "Voice: no more repeated announcements",
+    "de": "Sprachausgabe: keine mehrfachen Ansagen mehr"
+  },
+  "new overlay with your own HP, MP and stamina, fixed sizes in the whole tool, no more repeated voice announcements": {
+    "en": "",
+    "de": ""
   }
 }

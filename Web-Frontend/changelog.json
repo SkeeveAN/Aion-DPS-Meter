@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.14.9",
   "date": "2026-12-27",
   "items": [
    {
@@ -8,6 +8,41 @@
     "areas": [
      "Client",
      "Backend"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "Main window: nothing on a page changes its size with the window any more; every page has a fixed width, the checklist fixed columns, bars, pictures and rows a fixed height; a larger window shows more, a smaller one scrolls",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "Checklist: narrower columns, so more characters stand side by side, and the bar that moves them sideways always stands at the foot of the window",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "Voice: the same attack of several clones or floor markers is announced once instead of over and over; one aimed at you, a lethal one and a boss's next cast are always said",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "New overlay: my bars - your own hit points, MP and stamina in one overlay; each bar can be switched off, and you drag them into the order you like",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "new overlay with your own HP, MP and stamina, fixed sizes in the whole tool, no more repeated voice announcements",
+    "areas": [
+     "Client"
     ],
     "date": "2026-12-27"
    }
