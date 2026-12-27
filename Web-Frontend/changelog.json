@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.14.12",
   "date": "2026-12-27",
   "items": [
    {
@@ -19,6 +19,20 @@
    },
    {
     "text": "Boss HP: the bar no longer stays empty when the marked target is already dead or left behind; it shows the boss you are hitting",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "Ludra guide: it names the next mechanic with a countdown in about nine of ten cases (before: every second one), follows her hit points while it counts down, covers the start and the late phase too, and marks an uncertain one as probable",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "the Ludra guide names the next mechanic far more reliably, boss HP and boss casts no longer vanish in a fight",
     "areas": [
      "Client"
     ],

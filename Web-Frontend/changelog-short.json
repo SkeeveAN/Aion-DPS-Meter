@@ -1624,5 +1624,13 @@
   "Boss HP: the bar no longer stays empty when the marked target is already dead or left behind; it shows the boss you are hitting": {
     "en": "Boss HP bar follows the boss you hit when the marked target is dead",
     "de": "Boss-HP zeigt den Boss, den du schlägst, wenn das markierte Ziel tot ist"
+  },
+  "Ludra guide: it names the next mechanic with a countdown in about nine of ten cases (before: every second one), follows her hit points while it counts down, covers the start and the late phase too, and marks an uncertain one as probable": {
+    "en": "Ludra guide: far more reliable forecast, with countdown in every phase",
+    "de": "Ludra-Führer: viel zuverlässigere Vorhersage, mit Countdown in jeder Phase"
+  },
+  "the Ludra guide names the next mechanic far more reliably, boss HP and boss casts no longer vanish in a fight": {
+    "en": "",
+    "de": ""
   }
 }
