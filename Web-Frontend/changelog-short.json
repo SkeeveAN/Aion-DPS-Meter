@@ -1572,5 +1572,29 @@
   "new overlay with your own HP, MP and stamina, fixed sizes in the whole tool, no more repeated voice announcements": {
     "en": "",
     "de": ""
+  },
+  "Hit point bars: the numbers of the boss, the target and your own bars fill the height of the bar, whatever size you pull it to": {
+    "en": "Hit point bars: larger, readable numbers",
+    "de": "Lebensleisten: größere, gut lesbare Zahlen"
+  },
+  "Checklist: the upper bar stands on the same columns as the characters and is as wide as the table, whatever the number of characters": {
+    "en": "Checklist: upper bar as wide as the table",
+    "de": "Checkliste: obere Leiste so breit wie die Tabelle"
+  },
+  "Overlays: they no longer react to Alt; whoever wants the frame with lock, eye and gear back while holding Alt switches it on under Settings > General. The damage list hides in the game menus even when it is unlocked": {
+    "en": "Overlays no longer react to Alt (can be switched on)",
+    "de": "Overlays reagieren nicht mehr auf Alt (einschaltbar)"
+  },
+  "Hide during game menus: a menu opened in the middle of a fight no longer makes the program believe the mouse cursor is always visible": {
+    "en": "Game menus hide the overlays more reliably",
+    "de": "Spielmenüs blenden die Overlays zuverlässiger aus"
+  },
+  "Legion Akatsuki (Kaisinel): only its members see the two upload switches, a switch that is on really sends, and what an update or a crash left of the network log follows after the next start": {
+    "en": "",
+    "de": ""
+  },
+  "overlays leave Alt alone, the damage list hides in game menus again, readable numbers on the bars, checklist in line": {
+    "en": "",
+    "de": ""
   }
 }

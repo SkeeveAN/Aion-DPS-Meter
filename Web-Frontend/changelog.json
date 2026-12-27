@@ -1,5 +1,54 @@
 [
  {
+  "version": "2.14.10",
+  "date": "2026-12-27",
+  "items": [
+   {
+    "text": "Checklist: the upper bar stands on the same columns as the characters and is as wide as the table, whatever the number of characters",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "Hit point bars: the numbers of the boss, the target and your own bars fill the height of the bar, whatever size you pull it to",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "Overlays: they no longer react to Alt; whoever wants the frame with lock, eye and gear back while holding Alt switches it on under Settings > General. The damage list hides in the game menus even when it is unlocked",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "Legion Akatsuki (Kaisinel): only its members see the two upload switches, a switch that is on really sends, and what an update or a crash left of the network log follows after the next start",
+    "areas": [
+     "Client",
+     "Backend"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "Hide during game menus: a menu opened in the middle of a fight no longer makes the program believe the mouse cursor is always visible",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "overlays leave Alt alone, the damage list hides in game menus again, readable numbers on the bars, checklist in line",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   }
+  ]
+ },
+ {
   "version": "2.14.9",
   "date": "2026-12-27",
   "items": [

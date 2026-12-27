@@ -304,5 +304,11 @@
   "cf17ea22": null,
   "97fb4357": "New overlay: my bars - your own hit points, MP and stamina in one overlay; each bar can be switched off, and you drag them into the order you like",
   "2c3c68b4": null,
-  "42f89763": null
+  "42f89763": null,
+  "0ebc3a04": "Hit point bars: the numbers of the boss, the target and your own bars fill the height of the bar, whatever size you pull it to",
+  "a81141dd": "Checklist: the upper bar stands on the same columns as the characters and is as wide as the table, whatever the number of characters",
+  "c34a6ca5": "Overlays: they no longer react to Alt; whoever wants the frame with lock, eye and gear back while holding Alt switches it on under Settings > General. The damage list hides in the game menus even when it is unlocked",
+  "0a243af9": "Hide during game menus: a menu opened in the middle of a fight no longer makes the program believe the mouse cursor is always visible",
+  "db54c38a": "Legion Akatsuki (Kaisinel): only its members see the two upload switches, a switch that is on really sends, and what an update or a crash left of the network log follows after the next start",
+  "0821387c": null
 }
