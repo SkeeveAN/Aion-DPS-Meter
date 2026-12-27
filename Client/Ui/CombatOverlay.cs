@@ -38,9 +38,6 @@ public static class CombatOverlayData
     /// <summary>A cast stays on the bar this long after it ended (its damage is about to land).</summary>
     private static readonly TimeSpan Grace = TimeSpan.FromMilliseconds(700);
 
-    /// <summary>A monster this tough counts as a boss even when the game data does not say so (new bosses, Abyss bosses).</summary>
-    private const long BossHitPoints = 500_000;
-
     private static readonly TimeSpan BossHold = TimeSpan.FromSeconds(15);
     private static (int Id, DateTime At, int Epoch)? _lastBoss;
 
@@ -84,9 +81,17 @@ public static class CombatOverlayData
             boss = last.Id;
         }
 
-        if (boss is not int id || dir.HitPoints.Latest(id)?.Hp is not long hp)
+        if (boss is not int id)
         {
             return null;
+        }
+
+        if (dir.HitPoints.Latest(id)?.Hp is not long hp)
+        {
+            // The game sends a boss's hit points with the first damage only: marked before the pull it is whole, and its maximum is known from its spawn or the table.
+            return dir.LocalTarget?.EntityId == id && dir.BossNpcIdOf(id) is int marked && dir.RemovalOf(id) is null && AionDPS.Aion2.Protocol.Aion2BossHp.RealMax(dir, id) is long whole
+                ? new BossHpData(whole, whole, id, RageSeconds: AionDPS.Aion2.Protocol.Aion2BossRage.SecondsFor(marked))
+                : null;
         }
 
         if (hp <= 0)
@@ -101,7 +106,7 @@ public static class CombatOverlayData
     }
 
     private static bool IsBoss(Aion2EntityDirectory dir, int entity) =>
-        dir.BossNpcIdOf(entity) is not null || (dir.HitPoints.MaxOf(entity) ?? 0) >= BossHitPoints;
+        dir.BossNpcIdOf(entity) is not null || (dir.HitPoints.MaxOf(entity) ?? 0) >= Aion2EntityDirectory.BossHitPoints;
 
     /// <summary>The casts the bar shows; <paramref name="all"/> (for the voice output) skips the bar's own filter and limit and keeps every cast in the order it began.</summary>
     public static IReadOnlyList<CastRowData> Casts(Aion2EntityDirectory dir, MeterSettings settings, DateTime now, string language, bool all = false)
