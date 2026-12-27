@@ -8,6 +8,52 @@ namespace AionDPS.Combat;
 /// <summary>The legion's network log: what an update or a crash left unsent goes on behind the last slice, in the same upload, and nothing is sent twice.</summary>
 public static class SelfCheckNetworkLog
 {
+    /// <summary>Boss fights wait on the disk while the server does not answer, outlive the program, go in order once it does, and a refused one does not block the others.</summary>
+    private static bool OutboxHolds()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "aiondps-selftest-outbox-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            EncounterUploadRequest Fight(int hour) => new("1.0.0", "Boss " + hour, new DateTime(2026, 12, 27, hour, 0, 0, DateTimeKind.Utc), new DateTime(2026, 12, 27, hour, 5, 0, DateTimeKind.Utc),
+                new[] { new ParticipantUpload("Aahz", "Cleric", "Elyos", true, 1234567, 4115.2, 4001.5, 0, 0, Array.Empty<SkillUsageUpload>(), new[] { new SkillUsageUpload("17080240", 5, 2, 1234567, 100, 900000) }, 42, Array.Empty<BuffUsageUpload>()) }, "aion2:kaisinel", "Kaisinel", BossNpcId: 2301014, BossMaxHp: 194501809, BossHp: new[] { 0, 1000, 50, 0 });
+            string Text(EncounterUploadRequest f) => System.Text.Json.JsonSerializer.Serialize(f with { ClientVersion = "" });
+            var seen = new List<EncounterUploadRequest>();
+            string? answer = "No connection could be made";
+            Task<UploadResult> Send(EncounterUploadRequest f)
+            {
+                seen.Add(f);
+                return Task.FromResult(answer is null ? UploadResult.Ok : UploadResult.Failed(answer));
+            }
+
+            void Round() => new FightOutbox(folder).SendAsync(Send, AionDPS.Ui.UploadCoordinator.IsTransientUploadError, (_, _) => { }).GetAwaiter().GetResult(); // a new one each time: the program was restarted
+            var box = new FightOutbox(folder);
+            bool kept = box.Keep(Fight(15)) && box.Keep(Fight(13)) && box.Keep(Fight(14)) && box.Keep(Fight(14));
+            Round();
+            answer = "503 Service Unavailable: ";
+            Round();
+            bool waits = seen.Count == 2 && !box.IsEmpty; // one try a round, the others wait behind it
+            seen.Clear();
+            answer = null;
+            Round();
+            bool sent = box.IsEmpty && seen.Select(Text).SequenceEqual(new[] { Fight(13), Fight(14), Fight(15) }.Select(Text)) && seen.All(f => f.ClientVersion == AionDPS.Update.AppVersion.Text);
+            box.Keep(Fight(16));
+            box.Keep(Fight(17));
+            seen.Clear();
+            answer = "400 Bad Request: boss_not_killed";
+            Round();
+            bool refused = seen.Count == 2 && box.IsEmpty;
+            Console.WriteLine($"  -> boss fights wait on the disk: kept {kept}, still there after two failed rounds {waits}, sent whole and in order later {sent}, a refused one is not kept {refused}");
+            return kept && waits && sent && refused;
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, true);
+            }
+        }
+    }
+
     public static bool Run()
     {
         Console.WriteLine("[selftest] Network log upload:");
@@ -20,9 +66,14 @@ public static class SelfCheckNetworkLog
 
         bool keys = Moved("F11", false) is { HotkeyNetworkLog: "Ctrl+Alt+N", NetworkLogKeyMigrated: true } && Moved("F8", false).HotkeyNetworkLog == "Ctrl+Alt+N" && Moved("Ctrl+Alt+F10", false).HotkeyNetworkLog == "Ctrl+Alt+F10" && Moved("", false).HotkeyNetworkLog == "Ctrl+Alt+N" && Moved("", true).HotkeyNetworkLog == "" && Moved("F8", true).HotkeyNetworkLog == "F8";
         string Said(int sent, string? error) => AionDPS.Ui.UploadCoordinator.NetworkLogNotice(sent, error);
-        bool notice = new[] { Said(1, null), Said(0, null), Said(0, NetworkLogUpload.StillRunning), Said(2, "offline") }.Distinct().Count() == 4 && Said(2, "offline").Contains("offline", StringComparison.Ordinal);
+        bool notice = new[] { Said(1, null), Said(0, null), Said(0, NetworkLogUpload.StillRunning), Said(2, "offline"), Said(2, "400 Bad Request: offline") }.Distinct().Count() == 5 && Said(2, "400 Bad Request: offline").Contains("offline", StringComparison.Ordinal);
         Console.WriteLine($"  -> its key moves to Ctrl+Alt+N once, one with Ctrl+Alt or chosen later stays: {keys}; the line after the press tells sent, nothing new, running and failed apart: {notice}");
         if (!keys || !notice)
+        {
+            return false;
+        }
+
+        if (!OutboxHolds())
         {
             return false;
         }

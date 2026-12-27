@@ -24,7 +24,7 @@ public static class UploadClient
     // explicit null) - without this, a C# `null` (e.g. ServerName when nobody set a display name)
     // would serialize as a literal "null" in the JSON body and the whole upload would fail schema
     // validation, not just have that one field come through empty.
-    private static readonly JsonSerializerOptions JsonOptions = new()
+    internal static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,

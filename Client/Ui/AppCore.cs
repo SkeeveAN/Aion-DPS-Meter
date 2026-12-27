@@ -327,6 +327,7 @@ public sealed partial class AppCore
             // once, so an old client learns it now and not with its first fight; one that only uploads on a click learns it from that upload.
             UploadClient.ClientOutdated += required => Dispatcher.BeginInvoke(new Action(() => TrayUpdates.OnClientOutdated(required)));
             UploadClient.ClientAllowed += () => Dispatcher.BeginInvoke(new Action(TrayUpdates.OnClientAllowed));
+            Uploads.StartOutboxTimer();
             ServerReach.Changed += since => Dispatcher.BeginInvoke(new Action(() => Uploads.OnServerReach(since)));
             if (startupSettings.AutoUploadProfile || startupSettings.AutoUploadBoss)
             {

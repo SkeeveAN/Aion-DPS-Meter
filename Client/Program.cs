@@ -3308,8 +3308,11 @@ internal static class Program
             type.GetField("_autoBossView", flags)!.SetValue(window, true);
         }
 
-        // AIONDPS_TRACE_DEADSERVER=1: every killed boss is uploaded as in the running program (4 s after its death, three more tries), to a server that never answers: each try
-        // fails after 21 s, as a refused connection does on Windows. The list has to go on with the next boss meanwhile.
+        // AIONDPS_TRACE_DEADSERVER=1: every killed boss is uploaded as in the running program (4 s after its death, then every 90 s what waits), to a server that does not answer: each try
+        // fails after 21 s, as a refused connection does on Windows. The list has to go on with the next boss meanwhile. AIONDPS_TRACE_SERVERBACK=HH:mm:ss: from then on it answers.
+        TimeSpan serverBack = TimeSpan.TryParse(Environment.GetEnvironmentVariable("AIONDPS_TRACE_SERVERBACK"), out TimeSpan back) ? back : TimeSpan.MaxValue;
+        DateTime nextRound = DateTime.MinValue;
+        string waiting = System.IO.Path.Combine(Ui.MeterSettings.DataDirectory, "waiting-uploads");
         bool deadServer = Environment.GetEnvironmentVariable("AIONDPS_TRACE_DEADSERVER") == "1";
         var sending = new List<(DateTime Until, TaskCompletionSource<Upload.UploadResult> Answer)>();
         var tries = new List<(DateTime At, int Boss)>();
@@ -3317,8 +3320,17 @@ internal static class Program
         DateTime clock = DateTime.MinValue;
         if (deadServer)
         {
-            Ui.UploadCoordinator.SendEncounter = _ =>
+            Ui.UploadCoordinator.SendEncounter = fight =>
             {
+                if (clock.TimeOfDay >= serverBack)
+                {
+                    // what goes out is, byte for byte, what was written to the disk when the boss died
+                    byte[] sent = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(fight, Upload.UploadClient.JsonOptions);
+                    bool whole = Directory.GetFiles(waiting).Any(f => File.ReadAllBytes(f).AsSpan().SequenceEqual(sent));
+                    Console.WriteLine($"{clock:HH:mm:ss} delivered: {fight.BossNpcName} of {fight.StartedAt.ToLocalTime():HH:mm:ss}, {fight.Participants.Count} players, {sent.Length:N0} bytes, unchanged {whole}");
+                    return Task.FromResult(Upload.UploadResult.Ok);
+                }
+
                 var answer = new TaskCompletionSource<Upload.UploadResult>();
                 sending.Add((clock.AddSeconds(21), answer));
                 return answer.Task;
@@ -3341,7 +3353,7 @@ internal static class Program
                     if (directory.HitPoints.Latest(entry.TargetId) is { } hp && Ui.UploadCoordinator.BossDied(directory, directory.HitPoints, entry.TargetId, hp))
                     {
                         died.Add(entry.TargetId);
-                        tries.AddRange(Enumerable.Range(0, 4).Select(n => (at.AddSeconds(4 + n * 111), entry.TargetId)));
+                        tries.Add((at.AddSeconds(4), entry.TargetId));
                     }
                 }
             }
@@ -3352,6 +3364,12 @@ internal static class Program
                 Console.WriteLine($"{at:HH:mm:ss} upload of boss {due.Boss} starts, the server does not answer");
                 window.Uploads._bossesToUpload.Add(due.Boss);
                 _ = window.Uploads.UploadKilledBossesAsync();
+            }
+
+            if (at >= nextRound)
+            {
+                nextRound = at.AddSeconds(90);
+                _ = window.Uploads.SendWaitingFightsAsync();
             }
         }
 

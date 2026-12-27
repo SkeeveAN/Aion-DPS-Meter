@@ -85,11 +85,12 @@ internal sealed class UploadCoordinator
     /// <summary>Same limit the server applies (constants.ts MIN_KILL_DAMAGE_SHARE).</summary>
     internal const double MinKillDamageShare = 0.9;
 
-    internal readonly Dictionary<int, int> _bossUploadRetries = new();
+    /// <summary>The boss fights that are not on the server yet, on the disk.</summary>
+    private readonly FightOutbox _outbox = new(System.IO.Path.Combine(MeterSettings.DataDirectory, "waiting-uploads"));
 
-    internal const int MaxBossUploadRetries = 3;
+    private System.Windows.Threading.DispatcherTimer? _outboxTimer;
 
-    internal static readonly TimeSpan BossUploadRetryDelay = TimeSpan.FromSeconds(90);
+    private static readonly TimeSpan OutboxEvery = TimeSpan.FromSeconds(90);
 
     internal System.Windows.Threading.DispatcherTimer? _arenaUploadTimer;
 
@@ -838,14 +839,22 @@ internal sealed class UploadCoordinator
         Upload.NetworkLogUpload.Mark();
         HotkeyNotice.Say(LocalizationManager.Instance["NetworkLog.Notice.Sending"], good: true);
         (int sent, string? error) = await SendNetworkLogAsync("hotkey");
+        _networkLogAsked = _networkLogOwed;
         HotkeyNotice.Say(NetworkLogNotice(sent, error), good: error is null);
     }
+
+    /// <summary>An upload of the network log did not get through: it is tried again as soon as the server answers.</summary>
+    private bool _networkLogOwed;
+
+    /// <summary>The player pressed the key for it, so the later upload is told as well.</summary>
+    private bool _networkLogAsked;
 
     /// <summary>What the player reads after the hotkey.</summary>
     internal static string NetworkLogNotice(int sent, string? error)
     {
         var loc = LocalizationManager.Instance;
         return error == Upload.NetworkLogUpload.StillRunning ? loc["NetworkLog.Notice.Running"]
+            : IsTransientUploadError(error) ? loc["NetworkLog.Notice.Later"]
             : error is not null ? string.Format(loc["NetworkLog.Notice.Failed"], error.Length > 120 ? error[..120] + "…" : error)
             : loc[sent > 0 ? "NetworkLog.Notice.Sent" : "NetworkLog.Notice.Nothing"];
     }
@@ -863,6 +872,11 @@ internal sealed class UploadCoordinator
     {
         (int sent, string? error) = await Upload.NetworkLogUpload.SendAsync(LoginShareLegion, LoginShareServerId, Aion2GameServerAddress(), TimeSpan.Zero, CancellationToken.None);
         AutoUploadLog.Write(error is null ? $"network log ({why}): {sent} slice(s) sent" : $"network log ({why}): {sent} slice(s) sent, then stopped - {error}");
+        if (error != Upload.NetworkLogUpload.StillRunning)
+        {
+            _networkLogOwed = IsTransientUploadError(error);
+        }
+
         return (sent, error);
     }
 
@@ -896,6 +910,15 @@ internal sealed class UploadCoordinator
             if (minutes % 60 == 0)
             {
                 await SendNetworkLogAsync("hourly");
+            }
+            else if (_networkLogOwed && minutes % 5 == 0 && !ServerReach.Failing)
+            {
+                (int sent, string? error) = await SendNetworkLogAsync("the server answers again");
+                if (error is null && _networkLogAsked)
+                {
+                    _networkLogAsked = false;
+                    HotkeyNotice.Say(NetworkLogNotice(sent, null), good: true);
+                }
             }
             else if (minutes == 1 && (Upload.NetworkLogUpload.HasLeftovers(folder, own) || Upload.NetworkLogUpload.HasNewErrors(CrashLog.Path, folder)))
             {
@@ -1103,7 +1126,7 @@ internal sealed class UploadCoordinator
 
     internal void NoteBossesToUpload(IEnumerable<int> bossEntityIds)
     {
-        if (AppCore.Headless || _h._historyMode || !MeterSettings.Load().AutoUploadBoss)
+        if (AppCore.Headless || _h._historyMode || !MeterSettings.Load().AutoUploadBoss || !PrivacyConsent.CanUpload)
         {
             return;
         }
@@ -1147,37 +1170,15 @@ internal sealed class UploadCoordinator
     internal void OnServerReach(DateTime? lostSinceUtc)
     {
         AutoUploadLog.Write(lostSinceUtc is { } lost ? $"aiondps.com not reached since {lost:HH:mm} UTC" : "aiondps.com reached again");
+        if (lostSinceUtc is null)
+        {
+            ScheduleOwnProfileUpload(); // the fights and the network log come by themselves
+        }
+
         HotkeyNotice.Say(lostSinceUtc is { } since ? ServerLostText(since) : LocalizationManager.Instance["Upload.ServerBack"], good: lostSinceUtc is null);
     }
 
     internal static string ServerLostText(DateTime sinceUtc) => string.Format(LocalizationManager.Instance["Upload.ServerLost"], sinceUtc.ToLocalTime().ToString("t"));
-
-    /// <summary>A boss whose automatic upload failed for a reason that may pass (no connection, a timeout, a busy server) is queued again after 90 s, at most three times
-    /// (the Soul Ruler Kashapa of 2026-10-31 was lost to one timeout). A refusal (old client, privacy policy, a payload the server turned away) is not tried again.</summary>
-    internal void ScheduleBossUploadRetry(int targetId, string? error)
-    {
-        if (!IsTransientUploadError(error))
-        {
-            return;
-        }
-
-        int tried = _bossUploadRetries.GetValueOrDefault(targetId);
-        if (tried >= MaxBossUploadRetries)
-        {
-            AutoUploadLog.Write($"boss {targetId}: gave up after {tried} retries");
-            return;
-        }
-
-        _bossUploadRetries[targetId] = tried + 1;
-        AutoUploadLog.Write($"boss {targetId}: retry {tried + 1} of {MaxBossUploadRetries} in {BossUploadRetryDelay.TotalSeconds:0} s");
-        _ = RetryBossUploadLaterAsync(targetId);
-    }
-
-    internal async Task RetryBossUploadLaterAsync(int targetId)
-    {
-        await Task.Delay(BossUploadRetryDelay);
-        NoteBossesToUpload(new[] { targetId });
-    }
 
     /// <summary>Upload errors read "503 Service Unavailable: ..." for an answer of the server and the exception's text for a connection that did not work.</summary>
     internal static bool IsTransientUploadError(string? error)
@@ -1232,8 +1233,6 @@ internal sealed class UploadCoordinator
             return;
         }
 
-        int uploaded = 0;
-        string? lastError = null;
         foreach (int targetId in targetIds)
         {
             if (IsWorldBossTarget(targetId))
@@ -1250,36 +1249,50 @@ internal sealed class UploadCoordinator
 
             // The very same fight (byte for byte) is never sent a second time: it adds nothing, and the server would turn it away anyway.
             string payloadHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(payload))));
-            if (_sentBossPayloads.Contains(payloadHash))
+            if (!_sentBossPayloads.Add(payloadHash))
             {
                 AutoUploadLog.Write($"boss {targetId} '{payload.BossNpcName}': identical to the one sent before, not sent again");
                 continue;
             }
 
-            UploadResult result = await SendEncounter(payload);
-
-            _h.NoteEncounterLink(payload, result);
-            AutoUploadLog.Write($"boss {targetId} '{payload.BossNpcName}': {(result.Success ? "uploaded" : "failed: " + result.Error)}");
-            if (result.Success)
+            if (_outbox.Keep(payload))
             {
-                _sentBossPayloads.Add(payloadHash);
-                uploaded++;
+                await SendWaitingFightsAsync();
             }
             else
             {
-                lastError = result.Error;
-                ScheduleBossUploadRetry(targetId, result.Error);
+                NoteFightSent(payload, await SendEncounter(payload)); // the disk refuses: one try without it
             }
         }
+    }
 
-        if (uploaded > 0)
+    /// <summary>Sends the boss fights that wait on the disk: the one just finished and what could not be sent before.</summary>
+    internal Task SendWaitingFightsAsync() => _outbox.SendAsync(SendEncounter, IsTransientUploadError, NoteFightSent);
+
+    private void NoteFightSent(EncounterUploadRequest fight, UploadResult result)
+    {
+        _h.NoteEncounterLink(fight, result);
+        AutoUploadLog.Write($"boss '{fight.BossNpcName}' of {fight.StartedAt.ToLocalTime():dd.MM. HH:mm}: "
+            + (result.Success ? "uploaded" : IsTransientUploadError(result.Error) ? "waits, " + result.Error : "refused: " + result.Error));
+    }
+
+    /// <summary>Every 90 seconds what still waits is tried again, also what an earlier run of the program left.</summary>
+    internal void StartOutboxTimer()
+    {
+        if (AppCore.Headless || _outboxTimer is not null)
         {
-            ShowUploadStatus(uploaded == 1 ? "Boss fight uploaded." : $"{uploaded} boss fights uploaded.");
+            return;
         }
-        else if (lastError is not null)
+
+        _outboxTimer = new System.Windows.Threading.DispatcherTimer { Interval = OutboxEvery };
+        _outboxTimer.Tick += async (_, _) => await CrashLog.GuardAsync("the waiting fights", async () =>
         {
-            ShowUploadStatus($"Upload failed: {lastError}");
-        }
+            if (!_outbox.IsEmpty && PrivacyConsent.CanUpload && MeterSettings.Load().AutoUploadBoss)
+            {
+                await SendWaitingFightsAsync();
+            }
+        });
+        _outboxTimer.Start();
     }
 
     internal async Task UploadOwnProfileAsync()

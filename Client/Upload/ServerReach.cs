@@ -62,6 +62,18 @@ public static class ServerReach
         }
     }
 
+    /// <summary>The last request did not get through.</summary>
+    public static bool Failing
+    {
+        get
+        {
+            lock (Gate)
+            {
+                return State.Failing;
+            }
+        }
+    }
+
     /// <summary>Raised when the server is lost (with the time) and when it is back (null). Not raised on the UI thread.</summary>
     public static event Action<DateTime?>? Changed;
 

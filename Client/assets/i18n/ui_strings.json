@@ -22636,16 +22636,16 @@
     "ko": "네트워크 로그를 이미 보내는 중입니다"
   },
   "Upload.ServerLost": {
-    "en": "aiondps.com not reachable since {0} – nothing is being uploaded",
-    "de": "aiondps.com seit {0} nicht erreichbar – es wird nichts hochgeladen",
-    "fr": "aiondps.com injoignable depuis {0} – rien n'est envoyé",
-    "es": "aiondps.com no responde desde las {0}: no se sube nada",
-    "ru": "aiondps.com недоступен с {0} – ничего не загружается",
-    "zh": "自 {0} 起无法连接 aiondps.com，当前没有上传任何数据",
-    "zh-TW": "自 {0} 起無法連線至 aiondps.com，目前沒有上傳任何資料",
-    "pt": "aiondps.com inacessível desde as {0} – nada está a ser enviado",
-    "ja": "{0} から aiondps.com に接続できません。アップロードは行われていません",
-    "ko": "{0}부터 aiondps.com에 연결할 수 없어 아무것도 업로드되지 않습니다"
+    "en": "aiondps.com not reachable since {0} – uploads will follow later",
+    "de": "aiondps.com seit {0} nicht erreichbar – Uploads werden nachgeholt",
+    "fr": "aiondps.com injoignable depuis {0} – les envois seront faits plus tard",
+    "es": "aiondps.com no responde desde las {0}: se subirá todo más tarde",
+    "ru": "aiondps.com недоступен с {0} – загрузка будет выполнена позже",
+    "zh": "自 {0} 起无法连接 aiondps.com，稍后会自动补传",
+    "zh-TW": "自 {0} 起無法連線至 aiondps.com，稍後會自動補傳",
+    "pt": "aiondps.com inacessível desde as {0} – os envios seguem mais tarde",
+    "ja": "{0} から aiondps.com に接続できません。アップロードは後で行われます",
+    "ko": "{0}부터 aiondps.com에 연결할 수 없습니다. 업로드는 나중에 진행됩니다"
   },
   "Upload.ServerLost.Tip": {
     "en": "The program tries again every five minutes. If the website opens on your phone's mobile data but not on this computer, your connection may be blocked: please tell us on Discord.",
@@ -22682,6 +22682,18 @@
     "pt": "Registo de rede não enviado: {0}",
     "ja": "ネットワークログを送信できませんでした：{0}",
     "ko": "네트워크 로그를 보내지 못했습니다: {0}"
+  },
+  "NetworkLog.Notice.Later": {
+    "en": "aiondps.com does not answer – the network log will be sent as soon as it does",
+    "de": "aiondps.com antwortet nicht – das Netzwerk-Log wird nachgeschickt, sobald es wieder geht",
+    "fr": "aiondps.com ne répond pas – le journal réseau sera envoyé dès que possible",
+    "es": "aiondps.com no responde: el registro de red se enviará en cuanto sea posible",
+    "ru": "aiondps.com не отвечает – сетевой журнал будет отправлен, как только связь восстановится",
+    "zh": "aiondps.com 没有响应，恢复后会自动发送网络日志",
+    "zh-TW": "aiondps.com 沒有回應，恢復後會自動傳送網路日誌",
+    "pt": "aiondps.com não responde – o registo de rede será enviado assim que possível",
+    "ja": "aiondps.com が応答しません。ネットワークログは復旧後に自動で送信されます",
+    "ko": "aiondps.com이 응답하지 않습니다. 복구되면 네트워크 로그를 자동으로 보냅니다"
   },
   "NetworkLog.Notice.Off": {
     "en": "Network log is switched off: Settings > General > Akatsuki Legion",
