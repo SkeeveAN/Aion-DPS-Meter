@@ -446,10 +446,23 @@ public static class ToolRender
                 var saved = MeterSettings.Load();
                 saved.OverlayStyle = look[1];
                 saved.Save();
-                var core = new AppCore();
-                core.SetPaused(true);
+                // AIONDPS_REAL_METER: a recording, played to its fullest moment, instead of the sample; AIONDPS_RUNNING=1: the sample without the pause
+                AppCore core;
+                bool real = Environment.GetEnvironmentVariable("AIONDPS_REAL_METER") is { Length: > 0 };
+                if (real)
+                {
+                    AppCore.Headless = true;
+                    core = ViewCheck.PlayToPeak(Environment.GetEnvironmentVariable("AIONDPS_REAL_METER")!);
+                    SetLanguage();
+                }
+                else
+                {
+                    core = new AppCore();
+                    core.SetPaused(Environment.GetEnvironmentVariable("AIONDPS_RUNNING") != "1");
+                }
+
                 HubDashboard.MeterForOverlay = true;
-                UIElement list = core.Hub.BuildMeterView(true);
+                UIElement list = core.Hub.BuildMeterView(!real);
                 HubDashboard.MeterForOverlay = false;
                 width = int.Parse(look[2]);
                 height = 330;

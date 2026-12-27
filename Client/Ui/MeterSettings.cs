@@ -175,6 +175,15 @@ public sealed class MeterSettings
     /// clicks, so it can be dragged, scaled and a player opened).</summary>
     public string OverlayStyle { get; set; } = "Chips";
 
+    /// <summary>Look "Chips" over the game: the name of the instance above the chips.</summary>
+    public bool ChipsShowInstance { get; set; } = true;
+
+    /// <summary>Look "Chips" over the game: the name of the boss above the chips.</summary>
+    public bool ChipsShowBoss { get; set; } = true;
+
+    /// <summary>Look "Chips" over the game: the Odyle energy above the chips, under the names.</summary>
+    public bool ChipsShowOdyle { get; set; } = true;
+
     /// <summary>Compact look only: the panel lets every click through to the game, like the chips do.
     /// Off by default - then it takes clicks (drag, scale, open a player).</summary>
     public bool CompactClickThrough { get; set; }

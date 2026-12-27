@@ -144,6 +144,9 @@ public partial class SettingsWindow : Window
         ShowShareBarsBox.IsChecked = settings.ShowShareBars;
         ShowDamageTakenBox.IsChecked = settings.ShowDamageTaken;
         ShowCombatPowerBox.IsChecked = settings.ShowCombatPower;
+        ChipsShowInstanceBox.IsChecked = settings.ChipsShowInstance;
+        ChipsShowBossBox.IsChecked = settings.ChipsShowBoss;
+        ChipsShowOdyleBox.IsChecked = settings.ChipsShowOdyle;
         AutoBossViewBox.IsChecked = settings.AutoBossView;
         AutoBossSecondsBox.Text = Math.Clamp(settings.AutoBossSeconds, 0, 600).ToString();
         CompactClickThroughBox.IsChecked = settings.CompactClickThrough;
@@ -982,6 +985,9 @@ public partial class SettingsWindow : Window
         _settings.ShowShareBars = ShowShareBarsBox.IsChecked ?? true;
         _settings.ShowDamageTaken = ShowDamageTakenBox.IsChecked ?? false;
         _settings.ShowCombatPower = ShowCombatPowerBox.IsChecked ?? true;
+        _settings.ChipsShowInstance = ChipsShowInstanceBox.IsChecked ?? true;
+        _settings.ChipsShowBoss = ChipsShowBossBox.IsChecked ?? true;
+        _settings.ChipsShowOdyle = ChipsShowOdyleBox.IsChecked ?? true;
         _settings.AutoBossView = AutoBossViewBox.IsChecked ?? false;
         _settings.AutoBossSeconds = int.TryParse(AutoBossSecondsBox.Text, out int bossSeconds) ? Math.Clamp(bossSeconds, 0, 600) : 10;
         _settings.CompactClickThrough = CompactClickThroughBox.IsChecked ?? false;

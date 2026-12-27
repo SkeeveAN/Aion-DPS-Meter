@@ -685,6 +685,8 @@ internal sealed class HubController
         chipHeader.Children.Add(Head());
         chipHeader.Children.Add(chipLegend);
         chips.Children.Add(chipHeader);
+        FrameworkElement chipInfo = ChipInfo(() => sampleRows is not null && _h._rows.Count == 0, out Action updateInfo);
+        chips.Children.Add(chipInfo);
         chips.Children.Add(chipList);
 
         var body = new ContentControl();
@@ -699,6 +701,7 @@ internal sealed class HubController
             }
 
             shown = style;
+            chipInfo.Visibility = style == "Chips" ? Visibility.Visible : Visibility.Collapsed; // the look "Own" is built by the player alone
             bool ownStyle = string.Equals(style, "Own", StringComparison.OrdinalIgnoreCase);
             chipList.ItemTemplate = ownStyle ? OwnRowView.RowTemplate : _h.MeterRows._chipTemplate ?? MeterRowTemplates.Chip;
             body.Content = style == "Chips" && !forOverlay ? cardList : style == "Chips" || ownStyle ? chips : compact;
@@ -716,6 +719,7 @@ internal sealed class HubController
             ApplyStyle();
             ApplyScope();
             SyncSort();
+            updateInfo();
             if (_h._paused)
             {
                 updatePause(); // the colour or the opacity of the overlay was changed
@@ -746,6 +750,7 @@ internal sealed class HubController
             ChooseRows();
             showMode();
             ApplyStyle();
+            updateInfo();
             styleTimer.Start();
         };
         stack.Unloaded += (_, _) =>
@@ -777,6 +782,74 @@ internal sealed class HubController
         stack.Children.Add(sampleNote);
         stack.Children.Add(middle);
         return stack;
+    }
+
+    /// <summary>With no target chosen: the boss that was hit last, as long as the list still holds that fight (a map change empties the list, and the boss goes with it).</summary>
+    private int? LastBossHit()
+    {
+        if (_h._historyMode || _h._aggregator.Events.Count == 0)
+        {
+            return null;
+        }
+
+        DateTime since = _h._aggregator.Events[0].Timestamp;
+        var fought = _h.TargetPicker._bossActivity.Where(b => b.Value.Last >= since).ToList();
+        return fought.Count > 0 ? fought.MaxBy(b => b.Value.Last).Key : null;
+    }
+
+    /// <summary>What stands above the chips over the game: "instance – boss" and under it the Odyle energy as "125 (+1.800) / 840", each part with its own switch in the settings. A part that is
+    /// not known (no boss chosen, no instance, the energy not read yet) takes no room. With the sample rows it shows a sample.</summary>
+    private FrameworkElement ChipInfo(Func<bool> sample, out Action update)
+    {
+        var names = new TextBlock { FontSize = 13, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap };
+        names.SetResourceReference(TextBlock.ForegroundProperty, "Brush.OverlayText");
+        var icon = new Image { Width = 18, Height = 18, Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center, Source = OverlayPictures.Load(AssetStore.Path("aion2", "items", "icons", "Icon_Item_Odenergy_A_001.png")) };
+        RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);
+        var energy = new ContentControl { VerticalAlignment = VerticalAlignment.Center, Focusable = false };
+        var energyLine = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 0) };
+        energyLine.Children.Add(icon);
+        energyLine.Children.Add(energy);
+        var info = new StackPanel { Margin = new Thickness(8, 1, 8, 4) };
+        info.Children.Add(names);
+        info.Children.Add(energyLine);
+        (int Count, int Bonus, int Cap)? drawn = null;
+        update = () =>
+        {
+            var s = MeterSettings.Load();
+            string language = LocalizationManager.Instance.Language;
+            string instance = "", boss = "";
+            (int Count, int Bonus, int Cap)? now;
+            if (sample())
+            {
+                var known = Aion2.Protocol.Aion2Zones.InstanceChoices(language).FirstOrDefault(i => i.Key == "Draupnir");
+                (instance, boss, now) = (known.Text ?? "", known.Boss ?? "", (125, 1800, 840));
+            }
+            else
+            {
+                // a stored fight is not from where the character stands now
+                int zone = _h._lastZoneSeen;
+                instance = !_h._historyMode && Aion2.Protocol.Aion2Zones.IsInstance(zone) ? Aion2.Protocol.Aion2Zones.NameOf(zone, language) ?? "" : "";
+                boss = (_h._selectedTargetId ?? LastBossHit()) is int target
+                    ? (_h.Uploads.BossNpcIdOf(target) is int npc ? Aion2.Protocol.Aion2Npcs.NameOf(npc, language) : null) ?? _h.MeterRows.ResolveDisplayName(target) : "";
+                now = s.ChipsShowOdyle ? HubDashboard.OdyleNow() : null;
+            }
+
+            names.Text = string.Join(" – ", new[] { s.ChipsShowInstance ? instance : "", s.ChipsShowBoss ? boss : "" }.Where(t => t.Length > 0));
+            names.Visibility = names.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            now = s.ChipsShowOdyle ? now : null;
+            if (now is { } value && drawn != now)
+            {
+                TextBlock text = HubDashboard.OdyleSummary(value.Count, value.Bonus, null, 13);
+                text.Inlines.Add(new System.Windows.Documents.Run($" / {value.Cap.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)}"));
+                energy.Content = text;
+            }
+
+            drawn = now;
+            energyLine.Visibility = now is null ? Visibility.Collapsed : Visibility.Visible;
+            info.Margin = names.Text.Length > 0 || now is not null ? new Thickness(8, 1, 8, 4) : new Thickness(0);
+        };
+        update();
+        return info;
     }
 
     /// <summary>"PAUSE" and the hotkey that goes on, in the middle of the damage list on a layer of the list's own background, its opacity counted twice: set to 60 %, the layer has 60 % of the 60 %, 36 % (the list is dimmed behind it); collapsed while the meter counts.

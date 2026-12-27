@@ -651,6 +651,9 @@
 <Border x:Name="DisplayChipsCard" Style="{StaticResource SettingsCard}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource CardTitle}" Text="{local:Loc Settings.Card.DisplayChips}"/>
+                                <CheckBox x:Name="ChipsShowInstanceBox" Content="{local:Loc Settings.ChipsShowInstance}"/>
+                                <CheckBox x:Name="ChipsShowBossBox" Content="{local:Loc Settings.ChipsShowBoss}"/>
+                                <CheckBox x:Name="ChipsShowOdyleBox" Content="{local:Loc Settings.ChipsShowOdyle}"/>
                                 <CheckBox x:Name="ShowShareBarsBox" Content="{local:Loc Settings.ShowShareBars}"/>
                                 <CheckBox x:Name="ShowDamageTakenBox" Content="{local:Loc Settings.ShowDamageTaken}"/>
                                 <CheckBox x:Name="ShowCombatPowerBox" Content="{local:Loc Settings.ShowCombatPower}"/>

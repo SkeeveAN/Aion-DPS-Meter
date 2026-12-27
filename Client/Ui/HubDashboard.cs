@@ -203,6 +203,17 @@ public static class HubDashboard
         }
     }
 
+    /// <summary>The Odyle energy of the character in the game: the energy now, the part already charged and the most it can hold (840 with the membership, else 560); null while it was not read.</summary>
+    internal static (int Count, int Bonus, int Cap)? OdyleNow()
+    {
+        if (ShownCharacter() is not { } me || Aion2Tickets.Find(Aion2Tickets.OdyleId) is not { } def || !me.Tickets.TryGetValue(def.Id, out TicketValue value))
+        {
+            return null;
+        }
+
+        return (value.Count, value.Bonus, Aion2Tickets.HasPremium(me, DateTime.UtcNow) != false && def.SubscribeMax > def.Max ? def.SubscribeMax : def.Max);
+    }
+
     /// <summary>What stands behind the title of a widget: the checklist says whose it is.</summary>
     internal static string? SubtitleOf(string id) => id == "todo" ? ShownCharacter()?.Name : null;
 

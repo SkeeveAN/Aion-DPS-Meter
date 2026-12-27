@@ -635,6 +635,42 @@
     "ja": "プレイヤーごとの被ダメージを表示",
     "ko": "플레이어별 받은 대미지 표시"
   },
+  "Settings.ChipsShowInstance": {
+    "en": "Show instance name",
+    "de": "Instanznamen anzeigen",
+    "fr": "Afficher le nom de l'instance",
+    "es": "Mostrar el nombre de la instancia",
+    "ru": "Показывать название подземелья",
+    "zh": "显示副本名称",
+    "zh-TW": "顯示副本名稱",
+    "pt": "Mostrar o nome da instância",
+    "ja": "インスタンス名を表示",
+    "ko": "인스턴스 이름 표시"
+  },
+  "Settings.ChipsShowBoss": {
+    "en": "Show boss name",
+    "de": "Bossnamen anzeigen",
+    "fr": "Afficher le nom du boss",
+    "es": "Mostrar el nombre del jefe",
+    "ru": "Показывать имя босса",
+    "zh": "显示首领名称",
+    "zh-TW": "顯示首領名稱",
+    "pt": "Mostrar o nome do chefe",
+    "ja": "ボス名を表示",
+    "ko": "보스 이름 표시"
+  },
+  "Settings.ChipsShowOdyle": {
+    "en": "Show Odyle Energy",
+    "de": "Odenergie anzeigen",
+    "fr": "Afficher l'énergie Od",
+    "es": "Mostrar la energía de Od",
+    "ru": "Показывать эфирную энергию",
+    "zh": "显示奥德能量",
+    "zh-TW": "顯示奧德能量",
+    "pt": "Mostrar a energia de Od",
+    "ja": "オード エネルギーを表示",
+    "ko": "오드 에너지 표시"
+  },
   "Settings.ShowCombatPower": {
     "en": "Show combat power behind the name (party members)",
     "de": "Kampfkraft hinter dem Namen anzeigen (Gruppenmitglieder)",
