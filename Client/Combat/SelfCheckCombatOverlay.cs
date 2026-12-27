@@ -9,6 +9,38 @@ public static class SelfCheckCombatOverlay
 {
     private static byte[] Hex(string hex) => Convert.FromHexString(hex);
 
+    /// <summary>Whose bar the boss HP overlay shows: the marked boss, unless it is dead or left behind while another boss is hit; a boss marked before the pull is whole.</summary>
+    private static bool RunBossBar()
+    {
+        DateTime now = DateTime.Now;
+        const int First = 501, Second = 502, Pull = 503;
+        Aion2EntityDirectory With(long firstHp, double age, int marked, bool hit)
+        {
+            var dir = new Aion2EntityDirectory();
+            dir.RegisterNpc(Pull, 2301014); // Ludra: only her appearance tells her maximum, no hit points were sent yet
+            dir.HitPoints.NoteSpawn(Pull, (194_508_974, 194_508_974));
+            dir.HitPoints.Note(First, now.AddSeconds(-100), 2_000_000);
+            dir.HitPoints.Note(First, now.AddSeconds(-age), firstHp);
+            dir.HitPoints.Note(Second, now, 50_000_000);
+            dir.SetLocalTarget(marked);
+            if (hit)
+            {
+                dir.NoteLocalHit(Second);
+            }
+
+            return dir;
+        }
+
+        int? Shown(Aion2EntityDirectory dir) => AionDPS.Ui.CombatOverlayData.BossHp(dir, now)?.Id;
+        bool marked = Shown(With(1_000_000, 1, First, true)) == First;
+        bool corpse = Shown(With(0, 1, First, true)) == Second;
+        bool left = Shown(With(1_000_000, 60, First, true)) == Second && Shown(With(1_000_000, 60, First, false)) == First;
+        AionDPS.Ui.BossHpData? before = AionDPS.Ui.CombatOverlayData.BossHp(With(0, 1, Pull, false), now);
+        bool pull = before is { Id: Pull } && before.Hp == before.Max && Shown(With(0, 1, Pull, true)) == Second;
+        Console.WriteLine($"  -> boss HP bar: the marked boss first: {marked}; a corpse marked, another boss hit: {corpse}; a mark left behind: {left}; marked before the pull, whole: {pull}");
+        return marked && corpse && left && pull;
+    }
+
     public static bool Run()
     {
         Console.WriteLine("[selftest] Combat overlay frames (windup, cast, effects, maximum hit points):");
@@ -78,6 +110,7 @@ public static class SelfCheckCombatOverlay
         bool max = entities.HitPoints.MaxOf(15828) == 7349;
         Console.WriteLine($"  -> HP frame kind 7 is the maximum (7,349 on 15828): {max}");
         ok &= max;
+        ok &= RunBossBar();
         return ok;
     }
 }

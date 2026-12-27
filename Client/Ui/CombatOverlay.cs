@@ -50,20 +50,32 @@ public static class CombatOverlayData
         return new CombatFrame(casts, tot, settings.ShowBossHp ? BossHp(dir, now) : null, forecast, dir.OwnVitals);
     }
 
-    /// <summary>The boss being fought: the own target when it is a boss, else the one that cast most recently.</summary>
+    /// <summary>The boss being fought: the own target when it is a living boss, else the one the own hits land on, else the one that cast most recently.</summary>
     public static BossHpData? BossHp(Aion2EntityDirectory dir, DateTime now)
     {
-        int? boss = dir.LocalTarget is { } clicked && !dir.IsKnownPlayer(clicked.EntityId) && IsBoss(dir, clicked.EntityId) ? clicked.EntityId : null;
-        if (boss is null && dir.LocalHitTarget is { } hit && DateTime.UtcNow - hit.At < BossHold && !dir.IsKnownPlayer(hit.EntityId) && IsBoss(dir, hit.EntityId))
+        // A boss that lives, as far as its hit points are read: a mark on a corpse, or on something without a reading, must not leave the bar empty while another boss is fought.
+        bool Lives(int entity) => !dir.IsKnownPlayer(entity) && IsBoss(dir, entity) && dir.HitPoints.Latest(entity)?.Hp > 0;
+        int? marked = dir.LocalTarget?.EntityId;
+        int? hitNow = dir.LocalHitTarget is { } hit && DateTime.UtcNow - hit.At < BossHold && Lives(hit.EntityId) ? hit.EntityId : null;
+        int? boss = marked is int mark && Lives(mark) ? mark : null;
+        if (hitNow is not null && boss is int still && now - dir.HitPoints.Latest(still)!.Value.At > BossHold)
         {
-            boss = hit.EntityId;
+            boss = null; // marked long ago and left behind: nothing has been heard of it since, the boss under the own hits counts
+        }
+
+        boss ??= hitNow;
+        if (boss is null && marked is int fresh && !dir.IsKnownPlayer(fresh) && dir.HitPoints.Latest(fresh) is null && dir.BossNpcIdOf(fresh) is int npc
+            && dir.RemovalOf(fresh) is null && AionDPS.Aion2.Protocol.Aion2BossHp.RealMax(dir, fresh) is long whole)
+        {
+            // The game sends a boss's hit points with the first damage only: marked before the pull it is whole, and its maximum is known from its spawn or the table.
+            return new BossHpData(whole, whole, fresh, RageSeconds: AionDPS.Aion2.Protocol.Aion2BossRage.SecondsFor(npc));
         }
 
         if (boss is null)
         {
             foreach (CastView view in dir.Combat.Casts(now, Grace).OrderByDescending(v => v.Notice.Start))
             {
-                if (!dir.IsKnownPlayer(view.Notice.Actor) && IsBoss(dir, view.Notice.Actor))
+                if (Lives(view.Notice.Actor))
                 {
                     boss = view.Notice.Actor;
                     break;
@@ -81,23 +93,9 @@ public static class CombatOverlayData
             boss = last.Id;
         }
 
-        if (boss is not int id)
+        if (boss is not int id || dir.HitPoints.Latest(id)?.Hp is not long hp || hp <= 0)
         {
-            return null;
-        }
-
-        if (dir.HitPoints.Latest(id)?.Hp is not long hp)
-        {
-            // The game sends a boss's hit points with the first damage only: marked before the pull it is whole, and its maximum is known from its spawn or the table.
-            return dir.LocalTarget?.EntityId == id && dir.BossNpcIdOf(id) is int marked && dir.RemovalOf(id) is null && AionDPS.Aion2.Protocol.Aion2BossHp.RealMax(dir, id) is long whole
-                ? new BossHpData(whole, whole, id, RageSeconds: AionDPS.Aion2.Protocol.Aion2BossRage.SecondsFor(marked))
-                : null;
-        }
-
-        if (hp <= 0)
-        {
-            _lastBoss = null; // a dead boss leaves no bar behind, even when it is still marked as the target
-            return null;
+            return null; // a dead boss leaves no bar behind, even when it is still marked as the target
         }
 
         // A meter that joined mid-fight saw only a worn-down value first: the spawn frame or the table knows the real maximum.
