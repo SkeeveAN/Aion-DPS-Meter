@@ -2012,11 +2012,12 @@ public sealed class Aion2FrameDecoder
     /// A player summon fires its friendly effects (heals, buffs) at its owner: of the recordings of 2026-10-13/14, the most-targeted
     /// player was the owner in 173 of 174 summons whose spawn names it (and filled in 90 more with no owner at all). Only NPCs of the
     /// player-summon list vote: counting every spawned entity made 445 monsters the "summon" of the player they hit. Two or more
-    /// effects, a clear leader, and a target that is no monster and no spawned entity.
+    /// effects, a clear leader, and a target known as a player. "Not seen spawning" is not enough: started inside the instance, the meter had
+    /// not seen Ludra appear, a Sorcerer's wind announced its hits on her, she became its owner, a "Sorcerer" - and her casts and health bar vanished (2026-12-27).
     /// </summary>
     private void NoteFriendlyEffect(int actor, int target)
     {
-        if (actor == target || !_entities.IsSpawned(actor) || _entities.IsSpawned(target) || _entities.IsKnownMonster(target)
+        if (actor == target || !_entities.IsSpawned(actor) || _entities.IsSpawned(target) || !(_entities.IsKnownPlayer(target) || _entities.HasName(target) || _entities.IsLocalPlayer(target))
             || _entities.SummonOwnerOf(actor) is not null || _entities.NpcIdOf(actor) is not int npc || !Aion2Npcs.IsPlayerSummon(npc))
         {
             return;

@@ -4433,6 +4433,7 @@ internal static class Program
         var castWatch = Environment.GetEnvironmentVariable("AIONDPS_REPLAY_CASTS") == "1" ? source.Entities as Aion2.Aion2EntityDirectory : null;
         var castsSeen = new HashSet<string>();
         string lastGuide = "", lastBar = "";
+        string lastHpBar = "";
         var castSettings = Ui.MeterSettings.Load();
         string? petLog = null;
         {
@@ -4497,6 +4498,16 @@ internal static class Program
                 {
                     lastBar = barNow;
                     Console.WriteLine($"aion2-replay: castbar {segment.Timestamp:HH:mm:ss} {barNow}");
+                }
+
+                // the boss's health bar: when it comes, goes or changes its boss, with what the program knows about the target then
+                Ui.BossHpData? hpNow = Ui.CombatOverlayData.BossHp(castWatch, segment.Timestamp);
+                int targetNow = castWatch.LocalTarget?.EntityId ?? 0;
+                string hpBar = $"{(hpNow is null ? "none" : $"boss {hpNow.Id}")}, target {targetNow} npc {castWatch.NpcIdOf(targetNow)} boss npc {castWatch.BossNpcIdOf(targetNow)}, reading {(castWatch.HitPoints.Latest(targetNow) is null ? "none" : "there")}";
+                if (hpBar != lastHpBar)
+                {
+                    lastHpBar = hpBar;
+                    Console.WriteLine($"aion2-replay: bosshp {segment.Timestamp:HH:mm:ss} {hpBar}{(hpNow is null ? "" : $" {hpNow.Hp}/{hpNow.Max}")}");
                 }
 
                 string guideNow = string.Join(" | ", Ui.BossForecast.BuildGuide(castWatch, segment.Timestamp).Select(g => $"{g.Kind}:{g.Row.Title}{(g.Row.SecondsLeft is double sl ? $" {sl:0}s" : g.Row.Badge.Length > 0 ? " " + g.Row.Badge : "")}"));

@@ -2338,6 +2338,9 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// to full health (a wipe and retry under the same entity id).</summary>
     public Aion2HitPoints HitPoints { get; } = new();
 
+    /// <summary>A monster this tough counts as a boss even when the game data does not say so (new bosses, Abyss bosses); no player has that many.</summary>
+    public const long BossHitPoints = 500_000;
+
     private volatile Aion2OwnVitals? _ownVitals;
 
     /// <summary>The own character's hit points, MP and stamina; null before the server sent any.</summary>
@@ -3808,6 +3811,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// <summary>Remembers which class an object plays, learned from the class prefix of its skills.</summary>
     public void NoteClass(int id, string className)
     {
+        if (!HasName(id) && (HitPoints.MaxOf(id) ?? 0) >= BossHitPoints)
+        {
+            return; // a boss next to a class skill (an effect on it, a barrier absorbing its blow) is no player: as one, its casts and health bar would be hidden
+        }
+
         lock (_gate)
         {
             if (!_classVotes.TryGetValue(id, out var votes))

@@ -40,6 +40,7 @@ public static class SelfCheckAion2
         ok &= RunAion2PartyByClassScenario();
         ok &= RunAion2RosterCombatPowerScenario();
         ok &= RunAion2AccentAndLeftoverSummonScenario();
+        ok &= RunAion2WindOnUnseenBossScenario();
         ok &= RunAion2RosterHomeServerScenario();
         ok &= RunAion2RosterBogusServerScenario();
         ok &= RunAion2RosterCharacterNumberScenario();
@@ -647,6 +648,49 @@ public static class SelfCheckAion2
             && dir.SummonOwnerOf(25323) == 15422;
         Console.WriteLine($"  -> Lakshmi stays a monster: {lakshmiStaysMonster}, Bittercold Wind is MaRio's: {windIsMaRios}");
         return lakshmiStaysMonster && windIsMaRios;
+    }
+
+    /// <summary>
+    /// The program started inside the instance and never saw the boss appear (Ludra, 81703, 2026-12-27): a Sorcerer (7842) casts, his Bittercold Wind (151689) appears and announces two hits
+    /// on her without damage before the first real one. The wind is his, and the boss stays no player - else her casts and her health bar are hidden for the rest of the fight. Real frames.
+    /// </summary>
+    private static bool RunAion2WindOnUnseenBossScenario()
+    {
+        Console.WriteLine("[selftest] Aion 2 a Sorcerer's wind on a boss whose appearance was missed (real frames, Ludra):");
+        var wire = new List<byte>();
+        foreach (string hex in new[]
+        {
+            "0438A7FE040000A23D1628E9007202A4A8135B010000009B85010100",
+            "413689A1095F00000000D0902C004002000000C0007C9FC600999647E5939E4388E10197B70197B701C3110000C31100000000000000000000000000001CC8020064000000F04902000100000000000000A08601000000000070460D00010101110181969800FFFFFFFFFFFFFFFF8075D52ABB03000089A1090102000000C0007C9FC600999647070206A21E0000A10000000000180508416B617473756B6901000200000000000000000000000000000002CD0074160000D000EB0100002D00000000",
+            "0438A7FE04000089A1091928E9000202D1A9135B010000009B85010100",
+            "0438A7FE04000089A1091928E9000202D2A9135B010000009B85010100",
+            "0438A7FE04160089A1091928E9000202880000D8A9135B010000009B850188BB010100",
+            "0438A7FE04140089A1091928E9000203D9A9135B010000009B8501876D010100",
+        })
+        {
+            byte[] body = Convert.FromHexString(hex);
+            int length = body.Length + 4;
+            while (length >= 0x80)
+            {
+                wire.Add((byte)(length & 0x7f | 0x80));
+                length >>= 7;
+            }
+
+            wire.Add((byte)length);
+            wire.AddRange(body);
+        }
+
+        using var source = new Aion2PacketCombatSource(Aion2Protocol.Load());
+        var dir = (Aion2EntityDirectory)source.Entities;
+        source.Ingest(Segment(9900, wire.ToArray()));
+        var hits = source.Poll(false).Damage;
+        bool his = hits.Count > 0 && hits.All(h => h.SourceObjectId == 7842 && h.TargetObjectId == 81703) && dir.SummonOwnerOf(151689) == 7842;
+        bool boss = !dir.IsKnownPlayer(81703);
+        dir.HitPoints.Note(81703, DateTime.UtcNow, 194_508_974);
+        dir.NoteClass(81703, "Sorcerer");
+        bool guarded = !dir.IsKnownPlayer(81703);
+        Console.WriteLine($"  -> the wind's hits are the Sorcerer's: {his}; the boss is no player: {boss}; not even next to a class skill: {guarded}");
+        return his && boss && guarded;
     }
 
     /// <summary>
