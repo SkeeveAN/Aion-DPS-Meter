@@ -1,0 +1,11 @@
+[Unit]
+Description=aiondps Alarmpruefung fail2ban
+
+[Timer]
+OnCalendar=*:0/10
+RandomizedDelaySec=30
+Persistent=true
+Unit=aiondps-alarm@fail2ban.service
+
+[Install]
+WantedBy=timers.target

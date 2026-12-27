@@ -1,6 +1,6 @@
 #!/bin/bash
-# aiondps-alarm - Push-Alarme (ntfy) fuer den Server: Zertifikate, Platte, Litestream.
-# Aufruf: aiondps-alarm cert|disk|litestream      (jeweils von einem systemd-Timer gestartet)
+# aiondps-alarm - Push-Alarme (ntfy) fuer den Server: Zertifikate, Platte, Litestream; per Mail: gesperrte Spieler (fail2ban).
+# Aufruf: aiondps-alarm cert|disk|litestream|fail2ban      (jeweils von einem systemd-Timer gestartet)
 # Zugang: /etc/aiondps-alarm/ntfy.env (root, 0600) mit NTFY_URL, NTFY_TOPIC, NTFY_USER, NTFY_PASS - dieselben Werte wie der bestehende
 # externe Watchdog auf der VM (Nutzer "wachter", nur Schreibrecht auf das Thema). Es werden KEINE neuen Zugaenge angelegt.
 # Entprellung: derselbe Alarm wird hoechstens alle REPEAT_H Stunden wiederholt; bei Entwarnung kommt genau eine OK-Nachricht.
@@ -28,6 +28,9 @@ LS_DIR=${LS_DIR:-/var/backups/dpsmeter-wal/haupt/ltx}
 LS_UNIT=${LS_UNIT:-litestream}
 # Gemessen 8.-23.12.: groesste Luecke zwischen zwei Mitschnitt-Dateien 7,3 Minuten -> 10 Minuten waeren Fehlalarm-Gefahr
 LS_MAX_AGE_MIN=${LS_MAX_AGE_MIN:-15}
+# Gesperrte Spieler: Empfaenger MAIL_TO steht in $CONF
+WEB_LOGS=${WEB_LOGS:-/var/log/nginx/aiondps.com/https_access.log.1 /var/log/nginx/aiondps.com/https_access.log}   # heute und gestern
+F2B_JAILS=${F2B_JAILS:-}                # leer = alle
 
 push() { # titel text prioritaet tags
   if [[ "$DRY" == 1 ]]; then echo "[DRY] push: $1 | $2 | $3 | $4"; return 0; fi
@@ -94,10 +97,44 @@ check_litestream() {
   settle litestream 6 "Litestream-Mitschnitt hinkt hinterher ($HOST)" "${bad%$'\n'}" urgent rotating_light
 }
 
+# Ein Anschluss, der Kaempfe hochgeladen hat, ist ein Spieler und kein Angreifer: steht er in einer Sperre, greift eine Regel zu weit
+# (27.12.2026: rund 545 Besucher ausgesperrt, niemand merkte es). Meldet jede Sperre einmal per Mail, entsperrt nichts.
+check_fail2ban() {
+  local jails jail ip seen="$STATE/fail2ban.seen" now_banned uploaders new="" n=0
+  now_banned=$(mktemp); uploaders=$(mktemp)
+  jails=${F2B_JAILS:-$(fail2ban-client status | sed -n 's/.*Jail list:[[:space:]]*//p' | tr -d ',')}
+  [[ -n "$jails" ]] || { echo "aiondps-alarm: fail2ban antwortet nicht" >&2; rm -f "$now_banned" "$uploaders"; return 1; }
+  # shellcheck disable=SC2086
+  grep -hF '"POST /api/uploads' $WEB_LOGS 2>/dev/null | awk '$9 == 200 { print $1 }' | sort -u > "$uploaders"
+  for jail in $jails; do
+    for ip in $(fail2ban-client get "$jail" banip 2>/dev/null); do
+      grep -qxF -- "$ip" "$uploaders" && echo "$jail $ip" >> "$now_banned"
+    done
+  done
+  touch "$seen"
+  while read -r jail ip; do
+    grep -qxF -- "$jail $ip" "$seen" && continue
+    n=$((n + 1))
+    new+="$ip, Regel $jail"$'\n'"  letzte Anfragen:"$'\n'
+    # shellcheck disable=SC2086
+    new+=$(grep -hF -- "$ip " $WEB_LOGS 2>/dev/null | awk -v ip="$ip" '$1 == ip { split($7, p, "?"); print "    " substr($4, 2) "  " substr($6, 2) " " substr(p[1], 1, 90) "  -> " $9 }' | tail -8)$'\n'
+    new+="  entsperren: fail2ban-client set $jail unbanip $ip"$'\n\n'
+  done < "$now_banned"
+  if [[ "$DRY" == 1 ]]; then
+    echo "[DRY] $(wc -l < "$uploaders") Anschluesse mit Uploads, davon gesperrt: $(wc -l < "$now_banned"), neu: $n"; printf '%s' "$new"
+  elif (( n == 0 )) || { [[ -n "${MAIL_TO:-}" ]] && printf 'Diese Anschluesse haben heute oder gestern Kaempfe hochgeladen und sind jetzt gesperrt.\nWahrscheinlich greift eine Regel zu weit.\n\n%s' "$new" | mail -s "[AionDPS] $n Spieler ausgesperrt (fail2ban)" -a "From: root@$HOST" -a "Content-Type: text/plain; charset=UTF-8" "$MAIL_TO"; }; then
+    cp "$now_banned" "$seen"   # Aufgehobene Sperren fallen heraus, eine neue Sperre desselben Anschlusses wird wieder gemeldet
+  else
+    echo "aiondps-alarm: Mail nicht verschickt (MAIL_TO in $CONF gesetzt?)" >&2
+  fi
+  rm -f "$now_banned" "$uploaders"
+}
+
 case "${1:-}" in
   cert) check_cert ;;
   disk) check_disk ;;
   litestream) check_litestream ;;
-  *) echo "Aufruf: $0 cert|disk|litestream" >&2; exit 2 ;;
+  fail2ban) check_fail2ban ;;
+  *) echo "Aufruf: $0 cert|disk|litestream|fail2ban" >&2; exit 2 ;;
 esac
 exit 0
