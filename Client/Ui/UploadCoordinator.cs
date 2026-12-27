@@ -637,11 +637,6 @@ internal sealed class UploadCoordinator
 
         ShowUploadStatus(targetIds.Count == 1 ? "Uploading..." : $"Uploading {targetIds.Count} boss fights...");
 
-        // The payload is built from the rows the grid shows for the selected boss, so the selection
-        // is pointed at each boss in turn and put back afterwards (as in OnUploadLastRunClicked).
-        int? previousTarget = _h._selectedTargetId;
-        DateTime? previousRunWindowStart = _h._selectedRunWindowStart;
-        DateTime? previousRunWindowEnd = _h._selectedRunWindowEnd;
         var uploadedNames = new List<string>();
         string? lastError = null;
         bool nothingRecorded = false;
@@ -654,18 +649,14 @@ internal sealed class UploadCoordinator
             }
 
             first = false;
-            _h._selectedTargetId = targetId;
-            _h._selectedRunWindowStart = null;
-            _h._selectedRunWindowEnd = null;
-            _h.RefreshRows();
-            var payload = BuildEncounterUpload(targetId, fingerprint, displayName);
+            var payload = BuildWholeFight(targetId, fingerprint, displayName);
             if (payload is null)
             {
                 nothingRecorded = true;
                 continue;
             }
 
-            UploadResult result = await UploadClient.SendAsync(payload);
+            UploadResult result = await SendEncounter(payload);
 
             _h.NoteEncounterLink(payload, result);
             if (result.Success)
@@ -680,11 +671,6 @@ internal sealed class UploadCoordinator
                 lastError = result.Error;
             }
         }
-
-        _h._selectedTargetId = previousTarget;
-        _h._selectedRunWindowStart = previousRunWindowStart;
-        _h._selectedRunWindowEnd = previousRunWindowEnd;
-        _h.RefreshRows();
 
         if (uploadedNames.Count > 0)
         {
@@ -1210,6 +1196,30 @@ internal sealed class UploadCoordinator
         return true;
     }
 
+    /// <summary>The upload of a boss's whole fight. It is built from the rows the list shows for the chosen boss, so the choice is pointed at that boss and put back before this returns:
+    /// nothing may wait in between. It once came back only after the server had answered; with a server that could not be reached the list stood on the dead boss while the next one
+    /// was fought, and two uploads at a time left it there for good (2026-12-27).</summary>
+    private EncounterUploadRequest? BuildWholeFight(int targetId, string fingerprint, string? displayName)
+    {
+        (int? target, DateTime? from, DateTime? to) = (_h._selectedTargetId, _h._selectedRunWindowStart, _h._selectedRunWindowEnd);
+        try
+        {
+            _h._selectedTargetId = targetId;
+            _h._selectedRunWindowStart = null;
+            _h._selectedRunWindowEnd = null;
+            _h.RefreshRows();
+            return BuildEncounterUpload(targetId, fingerprint, displayName);
+        }
+        finally
+        {
+            (_h._selectedTargetId, _h._selectedRunWindowStart, _h._selectedRunWindowEnd) = (target, from, to);
+            _h.RefreshRows();
+        }
+    }
+
+    /// <summary>Sends a boss fight; a test puts a server that does not answer in its place.</summary>
+    internal static Func<EncounterUploadRequest, Task<UploadResult>> SendEncounter = UploadClient.SendAsync;
+
     internal async Task UploadKilledBossesAsync()
     {
         var targetIds = _bossesToUpload.ToList();
@@ -1222,12 +1232,6 @@ internal sealed class UploadCoordinator
             return;
         }
 
-        // The payload is built from the rows the grid shows for the selected boss (as in
-        // OnUploadLastRunClicked), so the selection is pointed at the dead boss for a moment and put
-        // back afterwards.
-        int? previousTarget = _h._selectedTargetId;
-        DateTime? previousRunWindowStart = _h._selectedRunWindowStart;
-        DateTime? previousRunWindowEnd = _h._selectedRunWindowEnd;
         int uploaded = 0;
         string? lastError = null;
         foreach (int targetId in targetIds)
@@ -1237,11 +1241,7 @@ internal sealed class UploadCoordinator
                 await WaitForCompleteWorldBossAsync(targetId);
             }
 
-            _h._selectedTargetId = targetId;
-            _h._selectedRunWindowStart = null;
-            _h._selectedRunWindowEnd = null;
-            _h.RefreshRows();
-            var payload = BuildEncounterUpload(targetId, fingerprint, displayName);
+            var payload = BuildWholeFight(targetId, fingerprint, displayName);
             if (payload is null)
             {
                 AutoUploadLog.Write($"boss {targetId}: no payload (no hits, unknown boss or no own character)");
@@ -1256,7 +1256,7 @@ internal sealed class UploadCoordinator
                 continue;
             }
 
-            UploadResult result = await UploadClient.SendAsync(payload);
+            UploadResult result = await SendEncounter(payload);
 
             _h.NoteEncounterLink(payload, result);
             AutoUploadLog.Write($"boss {targetId} '{payload.BossNpcName}': {(result.Success ? "uploaded" : "failed: " + result.Error)}");
@@ -1271,11 +1271,6 @@ internal sealed class UploadCoordinator
                 ScheduleBossUploadRetry(targetId, result.Error);
             }
         }
-
-        _h._selectedTargetId = previousTarget;
-        _h._selectedRunWindowStart = previousRunWindowStart;
-        _h._selectedRunWindowEnd = previousRunWindowEnd;
-        _h.RefreshRows();
 
         if (uploaded > 0)
         {
@@ -1670,9 +1665,6 @@ internal sealed class UploadCoordinator
             return;
         }
 
-        int? previousTarget = _h._selectedTargetId;
-        DateTime? previousRunWindowStart = _h._selectedRunWindowStart;
-        DateTime? previousRunWindowEnd = _h._selectedRunWindowEnd;
         // The full, unfiltered set, not whatever the dropdown happens to be showing under an
         // active search right now (see _mobBossEntries's own remarks) - a stale search must never
         // silently shrink how many fights _h uploads.
@@ -1708,17 +1700,13 @@ internal sealed class UploadCoordinator
 
             // Full history, not whatever specific run happened to be selected in the UI before
             // _h ran - "upload every boss since Clear" means every kill of each one, combined.
-            _h._selectedTargetId = targetId;
-            _h._selectedRunWindowStart = null;
-            _h._selectedRunWindowEnd = null;
-            _h.RefreshRows();
-            var payload = BuildEncounterUpload(targetId, fingerprint, displayName);
+            var payload = BuildWholeFight(targetId, fingerprint, displayName);
             if (payload is null)
             {
                 continue;
             }
 
-            UploadResult result = await UploadClient.SendAsync(payload);
+            UploadResult result = await SendEncounter(payload);
 
             _h.NoteEncounterLink(payload, result);
             if (result.Success)
@@ -1730,11 +1718,6 @@ internal sealed class UploadCoordinator
                 lastError = result.Error;
             }
         }
-
-        _h._selectedTargetId = previousTarget;
-        _h._selectedRunWindowStart = previousRunWindowStart;
-        _h._selectedRunWindowEnd = previousRunWindowEnd;
-        _h.RefreshRows();
 
         ShowUploadStatus(uploaded > 0
             ? $"Uploaded {uploaded} of {targetIds.Count} boss fight(s)."

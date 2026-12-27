@@ -3308,6 +3308,53 @@ internal static class Program
             type.GetField("_autoBossView", flags)!.SetValue(window, true);
         }
 
+        // AIONDPS_TRACE_DEADSERVER=1: every killed boss is uploaded as in the running program (4 s after its death, three more tries), to a server that never answers: each try
+        // fails after 21 s, as a refused connection does on Windows. The list has to go on with the next boss meanwhile.
+        bool deadServer = Environment.GetEnvironmentVariable("AIONDPS_TRACE_DEADSERVER") == "1";
+        var sending = new List<(DateTime Until, TaskCompletionSource<Upload.UploadResult> Answer)>();
+        var tries = new List<(DateTime At, int Boss)>();
+        var died = new HashSet<int>();
+        DateTime clock = DateTime.MinValue;
+        if (deadServer)
+        {
+            Ui.UploadCoordinator.SendEncounter = _ =>
+            {
+                var answer = new TaskCompletionSource<Upload.UploadResult>();
+                sending.Add((clock.AddSeconds(21), answer));
+                return answer.Task;
+            };
+        }
+
+        void DeadServerStep(DateTime at)
+        {
+            clock = at;
+            foreach (var due in sending.Where(s => s.Until <= at).ToList())
+            {
+                sending.Remove(due);
+                due.Answer.SetResult(Upload.UploadResult.Failed("timeout"));
+            }
+
+            if (source.Entities is Aion2.Aion2EntityDirectory directory)
+            {
+                foreach (var entry in window._mobBossEntries.Where(b => !died.Contains(b.TargetId)).ToList())
+                {
+                    if (directory.HitPoints.Latest(entry.TargetId) is { } hp && Ui.UploadCoordinator.BossDied(directory, directory.HitPoints, entry.TargetId, hp))
+                    {
+                        died.Add(entry.TargetId);
+                        tries.AddRange(Enumerable.Range(0, 4).Select(n => (at.AddSeconds(4 + n * 111), entry.TargetId)));
+                    }
+                }
+            }
+
+            foreach (var due in tries.Where(t => t.At <= at).ToList())
+            {
+                tries.Remove(due);
+                Console.WriteLine($"{at:HH:mm:ss} upload of boss {due.Boss} starts, the server does not answer");
+                window.Uploads._bossesToUpload.Add(due.Boss);
+                _ = window.Uploads.UploadKilledBossesAsync();
+            }
+        }
+
         var tick = type.GetMethod("OnPollTimerTick", flags)!;
         var rows = (System.Collections.IList)type.GetField("_rows", flags)!.GetValue(window)!;
         object? Field(string name) => type.GetField(name, flags)?.GetValue(window);
@@ -3337,6 +3384,11 @@ internal static class Program
 
             Ui.TargetPickerService.ClockNow = () => at;
             tick.Invoke(window, new object?[] { null, EventArgs.Empty });
+            if (deadServer)
+            {
+                DeadServerStep(at);
+            }
+
             if (at.TimeOfDay >= from && at.TimeOfDay <= to && (at - lastPrint).TotalSeconds >= 2)
             {
                 lastPrint = at;
