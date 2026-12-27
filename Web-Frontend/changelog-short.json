@@ -1632,5 +1632,9 @@
   "the Ludra guide names the next mechanic far more reliably, boss HP and boss casts no longer vanish in a fight": {
     "en": "",
     "de": ""
+  },
+  "Ludra guide: \"NOW\" counts down to the moment a mechanic hits and stays until then, and a countdown no longer reaches 0 half a second too early": {
+    "en": "Ludra guide: \"NOW\" counts down to the hit",
+    "de": "Ludra-Führer: „JETZT“ zählt bis zum Einschlag"
   }
 }

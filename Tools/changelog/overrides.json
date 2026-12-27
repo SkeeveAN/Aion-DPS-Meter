@@ -322,5 +322,6 @@
   "58e9f024": "Boss HP and boss casts: they no longer vanish in the middle of a fight when the program was started inside the instance; an effect of a player's summon could make it take the boss for a player",
   "d92cb155": "Boss HP: the bar no longer stays empty when the marked target is already dead or left behind; it shows the boss you are hitting",
   "e9509b81": null,
-  "207aa1a9": "Ludra guide: it names the next mechanic with a countdown in about nine of ten cases (before: every second one), follows her hit points while it counts down, covers the start and the late phase too, and marks an uncertain one as probable"
+  "207aa1a9": "Ludra guide: it names the next mechanic with a countdown in about nine of ten cases (before: every second one), follows her hit points while it counts down, covers the start and the late phase too, and marks an uncertain one as probable",
+  "4427fbfb": "Ludra guide: \"NOW\" counts down to the moment a mechanic hits and stays until then, and a countdown no longer reaches 0 half a second too early"
 }
