@@ -23,9 +23,9 @@ internal static class ChecklistTable
     /// <summary>The places of the upper block.</summary>
     private const int SharedPlaces = 5;
 
-    /// <summary>The width of the names on the left, of a character's column (as narrow as its words allow, so that many characters stand side by side) and of a place of the upper block.</summary>
+    /// <summary>The width of the names on the left, of a character's column (as narrow as its words allow, so that many characters stand side by side); a place of the upper block has the same width and so stands on a column.</summary>
     internal const double NamesWidth = 272;
-    private const double ColumnWidth = 156, PlaceWidth = 188, Inside = 10;
+    private const double ColumnWidth = 156, Inside = 10;
 
     private const double HeadHeight = 58, GroupHeight = 30, RowHeight = 62, SumHeight = 35;
 
@@ -78,8 +78,11 @@ internal static class ChecklistTable
         Dictionary<string, List<ChecklistRow>> rows = shown.ToDictionary(c => c.Name, c => ChecklistRows.Build(c, c.SavedAt.ToLocalTime(), now, Premium(c), Loc.Language));
         // the shared counters stand on top once; with characters of two accounts they are lines of the table like the others
         bool oneAccount = shown.Select(c => c.Account).Where(a => !string.IsNullOrEmpty(a)).Distinct().Count() <= 1;
-        page.Children.Add(Shared(shown, rows, now, oneAccount));
-        page.Children.Add(Table(shown, rows, now, current, oneAccount, onlyOpen, choose, reordered, redraw, bar));
+        page.Children.Add(Shared(shown, rows, now, oneAccount, out int places));
+        // both blocks end at the same line: at the last character, or at the last place of the upper block when there are fewer characters
+        int columns = Math.Max(shown.Count, places);
+        page.MaxWidth = NamesWidth + columns * ColumnWidth;
+        page.Children.Add(Table(shown, columns, rows, now, current, oneAccount, onlyOpen, choose, reordered, redraw, bar));
         AddNames(page, Say("Small", SmallBelow), read.Except(shown), choose);
         AddNames(page, Loc["Checklist.NotSeen"], all.Except(read), choose);
         return page;
@@ -124,12 +127,12 @@ internal static class ChecklistTable
     }
 
     /// <summary>Equal columns, one per character.</summary>
-    private static Grid Lane(int columns, double width = ColumnWidth)
+    private static Grid Lane(int columns)
     {
         var grid = new Grid { HorizontalAlignment = HorizontalAlignment.Left };
         for (int i = 0; i < columns; i++)
         {
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(ColumnWidth) });
         }
 
         return grid;
@@ -137,7 +140,7 @@ internal static class ChecklistTable
 
     private static RoundedBox Block(UIElement content)
     {
-        var block = new RoundedBox { CornerRadius = new CornerRadius(HubLook.CardRadius), Child = content, Margin = new Thickness(0, 0, 0, HubLook.CardGap), HorizontalAlignment = HorizontalAlignment.Left };
+        var block = new RoundedBox { CornerRadius = new CornerRadius(HubLook.CardRadius), Child = content, Margin = new Thickness(0, 0, 0, HubLook.CardGap) };
         block.SetResourceReference(Border.BackgroundProperty, "Brush.Panel");
         return block;
     }
@@ -192,31 +195,36 @@ internal static class ChecklistTable
 
     // ───────────────────────────── on top: for all characters together ─────────────────────────────
 
-    private static UIElement Shared(List<TicketCharacter> shown, Dictionary<string, List<ChecklistRow>> rows, DateTime now, bool oneAccount)
+    private static UIElement Shared(List<TicketCharacter> shown, Dictionary<string, List<ChecklistRow>> rows, DateTime now, bool oneAccount, out int places)
     {
         var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 10, 0) };
         words.Children.Add(new Fitted(HubLook.Text(Loc["Checklist.Shared"], "Brush.Text", 15, true)));
         words.Children.Add(new Fitted(HubLook.Text(Loc["Checklist.SharedSub"], "Brush.TextMuted", 12)));
-        Grid lane = Lane(SharedPlaces, PlaceWidth);
-        lane.Height = 104;
+        Grid lane = Lane(SharedPlaces);
+        lane.Height = oneAccount ? 116 : 60; // with two accounts only the times of the resets are left: a low bar with one beside the other
         int at = 0;
         void Add(FrameworkElement icon, string name, string sub, FrameworkElement below)
         {
             var place = new DockPanel { Margin = new Thickness(Inside, 9, Inside, 10) };
-            var head = new DockPanel { Height = 36, Margin = new Thickness(0, 0, 0, 3) };
-            icon.Width = 30;
-            icon.Margin = new Thickness(0, 0, 6, 0);
-            head.Children.Add(icon);
-            var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            names.Children.Add(new Fitted(HubLook.Text(name, "Brush.Text", 15, true)) { ToolTip = name });
+            // the name has the whole width of the column; the picture stands under it, beside the rest
+            var title = new Fitted(HubLook.Text(name, "Brush.Text", 15, true)) { ToolTip = name, Height = 21, HorizontalAlignment = HorizontalAlignment.Left };
+            DockPanel.SetDock(title, Dock.Top);
+            place.Children.Add(title);
             if (sub.Length > 0)
             {
-                names.Children.Add(new Fitted(HubLook.Text(sub, "Brush.TextMuted", 12)));
+                var head = new DockPanel { Height = 26, Margin = new Thickness(0, 0, 0, 3) };
+                (icon.Width, icon.Height, icon.Margin) = (24, 24, new Thickness(0, 0, 6, 0));
+                head.Children.Add(icon);
+                head.Children.Add(new Fitted(HubLook.Text(sub, "Brush.TextMuted", 12)) { VerticalAlignment = VerticalAlignment.Center });
+                DockPanel.SetDock(head, Dock.Top);
+                place.Children.Add(head);
+            }
+            else
+            {
+                (icon.Width, icon.Margin, icon.VerticalAlignment) = (24, new Thickness(0, 4, 8, 0), VerticalAlignment.Top);
+                place.Children.Add(icon);
             }
 
-            head.Children.Add(names);
-            DockPanel.SetDock(head, Dock.Top);
-            place.Children.Add(head);
             below.VerticalAlignment = VerticalAlignment.Top;
             place.Children.Add(below);
             HubLook.Put(lane, place, at++);
@@ -246,20 +254,25 @@ internal static class ChecklistTable
         {
             if (next is { } time)
             {
-                var line = new DockPanel { ToolTip = When(time, now), Background = Brushes.Transparent };
-                TextBlock left = HubLook.Number(Left(time - now), 16, "Brush.Text");
-                DockPanel.SetDock(left, Dock.Right);
-                line.Children.Add(left);
-                TextBlock name = HubLook.Text(Loc["Checklist." + key], "Brush.TextMuted", 12);
-                name.VerticalAlignment = VerticalAlignment.Center;
-                line.Children.Add(new Fitted(name) { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
-                resets.Children.Add(line);
+                var line = new StackPanel { ToolTip = When(time, now), Background = Brushes.Transparent, Margin = new Thickness(0, 1, 0, 2) };
+                line.Children.Add(new Fitted(HubLook.Text(Loc["Checklist." + key], "Brush.TextMuted", 12)));
+                line.Children.Add(HubLook.Number(Left(time - now), 15, "Brush.Text"));
+                if (oneAccount)
+                {
+                    resets.Children.Add(line);
+                }
+                else
+                {
+                    line.Margin = new Thickness(Inside, 0, Inside, 0);
+                    line.VerticalAlignment = VerticalAlignment.Center;
+                    HubLook.Put(lane, line, at++);
+                }
             }
         }
 
         if (resets.Children.Count > 0)
         {
-            Add(new Border { Width = 32, Child = HubLook.Icon("clock", 28, "Brush.TextMuted", 1.5) }, Loc["Checklist.Resets"], "", resets);
+            Add(new Border { Child = HubLook.Icon("clock", 24, "Brush.TextMuted", 1.5) }, Loc["Checklist.Resets"], "", resets);
         }
 
         for (int empty = SharedPlaces; empty > at; empty--)
@@ -267,6 +280,7 @@ internal static class ChecklistTable
             lane.ColumnDefinitions.RemoveAt(empty - 1);
         }
 
+        places = at;
         var lanes = new StackPanel();
         lanes.Children.Add(lane);
         return Block(Split(words, new SideScroll(lanes)));
@@ -282,7 +296,7 @@ internal static class ChecklistTable
 
     // ───────────────────────────── the table ─────────────────────────────
 
-    private static UIElement Table(List<TicketCharacter> shown, Dictionary<string, List<ChecklistRow>> rows, DateTime now, string? current, bool oneAccount, bool onlyOpen, Action<string> choose, Action reordered, Action redraw, ScrollBar bar)
+    private static UIElement Table(List<TicketCharacter> shown, int columns, Dictionary<string, List<ChecklistRow>> rows, DateTime now, string? current, bool oneAccount, bool onlyOpen, Action<string> choose, Action reordered, Action redraw, ScrollBar bar)
     {
         string language = Loc.Language;
         var labels = new StackPanel();
@@ -293,7 +307,7 @@ internal static class ChecklistTable
         var corner = new Border { Height = HeadHeight };
         corner.SetResourceReference(Border.BackgroundProperty, "Brush.Tile");
         labels.Children.Add(corner);
-        Grid heads = Lane(shown.Count);
+        Grid heads = Lane(columns);
         heads.Height = HeadHeight;
         var ground = new Border();
         ground.SetResourceReference(Border.BackgroundProperty, "Brush.Tile");
