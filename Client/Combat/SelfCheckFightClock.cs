@@ -33,7 +33,17 @@ public static class SelfCheckFightClock
             && ReferenceEquals(HpBarView.ElapsedBrush(TimeSpan.FromSeconds(190), 210), OverlayPictures.Red)
             && ReferenceEquals(HpBarView.ElapsedBrush(TimeSpan.FromSeconds(430), 480), OverlayPictures.Amber)
             && AionDPS.Aion2.Protocol.Aion2BossRage.SecondsFor(2300582) == 210 && AionDPS.Aion2.Protocol.Aion2BossRage.SecondsFor(1) == 300;
-        bool ok = start && reset && format && colours && perBoss;
+        double[] words = new[] { (400.0, 30.0), (800.0, 60.0), (120.0, 60.0) }.Select(size =>
+        {
+            var bar = new HpBarView();
+            bar.Show(6400, 10000, false, null, TimeSpan.FromSeconds(151));
+            bar.Measure(new System.Windows.Size(size.Item1, size.Item2));
+            bar.Arrange(new System.Windows.Rect(0, 0, size.Item1, size.Item2));
+            return bar.WordsHeight;
+        }).ToArray();
+        bool fills = Math.Abs(words[0] - 20) < 1 && Math.Abs(words[1] - 50) < 1 && words[2] < 15; // the bar's rim takes 10; the narrow one is limited by its width
+        Console.WriteLine($"  -> the numbers are as high as the bar ({string.Join(" ", words.Select(w => w.ToString("0.0")))}): {fills}");
+        bool ok = start && reset && format && colours && perBoss && fills;
         Console.WriteLine($"  -> start kept at the first signal={start}, cleared when the boss leaves combat={reset}, m:ss and h:mm:ss={format}, yellow from 4:00 and red from 4:40={colours}, per-boss rage time={perBoss}: {(ok ? "OK" : "FAILED")}");
         return ok;
     }

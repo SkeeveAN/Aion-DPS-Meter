@@ -344,10 +344,40 @@ public sealed class HpBarView : Border
         var bar = new Grid();
         bar.Children.Add(new Border { Background = OverlayPictures.Track, CornerRadius = new CornerRadius(3) });
         bar.Children.Add(_fill);
-        // the numbers, the check and the fight time shrink to fit a narrow bar instead of being cut off at both ends
-        bar.Children.Add(new Viewbox { Child = _text, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
+        bar.Children.Add(_words = new BarWords(_text));
         Child = bar;
     }
+
+    /// <summary>The numbers, the check and the fight time are as high as the bar, however high the player pulled it; in a bar too narrow for that they shrink instead of
+    /// being cut off at both ends. Where the bar has no height of its own (the preview of the theme editor) they keep the font size.</summary>
+    private sealed class BarWords : Viewbox
+    {
+        /// <summary>The empty part of a line above and below its digits, in font sizes: it is left out, so that the digits fill the bar and not the line's box.</summary>
+        private const double Above = 0.25, Below = 0.12;
+
+        private readonly TextBlock _words;
+
+        public BarWords(TextBlock words)
+        {
+            _words = words;
+            Child = words;
+            Margin = new Thickness(4, 0, 4, 0);
+            HorizontalAlignment = HorizontalAlignment.Center;
+            VerticalAlignment = VerticalAlignment.Center;
+        }
+
+        protected override Size MeasureOverride(Size room)
+        {
+            bool fills = !double.IsInfinity(room.Height);
+            StretchDirection = fills ? StretchDirection.Both : StretchDirection.DownOnly;
+            _words.Margin = fills ? new Thickness(0, -Above * _words.FontSize, 0, -Below * _words.FontSize) : new Thickness(0);
+            return base.MeasureOverride(room);
+        }
+    }
+
+    /// <summary>How high the words are drawn (for the self-test).</summary>
+    private readonly BarWords _words;
+    internal double WordsHeight => _words.RenderSize.Height;
 
     /// <summary>The boss's rage comes after a time of its own, five minutes for most (0x4b36; see Aion2BossRage): the time turns yellow a minute before, red 20 s before.</summary>
     public static readonly TimeSpan RageWarnBefore = TimeSpan.FromSeconds(60);

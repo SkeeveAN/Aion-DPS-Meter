@@ -2348,6 +2348,33 @@ internal static class Program
             Environment.Exit(0);
         }
 
+        if (mode == "hpbar")
+        {
+            // the boss bar in several sizes below each other
+            var list = new System.Windows.Controls.StackPanel { Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x2c, 0x38, 0x40)) };
+            foreach ((int barWidth, int barHeight) in new[] { (280, 30), (370, 30), (310, 50), (480, 50), (760, 60), (200, 40) })
+            {
+                var bar = new Ui.HpBarView { Width = barWidth, Height = barHeight, Margin = new System.Windows.Thickness(12, 8, 12, 8), HorizontalAlignment = System.Windows.HorizontalAlignment.Left };
+                bar.Show(barWidth == 370 ? 123456789 : 6400, barWidth == 370 ? 234567890 : 10000, false, null, TimeSpan.FromSeconds(151));
+                list.Children.Add(bar);
+            }
+
+            list.Measure(new System.Windows.Size(800, 1000));
+            list.Arrange(new System.Windows.Rect(list.DesiredSize));
+            list.UpdateLayout();
+            var sizes = new System.Windows.Media.Imaging.RenderTargetBitmap((int)list.ActualWidth * scale, (int)list.ActualHeight * scale, 96 * scale, 96 * scale, System.Windows.Media.PixelFormats.Pbgra32);
+            sizes.Render(list);
+            var sizesPng = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            sizesPng.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(sizes));
+            using (var sizesFile = File.Create(path))
+            {
+                sizesPng.Save(sizesFile);
+            }
+
+            Console.WriteLine("render-combatoverlay: wrote " + path);
+            Environment.Exit(0);
+        }
+
         // the two windows one above the other, each as big as it wants to be
         var contents = new List<(System.Windows.UIElement Content, int Width, int Height)>();
         foreach (var window in windows)
