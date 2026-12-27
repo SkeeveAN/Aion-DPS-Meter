@@ -8,11 +8,15 @@ public static class AutoUploadLog
 {
     private static readonly object Gate = new();
 
-    private static string Path_ => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Aion DPS Meter", "auto-upload.log");
+    private static string Path_ => Path.Combine(MeterSettings.DataDirectory, "auto-upload.log");
 
     public static void Write(string message)
     {
+        if (AppCore.Headless)
+        {
+            return; // a test run: the log tells what the player's own program did, nothing else
+        }
+
         try
         {
             lock (Gate)

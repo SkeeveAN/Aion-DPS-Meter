@@ -1197,26 +1197,10 @@ internal sealed class UploadCoordinator
         return true;
     }
 
-    /// <summary>The upload of a boss's whole fight. It is built from the rows the list shows for the chosen boss, so the choice is pointed at that boss and put back before this returns:
-    /// nothing may wait in between. It once came back only after the server had answered; with a server that could not be reached the list stood on the dead boss while the next one
-    /// was fought, and two uploads at a time left it there for good (2026-12-27).</summary>
-    private EncounterUploadRequest? BuildWholeFight(int targetId, string fingerprint, string? displayName)
-    {
-        (int? target, DateTime? from, DateTime? to) = (_h._selectedTargetId, _h._selectedRunWindowStart, _h._selectedRunWindowEnd);
-        try
-        {
-            _h._selectedTargetId = targetId;
-            _h._selectedRunWindowStart = null;
-            _h._selectedRunWindowEnd = null;
-            _h.RefreshRows();
-            return BuildEncounterUpload(targetId, fingerprint, displayName);
-        }
-        finally
-        {
-            (_h._selectedTargetId, _h._selectedRunWindowStart, _h._selectedRunWindowEnd) = (target, from, to);
-            _h.RefreshRows();
-        }
-    }
+    /// <summary>The upload of a boss's whole fight, worked out beside the list on show. It used to be built from that list, turned to the dead boss and back once the server had answered: with
+    /// a server that could not be reached the list stood on the dead boss while the next one was fought (2026-12-27).</summary>
+    private EncounterUploadRequest? BuildWholeFight(int targetId, string fingerprint, string? displayName) =>
+        _h.WithRowsOf(targetId, () => BuildEncounterUpload(targetId, fingerprint, displayName));
 
     /// <summary>Sends a boss fight; a test puts a server that does not answer in its place.</summary>
     internal static Func<EncounterUploadRequest, Task<UploadResult>> SendEncounter = UploadClient.SendAsync;
@@ -1266,8 +1250,10 @@ internal sealed class UploadCoordinator
         }
     }
 
-    /// <summary>Sends the boss fights that wait on the disk: the one just finished and what could not be sent before.</summary>
-    internal Task SendWaitingFightsAsync() => _outbox.SendAsync(SendEncounter, IsTransientUploadError, NoteFightSent);
+    /// <summary>Sends the boss fights that wait on the disk: the one just finished and what could not be sent before. On a thread of its own, from the files alone: the windows have no part in it.</summary>
+    internal Task SendWaitingFightsAsync() => AppCore.Headless
+        ? _outbox.SendAsync(SendEncounter, IsTransientUploadError, NoteFightSent)
+        : Task.Run(() => _outbox.SendAsync(SendEncounter, IsTransientUploadError, (fight, result) => _h.Dispatcher.BeginInvoke(() => NoteFightSent(fight, result))));
 
     private void NoteFightSent(EncounterUploadRequest fight, UploadResult result)
     {

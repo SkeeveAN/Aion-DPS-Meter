@@ -208,6 +208,11 @@ internal sealed class MeterRowsService
     /// </summary>
     internal void UpdateHpCheck(IReadOnlyList<DamageEvent> targetHits)
     {
+        if (_h.OffScreen)
+        {
+            return;
+        }
+
         HpCheckResult? check = null;
         if (_h._selectedTargetId is int targetId && targetHits.Count > 0
             && _h._source?.Entities is Aion2.Aion2EntityDirectory directory && !directory.IsKnownPlayer(targetId))
@@ -522,6 +527,11 @@ internal sealed class MeterRowsService
     /// fight has run, and whether the capture is running.</summary>
     internal void UpdateCompactOverlay(IReadOnlyList<DamageEvent> shownHits, (int Count, DateTime First, DateTime Last)? summary = null)
     {
+        if (_h.OffScreen)
+        {
+            return;
+        }
+
         // also without the compact overlay: the live meter widget reads these texts
         MeterHeader.Target.Text = _h._selectedTargetId is int targetId ? ResolveDisplayName(targetId)
             : LocalizationManager.Instance["Main.FilterAllTargets"];

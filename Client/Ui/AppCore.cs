@@ -40,7 +40,7 @@ public sealed partial class AppCore
     internal readonly SessionDataService SessionData;
     internal readonly UploadCoordinator Uploads;
     internal readonly StreamService Stream;
-    internal readonly ObservableCollection<PlayerRow> _rows = new();
+    internal ObservableCollection<PlayerRow> _rows = new();
     internal ListCollectionView? _playersView;
 
     /// <summary>Running totals over the events (see DamageIndex); the refresh takes in what is new instead of rescanning.</summary>
@@ -49,7 +49,7 @@ public sealed partial class AppCore
     /// <summary>The stress test sets this to compare the totals of the index with those of a full rescan.</summary>
     internal bool ForceFullRefresh { get; set; }
 
-    internal readonly Dictionary<int, PlayerRow> _rowsByObjectId = new();
+    internal Dictionary<int, PlayerRow> _rowsByObjectId = new();
     internal readonly Dictionary<int, string> _targetNames = new();
 
     /// <summary>
@@ -1121,6 +1121,27 @@ public sealed partial class AppCore
         }
     }
 
+    /// <summary>The rows being filled are not the ones on show (see <see cref="WithRowsOf"/>): nothing the player sees may be touched.</summary>
+    internal bool OffScreen { get; private set; }
+
+    /// <summary>Fills a list of its own with the damage on one target and hands it to <paramref name="work"/>, for the uploads. The list on show, its header, the chosen target and
+    /// the mode are not touched, not even for a moment: the player may be in the middle of the next fight.</summary>
+    internal T WithRowsOf<T>(int targetId, Func<T> work)
+    {
+        var shown = (_rows, _rowsByObjectId, _playersView, _mode, _selectedTargetId, _selectedRunWindowStart, _selectedRunWindowEnd, OffScreen);
+        try
+        {
+            (_rows, _rowsByObjectId, _playersView, _mode) = (new(), new(), null, MeterMode.Damage);
+            (_selectedTargetId, _selectedRunWindowStart, _selectedRunWindowEnd, OffScreen) = (targetId, null, null, true);
+            RefreshRows();
+            return work();
+        }
+        finally
+        {
+            (_rows, _rowsByObjectId, _playersView, _mode, _selectedTargetId, _selectedRunWindowStart, _selectedRunWindowEnd, OffScreen) = shown;
+        }
+    }
+
     private void ForgetRows()
     {
         _rows.Clear();
@@ -1142,7 +1163,11 @@ public sealed partial class AppCore
         // fight's list follows rules that look at the whole stretch of events, and the scope at who fought what).
         bool damageIndexed = !ForceFullRefresh && _selectedTargetId is null;
 
-        TargetPicker.RefreshMobBossFilterItems(!ForceFullRefresh);
+        if (!OffScreen)
+        {
+            TargetPicker.RefreshMobBossFilterItems(!ForceFullRefresh);
+        }
+
 
         // !IsHeal here is the fix for a real bug found by terminal_windows against a real
         // heal-bearing session: without it, a pure healer ("Potion" -- a heal-effect name, not a

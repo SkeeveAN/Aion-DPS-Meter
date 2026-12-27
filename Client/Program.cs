@@ -3404,7 +3404,30 @@ internal static class Program
             tick.Invoke(window, new object?[] { null, EventArgs.Empty });
             if (deadServer)
             {
+                // whatever the player sees - rows, their values, the header, the chosen target - is watched while the uploads work: none of it may move
+                var moved = new List<string>();
+                var shown = (System.Collections.ObjectModel.ObservableCollection<Ui.PlayerRow>)rows;
+                var watched = shown.ToList();
+                System.Collections.Specialized.NotifyCollectionChangedEventHandler onList = (_, e) => moved.Add("list " + e.Action);
+                System.ComponentModel.PropertyChangedEventHandler onRow = (_, e) => moved.Add("row " + e.PropertyName);
+                string Head() => $"{Header().Target.Text}|{Header().Time.Text}|{Header().Mode.Text}|{Header().Rate.Text}|{Field("_selectedTargetId")}|{(Field("MobBossFilter") as System.Windows.Controls.ComboBox)?.SelectedIndex}";
+                string head = Head();
+                shown.CollectionChanged += onList;
+                watched.ForEach(r => r.PropertyChanged += onRow);
+                var took = System.Diagnostics.Stopwatch.StartNew();
                 DeadServerStep(at);
+                took.Stop();
+                shown.CollectionChanged -= onList;
+                watched.ForEach(r => r.PropertyChanged -= onRow);
+                if (moved.Count > 0 || head != Head() || !ReferenceEquals(shown, Field("_rows")))
+                {
+                    Console.WriteLine($"{at:HH:mm:ss} THE VIEW MOVED during an upload: {moved.Count} changes ({string.Join(", ", moved.Distinct().Take(6))}), header {head} -> {Head()}");
+                }
+
+                if (took.ElapsedMilliseconds >= 20)
+                {
+                    Console.WriteLine($"{at:HH:mm:ss} upload work took {took.ElapsedMilliseconds} ms");
+                }
             }
 
             if (at.TimeOfDay >= from && at.TimeOfDay <= to && (at - lastPrint).TotalSeconds >= 2)
