@@ -18,7 +18,7 @@ public static class SelfCheckNetworkLog
             return s;
         }
 
-        bool keys = Moved("F11", false) is { HotkeyNetworkLog: "Ctrl+Alt+N", NetworkLogKeyMigrated: true } && Moved("F8", false).HotkeyNetworkLog == "Ctrl+Alt+N" && Moved("Ctrl+Alt+F10", false).HotkeyNetworkLog == "Ctrl+Alt+F10" && Moved("", false).HotkeyNetworkLog == "" && Moved("F8", true).HotkeyNetworkLog == "F8";
+        bool keys = Moved("F11", false) is { HotkeyNetworkLog: "Ctrl+Alt+N", NetworkLogKeyMigrated: true } && Moved("F8", false).HotkeyNetworkLog == "Ctrl+Alt+N" && Moved("Ctrl+Alt+F10", false).HotkeyNetworkLog == "Ctrl+Alt+F10" && Moved("", false).HotkeyNetworkLog == "Ctrl+Alt+N" && Moved("", true).HotkeyNetworkLog == "" && Moved("F8", true).HotkeyNetworkLog == "F8";
         string Said(int sent, string? error) => AionDPS.Ui.UploadCoordinator.NetworkLogNotice(sent, error);
         bool notice = new[] { Said(1, null), Said(0, null), Said(0, NetworkLogUpload.StillRunning), Said(2, "offline") }.Distinct().Count() == 4 && Said(2, "offline").Contains("offline", StringComparison.Ordinal);
         Console.WriteLine($"  -> its key moves to Ctrl+Alt+N once, one with Ctrl+Alt or chosen later stays: {keys}; the line after the press tells sent, nothing new, running and failed apart: {notice}");
