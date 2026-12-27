@@ -705,12 +705,21 @@ internal sealed class HubController
         }
 
         ApplyStyle();
+        // paused: nothing is counted and the list stands still, which looks like a frozen program - so it says so, large, in the middle of the numbers in every look
+        FrameworkElement pauseBand = PauseBand(body, out Action updatePause);
+        var middle = new Grid();
+        middle.Children.Add(forOverlay ? body : new QuietScroll(body));
+        middle.Children.Add(pauseBand);
         var styleTimer = new SharedTimer { Interval = TimeSpan.FromSeconds(1) };
         styleTimer.Tick += (_, _) =>
         {
             ApplyStyle();
             ApplyScope();
             SyncSort();
+            if (_h._paused)
+            {
+                updatePause(); // the colour or the opacity of the overlay was changed
+            }
         };
 
         // the mode and the look are chosen here, in the overlay designer, directly on the widget - not while the game is played
@@ -726,11 +735,6 @@ internal sealed class HubController
         };
         Action follow = ApplyStyle;
         Panel stack = forOverlay ? new StackPanel() : new DockPanel();
-        // paused: nothing is counted and the list stands still, which looks like a frozen program - so it says so, large, in the middle of the numbers in every look
-        FrameworkElement pauseBand = PauseBand(body, out Action updatePause);
-        var middle = new Grid();
-        middle.Children.Add(forOverlay ? body : new QuietScroll(body));
-        middle.Children.Add(pauseBand);
         stack.Loaded += (_, _) =>
         {
             _h.PausedChanged += updatePause;
@@ -775,7 +779,7 @@ internal sealed class HubController
         return stack;
     }
 
-    /// <summary>"PAUSE" and the hotkey that goes on, in the middle of the damage list without a background of their own (the list is dimmed behind them); collapsed while the meter counts.
+    /// <summary>"PAUSE" and the hotkey that goes on, in the middle of the damage list on a layer of the list's own background, taken once more by the opacity that is set for it: at 80 % the layer is 80 % solid and 80 % as bright (the list is dimmed behind it); collapsed while the meter counts.
     /// Clicks go through to the rows. The letters keep their size and only get smaller where the list is too narrow for them.</summary>
     private FrameworkElement PauseBand(UIElement list, out Action update)
     {
@@ -789,19 +793,40 @@ internal sealed class HubController
 
         TextBlock word = Line(46, FontWeights.Black), hotkey = Line(22, FontWeights.Bold);
         word.Text = LocalizationManager.Instance["Main.Paused"];
-        var texts = new StackPanel { Margin = new Thickness(6, 0, 6, 0) };
+        var texts = new StackPanel { Margin = new Thickness(18, 4, 18, 10) };
         texts.Children.Add(word);
         texts.Children.Add(hotkey);
-        var band = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = texts, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
+        var layer = new Border { CornerRadius = new CornerRadius(8), Child = texts };
+        var band = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = layer, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
         update = () =>
         {
             string keys = HotkeyBinding.Parse(MeterSettings.Load().HotkeyPause).ToString().ToUpperInvariant();
             hotkey.Text = LocalizationManager.Instance.Language == "de" ? keys.Replace("CTRL", "STRG", StringComparison.Ordinal) : keys;
+            // the background as it is set: the first coloured one around the list, else the theme's
+            Color ground = Color.FromArgb(204, behind.R, behind.G, behind.B);
+            for (DependencyObject? at = VisualTreeHelper.GetParent(list); at is not null; at = VisualTreeHelper.GetParent(at))
+            {
+                if (at is Border { Background: SolidColorBrush { Color.A: > 0 } set })
+                {
+                    ground = set.Color;
+                    break;
+                }
+            }
+
+            double level = Math.Max(ground.A / 255.0, 0.5), dark = Math.Min(level, 0.85); // a nearly clear overlay still gets a layer the word reads on, a solid one is still a little darker
+            var shade = Color.FromArgb((byte)(level * 255), (byte)(ground.R * dark), (byte)(ground.G * dark), (byte)(ground.B * dark));
+            if ((layer.Background as SolidColorBrush)?.Color != shade)
+            {
+                layer.Background = new SolidColorBrush(shade);
+            }
+
             hotkey.Visibility = keys.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             band.Visibility = _h._paused ? Visibility.Visible : Visibility.Collapsed;
             list.Opacity = _h._paused ? 0.3 : 1;
         };
         update();
+        Action now = update;
+        band.SizeChanged += (_, _) => now(); // in its place in the overlay the background is known
         return band;
     }
 

@@ -400,7 +400,7 @@ public static class ToolRender
 
             case var meter when meter.StartsWith("meter-overlay:", StringComparison.Ordinal):
             {
-                // "meter-overlay:Compact:300": the paused damage list over the game in a look and a width, with sample rows
+                // "meter-overlay:Compact:300[:404040]": the paused damage list over the game in a look and a width (and a background colour), with sample rows
                 string[] look = meter.Split(':');
                 var saved = MeterSettings.Load();
                 saved.OverlayStyle = look[1];
@@ -412,7 +412,7 @@ public static class ToolRender
                 HubDashboard.MeterForOverlay = false;
                 width = int.Parse(look[2]);
                 height = 330;
-                shown = new Border { Width = width, Height = height, Background = back, Padding = new Thickness(6, 4, 6, 4), Child = list };
+                shown = new Border { Width = width, Height = height, Background = look.Length > 3 ? new SolidColorBrush((Color)ColorConverter.ConvertFromString("#" + look[3])) : back, Padding = new Thickness(6, 4, 6, 4), Child = list };
                 break;
             }
 
