@@ -1,10 +1,31 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.14.13",
   "date": "2026-12-27",
   "items": [
    {
     "text": "Ludra guide: \"NOW\" counts down to the moment a mechanic hits and stays until then, and a countdown no longer reaches 0 half a second too early",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "Legion Akatsuki (Kaisinel): the key for the network log is now Ctrl+Alt+N (a key you had already chosen with Ctrl+Alt stays), and a line over the game says whether the log was sent",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "When aiondps.com cannot be reached for more than ten minutes, the program says so: a red line at the bottom of the main window and once over the game, and once more when it is back",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-27"
+   },
+   {
+    "text": "the program says when aiondps.com cannot be reached, the network log's key is Ctrl+Alt+N and answers on the screen",
     "areas": [
      "Client"
     ],

@@ -1636,5 +1636,17 @@
   "Ludra guide: \"NOW\" counts down to the moment a mechanic hits and stays until then, and a countdown no longer reaches 0 half a second too early": {
     "en": "Ludra guide: \"NOW\" counts down to the hit",
     "de": "Ludra-Führer: „JETZT“ zählt bis zum Einschlag"
+  },
+  "When aiondps.com cannot be reached for more than ten minutes, the program says so: a red line at the bottom of the main window and once over the game, and once more when it is back": {
+    "en": "The program says when aiondps.com cannot be reached",
+    "de": "Das Programm sagt, wenn aiondps.com nicht erreichbar ist"
+  },
+  "Legion Akatsuki (Kaisinel): the key for the network log is now Ctrl+Alt+N (a key you had already chosen with Ctrl+Alt stays), and a line over the game says whether the log was sent": {
+    "en": "Akatsuki: network log key is Ctrl+Alt+N",
+    "de": "Akatsuki: Netzwerk-Log mit Strg+Alt+N"
+  },
+  "the program says when aiondps.com cannot be reached, the network log's key is Ctrl+Alt+N and answers on the screen": {
+    "en": "",
+    "de": ""
   }
 }

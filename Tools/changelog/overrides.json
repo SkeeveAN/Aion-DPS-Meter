@@ -323,5 +323,10 @@
   "d92cb155": "Boss HP: the bar no longer stays empty when the marked target is already dead or left behind; it shows the boss you are hitting",
   "e9509b81": null,
   "207aa1a9": "Ludra guide: it names the next mechanic with a countdown in about nine of ten cases (before: every second one), follows her hit points while it counts down, covers the start and the late phase too, and marks an uncertain one as probable",
-  "4427fbfb": "Ludra guide: \"NOW\" counts down to the moment a mechanic hits and stays until then, and a countdown no longer reaches 0 half a second too early"
+  "4427fbfb": "Ludra guide: \"NOW\" counts down to the moment a mechanic hits and stays until then, and a countdown no longer reaches 0 half a second too early",
+  "fd76b998": "Legion Akatsuki (Kaisinel): the key for the network log is now Ctrl+Alt+N (a key you had already chosen with Ctrl+Alt stays), and a line over the game says whether the log was sent",
+  "31966fbd": null,
+  "6099662e": null,
+  "e72245ec": null,
+  "25ea5af5": "When aiondps.com cannot be reached for more than ten minutes, the program says so: a red line at the bottom of the main window and once over the game, and once more when it is back"
 }
