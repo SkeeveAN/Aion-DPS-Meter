@@ -1044,30 +1044,6 @@
     "ja": "一時停止中",
     "ko": "일시정지"
   },
-  "Main.PausedHint": {
-    "en": "Nothing is counted · {0} resumes",
-    "de": "Es wird nicht gezählt · {0} setzt fort",
-    "fr": "Rien n'est compté · {0} pour reprendre",
-    "es": "No se cuenta nada · {0} para reanudar",
-    "ru": "Урон не считается · {0} — продолжить",
-    "zh": "不计入伤害 · 按 {0} 继续",
-    "zh-TW": "不計入傷害 · 按 {0} 繼續",
-    "pt": "Nada é contado · {0} para retomar",
-    "ja": "集計停止中 · {0} で再開",
-    "ko": "집계 중지됨 · {0} 키로 재개"
-  },
-  "Main.PausedNoKey": {
-    "en": "Nothing is counted",
-    "de": "Es wird nicht gezählt",
-    "fr": "Rien n'est compté",
-    "es": "No se cuenta nada",
-    "ru": "Урон не считается",
-    "zh": "不计入伤害",
-    "zh-TW": "不計入傷害",
-    "pt": "Nada é contado",
-    "ja": "集計停止中",
-    "ko": "집계 중지됨"
-  },
   "Settings.Hotkey.Pause": {
     "en": "Pause / resume",
     "de": "Pause / Fortsetzen",

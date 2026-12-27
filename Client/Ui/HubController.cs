@@ -726,10 +726,11 @@ internal sealed class HubController
         };
         Action follow = ApplyStyle;
         Panel stack = forOverlay ? new StackPanel() : new DockPanel();
-        // paused: nothing is counted and the list stands still, which looks like a frozen program - so it says so, large, above the list in every look
-        Border pauseBand = PauseBand(out Action updatePause);
-        DockPanel.SetDock(pauseBand, Dock.Top);
-        stack.Children.Add(pauseBand);
+        // paused: nothing is counted and the list stands still, which looks like a frozen program - so it says so, large, in the middle of the numbers in every look
+        FrameworkElement pauseBand = PauseBand(body, out Action updatePause);
+        var middle = new Grid();
+        middle.Children.Add(forOverlay ? body : new QuietScroll(body));
+        middle.Children.Add(pauseBand);
         stack.Loaded += (_, _) =>
         {
             _h.PausedChanged += updatePause;
@@ -759,7 +760,7 @@ internal sealed class HubController
 
         if (forOverlay)
         {
-            stack.Children.Add(body);
+            stack.Children.Add(middle);
             stack.Children.Add(sampleNote);
             stack.Children.Add(modeHost); // below the list, so the data always begins at the same place, with the designer on or off
             return stack;
@@ -770,28 +771,35 @@ internal sealed class HubController
         DockPanel.SetDock(sampleNote, Dock.Bottom);
         stack.Children.Add(modeHost);
         stack.Children.Add(sampleNote);
-        stack.Children.Add(new QuietScroll(body));
+        stack.Children.Add(middle);
         return stack;
     }
 
-    /// <summary>The band "PAUSE" over the damage list with the hotkey that goes on; collapsed while the meter counts. The letters keep their size and only get smaller where the list is too narrow for them.</summary>
-    private Border PauseBand(out Action update)
+    /// <summary>"PAUSE" and the hotkey that goes on, in the middle of the damage list without a background of their own (the list is dimmed behind them); collapsed while the meter counts.
+    /// Clicks go through to the rows. The letters keep their size and only get smaller where the list is too narrow for them.</summary>
+    private FrameworkElement PauseBand(UIElement list, out Action update)
     {
-        var word = new TextBlock { Text = "\u275A\u275A " + LocalizationManager.Instance["Main.Paused"], FontSize = 34, FontWeight = FontWeights.Black, Foreground = Brushes.Black, HorizontalAlignment = HorizontalAlignment.Center };
-        var hint = new TextBlock { FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Brushes.Black, HorizontalAlignment = HorizontalAlignment.Center };
-        var texts = new StackPanel();
-        texts.Children.Add(word);
-        texts.Children.Add(hint);
-        var band = new Border
+        // the texts in the colour of the list's own texts, with a rim in the colour behind the list: no colour of their own, readable on every row
+        Color behind = ThemeManager.Resolve(HubDashboard.MeterForOverlay ? "Brush.OverlayBg" : "Brush.Panel", Colors.Black) is SolidColorBrush found ? Color.FromRgb(found.Color.R, found.Color.G, found.Color.B) : Colors.Black;
+        TextBlock Line(double size, FontWeight weight) => new()
         {
-            Background = new SolidColorBrush(Color.FromRgb(0xFF, 0xB0, 0x20)), CornerRadius = new CornerRadius(5), Padding = new Thickness(10, 2, 10, 6), Margin = new Thickness(0, 0, 0, 6),
-            Child = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = texts },
+            FontSize = size, FontWeight = weight, HorizontalAlignment = HorizontalAlignment.Center, Foreground = ThemeManager.Resolve("Brush.Text", Colors.White),
+            Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = behind, BlurRadius = 6, ShadowDepth = 0, Opacity = 1 },
         };
+
+        TextBlock word = Line(46, FontWeights.Black), hotkey = Line(22, FontWeights.Bold);
+        word.Text = LocalizationManager.Instance["Main.Paused"];
+        var texts = new StackPanel { Margin = new Thickness(6, 0, 6, 0) };
+        texts.Children.Add(word);
+        texts.Children.Add(hotkey);
+        var band = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = texts, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
         update = () =>
         {
-            string keys = HotkeyBinding.Parse(MeterSettings.Load().HotkeyPause).ToString();
-            hint.Text = keys.Length > 0 ? string.Format(LocalizationManager.Instance["Main.PausedHint"], keys) : LocalizationManager.Instance["Main.PausedNoKey"];
+            string keys = HotkeyBinding.Parse(MeterSettings.Load().HotkeyPause).ToString().ToUpperInvariant();
+            hotkey.Text = LocalizationManager.Instance.Language == "de" ? keys.Replace("CTRL", "STRG", StringComparison.Ordinal) : keys;
+            hotkey.Visibility = keys.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
             band.Visibility = _h._paused ? Visibility.Visible : Visibility.Collapsed;
+            list.Opacity = _h._paused ? 0.3 : 1;
         };
         update();
         return band;
