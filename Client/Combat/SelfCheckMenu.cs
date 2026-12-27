@@ -77,8 +77,23 @@ public static class SelfCheckMenu
             learner.Note(t + TimeSpan.FromSeconds(i * 0.5), true, false, true); // a menu open between fights teaches nothing
         }
 
+        // a menu open for a minute in a fight (damage over time goes on) does not turn a known hidden cursor into the classic mode; two minutes of it do; Alt says nothing
+        ControlModeLearner Known(int shownSeconds, bool alt = false)
+        {
+            var known = new ControlModeLearner();
+            known.Remember(alt ? ControlMode.Unknown : ControlMode.Hidden);
+            for (int i = 0; i <= shownSeconds * 2; i++)
+            {
+                known.Note(t + TimeSpan.FromSeconds(i * 0.5), true, true, true, alt);
+            }
+
+            return known;
+        }
+
+        bool steady = Known(60).Mode != ControlMode.Classic && Known(125).Mode == ControlMode.Classic && Known(60, alt: true).Mode == ControlMode.Unknown;
+        Console.WriteLine($"  -> a menu open in a fight is not taken for the classic control mode: {steady}");
         bool quiet = learner.Mode == ControlMode.Unknown;
         Console.WriteLine($"  -> cursor shown while fighting for 13 s = classic ({classic}); hidden for 16 s = hidden ({hidden}); no fight, nothing learnt ({quiet})");
-        return member && !new MeterSettings().OverlaysReactToAlt && early && menu && lingers && clickLinger && peek && stuck && keyInMenu && away && placing && classic && hidden && quiet;
+        return member && !new MeterSettings().OverlaysReactToAlt && early && menu && lingers && clickLinger && peek && stuck && keyInMenu && away && placing && classic && hidden && quiet && steady;
     }
 }

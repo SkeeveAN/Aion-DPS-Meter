@@ -95,22 +95,29 @@ public sealed class MenuDetector
 /// <summary>
 /// Works out which control mode the player uses, from what is seen while they fight: with the cursor hidden for about fifteen seconds of dealing damage it is the
 /// mode this feature works in; with it shown for about twelve it is the classic one (where menus cannot be told apart, so the feature switches itself off).
-/// The counts decay when the other kind of evidence turns up.
+/// The counts decay when the other kind of evidence turns up. Whoever is known to play with the hidden cursor stays that way for much longer: damage over time and
+/// summons go on while a menu is open in a fight, and that is no classic mode.
 /// </summary>
 public sealed class ControlModeLearner
 {
-    public const double ClassicAfterSeconds = 12, HiddenAfterSeconds = 15;
+    public const double ClassicAfterSeconds = 12, HiddenAfterSeconds = 15, ClassicAfterHiddenSeconds = 120;
 
-    private double _shown, _hidden;
+    private double _shown, _hidden, _hiddenRun;
     private DateTime? _last;
+
+    private bool _knownHidden;
 
     public ControlMode Mode { get; private set; } = ControlMode.Unknown;
 
-    public ControlMode Note(DateTime now, bool gameInFront, bool dealingDamage, bool cursorShown)
+    /// <summary>What an earlier session learnt.</summary>
+    public void Remember(ControlMode saved) => _knownHidden |= saved == ControlMode.Hidden;
+
+    /// <param name="peeking">The show-cursor key is held: the cursor says nothing about the mode then.</param>
+    public ControlMode Note(DateTime now, bool gameInFront, bool dealingDamage, bool cursorShown, bool peeking = false)
     {
         double dt = _last is DateTime last ? Math.Clamp((now - last).TotalSeconds, 0, 0.5) : 0;
         _last = now;
-        if (!gameInFront || !dealingDamage)
+        if (!gameInFront || !dealingDamage || (cursorShown && peeking))
         {
             return Mode;
         }
@@ -119,20 +126,24 @@ public sealed class ControlModeLearner
         {
             _shown += dt;
             _hidden = Math.Max(0, _hidden - dt);
+            _hiddenRun = 0;
         }
         else
         {
             _hidden += dt;
-            _shown = Math.Max(0, _shown - dt);
+            _hiddenRun += dt;
+            _shown = _knownHidden && _hiddenRun >= 3 ? 0 : Math.Max(0, _shown - dt); // back in play with the cursor gone: what a menu added is forgotten
         }
 
-        if (_shown >= ClassicAfterSeconds)
+        if (_shown >= (_knownHidden ? ClassicAfterHiddenSeconds : ClassicAfterSeconds))
         {
             Mode = ControlMode.Classic;
+            _knownHidden = false;
         }
         else if (_hidden >= HiddenAfterSeconds)
         {
             Mode = ControlMode.Hidden;
+            _knownHidden = true;
         }
 
         return Mode;

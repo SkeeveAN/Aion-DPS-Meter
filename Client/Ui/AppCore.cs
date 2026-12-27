@@ -1392,6 +1392,7 @@ public sealed partial class AppCore
             _loot ??= new LootOverlayController();
             _craft ??= new CraftOverlayController(() => _liveSource?.Entities as Aion2.Aion2EntityDirectory);
             _menuWatcher ??= new MenuWatcher();
+            Uploads.StartNetworkLogTimer();
             _introWatcher ??= new IntroWindowWatcher();
             _streamTimer.Tick += (_, _) => Stream.StreamTick();
             _streamTimer.Start();

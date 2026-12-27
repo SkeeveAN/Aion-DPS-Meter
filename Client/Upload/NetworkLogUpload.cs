@@ -1,5 +1,6 @@
 using System.IO;
 using System.IO.Compression;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace AionDPS.Upload;
@@ -9,7 +10,8 @@ namespace AionDPS.Upload;
 /// Kaisinel who switched "send the complete network log" on. Only what is new is sent: per file the program remembers how far it got, cuts the new bytes at a line end,
 /// gzips that slice on its own (gzip members simply follow each other, so the server can put the slices together by appending) and sends it as one part of the upload of
 /// that file; a slice is retried twice. The first call after the recording started sends the file from its beginning, an hourly call and the hotkey send a few MB,
-/// and what is left when the program ends or Windows shuts down is only the last minutes.
+/// and what is left when the program ends or Windows shuts down is only the last minutes. How far each file got is kept on the disk: what an update, a crash or a cut
+/// connection left unsent goes with the first upload after the next start, as further slices of the same upload.
 /// </summary>
 public static class NetworkLogUpload
 {
@@ -18,12 +20,18 @@ public static class NetworkLogUpload
 
     private sealed class State
     {
-        public string UploadId = Guid.NewGuid().ToString("N");
-        public long Offset;
-        public int NextPart;
+        public string UploadId { get; set; } = Guid.NewGuid().ToString("N");
+        public long Offset { get; set; }
+        public int NextPart { get; set; }
     }
 
-    private static readonly Dictionary<string, State> States = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>How far every file got, by its start time (<see cref="KeyOf"/>); beside the recordings.</summary>
+    private const string StateFile = "network-log-upload.json", LockFile = "network-log-upload.lock";
+
+    /// <summary>A file of an earlier run may still get its last lines while that run ends: it is only finished with once it has been quiet this long.</summary>
+    private static readonly TimeSpan QuietFor = TimeSpan.FromMinutes(10);
+
+    private static readonly object StateGate = new();
     private static readonly SemaphoreSlim Busy = new(1, 1);
     private static readonly Regex NameInFile = new(@"^aion2-\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d-(?<n>.+)\.jsonl$", RegexOptions.Compiled);
     private static readonly List<string> Marks = new();
@@ -44,6 +52,88 @@ public static class NetworkLogUpload
         return name.Length > 25 ? name[..25] : name;
     }
 
+    private static Dictionary<string, State> LoadStates(string folder)
+    {
+        try
+        {
+            string path = Path.Combine(folder, StateFile);
+            if (File.Exists(path) && JsonSerializer.Deserialize<Dictionary<string, State>>(File.ReadAllText(path)) is { } saved)
+            {
+                return new Dictionary<string, State>(saved, StringComparer.OrdinalIgnoreCase);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            // unreadable: the files of this run are sent from their beginning, as new uploads
+        }
+
+        return new Dictionary<string, State>(StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static void SaveStates(string folder, Dictionary<string, State> states)
+    {
+        string path = Path.Combine(folder, StateFile);
+        File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(states));
+        File.Move(path + ".tmp", path, overwrite: true);
+    }
+
+    /// <summary>Only one process sends at a time: the one that ends may still be busy with its last lines while the next one has started already.</summary>
+    private static FileStream? TryLock(string folder)
+    {
+        try
+        {
+            return new FileStream(Path.Combine(folder, LockFile), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Puts the files this run records on the list of what is to be sent, so that they are not forgotten when the program is ended before their first upload. Never throws.</summary>
+    public static void Remember(string folder, IReadOnlyList<string> files)
+    {
+        try
+        {
+            if (files.Count == 0)
+            {
+                return;
+            }
+
+            using FileStream? held = TryLock(folder);
+            if (held is null)
+            {
+                return; // an upload is running: it puts them on the list itself
+            }
+
+            lock (StateGate)
+            {
+                Dictionary<string, State> states = LoadStates(folder);
+                int before = states.Count;
+                foreach (string file in files)
+                {
+                    states.TryAdd(KeyOf(file), new State());
+                }
+
+                if (states.Count != before)
+                {
+                    SaveStates(folder, states);
+                }
+            }
+        }
+        catch (Exception)
+        {
+            // tried again in a minute
+        }
+    }
+
+    /// <summary>Whether an earlier run left something unsent.</summary>
+    public static bool HasLeftovers(string folder, IReadOnlyList<string> ownFiles) => LoadStates(folder).Any(s =>
+        !ownFiles.Any(f => KeyOf(f).Equals(s.Key, StringComparison.OrdinalIgnoreCase)) && FileOf(folder, s.Key) is { } file && new FileInfo(file).Length > s.Value.Offset);
+
+    /// <summary>The recording of that start time, under whatever character's name it has by now.</summary>
+    private static string? FileOf(string folder, string key) => Directory.Exists(folder) ? Directory.EnumerateFiles(folder, key + "-*.jsonl").FirstOrDefault() : null;
+
     /// <summary>Sends what is new; waits up to <paramref name="wait"/> for an upload that is already running. Returns the number of slices sent and null, or the reason it stopped. Never throws.</summary>
     public static async Task<(int Sent, string? Error)> SendAsync(string guild, int serverId, string? gameServer, TimeSpan wait, CancellationToken cancel)
     {
@@ -52,22 +142,63 @@ public static class NetworkLogUpload
             return (0, "another upload is still running");
         }
 
+        try
+        {
+            return await SendFilesAsync(Aion2.Capture.DebugRecording.FolderPath, Aion2.Capture.DebugRecording.FlushForUpload(), UploadClient.SendNetworkLogPartAsync, guild, serverId, gameServer, wait, cancel);
+        }
+        finally
+        {
+            Busy.Release();
+        }
+    }
+
+    /// <param name="own">The files of this run; the others on the list are what earlier runs left.</param>
+    internal static async Task<(int Sent, string? Error)> SendFilesAsync(string folder, IReadOnlyList<string> own, Func<NetworkLogPartRequest, Task<UploadResult>> send,
+        string guild, int serverId, string? gameServer, TimeSpan wait, CancellationToken cancel)
+    {
         int sent = 0;
         try
         {
-            foreach (string file in Aion2.Capture.DebugRecording.FlushForUpload())
+            if (!Directory.Exists(folder))
             {
-                if (!States.TryGetValue(KeyOf(file), out State? state))
+                return (0, null);
+            }
+
+            DateTime until = DateTime.UtcNow + wait;
+            FileStream? held;
+            while ((held = TryLock(folder)) is null)
+            {
+                if (DateTime.UtcNow >= until)
                 {
-                    States[KeyOf(file)] = state = new State();
+                    return (0, "another upload is still running");
+                }
+
+                await Task.Delay(500, cancel);
+            }
+
+            using FileStream lockHeld = held;
+            Dictionary<string, State> states = LoadStates(folder);
+            foreach (string file in own)
+            {
+                states.TryAdd(KeyOf(file), new State());
+            }
+
+            foreach (string key in states.Keys.OrderBy(k => k, StringComparer.Ordinal).ToList())
+            {
+                State state = states[key];
+                if (FileOf(folder, key) is not { } file)
+                {
+                    states.Remove(key); // deleted meanwhile (recordings are kept for two days)
+                    continue;
                 }
 
                 int slice = FirstSliceBytes;
                 while (true)
                 {
-                    (int result, string? error) = await SendSliceAsync(file, state, slice, guild, serverId, gameServer, cancel);
+                    (int result, string? error) = await SendSliceAsync(file, state, slice, send, guild, serverId, gameServer, cancel);
                     if (error is not null)
                     {
+                        SaveStates(folder, states);
                         return (sent, error);
                     }
 
@@ -83,23 +214,26 @@ public static class NetworkLogUpload
                     }
 
                     sent++;
+                    SaveStates(folder, states); // after every slice: ended in the middle, the next start goes on behind it
+                }
+
+                if (!own.Any(f => KeyOf(f).Equals(key, StringComparison.OrdinalIgnoreCase)) && DateTime.UtcNow - File.GetLastWriteTimeUtc(file) > QuietFor)
+                {
+                    states.Remove(key); // a file of an earlier run, sent to its end
                 }
             }
 
+            SaveStates(folder, states);
             return (sent, null);
         }
         catch (Exception ex)
         {
             return (sent, ex.Message);
         }
-        finally
-        {
-            Busy.Release();
-        }
     }
 
     /// <summary>1 = a slice was sent, 0 = nothing new, -1 = too big after gzip (try a smaller one).</summary>
-    private static async Task<(int Result, string? Error)> SendSliceAsync(string file, State state, int slice, string guild, int serverId, string? gameServer, CancellationToken cancel)
+    private static async Task<(int Result, string? Error)> SendSliceAsync(string file, State state, int slice, Func<NetworkLogPartRequest, Task<UploadResult>> send, string guild, int serverId, string? gameServer, CancellationToken cancel)
     {
         byte[] buffer = new byte[slice];
         int read = 0;
@@ -152,7 +286,7 @@ public static class NetworkLogUpload
         string? failure = null;
         for (int attempt = 0; attempt < 3; attempt++)
         {
-            UploadResult result = await UploadClient.SendNetworkLogPartAsync(request);
+            UploadResult result = await send(request);
             failure = result.Success ? null : result.Error;
             if (failure is null)
             {

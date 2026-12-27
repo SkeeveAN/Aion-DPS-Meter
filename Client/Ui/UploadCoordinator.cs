@@ -867,7 +867,7 @@ internal sealed class UploadCoordinator
         AutoUploadLog.Write(error is null ? $"network log ({why}): {sent} slice(s) sent" : $"network log ({why}): {sent} slice(s) sent, then stopped - {error}");
     }
 
-    /// <summary>Every hour while the switch is on, the new part of the recording goes up, so what is left at the end is small.</summary>
+    /// <summary>Every hour while the switch is on, the new part of the recording goes up, so what is left at the end is small; a minute after the start, what an earlier run left.</summary>
     internal void StartNetworkLogTimer()
     {
         if (_networkLogTimer is not null)
@@ -875,17 +875,32 @@ internal sealed class UploadCoordinator
             return;
         }
 
-        _networkLogTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(60) };
+        int minutes = 0;
+        _networkLogTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
         _networkLogTimer.Tick += async (_, _) =>
         {
+            minutes++;
             MeterSettings settings = MeterSettings.Load();
-            if (NetworkLogMaySend(settings))
+            if (!NetworkLogMaySend(settings))
+            {
+                if (minutes % 60 == 0)
+                {
+                    NoteNetworkLogBlocked(settings);
+                }
+
+                return;
+            }
+
+            string folder = Aion2.Capture.DebugRecording.FolderPath;
+            IReadOnlyList<string> own = Aion2.Capture.DebugRecording.FilesOfThisRun();
+            Upload.NetworkLogUpload.Remember(folder, own);
+            if (minutes % 60 == 0)
             {
                 await SendNetworkLogAsync("hourly");
             }
-            else
+            else if (minutes == 1 && Upload.NetworkLogUpload.HasLeftovers(folder, own))
             {
-                NoteNetworkLogBlocked(settings);
+                await SendNetworkLogAsync("rest of an earlier run"); // the program was ended by an update, or it crashed
             }
         };
         _networkLogTimer.Start();

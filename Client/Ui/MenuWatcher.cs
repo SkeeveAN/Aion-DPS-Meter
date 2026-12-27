@@ -86,13 +86,14 @@ public sealed class MenuWatcher : IDisposable
             _settingsAt = DateTime.UtcNow;
             if (Enum.TryParse(_settings.MenuControlMode, true, out ControlMode saved) && _learner.Mode == ControlMode.Unknown && saved != ControlMode.Unknown)
             {
+                _learner.Remember(saved);
                 Mode = saved; // what an earlier session learnt counts until this one has seen enough
             }
         }
 
         bool inGame = GameWindow.ForegroundIsGame();
         bool cursor = inGame && GameWindow.IsCursorVisible();
-        ControlMode learned = _learner.Note(DateTime.UtcNow, inGame, DateTime.UtcNow - _lastOwnHit < TimeSpan.FromSeconds(2), cursor);
+        ControlMode learned = _learner.Note(DateTime.UtcNow, inGame, DateTime.UtcNow - _lastOwnHit < TimeSpan.FromSeconds(2), cursor, cursor && GameWindow.AltDown());
         if (learned != ControlMode.Unknown && learned != Mode)
         {
             Mode = learned;

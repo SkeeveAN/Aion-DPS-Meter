@@ -42,6 +42,7 @@ public static class SelfCheck
         ok &= SelfCheckBuffUpload.Run();
         ok &= SelfCheckDummy.Run();
         ok &= SelfCheckMenu.Run();
+        ok &= SelfCheckNetworkLog.Run();
         ok &= SelfCheckSettings.Run();
         ok &= SelfCheckStream.Run();
         ok &= SelfCheckHitKinds.Run();

@@ -324,6 +324,33 @@ public sealed class TargetNameView : Border
     }
 }
 
+/// <summary>The words on a bar are as high as the bar, however high the player pulled it; in a bar too narrow for that they shrink instead of
+/// being cut off at both ends. Where the bar has no height of its own (the preview of the theme editor) they keep the font size.</summary>
+internal sealed class BarWords : Viewbox
+{
+    /// <summary>The empty part of a line above and below its digits, in font sizes: it is left out, so that the digits fill the bar and not the line's box.</summary>
+    private const double Above = 0.25, Below = 0.12;
+
+    private readonly TextBlock _words;
+
+    public BarWords(TextBlock words, HorizontalAlignment side = HorizontalAlignment.Center)
+    {
+        _words = words;
+        Child = words;
+        Margin = new Thickness(4, 0, 4, 0);
+        HorizontalAlignment = side;
+        VerticalAlignment = VerticalAlignment.Center;
+    }
+
+    protected override Size MeasureOverride(Size room)
+    {
+        bool fills = !double.IsInfinity(room.Height);
+        StretchDirection = fills ? StretchDirection.Both : StretchDirection.DownOnly;
+        _words.Margin = fills ? new Thickness(0, -Above * _words.FontSize, 0, -Below * _words.FontSize) : new Thickness(0);
+        return base.MeasureOverride(room);
+    }
+}
+
 /// <summary>A hit point bar on a card of its own (current, maximum and percent in the bar).</summary>
 public sealed class HpBarView : Border
 {
@@ -346,33 +373,6 @@ public sealed class HpBarView : Border
         bar.Children.Add(_fill);
         bar.Children.Add(_words = new BarWords(_text));
         Child = bar;
-    }
-
-    /// <summary>The numbers, the check and the fight time are as high as the bar, however high the player pulled it; in a bar too narrow for that they shrink instead of
-    /// being cut off at both ends. Where the bar has no height of its own (the preview of the theme editor) they keep the font size.</summary>
-    private sealed class BarWords : Viewbox
-    {
-        /// <summary>The empty part of a line above and below its digits, in font sizes: it is left out, so that the digits fill the bar and not the line's box.</summary>
-        private const double Above = 0.25, Below = 0.12;
-
-        private readonly TextBlock _words;
-
-        public BarWords(TextBlock words)
-        {
-            _words = words;
-            Child = words;
-            Margin = new Thickness(4, 0, 4, 0);
-            HorizontalAlignment = HorizontalAlignment.Center;
-            VerticalAlignment = VerticalAlignment.Center;
-        }
-
-        protected override Size MeasureOverride(Size room)
-        {
-            bool fills = !double.IsInfinity(room.Height);
-            StretchDirection = fills ? StretchDirection.Both : StretchDirection.DownOnly;
-            _words.Margin = fills ? new Thickness(0, -Above * _words.FontSize, 0, -Below * _words.FontSize) : new Thickness(0);
-            return base.MeasureOverride(room);
-        }
     }
 
     /// <summary>How high the words are drawn (for the self-test).</summary>
@@ -446,10 +446,25 @@ public sealed class OwnBarsView : Grid
         {
             Children.Add(new Border { Background = OverlayPictures.Track, CornerRadius = new CornerRadius(3) });
             Children.Add(new Border { Background = color, CornerRadius = new CornerRadius(3), RenderTransformOrigin = new Point(0, 0.5), RenderTransform = _scale });
-            var name = Shrinking(_name, HorizontalAlignment.Left);
-            name.Margin = new Thickness(6, 0, 0, 0);
-            Children.Add(name);
-            Children.Add(Shrinking(_value, HorizontalAlignment.Center));
+            _nameBox = new BarWords(_name, HorizontalAlignment.Left) { Margin = new Thickness(6, 0, 0, 0) };
+            _valueBox = new BarWords(_value);
+            Children.Add(_nameBox);
+            Children.Add(_valueBox);
+        }
+
+        private readonly BarWords _nameBox, _valueBox;
+
+        /// <summary>The numbers stand in the middle of the bar and take the room the name leaves on both sides of it.</summary>
+        protected override Size MeasureOverride(Size room)
+        {
+            if (!double.IsInfinity(room.Width))
+            {
+                _nameBox.MaxWidth = room.Width * 0.35;
+                _nameBox.Measure(room);
+                _valueBox.MaxWidth = Math.Max(10, room.Width - 2 * (_nameBox.DesiredSize.Width + 4));
+            }
+
+            return base.MeasureOverride(room);
         }
 
         public void Show(string name, (long Value, long Max) bar, bool numbers)
@@ -466,9 +481,6 @@ public sealed class OwnBarsView : Grid
             FontWeight = FontWeights.SemiBold, Foreground = OverlayPictures.Text, HorizontalAlignment = side, VerticalAlignment = VerticalAlignment.Center,
             Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 3, ShadowDepth = 0, Opacity = 1 },
         }, 11);
-
-        private static Viewbox Shrinking(UIElement child, HorizontalAlignment side) =>
-            new() { Child = child, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = side, VerticalAlignment = VerticalAlignment.Center };
     }
 
     private readonly StackPanel _rows = new();

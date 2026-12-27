@@ -93,6 +93,15 @@ public static class DebugRecording
         }
     }
 
+    /// <summary>The files this run has written so far (nothing is flushed or waited for).</summary>
+    public static IReadOnlyList<string> FilesOfThisRun()
+    {
+        lock (Gate)
+        {
+            return SessionFiles.Where(File.Exists).ToList();
+        }
+    }
+
     /// <summary>The game named the character that is logged in (a live record, not one restored from disk).</summary>
     public static void NoteCharacter(string name)
     {

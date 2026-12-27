@@ -306,6 +306,8 @@ internal static class GameWindow
 
     public static bool LeftButtonDown() => (GetAsyncKeyState(0x01) & 0x8000) != 0;
 
+    public static bool AltDown() => (GetAsyncKeyState(0x12) & 0x8000) != 0;
+
     public static bool EscapeDown() => (GetAsyncKeyState(0x1B) & 0x8000) != 0;
 
     /// <summary>Where the mouse is, in screen pixels; null when Windows does not say.</summary>
