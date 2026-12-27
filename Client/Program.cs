@@ -4486,7 +4486,7 @@ internal static class Program
                     }
 
                     var mech = Ui.BossGuides.MechanicOf(guide, n.SkillId)?.Id ?? "-";
-                    Console.WriteLine($"aion2-replay: cast seen {segment.Timestamp:HH:mm:ss.fff} start {n.Start:HH:mm:ss.fff} end {n.End:HH:mm:ss.fff} npc {npc} skill {n.SkillId} mechanic {mech} target {n.Target} generic {Aion2.Protocol.Aion2SkillNames.IsGeneric(n.SkillId)}");
+                    Console.WriteLine($"aion2-replay: cast seen {segment.Timestamp:HH:mm:ss.fff} start {n.Start:HH:mm:ss.fff} end {n.End:HH:mm:ss.fff} npc {npc} skill {n.SkillId} mechanic {mech} target {n.Target} generic {Aion2.Protocol.Aion2SkillNames.IsGeneric(n.SkillId)} actor {n.Actor} hp {(castWatch.HitPoints.Latest(n.Actor)?.Hp is long castHp && Aion2.Protocol.Aion2BossHp.RealMax(castWatch, n.Actor) is long castMax and > 0 ? FormattableString.Invariant($"{100.0 * castHp / castMax:0.0}") : "?")}");
                 }
             }
 
