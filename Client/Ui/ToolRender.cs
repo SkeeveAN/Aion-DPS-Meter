@@ -242,6 +242,24 @@ public static class ToolRender
                 break;
             }
 
+            case "serverlost-notice":
+            {
+                // the two lines over the game: aiondps.com not reached for a longer time, and back
+                var lines = new StackPanel();
+                foreach ((string text, bool good) in new[] { (UploadCoordinator.ServerLostText(DateTime.UtcNow.AddMinutes(-10)), false), (loc["Upload.ServerBack"], true) })
+                {
+                    Border line = HotkeyNotice.Face(text, good);
+                    line.HorizontalAlignment = HorizontalAlignment.Center;
+                    line.Margin = new Thickness(0, 0, 0, 10);
+                    lines.Children.Add(line);
+                }
+
+                shown = new Border { Padding = new Thickness(20, 20, 20, 10), Background = new LinearGradientBrush(Color.FromRgb(0x3a, 0x4a, 0x3a), Color.FromRgb(0x24, 0x30, 0x40), 45), Child = lines };
+                width = 0;
+                height = 0;
+                break;
+            }
+
             case "ludraguide-fight":
             {
                 // the guide in the middle of a fight, the boss at 36 % (made-up timings, the real texts)
@@ -395,6 +413,11 @@ public static class ToolRender
                     {
                         hubWindow.SelectToolTabForRender("petmap." + parts[3]);
                     }
+                }
+
+                if (Environment.GetEnvironmentVariable("AIONDPS_RENDER_SERVERLOST") == "1")
+                {
+                    hubWindow.ShowServerLost(DateTime.UtcNow.AddMinutes(-25)); // the red line of the footer
                 }
 
                 shown = (FrameworkElement)hubWindow.Content;

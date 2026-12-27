@@ -74,6 +74,7 @@ public sealed class HubWindow : Window
     private bool _menuRebuilding;
     private readonly StackPanel _info = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
     private readonly SharedTimer _refresh = new() { Interval = TimeSpan.FromSeconds(2) };
+    private readonly TextBlock _serverLost = new() { FontSize = 12.5, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Visibility = Visibility.Collapsed };
     private readonly TextBlock _footer = new() { Foreground = Muted, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center };
     private Section _section;
     private Entry? _entry;
@@ -548,6 +549,7 @@ public sealed class HubWindow : Window
         var left = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         left.Children.Add(_serverLive);
         left.Children.Add(_footer);
+        left.Children.Add(_serverLost);
         grid.Children.Add(left);
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         Grid.SetColumn(right, 1);
@@ -834,6 +836,18 @@ public sealed class HubWindow : Window
         _serverLive.Visibility = Visibility.Visible;
     }
 
+    /// <summary>The red line in the footer while aiondps.com has not been reached for a longer time (see <see cref="AionDPS.Upload.ServerReach"/>).</summary>
+    internal void ShowServerLost(DateTime? sinceUtc)
+    {
+        _serverLost.Visibility = sinceUtc is null ? Visibility.Collapsed : Visibility.Visible;
+        if (sinceUtc is { } since)
+        {
+            _serverLost.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Danger");
+            _serverLost.Text = UploadCoordinator.ServerLostText(since);
+            _serverLost.ToolTip = LocalizationManager.Instance["Upload.ServerLost.Tip"];
+        }
+    }
+
     private void RefreshStatus()
     {
         LocalizationManager loc = LocalizationManager.Instance;
@@ -850,6 +864,7 @@ public sealed class HubWindow : Window
         AskNews();
         AskServerLive();
         DrawServerLive(loc);
+        ShowServerLost(AionDPS.Upload.ServerReach.LostSince);
         _right.Children.Clear();
         _serverLive.MouseLeftButtonUp -= OpenServerStatusPage;
         _serverLive.MouseLeftButtonUp += OpenServerStatusPage;

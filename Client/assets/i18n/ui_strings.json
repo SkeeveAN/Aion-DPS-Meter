@@ -22635,6 +22635,42 @@
     "ja": "ネットワークログはすでに送信中です",
     "ko": "네트워크 로그를 이미 보내는 중입니다"
   },
+  "Upload.ServerLost": {
+    "en": "aiondps.com not reachable since {0} – nothing is being uploaded",
+    "de": "aiondps.com seit {0} nicht erreichbar – es wird nichts hochgeladen",
+    "fr": "aiondps.com injoignable depuis {0} – rien n'est envoyé",
+    "es": "aiondps.com no responde desde las {0}: no se sube nada",
+    "ru": "aiondps.com недоступен с {0} – ничего не загружается",
+    "zh": "自 {0} 起无法连接 aiondps.com，当前没有上传任何数据",
+    "zh-TW": "自 {0} 起無法連線至 aiondps.com，目前沒有上傳任何資料",
+    "pt": "aiondps.com inacessível desde as {0} – nada está a ser enviado",
+    "ja": "{0} から aiondps.com に接続できません。アップロードは行われていません",
+    "ko": "{0}부터 aiondps.com에 연결할 수 없어 아무것도 업로드되지 않습니다"
+  },
+  "Upload.ServerLost.Tip": {
+    "en": "The program tries again every five minutes. If the website opens on your phone's mobile data but not on this computer, your connection may be blocked: please tell us on Discord.",
+    "de": "Das Programm versucht es alle fünf Minuten erneut. Öffnet sich die Webseite über die mobilen Daten deines Handys, aber nicht an diesem Rechner, ist dein Anschluss vielleicht gesperrt: Sag uns bitte auf Discord Bescheid.",
+    "fr": "Le programme réessaie toutes les cinq minutes. Si le site s'ouvre avec les données mobiles de ton téléphone mais pas sur cet ordinateur, ta connexion est peut-être bloquée : dis-le-nous sur Discord.",
+    "es": "El programa lo intenta de nuevo cada cinco minutos. Si la web se abre con los datos móviles de tu teléfono pero no en este ordenador, puede que tu conexión esté bloqueada: avísanos en Discord.",
+    "ru": "Программа повторяет попытку каждые пять минут. Если сайт открывается через мобильный интернет телефона, но не на этом компьютере, возможно, ваше подключение заблокировано: сообщите нам в Discord.",
+    "zh": "程序每五分钟重试一次。如果用手机移动数据能打开网站，而这台电脑打不开，您的网络可能被屏蔽了：请在 Discord 上告诉我们。",
+    "zh-TW": "程式每五分鐘重試一次。如果用手機行動數據能開啟網站，而這台電腦打不開，您的網路可能被封鎖了：請在 Discord 上告訴我們。",
+    "pt": "O programa tenta de novo a cada cinco minutos. Se o site abrir com os dados móveis do telemóvel mas não neste computador, a tua ligação pode estar bloqueada: avisa-nos no Discord.",
+    "ja": "プログラムは5分ごとに再試行します。スマートフォンのモバイル回線ではサイトが開くのにこのパソコンでは開かない場合、接続がブロックされている可能性があります。Discord でお知らせください。",
+    "ko": "프로그램이 5분마다 다시 시도합니다. 휴대폰 모바일 데이터로는 웹사이트가 열리는데 이 컴퓨터에서는 열리지 않으면 연결이 차단되었을 수 있습니다. Discord로 알려 주세요."
+  },
+  "Upload.ServerBack": {
+    "en": "aiondps.com is reachable again",
+    "de": "aiondps.com ist wieder erreichbar",
+    "fr": "aiondps.com est de nouveau joignable",
+    "es": "aiondps.com vuelve a estar disponible",
+    "ru": "aiondps.com снова доступен",
+    "zh": "aiondps.com 已恢复连接",
+    "zh-TW": "aiondps.com 已恢復連線",
+    "pt": "aiondps.com está novamente acessível",
+    "ja": "aiondps.com に再び接続できました",
+    "ko": "aiondps.com에 다시 연결되었습니다"
+  },
   "NetworkLog.Notice.Failed": {
     "en": "Network log not sent: {0}",
     "de": "Netzwerk-Log nicht gesendet: {0}",

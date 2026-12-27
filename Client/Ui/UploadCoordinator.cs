@@ -1157,6 +1157,15 @@ internal sealed class UploadCoordinator
         }
     }
 
+    /// <summary>aiondps.com cannot be reached for a longer time, or can again: a line over the game, once each; while it lasts the footer of the main window says so too.</summary>
+    internal void OnServerReach(DateTime? lostSinceUtc)
+    {
+        AutoUploadLog.Write(lostSinceUtc is { } lost ? $"aiondps.com not reached since {lost:HH:mm} UTC" : "aiondps.com reached again");
+        HotkeyNotice.Say(lostSinceUtc is { } since ? ServerLostText(since) : LocalizationManager.Instance["Upload.ServerBack"], good: lostSinceUtc is null);
+    }
+
+    internal static string ServerLostText(DateTime sinceUtc) => string.Format(LocalizationManager.Instance["Upload.ServerLost"], sinceUtc.ToLocalTime().ToString("t"));
+
     /// <summary>A boss whose automatic upload failed for a reason that may pass (no connection, a timeout, a busy server) is queued again after 90 s, at most three times
     /// (the Soul Ruler Kashapa of 2026-10-31 was lost to one timeout). A refusal (old client, privacy policy, a payload the server turned away) is not tried again.</summary>
     internal void ScheduleBossUploadRetry(int targetId, string? error)

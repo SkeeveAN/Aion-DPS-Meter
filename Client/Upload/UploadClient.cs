@@ -14,10 +14,10 @@ public static class UploadClient
 {
     internal const string ApiBaseUrl = "https://aiondps.com";
 
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
+    private static readonly HttpClient Http = new(new ServerReach.Handler()) { Timeout = TimeSpan.FromSeconds(15) };
 
     // Fight uploads carry up to 700 players and are zipped; the answer of a big one can take its time on the server, so they get more than the 15 s of the small calls.
-    private static readonly HttpClient BossHttp = new() { Timeout = TimeSpan.FromSeconds(60) };
+    private static readonly HttpClient BossHttp = new(new ServerReach.Handler()) { Timeout = TimeSpan.FromSeconds(60) };
 
     // WhenWritingNull is load-bearing, not cosmetic: the backend's zod schema marks optional fields
     // like serverName as .optional() (accepts a MISSING key) rather than .nullable() (accepts an
@@ -116,7 +116,7 @@ public static class UploadClient
         _checkedVersion = version;
         try
         {
-            using HttpClient quick = new() { Timeout = TimeSpan.FromSeconds(8) };
+            using HttpClient quick = new(new ServerReach.Handler()) { Timeout = TimeSpan.FromSeconds(8) };
             using JsonDocument doc = JsonDocument.Parse(await quick.GetStringAsync($"{ApiBaseUrl}/api/client-policy?version={Uri.EscapeDataString(version)}"));
             if (doc.RootElement.TryGetProperty("allowed", out JsonElement allowed) && allowed.ValueKind == JsonValueKind.False)
             {
@@ -338,7 +338,7 @@ public static class UploadClient
     }
 
     // A part is up to 8 MB of base64: on a slow line it needs more than the 15 s of the small calls.
-    private static readonly HttpClient LogHttp = new() { Timeout = TimeSpan.FromSeconds(120) };
+    private static readonly HttpClient LogHttp = new(new ServerReach.Handler()) { Timeout = TimeSpan.FromSeconds(120) };
 
     /// <summary>Posts one part of a legion member's network log (see <see cref="NetworkLogPartRequest"/>). Same never-throws contract as <see cref="SendAsync"/>.</summary>
     public static async Task<UploadResult> SendNetworkLogPartAsync(NetworkLogPartRequest payload)

@@ -27,6 +27,19 @@ public static class SelfCheckNetworkLog
             return false;
         }
 
+        // the server not reached: said once after ten minutes and three failures, taken back by the first answer
+        var watch = new ServerReach.Watch();
+        DateTime t0 = new(2026, 12, 27, 12, 0, 0, DateTimeKind.Utc);
+        bool early = watch.Note(false, t0) || watch.Note(false, t0.AddMinutes(1)) || watch.Note(false, t0.AddMinutes(5));
+        bool lost = watch.Note(false, t0.AddMinutes(10)) && watch.LostSince == t0 && !watch.Note(false, t0.AddMinutes(15));
+        bool back = watch.Note(true, t0.AddMinutes(20)) && watch.LostSince is null && !watch.Note(true, t0.AddMinutes(21));
+        bool woken = !watch.Note(false, t0.AddHours(1)) && !watch.Note(false, t0.AddHours(9)) && !watch.Note(true, t0.AddHours(9.1));
+        Console.WriteLine($"  -> server not reached: quiet at first {!early}, said once after ten minutes {lost}, taken back {back}, no alarm after a sleep {woken}");
+        if (early || !lost || !back || !woken)
+        {
+            return false;
+        }
+
         string folder = Path.Combine(Path.GetTempPath(), "aiondps-selftest-netlog-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         try
