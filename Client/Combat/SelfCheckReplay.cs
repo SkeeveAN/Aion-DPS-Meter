@@ -43,6 +43,19 @@ public static class SelfCheckReplay
         Console.WriteLine($"  -> a wrong reading (50,000 m away for a moment) is dropped, a real jump kept once confirmed: {jumps}");
         ok &= jumps;
 
+        // the voice: several casters with the same attack are one announcement, everything else is said
+        var echo = new Ui.CastSpeech.EchoFilter();
+        bool voice = !echo.IsEcho("circle", false, false, "1", at)
+            && echo.IsEcho("circle", false, false, "2", at) // two in the same moment
+            && echo.IsEcho("circle", false, false, "3", at.AddSeconds(1.2))
+            && !echo.IsEcho("circle", true, false, "4", at.AddSeconds(1.2)) // aimed at the player
+            && !echo.IsEcho("circle", false, true, "5", at.AddSeconds(1.2)) // lethal
+            && !echo.IsEcho("line", false, false, "6", at.AddSeconds(1.2))
+            && !echo.IsEcho("circle", false, false, "7", at.AddSeconds(1.6)) // the series goes on: heard again
+            && !echo.IsEcho("circle", false, false, "7", at.AddSeconds(2.0)); // the same caster attacks again
+        Console.WriteLine($"  -> the voice says the same attack of several casters once, and never holds back one on you, a lethal one or the caster's next: {voice}");
+        ok &= voice;
+
         // the area of a boss skill: how far from where it was wound up the players stood that it hit
         const int boss = 100, skill = 1236440;
         state = new Aion2CombatState();

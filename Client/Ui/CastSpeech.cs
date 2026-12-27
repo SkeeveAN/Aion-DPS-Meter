@@ -17,6 +17,7 @@ public sealed record SpeechVoice(string Id, string Language, string Name, bool F
 public sealed class CastSpeech
 {
     private readonly HashSet<string> _said = new();
+    private readonly EchoFilter _echo = new();
     private readonly object _gate = new();
     private int _latest;
     private MediaPlayer? _player;
@@ -200,6 +201,10 @@ public sealed class CastSpeech
             lock (_gate)
             {
                 _said.Add(row.Key);
+                if (_echo.IsEcho(sentence, row.AtYou, row.Lethal, row.Key.Split(':')[0], now))
+                {
+                    continue;
+                }
             }
 
             fresh.Add(sentence);
@@ -216,6 +221,30 @@ public sealed class CastSpeech
             string text = string.Join(". ", fresh);
             Log($"say ({volume:0.##}): {text}");
             Speak(text, settings.SpeechVoiceId, volume, AudioOutput.DeviceId);
+        }
+    }
+
+    /// <summary>
+    /// Several clones or floor markers casting the same skill one after the other are one announcement: the same words are not said again for another caster within
+    /// <see cref="Window"/>. The same caster is never held back (its next cast is a new attack), nor is a cast that differs in being aimed at the player or lethal.
+    /// </summary>
+    internal sealed class EchoFilter
+    {
+        // measured on two recordings (2026-12-27): of the repeats within 1.5 s practically all come from other casters, the same caster repeats after 2.5 s and more
+        internal static readonly TimeSpan Window = TimeSpan.FromSeconds(1.5);
+        private readonly Dictionary<(string Sentence, bool AtYou, bool Lethal), (string Actor, DateTime At)> _last = new();
+
+        /// <summary>True when these words were just said for another caster; otherwise the cast is noted as said. The window counts from what was really said, so a long series is heard again.</summary>
+        public bool IsEcho(string sentence, bool atYou, bool lethal, string actor, DateTime now)
+        {
+            var key = (sentence, atYou, lethal);
+            if (_last.TryGetValue(key, out var before) && before.Actor != actor && now >= before.At && now - before.At < Window)
+            {
+                return true;
+            }
+
+            _last[key] = (actor, now);
+            return false;
         }
     }
 
