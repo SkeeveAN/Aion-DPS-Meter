@@ -468,6 +468,22 @@ test("queue: the workers of the portrait queue also take the player matches, a p
   assert.equal(matches.size, 0);
 });
 
+test("queue: the bulk matches and the background profiles take turns, so neither list keeps the other from ever being served", async () => {
+  const order: string[] = [];
+  const q = new PortraitQueue(async () => { order.push("p"); }, { minGapMs: 0, maxLength: 20, now: () => 0, sleep: async () => {}, concurrency: 1 });
+  const { MatchQueue } = await import("./ncMatch.js");
+  const matches = new MatchQueue(async () => { order.push("m"); });
+  q.attachMatches(matches);
+  for (let i = 1; i <= 3; i++) {
+    q.enqueue({ playerId: i, name: "n", faction: null, ownServerId: null }, { priority: 0 });
+  }
+  matches.enqueue([20, 21, 22, 23, 24], "bulk");
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(order.length, 8);
+  assert.ok(!/ppp|mmm/.test(order.slice(0, 6).join("")), `turns: ${order.join("")}`);
+  assert.equal(order.slice(0, 6).filter((o) => o === "p").length, 3, `turns: ${order.join("")}`);
+});
+
 test("queue: the workers also take the crowd lookups of a world boss upload (all of them in parallel), a viewed profile first", async () => {
   const order: string[] = [];
   const q = new PortraitQueue(async (k) => { order.push(`p${k.playerId}`); }, { minGapMs: 0, maxLength: 20, now: () => 0, sleep: async () => {}, concurrency: 3 });

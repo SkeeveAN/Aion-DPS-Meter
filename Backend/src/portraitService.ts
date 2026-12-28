@@ -490,6 +490,8 @@ export class PortraitQueue {
   /** Normal jobs (a profile somebody looks at, a player an upload named) served in a row while background jobs wait, before one background job gets its turn. */
   static readonly NORMAL_PER_BACKGROUND = 3;
   private normalStreak = 0;
+  /** Whether the last job of the two background lists was a bulk match: then a background profile has its turn, if one waits. */
+  private matchHadTurn = false;
 
   private hasViewJob(): boolean {
     for (const job of this.waiting.values()) {
@@ -570,11 +572,13 @@ export class PortraitQueue {
             continue;
           }
         }
-        // A player match goes before the sweep's backlog (it settles who the player is, his runs wait for it), but not before a profile somebody looks at.
+        // A player match of an upload goes first (it settles who the player is, his runs wait for it). A bulk one waits for the normal jobs and takes turns with the
+        // sweep's profiles: it always went before them, and as that list fills itself up again, 66,000 profiles ran out in six days (28.12.2026).
         const match = this.matches?.next();
-        if (match && (match.background ? !this.hasNormalJob() : true) && (!this.opts.allow || this.opts.allow(match.background ? PRIORITY.background : PRIORITY.upload))) {
+        if (match && (match.background ? !this.hasNormalJob() && !(this.matchHadTurn && this.waiting.size > 0) : true) && (!this.opts.allow || this.opts.allow(match.background ? PRIORITY.background : PRIORITY.upload))) {
           const id = this.matches?.take();
           if (id !== undefined) {
+            this.matchHadTurn ||= match.background;
             this.activeMatches++;
             try {
               await jobContext.run({ background: match.background }, () => this.matches?.run(id));
@@ -593,6 +597,9 @@ export class PortraitQueue {
         }
         const [id, job] = chosen;
         this.normalStreak = job.priority === PRIORITY.background ? 0 : this.normalStreak + 1;
+        if (job.priority === PRIORITY.background) {
+          this.matchHadTurn = false;
+        }
         this.waiting.delete(id);
         this.current.add(id);
         try {
