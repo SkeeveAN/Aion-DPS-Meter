@@ -1700,5 +1700,25 @@
   "Damage list: an extra row \"Player #...\" could appear, for example after a teleport in an instance; it was a Cleric's Divine Aura, which the program no longer recognised since the game patch of 16 December. What a player puts on the ground now always counts for that player, also with two Sorcerers in the group (Fire Wall, Bittercold Wind)": {
     "en": "Damage list: no extra \"Player #...\" row any more, auras and walls count for their owner",
     "de": "Schadensliste: keine Zusatzzeile \"Player #...\" mehr, Auren zählen für ihren Besitzer"
+  },
+  "Boss fights on the website: a player could be listed twice in one fight, once from the own program and once as a teammate had seen that player, and the damage added up to more than the boss had; now every player has one row, and the own report counts": {
+    "en": "Boss fights: no player is listed twice in one fight any more",
+    "de": "Bosskämpfe: Kein Spieler steht mehr doppelt in einem Kampf"
+  },
+  "Players: a fight that reaches the server late no longer replaces newer equipment, combat power, item level or legion with older ones": {
+    "en": "Late fights no longer replace newer player data with older ones",
+    "de": "Verspätete Kämpfe ersetzen keine neueren Spielerdaten mehr"
+  },
+  "Uploads: the server sees much faster whether it already has a fight (that took half a second each time), and it keeps the raw data packed from the first moment on, so the database stays small": {
+    "en": "Uploads are taken in faster and stored packed",
+    "de": "Uploads werden schneller angenommen und gepackt gespeichert"
+  },
+  "Boss fights on the website: the class of everybody who uses the program now comes from the own character, so a Cleric is no longer listed as a Ranger once in a while": {
+    "en": "Boss fights show the right class of everybody who uses the program",
+    "de": "Bosskämpfe zeigen bei allen mit dem Programm die richtige Klasse"
+  },
+  "Boss fights are no longer lost when you leave the instance right after the kill: whoever was out within five seconds had the fight never uploaded. Emptying the list, looking at an earlier session or closing the program right after the kill does no harm either": {
+    "en": "Boss fights are uploaded even if you leave right after the kill",
+    "de": "Bosskämpfe werden auch hochgeladen, wenn du direkt nach dem Kill gehst"
   }
 }

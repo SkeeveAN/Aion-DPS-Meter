@@ -340,5 +340,10 @@
   "5ceca363": "Hidden Cube: after you sorted the inventory the program thought you had no keys, so sound and map stayed away; now every item is counted exactly, also when you move it into a storage, and at every login. Coins, crafting stock and Kinah log are right as well",
   "ae5ada4d": "Legion Akatsuki (Kaisinel): the network logs are now kept in a file of their own on the server that is not part of the backups; they are still deleted after 14 days",
   "f8fc1a73": "Damage list: an extra row \"Player #...\" could appear, for example after a teleport in an instance; it was a Cleric's Divine Aura, which the program no longer recognised since the game patch of 16 December. What a player puts on the ground now always counts for that player, also with two Sorcerers in the group (Fire Wall, Bittercold Wind)",
-  "589e2804": null
+  "589e2804": null,
+  "fea53483": "Boss fights on the website: a player could be listed twice in one fight, once from the own program and once as a teammate had seen that player, and the damage added up to more than the boss had; now every player has one row, and the own report counts",
+  "618bacbc": "Players: a fight that reaches the server late no longer replaces newer equipment, combat power, item level or legion with older ones",
+  "dbc9530f": "Uploads: the server sees much faster whether it already has a fight (that took half a second each time), and it keeps the raw data packed from the first moment on, so the database stays small",
+  "11289c27": "Boss fights on the website: the class of everybody who uses the program now comes from the own character, so a Cleric is no longer listed as a Ranger once in a while",
+  "7dd8c292": "Boss fights are no longer lost when you leave the instance right after the kill: whoever was out within five seconds had the fight never uploaded. Emptying the list, looking at an earlier session or closing the program right after the kill does no harm either"
 }
