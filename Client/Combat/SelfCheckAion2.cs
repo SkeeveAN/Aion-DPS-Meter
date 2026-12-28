@@ -35,6 +35,7 @@ public static class SelfCheckAion2
         ok &= RunAion2NoDamageFrameScenario();
         ok &= RunAion2SummonOwnerScenario();
         ok &= RunAion2NamedSummonScenario();
+        ok &= RunAion2WhoseObjectScenario();
         ok &= RunAion2RosterReplacesPartyScenario();
         ok &= RunAion2GuildScenario();
         ok &= RunAion2PartyByClassScenario();
@@ -274,8 +275,8 @@ public static class SelfCheckAion2
     /// Spiritmasters in the party: a Water Spirit of Destinyy (id 10894) and a Fire Spirit of the
     /// local player (id 3279). Their hits must land on their summoners - the in-game combat analyzer
     /// lists them under the player, and with this the local player's 320 hits / 48 % crit / per-skill
-    /// totals on Auldor match it exactly. A monster names itself as owner, which also clears a
-    /// summon whose id the server hands out again.
+    /// totals on Auldor match it exactly. A monster is nobody's summon, which also clears a summon
+    /// whose id the server hands out again.
     /// </summary>
     private static bool RunAion2SummonOwnerScenario()
     {
@@ -285,8 +286,8 @@ public static class SelfCheckAion2
         const string waterSpiritHit = "0438EC91010600A5AE01BB86010002020000024FA09800010000009E5A690100";
         const string waterSpiritSpawnHeal = "0438A5AE010400A5AE01343F030101025CB04465010000009E5AB0DB060100";
         const string fireSpiritCrit = "0438EC91012600B7DD01AE8601000503000002D99A980001000000C0528B0501410100";
-        // The same spawn frame with the owner field naming the entity itself: an ordinary monster.
-        string reusedAsMonster = waterSpiritSpawn.Replace("8075D52ABB0300008E55", "8075D52ABB030000A5AE01", StringComparison.Ordinal);
+        // The same id handed out again, to a monster (NPC 2356702, a Whispering Water Elemental): somebody else's effect on it makes it nobody's summon.
+        string reusedAsMonster = waterSpiritSpawn.Replace("C18E2C00", "DEF52300", StringComparison.Ordinal);
 
         static byte[] Wire(params string[] hexes)
         {
@@ -319,16 +320,24 @@ public static class SelfCheckAion2
         bool spawnHealDropped = batch.Damage.Count == 2 && !batch.Damage.Any(d => d.IsHeal);
         bool fireToLocal = batch.Damage.Count == 2 && batch.Damage[1].SourceObjectId == 3279 && batch.Damage[1].Amount == 651 && batch.Damage[1].IsCritical;
 
-        source.Ingest(Segment(7000 + (uint)first.Length, Wire(reusedAsMonster, waterSpiritHit)));
+        byte[] second = Wire(reusedAsMonster, waterSpiritHit);
+        source.Ingest(Segment(7000 + (uint)first.Length, second));
         CombatBatch after = source.Poll(false);
         bool reuseCleared = dir.SummonOwnerOf(22309) is null && after.Damage.Count == 1 && after.Damage[0].SourceObjectId == 22309;
+
+        // And once more to a spirit: the blow the monster struck under that id stays the monster's (Deus Research Base, 2026-12-18: half an hour later it became a stranger's).
+        dir.DrainResolvedOwners();
+        source.Ingest(Segment(7000 + (uint)first.Length + (uint)second.Length, Wire(waterSpiritSpawn)));
+        source.Poll(false);
+        bool monsterKeepsItsBlow = dir.SummonOwnerOf(22309) == 10894 && dir.DrainResolvedOwners().Count == 0;
 
         Console.WriteLine($"  -> spawn frames name the summoners (Destinyy 10894, local 3279): {owners}");
         Console.WriteLine($"  -> the Water Spirit's 105 is credited to Destinyy: {waterToDestinyy}");
         Console.WriteLine($"  -> the spirit's own spawn heal is no heal of its summoner's: {spawnHealDropped}");
         Console.WriteLine($"  -> the Fire Spirit's 651 crit is credited to the local player: {fireToLocal}");
         Console.WriteLine($"  -> the id respawning as a monster is no longer anybody's summon: {reuseCleared}");
-        return owners && waterToDestinyy && spawnHealDropped && fireToLocal && reuseCleared;
+        Console.WriteLine($"  -> the monster keeps its blow when a spirit gets its id: {monsterKeepsItsBlow}");
+        return owners && waterToDestinyy && spawnHealDropped && fireToLocal && reuseCleared && monsterKeepsItsBlow;
     }
 
     /// <summary>
@@ -572,13 +581,13 @@ public static class SelfCheckAion2
     }
 
     /// <summary>
-    /// A Cleric's Divine Aura (Canyon Urugugu capture, 2026-10-02): its spawn frame names itself as
-    /// owner but carries the Cleric's name, "Psefon", right after the type bytes. Its hits must be
-    /// Psefon's once Psefon's id is known - they used to make an extra "Player #id" row.
+    /// A Cleric's Divine Aura (Canyon Urugugu capture, 2026-10-02, the layout before the patch of 16
+    /// December): its first effect names itself, the Cleric's id (4350) stands behind the effects. Its
+    /// hits must be Psefon's - they used to make an extra "Player #id" row.
     /// </summary>
     private static bool RunAion2NamedSummonScenario()
     {
-        Console.WriteLine("[selftest] Aion 2 summon announced by its owner's name (real Divine Aura frames):");
+        Console.WriteLine("[selftest] Aion 2 a Divine Aura's owner in the layout before December (real frames):");
         const string auraSpawn = "4136C3CD011F000106507365666F6EC0902C00400200B8D3450090624500005F44D235EC41FF1401C620C620620800006208000000000000000000000000000010D0010064000000F04902000100000000000000A08601000000000090D00300010101110181969800FFFFFFFFFFFFFFFF8075D52ABB030000C3CD01010200B8D3450090624500005F44070206FE10000002CD00A0000000D000360100001E00000000";
         const string auraHit = "0438EC91010600C3CD0150B00501020200000193D3386601000000BC50C2070100";
         var wire = new List<byte>();
@@ -604,6 +613,57 @@ public static class SelfCheckAion2
         bool credited = hits.Count == 1 && hits[0].SourceObjectId == 4350 && hits[0].Amount == 962 && dir.SummonOwnerOf(26307) == 4350;
         Console.WriteLine($"  -> the Divine Aura's 962 is Psefon's: {credited}");
         return credited;
+    }
+
+    /// <summary>
+    /// Whose is an object that appears (real frames, the names of others replaced)? Shattered Arkanis on 28 December 2026: a Cleric's Divine Aura (190566) only ever hits an add after the
+    /// teleport; its hits are the Cleric's (1610), not those of an extra "Player #190566". The add (196820) starts with an effect an Elite Guardian (73523) put on it: that makes it nobody's
+    /// summon. An object of Ruthilis (38594) names the player it is aimed at: its blow is not that player's. The Abyss on 16 December: a Bittercold Wind (19765) names the Chanter it is put
+    /// at (2282) and hits him; it is the Sorcerer's (4151), whose id stands behind its effects.
+    /// </summary>
+    private static bool RunAion2WhoseObjectScenario()
+    {
+        Console.WriteLine("[selftest] Aion 2 whose is an object that appears (real frames since the patch of 16 December):");
+        var wire = new List<byte>();
+        foreach (string hex in new[]
+        {
+            "4136E6D00B5F000000010A4865616C65726E616D65CA902C00400200C041C400D2D7C6003ACF47B1C374430EAE01CE9A01CE9A016416000064160000000000000000000000000000A0CB020064000000F04902000100000000000000A08601000000000098110A00010101110181969800FFFFFFFFFFFFFFFF8075D52ABB030000E6D00B010200C041C400D2D7C6003ACF470702064A060000A10000000000180508416B617473756B6901000200000000000000000000000000000002CD003E080000D000EF0100002D00000000",
+            "4136D4810C0C20000000DEF5230040024B709DC36F3BDBC6003ACF47F11A1543FE5D01FB8B13A6901564000000640000000000000000000000000000000000000000000000BC02000001000000000000000000000000000000000000000106061339527C2301FFFFFFFFFFFFFFFF8075D52ABB030000B3BE040108261D00407B6554C4287AD6C6003ACF471101B1EE2101FFFFFFFFFFFFFFFF8075D52ABB030000D4810C01F4669DC34041DBC6003ACF471312537C230118790000000000006C71F2BDA2010000D4810C0109261D004B709DC36F3BDBC6003ACF47110265812301FFFFFFFFFFFFFFFF8075D52ABB030000D4810C01F4669DC34041DBC6003ACF471103517C2301FFFFFFFFFFFFFFFF8075D52ABB030000D4810C01F4669DC34041DBC6003ACF471340C82EB709B80B0000000000009007F2BDA2010000AE1710C6B8F800E54233C4265FD2C6733BCF4701004400000071B21F9200",
+            "0438D4810C2600E6D00B86B105010B0300000293D33866010000009D64FD3002F204F2040100",
+            "4136C2AD021400000001044161687A22902C0000026F544546E46ACBC680F1CD47624C6043809F01F0F68B05F0F68B05640000006400000000000000000000000000000000000000504600005046000001000000000000000000000000000000000000000602110181969800FFFFFFFFFFFFFFFF8075D52ABB030000C2AD0201006F544546E46ACBC680F1CD47110384969800FFFFFFFFFFFFFFFF8075D52ABB030000C2AD02016F544546E46ACBC680F1CD47066EF70000004400000000",
+            "0438D0BF0B0600C2AD021F83180001020000022738930901000000904EEF180100",
+            "4136B59A015F0000000106546172676574CF902C004002DB1642C724CE03C6A3A5F846C47BAB42F93C01F2B901F2B9010D1500000D150000000000000000000000000000BC09030064000000F04902000100000000000000A086010000000000F00D0C00010101110181969800FFFFFFFFFFFFFFFF8075D52ABB030000B59A010102DB1642C724CE03C6A3A5F84607020637100000BD0000000000180508536F6D65626F647901000200000000000000000000000000000002CD005B020000D000CB0100002D00000000",
+            "0438EA111400B59A010F28E9000203F0A5135B01000000F67F9606010100",
+        })
+        {
+            byte[] body = Convert.FromHexString(hex);
+            int length = body.Length + 4;
+            while (length >= 0x80)
+            {
+                wire.Add((byte)(length & 0x7f | 0x80));
+                length >>= 7;
+            }
+
+            wire.Add((byte)length);
+            wire.AddRange(body);
+        }
+
+        using var source = new Aion2PacketCombatSource(Aion2Protocol.Load());
+        var dir = (Aion2EntityDirectory)source.Entities;
+        dir.Register(1610, "Healername");
+        dir.Register(15139, "Aahz");
+        dir.Register(2282, "Target");
+        dir.NoteClass(2282, "Chanter");
+        source.Ingest(Segment(9900, wire.ToArray()));
+        var hits = source.Poll(false).Damage;
+        bool aura = dir.SummonOwnerOf(190566) == 1610 && dir.NpcIdOf(190566) == 2920650 && hits.Any(h => h.SourceObjectId == 1610 && h.TargetObjectId == 196820 && h.Amount == 6269)
+            && !hits.Any(h => h.SourceObjectId == 190566);
+        bool add = dir.SummonOwnerOf(196820) is null && dir.IsKnownMonster(196820);
+        bool mechanic = dir.NpcIdOf(38594) == 2920482 && dir.SummonOwnerOf(38594) is null && dir.IsKnownMonster(38594)
+            && hits.Any(h => h.SourceObjectId == 38594 && h.Amount == 3183) && !hits.Any(h => h.SourceObjectId == 15139);
+        bool wind = dir.SummonOwnerOf(19765) == 4151 && hits.Any(h => h.SourceObjectId == 4151 && h.TargetObjectId == 2282 && h.Amount == 790);
+        Console.WriteLine($"  -> the Divine Aura's hits are its Cleric's: {aura}; an add with another monster's effect is nobody's summon: {add}; an object that names its target is not the target's: {mechanic}; a wind that names its victim is its Sorcerer's: {wind}");
+        return aura && add && mechanic && wind;
     }
 
     /// <summary>
@@ -2413,10 +2473,8 @@ public static class SelfCheckAion2
             before.NoteServerOfName("Aahz", 1304);
             before.NotePartyPower("Aahz", 272_501, DateTime.Now);
             before.SetSummonOwner(164286, 5875);
-            before.SetSummonOwnerName(164287, "Aahz");
             before.Register(16367, "Kaelith"); // a map change gave him another number on the way
             before.Register(7180, "Kaelith");
-            before.SetSummonOwnerName(164288, "Kaelith");
             before.NoteSpawned(30411);
             before.RegisterNpc(30411, 2300709);
             var events = new List<DamageEvent> { new(DateTime.Now, 5875, 30410, 1234, IsHeal: false, Skill: "Rending Blow") };
@@ -2430,8 +2488,8 @@ public static class SelfCheckAion2
             bool named = after.NameFor(5875) == "Aahz" && after.ClassOf(5875) == "Gladiator" && after.GuildOf(5875) == "Akatsuki";
             bool boss = after.NameFor(30410) == "Enhanced Harcon" && after.BossNpcIdOf(30410) == 2300104;
             bool rest = after.ServerIdOf(5875) == 1304 && after.CombatPowerOfName("Aahz") == 272_501;
-            bool summons = after.SummonOwnerOf(164286) == 5875 && after.SummonOwnerOf(164287) == 5875;
-            bool current = after.NameFor(7180) == "Kaelith" && after.SummonOwnerOf(164288) == 7180;
+            bool summons = after.SummonOwnerOf(164286) == 5875;
+            bool current = after.NameFor(7180) == "Kaelith" && after.GetOrAssignId("Kaelith") == 7180;
             bool monster = after.IsKnownMonster(30411) && after.MonsterNameFor(30411) is { Length: > 0 };
 
             // What the live stream already knows wins over the snapshot.

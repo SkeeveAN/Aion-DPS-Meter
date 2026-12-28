@@ -153,7 +153,6 @@ public sealed record Aion2DirectorySnapshot(
     Dictionary<string, int>? Servers = null,
     Dictionary<string, int>? PartyPowers = null,
     Dictionary<int, int>? SummonOwners = null,
-    Dictionary<int, string>? SummonOwnerNames = null,
     Dictionary<int, int>? Npcs = null,
     Dictionary<string, int>? Ids = null);
 
@@ -2504,7 +2503,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     {
         lock (_gate)
         {
-            return _spawned.Contains(entityId) && !_summonOwners.ContainsKey(entityId) && !_summonOwnerNames.ContainsKey(entityId);
+            return _spawned.Contains(entityId) && !_summonOwners.ContainsKey(entityId);
         }
     }
 
@@ -2529,13 +2528,15 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
     /// <summary>Records who summoned an entity, or (null) that it is nobody's summon - entity ids
     /// are reused, so a later spawn under the same id clears an earlier owner.</summary>
-    public void SetSummonOwner(int entityId, int? ownerId)
+    /// <param name="handOver">True when what was recorded under this id so far is the summon's and goes to the owner (see <see cref="DrainResolvedOwners"/>); false when the id was
+    /// something else before, a monster whose blows are its own.</param>
+    public void SetSummonOwner(int entityId, int? ownerId, bool handOver = true)
     {
         lock (_gate)
         {
             if (ownerId is int owner)
             {
-                if ((!_summonOwners.TryGetValue(entityId, out int known) || known != owner) && _resolvedOwners.Count < 4096)
+                if (handOver && (!_summonOwners.TryGetValue(entityId, out int known) || known != owner) && _resolvedOwners.Count < 4096)
                 {
                     _resolvedOwners.Add((entityId, owner));
                 }
@@ -2550,40 +2551,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     }
 
     /// <summary>The player who summoned this entity, or null when it is not a known summon.</summary>
-    // Summoned entity id -> its owner's name, for summons announced by name (see
-    // Aion2FrameDecoder.DecodeNpcSpawn); resolved through the name -> id map when asked.
-    private readonly Dictionary<int, string> _summonOwnerNames = new();
-
-    /// <summary>Records the name a spawned entity carries - a summon's owner (a Cleric's Divine
-    /// Aura carries "Psefon"); null clears it, the id being reused by something unnamed.</summary>
-    public void SetSummonOwnerName(int entityId, string? ownerName)
-    {
-        lock (_gate)
-        {
-            if (ownerName is null)
-            {
-                _summonOwnerNames.Remove(entityId);
-            }
-            else
-            {
-                _summonOwnerNames[entityId] = ownerName;
-            }
-        }
-    }
-
     public int? SummonOwnerOf(int entityId)
     {
         lock (_gate)
         {
-            if (_summonOwners.TryGetValue(entityId, out int owner))
-            {
-                return owner;
-            }
-
-            // Owner known by name: the player of that name, when it is a player and not the entity itself.
-            return _summonOwnerNames.TryGetValue(entityId, out string? name) && _ids.TryGetValue(name, out int byName) && byName != entityId
-                ? byName
-                : null;
+            return _summonOwners.TryGetValue(entityId, out int owner) ? owner : null;
         }
     }
 
@@ -3083,7 +3055,6 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 new Dictionary<string, int>(_serverOfName),
                 _partyPower.ToDictionary(kv => kv.Key, kv => kv.Value.Value),
                 new Dictionary<int, int>(_summonOwners),
-                new Dictionary<int, string>(_summonOwnerNames),
                 new Dictionary<int, int>(_npcIds),
                 _ids.Where(kv => kv.Key != own).ToDictionary());
         }
@@ -3141,11 +3112,6 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             foreach ((int summon, int owner) in snapshot.SummonOwners ?? new())
             {
                 _summonOwners.TryAdd(summon, owner);
-            }
-
-            foreach ((int summon, string ownerName) in snapshot.SummonOwnerNames ?? new())
-            {
-                _summonOwnerNames.TryAdd(summon, ownerName);
             }
 
             foreach ((int entityId, int npcId) in snapshot.Npcs ?? new())
@@ -3877,17 +3843,6 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
             _names[id] = name;
             _ids[name] = id;
-
-            // A summon announced by its owner's name (a Cleric's Divine Aura) before that name was known to belong to an id: its first hits
-            // stayed on the summon's own id ("Player #id"); now the owner is found, so they are handed over (see DrainResolvedOwners).
-            foreach ((int summon, string ownerName) in _summonOwnerNames)
-            {
-                if (ownerName == name && summon != id && !_summonOwners.ContainsKey(summon) && _resolvedOwners.Count < 4096)
-                {
-                    _summonOwners[summon] = id;
-                    _resolvedOwners.Add((summon, id));
-                }
-            }
         }
     }
 }

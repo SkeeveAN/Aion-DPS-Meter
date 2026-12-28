@@ -47,6 +47,8 @@ without one, strings (UTF-16, XOR `25 00 a8 00 7e 00 91 00` per string) can be s
 `build_npcs.py <decoded NpcData.json> <l10n dir> <npc_names.json>` brings `{npcId: {en, de, fr, es, ru, pt, ja, ko}}` up to date from the
 decoded `NpcData` table (12,712 monsters on 2026-12-23); it merges, an NPC the game no longer has keeps its name. The meter ships English, German, French, Spanish and
 Russian as `Client/assets/aion2/npcs/npc_names.json` and names a monster from the NPC id of its spawn frame.
+It also writes `player_summon_npcs.json` next to it (188 on 2026-12-28): the NPC ids whose `RelationshipEntity` is `PC_Summon`. Only these belong to a player; their owner's id stands in the spawn
+frame behind the list of their effects (`Aion2FrameDecoder.ReadSummonOwner`).
 
 ## Pets (2026-10-08)
 `build_pets.py <VehicleList.bin> <NpcData.bin> <npc_names.json> <l10n dir> <out.json> [extra_pets.json] [Item.bin]` writes

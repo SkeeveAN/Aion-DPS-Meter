@@ -16,9 +16,8 @@ public static class Aion2Npcs
     private static Dictionary<int, Dictionary<string, string>>? _table;
     private static HashSet<int>? _playerSummons;
 
-    /// <summary>True for a monster the NPC table knows that is not one of the player summons (pet, trap, aura, spirit):
-    /// a spawn of it that names a player names its target (a Blazing Totem naming the player it burns), not an owner.
-    /// False for the player summons, and for ids neither list knows.</summary>
+    /// <summary>True for a monster the NPC table knows that is not one of the player summons (pet, trap, aura, spirit): it belongs to nobody, whoever put an effect on it.
+    /// False for the player summons, and for ids neither list knows (a spirit newer than the lists, or a monster without a name).</summary>
     public static bool IsMonsterNotPlayerSummon(int npcId)
     {
         var table = _table ??= Load();
@@ -41,7 +40,7 @@ public static class Aion2Npcs
         }
         catch (Exception ex) when (ex is IOException or JsonException or KeyNotFoundException or InvalidOperationException)
         {
-            // No list: every named spawn stays an owner claim, as before.
+            // No list: a summon's owner is found by what it casts (see Aion2FrameDecoder.GuessSummonOwner).
         }
 
         return new HashSet<int>();

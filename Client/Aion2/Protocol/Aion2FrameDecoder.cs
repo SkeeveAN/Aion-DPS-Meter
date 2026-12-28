@@ -1602,39 +1602,26 @@ public sealed class Aion2FrameDecoder
         _power.Remove(unchecked((int)entityId));
         _effectTargets.Remove(unchecked((int)entityId)); // the id is reused: earlier votes belong to something else
 
-        // Two type bytes, then a flag: 1 = the entity carries a name (a summon's owner, e.g. a
-        // Cleric's Divine Aura announced as "Psefon"), length-prefixed, before the NPC id.
-        string? ownerName = null;
-        if (frame[p + 2] == 1 && TryReadName(frame, p + 3, out string named, minLength: 2))
+        // Two type bytes, then a flag: 1 = the entity carries the name of the player it was put at, length-prefixed, before the NPC id. The patch of 16 December 2026 (client 2.0.16)
+        // put two zero bytes in front of the flag. A name shows which layout it is; without one the NPC table decides, and an id neither reading knows is read the new way.
+        var head = ReadSpawnHead(frame, p + 4);
+        var before = ReadSpawnHead(frame, p + 2);
+        if (!head.Named && (before.Named || head.NpcId == 0 || !Aion2Npcs.Knows(head.NpcId) && Aion2Npcs.Knows(before.NpcId)))
         {
-            ownerName = named;
-            p += 1 + frame[p + 3]; // the length prefix counts bytes (ë is two), not characters
-            if (frame.Length < p + 7)
-            {
-                return;
-            }
+            head = before;
         }
 
-        // The patch of 16 December 2026 (client 2.0.16) put two more bytes in front of the NPC id (before: type, type, flag; now five
-        // bytes). The NPC table decides when both readings are possible; an id neither reading knows is read the new way.
-        int npcOld = frame.Length >= p + 3 + 4 ? unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 3)..])) : 0;
-        int npcNew = frame.Length >= p + 5 + 4 ? unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[(p + 5)..])) : 0;
-        p += npcNew != 0 && (Aion2Npcs.Knows(npcNew) || !Aion2Npcs.Knows(npcOld)) ? 5 : 3;
+        p = head.NpcAt;
         if (frame.Length < p + 7)
         {
             return;
         }
 
-        int npcId = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[p..]));
+        int npcId = head.NpcId;
+        bool announcedBefore = _entities.IsSpawned(unchecked((int)entityId));
         _entities.NoteSpawned(unchecked((int)entityId));
         _entities.RegisterNpc(unchecked((int)entityId), npcId);
         _entities.HitPoints.NoteSpawn(unchecked((int)entityId), ReadSpawnHitPoints(frame, p + 4));
-        if (ownerName is not null && Aion2Npcs.IsMonsterNotPlayerSummon(npcId))
-        {
-            ownerName = null; // a monster naming the player it targets (Blazing Totem), not that player's summon
-        }
-
-        _entities.SetSummonOwnerName(unchecked((int)entityId), ownerName);
         if (frame.Length >= p + 14)
         {
             // where the monster stands: the pet map recognises the map from the pet monsters around the player
@@ -1648,23 +1635,75 @@ public sealed class Aion2FrameDecoder
             }
         }
 
-        // Further on: eight FF bytes, eight more bytes, then the owner's id (varint). An ordinary
-        // monster names itself there; a summoned spirit names the player who summoned it (verified on
-        // three Krao Cave / Urugugu captures, 2026-10-02: all 161 spirits resolved to the
-        // Spiritmaster casting their "Summon:" skills, three Spiritmasters in one party kept apart).
-        // A Cleric's Divine Aura names itself here, and its owner by name instead (above).
+        // Whose is it? A player's summon (a spirit, a Cleric's Divine Aura, a trap, a wind) gives its owner's id behind the list of its effects: in seven recordings of 2026-12-16 to 28
+        // all 1,644 did, and it was the caster every time that could be checked. The name in the head is not the owner: a Divine Aura says its Cleric, but a wind in the Abyss the
+        // player it hits, and the objects of many bosses the one they are aimed at. A monster is nobody's summon, though its first lasting effect (eight FF bytes, its start, then who
+        // put it there) can be another monster's: an Elite Guardian strengthening the adds around it, the egg a larva hatched from. An NPC neither list knows is read by that effect
+        // (a new spirit's is its Spiritmaster's). A spawn is a new entity: without an owner of its own the one from the id's previous life goes (a world boss add once showed as a player).
         int marker = frame[(p + 4)..].IndexOf(OwnerMarker);
-        int q = marker < 0 ? -1 : p + 4 + marker + OwnerMarker.Length + 8;
-        // Some monsters' spawns carry no owner block at all: a spawn is a new entity all the same, so an owner
-        // from the id's previous life goes (a world boss add once took a stale owner and showed as a player).
-        int? summoner = q > 0 && q < frame.Length && TryReadVarint(frame, ref q, out long owner) && owner > 0 && owner != entityId
-            ? unchecked((int)owner)
-            : null;
-        _entities.SetSummonOwner(unchecked((int)entityId), summoner);
+        int lasting = p + 4 + marker;
+        int q = marker < 0 ? -1 : lasting + OwnerMarker.Length + 8;
+        int? firstCaster = q > 0 && q < frame.Length && TryReadVarint(frame, ref q, out long caster) && caster > 0 && caster != entityId ? unchecked((int)caster) : null;
+        int? summoner = Aion2Npcs.IsMonsterNotPlayerSummon(npcId) ? null
+            : (marker >= 0 && Aion2Npcs.IsPlayerSummon(npcId) ? ReadSummonOwner(frame, lasting) : null) ?? firstCaster;
+        _entities.SetSummonOwner(unchecked((int)entityId), summoner, handOver: !announcedBefore);
         if (q > 0 && q <= frame.Length && ReadSpawnLevel(frame[q..]) is int level)
         {
             _entities.NoteNpcLevel(unchecked((int)entityId), level);
         }
+    }
+
+    /// <summary>Whether a spawn carries a name (its flag byte, at <paramref name="flagAt"/>, is 1), the NPC id behind it (0 when the frame ends before) and where that id stands.</summary>
+    private static (bool Named, int NpcId, int NpcAt) ReadSpawnHead(ReadOnlySpan<byte> frame, int flagAt)
+    {
+        int at = flagAt + 1;
+        bool named = frame[flagAt] == 1 && TryReadName(frame, at, out _, minLength: 2);
+        if (named)
+        {
+            at += 1 + frame[at]; // the length prefix counts bytes (ë is two), not characters
+        }
+
+        return (named, frame.Length >= at + 4 ? unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[at..])) : 0, at);
+    }
+
+    /// <summary>
+    /// The owner's id in the spawn of a player's summon. In front of it stand its effects: how many, then each as kind, number, effect id (4 bytes), time left (8, all FF: lasting), start (8),
+    /// who put it there, level, the skill (4, only with bit 2 of the kind) and the place (12); the first has one byte more before its place. Behind the last come 07 02 and one byte, or 09
+    /// and one byte, and then the id in four bytes. Null when the frame does not fit. <paramref name="lasting"/>: where the FF bytes of the first effect begin.
+    /// </summary>
+    private static int? ReadSummonOwner(ReadOnlySpan<byte> frame, int lasting)
+    {
+        int at = lasting - 6;
+        int count = frame[at - 1];
+        for (int i = 0; i < count; i++)
+        {
+            if (at >= frame.Length)
+            {
+                return null;
+            }
+
+            int skill = (frame[at++] & 2) != 0 ? 4 : 0;
+            if (!TryReadVarint(frame, ref at, out _))
+            {
+                return null;
+            }
+
+            at += 4 + 8 + 8;
+            if (!TryReadVarint(frame, ref at, out _) || !TryReadVarint(frame, ref at, out _))
+            {
+                return null;
+            }
+
+            at += skill + (i == 0 ? 1 : 0) + 12;
+        }
+
+        if (count == 0 || at >= frame.Length || frame[at] is not (7 or 9))
+        {
+            return null;
+        }
+
+        at += frame[at] == 7 ? 3 : 2;
+        return frame.Length >= at + 4 && BinaryPrimitives.ReadUInt32LittleEndian(frame[at..]) is > 0 and < 10_000_000 and var owner ? (int)owner : null;
     }
 
     /// <summary>
