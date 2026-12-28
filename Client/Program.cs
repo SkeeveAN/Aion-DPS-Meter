@@ -401,7 +401,7 @@ internal static class Program
         {
             if (args.Length < 2)
             {
-                Console.WriteLine("Usage: AionDPS render-details <out.png> [skills|rotation|buffs]");
+                Console.WriteLine("Usage: AionDPS render-details <out.png> [skills|rotation|buffs|taken]");
                 Console.WriteLine("  Draws a player's details window with sample hits into a picture; no window is shown.");
                 return;
             }
@@ -1414,6 +1414,15 @@ internal static class Program
         var random = new Random(7);
         var events = new List<Combat.DamageEvent>();
         DateTime start = new(2026, 10, 4, 12, 0, 0, DateTimeKind.Local);
+        if (tab == "taken")
+        {
+            // the damage taken from a boss (attacks of the Warden Santras, one that is just "Attack" in English and a bleeding effect), and the death it led to
+            int[] attacks = { 1601520, 1601510, 1601550, 1000570, 1200011 };
+            var hits = Enumerable.Range(0, 40).Select(i => attacks[random.Next(attacks.Length)]).Select((id, i) =>
+                new Combat.DamageEvent(start.AddSeconds(i), 1, 5, random.Next(900, 9000), false, Aion2.Protocol.Aion2SkillNames.NameOf(id), SkillId: id)).ToList();
+            return new Ui.PlayerDetailsView(name, className, "", hits, _ => Aion2.Protocol.Aion2Npcs.NameOf(2980180, Ui.LocalizationManager.Instance.Language), deaths: new[] { new Combat.Death(start.AddSeconds(39), 5, hits[0], start.AddSeconds(52)) }, taken: true);
+        }
+
         // five real Sorcerer skills (with icons) so the rotation tab shows what a player really sees
         var table = Aion2.Protocol.Aion2SkillNames.Load();
         var sorcerer = table.Where(kv => Aion2.Protocol.Aion2SkillNames.ClassOf(kv.Key) == "Sorcerer" && !Aion2.Protocol.Aion2Artwork.IsPassive(kv.Key) && !Aion2.Protocol.Aion2SkillNames.IsNonDamageEffect(kv.Key)

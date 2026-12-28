@@ -2837,7 +2837,17 @@ public static class SelfCheckAion2
         Aion2SkillNames.Language = before;
         bool ok = data == "Bittercold Wind" && wind == "Vent glacial" && barrier == "Bouclier protecteur en acier" && english == "Bittercold Wind";
         Console.WriteLine($"  -> data stays \"{data}\"; shown fr \"{wind}\", \"{barrier}\"; en \"{english}\": {ok}");
-        return ok;
+
+        // every list of a German program shows the game's German name: a class skill its own (monsters have a "Shield Rush" and a "Flurry" too, named otherwise in German), an effect no skill explains,
+        // and a hit the name of its very skill, also when its English name is just "Attack"
+        Aion2SkillNames.Language = "de";
+        string Hit(int id) => Aion2SkillNames.DisplayOf(new DamageEvent(DateTime.Now, 1, 2, 100, false, Aion2SkillNames.NameOf(id), SkillId: id));
+        string[] lists = { Aion2SkillNames.Display("Shield Rush"), Aion2SkillNames.Display("Flurry"), Aion2SkillNames.Display(Aion2SkillNames.NameOf(1200000)), Aion2SkillNames.Display(Aion2SkillNames.NameOf(1200011)) };
+        string[] hits = { Hit(1000570), Hit(1501380), Hit(1601520), Hit(19010000), Aion2SkillNames.DisplayOf(new DamageEvent(DateTime.Now, 1, 2, 100, false, "Fall damage")) };
+        Aion2SkillNames.Language = before;
+        bool german = lists.SequenceEqual(new[] { "Schildsturm", "Trefferserie", "Betäubung", "Blutung" }) && hits.SequenceEqual(new[] { "Hinterhalt", "Mehrfachschlag", "Illusionsschmetterling", "Trefferserie", "Fall damage" });
+        Console.WriteLine($"  -> German lists: \"{string.Join("\", \"", lists)}\"; hits: \"{string.Join("\", \"", hits)}\": {german}");
+        return ok && german;
     }
 
     private static bool RunClassCatalogScenario()

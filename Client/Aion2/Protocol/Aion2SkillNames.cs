@@ -280,6 +280,9 @@ public static class Aion2SkillNames
         return shown ?? english;
     }
 
+    /// <summary>The skill of a hit for the lists: the client's text for its id (what is "Attack" in English are many attacks with a name of their own); a hit without an id only has its name.</summary>
+    public static string DisplayOf(Combat.DamageEvent hit) => hit.SkillId != 0 ? DisplayOf(hit.SkillId) : Display(hit.Skill);
+
     /// <summary>Boss mechanics whose text starts with what to do ("Run – Acid Rain", "Stack – Ring Wave"): shown without that word, only the mechanic's name.</summary>
     private static readonly HashSet<int> NamedWithInstruction = new() { 1802820, 1802840 };
 
@@ -294,7 +297,8 @@ public static class Aion2SkillNames
         return dash >= 0 && dash + 3 < name.Length ? name[(dash + 3)..] : name;
     }
 
-    // English name -> the lowest skill id under that name that has localized names.
+    // English name -> the skill id with the localized names a list shows for it: the lowest one of a class skill (the lists are the players'; monsters have a "Flurry" too, named otherwise in German),
+    // else the lowest one. The effects no skill explains follow, when the client's text of their id is theirs.
     private static IReadOnlyDictionary<string, int> LocalizedIdsByName()
     {
         if (_localizedIdsByName is { } cached)
@@ -304,9 +308,18 @@ public static class Aion2SkillNames
 
         var localized = LoadLocalized();
         var byName = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach ((int id, string name) in Load().OrderBy(kv => kv.Key))
+        foreach ((int id, string name) in Load().OrderBy(kv => kv.Key is < 11_000_000 or >= 20_000_000).ThenBy(kv => kv.Key))
         {
             if (localized.ContainsKey(id))
+            {
+                byName.TryAdd(name, id);
+            }
+        }
+
+        foreach ((long effect, string name) in LoadEffectNames().OrderBy(kv => kv.Key))
+        {
+            int id = (int)(effect / 10); // an effect is the skill id and a level digit
+            if (localized.TryGetValue(id, out var names) && names.TryGetValue("en", out string? english) && english == name)
             {
                 byName.TryAdd(name, id);
             }

@@ -285,7 +285,7 @@ internal sealed class SessionDataService
         bool IsPlayer(int id) => session.Classes.Count == 0 || session.Classes.ContainsKey(id);
         return ReplayBuilder.Build(SessionLabels.NameOf(session), extras, all, from, to,
             id => (nameOf(id) ?? "", session.Classes.GetValueOrDefault(id) ?? "", IsPlayer(id) && session.Classes.ContainsKey(id)), SkillRadius,
-            id => Aion2.Protocol.Aion2SkillNames.Display(Aion2.Protocol.Aion2SkillNames.NameOf(id)));
+            id => Aion2.Protocol.Aion2SkillNames.DisplayOf(id));
     }
 
     /// <summary>The rotation, effect, stagger and replay data of a session, read from the live capture, for saving it with the file: the players of the session and the bosses.</summary>
@@ -401,7 +401,7 @@ internal sealed class SessionDataService
         }
 
         ReplayData built = ReplayBuilder.Build(title.Trim(), extras, events, from, to,
-            id => (_h.MeterRows.ResolveDisplayName(GridId(id)), _h.MeterRows.ResolveClassName(GridId(id)), _h.MeterRows.IsPlayerName(GridId(id))), SkillRadius, id => Aion2.Protocol.Aion2SkillNames.Display(Aion2.Protocol.Aion2SkillNames.NameOf(id)),
+            id => (_h.MeterRows.ResolveDisplayName(GridId(id)), _h.MeterRows.ResolveClassName(GridId(id)), _h.MeterRows.IsPlayerName(GridId(id))), SkillRadius, id => Aion2.Protocol.Aion2SkillNames.DisplayOf(id),
             IsReplayAdd, id => _h.Copying.ReplayDirectory is { } own && own.LocalPlayerId == id);
         // what the replay window needs to fetch the paths the other clients of _h fight sent
         if (_h._selectedTargetId is int bossEntity && _h.Copying.ReplayDirectory?.BossNpcIdOf(bossEntity) is int bossNpc && _h.ResolveServerIdentity() is (string fingerprint, _))

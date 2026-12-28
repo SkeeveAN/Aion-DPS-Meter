@@ -235,7 +235,7 @@ public partial class PlayerDetailsView : UserControl
         if (taken)
         {
             string monster = loc["Details.Monster"];
-            events = events.Select(e => e with { Skill = $"{nameOf(e.SourceObjectId) ?? monster} : {e.Skill ?? "?"}", SkillId = 0 }).ToList();
+            events = events.Select(e => e with { Skill = $"{nameOf(e.SourceObjectId) ?? monster} : {Aion2.Protocol.Aion2SkillNames.DisplayOf(e)}", SkillId = 0 }).ToList();
         }
 
         InitializeComponent();
@@ -346,7 +346,7 @@ public partial class PlayerDetailsView : UserControl
             CritNoteText.Text = deaths is { Count: > 0 }
                 ? string.Format(loc["Details.DeathsTotal"], deaths.Count, Span(TimeSpan.FromTicks(deaths.Where(d => d.RevivedAt is not null).Sum(d => (d.RevivedAt!.Value - d.At).Ticks))))
                     + "\n" + string.Join("\n", deaths.Select(d => "☠ " + d.At.ToLocalTime().ToString("HH:mm:ss") + "  " + (d.KillingBlow is DamageEvent blow
-                        ? string.Format(loc["Details.KilledBy"], nameOf(blow.SourceObjectId) ?? loc["Details.Monster"], blow.Skill ?? "?", blow.Amount.ToString("N0"))
+                        ? string.Format(loc["Details.KilledBy"], nameOf(blow.SourceObjectId) ?? loc["Details.Monster"], Aion2.Protocol.Aion2SkillNames.DisplayOf(blow), blow.Amount.ToString("N0"))
                         : loc["Details.Died"])
                         + "  ·  " + (d.RevivedAt is DateTime back ? string.Format(loc["Details.DeadFor"], Span(back - d.At)) : loc["Details.NotRevived"])))
                 : loc["Details.NoDeath"];
