@@ -348,5 +348,8 @@
   "7dd8c292": "Boss fights are no longer lost when you leave the instance right after the kill: whoever was out within five seconds had the fight never uploaded. Emptying the list, looking at an earlier session or closing the program right after the kill does no harm either",
   "e2e1ad7d": "Boss fights on the website: the 86 fights since 18 October in which a player stood twice are corrected; damage and DPS of the group are right there now",
   "db822f40": null,
-  "43376727": null
+  "43376727": null,
+  "e908ca23": "Player pages: opening a profile brings its equipment, boards and legion up to date again; since 22 December the old data stayed, however often the page was opened",
+  "c826a1a3": "Boss fights on the website: in 120 older fights the damage of players whose teammate had seen more of the fight is corrected",
+  "4e35d304": null
 }

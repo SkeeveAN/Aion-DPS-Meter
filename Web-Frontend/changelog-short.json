@@ -1724,5 +1724,13 @@
   "Boss fights on the website: the 86 fights since 18 October in which a player stood twice are corrected; damage and DPS of the group are right there now": {
     "en": "86 older fights with a player listed twice are corrected",
     "de": "86 ältere Kämpfe mit doppelten Spielern sind korrigiert"
+  },
+  "Player pages: opening a profile brings its equipment, boards and legion up to date again; since 22 December the old data stayed, however often the page was opened": {
+    "en": "Opening a player page brings its data up to date again",
+    "de": "Spielerseiten aktualisieren sich beim Öffnen wieder"
+  },
+  "Boss fights on the website: in 120 older fights the damage of players whose teammate had seen more of the fight is corrected": {
+    "en": "Damage corrected in 120 older fights",
+    "de": "Schaden in 120 älteren Kämpfen korrigiert"
   }
 }
