@@ -152,35 +152,46 @@ internal sealed class StepsCard
         }
     }
 
-    private static UIElement Row(CharacterStep step, LocalizationManager loc)
+    /// <summary>What a step was, in a line: "Ring +15", "Ring  +15 → +16", "Nezekan  5 → 20".</summary>
+    internal static string TitleOf(CharacterStep step)
     {
-        string title, below;
-        FrameworkElement picture;
         if (step.Kind == StepKind.Board)
         {
-            string board = CharacterPage.BoardTitle(step.Place);
-            title = $"{board}  {step.OldValue} → {step.NewValue}";
-            below = loc["Profile.Daevanion"];
-            var letter = HubLook.Text(board[..1], "Brush.Accent", 17, true);
-            letter.HorizontalAlignment = HorizontalAlignment.Center;
-            letter.VerticalAlignment = VerticalAlignment.Center;
-            var box = new Border { Width = 38, Height = 38, CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(1), Child = letter };
-            box.SetResourceReference(Border.BackgroundProperty, "Brush.Inset");
-            box.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
-            picture = box;
+            return $"{CharacterPage.BoardTitle(step.Place)}  {step.OldValue} → {step.NewValue}";
         }
-        else
+
+        string name = NameOf(step.NewItem, LocalizationManager.Instance);
+        return step.Kind == StepKind.Enchant ? $"{name}  +{step.OldValue} → +{step.NewValue}" : step.NewValue > 0 ? $"{name}  +{step.NewValue}" : name;
+    }
+
+    /// <summary>The piece on the colour of its grade, or the first letter of the board.</summary>
+    internal static FrameworkElement PictureOf(CharacterStep step, double size, double radius)
+    {
+        if (step.Kind != StepKind.Board)
         {
-            string name = NameOf(step.NewItem, loc), slot = SlotName(step.Place, step.NewItem, loc);
-            title = step.Kind == StepKind.Enchant ? $"{name}  +{step.OldValue} → +{step.NewValue}" : step.NewValue > 0 ? $"{name}  +{step.NewValue}" : name;
-            below = KindName(step.Kind, loc) + (slot.Length > 0 ? " · " + slot : "");
+            return HubLook.ItemPicture(step.NewItem, CharacterPage.GradeColors.GetValueOrDefault(Aion2ItemNames.GradeOf(step.NewItem), CharacterPage.GradeColors[1]), size, radius);
+        }
+
+        var letter = HubLook.Text(CharacterPage.BoardTitle(step.Place)[..1], "Brush.Accent", 17, true);
+        letter.HorizontalAlignment = HorizontalAlignment.Center;
+        var box = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(radius), BorderThickness = new Thickness(1), Child = letter };
+        box.SetResourceReference(Border.BackgroundProperty, "Brush.Inset");
+        box.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
+        return box;
+    }
+
+    private static UIElement Row(CharacterStep step, LocalizationManager loc)
+    {
+        FrameworkElement picture = PictureOf(step, 38, 8);
+        string title = TitleOf(step), below = KindName(step.Kind, loc);
+        if (step.Kind != StepKind.Board)
+        {
+            string slot = SlotName(step.Place, step.NewItem, loc);
+            below += (slot.Length > 0 ? " · " + slot : "");
             if (step.Kind == StepKind.Gear)
             {
                 below += " · " + (step.OldItem == 0 ? loc["Hub.Stats.New"] : string.Format(loc["Hub.Stats.Before"], NameOf(step.OldItem, loc) + (step.OldValue > 0 ? $" +{step.OldValue}" : "")));
             }
-
-            Color grade = CharacterPage.GradeColors.GetValueOrDefault(Aion2ItemNames.GradeOf(step.NewItem), CharacterPage.GradeColors[1]);
-            picture = HubLook.ItemPicture(step.NewItem, grade, 38, 8);
         }
 
         var words = new StackPanel { Margin = new Thickness(12, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };

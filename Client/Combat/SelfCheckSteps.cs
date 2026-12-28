@@ -31,6 +31,11 @@ public static class SelfCheckSteps
         Same("the combat power of an equalised place goes, in the middle and at the end", "200000 0 0 201000 0", Power(At(0, ""), At(1, "", power: 363_817), At(2, "", power: 405_617), At(3, "", power: 201_000), At(4, "", power: 405_617)));
         Same("a real jump that stays is kept", "200000 300000 301000", Power(At(0, ""), At(1, "", power: 300_000), At(20, "", power: 301_000)));
         Same("what a day brought", "3000>3010 200000>202000", string.Join(" ", CharacterSteps.Days("A", new[] { At(0, ""), At(24, "", power: 0, gear: 3005), At(25, "", power: 202_000, gear: 3010) }).Select(d => $"{d.OldGear}>{d.NewGear} {d.OldPower}>{d.NewPower}")));
+        string Line(bool power, params GameLog.Snapshot[] log) => string.Join(" ", CharacterSteps.Daily(log, power).Select(d => $"{d.At:dd}:{d.Value}"));
+        GameLog.Snapshot[] days = { At(0, "", gear: 3000), At(1, "", power: 0, gear: 2900), At(2, "", gear: 3020), At(24, "", gear: 2800), At(25, "", power: 210_000, gear: 3030), At(48, "", power: 0, gear: 3040) };
+        Same("the time line: the first look, then the last one of each day", "01:3000 01:3020 02:3030 03:3040", Line(false, days));
+        Same("a day without a known combat power has none", "01:200000 01:200000 02:210000", Line(true, days));
+        Same("one look is one value", "01:3000", Line(false, At(0, "")));
         return ok;
     }
 }

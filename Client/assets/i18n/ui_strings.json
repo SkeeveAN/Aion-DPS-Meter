@@ -17447,54 +17447,6 @@
     "ja": "まだ変更はありません。",
     "ko": "아직 변경이 없습니다."
   },
-  "Hub.Stats.FromTo": {
-    "en": "{0} from {1} to {2}",
-    "de": "{0} von {1} auf {2}",
-    "fr": "{0} de {1} à {2}",
-    "es": "{0} de {1} a {2}",
-    "ru": "{0}: с {1} до {2}",
-    "zh": "{0} 从 {1} 到 {2}",
-    "zh-TW": "{0} 從 {1} 到 {2}",
-    "pt": "{0} de {1} para {2}",
-    "ja": "{0} を {1} から {2} へ",
-    "ko": "{0} {1}에서 {2}로"
-  },
-  "Hub.Stats.Board": {
-    "en": "Board {0}",
-    "de": "Board {0}",
-    "fr": "Plateau {0}",
-    "es": "Tablero {0}",
-    "ru": "Доска {0}",
-    "zh": "面板 {0}",
-    "zh-TW": "面板 {0}",
-    "pt": "Painel {0}",
-    "ja": "ボード {0}",
-    "ko": "보드 {0}"
-  },
-  "Hub.Stats.Slot": {
-    "en": "Item {0}",
-    "de": "Item {0}",
-    "fr": "Objet {0}",
-    "es": "Objeto {0}",
-    "ru": "Предмет {0}",
-    "zh": "物品 {0}",
-    "zh-TW": "物品 {0}",
-    "pt": "Item {0}",
-    "ja": "アイテム {0}",
-    "ko": "아이템 {0}"
-  },
-  "Hub.Stats.Start": {
-    "en": "Start",
-    "de": "Start",
-    "fr": "Début",
-    "es": "Inicio",
-    "ru": "Начало",
-    "zh": "开始",
-    "zh-TW": "開始",
-    "pt": "Início",
-    "ja": "開始",
-    "ko": "시작"
-  },
   "Hub.Stats.New": {
     "en": "new",
     "de": "neu",
@@ -17506,6 +17458,18 @@
     "pt": "novo",
     "ja": "新規",
     "ko": "신규"
+  },
+  "Hub.Stats.JustStarted": {
+    "en": "Just started: {0}",
+    "de": "Noch ganz am Anfang: {0}",
+    "fr": "Tout juste débutés : {0}",
+    "es": "Recién empezados: {0}",
+    "ru": "Только начаты: {0}",
+    "zh": "刚起步：{0}",
+    "zh-TW": "剛起步：{0}",
+    "pt": "Recém-começados: {0}",
+    "ja": "始めたばかり：{0}",
+    "ko": "이제 막 시작: {0}"
   },
   "Hub.Stats.SourceSite": {
     "en": "Source: aiondps.com - all uploads of this character",

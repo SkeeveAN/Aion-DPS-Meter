@@ -158,6 +158,19 @@ public static class CharacterSteps
         return days;
     }
 
+    /// <summary>One value a day, gear score or combat power: the first one known, then the last one of every day (a piece worn for one fight is gone again by then).</summary>
+    public static List<(DateTime At, int Value)> Daily(IReadOnlyList<GameLog.Snapshot> steady, bool power)
+    {
+        var known = steady.Select(s => (s.At, Value: power ? s.CombatPower : s.ItemLevel)).Where(s => s.Value > 0).ToList();
+        var daily = known.GroupBy(s => s.At.Date).Select(g => g.Last()).ToList();
+        if (known.Count > 0 && known[0].At != daily[0].At)
+        {
+            daily.Insert(0, known[0]);
+        }
+
+        return daily;
+    }
+
     private static void Note(Dictionary<int, List<(DateTime At, int Item, int Value)>> places, Dictionary<int, (int Item, int Value)> now, DateTime at, bool known)
     {
         foreach (var (place, state) in now)

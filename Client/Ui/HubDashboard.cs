@@ -893,41 +893,48 @@ public static class HubDashboard
 
         wrap.Children.Add(chips);
 
-        // the time line: one line per character (gear score), or for the chosen one gear score and combat power; made-up lines until a character has two looks
-        var lines = new List<TimelineChart.Series>();
+        // the time line: one line per character, or the chosen one with its pieces; made-up lines until a character has two looks. One seen only once has a line, but no steps
+        List<TimelineChart.Series> lines = new(), seen = new();
         var lineNames = _statCharacter.Length > 0 ? new List<string> { _statCharacter } : names;
         for (int i = 0; i < lineNames.Count; i++)
         {
             // looks at the character itself (worn pieces, boards, combat power) when there are two or more, else the gear scores the logins listed
             var own = GameLog.Snapshots(lineNames[i]);
             var points = own.Count >= 2 ? CharacterSteps.Steady(own) : GameLog.GearScores(lineNames[i]);
-            if (points.Count >= 2)
+            if (points.Any(p => p.ItemLevel > 0))
             {
-                lines.Add(new TimelineChart.Series(lineNames[i], TimelineChart.Palette[i % TimelineChart.Palette.Length], points));
+                var line = new TimelineChart.Series(lineNames[i], lineNames.Count == 1 ? TimelineChart.Palette[0] : TimelineChart.Palette[i % TimelineChart.Palette.Length], points);
+                seen.Add(line);
+                if (points.Count >= 2)
+                {
+                    lines.Add(line);
+                }
             }
         }
 
-        var timeline = new StackPanel();
         bool sample = lines.Count == 0;
         if (sample)
         {
-            timeline.Children.Add(MockTag());
             lines.Add(new TimelineChart.Series(_statCharacter.Length > 0 ? _statCharacter : "Veyra", TimelineChart.Palette[0], TimelineChart.Sample()));
+            seen = lines;
         }
 
         // the page takes the width of the window: the time line across, below it the steps on the left and the figures on the right (all under each other in a narrow window)
         double room = Math.Max(700, (wrap.ActualWidth > 0 ? wrap.ActualWidth : 1124) - 14);
         bool wide = room >= 1000;
         double rightWidth = wide ? Math.Clamp(room * 0.42, 430, 640) : room, leftWidth = wide ? room - rightWidth - 14 : room;
-        timeline.Children.Add(TimelineChart.Build(lines, withPower: lines.Count == 1, width: room - 40));
-        wrap.Children.Add(Card(loc["Hub.Stats.Timeline"], timeline, room));
 
-        // the single steps behind the lines; the card is kept over the redraws of the page
-        if (wrap.Tag is not StepsCard steps || steps.Language != loc.Language)
+        // the time line and the single steps behind it; both cards are kept over the redraws of the page
+        if (wrap.Tag is not (TimelineCard timeline, StepsCard steps) || steps.Language != loc.Language)
         {
-            wrap.Tag = steps = new StepsCard(leftWidth);
+            (timeline, steps) = (new TimelineCard(), new StepsCard(leftWidth));
+            wrap.Tag = (timeline, steps);
         }
 
+        timeline.Show(seen, sample);
+        timeline.View.Width = room;
+        timeline.View.Margin = steps.View.Margin;
+        wrap.Children.Add(timeline.View);
         steps.Show(lines, sample);
         steps.View.Width = leftWidth;
         if (steps.View.Parent is Panel before)
