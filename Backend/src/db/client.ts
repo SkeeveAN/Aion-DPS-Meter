@@ -80,4 +80,14 @@ if (reader) {
   sqlite.pragma("query_only = 1");
 }
 
+// Every transaction takes the write lock at its start (BEGIN IMMEDIATE). Two threads write (main and ingest), and with SQLite's default a transaction that reads
+// first and writes later fails at once with "database is locked" (SQLITE_BUSY_SNAPSHOT) when the other thread wrote in between; the 5 s busy timeout does not apply
+// to that case (26. to 28.12.2026: three uploads answered with 500). With the lock taken up front it simply waits its turn. Drizzle's db.transaction asks for
+// "deferred" and comes through here as well. A transaction inside another one stays a savepoint, as before.
+const transaction = sqlite.transaction.bind(sqlite) as (fn: (...args: unknown[]) => unknown) => { immediate: (...args: unknown[]) => unknown };
+(sqlite as unknown as { transaction: unknown }).transaction = (fn: (...args: unknown[]) => unknown) => {
+  const { immediate } = transaction(fn);
+  return Object.assign((...args: unknown[]) => immediate(...args), { default: immediate, deferred: immediate, immediate, exclusive: immediate });
+};
+
 export const db = drizzle(sqlite, { schema });
