@@ -5,12 +5,15 @@ Usage:  python3 build_skill_i18n.py <l10n dir from extract_l10n.py> <decoded Dat
 - skill_names_i18n.json {"<skill id>": {de, en, es, fr, ja, ko, pt, ru}}: every skill with a text of its own, SkillString_STR_SKILL_PC_<CLASS>_<id>_skill_name (players) and
   SkillString_SkillString_<NPC|ETC|ITEM|Polymorph|...>_<id>_skill_name. The game's text replaces ours (until 2026-12-24 only new ids were added, so the Brawler had no name but the
   Japanese and Korean one and renamed skills kept their old name). Ids the game has no text for stay as they are: they were named by hand (Ludra's attacks).
-  A skill without a text of its own can show another skill's (Skill.SkillString_Key), the variants of a boss's skills do so by the hundred; they get that text. Until 2026-12-28 they were left
-  out: the tool then knew only their English name ("Refracting Spear" of Rahu, said in the middle of a German sentence) or the shape of their area.
+  The name the game shows is the one its row points to (Skill.SkillString_Key), often the text of another skill: the variants of a boss's skills do so by the hundred. Until 2026-12-28 we went by the
+  skill's own id only: such a skill had just its English name ("Refracting Spear" of Rahu, said in the middle of a German sentence) or the shape of its area, and the spirits' strikes 16001309-12
+  (earth) and 16001313-16 (wind) had each other's name. Two things go before the row: a name of the skill's own where the row only says "Attack" (that says more), and the name of the skill's own
+  effect ("Crimson Flames", 14060037, of the Griffon Arrow).
 - The same file also names the effects no skill explains. An effect (SkillAbnormal) is the skill id and a level digit; the tool shows it by the skill id. When neither that id nor its rank
   base (id rounded down to 10,000) is a skill with a name, the effect's own text (SkillAbnormalString_<key>_desc_name) is taken ("Holiday Blessing", 2700503). Texts of the developers' tests are left out.
 - abnormal_names_en.json {"<effect id>": English name}: the same effects for the client's English name (Aion2SkillNames.NameOf, the name in uploads).
-- skill_names.json, skill_names_de.json {"<skill id>": name}: only ids that are missing are added. The English names are what uploads are grouped by, a renamed skill keeps its old one there.
+- skill_names.json, skill_names_de.json {"<skill id>": name}: ids that are missing are added, and a skill whose row points to another name gets that one. The English names are what uploads are
+  grouped by, a renamed skill keeps its old one there.
 - effect_types.json {"<effect id>": "B"|"D"|"P"}: SkillAbnormal.AbnormalType (buff, debuff, passive or item passive).
 Copy skill_names.json and skill_names_i18n.json to Backend/src/data/aion2 afterwards (assetCopies.test.ts checks it).
 """
@@ -56,20 +59,24 @@ def main():
             localized[m.group(1)] = dict(sorted({**localized.get(m.group(1), {}), **names}.items()))
 
     def by_name():
-        """English name -> the names the tool finds for it: those of the lowest skill id under that name (Aion2SkillNames.LocalizedIdsByName)."""
+        """English name -> the names the tool finds for it: those of the lowest id of a class skill under that name, else of any skill (Aion2SkillNames.LocalizedIdsByName)."""
         found = {}
-        for k in sorted((k for k in english if k in localized), key=int):
+        for k in sorted((k for k in english if k in localized), key=lambda k: (not 11_000_000 <= int(k) < 20_000_000, int(k))):
             found.setdefault(english[k], localized[k])
         return found
 
-    known, borrowed = by_name(), {}
-    for r in rows("Skill"):
-        skill, names = str(r["ID"]["Value"]), names_of(f"SkillString_{r['SkillString_Key']}_skill_name")
-        if skill in localized or names.get("en") in (None, "Attack"):  # "Attack" is what the game calls a skill without a name
-            continue
-        monster = len(skill) < 8
-        if monster or known.get(english.get(skill) or english.get(str(int(skill) // 10000 * 10000))) != names:
-            borrowed[skill] = names
+    effects_of = {}  # skill id -> the English names of its own effects
+    for r in rows("SkillAbnormal"):
+        effects_of.setdefault(str(r["ID"]["Value"] // 10), set()).add(names_of(f"SkillAbnormalString_{r['SkillAbnormalString_Key']}_desc_name").get("en"))
+    shown = {str(r["ID"]["Value"]): names_of(f"SkillString_{r['SkillString_Key']}_skill_name") for r in rows("Skill")}
+    shown = {k: names for k, names in shown.items() if names.get("en") not in (None, "Attack")}  # "Attack" is what the game calls a skill without a name
+    pointed = {k: names for k, names in shown.items() if k in localized and localized[k] != names and localized[k].get("en") not in effects_of.get(k, ())}
+    localized.update(pointed)
+    for k in pointed.keys() & english.keys():
+        english[k], german[k] = pointed[k]["en"], pointed[k].get("de", pointed[k]["en"])
+    print("another name than the text of their own id:", ", ".join(pointed))
+    known = by_name()
+    borrowed = {k: names for k, names in shown.items() if k not in localized and (len(k) < 8 or known.get(english.get(k) or english.get(str(int(k) // 10000 * 10000))) != names)}
     localized.update(borrowed)
     # lists look a name up by the English one: a borrowed name another skill already has with another text would take that skill's place there ("Firebomb" of the Sorcerer)
     own |= {k for k, names in borrowed.items() if known.get(names["en"], names) == names}

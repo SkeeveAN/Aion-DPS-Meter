@@ -2847,7 +2847,18 @@ public static class SelfCheckAion2
         Aion2SkillNames.Language = before;
         bool german = lists.SequenceEqual(new[] { "Schildsturm", "Trefferserie", "Betäubung", "Blutung" }) && hits.SequenceEqual(new[] { "Hinterhalt", "Mehrfachschlag", "Illusionsschmetterling", "Trefferserie", "Fall damage" });
         Console.WriteLine($"  -> German lists: \"{string.Join("\", \"", lists)}\"; hits: \"{string.Join("\", \"", hits)}\": {german}");
-        return ok && german;
+
+        // a skill carries the name the game shows for it, also when its row points to the text of another id: the spirits' strikes 16001309 (earth) and 16001313 (wind) had each other's name
+        // in every list and upload; what a skill's own effect is called stays (the burning of the Griffon Arrow), and so does a name of its own where the game only says "Attack"
+        string Both(int id) => Aion2SkillNames.NameOf(id) + " = " + Aion2SkillNames.DisplayOf(id, "de");
+        string[] game = { Both(16001309), Both(16001312), Both(16001313), Both(16001409), Both(14060037), Both(1218690), Both(1000570) };
+        bool shown = game.SequenceEqual(new[]
+        {
+            "Earth Spirit: Colossal Stalk = Erdgeist: Riesenranke", "Earth Spirit: Colossal Stalk = Erdgeist: Riesenranke", "Wind Spirit: Storm = Windgeist: Sturm",
+            "Earth Spirit: Colossal Stalk = Erdgeist: Riesenranke", "Crimson Flames = Rotglut", "Hunt Prey = Beutejagd", "Attack = Hinterhalt",
+        });
+        Console.WriteLine($"  -> the names the game shows: {string.Join("; ", game)}: {shown}");
+        return ok && german && shown;
     }
 
     private static bool RunClassCatalogScenario()
