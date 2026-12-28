@@ -724,24 +724,29 @@ test("a character whose fights leave one or two servers is searched on those ser
   assert.equal(serverOf(id).d, "Europe - Lumiel", "found on the one server his fight allows");
 });
 
-test("an idle queue gets the unclear players NC looked at longest ago, and never a verified one, one whose retry is due or one whose region NC cannot search", () => {
+test("an idle queue gets the unclear players NC looked at longest ago but at most once a day, and never a verified one, one whose retry is due or one whose region NC cannot search", () => {
   const row = (name: string, srv: number, status: string, checkedAt: number, nextTryAt: number) => {
     const id = player(name, srv);
     db.insert(playerNcMatch).values({ playerId: id, status, candidates: 0, checkedAt, nextTryAt }).run();
     return id;
   };
+  const now = 86_400_000 + 4_000;
   const unknown = server("aion2:aion-2-server-9998", "Hogalum [9998]");
-  const newer = row("WartetNeu", kaisinel, "verified", 5_000, 90_000_000);
-  const older = row("WartetAlt", kaisinel, "verified", 1_000, 90_000_000);
-  const unclear = row("WartetUnklar", kaisinel, "ambiguous", 3_000, 90_000_000);
+  const newer = row("WartetNeu", kaisinel, "verified", 5_000, 900_000_000);
+  const older = row("WartetAlt", kaisinel, "verified", 1_000, 900_000_000);
+  const unclear = row("WartetUnklar", kaisinel, "ambiguous", 3_000, 900_000_000);
   const due = row("Faellig", kaisinel, "verified", 100, 1_000);
-  const foreign = row("WartetFremd", unknown, "verified", 50, 90_000_000);
-  const list = waitingPlayers(100, 2_000);
-  const unclearOlder = row("WartetUnklarAlt", kaisinel, "unmatched", 500, 90_000_000);
+  const foreign = row("WartetFremd", unknown, "verified", 50, 900_000_000);
+  const list = waitingPlayers(100, now);
+  const unclearOlder = row("WartetUnklarAlt", kaisinel, "unmatched", 500, 900_000_000);
   assert.deepEqual(list.filter((id) => [newer, older, unclear].includes(id)), [unclear], "verified players wait for their own date");
-  assert.deepEqual(waitingPlayers(100, 2_000).filter((id) => [unclear, unclearOlder].includes(id)), [unclearOlder, unclear], "the unclear ones, longest ago first");
+  assert.deepEqual(waitingPlayers(100, now).filter((id) => [unclear, unclearOlder].includes(id)), [unclearOlder, unclear], "the unclear ones, longest ago first");
   assert.ok(!list.includes(due) && !list.includes(foreign) && !list.includes(newer) && !list.includes(older));
-  assert.equal(waitingPlayers(1, 2_000).length, 1);
+  assert.equal(waitingPlayers(1, now).length, 1);
+  // The 1,550 unclear players went round every half hour and kept the workers from the profiles that had run out (22 to 28.12.2026).
+  const today = row("WartetHeute", kaisinel, "none", 5_000, 900_000_000);
+  assert.ok(!waitingPlayers(100, now).includes(today), "looked at less than a day ago: left alone");
+  assert.ok(waitingPlayers(100, now + 2_000).includes(today), "a day later it is asked about again");
 });
 
 // --- Korea and Taiwan: block 10/20 is asked in both regions ---
