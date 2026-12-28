@@ -1,16 +1,14 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { sql } from "drizzle-orm";
-import { db } from "../db/client.js";
-import { networkLogs } from "../db/schema.js";
 import { requireCurrentClient } from "../clientPolicy.js";
 import { hashIp } from "../ipHash.js";
+import { closeNetworkLogs, networkLogDb, purgeNetworkLogs } from "../networkLogStore.js";
 
 /**
  * The network log (the client's debug recording file, gzipped) of members of one legion who switched it on, kept for analysis only.
  * The client sends one file in slices: the new lines since the last slice, gzipped on their own, one row each, tied by uploadId and numbered 0, 1, 2 ... (the file is
  * all slices appended; gzip members simply follow each other). Only the legion Akatsuki on Kaisinel is stored, anything else is thrown away unread.
- * Rows are purged after NETWORK_LOG_KEEP_DAYS (default 14). Read with scripts/export-network-logs.ts.
+ * They are kept in a file of their own (networkLogStore.ts) and purged after NETWORK_LOG_KEEP_DAYS (default 14). Read with scripts/export-network-logs.ts.
  */
 const LEGION = "akatsuki";
 const SERVER_ID = 1304; // Kaisinel (Elyos); see loginDumps.ts
@@ -32,6 +30,7 @@ const bodySchema = z.object({
 });
 
 export async function networkLogRoutes(app: FastifyInstance) {
+  app.addHook("onClose", async () => closeNetworkLogs());
   app.post("/api/uploads/network-log", { preHandler: requireCurrentClient, bodyLimit: 12 * 1024 * 1024 }, async (request, reply) => {
     const parsed = bodySchema.safeParse(request.body);
     if (!parsed.success) {
@@ -48,18 +47,18 @@ export async function networkLogRoutes(app: FastifyInstance) {
     if (data.length < 2 || data[0] !== 0x1f || data[1] !== 0x8b) {
       return reply.status(400).send({ error: "invalid_log" });
     }
-    const ipHash = hashIp(request.ip);
     // a part sent again (the first try was cut off) replaces itself
-    db.insert(networkLogs)
-      .values({
-        uploadId: p.uploadId, part: p.part, fileName: p.fileName, clientVersion: p.clientVersion, characterName: p.characterName, guild: p.guild,
-        clientServerId: p.serverId, gameServer: p.gameServer, ipHash, rawBytes: p.rawBytes, bytes: data.length, marks: p.marks?.length ? JSON.stringify(p.marks) : null, data,
-      })
-      .onConflictDoUpdate({
-        target: [networkLogs.uploadId, networkLogs.part],
-        set: { data, bytes: data.length, rawBytes: p.rawBytes, characterName: p.characterName, marks: p.marks?.length ? JSON.stringify(p.marks) : null },
-      })
-      .run();
+    networkLogDb()
+      .prepare(
+        `INSERT INTO network_logs (upload_id, part, file_name, client_version, character_name, guild, client_server_id, game_server, ip_hash, raw_bytes, bytes, marks, data)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT (upload_id, part) DO UPDATE SET data = excluded.data, bytes = excluded.bytes, raw_bytes = excluded.raw_bytes,
+           character_name = excluded.character_name, marks = excluded.marks`,
+      )
+      .run(
+        p.uploadId, p.part, p.fileName, p.clientVersion, p.characterName, p.guild, p.serverId, p.gameServer ?? null, hashIp(request.ip), p.rawBytes, data.length,
+        p.marks?.length ? JSON.stringify(p.marks) : null, data,
+      );
     return reply.send({ status: "stored" });
   });
 }
@@ -72,9 +71,9 @@ export function startNetworkLogPurge(): void {
   const days = Number(process.env.NETWORK_LOG_KEEP_DAYS ?? 14);
   const purge = () => {
     try {
-      db.delete(networkLogs).where(sql`${networkLogs.receivedAt} < datetime('now', ${`-${days} days`})`).run();
-    } catch {
-      // the table may not exist yet before the first migration
+      purgeNetworkLogs(days);
+    } catch (err) {
+      console.warn(`network logs: purge failed, next try in six hours: ${err}`);
     }
   };
   purge();

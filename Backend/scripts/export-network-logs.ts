@@ -6,7 +6,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { sqlite } from "../src/db/client.js";
+import { networkLogDb } from "../src/networkLogStore.js";
 
 const folder = process.argv[2];
 if (!folder) {
@@ -15,13 +15,14 @@ if (!folder) {
 }
 mkdirSync(folder, { recursive: true });
 type Head = { upload_id: string; last: number; have: number; file_name: string; received_at: string };
-const heads = sqlite
+const logs = networkLogDb();
+const heads = logs
   .prepare(
     `SELECT upload_id, MAX(part) AS last, COUNT(*) AS have, MAX(file_name) AS file_name, MAX(received_at) AS received_at
      FROM network_logs GROUP BY upload_id ORDER BY received_at`,
   )
   .all() as Head[];
-const parts = sqlite.prepare("SELECT data, character_name, marks FROM network_logs WHERE upload_id = ? ORDER BY part");
+const parts = logs.prepare("SELECT data, character_name, marks FROM network_logs WHERE upload_id = ? ORDER BY part");
 for (const h of heads) {
   if (h.have !== h.last + 1) {
     console.log(`skipped ${h.file_name} (${h.have} of ${h.last + 1} parts there)`);
