@@ -1732,5 +1732,9 @@
   "Boss fights on the website: in 120 older fights the damage of players whose teammate had seen more of the fight is corrected": {
     "en": "Damage corrected in 120 older fights",
     "de": "Schaden in 120 älteren Kämpfen korrigiert"
+  },
+  "Player pages: equipment, boards and legion of players nobody has opened for a while are brought up to date in the background again; since 22 December that had almost come to a halt": {
+    "en": "Player data is brought up to date in the background again",
+    "de": "Spielerdaten werden wieder im Hintergrund aktualisiert"
   }
 }
