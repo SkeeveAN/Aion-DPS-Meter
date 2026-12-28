@@ -17,6 +17,21 @@
      "Backend"
     ],
     "date": "2026-12-28"
+   },
+   {
+    "text": "Hidden Cube: after you sorted the inventory the program thought you had no keys, so sound and map stayed away; now every item is counted exactly, also when you move it into a storage, and at every login. Coins, crafting stock and Kinah log are right as well",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-28"
+   },
+   {
+    "text": "Legion Akatsuki (Kaisinel): the network logs are now kept in a file of their own on the server that is not part of the backups; they are still deleted after 14 days",
+    "areas": [
+     "Backend",
+     "Database"
+    ],
+    "date": "2026-12-28"
    }
   ]
  },

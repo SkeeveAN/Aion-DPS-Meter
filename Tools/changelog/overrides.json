@@ -336,5 +336,7 @@
   "f8d419ec": "Damage list: at the training dummies (Training Scarecrow, Punching Bag) it now shows only you and your group; if you want to see the other players there too, switch them on in the settings (DPS meter)",
   "ff203b13": "Damage list, look Chips: behind your Odyle energy now stands, in gold, what you still have in items in the inventory and the storages, as in the checklist, instead of the maximum (840)",
   "b55e2e1d": "Uploads: once in a while an upload was answered with an error when the server was writing something else at the same moment; now it waits its turn",
-  "5adcf28f": "Players: a character that was listed twice is now merged into one entry again, and the thumbs on its boards and skill builds move along"
+  "5adcf28f": "Players: a character that was listed twice is now merged into one entry again, and the thumbs on its boards and skill builds move along",
+  "5ceca363": "Hidden Cube: after you sorted the inventory the program thought you had no keys, so sound and map stayed away; now every item is counted exactly, also when you move it into a storage, and at every login. Coins, crafting stock and Kinah log are right as well",
+  "ae5ada4d": "Legion Akatsuki (Kaisinel): the network logs are now kept in a file of their own on the server that is not part of the backups; they are still deleted after 14 days"
 }
