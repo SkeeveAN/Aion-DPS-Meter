@@ -1680,5 +1680,9 @@
   "the chips show your Odyle energy with the part in items instead of the cap": {
     "en": "",
     "de": ""
+  },
+  "Uploads: once in a while an upload was answered with an error when the server was writing something else at the same moment; now it waits its turn": {
+    "en": "Uploads no longer fail when the server is busy writing",
+    "de": "Uploads scheitern nicht mehr, wenn der Server gerade schreibt"
   }
 }

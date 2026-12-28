@@ -334,5 +334,6 @@
   "b15eb068": "Damage list: while a fight was being uploaded and aiondps.com did not answer, the list could jump back to the dead boss and stay there; uploads now run entirely in the background and never touch the list",
   "ceb57f77": "Damage list, look Chips: the instance and the boss now stand above the players, and under them your Odyle energy; each of the three has its own switch in the settings (DPS meter)",
   "f8d419ec": "Damage list: at the training dummies (Training Scarecrow, Punching Bag) it now shows only you and your group; if you want to see the other players there too, switch them on in the settings (DPS meter)",
-  "ff203b13": "Damage list, look Chips: behind your Odyle energy now stands, in gold, what you still have in items in the inventory and the storages, as in the checklist, instead of the maximum (840)"
+  "ff203b13": "Damage list, look Chips: behind your Odyle energy now stands, in gold, what you still have in items in the inventory and the storages, as in the checklist, instead of the maximum (840)",
+  "b55e2e1d": "Uploads: once in a while an upload was answered with an error when the server was writing something else at the same moment; now it waits its turn"
 }

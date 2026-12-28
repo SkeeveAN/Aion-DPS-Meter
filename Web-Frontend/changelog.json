@@ -1,5 +1,19 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-28",
+  "items": [
+   {
+    "text": "Uploads: once in a while an upload was answered with an error when the server was writing something else at the same moment; now it waits its turn",
+    "areas": [
+     "Backend",
+     "Database"
+    ],
+    "date": "2026-12-28"
+   }
+  ]
+ },
+ {
   "version": "2.14.16",
   "date": "2026-12-27",
   "items": [
