@@ -1720,5 +1720,9 @@
   "Boss fights are no longer lost when you leave the instance right after the kill: whoever was out within five seconds had the fight never uploaded. Emptying the list, looking at an earlier session or closing the program right after the kill does no harm either": {
     "en": "Boss fights are uploaded even if you leave right after the kill",
     "de": "Bosskämpfe werden auch hochgeladen, wenn du direkt nach dem Kill gehst"
+  },
+  "Boss fights on the website: the 86 fights since 18 October in which a player stood twice are corrected; damage and DPS of the group are right there now": {
+    "en": "86 older fights with a player listed twice are corrected",
+    "de": "86 ältere Kämpfe mit doppelten Spielern sind korrigiert"
   }
 }

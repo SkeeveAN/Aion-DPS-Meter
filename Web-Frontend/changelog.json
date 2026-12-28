@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.14.17",
   "date": "2026-12-28",
   "items": [
    {
@@ -73,6 +73,13 @@
     "text": "Boss fights are no longer lost when you leave the instance right after the kill: whoever was out within five seconds had the fight never uploaded. Emptying the list, looking at an earlier session or closing the program right after the kill does no harm either",
     "areas": [
      "Client"
+    ],
+    "date": "2026-12-28"
+   },
+   {
+    "text": "Boss fights on the website: the 86 fights since 18 October in which a player stood twice are corrected; damage and DPS of the group are right there now",
+    "areas": [
+     "Backend"
     ],
     "date": "2026-12-28"
    }
