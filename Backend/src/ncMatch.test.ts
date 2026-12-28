@@ -8,7 +8,7 @@ after(() => sqlite.close());
 
 const ncMatchModule = await import("./ncMatch.js");
 const { decide, parseHits, processMatch, noteClientServer, noteLevelHint, forgetLevelHint, dueOf, waitingPlayers, MatchQueue, shardOf, matchShardsOf, MATCH_RETRY_AFTER } = await import("./ncMatch.js");
-const { players, servers, playerProfiles, playerNcMatch } = await import("./db/schema.js");
+const { players, servers, playerProfiles, playerNcMatch, profileSetups, setupVotes } = await import("./db/schema.js");
 const { linkPlayerGuild } = await import("./guilds.js");
 const { eq } = await import("drizzle-orm");
 
@@ -610,6 +610,32 @@ test("mergePlayerRows: the older row keeps its own newer profile and takes the o
   assert.equal(db.select().from(playerProfiles).where(eq(playerProfiles.playerId, keep)).get()?.level, 50);
   assert.equal(db.select().from(players).where(eq(players.id, drop)).get(), undefined);
   assert.deepEqual(db.select().from(players).where(eq(players.id, keep)).get()?.aliasNamesNormalized, ["dupe"]);
+});
+
+test("mergePlayerRows: the rated boards and skill builds move with their thumbs, the dropped row goes", () => {
+  const keep = player("Setupkeep", kaisinel);
+  const drop = player("Setupdrop", kaisinel);
+  const setup = (playerId: number, hash: string, voters: string[]) => {
+    const { id } = db.insert(profileSetups).values({ playerId, kind: "board", hash, dataJson: "[]", thumbs: voters.length }).returning({ id: profileSetups.id }).get();
+    for (const voterHash of voters) db.insert(setupVotes).values({ setupId: id, voterHash, ipHash: "ip" }).run();
+    return id;
+  };
+  const shared = setup(keep, "shared", ["a", "b"]);
+  setup(drop, "shared", ["b", "c"]);
+  const rated = setup(drop, "rated", ["a"]);
+  setup(drop, "unrated", []);
+  ncMatchModule.mergePlayerRows(keep, drop);
+  assert.equal(db.select().from(players).where(eq(players.id, drop)).get(), undefined);
+  assert.equal(db.select().from(profileSetups).where(eq(profileSetups.playerId, drop)).all().length, 0);
+  const left = db.select().from(profileSetups).where(eq(profileSetups.playerId, keep)).all();
+  assert.deepEqual(left.map((s) => [s.id, s.thumbs, s.supersededAt === null]), [[shared, 3, true], [rated, 1, false]], "a browser counts once, the rated state is kept as an earlier one");
+});
+
+test("a check that throws is put off for an hour instead of staying due", async () => {
+  const id = player("Wirft", kaisinel);
+  db.insert(playerNcMatch).values({ playerId: id, status: "error", candidates: 0, checkedAt: 1, nextTryAt: 1 }).run();
+  await ncMatchModule.runMatch(id, async () => { throw new Error("FOREIGN KEY constraint failed"); }, 1_000_000);
+  assert.equal(db.select().from(playerNcMatch).where(eq(playerNcMatch.playerId, id)).get()?.nextTryAt, 1_000_000 + MATCH_RETRY_AFTER.error);
 });
 
 test("the class an upload named is enough to move a player whose client sent the wrong server (before any fight of him is stored)", async () => {

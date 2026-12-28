@@ -202,6 +202,27 @@ const recount = (tx: Pick<typeof db, "select" | "update">, setupId: number): num
   return n;
 };
 
+/**
+ * Two rows of one character become one (ncMatch.ts mergePlayerRows): the states of `dropId` that carry thumbs go to `keepId` as earlier ones (into the same state when he
+ * has it, one thumb per browser), those without a thumb go. Which state is current is settled by syncSetups afterwards, from the profile that stays.
+ */
+export function mergeSetups(tx: Pick<typeof db, "select" | "update" | "insert" | "delete">, keepId: number, dropId: number, now = Date.now()): void {
+  for (const row of tx.select().from(profileSetups).where(eq(profileSetups.playerId, dropId)).all()) {
+    const votes = tx.select().from(setupVotes).where(eq(setupVotes.setupId, row.id)).all();
+    const same = tx.select({ id: profileSetups.id }).from(profileSetups).where(and(eq(profileSetups.playerId, keepId), eq(profileSetups.kind, row.kind), eq(profileSetups.hash, row.hash))).get();
+    if (votes.length > 0 && !same) {
+      tx.update(profileSetups).set({ playerId: keepId, supersededAt: row.supersededAt ?? stamp(now) }).where(eq(profileSetups.id, row.id)).run();
+      continue;
+    }
+    if (votes.length > 0 && same) {
+      tx.insert(setupVotes).values(votes.map((v) => ({ ...v, setupId: same.id }))).onConflictDoNothing().run();
+      recount(tx, same.id);
+      tx.delete(setupVotes).where(eq(setupVotes.setupId, row.id)).run();
+    }
+    tx.delete(profileSetups).where(eq(profileSetups.id, row.id)).run();
+  }
+}
+
 /** Puts the reader's thumb on the CURRENT state `setupId`. A second thumb of the same browser does nothing; more than MAX_THUMBS_PER_ADDRESS from one address are refused. */
 export function addThumb(setupId: number, voterHash: string, ipHash: string): VoteResult {
   return db.transaction((tx) => {

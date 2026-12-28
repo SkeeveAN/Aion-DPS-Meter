@@ -4,6 +4,7 @@ import { encounterParticipants, playerNcMatch, playerProfiles, players, servers 
 import { AION2_CLASS_BY_ID } from "./constants.js";
 import { canonicalServer, koreaServer } from "./content/aion2Servers.js";
 import { linkPlayerGuild } from "./guilds.js";
+import { mergeSetups, syncSetups } from "./setups.js";
 import { ensurePlayerSlug } from "./seo/playerSlug.js";
 import { plausibleServersOf } from "./crowdRule.js";
 import { normalizeName } from "./matching/roster.js";
@@ -393,8 +394,10 @@ export function mergePlayerRows(keepId: number, dropId: number): void {
       const aliases = [...new Set([...(keepRow.aliases ?? []), ...(dropRow.aliases ?? []), dropRow.name, ...wrongPlace])];
       tx.update(players).set({ aliasNamesNormalized: aliases, gameCharacterId: keepRow.gameId ?? dropRow.gameId }).where(eq(players.id, keepId)).run();
     }
+    mergeSetups(tx, keepId, dropId);
     tx.delete(players).where(eq(players.id, dropId)).run();
   });
+  syncSetups(keepId);
 }
 
 /**
@@ -808,7 +811,20 @@ export class MatchQueue implements MatchSource {
 /** Off in tests (node --test sets NODE_TEST_CONTEXT) and with NC_MATCH_OFF=1. */
 export const matchEnabled = () => process.env.NC_MATCH_OFF !== "1" && !process.env.NODE_TEST_CONTEXT;
 
-export const matchQueue = new MatchQueue((id) => processMatch(id));
+/**
+ * The queue's work: a check that breaks off with an exception (not a network problem, processMatch records those) is written to the log and put off for an hour.
+ * The workers swallow what is thrown, so without this it stayed due, was tried every few seconds and nobody saw it.
+ */
+export async function runMatch(playerId: number, work: (id: number) => Promise<unknown> = processMatch, now = Date.now()): Promise<void> {
+  try {
+    await work(playerId);
+  } catch (err) {
+    console.error(JSON.stringify({ level: 50, msg: "player match failed", playerId, err: err instanceof Error ? err.message : String(err) }));
+    db.update(playerNcMatch).set({ nextTryAt: now + MATCH_RETRY_AFTER.error }).where(eq(playerNcMatch.playerId, playerId)).run();
+  }
+}
+
+export const matchQueue = new MatchQueue((id) => runMatch(id));
 // The workers of the portrait queue (NC_WORKERS, the learned pace of ncPacing) also do the player matches: no second set of workers towards NC.
 if (matchEnabled()) {
   portraitQueue.attachMatches(matchQueue);
