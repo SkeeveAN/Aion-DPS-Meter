@@ -1,5 +1,6 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
+import { gunzipSync } from "node:zlib";
 import { openTestDb } from "./testDb.js";
 
 process.env.CLIENT_UPDATE_ENFORCE = "off";
@@ -63,9 +64,20 @@ test("a world boss crowd waits, is looked up at NC on both servers, and only pla
   assert.deepEqual(res.json().reasons, ["crowd_pending"]);
   assert.equal(db.select().from(encounters).all().length, 0, "nothing is filed before the lookup");
 
+  // The text of a waiting crowd lies packed in the second file, is saved there after each round and goes with the waiting row.
+  const queued = db.select().from(uploads).get()!;
+  const packed = () => sqlite.prepare("select gz from arch.payloads where upload_id = ?").get(queued.id) as { gz: Buffer } | undefined;
+  const factionOfBob = () => (JSON.parse(gunzipSync(packed()!.gz).toString()) as { participants: { name: string; faction: string }[] }).participants.find((p) => p.name === "Bob")!.faction;
+  assert.equal(queued.rawPayloadJson, "");
+  assert.equal(factionOfBob(), "");
+  assert.equal(await settleCrowdPending(app.log, 2, nc), true);
+  assert.equal(factionOfBob(), "Elyos");
+  assert.equal(db.select().from(uploads).get()!.rawPayloadJson, "");
+
   while (await settleCrowdPending(app.log, 2, nc)) {
     // rounds of two names
   }
+  assert.equal(packed(), undefined);
   const encs = db.select().from(encounters).all();
   assert.equal(encs.length, 1);
   const names = Object.fromEntries(db.select().from(players).all().map((p) => [p.name, p]));

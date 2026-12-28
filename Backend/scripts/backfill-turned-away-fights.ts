@@ -7,8 +7,11 @@
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { sqlite } from "../src/db/client.js";
+import { and, eq } from "drizzle-orm";
+import { db, sqlite } from "../src/db/client.js";
+import { uploads } from "../src/db/schema.js";
 import { acceptUpload } from "../src/routes/uploads.js";
+import { rawPayloadOf } from "../src/uploadArchive.js";
 import { uploadSchema } from "../src/uploadSchema.js";
 
 const file = process.argv[2];
@@ -25,7 +28,8 @@ async function main() {
       const self = parsed.data.participants.find((p) => p.isSelf)?.name ?? "?";
       const mark = createHash("sha256").update(`backfill 2026-12-27 ${self}`).digest("hex");
       const receivedAt = new Date(fight.receivedAtMs).toISOString().slice(0, 19).replace("T", " ");
-      const known = sqlite.prepare("select status from uploads where ip_hash = ? and received_at = ? and raw_payload_json like ?").get(mark, receivedAt, `%${parsed.data.startedAt}%`);
+      const { startedAt } = parsed.data;
+      const known = db.select().from(uploads).where(and(eq(uploads.ipHash, mark), eq(uploads.receivedAt, receivedAt))).all().some((row) => rawPayloadOf(row)?.includes(startedAt));
       if (known) {
         outcome = "already done";
       } else if (!apply) {

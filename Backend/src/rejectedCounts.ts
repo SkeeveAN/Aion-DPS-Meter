@@ -1,6 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "./db/client.js";
 import { rejectedCounts, uploads } from "./db/schema.js";
+import { removeUpload } from "./uploadStore.js";
 import type { ReviewFinding } from "./uploadReview.js";
 
 /**
@@ -44,7 +45,7 @@ export function turnAwayWaiting(id: number, fallbackCode: string): boolean {
     if (!row) {
       return false;
     }
-    tx.delete(uploads).where(eq(uploads.id, id)).run();
+    removeUpload(id);
     countRejected(row.ipHash, reasonOf(row.reviewReason, fallbackCode), new Date(), 1, tx);
     return true;
   });

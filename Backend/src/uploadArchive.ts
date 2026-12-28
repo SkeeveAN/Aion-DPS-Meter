@@ -4,9 +4,9 @@ import { backfillChainUsage } from "./chainUsage.js";
 
 /**
  * The raw payload of an upload is only an audit copy once the upload is settled (merged): the facts are in the encounter, player and profile tables.
- * Uploads that wait for a review or were turned away keep the plain text (the review parses it). Every few hours:
- *  - a merged upload older than six hours gets its payload gzipped (checked by unpacking it again), the gzip is written to the second database file
- *    (table arch.payloads, see db/client.ts) and only then the plain column is emptied - the main file keeps nothing of it, which keeps it small;
+ * It is written packed into the second database file from the start (see uploadStore.ts). Every few hours:
+ *  - a merged upload whose plain text still lies in the main file (from before 28.12.2026) gets it gzipped (checked by unpacking it again), the gzip is written to
+ *    the second file (table arch.payloads, see db/client.ts) and only then the plain column is emptied;
  *  - the time axes of the participants (encounter_timelines) are gzipped the same way; nothing is lost, the text comes back unchanged;
  *  - the payload of a merged upload without a fight (a profile-only upload) is dropped for good after UPLOAD_PROFILE_PAYLOAD_KEEP_DAYS (default 90).
  * The upload row itself stays, so the counts of the statistics do not change.

@@ -4,8 +4,8 @@ import { isCompletePlayer, profilesUploadSchema, uploadSchema, withoutIncomplete
 import { findEncounterForReplay, mergedReplayTracks, replayUploadSchema, storeReplayTracks } from "../replayTracks.js";
 import { findBossId, processProfilesUpload, processUpload } from "../matching/merge.js";
 import { db } from "../db/client.js";
-import { bossNpcIds, bosses, instances, uploads } from "../db/schema.js";
-import { and, eq } from "drizzle-orm";
+import { bossNpcIds, bosses, instances } from "../db/schema.js";
+import { eq } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import { gateUpload, isWorldBossNpc, NC_PENDING, PLAYER_CHECK_FAILED } from "../ncGate.js";
 import { clearPageCache } from "../seo/cache.js";
@@ -20,6 +20,7 @@ import type { UploadPayload } from "../uploadSchema.js";
 import { RepeatGuard, repeatKey } from "../uploadRepeat.js";
 import { yieldToEventLoop } from "../eventLoop.js";
 import { countRejected, onlyCounted } from "../rejectedCounts.js";
+import { sameUpload, storeUpload } from "../uploadStore.js";
 
 /** The NC gate is off in tests (no NC there) unless a test sets NC_GATE=on. */
 const gateEnabled = () => (process.env.NC_GATE ?? (process.env.NODE_TEST_CONTEXT ? "off" : "on")).toLowerCase() !== "off";
@@ -31,16 +32,16 @@ function recordTurnedAway(payload: UploadPayload, ipHash: string, findings: Revi
     countRejected(ipHash, findings[0].code);
     return;
   }
-  db.insert(uploads)
-    .values({
+  storeUpload(
+    {
       clientVersion: payload.clientVersion,
       uploaderReportedName: payload.participants.find((p) => p.isSelf)?.name ?? "?",
       ipHash,
       status: "rejected",
       reviewReason: JSON.stringify(findings),
-      rawPayloadJson: JSON.stringify(payload),
-    })
-    .run();
+    },
+    payload,
+  );
 }
 
 type UploadOutcome = { status: number; body: unknown };
@@ -76,12 +77,7 @@ async function acceptUploadWork(log: Log, payload: UploadPayload, ipHash: string
     // Only against merged uploads; a payload that waited or was turned away is judged anew.
     const payloadHash = createHash("sha256").update(JSON.stringify(payload)).digest("hex");
     if (!crowdChecked) {
-      const same = db
-        .select({ id: uploads.id, matchedEncounterId: uploads.matchedEncounterId })
-        .from(uploads)
-        .where(and(eq(uploads.payloadHash, payloadHash), eq(uploads.ipHash, ipHash), eq(uploads.status, "merged")))
-        .limit(1)
-        .get();
+      const same = sameUpload(payloadHash, ipHash).get();
       if (same) {
         log.info({ uploadId: same.id, bossNpcName: payload.bossNpcName, clientVersion: payload.clientVersion }, "upload: identical to one already filed, not stored again");
         return { status: 200, body: { status: "duplicate", encounterId: same.matchedEncounterId } };
@@ -117,16 +113,16 @@ async function acceptUploadWork(log: Log, payload: UploadPayload, ipHash: string
       }
     }
     if (!crowdChecked && crowdLookupEnabled() && worldBossUpload && crowdToLookUp(payload).length > 0) {
-      db.insert(uploads)
-        .values({
+      storeUpload(
+        {
           clientVersion: payload.clientVersion,
           uploaderReportedName: payload.participants.find((p) => p.isSelf)!.name,
           ipHash,
           status: "pending",
           reviewReason: JSON.stringify([{ code: CROWD_PENDING, detail: `${crowdToLookUp(payload).length} players of the crowd are looked up at NC` }]),
-          rawPayloadJson: JSON.stringify(payload),
-        })
-        .run();
+        },
+        payload,
+      );
       return { status: 200, body: { status: "pending_review", reasons: [CROWD_PENDING] } };
     }
     const cut = withoutIncompletePlayers(payload.participants);
@@ -188,16 +184,16 @@ async function acceptUploadWork(log: Log, payload: UploadPayload, ipHash: string
       if (findings.length > 0) {
         log.warn({ findings, bossNpcName: payload.bossNpcName, mode: env.UPLOAD_REVIEW, clientVersion: payload.clientVersion }, "upload looks implausible");
         if (env.UPLOAD_REVIEW === "on") {
-          db.insert(uploads)
-            .values({
+          storeUpload(
+            {
               clientVersion: payload.clientVersion,
               uploaderReportedName: payload.participants.find((p) => p.isSelf)!.name,
               ipHash,
               status: "pending",
               reviewReason: JSON.stringify(findings),
-              rawPayloadJson: JSON.stringify(payload),
-            })
-            .run();
+            },
+            payload,
+          );
           return { status: 200, body: { status: "pending_review", reasons: findings.map((f) => f.code) } };
         }
       }
@@ -212,16 +208,16 @@ async function acceptUploadWork(log: Log, payload: UploadPayload, ipHash: string
         return { status: 400, body: { error: PLAYER_CHECK_FAILED } };
       }
       if (gate === "wait") {
-        db.insert(uploads)
-          .values({
+        storeUpload(
+          {
             clientVersion: payload.clientVersion,
             uploaderReportedName: payload.participants.find((p) => p.isSelf)!.name,
             ipHash,
             status: "pending",
             reviewReason: JSON.stringify([{ code: NC_PENDING, detail: "waiting for the NC check of the players" }]),
-            rawPayloadJson: JSON.stringify(payload),
-          })
-          .run();
+          },
+          payload,
+        );
         return { status: 200, body: { status: "pending_review", reasons: [NC_PENDING] } };
       }
     }
@@ -235,21 +231,13 @@ async function acceptUploadWork(log: Log, payload: UploadPayload, ipHash: string
       result = processUpload(payload);
     } catch (err) {
       log.error(err);
-      db.insert(uploads)
-        .values({
-          clientVersion: payload.clientVersion,
-          uploaderReportedName,
-          ipHash,
-          status: "rejected",
-          rawPayloadJson: JSON.stringify(payload),
-        })
-        .run();
+      storeUpload({ clientVersion: payload.clientVersion, uploaderReportedName, ipHash, status: "rejected" }, payload);
       return { status: 500, body: { error: "processing_failed" } };
     }
     await yieldToEventLoop();
 
-    db.insert(uploads)
-      .values({
+    storeUpload(
+      {
         clientVersion: payload.clientVersion,
         serverId: result.serverId,
         clientServerId: payload.serverId,
@@ -258,10 +246,10 @@ async function acceptUploadWork(log: Log, payload: UploadPayload, ipHash: string
         ipHash,
         matchedEncounterId: result.encounterId,
         status: "merged",
-        rawPayloadJson: JSON.stringify(payload),
         payloadHash,
-      })
-      .run();
+      },
+      payload,
+    );
 
     clearPageCache();
     return { status: 200, body: result };
@@ -315,8 +303,8 @@ export async function uploadRoutes(app: FastifyInstance) {
       return reply.status(500).send({ error: "processing_failed" });
     }
 
-    db.insert(uploads)
-      .values({
+    storeUpload(
+      {
         clientVersion: payload.clientVersion,
         serverId: result.serverId,
         clientServerId: payload.serverId,
@@ -324,9 +312,9 @@ export async function uploadRoutes(app: FastifyInstance) {
         uploaderReportedName: payload.participants.find((p) => p.isSelf)!.name,
         ipHash: hashIp(request.ip),
         status: "merged",
-        rawPayloadJson: JSON.stringify(payload),
-      })
-      .run();
+      },
+      payload,
+    );
     clearPageCache();
     return reply.send({ status: "profiles", ...result });
   });

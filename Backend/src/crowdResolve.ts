@@ -9,7 +9,8 @@ import { shardOf } from "./ncMatch.js";
 import { ncFetch, portraitQueue } from "./portraitService.js";
 import type { MatchSource } from "./portraitService.js";
 import { abyssMatchedServer, matchedServer } from "./serverMatchmakingDb.js";
-import { isCompletePlayer, uploadSchema, type UploadPayload } from "./uploadSchema.js";
+import { isCompletePlayer, type UploadPayload } from "./uploadSchema.js";
+import { removeUpload, savePayload, storedPayload } from "./uploadStore.js";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -233,7 +234,7 @@ export async function settleCrowdPending(log: Parameters<typeof acceptUpload>[0]
     if (!row) {
       return false;
     }
-    const parsed = uploadSchema.safeParse(JSON.parse(row.rawPayloadJson));
+    const parsed = storedPayload(row);
     if (!parsed.success) {
       turnAwayWaiting(row.id, "unreadable");
       return true;
@@ -244,18 +245,18 @@ export async function settleCrowdPending(log: Parameters<typeof acceptUpload>[0]
       left = await lookUpCrowd(payload, batch, fetchFn);
     } catch (err) {
       log.warn({ err: String(err), uploadId: row.id }, "crowd lookup: NC not reachable, tries again");
-      db.update(uploads).set({ rawPayloadJson: JSON.stringify(payload) }).where(eq(uploads.id, row.id)).run();
+      savePayload(row.id, payload);
       return false;
     }
     if (left > 0) {
-      db.update(uploads).set({ rawPayloadJson: JSON.stringify(payload) }).where(eq(uploads.id, row.id)).run();
+      savePayload(row.id, payload);
       return true;
     }
     const placed = payload.participants.filter((p) => isCompletePlayer(p)).length;
     log.info({ uploadId: row.id, bossNpcName: payload.bossNpcName, players: payload.participants.length, placed }, "crowd lookup done, the upload is filed");
     const out = await acceptUpload(log, payload, row.ipHash, true);
     // acceptUpload wrote its own row (merged, turned away or waiting); the waiting one is replaced by it
-    db.delete(uploads).where(eq(uploads.id, row.id)).run();
+    removeUpload(row.id);
     log.info({ uploadId: row.id, status: out.status }, "crowd upload settled");
     return true;
   } finally {
@@ -327,7 +328,7 @@ export class CrowdSource implements MatchSource {
         this.pending = 0;
         return false;
       }
-      const parsed = uploadSchema.safeParse(JSON.parse(row.rawPayloadJson));
+      const parsed = storedPayload(row);
       if (!parsed.success) {
         turnAwayWaiting(row.id, "unreadable");
         continue;
@@ -382,7 +383,7 @@ export class CrowdSource implements MatchSource {
 
   private save(cur: NonNullable<CrowdSource["current"]>): void {
     cur.sinceSave = 0;
-    db.update(uploads).set({ rawPayloadJson: JSON.stringify(cur.payload) }).where(eq(uploads.id, cur.rowId)).run();
+    savePayload(cur.rowId, cur.payload);
   }
 
   private async finish(cur: NonNullable<CrowdSource["current"]>): Promise<void> {
@@ -392,7 +393,7 @@ export class CrowdSource implements MatchSource {
       this.log.info({ uploadId: cur.rowId, bossNpcName: cur.payload.bossNpcName, players: cur.payload.participants.length, placed }, "crowd lookup done, the upload is filed");
       const out = await acceptUpload(this.log, cur.payload, cur.ipHash, true);
       // acceptUpload wrote its own row (merged, turned away or waiting); the waiting one is replaced by it
-      db.delete(uploads).where(eq(uploads.id, cur.rowId)).run();
+      removeUpload(cur.rowId);
       this.log.info({ uploadId: cur.rowId, status: out.status }, "crowd upload settled");
     } catch (err) {
       this.log.error({ err: String(err), uploadId: cur.rowId }, "crowd upload could not be filed, tries again");

@@ -631,6 +631,7 @@ export const uploads = sqliteTable(
       .default("pending"),
     // Raw payload as received, kept for audit and so the merge algorithm can be
     // improved later and re-run over history without asking clients to re-upload.
+    // Empty since 28.12.2026: the text is packed in the second file from the start (see uploadStore.ts); older rows may still hold it.
     rawPayloadJson: text("raw_payload_json").notNull(),
     // The same text as gzip once the upload is settled (see uploadArchive.ts); raw_payload_json is then empty. Null while the plain text is in use.
     rawPayloadGz: blob("raw_payload_gz", { mode: "buffer" }),

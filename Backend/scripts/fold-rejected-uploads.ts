@@ -37,6 +37,7 @@ const bump = sqlite.prepare(
    on conflict (day, ip_hash, code) do update set count = count + excluded.count, first_at = min(first_at, excluded.first_at), last_at = max(last_at, excluded.last_at)`,
 );
 const remove = sqlite.prepare("delete from uploads where id = ? and status = 'rejected'");
+const removeText = sqlite.prepare("delete from arch.payloads where upload_id = ?");
 
 let folded = 0;
 let kept = 0;
@@ -57,6 +58,7 @@ for (let i = 0; i < ids.length; i += size) {
       if (apply) {
         bump.run({ day: at.slice(0, 10), ip: row.ip_hash, code, n: 1, first: at, last: at });
         remove.run(id);
+        removeText.run(id);
       }
     }
   });

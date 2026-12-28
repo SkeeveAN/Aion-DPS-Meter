@@ -13,7 +13,8 @@ import {
   MIN_REFERENCE_RUNS,
 } from "./constants.js";
 import { findBossId, processUpload } from "./matching/merge.js";
-import { uploadSchema, type UploadPayload } from "./uploadSchema.js";
+import type { UploadPayload } from "./uploadSchema.js";
+import { storedPayload } from "./uploadStore.js";
 import { clearPageCache } from "./seo/cache.js";
 
 /** One thing about an upload that does not look right: a short code and the numbers behind it. */
@@ -245,7 +246,7 @@ export function pendingUploads(limit = 100): PendingUpload[] {
   for (const row of rows) {
     let payload: UploadPayload | null = null;
     try {
-      const parsed = uploadSchema.safeParse(JSON.parse(row.rawPayloadJson));
+      const parsed = storedPayload(row);
       payload = parsed.success ? parsed.data : null;
     } catch {
       payload = null;
@@ -274,7 +275,7 @@ export function approveUpload(id: number): { encounterId: number } | null {
     return null;
   }
 
-  const parsed = uploadSchema.safeParse(JSON.parse(row.rawPayloadJson));
+  const parsed = storedPayload(row);
   if (!parsed.success) {
     throw new Error("the stored payload no longer reads: " + parsed.error.message);
   }

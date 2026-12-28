@@ -4,7 +4,8 @@ import { bossNpcIds, bosses, instances, players, playerNcMatch, servers, uploads
 import { registerUploadPlayers } from "./matching/merge.js";
 import { checkPlayers, shardOf, YOUNG_FOR } from "./ncMatch.js";
 import { approveUpload } from "./uploadReview.js";
-import { uploadSchema, type UploadPayload } from "./uploadSchema.js";
+import type { UploadPayload } from "./uploadSchema.js";
+import { storedPayload } from "./uploadStore.js";
 import { clearPageCache } from "./seo/cache.js";
 
 /**
@@ -108,7 +109,7 @@ export function settleNcPending(): { merged: number; failed: number } {
   let failed = 0;
   for (const row of rows) {
     try {
-      const parsed = uploadSchema.safeParse(JSON.parse(row.rawPayloadJson));
+      const parsed = storedPayload(row);
       if (!parsed.success) {
         continue;
       }

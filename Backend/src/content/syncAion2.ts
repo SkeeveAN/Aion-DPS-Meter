@@ -1,6 +1,6 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../db/client.js";
-import { bossMechanics, bossNpcIds, bosses, encounters, instances, uploads } from "../db/schema.js";
+import { bossMechanics, bossNpcIds, bosses, instances } from "../db/schema.js";
 import { loadAion2Content, type Aion2Mechanic } from "./aion2Content.js";
 
 /**
@@ -104,66 +104,7 @@ export function syncAion2Content(): { instances: number; bosses: number; npcIds:
     counts.mechanics++;
   }
 
-  reassignConquestEncounters();
   return counts;
-}
-
-/**
- * Expedition explore and conquest are separate bosses, told apart by the NPC id the client reported
- * (block 231xxxx = explore, 230xxxx = conquest - checked on HP: the 230 block has 2-3x the boss HP;
- * 232xxxx = Conquest, Hard (advanced, client map data 2026-10-21), 233 is not sorted out). A fight uploaded before the ids were sorted out can sit on the
- * wrong twin, so every merged fight is moved to whichever boss owns its NPC id. Idempotent: a fight
- * already on the owner, or one without a known id, is left alone.
- */
-export function reassignConquestEncounters(): number {
-  let moved = 0;
-  const rows = db
-    .select({ encounterId: uploads.matchedEncounterId, raw: uploads.rawPayloadJson })
-    .from(uploads)
-    // A payload that was packed (see uploadArchive.ts) reads as empty here and is skipped: this clean-up only concerned fights of the first days.
-    // Only the conquest block is of interest, so the (large) payloads of every other fight are not even loaded. json_valid guards the
-    // extraction: a row with unreadable JSON is skipped, as the parse below would have skipped it.
-    .where(
-      and(
-        eq(uploads.status, "merged"),
-        sql`case when json_valid(${uploads.rawPayloadJson}) then json_extract(${uploads.rawPayloadJson}, '$.bossNpcId') end >= 2300000`,
-        sql`case when json_valid(${uploads.rawPayloadJson}) then json_extract(${uploads.rawPayloadJson}, '$.bossNpcId') end < 2400000`,
-      ),
-    )
-    .all();
-  const seen = new Set<number>();
-  for (const row of rows) {
-    if (row.encounterId === null || seen.has(row.encounterId)) {
-      continue;
-    }
-    let npcId: number | undefined;
-    try {
-      npcId = (JSON.parse(row.raw) as { bossNpcId?: number }).bossNpcId;
-    } catch {
-      continue;
-    }
-    if (npcId === undefined || npcId < 2300000 || npcId >= 2400000) {
-      continue;
-    }
-    seen.add(row.encounterId);
-    const owner = db.select({ bossId: bossNpcIds.bossId }).from(bossNpcIds).where(eq(bossNpcIds.npcId, npcId)).get();
-    const current = db.select({ bossId: encounters.bossId }).from(encounters).where(eq(encounters.id, row.encounterId)).get();
-    if (!owner || !current || owner.bossId === current.bossId) {
-      continue;
-    }
-    // Only between the explore / conquest twins of one boss (same name, other instance) - never
-    // across different bosses, where a name match is the safer evidence.
-    const [from, to] = [current.bossId, owner.bossId].map((id) => db.select({ name: bosses.name, instanceId: bosses.instanceId }).from(bosses).where(eq(bosses.id, id)).get());
-    if (!from || !to || from.name !== to.name) {
-      continue;
-    }
-    db.update(encounters).set({ bossId: owner.bossId }).where(eq(encounters.id, row.encounterId)).run();
-    moved++;
-  }
-  if (moved > 0) {
-    console.log(`Moved ${moved} expedition fight(s) to the boss that owns their NPC id.`);
-  }
-  return moved;
 }
 
 function ownerOf(
