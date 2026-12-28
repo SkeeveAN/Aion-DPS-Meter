@@ -3,6 +3,8 @@
  * - A player without the tool in a fight with several uploads: the report that came last had won, also when it had seen less of the player. The row takes the damage side of the report
  *   that saw most, in the fights whose damage comes closer to the boss's health with it. What the row knows better (more healing, damage taken, effects) stays.
  * - A player with the tool whose own client had read another class out of the fight than the character record holds: the class of the record.
+ * - Run a second time that evening for 4,136 rows of players without the tool, nearly all on world bosses of October and November: their skills and NC's character both named another class
+ *   than the row (one reason: the clients of that time took a Chanter's mantra someone had received for a skill of their own).
  * The cases come from a list made on a copy of the database. A row that no longer holds what the list says is left alone, so a second run changes nothing. One short transaction per
  * fight, with a pause, so the server goes on answering. Without --apply it only reports.
  *
