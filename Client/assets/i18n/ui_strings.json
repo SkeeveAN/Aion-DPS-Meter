@@ -11441,18 +11441,6 @@
     "zh": "库存：登录 {0}",
     "zh-TW": "庫存：登入 {0}"
   },
-  "Craft.StockListed": {
-    "en": "inventory matched {0}",
-    "de": "Inventar abgeglichen {0}",
-    "fr": "inventaire comparé {0}",
-    "es": "inventario contrastado {0}",
-    "ru": "инвентарь сверен {0}",
-    "pt": "inventário conferido {0}",
-    "ja": "インベントリ照合 {0}",
-    "ko": "인벤토리 대조 {0}",
-    "zh": "背包已核对 {0}",
-    "zh-TW": "背包已核對 {0}"
-  },
   "Craft.More": {
     "en": "+ {0} more",
     "de": "+ {0} weitere",

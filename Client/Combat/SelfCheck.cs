@@ -57,6 +57,7 @@ public static class SelfCheck
         ok &= SelfCheckMaps.Run();
         ok &= AionDPS.Update.SelfCheckData.Run();
         ok &= SelfCheckLoot.Run();
+        ok &= SelfCheckStock.Run();
         ok &= SelfCheckCraft.Run();
         ok &= SelfCheckFightClock.Run();
         ok &= SelfCheckColorPicker.Run();

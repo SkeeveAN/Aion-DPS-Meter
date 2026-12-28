@@ -4,42 +4,18 @@ using AionDPS.Aion2;
 namespace AionDPS.Combat;
 
 /// <summary>
-/// The crafting tool: the stock read from the login frame (inventory, character storage, account storage), a change of one slot, a sort that resends the inventory
-/// (what is more in the inventory than the single frames explain was taken from the storage), and the materials of a plan (an ingot broken down into its ore,
+/// The crafting tool: the stock read from the login frame (inventory, character storage, account storage), a change of one slot, something taken out of a storage
+/// (see <see cref="SelfCheckStock"/> for sorts and moves), and the materials of a plan (an ingot broken down into its ore,
 /// the first recipe of the list getting the stock first, a recipe of the other faction found by its twin).
 /// </summary>
 public static class SelfCheckCraft
 {
     private const int Kinah = 930100001, Elixir = 530116001, Tinder = 530126003, Potion = 530126004, Mana = 530126005, Heal = 530146001, Crystal = 530116006, Greater = 530116010;
 
-    /// <summary>A frame as the game sends it: opcode, then a record per item (kind byte, 9 bytes, item u32, quantity u64, container, slot, 12 bytes).</summary>
-    private static byte[] Frame(byte opcodeHigh, int minimumLength, params (byte Kind, byte Container, byte Slot, int Item, long Quantity)[] records)
-    {
-        var body = new List<byte> { (byte)records.Length };
-        foreach (var r in records)
-        {
-            body.Add(r.Kind);
-            body.AddRange(new byte[9]);
-            var item = new byte[4];
-            BinaryPrimitives.WriteUInt32LittleEndian(item, (uint)r.Item);
-            body.AddRange(item);
-            var quantity = new byte[8];
-            BinaryPrimitives.WriteUInt64LittleEndian(quantity, (ulong)r.Quantity);
-            body.AddRange(quantity);
-            body.Add(r.Container);
-            body.Add(r.Slot);
-            body.AddRange(new byte[12]);
-        }
+    private static byte[] Login(params (byte Container, byte Slot, int Item, long Quantity)[] stacks) => InventoryFrames.Login(stacks.Select(s => new InventoryFrames.Row(0, s.Container, s.Slot, s.Item, s.Quantity)).ToArray());
 
-        while (body.Count + 2 < minimumLength)
-        {
-            body.Add(0);
-        }
-
-        var frame = new List<byte> { opcodeHigh == 0x11 ? (byte)0x11 : (byte)0x1b, 0x56 };
-        frame.AddRange(body);
-        return frame.ToArray();
-    }
+    /// <summary>A change of the inventory.</summary>
+    private static byte[] Change(params (byte Kind, byte Slot, int Item, long Quantity)[] stacks) => InventoryFrames.Change(stacks.Select(s => new InventoryFrames.Row(s.Kind, InventoryFrames.Inventory, s.Slot, s.Item, s.Quantity)).ToArray());
 
     public static bool Run()
     {
@@ -48,31 +24,31 @@ public static class SelfCheckCraft
         Aion2Stock.Reset();
 
         // login: 5 elixirs in the inventory, 10 in the character storage, 3 potions there too, 7 in the account storage
-        Aion2Stock.NoteSnapshot(Frame(0x11, 6000, (1, 1, 0, Elixir, 5), (1, 15, 0, Elixir, 10), (1, 15, 1, Potion, 3), (1, 2, 0, Potion, 7), (1, 1, 1, Kinah, 1000)), t);
+        Aion2Stock.NoteSnapshot(Login((1, 0, Elixir, 5), (15, 0, Elixir, 10), (15, 1, Potion, 3), (2, 0, Potion, 7), (1, 1, Kinah, 1000)), t);
         bool login = Aion2Stock.Count(Elixir, StockSources.All) == 15 && Aion2Stock.Count(Potion, StockSources.AccountStorage) == 7 && Aion2Stock.Count(Potion, StockSources.Inventory) == 0
             && Aion2Stock.Count(Kinah, StockSources.Inventory) == 1000;
         Console.WriteLine($"  -> the login frame fills the three stocks apart: {login}");
 
         // one slot changes (8 elixirs now), an item of kind 2 goes
-        Aion2Stock.NoteChange(Frame(0x1b, 0, (1, 1, 0, Elixir, 8)), t.AddSeconds(5));
+        Aion2Stock.NoteChange(Change((1, 0, Elixir, 8)), t.AddSeconds(5));
         bool one = Aion2Stock.Count(Elixir, StockSources.Inventory) == 8 && Aion2Stock.Count(Elixir, StockSources.CharacterStorage) == 10;
-        Aion2Stock.NoteChange(Frame(0x1b, 0, (2, 1, 1, Kinah, 0)), t.AddSeconds(6));
+        Aion2Stock.NoteChange(Change((2, 1, Kinah, 0)), t.AddSeconds(6));
         bool gone = Aion2Stock.Count(Kinah, StockSources.Inventory) == 0;
         Console.WriteLine($"  -> a changed slot sets its quantity, a slot of kind 2 is gone: {one && gone}");
 
         // eight new items at once (kind 0) are loot, not a sort: nothing is taken from the storage and the other slots stay
-        Aion2Stock.NoteChange(Frame(0x1b, 0, (0, 1, 20, Tinder, 1), (0, 1, 21, Mana, 1), (0, 1, 22, Heal, 1), (0, 1, 23, Crystal, 1), (0, 1, 24, Greater, 1), (0, 1, 25, Kinah, 5), (0, 1, 26, Potion, 1), (0, 1, 27, Elixir, 1)), t.AddSeconds(8));
+        Aion2Stock.NoteChange(Change((0, 20, Tinder, 1), (0, 21, Mana, 1), (0, 22, Heal, 1), (0, 23, Crystal, 1), (0, 24, Greater, 1), (0, 25, Kinah, 5), (0, 26, Potion, 1), (0, 27, Elixir, 1)), t.AddSeconds(8));
         bool loot = Aion2Stock.Count(Elixir, StockSources.Inventory) == 9 && Aion2Stock.Count(Elixir, StockSources.CharacterStorage) == 10 && Aion2Stock.Count(Potion, StockSources.AccountStorage) == 7;
         Console.WriteLine($"  -> eight pickups at once are no sort (the storages stay as they were): {loot}");
 
-        // a sort resends the inventory: 14 elixirs in all now, so 5 of the 9 explained by the single frames came from the character storage; 1 potion in the sort = 0 more than the loot
-        Aion2Stock.NoteChange(Frame(0x1b, 0, (1, 1, 0, Elixir, 14), (1, 1, 1, Tinder, 1), (1, 1, 2, Mana, 1), (1, 1, 3, Heal, 1), (1, 1, 4, Crystal, 1), (1, 1, 5, Greater, 1), (1, 1, 6, Kinah, 5), (1, 1, 7, Potion, 1)), t.AddSeconds(30));
-        bool sort = Aion2Stock.Count(Elixir, StockSources.Inventory) == 14 && Aion2Stock.Count(Elixir, StockSources.CharacterStorage) == 5 && Aion2Stock.Count(Potion, StockSources.AccountStorage) == 7
+        // five of the ten elixirs in the character storage are taken out: the game names both stacks
+        Aion2Stock.NoteChange(InventoryFrames.Change(new InventoryFrames.Row(1, InventoryFrames.CharacterStorage, 0, Elixir, 5), new InventoryFrames.Row(1, InventoryFrames.Inventory, 0, Elixir, 13)), t.AddSeconds(30));
+        bool taken = Aion2Stock.Count(Elixir, StockSources.Inventory) == 14 && Aion2Stock.Count(Elixir, StockSources.CharacterStorage) == 5 && Aion2Stock.Count(Potion, StockSources.AccountStorage) == 7
             && Aion2Stock.Count(Tinder, StockSources.Inventory) == 1;
-        Console.WriteLine($"  -> a sort lists the inventory again: what is more than the single frames explain was taken from the storage (5 of 10 elixirs): {sort}");
+        Console.WriteLine($"  -> five of ten elixirs taken out of the storage: {taken}");
 
         // the coins of the shops lie in the inventory; the season's coin is the newest one any character has, an old one does not come back
-        Aion2Stock.NoteChange(Frame(0x1b, 0, (0, 1, 30, 930100029, 18410), (0, 1, 31, Aion2Coins.PhantasmalFragment, 11040), (0, 1, 32, Aion2Coins.CenturyrootToken, 840), (0, 1, 33, 930100032, 5500)), t.AddSeconds(31));
+        Aion2Stock.NoteChange(Change((0, 30, 930100029, 18410), (0, 31, Aion2Coins.PhantasmalFragment, 11040), (0, 32, Aion2Coins.CenturyrootToken, 840), (0, 33, 930100032, 5500)), t.AddSeconds(31));
         Dictionary<int, long> coins = Aion2Coins.Read();
         int Season(params int[] owned) => Aion2Coins.Current(Aion2Coins.Oath, new IReadOnlyDictionary<int, long>?[] { null, owned.ToDictionary(id => id, _ => 5L) });
         bool shops = coins[930100029] == 18410 && coins[Aion2Coins.PhantasmalFragment] == 11040 && coins[Aion2Coins.CenturyrootToken] == 840 && coins[930100032] == 5500
@@ -274,6 +250,6 @@ public static class SelfCheckCraft
         Console.WriteLine($"  -> the privacy answer: uploads only with the current version accepted, older or never asked is asked, declined is not asked again, eight tools stay: {consent}");
 
         Aion2Stock.Reset();
-        return consent && pointFirst && pointQuiet && pointAgain && pointCapped && pointHint && ranked && points && legion && chain && login && one && gone && loot && sort && shops && oreAsked && plain && used && first && faction && known;
+        return consent && pointFirst && pointQuiet && pointAgain && pointCapped && pointHint && ranked && points && legion && chain && login && one && gone && loot && taken && shops && oreAsked && plain && used && first && faction && known;
     }
 }

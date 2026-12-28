@@ -512,6 +512,16 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 0 && args[0] == "aion2-stock-selftest")
+        {
+            // only the checks of the stock (list at login, sorts, moves), the crafting tool on top of it and the Kinah/AP ledger, no window
+            Console.SetOut(new StreamWriter(Console.OpenStandardOutput()) { AutoFlush = true });
+            bool stockOk = Combat.SelfCheckStock.Run() & Combat.SelfCheckCraft.Run() & Combat.SelfCheckWallet.Run();
+            Console.WriteLine(stockOk ? "[selftest] STOCK CHECKS PASSED" : "[selftest] STOCK CHECKS FAILED");
+            Environment.Exit(stockOk ? 0 : 1);
+            return;
+        }
+
         if (args.Length > 0 && args[0] == "aion2-buff-selftest")
         {
             // only the buff-upload check, no window (the full selftest builds overlays)
@@ -4018,7 +4028,7 @@ internal static class Program
             source.Poll(false);
         }
 
-        Console.WriteLine($"aion2-stock-check: login frame {Aion2.Aion2Stock.SnapshotAt:HH:mm:ss}, last full listing {Aion2.Aion2Stock.ListedAt:HH:mm:ss}, learned recipes: {(Aion2.Aion2Recipes.HasData ? Aion2.Aion2CraftData.All.Count(r => Aion2.Aion2Recipes.IsKnown(r) && !r.Hidden) + " of " + Aion2.Aion2CraftData.All.Count(r => !r.Hidden) : "no list")}");
+        Console.WriteLine($"aion2-stock-check: login frame {Aion2.Aion2Stock.SnapshotAt:HH:mm:ss}, learned recipes: {(Aion2.Aion2Recipes.HasData ? Aion2.Aion2CraftData.All.Count(r => Aion2.Aion2Recipes.IsKnown(r) && !r.Hidden) + " of " + Aion2.Aion2CraftData.All.Count(r => !r.Hidden) : "no list")}");
         if (source.Entities is Aion2.Aion2EntityDirectory ownedDirectory)
         {
             Console.WriteLine("aion2-stock-check: owned " + string.Join(", ", ownedDirectory.OwnedCounts().Select(o => $"{o.Key} {o.Value}")));

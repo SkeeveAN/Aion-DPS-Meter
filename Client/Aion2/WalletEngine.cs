@@ -236,7 +236,7 @@ public sealed class WalletEngine
 
     private sealed class CharState
     {
-        public readonly Dictionary<(int Container, int Slot), (int Item, long Quantity)> Inventory = new();
+        public readonly StackBook Stacks = new();
         public readonly long?[] Last = new long?[3];
         public bool Seeded;
     }
@@ -485,7 +485,7 @@ public sealed class WalletEngine
     private void Apply(int opcode, byte[] frame, DateTime at, int zone)
     {
         CharState state = StateOf(_charId);
-        List<Aion2Stock.Record> records = Aion2Stock.Read(frame);
+        List<Aion2Stock.Record> records = Aion2Stock.Read(frame, opcode == OpSnapshot);
         if (opcode == OpSnapshot)
         {
             if (frame.Length < 5000 || records.Count == 0)
@@ -493,15 +493,12 @@ public sealed class WalletEngine
                 return;
             }
 
-            state.Inventory.Clear();
+            state.Stacks.Clear();
             var storage = new Dictionary<int, long[]>();
-            foreach (Aion2Stock.Record r in records.Where(r => r.Kind != 2 && r.Quantity > 0))
+            foreach (Aion2Stock.Record r in records.Where(r => !r.Gone))
             {
-                if (r.Container == Aion2Stock.InventoryContainer)
-                {
-                    state.Inventory[(r.Container, r.Slot)] = (r.Item, r.Quantity);
-                }
-                else if ((r.Container is Aion2Stock.CharacterStorageContainer or Aion2Stock.AccountStorageContainer) && CurrencyIndex(r.Item) is 0 or 1)
+                state.Stacks.Note(r);
+                if ((r.Container is Aion2Stock.CharacterStorageContainer or Aion2Stock.AccountStorageContainer) && CurrencyIndex(r.Item) is 0 or 1)
                 {
                     long[] sums = storage.TryGetValue(r.Container, out long[]? s) ? s : storage[r.Container] = new long[2];
                     sums[CurrencyIndex(r.Item)] += r.Quantity;
@@ -518,46 +515,25 @@ public sealed class WalletEngine
             return;
         }
 
-        // a change frame: new slots, changed slots, vanished slots of the inventory
-        List<Aion2Stock.Record> inventory = records.Where(r => r.Container == Aion2Stock.InventoryContainer).ToList();
-        if (inventory.Count == 0)
+        // a change frame: new, changed, moved and vanished stacks. A move into a storage names only the place there, so the storages' records count too
+        if (records.Count == 0)
         {
             return;
         }
 
-        bool listing = inventory.Count >= 8 && inventory.All(r => r.Kind == 1) && inventory.Max(r => r.Slot) - inventory.Min(r => r.Slot) + 1 == inventory.Count;
         var vanished = new List<(int Item, long Count)>();
-        foreach (Aion2Stock.Record r in inventory)
+        foreach (Aion2Stock.Record r in records)
         {
-            (int Item, long Quantity) before = state.Inventory.GetValueOrDefault((r.Container, r.Slot));
-            bool gone = r.Kind == 2 || r.Quantity == 0;
-            long now = gone ? 0 : r.Quantity;
-            if (CurrencyIndex(r.Item) < 0 && !listing)
+            long? before = state.Stacks.Note(r);
+            if (r.Container != Aion2Stock.InventoryContainer || CurrencyIndex(r.Item) >= 0)
             {
-                long lost = before.Item == r.Item ? before.Quantity - now : (gone ? 1 : 0);
-                if (lost > 0)
-                {
-                    vanished.Add((r.Item, lost));
-                }
+                continue;
             }
 
-            if (gone)
+            long lost = before is long had ? had - (r.Gone ? 0 : r.Quantity) : (r.Gone ? 1 : 0);
+            if (lost > 0)
             {
-                state.Inventory.Remove((r.Container, r.Slot));
-            }
-            else
-            {
-                state.Inventory[(r.Container, r.Slot)] = (r.Item, r.Quantity);
-            }
-        }
-
-        if (listing)
-        {
-            int first = inventory.Min(r => r.Slot);
-            var listed = inventory.Select(r => r.Slot).ToHashSet();
-            foreach ((int Container, int Slot) key in state.Inventory.Keys.Where(k => k.Slot >= first && !listed.Contains(k.Slot)).ToList())
-            {
-                state.Inventory.Remove(key);
+                vanished.Add((r.Item, lost));
             }
         }
 
@@ -568,12 +544,12 @@ public sealed class WalletEngine
     private void Compare(CharState state, DateTime at, int zone, bool login, List<(int, long)> vanished)
     {
         var sums = new long[3];
-        foreach ((int item, long quantity) in state.Inventory.Values)
+        foreach (StackBook.Stack stack in state.Stacks.In(Aion2Stock.InventoryContainer))
         {
-            int index = CurrencyIndex(item);
+            int index = CurrencyIndex(stack.Item);
             if (index >= 0)
             {
-                sums[index] += quantity;
+                sums[index] += stack.Quantity;
             }
         }
 

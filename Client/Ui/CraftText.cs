@@ -116,7 +116,7 @@ public static class CraftText
 
     private static DateTime Local(DateTime t) => t.Kind == DateTimeKind.Utc ? t.ToLocalTime() : t;
 
-    /// <summary>"Stock: login 17:40 - inventory matched 17:51" (the storages are exact up to the last full listing); a hint while nothing was read yet.</summary>
+    /// <summary>"Stock: login 17:40"; a hint while nothing was read yet.</summary>
     public static string StockNote()
     {
         var loc = LocalizationManager.Instance;
@@ -125,7 +125,6 @@ public static class CraftText
             return loc["Craft.NoStock"];
         }
 
-        string note = string.Format(loc["Craft.StockNote"], Local(login).ToString("HH:mm"));
-        return Aion2Stock.ListedAt is { } listed && listed > login ? note + " · " + string.Format(loc["Craft.StockListed"], Local(listed).ToString("HH:mm")) : note;
+        return string.Format(loc["Craft.StockNote"], Local(login).ToString("HH:mm"));
     }
 }

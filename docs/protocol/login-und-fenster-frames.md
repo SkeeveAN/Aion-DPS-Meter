@@ -126,6 +126,15 @@ Nachtrag: Ein Asmodier-Twink (ein einziger Charakter auf dem Server) schickte di
 Die Liste kommt in drei Fällen: (1) als `0x2636` bei jedem Zurückgehen zur Charakterauswahl, also bei jedem Charakterwechsel (belegt an 20 Wechseln); (2) als große `0x1536` beim Spielstart nach einem frischen Start (belegt an einem Fall, der Auslöser „nur ein Charakter auf dem Server“ ist eine Vermutung); (3) als große `0x1536` beim Wechsel auf ein anderes Konto oder einen anderen Server (belegt an einem Fall, 9.961 Byte). Ein weiterer Login desselben Kontos auf demselben Server nach einer neuen Verbindung bringt nur eine kurze `0x1536` mit 80 Byte (Aufnahmen vom 22. und 23.10., zusammen über 30 Logins) und keine Liste. Ob (2) auch für ein Konto mit mehreren Charakteren gilt, ist offen: ein frischer Spielstart mit einem Mehr-Charakter-Konto liegt in keiner Aufnahme vor. Der Client liest `0x2636` und die große `0x1536` (ab 500 Byte) als Liste.
 
 
+### Bestand: Login-Liste 0x1156 und Änderungen 0x1B56 (Stand 28.12.2026, an 29 Logins geprüft)
+
+- Login: `10 02 | Anzahl varint | Einträge`. Änderung: `Anzahl varint | Einträge`, vor jedem Eintrag ein Art-Byte (0 neu, 1 geändert oder verschoben, 2 weg). Die Anzahl stimmt immer mit den gelesenen Einträgen überein.
+- Eintrag: `Kennung (1 = Ausrüstung) | eigene Nummer des Stapels, 8 Bytes (Bytes 3, 4 und 7 sind 0) | Gegenstand u32 | Menge u64 | Behälter u8 | Platz u16 | 2 Bytes | Kennzeichen | Ablauf u64 (UTC ms)`.
+  Ist das Kennzeichen nicht 0 (gesehen: 2, 10, 34), folgt ein Byte mehr vor dem Ablauf. Ausrüstung hat danach weitere Bytes.
+- Behälter: 1 Inventar, 15 Lager, 2 Accountlager (mehr als 256 Plätze), 11 getragene Ausrüstung, 14 zweite Ausrüstung, 18 noch unbekannt.
+- **Das Spiel nennt immer nur den neuen Platz.** Ein Sortieren listet nur Plätze mit neuem Inhalt (am 28.12. waren es 17 von 58), eine Ablage im Lager nur den Platz dort. Der alte Platz ist frei, sobald die Nummer
+  des Stapels woanders auftaucht. Mit dieser Regel stimmten Inventar, Lager und Accountlager bei allen 29 Logins auf das Stück; die frühere Annahme "Sortieren schickt das ganze Inventar" war falsch.
+
 ### Arkana im Login-Frame 0x1156 (Stand 26.10.2026, an fünf Spielfenstern geprüft)
 Jede der fünf Arkana ist ein Ausrüstungseintrag (Plätze 41-45: Gral, Pergament, Kompass, Glocke, Spiegel), gebaut wie die übrigen Einträge: Item-ID, `01 00 00 00`, 4 Nullbytes, `0b`, Platz, Nullen, dann **Plusstufe (1 Byte) und direkt dahinter die Verstärkungs-EP (u32)**; der Eintrag hat 14 Byte hinter der Plusstufe sein Größenbyte (`0x52`, beim Pergament `0x53`). Ab dem Größenbyte (`s`):
 - `s+28`: `01`, `s+29`: Gott-ID (7 Nezekan/Gerechtigkeit, 8 Vaizel/Freiheit, 9 Kaisinel/Illusion, 10 Yustiel/Leben, 11 Siel/Zeit), `s+31`: Götterwert (u32, 22 bzw. 23), danach 2 Bytes.

@@ -16,36 +16,27 @@ public enum StockSources
 
 /// <summary>
 /// What the local player owns, read from the data stream: the inventory, the character storage and the account (server) storage.
-/// <para>At world entry the server sends one big frame (0x1156) with every container: <c>... | item id u32 | quantity u64 | container u8 | slot u8 | ...</c>
-/// (container 1 = the cube of the inventory with the currencies, 15 = character storage, 2 = account storage, 11 = the worn gear, 17 = a second gear set).
-/// Gear carries more bytes after the slot, so a record is found by its anchor (a known item id, a quantity that fits, a known container, the kind byte 0..2
-/// ten bytes before the item), not by a fixed size; checked on 2026-10-21 against screenshots of all three containers (30/118 slots exact).</para>
-/// <para>Later changes of the inventory arrive in 0x1B56: one record per slot with the new quantity (kind 0 new slot, 1 changed, 2 gone). A sort in the game
-/// resends the whole inventory (one frame of many records). Moving something between the inventory and a storage sends nothing the meter can read,
-/// so a whole listing is compared with what the single frames had added up to: an item that is more (or less) in the inventory than they explain was
-/// taken from (or put into) the character storage first, then the account storage. The storages are therefore exact at login and after a sort.</para>
+/// <para>At world entry the server sends one big frame (0x1156) with every container: <c>10 02 | number of records | records</c>, a record being
+/// <c>flag (1 = gear) | the stack's own number, 8 bytes | item id u32 | quantity u64 | container u8 | place u16 | ...</c>
+/// (container 1 = the cube of the inventory with the currencies, 15 = character storage, 2 = account storage, 11 = the worn gear, 14 = a second gear set).
+/// Gear carries more bytes after the place, so a record is found by its shape, not by a fixed size; checked on 2026-12-28 at 29 logins: as many records as the frame announces, every time.</para>
+/// <para>Later changes arrive in 0x1B56, the same records with a kind byte in front of each (0 new, 1 changed or moved, 2 gone), of the storages too. What moves is followed by its own number,
+/// see <see cref="StackBook"/>.</para>
 /// </summary>
 public static class Aion2Stock
 {
     public const int InventoryContainer = 1;
     public const int CharacterStorageContainer = 15;
     public const int AccountStorageContainer = 2;
-    private const int FirstSyntheticSlot = 10_000;
 
     private static readonly object Gate = new();
-    private static readonly Dictionary<int, Dictionary<int, (int Item, long Quantity)>> Containers = new();
-    private static int _synthetic = FirstSyntheticSlot;
-    // When an item with a term runs out (UTC ms), by container and slot; only what the game's records carried.
-    private static readonly Dictionary<(int Container, int Slot), long> Expiry = new();
+    private static readonly StackBook Stacks = new();
 
     /// <summary>Raised after the stock changed (on the thread that decoded the frame).</summary>
     public static event Action? Changed;
 
     /// <summary>When the last full frame (login) was read; null before the first.</summary>
     public static DateTime? SnapshotAt { get; private set; }
-
-    /// <summary>When the inventory was last listed in full (login or a sort): the storages are exact up to then.</summary>
-    public static DateTime? ListedAt { get; private set; }
 
     /// <summary>True once a login frame was read in this run.</summary>
     public static bool HasData => SnapshotAt is not null;
@@ -55,11 +46,8 @@ public static class Aion2Stock
     {
         lock (Gate)
         {
-            Containers.Clear();
-            Expiry.Clear();
-            _synthetic = FirstSyntheticSlot;
+            Stacks.Clear();
             SnapshotAt = null;
-            ListedAt = null;
         }
 
         Changed?.Invoke();
@@ -74,7 +62,7 @@ public static class Aion2Stock
             return;
         }
 
-        List<Record> records = Read(frame);
+        List<Record> records = Read(frame, login: true);
         if (records.Count == 0)
         {
             return;
@@ -82,29 +70,22 @@ public static class Aion2Stock
 
         lock (Gate)
         {
-            Containers.Clear();
-            Expiry.Clear();
-            _synthetic = FirstSyntheticSlot;
+            Stacks.Clear();
             foreach (Record r in records)
             {
-                if (r.Kind != 2 && r.Quantity > 0)
-                {
-                    SlotsOf(r.Container)[r.Slot] = (r.Item, r.Quantity);
-                    SetExpiry(r);
-                }
+                Stacks.Note(r);
             }
 
             SnapshotAt = at;
-            ListedAt = at;
         }
 
         Changed?.Invoke();
     }
 
-    /// <summary>An inventory change (0x1B56, with its opcode).</summary>
+    /// <summary>A change of the inventory or a storage (0x1B56, with its opcode).</summary>
     public static void NoteChange(ReadOnlySpan<byte> frame, DateTime at)
     {
-        List<Record> records = Read(frame);
+        List<Record> records = Read(frame, login: false);
         if (records.Count == 0)
         {
             return;
@@ -112,59 +93,16 @@ public static class Aion2Stock
 
         lock (Gate)
         {
+            // Nothing to add to before the login frame: a recording that starts later has no stock to follow. Only the Odyle energy items are kept
+            // (what the meter saw arrive is a number the website may show, marked as not complete).
+            foreach (Record r in SnapshotAt is null ? records.Where(r => IsOdyleItem(r.Item)) : records)
+            {
+                Stacks.Note(r);
+            }
+
             if (SnapshotAt is null)
             {
-                // Nothing to add to before the login frame: a recording that starts later has no stock to follow. Only the Odyle energy items are kept
-                // (what the meter saw arrive is a number the website may show, marked as not complete).
-                foreach (Record r in records.Where(r => IsOdyleItem(r.Item)))
-                {
-                    Dictionary<int, (int Item, long Quantity)> slots = SlotsOf(r.Container);
-                    if (r.Kind == 2 || r.Quantity == 0)
-                    {
-                        slots.Remove(r.Slot);
-                        Expiry.Remove((r.Container, r.Slot));
-                    }
-                    else
-                    {
-                        slots[r.Slot] = (r.Item, r.Quantity);
-                        SetExpiry(r);
-                    }
-                }
-
                 return;
-            }
-
-            List<Record> inventory = records.Where(r => r.Container == InventoryContainer).ToList();
-            // a sort resends the inventory: many records of kind 1 on consecutive slots (eight new items picked up at once are kind 0)
-            bool listing = inventory.Count >= 8 && inventory.All(r => r.Kind == 1) && inventory.Max(r => r.Slot) - inventory.Min(r => r.Slot) + 1 == inventory.Count;
-            Dictionary<int, long>? before = listing ? Totals(InventoryContainer) : null;
-            foreach (Record r in records)
-            {
-                Dictionary<int, (int Item, long Quantity)> slots = SlotsOf(r.Container);
-                if (r.Kind == 2 || r.Quantity == 0)
-                {
-                    slots.Remove(r.Slot);
-                    Expiry.Remove((r.Container, r.Slot));
-                }
-                else
-                {
-                    slots[r.Slot] = (r.Item, r.Quantity);
-                    SetExpiry(r);
-                }
-            }
-
-            if (listing && before is not null)
-            {
-                int first = inventory.Min(r => r.Slot);
-                Dictionary<int, (int Item, long Quantity)> slots = SlotsOf(InventoryContainer);
-                var listed = inventory.Select(r => r.Slot).ToHashSet();
-                foreach (int slot in slots.Keys.Where(s => s >= first && !listed.Contains(s)).ToList())
-                {
-                    slots.Remove(slot);
-                }
-
-                Settle(before, Totals(InventoryContainer));
-                ListedAt = at;
             }
         }
 
@@ -179,9 +117,9 @@ public static class Aion2Stock
         {
             foreach ((int container, StockSources source) in Places)
             {
-                if ((sources & source) != 0 && Containers.TryGetValue(container, out var slots))
+                if ((sources & source) != 0)
                 {
-                    total += slots.Values.Where(v => v.Item == item).Sum(v => v.Quantity);
+                    total += Stacks.In(container).Where(v => v.Item == item).Sum(v => v.Quantity);
                 }
             }
         }
@@ -199,24 +137,15 @@ public static class Aion2Stock
             {
                 if ((sources & source) != 0)
                 {
-                    Add(totals, container);
+                    foreach (StackBook.Stack stack in Stacks.In(container))
+                    {
+                        totals[stack.Item] = totals.GetValueOrDefault(stack.Item) + stack.Quantity;
+                    }
                 }
             }
         }
 
         return totals;
-    }
-
-    private static void SetExpiry(Record r)
-    {
-        if (r.Expires > 0)
-        {
-            Expiry[(r.Container, r.Slot)] = r.Expires;
-        }
-        else
-        {
-            Expiry.Remove((r.Container, r.Slot));
-        }
     }
 
     /// <summary>True for the keys that open Hidden Cubes (bound or not, with or without a term): the game's English name starts with "Key: Hidden Cube".</summary>
@@ -252,24 +181,15 @@ public static class Aion2Stock
     private static (long Valid, long Expired) CubeKeysIn(int container, long now)
     {
         long valid = 0, expired = 0;
-        if (Containers.TryGetValue(container, out var slots))
+        foreach (StackBook.Stack stack in Stacks.In(container).Where(s => IsCubeKey(s.Item)))
         {
-            foreach ((int slot, (int item, long quantity)) in slots)
+            if (stack.Expires <= 0 || stack.Expires > now)
             {
-                if (!IsCubeKey(item))
-                {
-                    continue;
-                }
-
-                long expires = Expiry.GetValueOrDefault((container, slot));
-                if (expires <= 0 || expires > now)
-                {
-                    valid += quantity;
-                }
-                else
-                {
-                    expired += quantity;
-                }
+                valid += stack.Quantity;
+            }
+            else
+            {
+                expired += stack.Quantity;
             }
         }
 
@@ -293,18 +213,7 @@ public static class Aion2Stock
         {
             foreach ((int container, StockSources source) in Places)
             {
-                if (!Containers.TryGetValue(container, out var slots))
-                {
-                    continue;
-                }
-
-                foreach ((int slot, (int item, long quantity)) in slots.OrderBy(x => x.Key))
-                {
-                    if (IsOdyleItem(item))
-                    {
-                        stacks.Add(new OdyleStack(item, quantity, source, Expiry.GetValueOrDefault((container, slot))));
-                    }
-                }
+                stacks.AddRange(Stacks.In(container).Where(s => IsOdyleItem(s.Item)).OrderBy(s => s.Slot).Select(s => new OdyleStack(s.Item, s.Quantity, source, s.Expires)));
             }
         }
 
@@ -321,112 +230,34 @@ public static class Aion2Stock
         (AccountStorageContainer, StockSources.AccountStorage),
     };
 
-    private static Dictionary<int, long> Totals(int container)
+    /// <param name="Kind">0 new, 1 changed or moved, 2 gone; the login list has no kinds (1).</param>
+    /// <param name="Id">The stack's own number.</param>
+    internal readonly record struct Record(int Kind, int Container, int Slot, int Item, long Quantity, long Expires, ulong Id)
     {
-        var totals = new Dictionary<int, long>();
-        Add(totals, container);
-        return totals;
+        public bool Gone => Kind == 2 || Quantity <= 0;
     }
 
-    private static void Add(Dictionary<int, long> totals, int container)
-    {
-        if (Containers.TryGetValue(container, out var slots))
-        {
-            foreach ((int item, long quantity) in slots.Values)
-            {
-                totals[item] = totals.GetValueOrDefault(item) + quantity;
-            }
-        }
-    }
-
-    private static Dictionary<int, (int Item, long Quantity)> SlotsOf(int container)
-    {
-        if (!Containers.TryGetValue(container, out var slots))
-        {
-            Containers[container] = slots = new();
-        }
-
-        return slots;
-    }
-
-    /// <summary>A full listing of the inventory differs from the sum of the single frames by what was moved to or from a storage.</summary>
-    private static void Settle(Dictionary<int, long> before, Dictionary<int, long> after)
-    {
-        foreach (int item in before.Keys.Union(after.Keys))
-        {
-            long delta = after.GetValueOrDefault(item) - before.GetValueOrDefault(item);
-            if (delta > 0)
-            {
-                foreach (int container in new[] { CharacterStorageContainer, AccountStorageContainer })
-                {
-                    delta -= Take(container, item, delta);
-                }
-            }
-            else if (delta < 0)
-            {
-                SlotsOf(CharacterStorageContainer)[_synthetic++] = (item, -delta);
-            }
-        }
-    }
-
-    private static long Take(int container, int item, long wanted)
-    {
-        if (wanted <= 0 || !Containers.TryGetValue(container, out var slots))
-        {
-            return 0;
-        }
-
-        long taken = 0;
-        foreach (int slot in slots.Where(s => s.Value.Item == item).Select(s => s.Key).OrderBy(s => s).ToList())
-        {
-            if (taken >= wanted)
-            {
-                break;
-            }
-
-            long here = Math.Min(slots[slot].Quantity, wanted - taken);
-            taken += here;
-            if (slots[slot].Quantity - here <= 0)
-            {
-                slots.Remove(slot);
-            }
-            else
-            {
-                slots[slot] = (item, slots[slot].Quantity - here);
-            }
-        }
-
-        return taken;
-    }
-
-    internal readonly record struct Record(int Kind, int Container, int Slot, int Item, long Quantity, long Expires);
-
-    /// <summary>The records of a frame (opcode, then the body), found by their anchor; see the class remarks.</summary>
-    internal static List<Record> Read(ReadOnlySpan<byte> frame)
+    /// <summary>The records of a frame (opcode, then the body), found by their shape; see the class remarks.</summary>
+    internal static List<Record> Read(ReadOnlySpan<byte> frame, bool login)
     {
         var records = new List<Record>();
         ReadOnlySpan<byte> body = frame.Length > 2 ? frame[2..] : default;
-        var seen = new HashSet<(int, int)>();
-        for (int i = 10; i + 14 <= body.Length; i++)
+        for (int i = login ? 9 : 10; i + 15 <= body.Length; i++)
         {
+            // before the item: the flag and the stack's number, whose bytes 3, 4 and 7 are always 0; behind it a quantity that fits
             int item = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(body[i..]));
-            byte container = body[i + 12];
-            if (item < 100_000_000 || body[i - 10] > 2 || container is not (1 or 2 or 4 or 11 or 15 or 17)
+            if (item < 100_000_000 || body[i - 9] > 1 || body[i - 5] != 0 || body[i - 4] != 0 || body[i - 1] != 0 || (!login && body[i - 10] > 2)
                 || body[i + 9] != 0 || body[i + 10] != 0 || body[i + 11] != 0 || !Aion2ItemNames.Knows(item))
             {
                 continue;
             }
 
-            long quantity = unchecked((long)BinaryPrimitives.ReadUInt64LittleEndian(body[(i + 4)..]));
-            int slot = body[i + 13];
-            if (seen.Add((container, slot)))
-            {
-                // four bytes after the slot, then the term as UTC ms (0 or absent for an item without one); only a date of the game's years counts
-                long expires = i + 26 <= body.Length ? unchecked((long)BinaryPrimitives.ReadUInt64LittleEndian(body[(i + 18)..])) : 0;
-                records.Add(new Record(body[i - 10], container, slot, item, quantity, expires is > 1_700_000_000_000 and < 2_300_000_000_000 ? expires : 0));
-            }
-
-            i += 13;
+            // three bytes after the place, then the term as UTC ms (0 or absent for an item without one); a mark in the third byte pushes it one byte further. Only a date of the game's years counts
+            int term = i + 17 < body.Length && body[i + 17] != 0 ? i + 19 : i + 18;
+            long expires = term + 8 <= body.Length ? unchecked((long)BinaryPrimitives.ReadUInt64LittleEndian(body[term..])) : 0;
+            records.Add(new Record(login ? 1 : body[i - 10], body[i + 12], BinaryPrimitives.ReadUInt16LittleEndian(body[(i + 13)..]), item, unchecked((long)BinaryPrimitives.ReadUInt64LittleEndian(body[(i + 4)..])),
+                expires is > 1_700_000_000_000 and < 2_300_000_000_000 ? expires : 0, BinaryPrimitives.ReadUInt64LittleEndian(body[(i - 8)..])));
+            i += 14;
         }
 
         return records;

@@ -11,32 +11,10 @@ public static class SelfCheckWallet
     private const int Bound = WalletEngine.KinahBoundId, Free = WalletEngine.KinahFreeId, Ap = WalletEngine.AbyssPointId;
     private static readonly DateTime T0 = new(2026, 12, 20, 18, 0, 0, DateTimeKind.Utc);
 
-    private static byte[] Inventory(int opcode, int minimumLength, params (byte Kind, byte Slot, int Item, long Quantity)[] records)
+    private static byte[] Inventory(int opcode, params (byte Kind, byte Slot, int Item, long Quantity)[] records)
     {
-        var body = new List<byte> { (byte)records.Length };
-        foreach (var r in records)
-        {
-            body.Add(r.Kind);
-            body.AddRange(new byte[9]);
-            var item = new byte[4];
-            BinaryPrimitives.WriteUInt32LittleEndian(item, (uint)r.Item);
-            body.AddRange(item);
-            var quantity = new byte[8];
-            BinaryPrimitives.WriteUInt64LittleEndian(quantity, (ulong)r.Quantity);
-            body.AddRange(quantity);
-            body.Add(1); // the inventory container
-            body.Add(r.Slot);
-            body.AddRange(new byte[12]);
-        }
-
-        while (body.Count + 2 < minimumLength)
-        {
-            body.Add(0);
-        }
-
-        var frame = new List<byte> { (byte)(opcode >> 8), (byte)opcode };
-        frame.AddRange(body);
-        return frame.ToArray();
+        InventoryFrames.Row[] rows = records.Select(r => new InventoryFrames.Row(r.Kind, InventoryFrames.Inventory, r.Slot, r.Item, r.Quantity)).ToArray();
+        return opcode == WalletEngine.OpSnapshot ? InventoryFrames.Login(rows) : InventoryFrames.Change(rows);
     }
 
     private static byte[] Raw(int opcode, params byte[] body) => new byte[] { (byte)(opcode >> 8), (byte)opcode }.Concat(body).ToArray();
@@ -56,11 +34,11 @@ public static class SelfCheckWallet
     {
         e.Feed(WalletEngine.OpLoginStart, null, at, 1);
         e.Feed(WalletEngine.OpOwnId, OwnId(id, 1304), at, 1);
-        e.Feed(WalletEngine.OpSnapshot, Inventory(0x1156, 6000, stock.Select(s => ((byte)0, s.Slot, s.Item, s.Quantity)).ToArray()), at, 1);
+        e.Feed(WalletEngine.OpSnapshot, Inventory(0x1156, stock.Select(s => ((byte)0, s.Slot, s.Item, s.Quantity)).ToArray()), at, 1);
     }
 
     private static void Change(WalletEngine e, DateTime at, params (byte Kind, byte Slot, int Item, long Quantity)[] records) =>
-        e.Feed(WalletEngine.OpChange, Inventory(0x1b56, 0, records), at, 1);
+        e.Feed(WalletEngine.OpChange, Inventory(0x1b56, records), at, 1);
 
     public static bool Run()
     {
@@ -254,11 +232,21 @@ public static class SelfCheckWallet
             thin = r.Read() && r.GetInt64(0) == 4 && r.GetInt64(1) == 1 && r.GetInt64(2) == 30 && r.GetInt64(3) == 130 && r.GetInt64(4) == 0;
         }
 
+        // a sort moves the Kinah from place 17 to place 1 and names only the places with a new content: nothing was earned (28.12.2026)
+        e = new WalletEngine(tables);
+        e.Feed(WalletEngine.OpLoginStart, null, T0, 1);
+        e.Feed(WalletEngine.OpOwnId, OwnId(100, 1304), T0, 1);
+        e.Feed(WalletEngine.OpSnapshot, InventoryFrames.Login(new InventoryFrames.Row(0, 1, 1, Ap, 700, Id: 1), new InventoryFrames.Row(0, 1, 2, 530116001, 9, Id: 2), new InventoryFrames.Row(0, 1, 17, Bound, 12_000, Id: 17)), T0, 1);
+        e.Feed(WalletEngine.OpChange, InventoryFrames.Change(new InventoryFrames.Row(1, 1, 1, Bound, 12_000, Id: 17), new InventoryFrames.Row(1, 1, 2, Ap, 700, Id: 1), new InventoryFrames.Row(1, 1, 3, 530116001, 9, Id: 2)), T0.AddSeconds(20), 1);
+        rows = e.Flush(T0.AddSeconds(25));
+        bool sorted = rows.All(r => r.Delta == 0) && rows.Count(r => r.Currency == WalletCurrency.KinahBound) == 1;
+        Console.WriteLine($"  -> sorting the inventory is no income: {sorted}{(sorted ? "" : " (" + string.Join(", ", rows.Select(r => $"{r.Currency} {r.Delta:+0;-0;0}")) + ")")}");
+
         Console.WriteLine($"  -> upkeep: kills of an old day become one row (sum, last balance), rows older than 90 days one row per day: {thin}");
 
         bool historic = RunHistoric(), sources = RunSources();
         Aion2Stock.Reset();
-        return historic && sources && bars && belongs && shared && curve && amounts && deltaOk && separate && gap && midOk && seedOk && shopKinah && shopAp && shopWrong && dungeon && dungeonOther && ticket && deposit && redraw && redrawOther && unknown && market && marketLate && chestOk && extract && model && thin;
+        return sorted && historic && sources && bars && belongs && shared && curve && amounts && deltaOk && separate && gap && midOk && seedOk && shopKinah && shopAp && shopWrong && dungeon && dungeonOther && ticket && deposit && redraw && redrawOther && unknown && market && marketLate && chestOk && extract && model && thin;
     }
 
     private static byte[] Int(long v)
@@ -304,7 +292,7 @@ public static class SelfCheckWallet
             }
 
             (byte slot, int item, long stock) = currency switch { WalletCurrency.KinahBound => ((byte)1, Bound, 5_000_000L), WalletCurrency.AbyssPoints => ((byte)2, Ap, 500_000L), _ => ((byte)3, Free, 5_000_000L) };
-            e.Feed(WalletEngine.OpChange, Inventory(0x1b56, 0, (1, slot, item, stock + delta)), at, zone);
+            e.Feed(WalletEngine.OpChange, Inventory(0x1b56, (1, slot, item, stock + delta)), at, zone);
             return e.Flush(at.AddSeconds(2)).LastOrDefault();
         }
 
