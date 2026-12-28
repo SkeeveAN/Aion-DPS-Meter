@@ -499,6 +499,7 @@ test("a profile from NC's page extends any profile, replaces a game profile afte
   // a game profile: fresh -> extended only; after 2 days -> replaced by NC's view
   processUpload(aion2Upload([participant("Aahz"), participant("NcSeen", { profile: { source: "seen", classId: 8, classBits: 2, gear: [{ slot: 3, itemId: 210340023, enchant: 0 }, { slot: 4, itemId: 210340024, enchant: 0 }] } })]));
   const seen = playerId("NcSeen");
+  setAge(seen, 0); // a profile is as old as the fight it came with, and this one is of 1 October
   upsertNcProfile(seen, ncData(10));
   assert.equal(buildProfileView(seen)!.source, "seen", "fresh game profile stays");
   assert.equal(buildProfileView(seen)!.gear.length, 2);
@@ -790,4 +791,72 @@ test("an Epic piece is plain up to +20, the Zenit stages sit above that; gold pi
   assert.deepEqual([zenitStage(19, 4), zenitStage(15, 4), zenitStage(20, 4)], [4, 0, 5]);
   assert.equal(plainEnchantCapOf(210120011), 20); // Ancient Spirit Breastplate, Epic
   assert.equal(plainEnchantCapOf(210330051), 15); // Nuakum Helm, gold
+});
+
+// ---- the age of a reading: a fight can reach the server late (kept back by the client, or replayed from a log) ----
+
+const at = (text: string) => Date.parse(`${text.replace(" ", "T")}Z`);
+const reading = (source: "self" | "seen", level: number) => profileSchema.parse({ source, level, classId: 1, classBits: 2, gear: [{ slot: 1, itemId: 110150026, enchant: 0 }] });
+const storedOf = (id: number) => {
+  const r = db.select().from(playerProfiles).where(eq(playerProfiles.playerId, id)).get()!;
+  return [r.source, r.level, r.updatedAt];
+};
+const newPlayer = (name: string) => db.insert(players).values({ name, nameNormalized: name.toLowerCase(), serverId: db.select().from(players).get()!.serverId }).returning().get().id;
+
+test("a reading older than the stored one of the same kind does not replace it, one a few minutes apart does (clocks differ)", () => {
+  const id = newPlayer("Lateself");
+  upsertProfile(id, reading("self", 45), at("2026-12-20 18:00:00"));
+  assert.deepEqual(storedOf(id), ["self", 45, "2026-12-20 18:00:00"], "it carries the age of the fight it was read in");
+  upsertProfile(id, reading("self", 40), at("2026-12-20 17:40:00"));
+  assert.deepEqual(storedOf(id), ["self", 45, "2026-12-20 18:00:00"], "twenty minutes older: an earlier fight that came late");
+  upsertProfile(id, reading("self", 46), at("2026-12-20 17:50:00"));
+  assert.deepEqual(storedOf(id), ["self", 46, "2026-12-20 18:00:00"], "ten minutes: another clock; the age never runs backwards");
+  upsertProfile(id, reading("self", 47), at("2026-12-20 19:00:00"));
+  assert.deepEqual(storedOf(id), ["self", 47, "2026-12-20 19:00:00"]);
+});
+
+test("a late reading of a better kind replaces a newer one as long as it would hold against NC's page: the own client's a week, another player's two days", () => {
+  const seen = newPlayer("Lateafterseen");
+  upsertProfile(seen, reading("seen", 45), at("2026-12-20 18:00:00"));
+  upsertProfile(seen, reading("self", 40), at("2026-12-12 18:00:00"));
+  assert.deepEqual(storedOf(seen), ["seen", 45, "2026-12-20 18:00:00"], "eight days old: too old");
+  upsertProfile(seen, reading("self", 44), at("2026-12-17 18:00:00"));
+  assert.deepEqual(storedOf(seen), ["self", 44, "2026-12-17 18:00:00"], "three days old: his own client knows more, and it keeps its own age");
+
+  const nc = newPlayer("Lateafternc");
+  const page = { gear: [{ slot: 1, itemId: 110150026, enchant: 0 }], skills: [], boardCounts: [], daevanion: [], level: 45, classId: 1, titleId: null };
+  upsertNcProfile(nc, page as never, at("2026-12-20 18:00:00"));
+  upsertProfile(nc, reading("seen", 40), at("2026-12-17 18:00:00"));
+  assert.deepEqual(storedOf(nc)[0], "nc", "three days old: too old for a reading of another player's client");
+  upsertProfile(nc, reading("seen", 44), at("2026-12-19 18:00:00"));
+  assert.deepEqual(storedOf(nc), ["seen", 44, "2026-12-19 18:00:00"]);
+});
+
+test("combat power and item level of a fight uploaded late do not replace newer ones", () => {
+  const id = newPlayer("Latepower");
+  const nc = () => db.select({ power: playerNcCharacter.combatPower, level: playerNcCharacter.itemLevel, at: playerNcCharacter.clientStatsAt }).from(playerNcCharacter).where(eq(playerNcCharacter.playerId, id)).get();
+  db.insert(playerNcCharacter).values({ playerId: id, status: "ok", combatPower: 200_000, itemLevel: 100, fetchedAt: at("2026-12-20 12:00:00"), nextTryAt: 1 }).run();
+  upsertProfile(id, { source: "self", level: 45, combatPower: 150_000, itemLevel: 90 }, at("2026-12-19 12:00:00"));
+  assert.deepEqual(nc(), { power: 200_000, level: 100, at: null }, "read a day before NC's page");
+  upsertProfile(id, { source: "self", level: 45, combatPower: 210_000, itemLevel: 101 }, at("2026-12-20 18:00:00"));
+  assert.deepEqual(nc(), { power: 210_000, level: 101, at: at("2026-12-20 18:00:00") });
+  upsertProfile(id, { source: "self", level: 45, combatPower: 205_000 }, at("2026-12-20 15:00:00"));
+  assert.deepEqual(nc(), { power: 210_000, level: 101, at: at("2026-12-20 18:00:00") }, "read three hours before the client's own newer value");
+});
+
+test("a fight uploaded late: profile, legion, faction and last-seen time of newer uploads stay; a clock that runs ahead dates nothing into the future", () => {
+  const fight = (start: string, end: string, extra: Record<string, unknown>) =>
+    processUpload({ ...aion2Upload([participant("Lateling", { isSelf: true, serverId: 1304, ...extra })]), startedAt: start, endedAt: end });
+  fight("2026-12-20T18:00:00.000Z", "2026-12-20T18:02:00.000Z", { guild: "Newlegion", faction: "Elyos", profile: reading("self", 45) });
+  const row = () => db.select().from(players).where(eq(players.name, "Lateling")).get()!;
+  assert.deepEqual([row().guild, row().lastSeenAt], ["Newlegion", "2026-12-20 18:02:00"]);
+  fight("2026-12-10T18:00:00.000Z", "2026-12-10T18:02:00.000Z", { guild: "Oldlegion", faction: "Asmodian", profile: reading("self", 40) });
+  assert.deepEqual([row().guild, row().faction, row().lastSeenAt], ["Newlegion", "Elyos", "2026-12-20 18:02:00"]);
+  assert.deepEqual(storedOf(row().id), ["self", 45, "2026-12-20 18:02:00"]);
+  db.update(players).set({ guild: null, faction: "" }).where(eq(players.id, row().id)).run();
+  fight("2026-12-11T18:00:00.000Z", "2026-12-11T18:02:00.000Z", { guild: "Oldlegion", faction: "Elyos" });
+  assert.deepEqual([row().guild, row().faction, row().lastSeenAt], ["Oldlegion", "Elyos", "2026-12-20 18:02:00"], "what nobody has said yet is still taken from it");
+  fight("2126-12-21T18:00:00.000Z", "2126-12-21T18:02:00.000Z", { guild: "Nextlegion", faction: "Elyos", profile: reading("self", 46) });
+  assert.equal(row().guild, "Nextlegion");
+  assert.ok(at(row().lastSeenAt) <= Date.now() && at(storedOf(row().id)[2] as string) <= Date.now());
 });

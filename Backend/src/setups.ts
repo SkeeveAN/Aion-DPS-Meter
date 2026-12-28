@@ -56,7 +56,8 @@ export function setupHash(kind: SetupKind, json: string | null | undefined): str
   return normal === null ? null : createHash("sha256").update(`${kind}|${JSON.stringify(normal)}`).digest("hex");
 }
 
-const stamp = (now: number): string => new Date(now).toISOString().slice(0, 19).replace("T", " ");
+/** A moment in the database's own text format, "YYYY-MM-DD HH:MM:SS" in UTC. */
+export const stamp = (now: number): string => new Date(now).toISOString().slice(0, 19).replace("T", " ");
 
 /** Records the state a profile now has; see the description at the top. Returns the id of the row that is current afterwards (null when there is nothing to rate). */
 export function recordSetup(playerId: number, kind: SetupKind, dataJson: string, classId: number | null, now = Date.now()): number | null {

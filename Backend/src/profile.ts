@@ -5,7 +5,7 @@ import { AION2_CLASS_BY_ID } from "./constants.js";
 import { db } from "./db/client.js";
 import { encounterParticipants, playerNcCharacter, playerProfiles } from "./db/schema.js";
 import type { NcCharacterData } from "./ncCharacter.js";
-import { syncSetups } from "./setups.js";
+import { stamp, syncSetups } from "./setups.js";
 
 /**
  * Character profile of an Aion 2 player, as an uploading client read it from the game's traffic.
@@ -341,28 +341,36 @@ const ARENA_FIXED_COMBAT_POWER = 397228;
 /**
  * Combat power and item level a client read from its login's legion list. They go into the NC character row (whose columns every page reads) because they are
  * newer than NC's page; a later NC fetch keeps them while NC still shows what it showed before (see portraitService). Only a row that exists is touched: the
- * NC fetch creates it, the next login brings the values again.
+ * NC fetch creates it, the next login brings the values again. `readAt`: when the client read them (see upsertProfile) - values older than what is stored change nothing.
  */
-export function applyClientStats(playerId: number, combatPower: number | undefined, itemLevel: number | undefined, now = Date.now()): void {
+export function applyClientStats(playerId: number, combatPower: number | undefined, itemLevel: number | undefined, readAt = Date.now()): void {
   const power = combatPower !== undefined && combatPower !== ARENA_FIXED_COMBAT_POWER ? combatPower : undefined;
   if (power === undefined && itemLevel === undefined) {
     return;
   }
-  const row = db.select({ combatPower: playerNcCharacter.combatPower, itemLevel: playerNcCharacter.itemLevel }).from(playerNcCharacter).where(eq(playerNcCharacter.playerId, playerId)).get();
-  if (!row) {
+  const row = db
+    .select({ combatPower: playerNcCharacter.combatPower, itemLevel: playerNcCharacter.itemLevel, clientStatsAt: playerNcCharacter.clientStatsAt, fetchedAt: playerNcCharacter.fetchedAt })
+    .from(playerNcCharacter)
+    .where(eq(playerNcCharacter.playerId, playerId))
+    .get();
+  if (!row || readAt < (row.clientStatsAt ?? row.fetchedAt) - SAME_READING) {
     return;
   }
-  const values = { combatPower: power ?? row.combatPower, itemLevel: itemLevel ?? row.itemLevel, clientStatsAt: now };
+  const values = { combatPower: power ?? row.combatPower, itemLevel: itemLevel ?? row.itemLevel, clientStatsAt: readAt };
   db.update(playerNcCharacter).set(values).where(eq(playerNcCharacter.playerId, playerId)).run();
 }
+
+/** Readings this close together count as the same moment: the clocks of the uploaders differ, and the uploads of one fight come in any order. */
+export const SAME_READING = 15 * 60_000;
 
 /**
  * Stores a profile for a player. The newest data wins - except that a "seen" profile never replaces
  * a "self" one (the uploader's own record is the richer, authoritative one; a stranger's clients
  * only see part of it), and a "seen" profile that carries nothing (no gear, no class) is dropped.
+ * `readAt` is when the client read it: the end of the fight it came with, which can reach the server days later (kept back, or replayed from a log), else now.
  */
-export function upsertProfile(playerId: number, input: Partial<ProfileUpload> & Pick<ProfileUpload, "source">): void {
-  applyClientStats(playerId, input.combatPower, input.itemLevel);
+export function upsertProfile(playerId: number, input: Partial<ProfileUpload> & Pick<ProfileUpload, "source">, readAt = Date.now()): void {
+  applyClientStats(playerId, input.combatPower, input.itemLevel, readAt);
   // The upload route has already run profileSchema (which fills these defaults); callers that go
   // straight to the merge code may omit the lists.
   const profile = { ...input, gear: input.gear ?? [], skills: input.skills ?? [], presets: input.presets ?? [], daevanion: input.daevanion ?? [], species: input.species ?? [], titles: input.titles ?? [], pets: input.pets ?? [], boardCounts: input.boardCounts ?? [], ranks: input.ranks ?? [] };
@@ -379,6 +387,11 @@ export function upsertProfile(playerId: number, input: Partial<ProfileUpload> & 
 
   const row = db.select().from(playerProfiles).where(eq(playerProfiles.playerId, playerId)).get();
   if (row?.source === "self" && profile.source === "seen") {
+    return;
+  }
+  // An older reading does not replace a newer one of its kind; one of a better kind does as long as it would hold against NC's page (see upsertNcProfile).
+  const holds = row?.source === profile.source ? SAME_READING : profile.source === "self" ? SELF_OVERWRITE_AFTER : SEEN_OVERWRITE_AFTER;
+  if (row && ageOf(row.updatedAt, readAt) < -holds) {
     return;
   }
   // A profile built from NC's page has the whole equipment: a "seen" one replaces it only with as many pieces or more.
@@ -425,13 +438,14 @@ export function upsertProfile(playerId: number, input: Partial<ProfileUpload> & 
     accountKey: profile.source === "self" && profile.accountKey ? profile.accountKey : (existing?.accountKey ?? null),
     activePetLevel: profile.activePetLevel ? profile.activePetLevel : (!profile.activePet || profile.activePet === existing?.activePet ? (existing?.activePetLevel ?? null) : null),
   };
+  const updatedAt = stamp(readAt);
   if (row) {
     db.update(playerProfiles)
-      .set({ ...values, updatedAt: new Date().toISOString().slice(0, 19).replace("T", " ") })
+      .set({ ...values, updatedAt: row.source === profile.source && row.updatedAt > updatedAt ? row.updatedAt : updatedAt })
       .where(eq(playerProfiles.playerId, playerId))
       .run();
   } else {
-    db.insert(playerProfiles).values({ playerId, ...values }).run();
+    db.insert(playerProfiles).values({ playerId, ...values, updatedAt }).run();
   }
   syncSetups(playerId);
 }
@@ -1275,9 +1289,9 @@ export function upsertNcProfile(
     activePetLevel: null,
   };
   if (row) {
-    db.update(playerProfiles).set({ ...values, updatedAt: new Date(now).toISOString().slice(0, 19).replace("T", " ") }).where(eq(playerProfiles.playerId, playerId)).run();
+    db.update(playerProfiles).set({ ...values, updatedAt: stamp(now) }).where(eq(playerProfiles.playerId, playerId)).run();
   } else {
-    db.insert(playerProfiles).values({ playerId, ...values }).run();
+    db.insert(playerProfiles).values({ playerId, ...values, updatedAt: stamp(now) }).run();
   }
   syncSetups(playerId);
 }

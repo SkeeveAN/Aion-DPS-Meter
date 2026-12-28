@@ -21,8 +21,9 @@ import { normalizeName, jaccardSimilarity, withinRelativeTolerance } from "./ros
 import type { ParticipantUpload, ProfilesUploadPayload, UploadPayload } from "../uploadSchema.js";
 import { UNASSIGNED_INSTANCE_NAME, type Game } from "../constants.js";
 import { slugify, uniqueSlug } from "../seo/slug.js";
-import { upsertProfile } from "../profile.js";
+import { SAME_READING, upsertProfile } from "../profile.js";
 import { ensurePlayerSlug } from "../seo/playerSlug.js";
+import { stamp } from "../setups.js";
 import { rehomeKnownPlayers } from "./rehome.js";
 import { packTimeline, timelineJsonOf } from "../uploadArchive.js";
 import { storeChainUsage } from "../chainUsage.js";
@@ -358,20 +359,48 @@ const regionOfFingerprint = (fingerprint: string): string => fingerprint.replace
  * The one row NC has confirmed that holds this permanent character number (same region and faction), or null. The number does not change with a rename or a server transfer, so a name
  * and a server the client got wrong (the party roster names the server a character was created on, not the one he moved to) still lead to the right player.
  */
-function verifiedRowOfCharacterNumber(characterId: number, serverId: number, faction?: string): number | null {
+function verifiedRowOfCharacterNumber(characterId: number, serverId: number, faction?: string): SeenPlayer | null {
   const target = sqlite.prepare("select fingerprint from servers where id = ?").get(serverId) as { fingerprint: string } | undefined;
   if (!target) {
     return null;
   }
   const rows = sqlite
     .prepare(
-      `select p.id, p.faction, p.server_id serverRow, s.fingerprint from players p join player_nc_match m on m.player_id = p.id join servers s on s.id = p.server_id
+      `select p.id, p.name, p.guild, p.faction, p.last_seen_at lastSeenAt, p.server_id serverRow, s.fingerprint from players p join player_nc_match m on m.player_id = p.id join servers s on s.id = p.server_id
        where p.game_character_id = ? and p.deleted_at is null and m.status = 'verified'`,
     )
-    .all(characterId) as { id: number; faction: string; serverRow: number; fingerprint: string }[];
+    .all(characterId) as (SeenPlayer & { serverRow: number; fingerprint: string })[];
   // on the same server a new name with the number of a row is a rename: that goes its own way (noteGameCharacterId asks NC about the old row)
   const same = rows.filter((r) => r.serverRow !== serverId && regionOfFingerprint(r.fingerprint) === regionOfFingerprint(target.fingerprint) && (!faction || !r.faction || r.faction === faction));
-  return same.length === 1 ? same[0].id : null;
+  return same.length === 1 ? same[0] : null;
+}
+
+/** When the upload being stored was read in the game (set by the functions that store one, each a synchronous step): the end of its fight, a profile upload is read right now. */
+let readAt = 0;
+
+/** The end of an upload's fight, never later than now (a clock that runs ahead). */
+function readAtOf(payload: { endedAt: string }): number {
+  const ended = Date.parse(payload.endedAt);
+  return Number.isNaN(ended) ? Date.now() : Math.min(ended, Date.now());
+}
+
+type SeenPlayer = Pick<typeof players.$inferSelect, "id" | "name" | "guild" | "faction" | "lastSeenAt">;
+
+/**
+ * What an upload tells about a player it names: when he was last seen, his name's spelling, his legion, his faction. A fight that reaches the server late (kept back, or replayed from
+ * a log) does not undo what newer uploads said; it only fills in what nobody has said yet.
+ */
+function noteSeen(player: SeenPlayer, news: { name?: string; guild?: string; faction?: string }) {
+  const newest = player.lastSeenAt <= stamp(readAt + SAME_READING);
+  const told: typeof news = Object.fromEntries(Object.entries(news).filter(([key, value]) => value && (newest || !player[key as keyof typeof news])));
+  db.update(players)
+    .set({ ...told, lastSeenAt: sql`max(${players.lastSeenAt}, ${stamp(readAt)})` })
+    .where(eq(players.id, player.id))
+    .run();
+  if (told.guild) {
+    linkPlayerGuild(player.id);
+    reconcileGuildWithNc(player.id);
+  }
 }
 
 function upsertPlayerRow(name: string, serverId: number, guild?: string, faction?: string, characterId?: number): number {
@@ -385,23 +414,17 @@ function upsertPlayerRow(name: string, serverId: number, guild?: string, faction
     // He is a character NC has confirmed under another row (renamed, or moved to another server than the one named here), and the row found here is not confirmed: the confirmed one is him.
     const twin = verifiedRowOfCharacterNumber(characterId, serverId, faction);
     const mine = existing ? (db.select({ status: playerNcMatch.status }).from(playerNcMatch).where(eq(playerNcMatch.playerId, existing.id)).get()?.status ?? null) : null;
-    if (twin !== null && twin !== existing?.id && mine !== "verified") {
-      db.update(players).set({ lastSeenAt: sql`(current_timestamp)`, ...(guild ? { guild } : {}), ...(faction ? { faction } : {}) }).where(eq(players.id, twin)).run();
-      return twin;
+    if (twin !== null && twin.id !== existing?.id && mine !== "verified") {
+      noteSeen(twin, { guild, faction });
+      return twin.id;
     }
   }
   if (existing) {
-    db.update(players)
-      .set({ name, lastSeenAt: sql`(current_timestamp)`, deletedAt: null, ...(guild ? { guild } : {}), ...(faction ? { faction } : {}) })
-      .where(eq(players.id, existing.id))
-      .run();
+    noteSeen(existing, { name, guild, faction });
     if (existing.deletedAt !== null) {
       // Seen in a fight again after the mark: a new character took the name. NC is asked again at once.
+      db.update(players).set({ deletedAt: null }).where(eq(players.id, existing.id)).run();
       db.run(sql`update player_nc_match set next_try_at = 0 where player_id = ${existing.id}`);
-    }
-    if (guild) {
-      linkPlayerGuild(existing.id);
-      reconcileGuildWithNc(existing.id);
     }
     return existing.id;
   }
@@ -418,29 +441,22 @@ function upsertPlayerRow(name: string, serverId: number, guild?: string, faction
     .all()
     .find((p) => p.aliasNamesNormalized.includes(nameNormalized));
   if (aliasMatch) {
-    db.update(players)
-      .set({ lastSeenAt: sql`(current_timestamp)`, ...(guild ? { guild } : {}), ...(faction ? { faction } : {}) })
-      .where(eq(players.id, aliasMatch.id))
-      .run();
-    if (guild) {
-      linkPlayerGuild(aliasMatch.id);
-      reconcileGuildWithNc(aliasMatch.id);
-    }
+    noteSeen(aliasMatch, { guild, faction });
     return aliasMatch.id;
   }
 
   // A row NC moved to the character's real server (merged away): an old upload that names him on the wrong server again finds him there (alias "name@serverId", see ncMatch.mergePlayerRows)
   const movedTo = db
-    .select({ id: players.id })
+    .select()
     .from(players)
     .where(sql`${players.aliasNamesNormalized} like ${`%"${nameNormalized.replace(/[%_"\\]/g, "")}@${serverId}"%`}`)
     .get();
   if (movedTo) {
-    db.update(players).set({ lastSeenAt: sql`(current_timestamp)`, ...(guild ? { guild } : {}), ...(faction ? { faction } : {}) }).where(eq(players.id, movedTo.id)).run();
+    noteSeen(movedTo, { guild, faction });
     return movedTo.id;
   }
 
-  const inserted = db.insert(players).values({ name, nameNormalized, serverId, guild: guild ?? null, faction: faction ?? "" }).run();
+  const inserted = db.insert(players).values({ name, nameNormalized, serverId, guild: guild ?? null, faction: faction ?? "", lastSeenAt: stamp(readAt) }).run();
   const playerId = Number(inserted.lastInsertRowid);
   ensurePlayerSlug(playerId);
   if (guild) {
@@ -683,7 +699,7 @@ interface FightRow {
 
 function insertParticipant(encounterId: number, playerId: number, participant: ParticipantUpload): FightRow {
   if (participant.profile) {
-    upsertProfile(playerId, participant.profile);
+    upsertProfile(playerId, participant.profile, readAt);
   }
   const inserted = db
     .insert(encounterParticipants)
@@ -919,7 +935,7 @@ function fileParticipants(encounterId: number, serverId: number, participants: P
       }
     }
     if (participant.isSelf && participant.profile) {
-      upsertProfile(row.playerId, participant.profile);
+      upsertProfile(row.playerId, participant.profile, readAt);
     }
     if (replaces(participant, row)) {
       row.own ||= participant.isSelf;
@@ -1135,6 +1151,7 @@ export function processUpload(payload: UploadPayload, receivedAt?: string): Proc
 
 function processUploadAt(payload: UploadPayload): ProcessResult {
   uploadOrigin = payload.startedAt;
+  readAt = readAtOf(payload);
   const serverId = upsertServer(payload.serverFingerprint, payload.serverName);
   rehomePlayers(payload.participants, serverId);
   payload = { ...payload, participants: mergeDuplicateParticipants(payload.participants, serverId) };
@@ -1181,6 +1198,7 @@ function processUploadAt(payload: UploadPayload): ProcessResult {
  * the NC gate (see ncGate.ts), which has to know the players' state before the run may count. Returns the player rows in roster order.
  */
 export function registerUploadPlayers(payload: UploadPayload): number[] {
+  readAt = readAtOf(payload);
   const serverId = upsertServer(payload.serverFingerprint, payload.serverName);
   rehomePlayers(payload.participants, serverId);
   const ids = payload.participants.map((p) => upsertPlayer(p.name, serverOfParticipant(p, serverId), p.guild, factionOfParticipant(p), p.characterId));
@@ -1200,11 +1218,12 @@ export function registerUploadPlayers(payload: UploadPayload): number[] {
  */
 export function processProfilesUpload(payload: ProfilesUploadPayload): { serverId: number; players: number } {
   return sqlite.transaction(() => {
+    readAt = Date.now();
     const serverId = upsertServer(payload.serverFingerprint, payload.serverName);
     rehomePlayers(payload.participants, serverId);
     for (const participant of payload.participants) {
       const playerId = upsertPlayer(participant.name, serverOfParticipant(participant, serverId), participant.guild, factionOfParticipant(participant), participant.characterId);
-      upsertProfile(playerId, participant.profile);
+      upsertProfile(playerId, participant.profile, readAt);
     }
     checkUploadedPlayers(payload.participants, serverId);
     return { serverId, players: payload.participants.length };
