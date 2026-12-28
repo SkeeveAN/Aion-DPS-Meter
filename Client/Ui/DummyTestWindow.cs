@@ -103,6 +103,14 @@ public sealed class DummyTestWindow : Window
         return block;
     }
 
+    /// <summary>The widths of a table's columns (0 = takes the rest), each at least as wide as its heading needs: "Habilidades" takes more room than "Skills".</summary>
+    private static double[] WideEnough(double[] widths, string[] heads) => widths.Select((width, i) =>
+    {
+        TextBlock head = Label(heads[i], size: 12, bold: true);
+        head.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        return width == 0 ? 0 : Math.Max(width, Math.Ceiling(head.DesiredSize.Width) + 16);
+    }).ToArray();
+
     private static Border Card(UIElement child, Thickness? margin = null)
     {
         var border = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 10, 14, 10), Margin = margin ?? new Thickness(0, 0, 0, 10), Child = child };
@@ -711,7 +719,8 @@ public sealed class DummyTestWindow : Window
             return;
         }
 
-        double[] widths = { 50, 80, 100, 0, 70, 110, 100, 100, 230, 46 };
+        string[] heads = { loc["Dummy.ColPick"], loc["Dummy.ColRef"], loc["Dummy.ColRun"], loc["Dummy.ColNote"], loc["Dummy.ColLength"], loc["Dummy.ColTotalDamage"], loc["Dummy.ColActiveDps"], loc["Dummy.ColIdps"], loc["Dummy.ColTarget"], "" };
+        double[] widths = WideEnough(new double[] { 50, 80, 100, 0, 70, 110, 100, 100, 230, 46 }, heads);
         Grid RowGrid()
         {
             var grid = new Grid();
@@ -723,7 +732,6 @@ public sealed class DummyTestWindow : Window
             return grid;
         }
 
-        string[] heads = { loc["Dummy.ColPick"], loc["Dummy.ColRef"], loc["Dummy.ColRun"], loc["Dummy.ColNote"], loc["Dummy.ColLength"], loc["Dummy.ColTotalDamage"], loc["Dummy.ColActiveDps"], loc["Dummy.ColIdps"], loc["Dummy.ColTarget"], "" };
         Grid head = RowGrid();
         head.SetResourceReference(Panel.BackgroundProperty, "Brush.Control");
         for (int i = 0; i < heads.Length; i++)
@@ -836,7 +844,7 @@ public sealed class DummyTestWindow : Window
             loc["Dummy.ColRun"], loc["Dummy.ColLength"], loc["Dummy.ColActiveDps"], loc["Dummy.ColIdps"], loc["Dummy.ColMinDps"], loc["Dummy.ColMaxDps"], loc["Dummy.ColMinHit"], loc["Dummy.ColMaxHit"],
             loc["Dummy.ColAvgHit"], loc["Dummy.ColDamage"], loc["Dummy.Hits"], loc["Dummy.ColCrit"], loc["Dummy.ColSkills"], loc["Dummy.ColDelta"], loc["Dummy.ColNote"],
         };
-        double[] widths = { 150, 70, 90, 90, 90, 90, 100, 100, 100, 110, 70, 70, 70, 90, 0 };
+        double[] widths = WideEnough(new double[] { 150, 70, 90, 90, 90, 90, 100, 100, 100, 110, 70, 70, 70, 90, 0 }, heads);
         Grid Row()
         {
             var grid = new Grid();
@@ -983,7 +991,8 @@ public sealed class DummyTestWindow : Window
 
             if (comparison.Skills.Count > 0)
             {
-                double[] widths = { 0, 90, 80, 80, 130, 130, 210, 190 };
+                string[] heads = { loc["Dummy.StatSkill"], loc["Dummy.StatLevel"], loc["Dummy.StatHitsRef"], loc["Dummy.StatHitsOther"], loc["Dummy.StatMeanRef"], loc["Dummy.StatMeanOther"], loc["Dummy.StatChange"], loc["Dummy.StatVerdict"] };
+                double[] widths = WideEnough(new double[] { 0, 90, 80, 80, 130, 130, 210, 190 }, heads);
                 Grid Row()
                 {
                     var grid = new Grid();
@@ -995,7 +1004,6 @@ public sealed class DummyTestWindow : Window
                     return grid;
                 }
 
-                string[] heads = { loc["Dummy.StatSkill"], loc["Dummy.StatLevel"], loc["Dummy.StatHitsRef"], loc["Dummy.StatHitsOther"], loc["Dummy.StatMeanRef"], loc["Dummy.StatMeanOther"], loc["Dummy.StatChange"], loc["Dummy.StatVerdict"] };
                 Grid head = Row();
                 head.SetResourceReference(Panel.BackgroundProperty, "Brush.Control");
                 for (int i = 0; i < heads.Length; i++)

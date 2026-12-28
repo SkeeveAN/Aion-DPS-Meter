@@ -242,7 +242,7 @@
                     <DataGridTextColumn x:Name="PlayerValueColumn" Header="{local:Loc History.ColumnDamage}" Binding="{Binding DamageDisplay}" SortMemberPath="Damage" Width="110"/>
                     <DataGridTextColumn Header="DPS" Binding="{Binding DpsDisplay}" Width="80"/>
                     <DataGridTextColumn Header="{local:Loc Sessions.Col.Deaths}" Binding="{Binding DeathsDisplay}" Width="60"/>
-                    <DataGridTextColumn Header="{local:Loc Sessions.Col.DeadTime}" Binding="{Binding DeadTime}" Width="80"/>
+                    <DataGridTextColumn Header="{local:Loc Sessions.Col.DeadTime}" Binding="{Binding DeadTime}" Width="96"/>
                 </DataGrid.Columns>
             </DataGrid>
             <Expander x:Name="DeathExpander" Grid.Row="2" Margin="0,8,0,0" Visibility="Collapsed" Header="{local:Loc Sessions.DeathTable.Title}"
