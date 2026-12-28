@@ -1684,5 +1684,9 @@
   "Uploads: once in a while an upload was answered with an error when the server was writing something else at the same moment; now it waits its turn": {
     "en": "Uploads no longer fail when the server is busy writing",
     "de": "Uploads scheitern nicht mehr, wenn der Server gerade schreibt"
+  },
+  "Players: a character that was listed twice is now merged into one entry again, and the thumbs on its boards and skill builds move along": {
+    "en": "Characters listed twice are merged into one entry again",
+    "de": "Doppelt geführte Charaktere werden wieder zusammengelegt"
   }
 }

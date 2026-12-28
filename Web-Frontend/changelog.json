@@ -10,6 +10,13 @@
      "Database"
     ],
     "date": "2026-12-28"
+   },
+   {
+    "text": "Players: a character that was listed twice is now merged into one entry again, and the thumbs on its boards and skill builds move along",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-28"
    }
   ]
  },
