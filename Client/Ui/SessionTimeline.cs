@@ -237,7 +237,7 @@ public sealed class SessionTimeline : FrameworkElement
 
             dc.DrawLine(pen, new Point(x, StripTop + StripHeight), new Point(x, StripTop + StripHeight + 4));
             string label = tick.TimeOfDay == TimeSpan.Zero
-                ? tick.ToString("ddd d.M.", CultureInfo.CurrentCulture)
+                ? tick.ToString("ddd ", TimeText.Words) + History.BestModel.ShortDay(tick, CultureInfo.CurrentCulture)
                 : tick.ToString("HH:mm", CultureInfo.InvariantCulture);
             var formatted = new FormattedText(label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 11, muted, dip);
             dc.DrawText(formatted, new Point(Math.Min(Math.Max(0, x - formatted.Width / 2), width - formatted.Width), AxisTop));

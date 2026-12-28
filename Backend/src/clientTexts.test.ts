@@ -22,7 +22,7 @@ test("client windows: no text is typed into the markup, every one comes from the
       const binding = value.startsWith("{") && !value.startsWith("{}");
       // of a binding only the words around the number count: StringFormat={}{0:F1}% of the total
       const shown = binding ? (/StringFormat=(.*)}$/.exec(value)?.[1] ?? "").replace(/\{[^}]*\}|^[A-Z]\d$/g, "") : value;
-      if (word.test(shown) && shown !== "DPS" && !/^\d+ px$/.test(shown)) {
+      if ((word.test(shown) && shown !== "DPS" && !/^\d+ px$/.test(shown)) || /^[hms]$/.test(shown)) {
         fixed.push(`${file}:${lineOf(xaml, match.index)} "${shown}"`);
       }
     }
@@ -101,6 +101,57 @@ test("client code: no message, hint or file type is typed into the code, every o
   assert.deepEqual(fixed, []);
 });
 
+/** Every text typed into a source file, without the values filled in, and where it starts and ends; comments are left out. */
+function* textsOf(code: string): Generator<{ at: number; shown: string; end: number }> {
+  const after = (sign: string, from: number) => {
+    const found = code.indexOf(sign, from);
+    return found < 0 ? code.length : found + sign.length - 1;
+  };
+  for (let i = 0; i < code.length; i++) {
+    if (code.startsWith("//", i)) {
+      i = after("\n", i);
+    } else if (code.startsWith("/*", i)) {
+      i = after("*/", i + 2);
+    } else if (code[i] === "'" && /^'(?:\\.|[^\\'])'/.test(code.slice(i, i + 4))) {
+      i = after("'", i + (code[i + 1] === "\\" ? 3 : 2)); // a single sign: '"'
+    } else if (code.startsWith('"""', i)) {
+      i = after('"""', i + 3); // a page or a table of a trial
+    } else if (code[i] === '"' && /@\$?$/.test(code.slice(Math.max(0, i - 2), i))) {
+      do i = after('"', i + 1);
+      while (code[++i] === '"'); // @"…": a doubled quote is part of the text
+      i--;
+    } else if (code[i] === '"') {
+      const { shown, end } = textAt(code, i);
+      yield { at: i, shown, end };
+      i = end;
+    }
+  }
+}
+
+// "2 h 05 min 30 s" is "2시간 05분 30초" in Korean and "2 ч 05 мин 30 с" in Russian, and "02.12." is the 12th of February to an American: lengths of time, distances and days are written by TimeText and
+// DistanceText (words in the program's language, day and month in the order of Windows), nobody else types a unit or an order of day and month. Until 2026-12-29 some twenty windows did.
+test("client code: units of time and distance and the order of a date are written in one place", () => {
+  const typed: string[] = [];
+  const sources = readdirSync(CLIENT, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".cs") && !/(^|[\\/])(obj|bin)[\\/]|SelfCheck|ToolRender|StressTest|ViewCheck|Program\.cs|TimeText\.cs/.test(f));
+  for (const file of sources) {
+    const code = readFileSync(path.join(CLIENT, file), "utf8").replace(/^[ \t]*\/\/.*$/gm, "");
+    for (const { at, shown, end } of textsOf(code)) {
+      assert.ok(!shown.includes("\n"), `the reader of this test lost its place in ${file}:${lineOf(code, at)}`);
+      const unit = /(?:^|[ \d])(?:h|min|s|ms|m|km|kB\/s)(?= |$)/;
+      const alone = !/\p{L}{2}/u.test(shown.replace(/\b(?:min|ms|km|kB|in)\b/g, "")); // words around it: a line of a log
+      const field = /\bText = $/.test(code.slice(Math.max(0, at - 8), at)) && /^(h|min|s|ms)$/.test(shown);
+      const drawing = /^M ?[\d.]/.test(shown); // the path of a symbol: "M 20.3 4.3 a 19.7 …"
+      if ((/[ \d]/.test(shown) && unit.test(shown) && alone && !drawing) || field) {
+        typed.push(`${file}:${lineOf(code, at)} "${shown}"`);
+      }
+      if (/(?:^|:)(?:ddd )?dd?\. ?M{1,4}\b/.test(code.slice(at + 1, end)) || /\{[^{}"]*:(?:ddd|dd?\.)[^{}"]*\}/.test(code.slice(at, end))) {
+        typed.push(`${file}:${lineOf(code, at)} date "${code.slice(at + 1, end)}"`);
+      }
+    }
+  }
+  assert.deepEqual(typed, []);
+});
+
 // A text without one of the ten languages is shown in English there; 175 of them were like that until 2026-12-28 (the whole dummy test, the network page and the checklist).
 test("client texts: every text is there in all ten languages, and none asks for a value the program does not fill in", () => {
   const texts = JSON.parse(readFileSync(path.join(CLIENT, "assets", "i18n", "ui_strings.json"), "utf8")) as Record<string, Record<string, string>>;
@@ -120,4 +171,39 @@ test("client texts: every text is there in all ten languages, and none asks for 
   }
   assert.deepEqual(missing, []);
   assert.deepEqual(unfilled, []);
+});
+
+// A copy of the English text counts as "there", but it is no translation: "Main attributes" stood like that in seven languages, the labels of the list's modes in four. In a language with a script of
+// its own only names and abbreviations may read as in English. The game has no Chinese texts we could take a name from, and a name is never made up: those stay English in Chinese.
+test("client texts: no language with its own script has a copy of the English text", () => {
+  const texts = JSON.parse(readFileSync(path.join(CLIENT, "assets", "i18n", "ui_strings.json"), "utf8")) as Record<string, Record<string, string>>;
+  const same = /^(?:Δ )?(?:i?DPS|HPS|DTPS|P[Vv][EP]|Ping|Akatsuki Legion)$/;
+  const nameWithoutChinese = /^(?:Character\.Lord|Profile\.Board|Checklist\.(?:Region|Pass|DaevaPass)|Settings\.FarmMap|Craft\.Sample|Best\.Layer2)/;
+  const copies = Object.entries(texts).flatMap(([key, text]) => {
+    const words = text.en.replace(/\{[^}]*\}/g, "");
+    if (!/[A-Za-z]{3}/.test(words) || same.test(words)) return [];
+    const copied = ["ru", "zh", "zh-TW", "ja", "ko"].filter((language) => text[language] === text.en && !(language.startsWith("zh") && nameWithoutChinese.test(key)));
+    return copied.length > 0 ? [`${key} "${text.en}": ${copied.join(" ")}`] : [];
+  });
+  assert.deepEqual(copies, []);
+});
+
+// The tables with names from the game (zones, monsters, pets, events ...) carry the eight languages of the game; the regions of the pets had five of them until 2026-12-29.
+test("client data: every name of the game is there in the eight languages of the game", () => {
+  const assets = path.join(CLIENT, "assets");
+  const incomplete: string[] = [];
+  const walk = (value: unknown, where: string) => {
+    if (value === null || typeof value !== "object") return;
+    const names = value as Record<string, unknown>;
+    if (typeof names.en === "string" && typeof names.de === "string") {
+      const without = LANGUAGES.filter((language) => !language.startsWith("zh") && !names[language]);
+      if (without.length > 0) incomplete.push(`${where} "${names.en}": ${without.join(" ")}`);
+      return;
+    }
+    for (const [key, inner] of Object.entries(names)) walk(inner, `${where}/${key}`);
+  };
+  for (const file of readdirSync(assets, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".json"))) {
+    walk(JSON.parse(readFileSync(path.join(assets, file), "utf8").replace(/^\uFEFF/, "")), file);
+  }
+  assert.deepEqual(incomplete, []);
 });

@@ -63,20 +63,20 @@ public static class NetworkOverlayRows
         if (Shown("ping"))
         {
             rows.Add(s.PingMs is { } ping
-                ? (Label("ping"), $"{Num(ping, "0")} ms  ({string.Format(loc["Network.Ping.Detail"], Num(s.PingAverageMs ?? ping, "0"), Num(s.PingMinMs ?? ping, "0"), Num(s.PingMaxMs ?? ping, "0"))})", PingColor(ping))
+                ? (Label("ping"), $"{TimeText.Milliseconds(Num(ping, "0"))}  ({string.Format(loc["Network.Ping.Detail"], Num(s.PingAverageMs ?? ping, "0"), Num(s.PingMinMs ?? ping, "0"), Num(s.PingMaxMs ?? ping, "0"))})", PingColor(ping))
                 : (Label("ping"), "…", Neutral));
         }
 
         if (Shown("jitter"))
         {
             rows.Add(s.JitterMs is { } jitter
-                ? (Label("jitter"), $"{Num(jitter)} ms", jitter < 10 ? Good : jitter < 30 ? Warn : Bad)
+                ? (Label("jitter"), TimeText.Milliseconds(Num(jitter)), jitter < 10 ? Good : jitter < 30 ? Warn : Bad)
                 : (Label("jitter"), "…", Neutral));
         }
 
         if (Shown("traffic"))
         {
-            rows.Add((Label("traffic"), $"↓ {Num(s.DownKBps)}  ↑ {Num(s.UpKBps)} kB/s  ({string.Format(loc["Network.Traffic.Peak"], Num(s.DownPeakKBps, "0"))})", Neutral));
+            rows.Add((Label("traffic"), $"{string.Format(loc["Network.Traffic.Value"], Num(s.DownKBps), Num(s.UpKBps))}  ({string.Format(loc["Network.Traffic.Peak"], Num(s.DownPeakKBps, "0"))})", Neutral));
         }
 
         if (Shown("loss"))
@@ -95,7 +95,7 @@ public static class NetworkOverlayRows
             {
                 string cause = s.LastStallVerdict is { } v ? " · " + loc["Network.Stalls.Cause." + v] : "";
                 bool recent = s.SinceLastStall is { } ago && ago.TotalSeconds < 120;
-                rows.Add((Label("stalls"), string.Format(loc["Network.Stalls.Value"], s.StallCount, Num(s.LongestStallSeconds), WorldBossText.Duration(s.SinceLastStall ?? TimeSpan.Zero)) + cause, recent ? Bad : Warn));
+                rows.Add((Label("stalls"), string.Format(loc["Network.Stalls.Value"], s.StallCount, Num(s.LongestStallSeconds), TimeText.Duration(s.SinceLastStall ?? TimeSpan.Zero)) + cause, recent ? Bad : Warn));
             }
         }
 
@@ -114,7 +114,7 @@ public static class NetworkOverlayRows
             bool stalled = s.SinceLastData is { } since && since.TotalSeconds >= 2;
             string text = stalled
                 ? string.Format(loc["Network.Connection.Stalled"], (int)s.SinceLastData!.Value.TotalSeconds)
-                : string.Format(loc["Network.Connection.Online"], WorldBossText.Duration(s.Uptime ?? TimeSpan.Zero));
+                : string.Format(loc["Network.Connection.Online"], TimeText.Duration(s.Uptime ?? TimeSpan.Zero));
             if (s.Switches > 0)
             {
                 text += " · " + string.Format(loc["Network.Connection.Switches"], s.Switches);

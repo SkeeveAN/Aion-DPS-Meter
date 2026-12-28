@@ -8,13 +8,6 @@ namespace AionDPS.Ui;
 /// <summary>How a boss's state reads: "now", or the clock time it is back with the time left in hours, minutes and seconds. Shared by the settings page and the overlay.</summary>
 public static class WorldBossText
 {
-    public static string Duration(TimeSpan span)
-    {
-        int seconds = (int)Math.Ceiling(Math.Max(0, span.TotalSeconds));
-        int h = seconds / 3600, m = seconds % 3600 / 60, s = seconds % 60;
-        return h > 0 ? $"{h} h {m:00} min {s:00} s" : m > 0 ? $"{m} min {s:00} s" : $"{s} s";
-    }
-
     /// <summary>The clock time of a moment; with the weekday when it is not today.</summary>
     public static string Clock(DateTime at, DateTime now)
     {
@@ -23,17 +16,7 @@ public static class WorldBossText
             return at.ToString("HH:mm:ss");
         }
 
-        System.Globalization.CultureInfo culture;
-        try
-        {
-            culture = System.Globalization.CultureInfo.GetCultureInfo(LocalizationManager.Instance.Language);
-        }
-        catch (System.Globalization.CultureNotFoundException)
-        {
-            culture = System.Globalization.CultureInfo.InvariantCulture;
-        }
-
-        return $"{at.ToString("ddd", culture)} {at:HH:mm}";
+        return at.ToString("ddd HH:mm", TimeText.Words);
     }
 
     public static string Of(BossStatus status, DateTime now)
@@ -44,9 +27,9 @@ public static class WorldBossText
             case BossPhase.Now:
                 return loc["Boss.Now"];
             case BossPhase.Respawn when status.At is { } back:
-                return $"{Clock(back, now)} · {string.Format(loc["Boss.In"], Duration(back - now))}";
+                return $"{Clock(back, now)} · {string.Format(loc["Boss.In"], TimeText.Duration(back - now))}";
             case BossPhase.Fixed when status.At is { } next:
-                return $"{Clock(next, now)} · {string.Format(loc["Boss.In"], Duration(next - now))}";
+                return $"{Clock(next, now)} · {string.Format(loc["Boss.In"], TimeText.Duration(next - now))}";
             default:
                 return loc["Boss.Unknown"];
         }

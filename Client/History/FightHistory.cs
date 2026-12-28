@@ -318,7 +318,8 @@ CREATE INDEX IF NOT EXISTS best_fights_who ON best_fights(character, npc);";
         static bool SameFight(AttemptRecord a, AttemptRecord b) => a.Boss == b.Boss && a.Start < b.End && b.Start < a.End;
 
         var all = new List<StayRecord>(live);
-        foreach (StayRecord s in stored)
+        // until 2.14.17 a stay from a recording without a character's name was kept under the placeholder in the file's name
+        foreach (StayRecord s in stored.Select(x => x.Character == Aion2.Capture.DebugRecording.NoName ? x with { Character = "" } : x))
         {
             int self = live.FindIndex(x => x.ZoneId == s.ZoneId && Math.Abs((x.Start - s.Start).TotalSeconds) < 30);
             if (self < 0)

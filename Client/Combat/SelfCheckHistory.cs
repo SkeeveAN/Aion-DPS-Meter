@@ -99,7 +99,13 @@ public static class SelfCheckHistory
         Console.WriteLine($"  -> a stay the recordings gave again in part is one stay with its character's name, two runs back to back stay two: {joined}");
         Console.WriteLine($"  -> every moment counts for one stay only, the shortest it lies in: {time}");
         Console.WriteLine($"  -> a boss fight two stays have counts for one of them: {fights}");
-        return joined && time && fights;
+
+        // a recording begun before the game named the character is called "...-unknown.jsonl": that is no character (it stood among the own ones in the statistics until 2.14.17)
+        string Owner(string file) => HistoryBuilder.OwnerOf(@"C:\logs\aion2-2026-12-28_22-20-21-" + file);
+        string? before = FightHistory.CountOnce(new(), new[] { Stay(0, 10, map, SessionKind.Map, "unknown") }).Single().Character;
+        bool unnamed = Owner("Aahz.jsonl") == "Aahz" && Owner("unknown.jsonl") == "" && before == "";
+        Console.WriteLine($"  -> a recording without a character's name gives none, and the stays kept from one lose the placeholder: {unnamed}");
+        return joined && time && fights && unnamed;
     }
 
     private const int You = 1;

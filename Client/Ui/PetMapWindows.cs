@@ -1394,7 +1394,7 @@ public sealed class PetMapWindow : MovableOverlay
             Canvas.SetLeft(mark.Arrow, tipX);
             Canvas.SetTop(mark.Arrow, tipY);
             double metres = Math.Sqrt((gx - worldX) * (double)(gx - worldX) + (gy - worldY) * (double)(gy - worldY)) / 100.0;
-            mark.Label.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, "\u2620 {0:0} m", metres);
+            mark.Label.Text = "\u2620 " + DistanceText.Metres(metres);
             mark.LabelBack.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             Size size = mark.LabelBack.DesiredSize;
             double lx = Math.Clamp(tipX - 28 * Math.Cos(angle) - size.Width / 2, 3 - sx, Math.Max(3, vw - size.Width - 3) - sx);

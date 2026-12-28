@@ -431,7 +431,7 @@ public static class HubDashboard
 
         foreach (EventOccurrence o in soon.Take(6))
         {
-            stack.Children.Add(Line(o.Event.NameIn(language), WorldBossText.Duration(o.Start - now) + "  ·  " + o.Start.ToString("HH:mm")));
+            stack.Children.Add(Line(o.Event.NameIn(language), TimeText.Duration(o.Start - now) + "  ·  " + o.Start.ToString("HH:mm")));
         }
 
         if (stack.Children.Count == 0)
@@ -472,10 +472,10 @@ public static class HubDashboard
         {
             stack.Children.Add(MockTag());
             var first = Aion2FieldBosses.Maps.SelectMany(m => m.Bosses.Select(b => b.NameIn(language))).Distinct().Take(4).ToList();
-            string[] times = { "in 12 min 30 s", "in 47 min 05 s", "in 2 h 10 min", "in 5 h 28 min" };
+            int[] seconds = { 750, 2825, 7800, 19680 };
             for (int i = 0; i < first.Count; i++)
             {
-                stack.Children.Add(Line(first[i], times[i], false));
+                stack.Children.Add(Line(first[i], string.Format(loc["Boss.In"], TimeText.Duration(TimeSpan.FromSeconds(seconds[i]))), false));
             }
 
             stack.Children.Add(Text(loc["Hub.Dash.BossesNone"], false, "Brush.TextMuted", 11));
@@ -513,8 +513,8 @@ public static class HubDashboard
         {
             var stack = new StackPanel();
             stack.Children.Add(Line(loc["Hub.Dash.Damage"], Digits(last.Counted), pad: pad));
-            stack.Children.Add(Line(loc["Hub.Dash.Duration"], WorldBossText.Duration(last.Duration), pad: pad));
-            stack.Children.Add(Line(loc["Hub.Dash.When"], last.End.ToString("dd.MM. HH:mm"), pad: pad));
+            stack.Children.Add(Line(loc["Hub.Dash.Duration"], TimeText.Duration(last.Duration), pad: pad));
+            stack.Children.Add(Line(loc["Hub.Dash.When"], TimeText.DayAndTime(last.End), pad: pad));
             return stack;
         }
 
@@ -601,10 +601,10 @@ public static class HubDashboard
         var total = sample ? TimeSpan.FromMinutes(72.5) : TimeSpan.FromSeconds(sessions.Sum(s => s.Time.TotalSeconds));
         double? best = sample ? 220478 : attempts.Where(a => a.Duration.TotalSeconds >= 10).Select(a => (double?)(a.Counted / a.Duration.TotalSeconds)).DefaultIfEmpty(null).Max();
 
-        TextBlock time = HubLook.Number(total.TotalHours >= 1 ? Digits((long)total.TotalHours) + " h" : total.Minutes + " min", 26);
+        TextBlock time = HubLook.Number(total.TotalHours >= 1 ? TimeText.Hours(Digits((long)total.TotalHours)) : TimeText.Minutes(total.Minutes), 26);
         if (total.TotalHours >= 1)
         {
-            var minutes = new System.Windows.Documents.Run($" {total.Minutes} min") { FontSize = 18 };
+            var minutes = new System.Windows.Documents.Run(" " + TimeText.Minutes(total.Minutes)) { FontSize = 18 };
             minutes.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "Brush.TextMuted");
             time.Inlines.Add(minutes);
         }
@@ -648,8 +648,8 @@ public static class HubDashboard
         {
             string where = s.ZoneId == 0 ? loc["Sessions.UnknownMap"] : Aion2.Protocol.Aion2Zones.NameOf(s.ZoneId, loc.Language)
                 ?? string.Format(loc[s.Kind == SessionKind.Instance ? "Sessions.UnknownInstance" : "Sessions.UnknownZone"], s.ZoneId);
-            string when = (s.Start.Date == DateTime.Today ? s.Start.ToString("HH:mm") : s.Start.ToString("dd.MM. HH:mm")) + " – " + s.End.ToString("HH:mm");
-            string detail = (s.Kind == SessionKind.Instance ? loc["Sessions.KindInstance"] : loc["Sessions.KindMap"]) + "  ·  " + WorldBossText.Duration(s.Time)
+            string when = (s.Start.Date == DateTime.Today ? s.Start.ToString("HH:mm") : TimeText.DayAndTime(s.Start)) + " – " + s.End.ToString("HH:mm");
+            string detail = (s.Kind == SessionKind.Instance ? loc["Sessions.KindInstance"] : loc["Sessions.KindMap"]) + "  ·  " + TimeText.Duration(s.Time)
                 + (s.Attempts.Count > 0 ? "  ·  " + s.Attempts.Count + " " + loc["Hub.Dash.BossFights"] : "");
             var row = Line(where + "   " + when, detail, true, "Brush.TextSubtle");
             row.Cursor = System.Windows.Input.Cursors.Hand;
@@ -657,7 +657,7 @@ public static class HubDashboard
             stack.Children.Add(row);
             foreach (AttemptRecord a in s.Attempts.OrderBy(x => x.Start))
             {
-                var sub = Line("      " + ShownNames.Boss(a.Boss), (a.Killed ? "✓ " : "✗ ") + WorldBossText.Duration(a.Duration) + "  ·  " + a.Counted.ToString("N0"), false, a.Killed ? "Brush.Heal" : "Brush.Danger");
+                var sub = Line("      " + ShownNames.Boss(a.Boss), (a.Killed ? "✓ " : "✗ ") + TimeText.Duration(a.Duration) + "  ·  " + a.Counted.ToString("N0"), false, a.Killed ? "Brush.Heal" : "Brush.Danger");
                 stack.Children.Add(sub);
             }
         }
@@ -666,18 +666,20 @@ public static class HubDashboard
         {
             stack.Children.Add(MockTag());
             DateTime t = DateTime.Now;
-            (string Name, string Detail, (string Boss, bool Killed, string Text)[] Fights)[] sample =
+            string Stay(string zone, int from, int to) => $"{Aion2.Protocol.Aion2Zones.LocalName(zone, loc.Language) ?? zone}   {t.AddMinutes(-from):HH:mm} – {t.AddMinutes(-to):HH:mm}";
+            string Took(int seconds) => TimeText.Duration(TimeSpan.FromSeconds(seconds));
+            (string Name, string Detail, (string Boss, bool Killed, int Seconds, long Damage)[] Fights)[] sample =
             {
-                ("Draupnir   " + t.AddMinutes(-42).ToString("HH:mm") + " – " + t.AddMinutes(-31).ToString("HH:mm"), loc["Sessions.KindInstance"] + "  ·  11 min  ·  4 " + loc["Hub.Dash.BossFights"],
-                    new[] { ("Predator Saraswati", true, "1 min 26 s  ·  18.591.030"), ("Phantasmal Lakshmi", true, "1 min 14 s  ·  18.583.016"), ("Transcendent Bakarma", false, "1 min 48 s  ·  22.846.804"), ("Transcendent Bakarma", true, "2 min 07 s  ·  28.000.755") }),
-                ("Verteron   " + t.AddMinutes(-70).ToString("HH:mm") + " – " + t.AddMinutes(-44).ToString("HH:mm"), loc["Sessions.KindMap"] + "  ·  26 min", Array.Empty<(string, bool, string)>()),
+                (Stay("Draupnir", 42, 31), loc["Sessions.KindInstance"] + "  ·  " + Took(660) + "  ·  4 " + loc["Hub.Dash.BossFights"],
+                    new[] { ("Predator Saraswati", true, 86, 18_591_030L), ("Phantasmal Lakshmi", true, 74, 18_583_016L), ("Transcendent Bakarma", false, 108, 22_846_804L), ("Transcendent Bakarma", true, 127, 28_000_755L) }),
+                (Stay("Verteron", 70, 44), loc["Sessions.KindMap"] + "  ·  " + Took(1560), Array.Empty<(string, bool, int, long)>()),
             };
             foreach (var (name, detail, fights) in sample)
             {
                 stack.Children.Add(Line(name, detail, true, "Brush.TextSubtle"));
-                foreach (var (boss, killed, text) in fights)
+                foreach (var (boss, killed, seconds, damage) in fights)
                 {
-                    stack.Children.Add(Line("      " + ShownNames.Boss(boss), (killed ? "✓ " : "✗ ") + text, false, killed ? "Brush.Heal" : "Brush.Danger"));
+                    stack.Children.Add(Line("      " + ShownNames.Boss(boss), (killed ? "✓ " : "✗ ") + Took(seconds) + "  ·  " + Digits(damage), false, killed ? "Brush.Heal" : "Brush.Danger"));
                 }
             }
         }
@@ -690,19 +692,20 @@ public static class HubDashboard
         var loc = LocalizationManager.Instance;
         var stack = new StackPanel();
         var best = FightHistory.All(src.Sessions()).SelectMany(s => s.Attempts).Where(a => a.Duration.TotalSeconds >= 10)
-            .GroupBy(a => a.Boss).Select(g => g.OrderByDescending(a => a.Counted / a.Duration.TotalSeconds).First())
+            .GroupBy(a => ShownNames.Boss(a.Boss)).Select(g => g.OrderByDescending(a => a.Counted / a.Duration.TotalSeconds).First())
             .OrderByDescending(a => a.Counted / a.Duration.TotalSeconds).Take(20).ToList();
         foreach (AttemptRecord a in best)
         {
-            stack.Children.Add(Line(ShownNames.Boss(a.Boss) + "   " + a.End.ToString("dd.MM. HH:mm"), (a.Counted / a.Duration.TotalSeconds).ToString("N0") + " DPS  ·  " + WorldBossText.Duration(a.Duration), a.Killed, a.Killed ? "Brush.Heal" : "Brush.Accent"));
+            stack.Children.Add(Line(ShownNames.Boss(a.Boss) + "   " + TimeText.DayAndTime(a.End), (a.Counted / a.Duration.TotalSeconds).ToString("N0") + " DPS  ·  " + TimeText.Duration(a.Duration), a.Killed, a.Killed ? "Brush.Heal" : "Brush.Accent"));
         }
 
         if (best.Count == 0)
         {
             stack.Children.Add(MockTag());
-            stack.Children.Add(Line(ShownNames.Boss("Transcendent Bakarma") + "   " + DateTime.Now.AddMinutes(-42).ToString("dd.MM. HH:mm"), "220.478 DPS  ·  2 min 07 s", true, "Brush.Heal"));
-            stack.Children.Add(Line(ShownNames.Boss("Predator Saraswati") + "   " + DateTime.Now.AddMinutes(-55).ToString("dd.MM. HH:mm"), "216.246 DPS  ·  1 min 26 s", true, "Brush.Heal"));
-            stack.Children.Add(Line(ShownNames.Boss("Phantasmal Lakshmi") + "   " + DateTime.Now.AddMinutes(-48).ToString("dd.MM. HH:mm"), "251.122 DPS  ·  1 min 14 s", true, "Brush.Heal"));
+            foreach (var (boss, ago, dps, seconds) in new[] { ("Transcendent Bakarma", 42, 220_478, 127), ("Predator Saraswati", 55, 216_246, 86), ("Phantasmal Lakshmi", 48, 251_122, 74) })
+            {
+                stack.Children.Add(Line(ShownNames.Boss(boss) + "   " + TimeText.DayAndTime(DateTime.Now.AddMinutes(-ago)), Digits(dps) + " DPS  ·  " + TimeText.Duration(TimeSpan.FromSeconds(seconds)), true, "Brush.Heal"));
+            }
         }
 
         wrap.Children.Add(Card(loc["Hub.Dash.Best"], stack, 1100));
@@ -776,7 +779,7 @@ public static class HubDashboard
 
         // one entry per name, like the website: the steps of an instance are zones of their own with the same name
         return localInstances.GroupBy(s => ZoneName(s.ZoneId, SessionKind.Instance, loc)).Select(g => new InstanceStat(g.Key, g.Count(),
-            g.SelectMany(s => s.Attempts).GroupBy(a => a.Boss).Select(b => new BossStat(ShownNames.Boss(b.Key), b.Count(), b.Where(a => a.Duration.TotalSeconds >= 10).Select(a => a.Counted / a.Duration.TotalSeconds).DefaultIfEmpty(0).Max())).OrderByDescending(b => b.Fights).ToList()))
+            g.SelectMany(s => s.Attempts).GroupBy(a => ShownNames.Boss(a.Boss)).Select(b => new BossStat(b.Key, b.Count(), b.Where(a => a.Duration.TotalSeconds >= 10).Select(a => a.Counted / a.Duration.TotalSeconds).DefaultIfEmpty(0).Max())).OrderByDescending(b => b.Fights).ToList()))
             .OrderByDescending(r => r.Runs).ToList();
     }
 
@@ -980,14 +983,14 @@ public static class HubDashboard
             overview.Children.Add(Line(loc["Hub.Stats.InstanceRunsSite"], stats.Sum(x => x.Runs).ToString("N0")));
             overview.Children.Add(Line(loc["Hub.Stats.DistinctInstances"], stats.Count.ToString()));
             overview.Children.Add(Line(loc["Hub.Stats.DistinctBosses"], siteRuns.Select(r => r.Boss).Distinct().Count().ToString()));
-            overview.Children.Add(Line(loc["Hub.Stats.Period"], siteRuns.Min(r => r.At).ToString("dd.MM.yyyy") + " – " + siteRuns.Max(r => r.At).ToString("dd.MM.yyyy")));
+            overview.Children.Add(Line(loc["Hub.Stats.Period"], siteRuns.Min(r => r.At).ToString("d") + " – " + siteRuns.Max(r => r.At).ToString("d")));
             overview.Children.Add(Text(loc["Hub.Stats.ThisPc"] + ": " + instances.Count + " " + loc["Hub.Stats.Instances"] + ", " + attempts.Count + " " + loc["Hub.Dash.BossFights"], false, "Brush.TextMuted", 11));
         }
         else
         {
             overview.Children.Add(Line(loc["Hub.Stats.InstanceRuns"], instances.Count.ToString(), true));
             overview.Children.Add(Line(loc["Hub.Stats.MapStays"], (shown.Count - instances.Count).ToString()));
-            overview.Children.Add(Line(loc["Hub.Stats.Time"], WorldBossText.Duration(TimeSpan.FromSeconds(shown.Sum(s => s.Time.TotalSeconds)))));
+            overview.Children.Add(Line(loc["Hub.Stats.Time"], TimeText.Duration(TimeSpan.FromSeconds(shown.Sum(s => s.Time.TotalSeconds)))));
             overview.Children.Add(Line(loc["Hub.Stats.Kills"], attempts.Count(a => a.Killed).ToString(), false, "Brush.Heal"));
             overview.Children.Add(Line(loc["Hub.Stats.Wipes"], attempts.Count(a => !a.Killed).ToString(), false, "Brush.Danger"));
         }
@@ -998,7 +1001,7 @@ public static class HubDashboard
         var progress = new StackPanel();
         foreach (var d in developments.Where(d => _statCharacter.Length == 0 || d.Name == _statCharacter))
         {
-            progress.Children.Add(Line(d.Name, string.Format(loc["Hub.Stats.Since"], d.Since.ToString("dd.MM.yyyy")), true));
+            progress.Children.Add(Line(d.Name, string.Format(loc["Hub.Stats.Since"], d.Since.ToString("d")), true));
             progress.Children.Add(Line("      " + loc["Hub.Stats.Level"], d.FirstLevel == d.Level ? d.Level.ToString() : $"{d.FirstLevel} → {d.Level}"));
             progress.Children.Add(Line("      " + loc["Hub.Stats.ItemLevel"], d.FirstItemLevel == d.ItemLevel ? d.ItemLevel.ToString() : $"{d.FirstItemLevel} → {d.ItemLevel}"));
         }
@@ -1006,7 +1009,7 @@ public static class HubDashboard
         if (progress.Children.Count == 0)
         {
             progress.Children.Add(MockTag());
-            progress.Children.Add(Line("Veyra", string.Format(loc["Hub.Stats.Since"], DateTime.Now.AddDays(-20).ToString("dd.MM.yyyy")), true));
+            progress.Children.Add(Line("Veyra", string.Format(loc["Hub.Stats.Since"], DateTime.Now.AddDays(-20).ToString("d")), true));
             progress.Children.Add(Line("      " + loc["Hub.Stats.Level"], "43 → 45"));
             progress.Children.Add(Line("      " + loc["Hub.Stats.ItemLevel"], "2780 → 3011"));
         }

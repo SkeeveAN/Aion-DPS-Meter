@@ -69,7 +69,7 @@ public partial class SessionManagerWindow : Window
         {
             var chip = new RadioButton
             {
-                Content = $"{(int)span.TotalHours} h",
+                Content = TimeText.Hours((int)span.TotalHours),
                 Tag = span,
                 GroupName = "zoom",
                 IsChecked = span == Timeline.Span,
@@ -189,7 +189,7 @@ public partial class SessionManagerWindow : Window
             }
 
             TimeSpan length = session.Duration(DateTime.Now);
-            string facts = $"{SessionLabels.TimeSpanOf(session)} · {FormatLength(length)} · {session.Data.Events.Count:N0} {loc["Sessions.Hits"]}";
+            string facts = $"{SessionLabels.TimeSpanOf(session)} · {TimeText.HoursMinutes(length)} · {session.Data.Events.Count:N0} {loc["Sessions.Hits"]}";
             string status = session.IsOpen ? loc["Sessions.Running"] : session.IsSaved ? "★" : "";
             var accent = new SolidColorBrush(SessionLabels.ColorOf(session.Kind));
             accent.Freeze();
@@ -222,15 +222,11 @@ public partial class SessionManagerWindow : Window
             LocalizationManager loc = LocalizationManager.Instance;
             return day == DateTime.Today ? loc["Sessions.Today"]
                 : day == DateTime.Today.AddDays(-1) ? loc["Sessions.Yesterday"]
-                : day.ToString("ddd d. MMM", culture);
+                : TimeText.Day(day);
         }
 
         public object ConvertBack(object value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
     }
-
-    private static string FormatLength(TimeSpan length) => length.TotalHours >= 1
-        ? $"{(int)length.TotalHours} h {length.Minutes:00} min"
-        : $"{Math.Max(1, (int)length.TotalMinutes)} min";
 
     private void OnSessionSelected(object sender, SelectionChangedEventArgs e)
     {
@@ -329,7 +325,7 @@ public partial class SessionManagerWindow : Window
         FillBosses(session, analysis, loc);
         FillDeathTable(session, analysis, DeathsFor?.Invoke(session), loc);
         DetailFacts.Text = $"{(session.Kind == SessionKind.Instance ? loc["Sessions.KindInstance"] : loc["Sessions.KindMap"])} \u00B7 "
-            + $"{SessionLabels.TimeSpanOf(session)} \u00B7 {FormatLength(session.Duration(DateTime.Now))}";
+            + $"{SessionLabels.TimeSpanOf(session)} \u00B7 {TimeText.HoursMinutes(session.Duration(DateTime.Now))}";
         List<PlayerRow> players = PlayersOf(session, _mode, DeathsFor?.Invoke(session), _boss?.Attempt);
         _syncingPlayers = true;
         PlayersGrid.ItemsSource = players;

@@ -127,10 +127,9 @@ internal static class MapSnippets
         if (near is { } nk)
         {
             double metres = Math.Round(nk.D * map.Tile * map.Grid / map.Scale / 100.0 / 10.0) * 10.0;
-            string distance = metres >= 1000 ? (metres / 1000.0).ToString("0.0", CultureInfo.CurrentCulture) + " km" : metres.ToString("0", CultureInfo.CurrentCulture) + " m";
             var text = new TextBlock { TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 30, FontSize = 11 };
             text.Inlines.Add(new Run("◆ ") { Foreground = new SolidColorBrush(Color.FromRgb(0x3F, 0xA7, 0xFF)) });
-            text.Inlines.Add(new Run($"{nk.K.NameIn(language)} · {distance}"));
+            text.Inlines.Add(new Run($"{nk.K.NameIn(language)} · {DistanceText.Of(metres)}"));
             var caption = Label(text, HorizontalAlignment.Left, VerticalAlignment.Bottom);
             caption.MaxWidth = 150;
             caption.ToolTip = LocalizationManager.Instance["Settings.PetRare.NearestKibelisk"];

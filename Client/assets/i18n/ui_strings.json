@@ -1578,7 +1578,7 @@
     "es": "Todo en uno",
     "ru": "Всё вместе",
     "zh": "综合",
-    "zh-TW": "All in One",
+    "zh-TW": "綜合",
     "pt": "Tudo em Um",
     "ja": "オールインワン",
     "ko": "올인원"
@@ -1590,7 +1590,7 @@
     "es": "Todo en uno +",
     "ru": "Всё вместе +",
     "zh": "综合 +",
-    "zh-TW": "All in One +",
+    "zh-TW": "綜合 +",
     "pt": "Tudo em Um +",
     "ja": "オールインワン +",
     "ko": "올인원 +"
@@ -1602,10 +1602,10 @@
     "es": "DAÑO",
     "ru": "УРОН",
     "zh": "伤害",
-    "zh-TW": "DMG",
-    "pt": "DMG",
-    "ja": "DMG",
-    "ko": "DMG"
+    "zh-TW": "傷害",
+    "pt": "DANO",
+    "ja": "ダメージ",
+    "ko": "대미지"
   },
   "Main.Overlay.ModeHeal": {
     "en": "HEAL",
@@ -1614,10 +1614,10 @@
     "es": "CURAS",
     "ru": "ЛЕЧЕНИЕ",
     "zh": "治疗",
-    "zh-TW": "HEAL",
-    "pt": "HEAL",
-    "ja": "HEAL",
-    "ko": "HEAL"
+    "zh-TW": "治療",
+    "pt": "CURA",
+    "ja": "回復",
+    "ko": "치유"
   },
   "Main.Overlay.ModeTaken": {
     "en": "TAKEN",
@@ -1626,10 +1626,10 @@
     "es": "RECIBIDO",
     "ru": "ПОЛУЧЕНО",
     "zh": "承受",
-    "zh-TW": "TAKEN",
-    "pt": "TAKEN",
-    "ja": "TAKEN",
-    "ko": "TAKEN"
+    "zh-TW": "承受",
+    "pt": "RECEBIDO",
+    "ja": "被ダメージ",
+    "ko": "받은 대미지"
   },
   "Main.Overlay.ModeAll": {
     "en": "ALL",
@@ -1638,10 +1638,10 @@
     "es": "TODO",
     "ru": "ВСЕ",
     "zh": "综合",
-    "zh-TW": "ALL",
-    "pt": "ALL",
-    "ja": "ALL",
-    "ko": "ALL"
+    "zh-TW": "綜合",
+    "pt": "TUDO",
+    "ja": "総合",
+    "ko": "전체"
   },
   "Main.Overlay.ModeAllCompact": {
     "en": "ALL+",
@@ -1650,10 +1650,10 @@
     "es": "TODO+",
     "ru": "ВСЕ+",
     "zh": "综合+",
-    "zh-TW": "ALL+",
-    "pt": "ALL+",
-    "ja": "ALL+",
-    "ko": "ALL+"
+    "zh-TW": "綜合+",
+    "pt": "TUDO+",
+    "ja": "総合+",
+    "ko": "전체+"
   },
   "Main.Overlay.ColDamage": {
     "en": "Damage",
@@ -1772,7 +1772,7 @@
     "zh": "承受",
     "zh-TW": "承受",
     "pt": "RECEBIDO",
-    "ja": "TAKEN",
+    "ja": "被ダメージ",
     "ko": "받은 대미지"
   },
   "Details.Tile.Dtps": {
@@ -2564,8 +2564,8 @@
     "zh": "红队",
     "zh-TW": "紅隊",
     "pt": "Equipe VERMELHA",
-    "ja": "REDチーム",
-    "ko": "RED팀"
+    "ja": "赤チーム",
+    "ko": "레드팀"
   },
   "Main.Team.Blue": {
     "en": "Team BLUE",
@@ -2576,8 +2576,8 @@
     "zh": "蓝队",
     "zh-TW": "藍隊",
     "pt": "Equipe AZUL",
-    "ja": "BLUEチーム",
-    "ko": "BLUE팀"
+    "ja": "青チーム",
+    "ko": "블루팀"
   },
   "Main.Scope.Corps": {
     "en": "Corps",
@@ -2732,7 +2732,7 @@
     "zh": "命中",
     "zh-TW": "命中",
     "pt": "GOLPES",
-    "ja": "HITS",
+    "ja": "ヒット",
     "ko": "타격"
   },
   "Details.Tile.Crit": {
@@ -2744,7 +2744,7 @@
     "zh": "暴击",
     "zh-TW": "暴擊",
     "pt": "CRÍT",
-    "ja": "CRIT",
+    "ja": "クリティカル",
     "ko": "치명타"
   },
   "Details.Tile.Damage": {
@@ -2780,7 +2780,7 @@
     "zh": "命中/秒",
     "zh-TW": "命中/秒",
     "pt": "GOLPES/S",
-    "ja": "HITS/秒",
+    "ja": "ヒット/秒",
     "ko": "타격/초"
   },
   "Details.Curve": {
@@ -4119,13 +4119,13 @@
     "en": "Main attributes",
     "de": "Hauptwerte",
     "fr": "Stats principales",
-    "es": "Main attributes",
-    "ru": "Main attributes",
-    "zh": "Main attributes",
-    "zh-TW": "Main attributes",
-    "pt": "Main attributes",
-    "ja": "Main attributes",
-    "ko": "Main attributes"
+    "es": "Atributos principales",
+    "ru": "Осн. показатели",
+    "zh": "主要属性",
+    "zh-TW": "主要屬性",
+    "pt": "Atributos principais",
+    "ja": "主要ステータス",
+    "ko": "주요 스탯"
   },
   "Character.AttrLords": {
     "en": "Lord values",
@@ -5242,6 +5242,18 @@
     "pt": "pico ↓ {0}",
     "ja": "最大 ↓ {0}",
     "ko": "최고 ↓ {0}"
+  },
+  "Network.Traffic.Value": {
+    "en": "↓ {0}  ↑ {1} kB/s",
+    "de": "↓ {0}  ↑ {1} kB/s",
+    "fr": "↓ {0}  ↑ {1} ko/s",
+    "es": "↓ {0}  ↑ {1} kB/s",
+    "ru": "↓ {0}  ↑ {1} КБ/с",
+    "zh": "↓ {0}  ↑ {1} kB/s",
+    "zh-TW": "↓ {0}  ↑ {1} kB/s",
+    "pt": "↓ {0}  ↑ {1} kB/s",
+    "ja": "↓ {0}  ↑ {1} kB/s",
+    "ko": "↓ {0}  ↑ {1} kB/s"
   },
   "Network.Loss.Value": {
     "en": "{0} retransmitted · {1} gaps",
@@ -6503,6 +6515,30 @@
     "ja": "ボス",
     "ko": "보스"
   },
+  "Combat.Sample.Poison": {
+    "en": "Poison",
+    "de": "Vergiftung",
+    "fr": "Poison",
+    "es": "Envenenamiento",
+    "ru": "Отравление",
+    "zh": "中毒",
+    "zh-TW": "中毒",
+    "pt": "Envenenamento",
+    "ja": "中毒",
+    "ko": "중독"
+  },
+  "Combat.Sample.Slow": {
+    "en": "Slow",
+    "de": "Trägheit",
+    "fr": "Lenteur",
+    "es": "Ralentización",
+    "ru": "Замедление",
+    "zh": "减速",
+    "zh-TW": "減速",
+    "pt": "Lentidão",
+    "ja": "鈍化",
+    "ko": "둔화"
+  },
   "Combat.Sample.Player": {
     "en": "Player",
     "de": "Spieler",
@@ -6577,15 +6613,15 @@
   },
   "Rotation.ShowStagger": {
     "en": "Stagger",
-    "de": "Stagger",
+    "de": "Benommenheit",
     "fr": "Déséquilibre",
-    "es": "Stagger",
-    "ru": "Оглушение",
+    "es": "Tambaleo",
+    "ru": "Ошеломление",
     "zh": "硬直",
-    "pt": "Stagger",
-    "ja": "スタッガー",
-    "ko": "스태거",
-    "zh-TW": "硬直"
+    "zh-TW": "硬直",
+    "pt": "Desequilíbrio",
+    "ja": "グロッキー",
+    "ko": "그로기"
   },
   "Rotation.Hint": {
     "en": "Drag to move along the fight, Ctrl + wheel to zoom, hover an icon for the use.",
@@ -6894,10 +6930,10 @@
     "es": "Crafteo",
     "ru": "Крафт",
     "zh": "制作",
-    "pt": "Crafting",
+    "zh-TW": "製作",
+    "pt": "Criação",
     "ja": "クラフト",
-    "ko": "제작",
-    "zh-TW": "製作"
+    "ko": "제작"
   },
   "Settings.Menu.Name.Loot": {
     "en": "Loot",
@@ -7441,15 +7477,15 @@
   },
   "Replay.Staggered": {
     "en": "staggered",
-    "de": "aus dem Gleichgewicht",
+    "de": "benommen",
     "fr": "déséquilibré",
-    "es": "aturdido",
-    "ru": "оглушён",
+    "es": "tambaleante",
+    "ru": "ошеломлён",
     "zh": "硬直中",
-    "pt": "atordoado",
-    "ja": "スタッガー中",
-    "ko": "스태거 상태",
-    "zh-TW": "硬直中"
+    "zh-TW": "硬直中",
+    "pt": "desequilibrado",
+    "ja": "グロッキー中",
+    "ko": "그로기 상태"
   },
   "Replay.Early": {
     "en": "Early test: the places are the game's own readings (it sends them with movements and skills, not on a regular beat); the size of an area is learnt from who it hit, dashed = still a guess.",
@@ -7609,14 +7645,14 @@
   },
   "Sessions.SaveExtras.Tip": {
     "en": "Saves the skill rotation, effects, stagger and the replay map with the file, so they can be seen when it is opened later or on another PC. The file gets several times bigger (about 0.5 to 5 MB for a boss fight of five minutes).",
-    "de": "Speichert Skill-Rotation, Effekte, Taumeln und die Replay-Karte mit in der Datei, damit man sie später oder auf einem anderen PC sehen kann. Die Datei wird um ein Vielfaches größer (etwa 0,5 bis 5 MB bei einem Bosskampf von fünf Minuten).",
+    "de": "Speichert Skill-Rotation, Effekte, Benommenheit und die Replay-Karte mit in der Datei, damit man sie später oder auf einem anderen PC sehen kann. Die Datei wird um ein Vielfaches größer (etwa 0,5 bis 5 MB bei einem Bosskampf von fünf Minuten).",
     "fr": "Enregistre la rotation des compétences, les effets, le déséquilibre et la carte de replay dans le fichier, pour les voir plus tard ou sur un autre PC. Le fichier devient bien plus gros (environ 0,5 à 5 Mo pour un combat de boss de cinq minutes).",
-    "es": "Guarda la rotación de habilidades, los efectos, el aturdimiento y el mapa de repetición en el archivo, para verlos más tarde o en otro PC. El archivo se hace mucho más grande (unos 0,5 a 5 MB en un combate de jefe de cinco minutos).",
-    "ru": "Сохраняет в файл ротацию умений, эффекты, пошатывание и карту повтора, чтобы увидеть их позже или на другом ПК. Файл становится заметно больше (около 0,5-5 МБ для боя с боссом в пять минут).",
-    "zh": "将技能循环、效果、失衡和回放地图一并保存到文件中，以便之后或在另一台电脑上查看。文件会大很多（五分钟的首领战约 0.5 至 5 MB）。",
-    "zh-TW": "將技能循環、效果、失衡和重播地圖一併儲存到檔案中，以便之後或在另一台電腦上檢視。檔案會大很多（五分鐘的首領戰約 0.5 至 5 MB）。",
-    "pt": "Salva a rotação de habilidades, os efeitos, o atordoamento e o mapa de replay no arquivo, para ver depois ou em outro PC. O arquivo fica bem maior (cerca de 0,5 a 5 MB em uma luta de chefe de cinco minutos).",
-    "ja": "スキルのローテーション、効果、スタッガー、リプレイマップをファイルに一緒に保存し、後から、または別のPCで見られるようにします。ファイルはかなり大きくなります(5分のボス戦で約0.5〜5MB)。",
+    "es": "Guarda la rotación de habilidades, los efectos, el tambaleo y el mapa de repetición en el archivo, para verlos más tarde o en otro PC. El archivo se hace mucho más grande (unos 0,5 a 5 MB en un combate de jefe de cinco minutos).",
+    "ru": "Сохраняет в файл ротацию умений, эффекты, ошеломление и карту повтора, чтобы увидеть их позже или на другом ПК. Файл становится заметно больше (около 0,5-5 МБ для боя с боссом в пять минут).",
+    "zh": "将技能循环、效果、硬直和回放地图一并保存到文件中，以便之后或在另一台电脑上查看。文件会大很多（五分钟的首领战约 0.5 至 5 MB）。",
+    "zh-TW": "將技能循環、效果、硬直和重播地圖一併儲存到檔案中，以便之後或在另一台電腦上檢視。檔案會大很多（五分鐘的首領戰約 0.5 至 5 MB）。",
+    "pt": "Salva a rotação de habilidades, os efeitos, o desequilíbrio e o mapa de replay no arquivo, para ver depois ou em outro PC. O arquivo fica bem maior (cerca de 0,5 a 5 MB em uma luta de chefe de cinco minutos).",
+    "ja": "スキルのローテーション、効果、グロッキー、リプレイマップをファイルに一緒に保存し、後から、または別のPCで見られるようにします。ファイルはかなり大きくなります(5分のボス戦で約0.5〜5MB)。",
     "ko": "스킬 로테이션, 효과, 그로기, 리플레이 지도를 파일에 함께 저장해 나중에 또는 다른 PC에서 볼 수 있게 합니다. 파일이 훨씬 커집니다(5분짜리 보스전 기준 약 0.5~5MB)."
   },
   "Sessions.Analyzer.Title": {
@@ -9387,11 +9423,11 @@
     "en": "Skill Assist",
     "de": "Skill-Assist",
     "fr": "Assistant de compétences",
-    "es": "Skill Assist",
+    "es": "Asistente de habilidades",
     "ru": "Скилл-ассист",
     "zh": "技能辅助",
     "zh-TW": "技能輔助",
-    "pt": "Skill Assist",
+    "pt": "Assistente de habilidades",
     "ja": "スキルアシスト",
     "ko": "스킬 어시스트"
   },
@@ -13970,14 +14006,14 @@
   "Details.Seen.Cat.Arcana": {
     "en": "Arcana",
     "de": "Arkana",
-    "es": "Arcanas",
     "fr": "Arcanes",
-    "ja": "アルカナ",
-    "ko": "아르카나",
-    "pt": "Arcana",
+    "es": "Arcanas",
     "ru": "Арканы",
-    "zh": "Arcana",
-    "zh-TW": "Arcana"
+    "zh": "奥术",
+    "zh-TW": "奧術",
+    "pt": "Arcana",
+    "ja": "アルカナ",
+    "ko": "아르카나"
   },
   "Details.Seen.Cat.Brooch": {
     "en": "Brooch",
@@ -17138,14 +17174,14 @@
   "Hub.Hotkey.Note": {
     "en": "Copy: damage \"Name: total (iDPS)\", healing \"Name: total (iHPS)\", damage taken \"Name: total (iTaken)\", All in One \"Name: damage (iDPS, iHPS, iTaken)\".",
     "de": "Kopieren: Schaden „Name: gesamt (iDPS)“, Heilung „Name: gesamt (iHPS)“, Erlittener Schaden „Name: gesamt (iTaken)“, All in One „Name: Schaden (iDPS, iHPS, iTaken)“.",
-    "fr": "Copie : dégâts « Nom : total (iDPS) », soins « Nom : total (iHPS) », dégâts subis « Nom : total (iTaken) », All in One « Nom : dégâts (iDPS, iHPS, iTaken) ».",
-    "es": "Copia: daño «Nombre: total (iDPS)», curación «Nombre: total (iHPS)», daño recibido «Nombre: total (iTaken)», All in One «Nombre: daño (iDPS, iHPS, iTaken)».",
-    "ru": "Копия: урон «Имя: всего (iDPS)», лечение «Имя: всего (iHPS)», полученный урон «Имя: всего (iTaken)», All in One «Имя: урон (iDPS, iHPS, iTaken)».",
-    "zh": "复制:伤害“名称:总计 (iDPS)”,治疗“名称:总计 (iHPS)”,承受伤害“名称:总计 (iTaken)”,All in One“名称:伤害 (iDPS, iHPS, iTaken)”。",
-    "zh-TW": "複製:傷害「名稱:總計 (iDPS)」、治療「名稱:總計 (iHPS)」、承受傷害「名稱:總計 (iTaken)」、All in One「名稱:傷害 (iDPS, iHPS, iTaken)」。",
-    "pt": "Copiar: dano «Nome: total (iDPS)», cura «Nome: total (iHPS)», dano sofrido «Nome: total (iTaken)», All in One «Nome: dano (iDPS, iHPS, iTaken)».",
-    "ja": "コピー:ダメージ「名前: 合計 (iDPS)」、回復「名前: 合計 (iHPS)」、被ダメージ「名前: 合計 (iTaken)」、All in One「名前: ダメージ (iDPS, iHPS, iTaken)」。",
-    "ko": "복사: 피해 \"이름: 합계 (iDPS)\", 치유 \"이름: 합계 (iHPS)\", 받은 피해 \"이름: 합계 (iTaken)\", All in One \"이름: 피해 (iDPS, iHPS, iTaken)\"."
+    "fr": "Copie : dégâts « Nom : total (iDPS) », soins « Nom : total (iHPS) », dégâts subis « Nom : total (iTaken) », Tout en un « Nom : dégâts (iDPS, iHPS, iTaken) ».",
+    "es": "Copia: daño «Nombre: total (iDPS)», curación «Nombre: total (iHPS)», daño recibido «Nombre: total (iTaken)», Todo en uno «Nombre: daño (iDPS, iHPS, iTaken)».",
+    "ru": "Копия: урон «Имя: всего (iDPS)», лечение «Имя: всего (iHPS)», полученный урон «Имя: всего (iTaken)», Всё вместе «Имя: урон (iDPS, iHPS, iTaken)».",
+    "zh": "复制:伤害“名称:总计 (iDPS)”,治疗“名称:总计 (iHPS)”,承受伤害“名称:总计 (iTaken)”,综合“名称:伤害 (iDPS, iHPS, iTaken)”。",
+    "zh-TW": "複製:傷害「名稱:總計 (iDPS)」、治療「名稱:總計 (iHPS)」、承受傷害「名稱:總計 (iTaken)」、綜合「名稱:傷害 (iDPS, iHPS, iTaken)」。",
+    "pt": "Copiar: dano «Nome: total (iDPS)», cura «Nome: total (iHPS)», dano sofrido «Nome: total (iTaken)», Tudo em Um «Nome: dano (iDPS, iHPS, iTaken)».",
+    "ja": "コピー:ダメージ「名前: 合計 (iDPS)」、回復「名前: 合計 (iHPS)」、被ダメージ「名前: 合計 (iTaken)」、オールインワン「名前: ダメージ (iDPS, iHPS, iTaken)」。",
+    "ko": "복사: 피해 \"이름: 합계 (iDPS)\", 치유 \"이름: 합계 (iHPS)\", 받은 피해 \"이름: 합계 (iTaken)\", 올인원 \"이름: 피해 (iDPS, iHPS, iTaken)\"."
   },
   "Hub.Mock": {
     "en": "Sample data – how it could look",
@@ -25619,6 +25655,18 @@
     "ja": "難しい",
     "ko": "어려움"
   },
+  "Best.Layer2": {
+    "en": "Layer II",
+    "de": "Traumebene II",
+    "fr": "Strate du Cauchemar II",
+    "es": "Cámara onírica II",
+    "ru": "Ярус Кошмара II",
+    "zh": "Layer II",
+    "zh-TW": "Layer II",
+    "pt": "Camada Onírica II",
+    "ja": "夢層II",
+    "ko": "몽층 II"
+  },
   "Best.All": {
     "en": "All",
     "de": "Alle",
@@ -28078,5 +28126,149 @@
     "pt": "VIG",
     "ja": "行動力",
     "ko": "행동력"
+  },
+  "Time.Hours": {
+    "en": "{0} h",
+    "de": "{0} h",
+    "fr": "{0} h",
+    "es": "{0} h",
+    "ru": "{0} ч",
+    "zh": "{0} 小时",
+    "zh-TW": "{0} 小時",
+    "pt": "{0} h",
+    "ja": "{0}時間",
+    "ko": "{0}시간"
+  },
+  "Time.Minutes": {
+    "en": "{0} min",
+    "de": "{0} min",
+    "fr": "{0} min",
+    "es": "{0} min",
+    "ru": "{0} мин",
+    "zh": "{0} 分钟",
+    "zh-TW": "{0} 分鐘",
+    "pt": "{0} min",
+    "ja": "{0}分",
+    "ko": "{0}분"
+  },
+  "Time.Seconds": {
+    "en": "{0} s",
+    "de": "{0} s",
+    "fr": "{0} s",
+    "es": "{0} s",
+    "ru": "{0} с",
+    "zh": "{0} 秒",
+    "zh-TW": "{0} 秒",
+    "pt": "{0} s",
+    "ja": "{0}秒",
+    "ko": "{0}초"
+  },
+  "Time.Milliseconds": {
+    "en": "{0} ms",
+    "de": "{0} ms",
+    "fr": "{0} ms",
+    "es": "{0} ms",
+    "ru": "{0} мс",
+    "zh": "{0} ms",
+    "zh-TW": "{0} ms",
+    "pt": "{0} ms",
+    "ja": "{0} ms",
+    "ko": "{0} ms"
+  },
+  "Time.HoursMinutes": {
+    "en": "{0} h {1:00} min",
+    "de": "{0} h {1:00} min",
+    "fr": "{0} h {1:00} min",
+    "es": "{0} h {1:00} min",
+    "ru": "{0} ч {1:00} мин",
+    "zh": "{0} 小时 {1:00} 分",
+    "zh-TW": "{0} 小時 {1:00} 分",
+    "pt": "{0} h {1:00} min",
+    "ja": "{0}時間{1:00}分",
+    "ko": "{0}시간 {1:00}분"
+  },
+  "Time.MinutesSeconds": {
+    "en": "{0} min {1:00} s",
+    "de": "{0} min {1:00} s",
+    "fr": "{0} min {1:00} s",
+    "es": "{0} min {1:00} s",
+    "ru": "{0} мин {1:00} с",
+    "zh": "{0} 分 {1:00} 秒",
+    "zh-TW": "{0} 分 {1:00} 秒",
+    "pt": "{0} min {1:00} s",
+    "ja": "{0}分{1:00}秒",
+    "ko": "{0}분 {1:00}초"
+  },
+  "Time.HoursMinutesSeconds": {
+    "en": "{0} h {1:00} min {2:00} s",
+    "de": "{0} h {1:00} min {2:00} s",
+    "fr": "{0} h {1:00} min {2:00} s",
+    "es": "{0} h {1:00} min {2:00} s",
+    "ru": "{0} ч {1:00} мин {2:00} с",
+    "zh": "{0} 小时 {1:00} 分 {2:00} 秒",
+    "zh-TW": "{0} 小時 {1:00} 分 {2:00} 秒",
+    "pt": "{0} h {1:00} min {2:00} s",
+    "ja": "{0}時間{1:00}分{2:00}秒",
+    "ko": "{0}시간 {1:00}분 {2:00}초"
+  },
+  "Time.ClockHours": {
+    "en": "{0}:{1:00} h",
+    "de": "{0}:{1:00} h",
+    "fr": "{0}:{1:00} h",
+    "es": "{0}:{1:00} h",
+    "ru": "{0}:{1:00} ч",
+    "zh": "{0} 小时 {1:00} 分",
+    "zh-TW": "{0} 小時 {1:00} 分",
+    "pt": "{0}:{1:00} h",
+    "ja": "{0}時間{1:00}分",
+    "ko": "{0}시간 {1:00}분"
+  },
+  "Time.ClockMinutes": {
+    "en": "{0}:{1:00} min",
+    "de": "{0}:{1:00} min",
+    "fr": "{0}:{1:00} min",
+    "es": "{0}:{1:00} min",
+    "ru": "{0}:{1:00} мин",
+    "zh": "{0} 分 {1:00} 秒",
+    "zh-TW": "{0} 分 {1:00} 秒",
+    "pt": "{0}:{1:00} min",
+    "ja": "{0}分{1:00}秒",
+    "ko": "{0}분 {1:00}초"
+  },
+  "Time.SecondsUnit": {
+    "en": "s",
+    "de": "s",
+    "fr": "s",
+    "es": "s",
+    "ru": "с",
+    "zh": "秒",
+    "zh-TW": "秒",
+    "pt": "s",
+    "ja": "秒",
+    "ko": "초"
+  },
+  "Unit.Metres": {
+    "en": "{0} m",
+    "de": "{0} m",
+    "fr": "{0} m",
+    "es": "{0} m",
+    "ru": "{0} м",
+    "zh": "{0} 米",
+    "zh-TW": "{0} 公尺",
+    "pt": "{0} m",
+    "ja": "{0} m",
+    "ko": "{0} m"
+  },
+  "Unit.Kilometres": {
+    "en": "{0} km",
+    "de": "{0} km",
+    "fr": "{0} km",
+    "es": "{0} km",
+    "ru": "{0} км",
+    "zh": "{0} 公里",
+    "zh-TW": "{0} 公里",
+    "pt": "{0} km",
+    "ja": "{0} km",
+    "ko": "{0} km"
   }
 }

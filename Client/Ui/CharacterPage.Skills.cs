@@ -201,7 +201,7 @@ public sealed partial class CharacterPage
                 TextBlock number = Text((i + 1).ToString(CultureInfo.CurrentCulture), "Brush.TextMuted", 14, true);
                 number.VerticalAlignment = VerticalAlignment.Top;
                 number.Margin = new Thickness(0, size / 2 - 10, 8, 0);
-                TextBlock wait = Text(steps[i].DelayMs.ToString(CultureInfo.CurrentCulture) + " ms", "Brush.TextMuted", 11);
+                TextBlock wait = Text(TimeText.Milliseconds(steps[i].DelayMs), "Brush.TextMuted", 11);
                 wait.HorizontalAlignment = HorizontalAlignment.Center;
                 wait.Margin = new Thickness(0, 3, 0, 0);
                 FrameworkElement icon = slots.FirstOrDefault(s => s.Slot == steps[i].Slot) is { } slot ? SkillOnBar(v, all, slot.SkillId, size) : EmptyPlace(size, 7);

@@ -889,7 +889,13 @@
       "kind": "world_boss",
       "names": {
         "en": "Executor Bosses (Abyss)",
-        "de": "Vollstrecker-Bosse (Abyss)"
+        "de": "Vollstrecker-Bosse (Abyss)",
+        "fr": "Boss exécuteurs (Abysse)",
+        "es": "Jefes ejecutantes (Abismo)",
+        "ru": "Боссы-исполнители (Бездна)",
+        "pt": "Chefes Executores (Abismo)",
+        "ja": "執行者ボス (アビス)",
+        "ko": "집행자 보스 (어비스)"
       },
       "windows": [
         {

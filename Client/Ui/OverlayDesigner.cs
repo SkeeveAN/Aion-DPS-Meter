@@ -1424,14 +1424,16 @@ internal sealed class OpacityPanel : Window
         check.Margin = new Thickness(-12, 0, 0, 0); // the switch's own gap in front of its label is not wanted here
         var box = new TextBox
         {
-            Margin = new Thickness(0, 0, 12, 0), BorderThickness = new Thickness(0), Background = Brushes.Transparent, VerticalContentAlignment = VerticalAlignment.Center, HorizontalContentAlignment = HorizontalAlignment.Right,
+            BorderThickness = new Thickness(0), Background = Brushes.Transparent, VerticalContentAlignment = VerticalAlignment.Center, HorizontalContentAlignment = HorizontalAlignment.Right,
             MaxLength = 3, Text = Math.Clamp(seconds, min, 600).ToString(), Foreground = OverlayDesigner.Text, CaretBrush = OverlayDesigner.Text, ToolTip = tip,
         };
         // the "s" sits inside the field, fixed: it is not part of the text (as in the settings)
+        var unit = new TextBlock { Text = LocalizationManager.Instance["Time.SecondsUnit"], Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false, Foreground = OverlayDesigner.Text };
+        DockPanel.SetDock(unit, Dock.Right);
         var field = new Border
         {
             Width = 52, Height = 24, Margin = new Thickness(12, 0, 12, 0), CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1), Background = OverlayDesigner.Panel, BorderBrush = OverlayDesigner.Line,
-            Child = new Grid { Children = { new TextBlock { Text = "s", Margin = new Thickness(0, 0, 6, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false, Foreground = OverlayDesigner.Text }, box } },
+            Child = new DockPanel { Children = { unit, box } },
         };
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         texts.Children.Add(new TextBlock { Text = label, Foreground = OverlayDesigner.Text, TextWrapping = TextWrapping.Wrap, ToolTip = tip });

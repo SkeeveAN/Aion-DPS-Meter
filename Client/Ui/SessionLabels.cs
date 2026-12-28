@@ -50,7 +50,7 @@ public static class SessionLabels
     public static string TimeSpanOf(SessionInfo session)
     {
         DateTime start = session.Start;
-        string from = start.Date == DateTime.Today ? start.ToString("HH:mm") : start.ToString("dd.MM. HH:mm");
+        string from = start.Date == DateTime.Today ? start.ToString("HH:mm") : TimeText.DayAndTime(start);
         string to = session.End is DateTime end ? end.ToString("HH:mm") : LocalizationManager.Instance["Sessions.Now"];
         return $"{from} – {to}";
     }

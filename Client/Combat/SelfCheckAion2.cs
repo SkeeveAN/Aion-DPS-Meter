@@ -81,6 +81,7 @@ public static class SelfCheckAion2
         ok &= RunArenaRefillScenario();
         ok &= RunArenaUploadNamesScenario();
         ok &= RunClassCatalogScenario();
+        ok &= RunTimeTextScenario();
         ok &= RunSkillNameLanguageScenario();
         ok &= RunSettingsMigrationScenario();
         ok &= RunHotkeyBindingScenario();
@@ -2868,12 +2869,62 @@ public static class SelfCheckAion2
         }
 
         string[] de = In("de"), ko = In("ko"), en = In("en");
+
+        // the history keeps an ordinary monster under the name it had in the program's language of that day, and until 6 December a stay without a name under its number
+        string Kept(string language)
+        {
+            LocalizationManager.Instance.Language = language;
+            return string.Join(" | ", new[] { "Surveillance Device", "Überwachungsapparat", "0x00005BE4", "Unbekannter Gegner", "Talisra of the Void", "Ardent" }.Select(ShownNames.Boss)) + " | " + ShownNames.Of("Surveillance Device");
+        }
+
+        string keptDe = Kept("de"), keptKo = Kept("ko");
+        bool history = keptDe == "Überwachungsapparat | Überwachungsapparat | Unbekannter Gegner | Unbekannter Gegner | Talisra der Leere | Ardent | Surveillance Device"
+            && keptKo == "감시 장치 | 감시 장치 | 알 수 없는 적 | 알 수 없는 적 | 공허의 탈리스라 | Ardent | Surveillance Device";
         LocalizationManager.Instance.Language = program;
+        Console.WriteLine($"  -> monsters of the history in the program's language, whatever it was then (a name that can be a player's stays): {keptDe}: {history}");
         bool named = de.SequenceEqual(new[] { "Talisra der Leere", "Transzendierter Bakarma", "Spieler #12", "Aahz", "Asmodier" })
             && ko.SequenceEqual(new[] { "공허의 탈리스라", "초월한 바카르마", "플레이어 #12", "Aahz", "마족" })
             && en.SequenceEqual(new[] { "Talisra of the Void", "Transcendent Bakarma", "Player #12", "Aahz", "Asmodians" });
         Console.WriteLine($"  -> bosses, unnamed players and sides in the program's language: {string.Join("; ", de)}: {named}");
-        return ok && german && shown && named;
+        return ok && german && shown && named && history;
+    }
+
+    /// <summary>Lengths of time, days and distances read as in the program's language, whichever window shows them.</summary>
+    private static bool RunTimeTextScenario()
+    {
+        Console.WriteLine("[selftest] Times, days and distances in the program's language:");
+        string program = LocalizationManager.Instance.Language;
+        var day = new DateTime(2026, 12, 28, 14, 5, 0);
+        string[] In(string language)
+        {
+            LocalizationManager.Instance.Language = language;
+            return new[]
+            {
+                TimeText.Duration(new TimeSpan(2, 5, 30)), TimeText.Duration(TimeSpan.FromSeconds(89.2)), TimeText.Duration(TimeSpan.FromSeconds(-3)),
+                TimeText.HoursMinutes(new TimeSpan(2, 5, 30)), TimeText.HoursMinutes(TimeSpan.FromSeconds(20)), TimeText.Clock(new TimeSpan(1, 23, 0)), TimeText.Clock(TimeSpan.FromMinutes(42)), TimeText.Clock(TimeSpan.FromSeconds(30)),
+                TimeText.Day(day), TimeText.DayAndYear(day), DistanceText.Of(340), DistanceText.Of(2000),
+            };
+        }
+
+        var expected = new (string Language, string[] Texts)[]
+        {
+            ("de", new[] { "2 h 05 min 30 s", "1 min 30 s", "0 s", "2 h 05 min", "1 min", "1:23 h", "42 min", "0:30 min", "Mo, 28. Dezember", "Mo, 28. Dezember 2026", "340 m", $"{2:0.0} km" }),
+            ("en", new[] { "2 h 05 min 30 s", "1 min 30 s", "0 s", "2 h 05 min", "1 min", "1:23 h", "42 min", "0:30 min", "Mon, December 28", "Mon, December 28, 2026", "340 m", $"{2:0.0} km" }),
+            ("ru", new[] { "2 ч 05 мин 30 с", "1 мин 30 с", "0 с", "2 ч 05 мин", "1 мин", "1:23 ч", "42 мин", "0:30 мин", "пн, 28 декабря", "пн, 28 декабря 2026 г.", "340 м", $"{2:0.0} км" }),
+            ("ja", new[] { "2時間05分30秒", "1分30秒", "0秒", "2時間05分", "1分", "1時間23分", "42分", "0分30秒", "12月28日 (月)", "2026年12月28日月曜日", "340 m", $"{2:0.0} km" }),
+            ("ko", new[] { "2시간 05분 30초", "1분 30초", "0초", "2시간 05분", "1분", "1시간 23분", "42분", "0분 30초", "12월 28일 (월)", "2026년 12월 28일 월요일", "340 m", $"{2:0.0} km" }),
+        };
+        bool ok = true;
+        foreach (var (language, texts) in expected)
+        {
+            string[] shown = In(language).Select(t => string.Concat(t.Select(c => char.IsWhiteSpace(c) ? ' ' : c))).ToArray(); // a narrow or fixed space of Windows ("2026 г.") counts as a space
+            bool same = shown.SequenceEqual(texts);
+            ok &= same;
+            Console.WriteLine($"  -> {language}: {string.Join(" | ", shown)}: {same}");
+        }
+
+        LocalizationManager.Instance.Language = program;
+        return ok;
     }
 
     private static bool RunClassCatalogScenario()

@@ -87,7 +87,7 @@ public static class DebuffSpreadView
     {
         var name = OverlayPictures.Scaled(new() { FontWeight = FontWeights.Bold, Foreground = OverlayPictures.Text, TextTrimming = TextTrimming.CharacterEllipsis }, 13);
         name.Text = row.Name;
-        string left = row.SecondsLeft is double secs ? " · " + secs.ToString("0", System.Globalization.CultureInfo.CurrentCulture) + " s" : "";
+        string left = row.SecondsLeft is double secs ? " · " + TimeText.Seconds(secs.ToString("0", System.Globalization.CultureInfo.CurrentCulture)) : "";
         var detail = OverlayPictures.Scaled(new() { Foreground = OverlayPictures.Muted, TextTrimming = TextTrimming.CharacterEllipsis }, 11);
         detail.Text = string.Format(loc["Hub.Dash.DebuffSpreadCount"], row.Hit, row.Total) + left;
         var count = OverlayPictures.Scaled(new() { FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0),

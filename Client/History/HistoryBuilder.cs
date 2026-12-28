@@ -105,13 +105,19 @@ public static class HistoryBuilder
         });
     }
 
+    /// <summary>The character a recording is named after; empty when the game had not named one.</summary>
+    internal static string OwnerOf(string path)
+    {
+        string file = Path.GetFileNameWithoutExtension(path), name = file[(file.LastIndexOf('-') + 1)..];
+        return name == Aion2.Capture.DebugRecording.NoName ? "" : name;
+    }
+
     private static bool ReadOne(string path)
     {
         string output = Path.Combine(Path.GetTempPath(), "aion2-history-" + Guid.NewGuid().ToString("N") + ".json");
         try
         {
-            string own = Path.GetFileNameWithoutExtension(path);
-            own = own[(own.LastIndexOf('-') + 1)..];
+            string own = OwnerOf(path);
             var start = new ProcessStartInfo(Environment.ProcessPath ?? "", $"aion2-history \"{path}\" \"{output}\" \"{own}\"")
             {
                 UseShellExecute = false, CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden,

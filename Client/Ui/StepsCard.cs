@@ -117,7 +117,7 @@ internal sealed class StepsCard
     {
         var culture = CultureInfo.CurrentCulture;
         var left = new StackPanel { Orientation = Orientation.Horizontal };
-        left.Children.Add(HubLook.Text(day.ToString("ddd, d. MMMM yyyy", culture), "Brush.TextSubtle", 13, true));
+        left.Children.Add(HubLook.Text(TimeText.DayAndYear(day), "Brush.TextSubtle", 13, true));
         if (!_single)
         {
             TextBlock name = HubLook.Text(character, "Brush.Accent", 13, true);

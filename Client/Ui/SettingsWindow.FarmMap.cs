@@ -81,7 +81,7 @@ public partial class SettingsWindow
             }
 
             var made = new List<FarmMade>();
-            string stamp = DateTime.Now.ToString("dd.MM.yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+            string stamp = DateTime.Now.ToString("g");
             foreach (var map in maps)
             {
                 await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);

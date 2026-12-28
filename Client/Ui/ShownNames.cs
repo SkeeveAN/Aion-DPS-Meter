@@ -15,11 +15,21 @@ public static class ShownNames
     public static string Player(string name) =>
         name.StartsWith(Unnamed, StringComparison.Ordinal) ? string.Format(LocalizationManager.Instance["Main.UnnamedPlayer"], name[Unnamed.Length..]) : name;
 
-    /// <summary>A boss by its English name: what the game calls it in the program's language.</summary>
-    public static string Boss(string name) => Aion2BossCatalog.NameIn(name, LocalizationManager.Instance.Language);
+    /// <summary>A name that can be a player's or a boss's (what hit whom): a boss by its English name is what the game calls it in the program's language.</summary>
+    public static string Of(string name) => Aion2BossCatalog.NameIn(Player(name), LocalizationManager.Instance.Language);
 
-    /// <summary>A name that can be a player's or a boss's (what hit whom).</summary>
-    public static string Of(string name) => Boss(Player(name));
+    /// <summary>What was fought, never a player: also an ordinary monster, kept under the name it had in the program's language of that day, and a stay without a name (until 2026-12-06 its number, "0x00005BE4").</summary>
+    public static string Boss(string name)
+    {
+        LocalizationManager loc = LocalizationManager.Instance;
+        if (name.StartsWith("0x", StringComparison.Ordinal) || LocalizationManager.SupportedLanguages.Any(l => loc.In("Sessions.Boss.Unknown", l.Code) == name))
+        {
+            return loc["Sessions.Boss.Unknown"];
+        }
+
+        string boss = Of(name);
+        return boss != name ? boss : Aion2Npcs.Translate(name, loc.Language) ?? name;
+    }
 
     /// <summary>"Elyos" or "Asmodian" in the program's language.</summary>
     public static string Faction(string faction) => faction switch

@@ -617,7 +617,7 @@ public sealed class CombatOverlayWindow : MovableOverlay
         {
             shown = new TargetOfTargetData(loc["Combat.Sample.Player"], loc["Combat.Sample.Boss"], null, false, 6400, 10000, new[]
             {
-                new EffectData("Poison", null, "12", true), new EffectData("Slow", null, "5", true),
+                new EffectData(loc["Combat.Sample.Poison"], null, "12", true), new EffectData(loc["Combat.Sample.Slow"], null, "5", true),
             });
         }
 

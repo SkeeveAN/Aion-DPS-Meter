@@ -62,6 +62,16 @@ public static class Aion2Npcs
         return table.TryGetValue(npcId, out var names) ? names.GetValueOrDefault(language) ?? names.GetValueOrDefault("en") : null;
     }
 
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Name, string Language), string?> _translated = new();
+
+    /// <summary>What a monster is called in a language, by the name it has in any other; null when no monster is called so or several with different names are.</summary>
+    public static string? Translate(string name, string language) => _translated.GetOrAdd((name, language), key =>
+    {
+        List<string?> names = (_table ??= Load()).Values.Where(n => n.ContainsValue(key.Name))
+            .Select(n => n.GetValueOrDefault(key.Language) ?? n.GetValueOrDefault("en")).Distinct().Take(2).ToList();
+        return names.Count == 1 ? names[0] : null;
+    });
+
     private static Dictionary<int, Dictionary<string, string>> Load()
     {
         var table = new Dictionary<int, Dictionary<string, string>>();

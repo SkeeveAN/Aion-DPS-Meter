@@ -266,7 +266,7 @@ public sealed class CompareWindow : Window
         source.BossBox.Items.Add(loc["Compare.WholeStay"]);
         foreach (BossAttempt a in source.Attempts)
         {
-            source.BossBox.Items.Add($"{ShownNames.Of(a.Name)} · {a.Start:HH:mm:ss} · {(int)a.Duration.TotalSeconds} s{(a.Killed ? "" : " ✗")}");
+            source.BossBox.Items.Add($"{ShownNames.Of(a.Name)} · {a.Start:HH:mm:ss} · {TimeText.Seconds((int)a.Duration.TotalSeconds)}{(a.Killed ? "" : " ✗")}");
         }
 
         // the longest boss attempt is the fight to look at, when there is one
@@ -463,7 +463,7 @@ public sealed class CompareWindow : Window
             ("", e => $"{ShownNames.Player(e.Player)} ({Data.ClassCatalog.DisplayName(e.ClassName, loc.Language)})", null, true),
             ("", e => e.Label, null, false),
             (loc["Compare.Power"], e => e.CombatPower is int p ? p.ToString("N0") : "–", e => e.CombatPower is int p && b.CombatPower is int r ? Delta(p, r) : "", false),
-            (loc["Compare.Duration"], e => $"{e.Seconds:0.0} s", null, false),
+            (loc["Compare.Duration"], e => TimeText.Seconds(e.Seconds.ToString("0.0", CultureInfo.CurrentCulture)), null, false),
             (loc["Compare.Damage"], e => e.TotalDamage.ToString("N0"), e => Delta(e.TotalDamage, b.TotalDamage), false),
             (loc["Compare.Dps"], e => e.Dps.ToString("N0"), e => Delta(e.Dps, b.Dps), true),
             (loc["Compare.BossDamage"], e => e.BossDamage is long x ? x.ToString("N0") : "–", e => e.BossDamage is long x && b.BossDamage is long r ? Delta(x, r) : "", false),
@@ -488,7 +488,7 @@ public sealed class CompareWindow : Window
         CompareSkill? Of(CompareEntry e) => e.Skills.FirstOrDefault(s => s.Skill == skill);
         string Pct(CompareEntry e, Func<HitKindCounts, int> pick) => Of(e)?.Kinds is { Known: > 0 } k ? k.Rate(pick(k)).ToString("0.0", CultureInfo.CurrentCulture) + " %" : "–";
         string Num(long? value) => value is long v and > 0 ? v.ToString("N0") : "–";
-        string Secs(double? value) => value is double v ? v.ToString("0.0", CultureInfo.CurrentCulture) + " s" : "–";
+        string Secs(double? value) => value is double v ? TimeText.Seconds(v.ToString("0.0", CultureInfo.CurrentCulture)) : "–";
         var rows = new List<(string, Func<CompareEntry, string>, Func<CompareEntry, string>?, bool)>
         {
             ("", e => ShownNames.Player(e.Player), null, true),

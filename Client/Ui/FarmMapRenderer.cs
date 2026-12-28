@@ -38,9 +38,8 @@ public static class FarmMapRenderer
         }
 
         double metres = Math.Round(near.Value.Metres / 10.0) * 10.0;
-        string distance = metres >= 1000 ? (metres / 1000.0).ToString("0.0", CultureInfo.CurrentCulture) + " km" : metres.ToString("0", CultureInfo.CurrentCulture) + " m";
         var loc = LocalizationManager.Instance;
-        return $"{loc["Settings.PetRare.NearestKibelisk"]}: {near.Value.K.NameIn(loc.Language)} · {distance}";
+        return $"{loc["Settings.PetRare.NearestKibelisk"]}: {near.Value.K.NameIn(loc.Language)} · {DistanceText.Of(metres)}";
     }
 
     /// <summary>The Kibelisks the player can use on a map: those of the other faction's homeland are no way home for this side (Elyos in Altgard, Asmodians in Verteron), so none are drawn or named there.</summary>

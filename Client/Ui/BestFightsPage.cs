@@ -926,7 +926,7 @@ public sealed class BestFightsPage : Grid
         }
 
         string name = english[..open];
-        return (Aion2Zones.LocalName(name, language) ?? name, string.Join(", ", english[(open + 2)..^1].Split(", ").Select(p => p switch { "Conquest" => Loc("Best.Conquest"), "Hard" => Loc("Best.HardSub"), "Easy" => Loc("Best.Easy"), _ => p })));
+        return (Aion2Zones.LocalName(name, language) ?? name, string.Join(", ", english[(open + 2)..^1].Split(", ").Select(p => p switch { "Conquest" => Loc("Best.Conquest"), "Hard" => Loc("Best.HardSub"), "Easy" => Loc("Best.Easy"), "Layer II" => Loc("Best.Layer2"), _ => p })));
     }
 
     internal static string InstanceText(string english, string language) => InstanceParts(english, language) is var (name, addition) && addition.Length > 0 ? $"{name} ({addition})" : name;

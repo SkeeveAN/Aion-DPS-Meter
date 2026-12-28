@@ -405,7 +405,7 @@ public partial class PlayerDetailsView : UserControl
         {
             RotationGrid.ItemsSource = report!.Skills.Select(k => new RotationLine(
                 k.Name, IconFor(k.SkillId, null, className), k.Uses, k.PerMinute.ToString("0.0"),
-                k.AvgGapSeconds > 0 ? k.AvgGapSeconds.ToString("0.0") + " s" : "–", TimeSpan.FromSeconds(k.FirstAt).ToString(@"m\:ss"),
+                k.AvgGapSeconds > 0 ? TimeText.Seconds(k.AvgGapSeconds.ToString("0.0")) : "–", TimeSpan.FromSeconds(k.FirstAt).ToString(@"m\:ss"),
                 k.SharePercent > 0 ? k.SharePercent.ToString("0.0") + "%" : "")).ToList();
             foreach (RotationUse use in report.Opener)
             {

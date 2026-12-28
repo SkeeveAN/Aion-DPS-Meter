@@ -23,7 +23,7 @@ import sys
 from build_spawns import parse as spawn_groups
 
 XOR = bytes([0x25, 0x00, 0xA8, 0x00, 0x7E, 0x00, 0x91, 0x00])
-LANGS = {"en": "en-US", "de": "de-DE", "fr": "fr-FR", "es": "es-ES", "ru": "ru-RU"}
+LANGS = {"en": "en-US", "de": "de-DE", "fr": "fr-FR", "es": "es-ES", "ru": "ru-RU", "pt": "pt-BR", "ja": "ja-JP", "ko": "ko-KR"}
 MAPS = {
     "verteron": ["World/World_L/World_L_A"],
     "altgard": ["World/World_D/World_D_A"],
@@ -118,7 +118,7 @@ def island_points(map_dir, map_name):
 
 
 EVENTS = "_events"  # pets that only spawn in the event and quest phases of the maps
-EVENT_NAMES = {"en": "Events", "de": "Events", "fr": "Événements", "es": "Eventos", "ru": "События"}
+EVENT_NAMES = {"en": "Events", "de": "Events", "fr": "Événements", "es": "Eventos", "ru": "События", "pt": "Eventos", "ja": "イベント", "ko": "이벤트"}
 # pets the client lists in a region although the game data has no spawn point there (patrolling monsters): region key -> pet ids
 EXTRA = {
     "STR_Subzone_TolbasForest_Southern": [1004, 1123],  # Patrouillierende Fossa (St. 25); Junges-Hornursus (St. 25)

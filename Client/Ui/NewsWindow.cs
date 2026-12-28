@@ -197,7 +197,7 @@ public sealed class NewsWindow : Window
             string title = item.GetProperty("title").GetString() ?? "";
             string summary = item.TryGetProperty("summary", out JsonElement s) ? s.GetString() ?? "" : "";
             string when = DateTime.TryParse(item.GetProperty("postedAt").GetString(), null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out DateTime at)
-                ? at.ToLocalTime().ToString("dd.MM.yyyy HH:mm") : "";
+                ? at.ToLocalTime().ToString("g") : "";
             string body = item.TryGetProperty("body", out JsonElement b) && b.ValueKind == JsonValueKind.String ? b.GetString() ?? "" : "";
             string url = item.TryGetProperty("url", out JsonElement u) && u.ValueKind == JsonValueKind.String ? u.GetString() ?? "" : "";
             _list.Children.Add(AnnouncementCard(title, when, Announcements.AnnouncementText.Prepare(body, summary), url, loc));
@@ -356,7 +356,7 @@ public sealed class NewsWindow : Window
             name += " ×" + qty.ToString("N0");
         }
 
-        string time = minutes >= 60 ? $"{minutes / 60} h" + (minutes % 60 > 0 ? $" {minutes % 60} min" : "") : $"{minutes} min";
+        string time = minutes < 60 ? TimeText.Minutes(minutes) : minutes % 60 == 0 ? TimeText.Hours(minutes / 60) : TimeText.HoursMinutes(TimeSpan.FromMinutes(minutes));
         var stack = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
         if (entry is { } e && e.TryGetProperty("icon", out JsonElement icon) && icon.GetString() is { Length: > 0 } path)
         {
@@ -435,7 +435,7 @@ public sealed class NewsWindow : Window
 
         if (doc.RootElement.TryGetProperty("claimBy", out JsonElement claim) && DateTime.TryParse(claim.GetString(), null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out DateTime claimBy) && claimBy > now)
         {
-            _list.Children.Add(Text(string.Format(loc["News.ClaimBy"], claimBy.ToLocalTime().ToString("dd.MM.yyyy HH:mm")), 12, true, "Brush.Heal", 0));
+            _list.Children.Add(Text(string.Format(loc["News.ClaimBy"], claimBy.ToLocalTime().ToString("g")), 12, true, "Brush.Heal", 0));
             _list.Children.Add(new Border { Height = 10 });
         }
 
@@ -471,7 +471,7 @@ public sealed class NewsWindow : Window
             var rows = new List<UIElement>
             {
                 title,
-                Text($"{loc["News.DropsPeriod"]}: {start.ToLocalTime():dd.MM.yyyy, HH:mm} – {end.ToLocalTime():dd.MM.yyyy, HH:mm}", 12, false, "Brush.Text", 6),
+                Text($"{loc["News.DropsPeriod"]}: {start.ToLocalTime():g} – {end.ToLocalTime():g}", 12, false, "Brush.Text", 6),
             };
             if (now <= end)
             {

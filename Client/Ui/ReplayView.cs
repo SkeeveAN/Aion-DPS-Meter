@@ -296,7 +296,7 @@ public sealed class ReplayView : FrameworkElement
         {
             var scalePen = new Pen(muted, 2);
             dc.DrawLine(scalePen, new Point(10, height - 14), new Point(10 + bar, height - 14));
-            var meters = new FormattedText("10 m", System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 10, muted, dpi);
+            var meters = new FormattedText(DistanceText.Metres(10), System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 10, muted, dpi);
             dc.DrawText(meters, new Point(14 + bar, height - 22));
         }
     }

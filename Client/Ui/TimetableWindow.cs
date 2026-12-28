@@ -109,7 +109,7 @@ public sealed class TimetableWindow : MovableOverlay
                     continue;
                 }
 
-                AddLine(Label(o, language), string.Format(loc["Timetable.EndsIn"], Span(o.End - now)), $"{o.Start:HH:mm}-{o.End:HH:mm}");
+                AddLine(Label(o, language), string.Format(loc["Timetable.EndsIn"], TimeText.Clock(o.End - now)), $"{o.Start:HH:mm}-{o.End:HH:mm}");
             }
         }
 
@@ -118,7 +118,7 @@ public sealed class TimetableWindow : MovableOverlay
             AddSection(string.Format(loc["Timetable.Soon"], (int)_lookahead.TotalMinutes), Brushes.Orange);
             foreach (EventOccurrence o in soon)
             {
-                AddLine(Label(o, language), string.Format(loc["Timetable.StartsIn"], Span(o.Start - now)),
+                AddLine(Label(o, language), string.Format(loc["Timetable.StartsIn"], TimeText.Clock(o.Start - now)),
                     o.End > o.Start ? $"{o.Start:HH:mm}-{o.End:HH:mm}" : $"{o.Start:HH:mm}");
             }
         }
@@ -137,7 +137,7 @@ public sealed class TimetableWindow : MovableOverlay
                 .FirstOrDefault();
             if (next is not null)
             {
-                string when = next.Start.Date == now.Date ? $"{next.Start:HH:mm}" : $"{next.Start:ddd HH:mm}";
+                string when = next.Start.Date == now.Date ? $"{next.Start:HH:mm}" : next.Start.ToString("ddd HH:mm", TimeText.Words);
                 AddNote(string.Format(loc["Timetable.Next"], Label(next, language), when));
             }
         }
@@ -156,19 +156,6 @@ public sealed class TimetableWindow : MovableOverlay
     {
         string name = o.Event.Players is { Length: > 0 } players ? $"{o.Event.NameIn(language)} ({players})" : o.Event.NameIn(language);
         return o.Event.IsPossible ? $"{name} ({LocalizationManager.Instance.In("Timetable.Possible", language)})" : name;
-    }
-
-    /// <summary>"1:23 h" / "42 min" / "0:30 min" - hours and minutes, seconds under ten minutes.</summary>
-    private static string Span(TimeSpan span)
-    {
-        if (span < TimeSpan.Zero)
-        {
-            span = TimeSpan.Zero;
-        }
-
-        return span.TotalHours >= 1 ? $"{(int)span.TotalHours}:{span.Minutes:00} h"
-            : span.TotalMinutes >= 10 ? $"{(int)span.TotalMinutes} min"
-            : $"{(int)span.TotalMinutes}:{span.Seconds:00} min";
     }
 
     private void AddSection(string text, Brush dot)

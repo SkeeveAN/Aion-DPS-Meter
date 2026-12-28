@@ -1329,7 +1329,7 @@ internal sealed class UploadCoordinator
     private void NoteFightSent(EncounterUploadRequest fight, UploadResult result)
     {
         _h.NoteEncounterLink(fight, result);
-        AutoUploadLog.Write($"boss '{fight.BossNpcName}' of {fight.StartedAt.ToLocalTime():dd.MM. HH:mm}: "
+        AutoUploadLog.Write($"boss '{fight.BossNpcName}' of {fight.StartedAt.ToLocalTime():yyyy-MM-dd HH:mm}: "
             + (result.Success ? "uploaded" : IsTransientUploadError(result.Error) ? "waits, " + result.Error : "refused: " + result.Error));
     }
 

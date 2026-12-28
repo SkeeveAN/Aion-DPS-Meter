@@ -201,12 +201,12 @@ public sealed class PetMapController : IDisposable
         int i = 0;
         foreach (int pet in Aion2Pets.AllPetIds.OrderBy(p => p).Take(3))
         {
-            rows.Add((PetMapPalette.Of(i++), Aion2Pets.PetName(pet, language) ?? $"#{pet}", string.Format(LocalizationManager.Instance["PetFarm.Level"], 1) + " · 5/" + Aion2Pets.ProgressNeeded(1), $"{40 + i * 35} m", false));
+            rows.Add((PetMapPalette.Of(i++), Aion2Pets.PetName(pet, language) ?? $"#{pet}", string.Format(LocalizationManager.Instance["PetFarm.Level"], 1) + " · 5/" + Aion2Pets.ProgressNeeded(1), DistanceText.Metres(40 + i * 35), false));
         }
 
         foreach (var item in Aion2Gather.Items().Take(3))
         {
-            rows.Add((PetMapPalette.OfGather(item.Kind), item.NameIn(language), "", $"~{60 + i++ * 20} m", true));
+            rows.Add((PetMapPalette.OfGather(item.Kind), item.NameIn(language), "", "~" + DistanceText.Metres(60 + i++ * 20), true));
         }
 
         return rows;
@@ -839,7 +839,7 @@ public sealed class PetMapController : IDisposable
             }
 
             double nearest = known && mine.Count > 0 ? mine.Min(g => Dist(g.X, g.Y)) : double.NaN;
-            gatherRows.Add((nearest, (PetMapPalette.OfGather(item.Kind), item.NameIn(language), "", known && !double.IsNaN(nearest) ? $"~{nearest / 100:0} m" : "", true)));
+            gatherRows.Add((nearest, (PetMapPalette.OfGather(item.Kind), item.NameIn(language), "", known && !double.IsNaN(nearest) ? "~" + DistanceText.Metres(nearest / 100) : "", true)));
         }
 
         // nearest point per pet in one pass over all points (not one pass per pet: the lists hold thousands of spawn points)
@@ -890,7 +890,7 @@ public sealed class PetMapController : IDisposable
                 level = loc["PetFarm.New"];
             }
 
-            petRows.Add((nearest, (colors.GetValueOrDefault(pet, Colors.White), Aion2Pets.PetName(pet, language) ?? $"#{pet}", level, double.IsNaN(nearest) ? "" : $"{(isLive ? "" : "~")}{nearest / 100:0} m", false)));
+            petRows.Add((nearest, (colors.GetValueOrDefault(pet, Colors.White), Aion2Pets.PetName(pet, language) ?? $"#{pet}", level, double.IsNaN(nearest) ? "" : (isLive ? "" : "~") + DistanceText.Metres(nearest / 100), false)));
         }
 
         if (!known)

@@ -223,15 +223,18 @@ public static class DebugRecording
 
     private static string PathFor(string? name) => Path.Combine(FolderPath, $"aion2-{DateTime.Now:yyyy-MM-dd_HH-mm-ss}-{SafeName(name)}.jsonl");
 
+    /// <summary>What stands in the file name for the character while the game has not named one.</summary>
+    internal const string NoName = "unknown";
+
     private static string SafeName(string? name)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            return "unknown";
+            return NoName;
         }
 
         string clean = new(name.Where(c => !Path.GetInvalidFileNameChars().Contains(c) && !char.IsControl(c)).ToArray());
-        return clean.Length == 0 ? "unknown" : clean.Length > 30 ? clean[..30] : clean;
+        return clean.Length == 0 ? NoName : clean.Length > 30 ? clean[..30] : clean;
     }
 
     private static void Open(IReadOnlyList<TcpSegment>? seed)
@@ -310,7 +313,7 @@ public static class DebugRecording
         long bytes = _bytes;
         _writer!.Dispose();
         _writer = null;
-        string stamp = Path.GetFileName(old).Split("-unknown")[0]; // keeps the time the file was started
+        string stamp = Path.GetFileName(old).Split("-" + NoName)[0]; // keeps the time the file was started
         string target = Path.Combine(FolderPath, $"{stamp}-{SafeName(_name)}.jsonl");
         if (File.Exists(target))
         {

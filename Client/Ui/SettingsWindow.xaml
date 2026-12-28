@@ -596,14 +596,14 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <Grid>
+                                        <DockPanel>
                                             <!-- the "s" sits inside the field, fixed: it is not part of the text and cannot be deleted -->
-                                            <TextBlock Text="s" Margin="0,0,6,0" HorizontalAlignment="Right" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{DynamicResource Brush.Text}"/>
-                                            <TextBox x:Name="AutoBossSecondsBox" Margin="0,0,12,0" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center"
+                                            <TextBlock DockPanel.Dock="Right" Text="{local:Loc Time.SecondsUnit}" Margin="0,0,6,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{DynamicResource Brush.Text}"/>
+                                            <TextBox x:Name="AutoBossSecondsBox" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center"
                                                      HorizontalContentAlignment="Right" MaxLength="3" Foreground="{DynamicResource Brush.Text}"
                                                      IsEnabled="{Binding IsChecked, ElementName=AutoBossViewBox}" PreviewTextInput="OnDigitsOnly"
                                                      ToolTip="{local:Loc Settings.AutoBossView.Tooltip}"/>
-                                        </Grid>
+                                        </DockPanel>
                                     </Border>
                                     <CheckBox x:Name="AutoBossViewBox" Grid.Column="2" VerticalAlignment="Center" Margin="0"
                                               ToolTip="{local:Loc Settings.AutoBossView.Tooltip}"/>
