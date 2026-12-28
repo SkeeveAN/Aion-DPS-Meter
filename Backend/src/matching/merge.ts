@@ -16,6 +16,7 @@ import {
   servers,
 } from "../db/schema.js";
 import { classifyFight, learnSpawnHp, referenceOf, type FightClass } from "../bossHp.js";
+import { recomputeEncounterTotals } from "./fightRows.js";
 import { normalizeName, jaccardSimilarity, withinRelativeTolerance } from "./roster.js";
 import type { ParticipantUpload, ProfilesUploadPayload, UploadPayload } from "../uploadSchema.js";
 import { UNASSIGNED_INSTANCE_NAME, type Game } from "../constants.js";
@@ -669,13 +670,18 @@ function storeBossHp(encounterId: number, bossHp: number[]) {
   }
 }
 
-function insertParticipant(
-  encounterId: number,
-  serverId: number,
-  participant: ParticipantUpload,
-  authoritative: boolean,
-) {
-  const playerId = upsertPlayer(participant.name, serverOfParticipant(participant, serverId), participant.guild, factionOfParticipant(participant), participant.characterId);
+/** What is on file about a player in the fight an upload is filed into. */
+interface FightRow {
+  id: number;
+  playerId: number;
+  className: string;
+  totalDamage: number;
+  estimated: boolean;
+  /** Reported by the player's own client. */
+  own: boolean;
+}
+
+function insertParticipant(encounterId: number, playerId: number, participant: ParticipantUpload): FightRow {
   if (participant.profile) {
     upsertProfile(playerId, participant.profile);
   }
@@ -698,7 +704,7 @@ function insertParticipant(
       combatPower: participant.combatPower ?? null,
       shieldsGiven: participant.shieldsGiven,
       critRatePercent: critRateOf(participant),
-      isCritRateAuthoritative: authoritative,
+      isCritRateAuthoritative: participant.isSelf,
     })
     .run();
   const participantId = Number(inserted.lastInsertRowid);
@@ -707,6 +713,7 @@ function insertParticipant(
   insertSkillUsage(participantId, participant.healSkills, true);
   insertBuffUsage(participantId, participant.buffs);
   storeTimeline(participantId, participant.timeline);
+  return { id: participantId, playerId, className: participant.className, totalDamage: participant.totalDamage, estimated: participant.estimated, own: participant.isSelf };
 }
 
 function critRateOf(participant: ParticipantUpload): number {
@@ -751,39 +758,16 @@ function overwriteParticipant(participantId: number, participant: ParticipantUpl
   storeTimeline(participantId, participant.timeline);
 }
 
-function recomputeEncounterTotals(encounterId: number, startedAtIso: string, endedAtIso: string) {
-  const durationSeconds = Math.max(
-    0.001,
-    (Date.parse(endedAtIso) - Date.parse(startedAtIso)) / 1000,
-  );
-  const participantRows = db
-    .select({ totalDamage: encounterParticipants.totalDamage })
-    .from(encounterParticipants)
-    .where(eq(encounterParticipants.encounterId, encounterId))
-    .all();
-  const totalDamage = participantRows.reduce((sum, p) => sum + p.totalDamage, 0);
-
-  const rosterRows = db
-    .select({ name: players.name })
-    .from(encounterParticipants)
-    .innerJoin(players, eq(encounterParticipants.playerId, players.id))
-    .where(eq(encounterParticipants.encounterId, encounterId))
-    .all();
-  const rosterFingerprint = rosterRows
-    .map((r) => normalizeName(r.name))
-    .sort()
-    .join(",");
-
-  db.update(encounters)
+/** What a report still adds to a row whose numbers it does not replace: the larger reading of the stagger bar, the combat power when nobody knew it, the time axis by its own rule (see storeTimeline). */
+function addToParticipant(participantId: number, participant: ParticipantUpload) {
+  db.update(encounterParticipants)
     .set({
-      startedAt: startedAtIso,
-      endedAt: endedAtIso,
-      durationSeconds,
-      groupIDps: totalDamage / durationSeconds,
-      rosterFingerprint,
+      stagger: sql`max(${encounterParticipants.stagger}, ${participant.stagger})`,
+      combatPower: sql`coalesce(${encounterParticipants.combatPower}, ${participant.combatPower ?? null})`,
     })
-    .where(eq(encounters.id, encounterId))
+    .where(eq(encounterParticipants.id, participantId))
     .run();
+  storeTimeline(participantId, participant.timeline);
 }
 
 /** The stored player an uploaded name stands for - by its current name or by an alias of a renamed character - without creating anything. */
@@ -842,7 +826,114 @@ function mergeFightClass(existing: typeof encounters.$inferSelect, fight: FightC
   return fight.bossSpawnMaxHp !== null && existing.bossSpawnMaxHp === null ? { bossSpawnMaxHp: fight.bossSpawnMaxHp } : null;
 }
 
-/** Merges a new upload's participants into an already-matched encounter, correcting a wrong self-name where possible. */
+/** Two reports that mean the same person: the same class and about the same damage. */
+const agrees = (row: FightRow, report: ParticipantUpload): boolean =>
+  row.className === report.className && withinRelativeTolerance(row.totalDamage, report.totalDamage, DAMAGE_MATCH_TOLERANCE);
+
+/** Whether the numbers of a report take the place of those on file about the same player: a fight holds one row per player, so one of the two goes. */
+function replaces(report: ParticipantUpload, row: FightRow): boolean {
+  if (report.estimated !== row.estimated) {
+    // Real numbers replace an estimate (hit counts x typical hit), whoever reported it; an estimate never replaces real numbers.
+    return row.estimated;
+  }
+  if (report.isSelf !== row.own) {
+    // A player's own client knows best, also when class or damage are far from what the others saw of him; the others never touch his own report.
+    return report.isSelf;
+  }
+  if (report.estimated || (row.own && agrees(row, report))) {
+    // Two estimates, or two own reports that agree: the newer one.
+    return true;
+  }
+  // Two reports of the same kind: the one that saw more of him. A client that joined late or lost packets has less, and it used to win when it came last (2 % of the fights with several uploads).
+  return report.totalDamage >= row.totalDamage;
+}
+
+/**
+ * Files the players of an upload into a fight, one row per player: whoever is in it already - under this name, an earlier one, or as the row his character number or a server move leads to -
+ * keeps his row, and `replaces` decides whose numbers it shows. (Until 28.12.2026 an own report that disagreed with the teammates' got a second row, and a renamed character one per upload.)
+ */
+function fileParticipants(encounterId: number, serverId: number, participants: ParticipantUpload[]) {
+  const rows: FightRow[] = [];
+  // Looked up in tables instead of walking the whole list for every player of the upload (1,400 x 1,400 name normalisations for a crowd).
+  const byPlayer = new Map<number, FightRow>();
+  const byName = new Map<string, FightRow>();
+  for (const r of db
+    .select({
+      id: encounterParticipants.id,
+      playerId: encounterParticipants.playerId,
+      className: encounterParticipants.className,
+      totalDamage: encounterParticipants.totalDamage,
+      estimated: encounterParticipants.estimated,
+      own: encounterParticipants.isCritRateAuthoritative,
+      name: players.name,
+    })
+    .from(encounterParticipants)
+    .innerJoin(players, eq(encounterParticipants.playerId, players.id))
+    .where(eq(encounterParticipants.encounterId, encounterId))
+    .orderBy(encounterParticipants.id)
+    .all()) {
+    const { name, ...row } = r;
+    rows.push(row);
+    if (!byPlayer.has(row.playerId)) {
+      byPlayer.set(row.playerId, row);
+    }
+    if (!byName.has(normalizeName(name))) {
+      byName.set(normalizeName(name), row);
+    }
+  }
+
+  const named = rows.length === 0 ? [] : participants.map((participant) => {
+    const knownId = knownPlayerId(participant.name, serverOfParticipant(participant, serverId));
+    const his = knownId === undefined ? undefined : byPlayer.get(knownId);
+    if (his) {
+      return his;
+    }
+    // Only the name agrees, the row belongs to a player of another server: the same person under a server a client got wrong - unless the uploader's own report contradicts it, then it is a namesake.
+    const sameName = byName.get(normalizeName(participant.name));
+    return sameName && (!participant.isSelf || participant.estimated !== sameName.estimated || agrees(sameName, participant)) ? sameName : undefined;
+  });
+
+  /**
+   * The uploader's row under a name his own client got wrong: the only one nobody has reported for himself whose class and damage line up with his. Several such rows, or one this very
+   * upload names as somebody else, prove nothing - a row more is safer than renaming the wrong person.
+   */
+  const misnamed = (participant: ParticipantUpload): FightRow | undefined => {
+    const candidates = rows.filter((row) => !row.own && agrees(row, participant));
+    return candidates.length === 1 && !named.includes(candidates[0]) ? candidates[0] : undefined;
+  };
+
+  for (const [i, participant] of participants.entries()) {
+    let row = named[i];
+    if (!row) {
+      const playerId = upsertPlayer(participant.name, serverOfParticipant(participant, serverId), participant.guild, factionOfParticipant(participant), participant.characterId);
+      row = byPlayer.get(playerId) ?? (participant.isSelf ? misnamed(participant) : undefined);
+      if (!row) {
+        byPlayer.set(playerId, insertParticipant(encounterId, playerId, participant));
+        continue;
+      }
+      if (row.playerId !== playerId) {
+        db.update(encounterParticipants).set({ playerId }).where(eq(encounterParticipants.id, row.id)).run();
+        byPlayer.delete(row.playerId);
+        byPlayer.set(playerId, row);
+        row.playerId = playerId;
+      }
+    }
+    if (participant.isSelf && participant.profile) {
+      upsertProfile(row.playerId, participant.profile);
+    }
+    if (replaces(participant, row)) {
+      row.own ||= participant.isSelf;
+      row.className = participant.className;
+      row.totalDamage = participant.totalDamage;
+      row.estimated = participant.estimated;
+      overwriteParticipant(row.id, participant, row.own);
+    } else if (participant.isSelf === row.own && participant.estimated === row.estimated) {
+      addToParticipant(row.id, participant);
+    }
+  }
+}
+
+/** Merges a new upload into an already-matched encounter. */
 function mergeIntoEncounter(encounterId: number, serverId: number, bossId: number, payload: UploadPayload) {
   const existing = db.select().from(encounters).where(eq(encounters.id, encounterId)).get()!;
   if (payload.bossMaxHp !== undefined && payload.bossMaxHp > (existing.bossMaxHp ?? 0)) {
@@ -854,121 +945,7 @@ function mergeIntoEncounter(encounterId: number, serverId: number, bossId: numbe
   if (merged) {
     db.update(encounters).set(merged).where(eq(encounters.id, encounterId)).run();
   }
-  const existingParticipants = db
-    .select()
-    .from(encounterParticipants)
-    .innerJoin(players, eq(encounterParticipants.playerId, players.id))
-    .where(eq(encounterParticipants.encounterId, encounterId))
-    .all();
-
-  // The row of the fight that belongs to a name or to a known player id, the first in list order as before - looked up in a table instead of walking the whole list
-  // for every player of the upload (1,400 x 1,400 name normalisations for a crowd).
-  const firstByName = new Map<string, number>();
-  const firstById = new Map<number, number>();
-  existingParticipants.forEach((p, i) => {
-    const key = normalizeName(p.players.name);
-    if (!firstByName.has(key)) {
-      firstByName.set(key, i);
-    }
-    if (!firstById.has(p.players.id)) {
-      firstById.set(p.players.id, i);
-    }
-  });
-  const findExisting = (normalized: string, knownId: number | undefined) => {
-    const byName = firstByName.get(normalized);
-    const byId = knownId === undefined ? undefined : firstById.get(knownId);
-    const at = byName === undefined ? byId : byId === undefined ? byName : Math.min(byName, byId);
-    return at === undefined ? undefined : existingParticipants[at];
-  };
-
-  for (const participant of payload.participants) {
-    if (!participant.isSelf) {
-      // A teammate's numbers are the same objective fact in every log that
-      // saw them (damage dealt is broadcast, not viewer-dependent) - only
-      // update non-authoritative rows, never overwrite a self-report.
-      const normalized = normalizeName(participant.name);
-      // Also the old name of a renamed character: the row of that player is the same person.
-      const knownId = knownPlayerId(participant.name, serverOfParticipant(participant, serverId));
-      const match = findExisting(normalized, knownId);
-      if (match && participant.estimated && !match.encounter_participants.estimated) {
-        // An exact row stays: an estimate (hit counts x typical hit) never replaces real numbers.
-        continue;
-      }
-      if (match && match.encounter_participants.estimated && !participant.estimated) {
-        // Real numbers replace an estimate (damage and skill rows), whoever reported the estimate.
-        overwriteParticipant(match.encounter_participants.id, participant, match.encounter_participants.isCritRateAuthoritative);
-      } else if (match && !match.encounter_participants.isCritRateAuthoritative) {
-        overwriteParticipant(match.encounter_participants.id, participant, false);
-      } else if (!match) {
-        insertParticipant(encounterId, serverId, participant, false);
-      }
-      continue;
-    }
-
-    // The uploader's own row - the one that might carry a wrong self-name.
-    const normalized = normalizeName(participant.name);
-    const knownId = knownPlayerId(participant.name, serverOfParticipant(participant, serverId));
-    const sameNameMatch = findExisting(normalized, knownId);
-    if (sameNameMatch && participant.estimated && !sameNameMatch.encounter_participants.estimated) {
-      continue;
-    }
-    if (sameNameMatch && sameNameMatch.encounter_participants.estimated && !participant.estimated) {
-      // The estimate has nothing to compare against (class aside): real numbers simply replace it.
-      overwriteParticipant(sameNameMatch.encounter_participants.id, participant, true);
-      continue;
-    }
-    if (sameNameMatch) {
-      if (
-        sameNameMatch.encounter_participants.className === participant.className &&
-        withinRelativeTolerance(
-          sameNameMatch.encounter_participants.totalDamage,
-          participant.totalDamage,
-          DAMAGE_MATCH_TOLERANCE,
-        )
-      ) {
-        // Name already agrees with what others reported - simple authoritative overwrite.
-        overwriteParticipant(sameNameMatch.encounter_participants.id, participant, true);
-      } else {
-        // Same name already in the roster, but class/damage disagree - a real
-        // data conflict, not a naming problem. Adding a new row is safer than
-        // guessing which of two contradictory reports to keep, or reassigning
-        // some OTHER, unrelated row's identity to resolve it.
-        insertParticipant(encounterId, serverId, participant, true);
-      }
-      continue;
-    }
-
-    // No row uses this name yet - look for an existing, not-yet-authoritative
-    // row (i.e. nobody has self-reported for it) whose class and damage line up
-    // with what this upload claims for itself. Renaming it corrects the case
-    // where every uploader's own configured name was wrong.
-    const candidates = existingParticipants.filter(
-      (p) =>
-        !p.encounter_participants.isCritRateAuthoritative &&
-        p.encounter_participants.className === participant.className &&
-        withinRelativeTolerance(
-          p.encounter_participants.totalDamage,
-          participant.totalDamage,
-          DAMAGE_MATCH_TOLERANCE,
-        ),
-    );
-
-    if (candidates.length === 1) {
-      const playerId = upsertPlayer(participant.name, serverOfParticipant(participant, serverId), participant.guild, factionOfParticipant(participant), participant.characterId);
-      if (participant.profile) {
-        upsertProfile(playerId, participant.profile);
-      }
-      db.update(encounterParticipants)
-        .set({ playerId })
-        .where(eq(encounterParticipants.id, candidates[0].encounter_participants.id))
-        .run();
-      overwriteParticipant(candidates[0].encounter_participants.id, participant, true);
-    } else {
-      // Ambiguous or no match at all - safer to add a new row than to guess
-      // wrong and silently rename the wrong person.
-      insertParticipant(encounterId, serverId, participant, true);
-    }
-  }
+  fileParticipants(encounterId, serverId, payload.participants);
 
   const newStartedAt = new Date(
     Math.min(Date.parse(existing.startedAt), Date.parse(payload.startedAt)),
@@ -1006,10 +983,7 @@ function createEncounter(bossId: number, serverId: number, payload: UploadPayloa
     .run();
   const encounterId = Number(inserted.lastInsertRowid);
 
-  for (const participant of payload.participants) {
-    insertParticipant(encounterId, serverId, participant, participant.isSelf);
-  }
-
+  fileParticipants(encounterId, serverId, payload.participants);
   recomputeEncounterTotals(encounterId, payload.startedAt, payload.endedAt);
   return encounterId;
 }

@@ -631,6 +631,45 @@ test("mergePlayerRows: the rated boards and skill builds move with their thumbs,
   assert.deepEqual(left.map((s) => [s.id, s.thumbs, s.supersededAt === null]), [[shared, 3, true], [rated, 1, false]], "a browser counts once, the rated state is kept as an earlier one");
 });
 
+test("mergePlayerRows: a fight that held both rows keeps one of them, the one his own client reported, and its figures are computed again", async () => {
+  const { bosses, encounterBuffUsage, encounterChainUsage, encounterParticipants, encounterSkillUsage, encounterTimelines, encounters, instances } = await import("./db/schema.js");
+  const keep = player("Onlyone", kaisinel);
+  const drop = player("Onlyonenew", kaisinel);
+  const mate = player("Onlyonemate", kaisinel);
+  const instance = db.insert(instances).values({ name: "Merge place", nameEn: "Merge place", game: "aion2", slug: "merge-place", category: "expedition" }).returning().get();
+  const boss = db.insert(bosses).values({ name: "Merge Boss", instanceId: instance.id }).returning().get();
+  const fight = db
+    .insert(encounters)
+    .values({ id: 900, serverId: kaisinel, bossId: boss.id, startedAt: "2026-08-01T18:00:00.000Z", endedAt: "2026-08-01T18:01:40.000Z", durationSeconds: 100, groupIDps: 18_000, rosterFingerprint: "onlyone,onlyonemate,onlyonenew" })
+    .returning()
+    .get();
+  const row = (playerId: number, totalDamage: number, own: boolean, stagger = 0) => {
+    const { id } = db
+      .insert(encounterParticipants)
+      .values({ encounterId: fight.id, playerId, className: "Ranger", totalDamage, dps: 1, idps: 1, critRatePercent: 0, isCritRateAuthoritative: own, stagger })
+      .returning({ id: encounterParticipants.id })
+      .get();
+    db.insert(encounterSkillUsage).values({ participantId: id, skillName: "Strike", hits: 1, critHits: 0, totalDamage, minHit: 1, maxHit: 1 }).run();
+    db.insert(encounterBuffUsage).values({ participantId: id, skillName: "Bless", casts: 1 }).run();
+    db.insert(encounterTimelines).values({ participantId: id, dataJson: "{}" }).run();
+    db.insert(encounterChainUsage).values({ participantId: id, skillId: 1, nextId: 2, offered: 1, taken: 1 }).run();
+    return id;
+  };
+  const others = row(keep, 900_000, false, 40);
+  const own = row(drop, 700_000, true, 10);
+  const teammate = row(mate, 200_000, false);
+  ncMatchModule.mergePlayerRows(keep, drop);
+
+  const left = db.select().from(encounterParticipants).where(eq(encounterParticipants.encounterId, fight.id)).all();
+  assert.deepEqual(left.map((r) => [r.id, r.playerId, r.totalDamage, r.stagger]), [[own, keep, 700_000, 40], [teammate, mate, 200_000, 0]]);
+  for (const table of [encounterSkillUsage, encounterBuffUsage, encounterTimelines, encounterChainUsage]) {
+    assert.equal(db.select().from(table).where(eq(table.participantId, others)).all().length, 0, "nothing is left of the dropped row");
+    assert.equal(db.select().from(table).where(eq(table.participantId, own)).all().length, 1);
+  }
+  const after = db.select().from(encounters).where(eq(encounters.id, fight.id)).get()!;
+  assert.deepEqual([after.groupIDps, after.rosterFingerprint, after.durationSeconds], [9000, "onlyone,onlyonemate", 100]);
+});
+
 test("a check that throws is put off for an hour instead of staying due", async () => {
   const id = player("Wirft", kaisinel);
   db.insert(playerNcMatch).values({ playerId: id, status: "error", candidates: 0, checkedAt: 1, nextTryAt: 1 }).run();

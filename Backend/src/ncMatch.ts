@@ -7,6 +7,7 @@ import { linkPlayerGuild } from "./guilds.js";
 import { mergeSetups, syncSetups } from "./setups.js";
 import { ensurePlayerSlug } from "./seo/playerSlug.js";
 import { plausibleServersOf } from "./crowdRule.js";
+import { dropDoubledRows, fightsWithBoth } from "./matching/fightRows.js";
 import { normalizeName } from "./matching/roster.js";
 import { PortraitQueue, type MatchSource, OTHER_SHARDS, decodeCharacterId, dropNcData, fetchCharacterLook, fetchCharacterProfile, isOtherShard, type NcProfile, MAX_SEARCH_BYTES, searchUrlOf, getNc, ncFetch, portraitQueue, type PlayerKey } from "./portraitService.js";
 import { playerPortraits, playerNcCharacter } from "./db/schema.js";
@@ -376,7 +377,10 @@ export function mergePlayerRows(keepId: number, dropId: number): void {
     return;
   }
   db.transaction((tx) => {
+    // Uploads of one fight that named him differently filed him twice there: one row stays (see fightRows.ts).
+    const both = fightsWithBoth(keepId, dropId);
     tx.update(encounterParticipants).set({ playerId: keepId }).where(eq(encounterParticipants.playerId, dropId)).run();
+    both.forEach(dropDoubledRows);
     const keepProfile = tx.select({ at: playerProfiles.updatedAt }).from(playerProfiles).where(eq(playerProfiles.playerId, keepId)).get();
     const dropProfile = tx.select({ at: playerProfiles.updatedAt }).from(playerProfiles).where(eq(playerProfiles.playerId, dropId)).get();
     if (dropProfile && (!keepProfile || dropProfile.at >= keepProfile.at)) {

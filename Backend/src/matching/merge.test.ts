@@ -19,7 +19,7 @@ migrate(db, { migrationsFolder });
 after(() => sqlite.close());
 
 const { processUpload, processProfilesUpload } = await import("./merge.js");
-const { bossNpcIds, bosses, encounterParticipants, encounterSkillUsage, encounters, instances, players } = await import("../db/schema.js");
+const { bossNpcIds, bosses, encounterParticipants, encounterSkillUsage, encounters, instances, playerNcMatch, playerProfiles, players } = await import("../db/schema.js");
 const { and, eq } = await import("drizzle-orm");
 
 function basePayload(overrides: Partial<Parameters<typeof processUpload>[0]> = {}) {
@@ -680,4 +680,127 @@ test("a plain time axis is packed by the archive job and reads back unchanged", 
   const after = db.select().from(encounterTimelines).where(eq(encounterTimelines.participantId, row.participantId)).get()!;
   assert.equal(after.dataJson, "");
   assert.equal(timelineJsonOf(after), before, "gzip loses nothing");
+});
+
+// ---- one row per player and fight ----
+
+type Report = Parameters<typeof processUpload>[0]["participants"][number];
+const report = (name: string, className: string, totalDamage: number, over: Partial<Report> = {}): Report => ({
+  ...basePayload().participants[1],
+  name, className, totalDamage,
+  dps: totalDamage / 192, idps: totalDamage / 192,
+  skills: [{ skill: "Strike", hits: 100, critHits: 10, total: totalDamage, min: 1, max: totalDamage }],
+  ...over,
+});
+/** A fight of the four with Tina in it as one client saw it: `tina` is what it says about her, `own` the name of the player whose client it is. */
+const fourWith = (day: number, own: string, tina: Report) =>
+  processUpload(
+    basePayload({
+      bossNpcName: "One Row Boss",
+      startedAt: new Date(Date.UTC(2026, 7, day, 18, 0, 0)).toISOString(),
+      endedAt: new Date(Date.UTC(2026, 7, day, 18, 3, 12)).toISOString(),
+      participants: [report("Ugo", "Cleric", 100_000, { isSelf: own === "Ugo" }), report("Vera", "Templar", 300_000, { isSelf: own === "Vera" }), report("Wim", "Chanter", 200_000, { isSelf: own === "Wim" }), tina],
+    }),
+  );
+const rowsIn = (encounterId: number) =>
+  db
+    .select({ playerId: encounterParticipants.playerId, name: players.name, className: encounterParticipants.className, damage: encounterParticipants.totalDamage, own: encounterParticipants.isCritRateAuthoritative, stagger: encounterParticipants.stagger })
+    .from(encounterParticipants)
+    .innerJoin(players, eq(encounterParticipants.playerId, players.id))
+    .where(eq(encounterParticipants.encounterId, encounterId))
+    .all();
+const tinaIn = (encounterId: number) => rowsIn(encounterId).filter((r) => r.name === "Tina").map((r) => ({ className: r.className, damage: r.damage, own: r.own }));
+
+test("a player's own report replaces what a teammate's client saw of him, however far class and damage are apart", () => {
+  const seen = fourWith(1, "Vera", report("Tina", "Ranger", 250_000));
+  const own = fourWith(1, "Tina", report("Tina", "Spiritmaster", 900_000, { isSelf: true }));
+  assert.equal(own.encounterId, seen.encounterId);
+  assert.deepEqual(tinaIn(seen.encounterId), [{ className: "Spiritmaster", damage: 900_000, own: true }]);
+  const fight = db.select().from(encounters).where(eq(encounters.id, seen.encounterId)).get()!;
+  assert.ok(Math.abs(fight.groupIDps - 1_500_000 / 192) < 1, "her damage counts once in the group's");
+  assert.equal(fight.rosterFingerprint, "tina,ugo,vera,wim");
+
+  const less = fourWith(2, "Vera", report("Tina", "Ranger", 900_000));
+  fourWith(2, "Tina", report("Tina", "Ranger", 700_000, { isSelf: true }));
+  assert.deepEqual(tinaIn(less.encounterId), [{ className: "Ranger", damage: 700_000, own: true }], "her client knows best, also when it says less");
+});
+
+test("a teammate's report never touches a player's own one", () => {
+  const own = fourWith(3, "Tina", report("Tina", "Ranger", 700_000, { isSelf: true }));
+  fourWith(3, "Vera", report("Tina", "Cleric", 5_000_000));
+  assert.deepEqual(tinaIn(own.encounterId), [{ className: "Ranger", damage: 700_000, own: true }]);
+});
+
+test("two own reports of one fight: the one that saw more of it stays, in whichever order they come", () => {
+  const first = fourWith(4, "Tina", report("Tina", "Ranger", 150_000, { isSelf: true }));
+  fourWith(4, "Tina", report("Tina", "Ranger", 400_000, { isSelf: true }));
+  assert.deepEqual(tinaIn(first.encounterId), [{ className: "Ranger", damage: 400_000, own: true }]);
+
+  const other = fourWith(5, "Tina", report("Tina", "Ranger", 400_000, { isSelf: true }));
+  fourWith(5, "Tina", report("Tina", "Ranger", 150_000, { isSelf: true }));
+  assert.deepEqual(tinaIn(other.encounterId), [{ className: "Ranger", damage: 400_000, own: true }]);
+});
+
+test("a player without the tool: a client that saw less of him does not lower his numbers, one that saw more raises them", () => {
+  const first = fourWith(6, "Vera", report("Tina", "Ranger", 800_000, { stagger: 10 }));
+  fourWith(6, "Ugo", report("Tina", "Ranger", 200_000, { stagger: 40 }));
+  assert.deepEqual(tinaIn(first.encounterId), [{ className: "Ranger", damage: 800_000, own: false }]);
+  assert.equal(rowsIn(first.encounterId).find((r) => r.name === "Tina")!.stagger, 40, "the larger of the two readings of the same bar");
+  fourWith(6, "Wim", report("Tina", "Ranger", 820_000));
+  assert.deepEqual(tinaIn(first.encounterId), [{ className: "Ranger", damage: 820_000, own: false }]);
+  assert.equal(rowsIn(first.encounterId).find((r) => r.name === "Tina")!.stagger, 40);
+});
+
+test("a character whose client sends an old name and server but the known character number stays one row, however many uploads name him so", () => {
+  const home = fourWith(7, "Vera", report("Tina", "Ranger", 1000));
+  const moved = db.insert(players).values({ name: "Lepin", nameNormalized: "lepin", serverId: home.serverId, gameCharacterId: 777_002 }).returning().get();
+  db.insert(playerNcMatch).values({ playerId: moved.id, status: "verified", candidates: 1, checkedAt: 1, nextTryAt: 1e15 }).run();
+  const old = (own: boolean) => report("Oldlepin", "Ranger", 500_000, { isSelf: own, serverId: 1305, characterId: 777_002 });
+
+  const first = fourWith(8, "Vera", old(false));
+  fourWith(8, "Oldlepin", old(true));
+  fourWith(8, "Oldlepin", old(true));
+  fourWith(8, "Ugo", old(false));
+  const rows = rowsIn(first.encounterId);
+  assert.equal(rows.length, 4);
+  assert.deepEqual(rows.filter((r) => r.playerId === moved.id).map((r) => [r.damage, r.own]), [[500_000, true]]);
+});
+
+test("the uploader under a name nobody knows yet never takes the row of a teammate his own client names as well", () => {
+  // Two Rangers with about the same damage; the first client had not seen the second one at all.
+  const first = fourWith(9, "Vera", report("Tina", "Ranger", 500_000));
+  const second = processUpload(
+    basePayload({
+      bossNpcName: "One Row Boss",
+      startedAt: new Date(Date.UTC(2026, 7, 9, 18, 0, 0)).toISOString(),
+      endedAt: new Date(Date.UTC(2026, 7, 9, 18, 3, 12)).toISOString(),
+      participants: [report("Vera", "Templar", 300_000), report("Ugo", "Cleric", 100_000), report("Tina", "Ranger", 500_000), report("Xaver", "Ranger", 510_000, { isSelf: true })],
+    }),
+  );
+  assert.equal(second.encounterId, first.encounterId);
+  const rangers = rowsIn(first.encounterId).filter((r) => r.className === "Ranger").map((r) => [r.name, r.damage, r.own]);
+  assert.deepEqual(rangers, [["Tina", 500_000, false], ["Xaver", 510_000, true]]);
+});
+
+test("one upload that lists a character twice under names that lead to the same player files him once", () => {
+  const home = fourWith(10, "Vera", report("Tina", "Ranger", 1000));
+  const moved = db.insert(players).values({ name: "Twice", nameNormalized: "twice", serverId: home.serverId, gameCharacterId: 777_003 }).returning().get();
+  db.insert(playerNcMatch).values({ playerId: moved.id, status: "verified", candidates: 1, checkedAt: 1, nextTryAt: 1e15 }).run();
+  const both = processUpload(
+    basePayload({
+      bossNpcName: "One Row Boss",
+      startedAt: "2026-08-11T18:00:00.000Z",
+      endedAt: "2026-08-11T18:03:12.000Z",
+      participants: [report("Twice", "Ranger", 20_000), report("Oldtwice", "Ranger", 500_000, { isSelf: true, serverId: 1305, characterId: 777_003 }), report("Vera", "Templar", 300_000)],
+    }),
+  );
+  assert.deepEqual(rowsIn(both.encounterId).filter((r) => r.playerId === moved.id).map((r) => [r.damage, r.own]), [[500_000, true]]);
+});
+
+test("a player's own profile is kept also when a teammate's upload brought the fight first", () => {
+  const first = fourWith(12, "Vera", report("Tina", "Ranger", 800_000, { profile: { source: "seen", level: 40, classId: 5 } as Report["profile"] }));
+  fourWith(12, "Tina", report("Tina", "Ranger", 800_000, { isSelf: true, profile: { source: "self", level: 45, classId: 5 } as Report["profile"] }));
+  const tina = rowsIn(first.encounterId).find((r) => r.name === "Tina")!;
+  const profile = db.select().from(playerProfiles).where(eq(playerProfiles.playerId, tina.playerId)).get()!;
+  assert.deepEqual([profile.source, profile.level], ["self", 45]);
 });
