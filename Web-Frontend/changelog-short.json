@@ -1736,5 +1736,29 @@
   "Player pages: equipment, boards and legion of players nobody has opened for a while are brought up to date in the background again; since 22 December that had almost come to a halt": {
     "en": "Player data is brought up to date in the background again",
     "de": "Spielerdaten werden wieder im Hintergrund aktualisiert"
+  },
+  "Skill names: 700 skills that show another skill's text now carry the game's own name in every language, most of them attacks of bosses and monsters": {
+    "en": "700 skills now carry the game's own name",
+    "de": "700 Fähigkeiten tragen jetzt den Namen aus dem Spiel"
+  },
+  "Voice of the boss casts: everything is said in one language, and German names the Windows voices read as English or split wrongly (\"Illusionsschmetterling\") now sound right": {
+    "en": "Boss cast voice: one language, names sound right",
+    "de": "Ansage der Bossfähigkeiten: eine Sprache, Namen klingen richtig"
+  },
+  "Damage taken, deaths, \"Killed by\", the replay and the lists of effects show the game's names in the program's language instead of English ones or a bare \"Attack\"": {
+    "en": "Damage taken, deaths and effects show names in your language",
+    "de": "Erlittener Schaden, Tode und Effekte mit Namen in deiner Sprache"
+  },
+  "Skill names: \"Wind Spirit: Storm\" and \"Earth Spirit: Colossal Stalk\" had each other's name, and a few attacks of bosses now carry the one the game shows": {
+    "en": "Two spirit skills no longer have each other's name",
+    "de": "Zwei Geist-Fähigkeiten haben nicht mehr vertauschte Namen"
+  },
+  "Every text of the program comes in all ten languages: player details, questions, update and copy messages, dummy test, network; bosses, classes and players without a name are called as in the game": {
+    "en": "Every text of the program in all ten languages",
+    "de": "Alle Texte des Programms in allen zehn Sprachen"
+  },
+  "Statistics: the time line is one calm line with one value a day instead of hundreds of dots, with the pieces you changed on your strongest days, a switch between gear score and combat power, and the last 7 or 30 days": {
+    "en": "Statistics: a calm time line with the pieces you changed",
+    "de": "Statistik: ruhiger Zeitstrahl mit den Teilen, die du geändert hast"
   }
 }

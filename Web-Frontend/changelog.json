@@ -1,7 +1,7 @@
 [
  {
   "version": "Unreleased",
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "items": [
    {
     "text": "Boss fights on the website: in 120 older fights the damage of players whose teammate had seen more of the fight is corrected",
@@ -18,11 +18,56 @@
     "date": "2026-12-28"
    },
    {
+    "text": "Skill names: 700 skills that show another skill's text now carry the game's own name in every language, most of them attacks of bosses and monsters",
+    "areas": [
+     "Client",
+     "Backend"
+    ],
+    "date": "2026-12-28"
+   },
+   {
+    "text": "Voice of the boss casts: everything is said in one language, and German names the Windows voices read as English or split wrongly (\"Illusionsschmetterling\") now sound right",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-28"
+   },
+   {
     "text": "Player pages: equipment, boards and legion of players nobody has opened for a while are brought up to date in the background again; since 22 December that had almost come to a halt",
     "areas": [
      "Backend"
     ],
     "date": "2026-12-28"
+   },
+   {
+    "text": "Damage taken, deaths, \"Killed by\", the replay and the lists of effects show the game's names in the program's language instead of English ones or a bare \"Attack\"",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-28"
+   },
+   {
+    "text": "Skill names: \"Wind Spirit: Storm\" and \"Earth Spirit: Colossal Stalk\" had each other's name, and a few attacks of bosses now carry the one the game shows",
+    "areas": [
+     "Client",
+     "Backend"
+    ],
+    "date": "2026-12-28"
+   },
+   {
+    "text": "Every text of the program comes in all ten languages: player details, questions, update and copy messages, dummy test, network; bosses, classes and players without a name are called as in the game",
+    "areas": [
+     "Client",
+     "Backend"
+    ],
+    "date": "2026-12-29"
+   },
+   {
+    "text": "Statistics: the time line is one calm line with one value a day instead of hundreds of dots, with the pieces you changed on your strongest days, a switch between gear score and combat power, and the last 7 or 30 days",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-29"
    }
   ]
  },
