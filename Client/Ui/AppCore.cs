@@ -986,7 +986,7 @@ public sealed partial class AppCore
     /// Discord. Was tab-separated, which Discord collapses into an unreadable run of text -- per
     /// the user, this needs to arrive as an aligned ASCII table.
     /// </summary>
-    internal void CopyRowsToClipboard() => Copying.CopyTextToClipboardIfAny(Copying.DamageTable(_rows), "No damage has been recorded yet.");
+    internal void CopyRowsToClipboard() => Copying.CopyTextToClipboardIfAny(Copying.DamageTable(_rows), LocalizationManager.Instance["Copy.NoDamage"]);
 
 
 

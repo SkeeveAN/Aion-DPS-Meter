@@ -112,7 +112,7 @@ internal sealed class OverlayService
                 _h.SetPaused(!_h._paused);
                 break;
             case HotkeyAction.CopyDamageRanking:
-                _h.Copying.CopyChatLineChunk(_h.Copying.BuildModeCopyText(), "No damage has been recorded yet.");
+                _h.Copying.CopyChatLineChunk(_h.Copying.BuildModeCopyText(), LocalizationManager.Instance["Copy.NoDamage"]);
                 break;
             case HotkeyAction.ClearDamage:
                 _h.ClearDamageData();

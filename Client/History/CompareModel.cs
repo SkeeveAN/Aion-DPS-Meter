@@ -466,7 +466,7 @@ public static class CompareModel
         }
 
         long total = skills.Sum(s => s.Total);
-        return new CompareEntry($"aiondps.com #{fight.EncounterId} · {fight.BossName}", player.Name, player.ClassName, player.CombatPower, fight.DurationSeconds,
+        return new CompareEntry($"aiondps.com #{fight.EncounterId} · {Ui.ShownNames.Boss(fight.BossName)}", player.Name, player.ClassName, player.CombatPower, fight.DurationSeconds,
             total > 0 ? total : player.TotalDamage, skills.Sum(s => s.Hits), skills.Sum(s => s.CritHits), skills, Online: true, Buffs: player.Buffs);
     }
 

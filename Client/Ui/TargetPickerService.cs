@@ -158,7 +158,7 @@ internal sealed class TargetPickerService
         var rows = _h._mobBossEntries
             // what the target was when it was first seen: ids are used again later (another player on a boss's old id must not take the boss off the list)
             .Where(entry => !entry.IsPlayer)
-            .SelectMany(entry => _h.MobBossRowsFor(entry.TargetId, entry.Name))
+            .SelectMany(entry => _h.MobBossRowsFor(entry.TargetId, ShownNames.Of(entry.Name)))
             .Where(row => search.Length == 0 || row.Name.Contains(search, StringComparison.OrdinalIgnoreCase))
             .OrderByDescending(row => row.Damage)
             .ToList();

@@ -390,7 +390,7 @@ public static class OverlayTemplate
             case TemplateVar.Rank:
                 return row.Rank > 0 ? row.Rank.ToString(CultureInfo.CurrentCulture) : "";
             case TemplateVar.Name:
-                return row.Name;
+                return row.ShownName;
             case TemplateVar.Class:
                 return ""; // the class is a picture, drawn by the row (the class icon)
             case TemplateVar.Faction:

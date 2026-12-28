@@ -234,12 +234,12 @@
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">
                                     <Image Source="{Binding ClassName, Converter={StaticResource ClassIconConverter}}" Width="20" Height="20" Margin="2,0,6,0"/>
-                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding ShownName}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn x:Name="PlayerValueColumn" Header="{local:Loc History.ColumnDamage}" Binding="{Binding Damage, StringFormat=N0}" Width="110"/>
+                    <DataGridTextColumn x:Name="PlayerValueColumn" Header="{local:Loc History.ColumnDamage}" Binding="{Binding DamageDisplay}" SortMemberPath="Damage" Width="110"/>
                     <DataGridTextColumn Header="DPS" Binding="{Binding DpsDisplay}" Width="80"/>
                     <DataGridTextColumn Header="{local:Loc Sessions.Col.Deaths}" Binding="{Binding DeathsDisplay}" Width="60"/>
                     <DataGridTextColumn Header="{local:Loc Sessions.Col.DeadTime}" Binding="{Binding DeadTime}" Width="80"/>

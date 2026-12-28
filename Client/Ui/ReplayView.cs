@@ -179,7 +179,7 @@ public sealed class ReplayView : FrameworkElement
                     dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(0x8C, 0x5A, 0x4A)), new Pen(new SolidColorBrush(Color.FromArgb(0xB0, 0xFF, 0xFF, 0xFF)), 1), a, 4, 4);
                     if (_showNames)
                     {
-                        var addLabel = new FormattedText(e.Name, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 9, muted, dpi);
+                        var addLabel = new FormattedText(e.ShownName, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 9, muted, dpi);
                         dc.DrawText(addLabel, new Point(a.X - addLabel.Width / 2, a.Y + 6));
                     }
                 }
@@ -222,7 +222,7 @@ public sealed class ReplayView : FrameworkElement
                     dc.DrawLine(new Pen(Brushes.White, 2), at, new Point(at.X + Math.Cos(ang) * rb * 1.8, at.Y - Math.Sin(ang) * rb * 1.8));
                 }
 
-                var label = new FormattedText(e.Name, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 11, text, dpi);
+                var label = new FormattedText(e.ShownName, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 11, text, dpi);
                 dc.DrawText(label, new Point(at.X - label.Width / 2, at.Y + rb + 2));
             }
             else
@@ -255,7 +255,7 @@ public sealed class ReplayView : FrameworkElement
 
                 if (_showNames)
                 {
-                    var label = new FormattedText(e.Name, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 10, dead ? muted : text, dpi);
+                    var label = new FormattedText(e.ShownName, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 10, dead ? muted : text, dpi);
                     dc.DrawText(label, new Point(at.X - label.Width / 2, at.Y + 8));
                 }
             }

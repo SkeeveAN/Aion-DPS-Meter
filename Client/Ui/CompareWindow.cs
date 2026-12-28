@@ -121,7 +121,7 @@ public sealed class CompareWindow : Window
         var list = new ListBox { SelectionMode = SelectionMode.Extended, MinHeight = 260, MinWidth = 520 };
         foreach (SessionInfo s in sessions)
         {
-            list.Items.Add($"{SessionLabels.NameOf(s)} · {SessionLabels.TimeSpanOf(s)}{(s.FromFile ? " ·  file" : "")}");
+            list.Items.Add($"{SessionLabels.NameOf(s)} · {SessionLabels.TimeSpanOf(s)}{(s.FromFile ? " · " + loc["Sessions.FromFile"] : "")}");
         }
 
         var ok = new Button { Content = "OK", IsDefault = true, Padding = new Thickness(18, 3, 18, 3), Margin = new Thickness(0, 8, 0, 0), HorizontalAlignment = HorizontalAlignment.Right };
@@ -152,7 +152,7 @@ public sealed class CompareWindow : Window
         var dialog = new OpenFileDialog
         {
             InitialDirectory = SessionFile.DefaultDirectory,
-            Filter = $"Aion DPS session (*{SessionFile.Extension})|*{SessionFile.Extension}",
+            Filter = $"{LocalizationManager.Instance["Sessions.FileType"]} (*{SessionFile.Extension})|*{SessionFile.Extension}",
             Multiselect = true,
         };
         if (DialogOwner.Show(dialog, this) != true)
@@ -217,10 +217,10 @@ public sealed class CompareWindow : Window
             return;
         }
 
-        var source = new Source { Fight = fight, Title = $"aiondps.com #{fight.EncounterId} · {fight.BossName}" };
+        var source = new Source { Fight = fight, Title = $"aiondps.com #{fight.EncounterId} · {ShownNames.Boss(fight.BossName)}" };
         foreach (CompareModel.OnlinePlayer p in fight.Players.OrderByDescending(p => p.TotalDamage))
         {
-            source.PlayerBox.Items.Add($"{p.Name} ({p.ClassName})");
+            source.PlayerBox.Items.Add($"{p.Name} ({Data.ClassCatalog.DisplayName(p.ClassName, LocalizationManager.Instance.Language)})");
         }
 
         source.PlayerBox.Tag = fight.Players.OrderByDescending(p => p.TotalDamage).ToList();
@@ -266,7 +266,7 @@ public sealed class CompareWindow : Window
         source.BossBox.Items.Add(loc["Compare.WholeStay"]);
         foreach (BossAttempt a in source.Attempts)
         {
-            source.BossBox.Items.Add($"{a.Name} · {a.Start:HH:mm:ss} · {(int)a.Duration.TotalSeconds} s{(a.Killed ? "" : " ✗")}");
+            source.BossBox.Items.Add($"{ShownNames.Of(a.Name)} · {a.Start:HH:mm:ss} · {(int)a.Duration.TotalSeconds} s{(a.Killed ? "" : " ✗")}");
         }
 
         // the longest boss attempt is the fight to look at, when there is one
@@ -301,7 +301,7 @@ public sealed class CompareWindow : Window
         source.PlayerBox.Items.Clear();
         foreach (var (id, total) in damage)
         {
-            source.PlayerBox.Items.Add($"{session.Names.GetValueOrDefault(id) ?? "#" + id} ({session.Classes.GetValueOrDefault(id) ?? "?"}) · {total:N0}");
+            source.PlayerBox.Items.Add($"{ShownNames.Player(session.Names.GetValueOrDefault(id) ?? "#" + id)} ({(session.Classes.GetValueOrDefault(id) is { } cls ? Data.ClassCatalog.DisplayName(cls, LocalizationManager.Instance.Language) : "?")}) · {total:N0}");
         }
 
         int keep = source.PlayerIds.IndexOf(previous);
@@ -460,7 +460,7 @@ public sealed class CompareWindow : Window
         CompareEntry b = entries[baseline];
         var rows = new List<(string, Func<CompareEntry, string>, Func<CompareEntry, string>?, bool)>
         {
-            ("", e => $"{e.Player} ({e.ClassName})", null, true),
+            ("", e => $"{ShownNames.Player(e.Player)} ({Data.ClassCatalog.DisplayName(e.ClassName, loc.Language)})", null, true),
             ("", e => e.Label, null, false),
             (loc["Compare.Power"], e => e.CombatPower is int p ? p.ToString("N0") : "–", e => e.CombatPower is int p && b.CombatPower is int r ? Delta(p, r) : "", false),
             (loc["Compare.Duration"], e => $"{e.Seconds:0.0} s", null, false),
@@ -491,7 +491,7 @@ public sealed class CompareWindow : Window
         string Secs(double? value) => value is double v ? v.ToString("0.0", CultureInfo.CurrentCulture) + " s" : "–";
         var rows = new List<(string, Func<CompareEntry, string>, Func<CompareEntry, string>?, bool)>
         {
-            ("", e => e.Player, null, true),
+            ("", e => ShownNames.Player(e.Player), null, true),
             (loc["Compare.Hits"], e => Num(Of(e)?.Hits), null, false),
             (loc["Compare.Crit"], e => Of(e) is { Hits: > 0 } s ? (100.0 * s.CritHits / s.Hits).ToString("0.0", CultureInfo.CurrentCulture) + " %" : "–", null, false),
             (loc["Details.Col.Perfect"], e => Pct(e, k => k.Perfect), null, false),
@@ -553,7 +553,7 @@ public sealed class CompareWindow : Window
         for (int e = 0; e < entries.Count; e++)
         {
             int first = 1 + e * heads.Length;
-            var who = Text(entries[e].Player + (e == baseline ? " ◆" : ""), bold: true);
+            var who = Text(ShownNames.Player(entries[e].Player) + (e == baseline ? " ◆" : ""), bold: true);
             Grid.SetRow(who, 0);
             Grid.SetColumn(who, first);
             Grid.SetColumnSpan(who, heads.Length);
@@ -638,7 +638,7 @@ public sealed class CompareWindow : Window
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         for (int e = 0; e < entries.Count; e++)
         {
-            var who = Text(entries[e].Player + (e == baseline ? " ◆" : ""), bold: true);
+            var who = Text(ShownNames.Player(entries[e].Player) + (e == baseline ? " ◆" : ""), bold: true);
             Grid.SetRow(who, 0);
             Grid.SetColumn(who, 1 + e * heads.Length);
             Grid.SetColumnSpan(who, heads.Length);
@@ -718,7 +718,7 @@ public sealed class CompareWindow : Window
         double span = Math.Max(1, entries.Max(e => e.Seconds));
         foreach (CompareEntry entry in entries)
         {
-            panel.Children.Add(Text(entry.Player, muted: true));
+            panel.Children.Add(Text(ShownNames.Player(entry.Player), muted: true));
             if (entry.Marks is null)
             {
                 panel.Children.Add(Text(loc["Compare.NoTimeline"], muted: true));

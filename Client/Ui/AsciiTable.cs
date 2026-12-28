@@ -28,10 +28,10 @@ public static class AsciiTable
         var width = new int[headers.Count];
         for (int c = 0; c < headers.Count; c++)
         {
-            width[c] = headers[c].Length;
+            width[c] = Columns(headers[c]);
             foreach (IReadOnlyList<string> row in rows)
             {
-                width[c] = Math.Max(width[c], Cell(row, c).Length);
+                width[c] = Math.Max(width[c], Columns(Cell(row, c)));
             }
         }
 
@@ -58,13 +58,18 @@ public static class AsciiTable
         for (int c = 0; c < width.Length; c++)
         {
             string value = Cell(row, c);
-            cells.Add(c < rightAlign.Count && rightAlign[c] ? value.PadLeft(width[c]) : value.PadRight(width[c]));
+            string padding = new(' ', width[c] - Columns(value));
+            cells.Add(c < rightAlign.Count && rightAlign[c] ? padding + value : value + padding);
         }
 
         // Trailing padding on the last column is invisible but still bytes on the clipboard, and
         // Discord preserves it inside a fence.
         sb.AppendLine(string.Join("  ", cells).TrimEnd());
     }
+
+    /// <summary>How many columns a text takes in a fixed-width font: a Chinese, Japanese or Korean character is as wide as two others.</summary>
+    private static int Columns(string text) =>
+        text.Sum(c => c is >= '\u1100' and <= '\u115F' or >= '\u2E80' and <= '\uA4CF' or >= '\uAC00' and <= '\uD7A3' or >= '\uF900' and <= '\uFAFF' or >= '\uFF00' and <= '\uFF60' ? 2 : 1);
 
     private static string Cell(IReadOnlyList<string> row, int index) => index < row.Count ? row[index] ?? "" : "";
 }

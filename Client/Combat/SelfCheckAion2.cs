@@ -2858,7 +2858,22 @@ public static class SelfCheckAion2
             "Earth Spirit: Colossal Stalk = Erdgeist: Riesenranke", "Crimson Flames = Rotglut", "Hunt Prey = Beutejagd", "Attack = Hinterhalt",
         });
         Console.WriteLine($"  -> the names the game shows: {string.Join("; ", game)}: {shown}");
-        return ok && german && shown;
+
+        // a boss, a player without a name and a side are shown in the program's language, the fight itself keeps the English boss name and "Player #12"
+        string program = LocalizationManager.Instance.Language;
+        string[] In(string language)
+        {
+            LocalizationManager.Instance.Language = language;
+            return new[] { ShownNames.Of("Talisra of the Void"), ShownNames.Of("Transcendent Bakarma"), ShownNames.Of("Player #12"), ShownNames.Of("Aahz"), ShownNames.Faction("Asmodian") };
+        }
+
+        string[] de = In("de"), ko = In("ko"), en = In("en");
+        LocalizationManager.Instance.Language = program;
+        bool named = de.SequenceEqual(new[] { "Talisra der Leere", "Transzendierter Bakarma", "Spieler #12", "Aahz", "Asmodier" })
+            && ko.SequenceEqual(new[] { "공허의 탈리스라", "초월한 바카르마", "플레이어 #12", "Aahz", "마족" })
+            && en.SequenceEqual(new[] { "Talisra of the Void", "Transcendent Bakarma", "Player #12", "Aahz", "Asmodians" });
+        Console.WriteLine($"  -> bosses, unnamed players and sides in the program's language: {string.Join("; ", de)}: {named}");
+        return ok && german && shown && named;
     }
 
     private static bool RunClassCatalogScenario()

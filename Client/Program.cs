@@ -926,7 +926,17 @@ internal static class Program
                 // up, so the failure looks like nothing happening at all -- put it on screen
                 // instead of letting the process die silently.
                 CrashLog.Write("the meter could not start", ex);
-                System.Windows.MessageBox.Show(ex.ToString(), "Aion DPS konnte nicht starten",
+                string title = "Aion DPS could not start";
+                try
+                {
+                    title = Ui.LocalizationManager.Instance["Main.StartFailed"];
+                }
+                catch (Exception)
+                {
+                    // the texts themselves may be what failed to load
+                }
+
+                System.Windows.MessageBox.Show(ex.ToString(), title,
                     System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
             }
 
@@ -1468,7 +1478,7 @@ internal static class Program
         var extras = new Combat.FightExtras(uses.OrderBy(u => u.At).ToList(), effects,
             new[] { new Combat.StaggerEvent(start.AddSeconds(21), 1, 0, 0, true), new Combat.StaggerEvent(start.AddSeconds(52), 1, 0, 0, true) },
             new Dictionary<int, string> { [5] = name, [6] = "Goku" });
-        var window = new Ui.PlayerDetailsView(name, className, "", events, id => id == 1 ? "Training Scarecrow" : "Elite Guard", fightEvents: all,
+        var window = new Ui.PlayerDetailsView(name, className, "", events, id => Aion2.Protocol.Aion2Npcs.NameOf(id == 1 ? 2300229 : 2090674, Ui.LocalizationManager.Instance.Language), fightEvents: all,
             extras: extras, playerId: 5, fightStart: start, fightEnd: start.AddSeconds(75));
         window.TabRotationButton.IsChecked = tab == "rotation";
         window.TabBuffsButton.IsChecked = tab == "buffs";

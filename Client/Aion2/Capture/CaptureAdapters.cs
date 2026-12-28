@@ -9,7 +9,10 @@ namespace AionDPS.Aion2.Capture;
 /// <summary>One network adapter the game's traffic could leave through.</summary>
 public sealed record CaptureAdapter(string Id, string Name, string Description, string Ipv4, bool HasGateway, bool IsVirtual, bool IsVpn, bool IsRecommended)
 {
-    public string Label => $"{Name} - {Ipv4}" + (IsVpn ? " [VPN]" : IsVirtual ? " [virtual]" : "") + (IsRecommended ? " *" : "");
+    public string Label => LabelWith("virtual");
+
+    /// <summary>The adapter as the settings list it, with the program's word for an adapter that is only software (Hyper-V, VMware ...).</summary>
+    public string LabelWith(string virtualWord) => $"{Name} - {Ipv4}" + (IsVpn ? " [VPN]" : IsVirtual ? $" [{virtualWord}]" : "") + (IsRecommended ? " *" : "");
 }
 
 /// <summary>

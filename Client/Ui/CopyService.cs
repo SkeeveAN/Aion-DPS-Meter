@@ -108,16 +108,17 @@ internal sealed class CopyService
         var rows = ranked
             .Select(r => (IReadOnlyList<string>)new[]
             {
-                r.Name,
-                r.ClassName,
+                r.ShownName,
+                r.ClassDisplay,
                 r.Level > 0 ? r.Level.ToString() : "",
                 r.Damage.ToString("N0", DotGroupedNumberFormat),
                 r.DpsDisplay,
             })
             .ToList();
 
+        LocalizationManager loc = LocalizationManager.Instance;
         return AsciiTable.Render(
-            new[] { "Name", "Class", "Lvl", "Damage", "DPS" },
+            new[] { loc["Main.ColumnName"], loc["History.ColumnClass"], loc["Hub.Stats.Level"], loc["Main.Overlay.ColDamage"], "DPS" },
             rows,
             new[] { false, false, true, true, true });
     }
@@ -132,7 +133,7 @@ internal sealed class CopyService
             // exactly what it was told to -- the loot summary only counts Unique and above, so a
             // run without such a drop produces an empty string -- but silently doing nothing is
             // indistinguishable from a broken button. Say which, instead.
-            ThemedMessageBox.Show(_h.OwnerWindow, whatWasEmpty, "Nothing to copy",
+            ThemedMessageBox.Show(_h.OwnerWindow, whatWasEmpty, LocalizationManager.Instance["Copy.Empty"],
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -146,8 +147,8 @@ internal sealed class CopyService
             // The clipboard is a single system-wide resource and any other process can hold it
             // open for a moment; SetText then throws instead of waiting. Unhandled, that took the
             // whole meter down mid-raid for something as minor as a failed copy.
-            ThemedMessageBox.Show(_h.OwnerWindow, $"The clipboard was busy and the copy failed.\n\n{ex.Message}",
-                "Copy", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ThemedMessageBox.Show(_h.OwnerWindow, $"{LocalizationManager.Instance["Copy.Busy"]}\n\n{ex.Message}",
+                LocalizationManager.Instance["Copy.Title"], MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -164,7 +165,7 @@ internal sealed class CopyService
     {
         if (chunks.Count == 0)
         {
-            ThemedMessageBox.Show(_h.OwnerWindow, whatWasEmpty, "Nothing to copy",
+            ThemedMessageBox.Show(_h.OwnerWindow, whatWasEmpty, LocalizationManager.Instance["Copy.Empty"],
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -182,8 +183,8 @@ internal sealed class CopyService
         }
         catch (System.Runtime.InteropServices.COMException ex)
         {
-            ThemedMessageBox.Show(_h.OwnerWindow, $"The clipboard was busy and the copy failed.\n\n{ex.Message}",
-                "Copy", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ThemedMessageBox.Show(_h.OwnerWindow, $"{LocalizationManager.Instance["Copy.Busy"]}\n\n{ex.Message}",
+                LocalizationManager.Instance["Copy.Title"], MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -244,11 +245,11 @@ internal sealed class CopyService
                 double? seconds = row.Dps is double r && r > 0 ? row.Damage / r : null;
                 string heal = seconds is double sec && sec > 0 ? Number(row.Healing / sec) : "n/a";
                 string taken = seconds is double sec2 && sec2 > 0 ? Number(row.DamageTaken / sec2) : "n/a";
-                parts.Add($"{row.Name}: {Number(row.Damage)} ({rate}, {heal}, {taken})");
+                parts.Add($"{row.ShownName}: {Number(row.Damage)} ({rate}, {heal}, {taken})");
             }
             else
             {
-                parts.Add($"{row.Name}: {Number(row.Damage)} ({rate})");
+                parts.Add($"{row.ShownName}: {Number(row.Damage)} ({rate})");
             }
         }
 
@@ -266,7 +267,7 @@ internal sealed class CopyService
             string dpsText = row.Dps is double dps
                 ? Math.Round(dps).ToString("N0", DotGroupedNumberFormat)
                 : "n/a";
-            parts.Add($"{row.Name}, {damageText} [{dpsText}]");
+            parts.Add($"{row.ShownName}, {damageText} [{dpsText}]");
         }
 
         return ChunkChatLineParts(parts, ChatLineCharLimit);
@@ -283,7 +284,7 @@ internal sealed class CopyService
             string dpsText = row.Dps is double dps
                 ? Math.Round(dps).ToString("N0", DotGroupedNumberFormat)
                 : "n/a";
-            parts.Add($"{row.Name} {damageText} ({dpsText})");
+            parts.Add($"{row.ShownName} {damageText} ({dpsText})");
         }
 
         if (parts.Count == 0)
@@ -294,7 +295,7 @@ internal sealed class CopyService
         List<string> lines = ChunkChatLineParts(parts, ChatLineCharLimit);
         if (bossName is not null)
         {
-            lines[0] = $"{bossName}: {lines[0]}";
+            lines[0] = $"{ShownNames.Of(bossName)}: {lines[0]}";
         }
 
         return lines;

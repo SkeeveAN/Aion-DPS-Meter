@@ -336,14 +336,23 @@ public static class SelfCheck
 
         bool emptyStaysEmpty = AsciiTable.Render(new[] { "A" }, new List<IReadOnlyList<string>>(), new[] { false }).Length == 0;
 
+        // A Chinese, Japanese or Korean character is as wide as two others in a fixed-width font: every line of such a table has to end below the others, too.
+        var wideLines = AsciiTable.Render(
+                new[] { "\u540D\u79F0", "\u804C\u4E1A", "\u4F24\u5BB3" },
+                new List<IReadOnlyList<string>> { new[] { "Skeeve", "\u9B54\u9053\u661F", "2.352.666" }, new[] { "\uACF5\uD5C8\uB9C8\uB3C4", "\u5251\u661F", "56.828" } },
+                new[] { false, false, true })
+            .Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0).ToList();
+        bool wideAligned = wideLines.Count == 6 && wideLines.Skip(1).Take(4).Select(l => l.Sum(c => c > '\u2E7F' ? 2 : 1)).Distinct().Count() == 1;
+
         Console.WriteLine("[selftest] Discord ASCII table:");
         Console.WriteLine($"  -> wrapped in a code fence: {fenced}");
         Console.WriteLine($"  -> header rule present: {hasRule}");
         Console.WriteLine($"  -> columns padded to a common width: {aligned}");
         Console.WriteLine($"  -> numeric column right-aligned: {numbersRightAligned}");
         Console.WriteLine($"  -> no rows produces no empty frame: {emptyStaysEmpty}");
+        Console.WriteLine($"  -> Chinese and Korean names keep the columns: {wideAligned}");
 
-        return fenced && hasRule && aligned && numbersRightAligned && emptyStaysEmpty;
+        return fenced && hasRule && aligned && numbersRightAligned && emptyStaysEmpty && wideAligned;
     }
 
     /// <summary>

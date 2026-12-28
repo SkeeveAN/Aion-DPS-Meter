@@ -251,6 +251,18 @@
     "ja": "Windows と同時に自動起動",
     "ko": "Windows 시작 시 자동 실행"
   },
+  "Settings.StartWithWindows.Failed": {
+    "en": "The start with Windows could not be changed.",
+    "de": "Der Start mit Windows ließ sich nicht umstellen.",
+    "fr": "Le démarrage avec Windows n'a pas pu être modifié.",
+    "es": "No se pudo cambiar el inicio con Windows.",
+    "ru": "Не удалось изменить запуск вместе с Windows.",
+    "zh": "无法更改随 Windows 启动的设置。",
+    "zh-TW": "無法變更隨 Windows 啟動的設定。",
+    "pt": "Não foi possível alterar a inicialização com o Windows.",
+    "ja": "Windows と同時に起動する設定を変更できませんでした。",
+    "ko": "Windows 시작 시 실행 설정을 변경하지 못했습니다."
+  },
   "Main.MenuApp.MinimizeToTray": {
     "en": "Minimize to system tray",
     "de": "In den Infobereich minimieren",
@@ -526,6 +538,42 @@
     "pt": "Nome",
     "ja": "名前",
     "ko": "이름"
+  },
+  "Main.UnnamedPlayer": {
+    "en": "Player #{0}",
+    "de": "Spieler #{0}",
+    "fr": "Joueur #{0}",
+    "es": "Jugador #{0}",
+    "ru": "Игрок #{0}",
+    "zh": "玩家 #{0}",
+    "zh-TW": "玩家 #{0}",
+    "pt": "Jogador #{0}",
+    "ja": "プレイヤー #{0}",
+    "ko": "플레이어 #{0}"
+  },
+  "Meter.AbsorbedTip": {
+    "en": "Damage the group shield absorbed on this player",
+    "de": "Schaden, den der Gruppenschild bei diesem Spieler abgefangen hat",
+    "fr": "Dégâts absorbés par le bouclier de groupe sur ce joueur",
+    "es": "Daño que el escudo de grupo absorbió en este jugador",
+    "ru": "Урон, поглощённый групповым щитом у этого игрока",
+    "zh": "队伍护盾为该玩家吸收的伤害",
+    "zh-TW": "隊伍護盾為該玩家吸收的傷害",
+    "pt": "Dano que o escudo de grupo absorveu neste jogador",
+    "ja": "グループシールドがこのプレイヤーで吸収したダメージ",
+    "ko": "파티 보호막이 이 플레이어에게서 흡수한 대미지"
+  },
+  "Meter.ShareTip": {
+    "en": "Share of the boss's hit points",
+    "de": "Anteil an den LP des Bosses",
+    "fr": "Part des PV du boss",
+    "es": "Parte de los PV del jefe",
+    "ru": "Доля от ОЗ босса",
+    "zh": "占首领生命值的比例",
+    "zh-TW": "佔首領生命值的比例",
+    "pt": "Parte dos pontos de vida do chefe",
+    "ja": "ボスの HP に占める割合",
+    "ko": "보스 생명력 대비 비중"
   },
   "Main.ColumnDamageDps": {
     "en": "Damage / DPS",
@@ -803,42 +851,89 @@
     "ja": "キャプチャ",
     "ko": "캡처"
   },
-  "Settings.Aion2Character": {
-    "en": "My Aion 2 character:",
-    "de": "Mein Aion-2-Charakter:",
-    "zh-TW": "我的 Aion 2 角色：",
-    "pt": "Meu personagem de Aion 2:",
-    "ja": "自分の Aion 2 キャラクター：",
-    "ko": "내 아이온 2 캐릭터:",
-    "fr": "Mon personnage Aion 2 :"
-  },
   "Settings.CaptureAdapter": {
     "en": "Network adapter:",
     "de": "Netzwerkadapter:",
+    "fr": "Carte réseau :",
+    "es": "Adaptador de red:",
+    "ru": "Сетевой адаптер:",
+    "zh": "网络适配器：",
     "zh-TW": "網路介面卡：",
     "pt": "Adaptador de rede:",
     "ja": "ネットワークアダプター：",
-    "ko": "네트워크 어댑터:",
-    "fr": "Carte réseau :"
+    "ko": "네트워크 어댑터:"
+  },
+  "Settings.CaptureAdapter.Auto": {
+    "en": "Automatic",
+    "de": "Automatisch",
+    "fr": "Automatique",
+    "es": "Automático",
+    "ru": "Автоматически",
+    "zh": "自动",
+    "zh-TW": "自動",
+    "pt": "Automático",
+    "ja": "自動",
+    "ko": "자동"
+  },
+  "Settings.CaptureAdapter.All": {
+    "en": "All adapters",
+    "de": "Alle Adapter",
+    "fr": "Toutes les cartes réseau",
+    "es": "Todos los adaptadores",
+    "ru": "Все адаптеры",
+    "zh": "所有适配器",
+    "zh-TW": "所有介面卡",
+    "pt": "Todos os adaptadores",
+    "ja": "すべてのアダプター",
+    "ko": "모든 어댑터"
+  },
+  "Settings.CaptureAdapter.Virtual": {
+    "en": "virtual",
+    "de": "virtuell",
+    "fr": "virtuelle",
+    "es": "virtual",
+    "ru": "виртуальный",
+    "zh": "虚拟",
+    "zh-TW": "虛擬",
+    "pt": "virtual",
+    "ja": "仮想",
+    "ko": "가상"
   },
   "Npcap.Missing.Title": {
     "en": "Npcap is missing",
     "de": "Npcap fehlt",
-    "fr": "Npcap est manquant"
+    "fr": "Npcap est manquant",
+    "es": "Falta Npcap",
+    "ru": "Npcap не установлен",
+    "zh": "缺少 Npcap",
+    "zh-TW": "缺少 Npcap",
+    "pt": "Falta o Npcap",
+    "ja": "Npcap がありません",
+    "ko": "Npcap이 없습니다"
   },
   "Npcap.Missing.Text": {
     "en": "The meter reads the game's network traffic through the free Npcap driver, and it is not installed on this computer. Without it nothing is measured: no damage, no pet info, no boss data.\n\nOpen the download page now? Install Npcap with the default options, then restart the meter.",
     "de": "Der Meter liest den Netzwerkverkehr des Spiels über den kostenlosen Npcap-Treiber, und der ist auf diesem Rechner nicht installiert. Ohne ihn wird nichts gemessen: kein Schaden, keine Pet-Info, keine Bossdaten.\n\nJetzt die Download-Seite öffnen? Npcap mit den Standardoptionen installieren, danach den Meter neu starten.",
-    "fr": "Le compteur lit le trafic réseau du jeu grâce au pilote gratuit Npcap, qui n'est pas installé sur cet ordinateur. Sans lui, rien n'est mesuré : ni dégâts, ni infos de familier, ni données de boss.\n\nOuvrir la page de téléchargement maintenant ? Installez Npcap avec les options par défaut, puis redémarrez le compteur."
+    "fr": "Le compteur lit le trafic réseau du jeu grâce au pilote gratuit Npcap, qui n'est pas installé sur cet ordinateur. Sans lui, rien n'est mesuré : ni dégâts, ni infos de familier, ni données de boss.\n\nOuvrir la page de téléchargement maintenant ? Installez Npcap avec les options par défaut, puis redémarrez le compteur.",
+    "es": "El medidor lee el tráfico de red del juego con el controlador gratuito Npcap, que no está instalado en este ordenador. Sin él no se mide nada: ni daño, ni información de mascotas, ni datos de jefes.\n\n¿Abrir ahora la página de descarga? Instala Npcap con las opciones predeterminadas y después reinicia el medidor.",
+    "ru": "Измеритель читает сетевой трафик игры через бесплатный драйвер Npcap, а на этом компьютере он не установлен. Без него ничего не измеряется: ни урон, ни сведения о питомцах, ни данные боссов.\n\nОткрыть страницу загрузки? Установите Npcap с параметрами по умолчанию, затем перезапустите измеритель.",
+    "zh": "统计器通过免费的 Npcap 驱动程序读取游戏的网络流量，而这台电脑上没有安装它。没有它就无法统计任何数据：没有伤害、没有宠物信息、没有首领数据。\n\n现在打开下载页面吗？请用默认选项安装 Npcap，然后重新启动统计器。",
+    "zh-TW": "統計器透過免費的 Npcap 驅動程式讀取遊戲的網路流量，而這台電腦上沒有安裝它。沒有它就無法統計任何資料：沒有傷害、沒有寵物資訊、沒有首領資料。\n\n要現在開啟下載頁面嗎？請以預設選項安裝 Npcap，然後重新啟動統計器。",
+    "pt": "O medidor lê o tráfego de rede do jogo com o driver gratuito Npcap, que não está instalado neste computador. Sem ele nada é medido: nem dano, nem informações de mascotes, nem dados de chefes.\n\nAbrir a página de download agora? Instale o Npcap com as opções padrão e depois reinicie o medidor.",
+    "ja": "メーターは無料の Npcap ドライバーを使ってゲームのネットワーク通信を読み取りますが、このパソコンにはインストールされていません。これがないと、ダメージ、ペット情報、ボスのデータなど、何も計測できません。\n\n今すぐダウンロードページを開きますか？Npcap を標準の設定でインストールしてから、メーターを再起動してください。",
+    "ko": "미터는 무료 Npcap 드라이버로 게임의 네트워크 트래픽을 읽는데, 이 컴퓨터에는 설치되어 있지 않습니다. 없으면 대미지, 펫 정보, 보스 데이터 등 아무것도 측정되지 않습니다.\n\n지금 다운로드 페이지를 열까요? Npcap을 기본 옵션으로 설치한 뒤 미터를 다시 시작하세요."
   },
   "Settings.Aion2Hint": {
     "en": "The meter reads the game's network traffic through the Npcap driver (passive, nothing is sent and the game process is never touched). Npcap must be installed from npcap.com.",
     "de": "Der Meter liest den Netzwerkverkehr des Spiels über den Npcap-Treiber (passiv, es wird nichts gesendet und der Spielprozess wird nie angefasst). Npcap muss von npcap.com installiert sein.",
+    "fr": "Le compteur lit le trafic réseau du jeu grâce au pilote Npcap (en mode passif : rien n'est envoyé et le processus du jeu n'est jamais touché). Npcap doit être installé depuis npcap.com.",
+    "es": "El medidor lee el tráfico de red del juego con el controlador Npcap (de forma pasiva: no se envía nada y nunca se toca el proceso del juego). Npcap debe instalarse desde npcap.com.",
+    "ru": "Измеритель читает сетевой трафик игры через драйвер Npcap (пассивно: ничего не отправляется, процесс игры не затрагивается). Npcap нужно установить с сайта npcap.com.",
+    "zh": "统计器通过 Npcap 驱动程序读取游戏的网络流量（被动方式，不发送任何内容，也从不触碰游戏进程）。必须从 npcap.com 安装 Npcap。",
     "zh-TW": "統計器透過 Npcap 驅動程式讀取遊戲的網路流量（被動式，不會傳送任何內容，也不會碰觸遊戲處理程序）。必須從 npcap.com 安裝 Npcap。",
     "pt": "O medidor lê o tráfego de rede do jogo por meio do driver Npcap (passivo, nada é enviado e o processo do jogo nunca é tocado). O Npcap precisa estar instalado a partir de npcap.com.",
     "ja": "メーターは Npcap ドライバーを通じてゲームのネットワーク通信を読み取ります（受動的で、何も送信せず、ゲームプロセスには一切触れません）。Npcap は npcap.com からインストールする必要があります。",
-    "ko": "미터는 Npcap 드라이버를 통해 게임의 네트워크 트래픽을 읽습니다 (수동 방식으로, 아무것도 전송하지 않으며 게임 프로세스는 건드리지 않습니다). Npcap은 npcap.com에서 설치해야 합니다.",
-    "fr": "Le compteur lit le trafic réseau du jeu grâce au pilote Npcap (en mode passif : rien n'est envoyé et le processus du jeu n'est jamais touché). Npcap doit être installé depuis npcap.com."
+    "ko": "미터는 Npcap 드라이버를 통해 게임의 네트워크 트래픽을 읽습니다 (수동 방식으로, 아무것도 전송하지 않으며 게임 프로세스는 건드리지 않습니다). Npcap은 npcap.com에서 설치해야 합니다."
   },
   "Settings.Cancel": {
     "en": "Close",
@@ -1367,6 +1462,66 @@
     "pt": "Copiar ranking de dano",
     "ja": "ダメージランキングをコピー",
     "ko": "대미지 순위 복사"
+  },
+  "Copy.Title": {
+    "en": "Copy",
+    "de": "Kopieren",
+    "fr": "Copier",
+    "es": "Copiar",
+    "ru": "Копирование",
+    "zh": "复制",
+    "zh-TW": "複製",
+    "pt": "Copiar",
+    "ja": "コピー",
+    "ko": "복사"
+  },
+  "Copy.Empty": {
+    "en": "Nothing to copy",
+    "de": "Nichts zu kopieren",
+    "fr": "Rien à copier",
+    "es": "Nada que copiar",
+    "ru": "Нечего копировать",
+    "zh": "没有可复制的内容",
+    "zh-TW": "沒有可複製的內容",
+    "pt": "Nada para copiar",
+    "ja": "コピーする内容がありません",
+    "ko": "복사할 내용이 없습니다"
+  },
+  "Copy.NoDamage": {
+    "en": "No damage has been recorded yet.",
+    "de": "Es wurde noch kein Schaden aufgezeichnet.",
+    "fr": "Aucun dégât n'a encore été enregistré.",
+    "es": "Todavía no se ha registrado ningún daño.",
+    "ru": "Урон ещё не записан.",
+    "zh": "尚未记录任何伤害。",
+    "zh-TW": "尚未記錄任何傷害。",
+    "pt": "Ainda não foi registrado nenhum dano.",
+    "ja": "まだダメージが記録されていません。",
+    "ko": "아직 기록된 대미지가 없습니다."
+  },
+  "Copy.NoLink": {
+    "en": "There is no link yet.",
+    "de": "Es gibt noch keinen Link.",
+    "fr": "Il n'y a pas encore de lien.",
+    "es": "Todavía no hay ningún enlace.",
+    "ru": "Ссылки пока нет.",
+    "zh": "还没有链接。",
+    "zh-TW": "還沒有連結。",
+    "pt": "Ainda não há link.",
+    "ja": "リンクはまだありません。",
+    "ko": "아직 링크가 없습니다."
+  },
+  "Copy.Busy": {
+    "en": "The clipboard was in use, so nothing was copied.",
+    "de": "Die Zwischenablage war gerade belegt, es wurde nichts kopiert.",
+    "fr": "Le presse-papiers était occupé, rien n'a été copié.",
+    "es": "El portapapeles estaba ocupado y no se copió nada.",
+    "ru": "Буфер обмена был занят, ничего не скопировано.",
+    "zh": "剪贴板正被占用，没有复制任何内容。",
+    "zh-TW": "剪貼簿正被使用，沒有複製任何內容。",
+    "pt": "A área de transferência estava ocupada e nada foi copiado.",
+    "ja": "クリップボードが使用中だったため、コピーできませんでした。",
+    "ko": "클립보드가 사용 중이어서 복사하지 못했습니다."
   },
   "Main.Overlay.Settings": {
     "en": "Settings",
@@ -2496,6 +2651,78 @@
     "ja": "合計",
     "ko": "합계"
   },
+  "Details.Col.Crit": {
+    "en": "Crit %",
+    "de": "Krit %",
+    "fr": "Crit %",
+    "es": "Crít. %",
+    "ru": "Крит %",
+    "zh": "暴击 %",
+    "zh-TW": "暴擊 %",
+    "pt": "Crít. %",
+    "ja": "クリ %",
+    "ko": "치명 %"
+  },
+  "Details.Col.Min": {
+    "en": "Min",
+    "de": "Min",
+    "fr": "Min",
+    "es": "Mín.",
+    "ru": "Мин.",
+    "zh": "最小",
+    "zh-TW": "最小",
+    "pt": "Mín.",
+    "ja": "最小",
+    "ko": "최소"
+  },
+  "Details.Col.Max": {
+    "en": "Max",
+    "de": "Max",
+    "fr": "Max",
+    "es": "Máx.",
+    "ru": "Макс.",
+    "zh": "最大",
+    "zh-TW": "最大",
+    "pt": "Máx.",
+    "ja": "最大",
+    "ko": "최대"
+  },
+  "Details.ShareTip": {
+    "en": "Share of the total: {0}%",
+    "de": "Anteil am Gesamtwert: {0} %",
+    "fr": "Part du total : {0} %",
+    "es": "Parte del total: {0} %",
+    "ru": "Доля от общего: {0} %",
+    "zh": "占总计：{0}%",
+    "zh-TW": "佔總計：{0}%",
+    "pt": "Parte do total: {0}%",
+    "ja": "合計に占める割合：{0}%",
+    "ko": "전체 대비 비중: {0}%"
+  },
+  "Details.Summary": {
+    "en": "Skills: {0} · Targets: {1}",
+    "de": "Skills: {0} · Ziele: {1}",
+    "fr": "Compétences : {0} · Cibles : {1}",
+    "es": "Habilidades: {0} · Objetivos: {1}",
+    "ru": "Умения: {0} · Цели: {1}",
+    "zh": "技能：{0} · 目标：{1}",
+    "zh-TW": "技能：{0} · 目標：{1}",
+    "pt": "Habilidades: {0} · Alvos: {1}",
+    "ja": "スキル：{0} · ターゲット：{1}",
+    "ko": "스킬: {0} · 대상: {1}"
+  },
+  "Details.Title": {
+    "en": "Character Details",
+    "de": "Spielerdetails",
+    "fr": "Détails du joueur",
+    "es": "Detalles del jugador",
+    "ru": "Сведения об игроке",
+    "zh": "玩家详情",
+    "zh-TW": "玩家詳情",
+    "pt": "Detalhes do jogador",
+    "ja": "プレイヤー詳細",
+    "ko": "플레이어 상세 정보"
+  },
   "Details.Tile.Hits": {
     "en": "HITS",
     "de": "TREFFER",
@@ -2519,6 +2746,42 @@
     "pt": "CRÍT",
     "ja": "CRIT",
     "ko": "치명타"
+  },
+  "Details.Tile.Damage": {
+    "en": "DMG",
+    "de": "SCHADEN",
+    "fr": "DÉGÂTS",
+    "es": "DAÑO",
+    "ru": "УРОН",
+    "zh": "伤害",
+    "zh-TW": "傷害",
+    "pt": "DANO",
+    "ja": "ダメージ",
+    "ko": "대미지"
+  },
+  "Details.Tile.Time": {
+    "en": "TIME",
+    "de": "DAUER",
+    "fr": "DURÉE",
+    "es": "DURACIÓN",
+    "ru": "ВРЕМЯ",
+    "zh": "时长",
+    "zh-TW": "時長",
+    "pt": "DURAÇÃO",
+    "ja": "時間",
+    "ko": "시간"
+  },
+  "Details.Tile.HitsPerSecond": {
+    "en": "HITS/S",
+    "de": "TREFFER/S",
+    "fr": "COUPS/S",
+    "es": "GOLPES/S",
+    "ru": "УДАРЫ/С",
+    "zh": "命中/秒",
+    "zh-TW": "命中/秒",
+    "pt": "GOLPES/S",
+    "ja": "HITS/秒",
+    "ko": "타격/초"
   },
   "Details.Curve": {
     "en": "Damage over time (per second)",
@@ -3228,26 +3491,6 @@
     "ja": "完了",
     "ko": "완료"
   },
-  "Settings.PetFarm.Title": {
-    "en": "Pet farming overlay",
-    "de": "Pet-Farming-Overlay",
-    "fr": "Overlay de farm de familiers",
-    "es": "Overlay de farmeo de mascotas",
-    "zh-TW": "寵物刷取浮動層",
-    "pt": "Overlay de farm de mascotes",
-    "ja": "ペット集めオーバーレイ",
-    "ko": "펫 파밍 오버레이"
-  },
-  "Settings.PetFarm.Show": {
-    "en": "Show the pet level of the targeted monster",
-    "de": "Pet-Level des anvisierten Monsters anzeigen",
-    "fr": "Afficher le niveau du familier du monstre ciblé",
-    "es": "Mostrar el nivel de la mascota del monstruo objetivo",
-    "zh-TW": "顯示所選怪物的寵物等級",
-    "pt": "Mostrar o nível de mascote do monstro alvo",
-    "ja": "ターゲット中のモンスターのペットレベルを表示",
-    "ko": "대상으로 지정한 몬스터의 펫 레벨 표시"
-  },
   "PetFarm.Level": {
     "en": "Level {0}",
     "de": "Stufe {0}",
@@ -3479,13 +3722,14 @@
   "Settings.PetMap.RadiusValue": {
     "en": "{0} m",
     "de": "{0} m",
+    "fr": "{0} m",
+    "es": "{0} m",
     "ru": "{0} м",
     "zh": "{0} 米",
     "zh-TW": "{0} 公尺",
     "pt": "{0} m",
     "ja": "{0} m",
-    "ko": "{0} m",
-    "fr": "{0} m"
+    "ko": "{0} m"
   },
   "Settings.PetMap.Search": {
     "en": "Search …",
@@ -4726,147 +4970,350 @@
   "Settings.Network.Overlay": {
     "en": "Show the overlay",
     "de": "Overlay anzeigen",
-    "fr": "Afficher l'overlay"
+    "fr": "Afficher l'overlay",
+    "es": "Mostrar el overlay",
+    "ru": "Показывать оверлей",
+    "zh": "显示悬浮窗",
+    "zh-TW": "顯示浮動層",
+    "pt": "Mostrar o overlay",
+    "ja": "オーバーレイを表示",
+    "ko": "오버레이 표시"
   },
   "Settings.Network.Hint": {
     "en": "Measures the connection to the game server from the traffic the meter already sees; nothing is sent. Ping is an estimate (time until the server acknowledges what the game sent), so it reads a little above a plain ping. Unlock the overlay to move and scale it; with it locked it only shows while the game is in front.",
     "de": "Misst die Verbindung zum Spielserver aus dem Datenverkehr, den der Meter ohnehin sieht; es wird nichts gesendet. Der Ping ist eine Schätzung (Zeit, bis der Server das Gesendete bestätigt) und liegt daher etwas über einem normalen Ping. Zum Verschieben und Vergrößern das Overlay entsperren; gesperrt erscheint es nur, solange das Spiel vorne ist.",
-    "fr": "Mesure la connexion au serveur de jeu à partir du trafic que le compteur voit déjà ; rien n'est envoyé. Le ping est une estimation (temps avant que le serveur accuse réception de ce que le jeu a envoyé), il est donc un peu supérieur à un ping classique. Déverrouillez l'overlay pour le déplacer et le redimensionner ; verrouillé, il ne s'affiche que lorsque le jeu est au premier plan."
+    "fr": "Mesure la connexion au serveur de jeu à partir du trafic que le compteur voit déjà ; rien n'est envoyé. Le ping est une estimation (temps avant que le serveur accuse réception de ce que le jeu a envoyé), il est donc un peu supérieur à un ping classique. Déverrouillez l'overlay pour le déplacer et le redimensionner ; verrouillé, il ne s'affiche que lorsque le jeu est au premier plan.",
+    "es": "Mide la conexión con el servidor del juego a partir del tráfico que el medidor ya ve; no se envía nada. El ping es una estimación (el tiempo hasta que el servidor confirma lo que envió el juego), por eso sale algo más alto que un ping normal. Desbloquea el overlay para moverlo y cambiar su tamaño; bloqueado, solo se muestra mientras el juego está en primer plano.",
+    "ru": "Измеряет соединение с игровым сервером по трафику, который измеритель и так видит; ничего не отправляется. Пинг – это оценка (время, за которое сервер подтверждает отправленное игрой), поэтому он немного выше обычного. Разблокируйте оверлей, чтобы переместить его и изменить размер; закреплённый оверлей виден, только пока игра на переднем плане.",
+    "zh": "根据统计器本来就能看到的流量测量与游戏服务器的连接；不发送任何内容。延迟是估算值（服务器确认游戏所发数据所需的时间），因此会比普通 ping 略高。解锁悬浮窗后可以移动和缩放；锁定时只在游戏处于前台时显示。",
+    "zh-TW": "依據統計器本來就能看到的流量測量與遊戲伺服器的連線；不會傳送任何內容。延遲是估算值（伺服器確認遊戲所傳資料所需的時間），因此會比一般 ping 略高。解鎖浮動層後可以移動和縮放；鎖定時只在遊戲位於前景時顯示。",
+    "pt": "Mede a conexão com o servidor do jogo a partir do tráfego que o medidor já vê; nada é enviado. O ping é uma estimativa (o tempo até o servidor confirmar o que o jogo enviou), por isso fica um pouco acima de um ping comum. Desbloqueie o overlay para movê-lo e redimensioná-lo; bloqueado, ele só aparece enquanto o jogo está em primeiro plano.",
+    "ja": "メーターがもともと見ている通信から、ゲームサーバーとの接続を計測します。何も送信しません。ping は推定値（ゲームが送ったものをサーバーが確認するまでの時間）なので、通常の ping より少し高めになります。オーバーレイはロックを解除すると移動と拡大縮小ができ、ロック中はゲームが前面にあるときだけ表示されます。",
+    "ko": "미터가 이미 보고 있는 트래픽으로 게임 서버와의 연결을 측정하며, 아무것도 전송하지 않습니다. 핑은 추정치(게임이 보낸 것을 서버가 확인할 때까지의 시간)라서 일반 핑보다 조금 높게 나옵니다. 오버레이는 잠금을 해제하면 옮기고 크기를 바꿀 수 있고, 잠그면 게임이 앞에 있을 때만 표시됩니다."
   },
   "Settings.Network.Rows": {
     "en": "Lines in the overlay",
     "de": "Zeilen im Overlay",
-    "fr": "Lignes de l'overlay"
+    "fr": "Lignes de l'overlay",
+    "es": "Líneas del overlay",
+    "ru": "Строки в оверлее",
+    "zh": "悬浮窗中的行",
+    "zh-TW": "浮動層中的行",
+    "pt": "Linhas do overlay",
+    "ja": "オーバーレイに出す行",
+    "ko": "오버레이에 표시할 줄"
   },
   "Network.Row.server": {
     "en": "Server",
     "de": "Server",
-    "fr": "Serveur"
+    "fr": "Serveur",
+    "es": "Servidor",
+    "ru": "Сервер",
+    "zh": "服务器",
+    "zh-TW": "伺服器",
+    "pt": "Servidor",
+    "ja": "サーバー",
+    "ko": "서버"
   },
   "Network.Row.ping": {
     "en": "Ping",
     "de": "Ping",
-    "fr": "Ping"
+    "fr": "Ping",
+    "es": "Ping",
+    "ru": "Пинг",
+    "zh": "延迟",
+    "zh-TW": "延遲",
+    "pt": "Ping",
+    "ja": "Ping",
+    "ko": "핑"
   },
   "Network.Row.jitter": {
     "en": "Jitter",
     "de": "Jitter",
-    "fr": "Gigue"
+    "fr": "Gigue",
+    "es": "Jitter",
+    "ru": "Джиттер",
+    "zh": "抖动",
+    "zh-TW": "抖動",
+    "pt": "Jitter",
+    "ja": "ジッター",
+    "ko": "지터"
   },
   "Network.Row.traffic": {
     "en": "Traffic",
     "de": "Datenverkehr",
-    "fr": "Trafic"
+    "fr": "Trafic",
+    "es": "Tráfico",
+    "ru": "Трафик",
+    "zh": "流量",
+    "zh-TW": "流量",
+    "pt": "Tráfego",
+    "ja": "通信量",
+    "ko": "트래픽"
   },
   "Network.Row.loss": {
     "en": "Packet loss (last minute)",
     "de": "Paketverlust (letzte Minute)",
-    "fr": "Perte de paquets (dernière minute)"
+    "fr": "Perte de paquets (dernière minute)",
+    "es": "Pérdida de paquetes (último minuto)",
+    "ru": "Потеря пакетов (последняя минута)",
+    "zh": "丢包（最近一分钟）",
+    "zh-TW": "遺失封包（最近一分鐘）",
+    "pt": "Perda de pacotes (último minuto)",
+    "ja": "パケットロス（直近1分）",
+    "ko": "패킷 손실(최근 1분)"
   },
   "Network.Row.connection": {
     "en": "Connection",
     "de": "Verbindung",
-    "fr": "Connexion"
+    "fr": "Connexion",
+    "es": "Conexión",
+    "ru": "Соединение",
+    "zh": "连接",
+    "zh-TW": "連線",
+    "pt": "Conexão",
+    "ja": "接続",
+    "ko": "연결"
   },
   "Network.Row.load": {
     "en": "Meter load",
     "de": "Meter-Auslastung",
-    "fr": "Charge du compteur"
+    "fr": "Charge du compteur",
+    "es": "Carga del medidor",
+    "ru": "Нагрузка измерителя",
+    "zh": "统计器负载",
+    "zh-TW": "統計器負載",
+    "pt": "Carga do medidor",
+    "ja": "メーターの負荷",
+    "ko": "미터 부하"
   },
   "Network.Row.stalls": {
     "en": "Stalls (10 min)",
     "de": "Aussetzer (10 Min.)",
-    "fr": "Coupures (10 min)"
+    "fr": "Coupures (10 min)",
+    "es": "Cortes (10 min)",
+    "ru": "Обрывы (10 мин)",
+    "zh": "卡顿（10 分钟）",
+    "zh-TW": "卡頓（10 分鐘）",
+    "pt": "Travadas (10 min)",
+    "ja": "途切れ（10分）",
+    "ko": "끊김(10분)"
   },
   "Network.Row.gateway": {
     "en": "Router (last minute)",
     "de": "Router (letzte Minute)",
-    "fr": "Routeur (dernière minute)"
+    "fr": "Routeur (dernière minute)",
+    "es": "Router (último minuto)",
+    "ru": "Роутер (последняя минута)",
+    "zh": "路由器（最近一分钟）",
+    "zh-TW": "路由器（最近一分鐘）",
+    "pt": "Roteador (último minuto)",
+    "ja": "ルーター（直近1分）",
+    "ko": "공유기(최근 1분)"
   },
   "Network.Row.internet": {
     "en": "Internet (last minute)",
     "de": "Internet (letzte Minute)",
-    "fr": "Internet (dernière minute)"
+    "fr": "Internet (dernière minute)",
+    "es": "Internet (último minuto)",
+    "ru": "Интернет (последняя минута)",
+    "zh": "互联网（最近一分钟）",
+    "zh-TW": "網際網路（最近一分鐘）",
+    "pt": "Internet (último minuto)",
+    "ja": "インターネット（直近1分）",
+    "ko": "인터넷(최근 1분)"
   },
   "Network.Stalls.None": {
     "en": "none",
     "de": "keine",
-    "fr": "aucune"
+    "fr": "aucune",
+    "es": "ninguno",
+    "ru": "нет",
+    "zh": "无",
+    "zh-TW": "無",
+    "pt": "nenhuma",
+    "ja": "なし",
+    "ko": "없음"
   },
   "Network.Stalls.Value": {
     "en": "{0}× · longest {1} s · last {2} ago",
     "de": "{0}× · längster {1} s · zuletzt vor {2}",
-    "fr": "{0}× · la plus longue {1} s · dernière il y a {2}"
+    "fr": "{0}× · la plus longue {1} s · dernière il y a {2}",
+    "es": "{0}× · el más largo {1} s · el último hace {2}",
+    "ru": "{0}× · самый долгий {1} с · последний {2} назад",
+    "zh": "{0} 次 · 最长 {1} 秒 · 上次在 {2} 前",
+    "zh-TW": "{0} 次 · 最長 {1} 秒 · 上次在 {2} 前",
+    "pt": "{0}× · a mais longa {1} s · a última há {2}",
+    "ja": "{0}回 · 最長 {1} 秒 · 最後は {2} 前",
+    "ko": "{0}회 · 최장 {1}초 · 마지막은 {2} 전"
   },
   "Network.Stalls.Cause.lan": {
     "en": "router silent: LAN / router",
     "de": "Router stumm: LAN / Router",
-    "fr": "routeur muet : réseau local / routeur"
+    "fr": "routeur muet : réseau local / routeur",
+    "es": "el router no responde: LAN / router",
+    "ru": "роутер молчит: локальная сеть / роутер",
+    "zh": "路由器无响应：局域网 / 路由器",
+    "zh-TW": "路由器無回應：區域網路 / 路由器",
+    "pt": "roteador sem resposta: LAN / roteador",
+    "ja": "ルーター応答なし：LAN / ルーター",
+    "ko": "공유기 응답 없음: LAN / 공유기"
   },
   "Network.Stalls.Cause.line": {
     "en": "internet silent: line / provider",
     "de": "Internet stumm: Leitung / Provider",
-    "fr": "internet muet : ligne / fournisseur"
+    "fr": "internet muet : ligne / fournisseur",
+    "es": "internet no responde: línea / proveedor",
+    "ru": "интернет молчит: линия / провайдер",
+    "zh": "互联网无响应：线路 / 运营商",
+    "zh-TW": "網際網路無回應：線路 / 電信業者",
+    "pt": "internet sem resposta: linha / provedor",
+    "ja": "インターネット応答なし：回線 / プロバイダー",
+    "ko": "인터넷 응답 없음: 회선 / 통신사"
   },
   "Network.Stalls.Cause.server": {
     "en": "local network fine: server / route",
     "de": "lokales Netz ok: Server / Route",
-    "fr": "réseau local correct : serveur / route"
+    "fr": "réseau local correct : serveur / route",
+    "es": "red local bien: servidor / ruta",
+    "ru": "локальная сеть в порядке: сервер / маршрут",
+    "zh": "本地网络正常：服务器 / 路由",
+    "zh-TW": "區域網路正常：伺服器 / 路由",
+    "pt": "rede local ok: servidor / rota",
+    "ja": "ローカル回線は正常：サーバー / 経路",
+    "ko": "로컬 네트워크 정상: 서버 / 경로"
   },
   "Network.Probe.Value": {
     "en": "{0} ms · {1}/{2} lost",
     "de": "{0} ms · {1}/{2} verloren",
-    "fr": "{0} ms · {1}/{2} perdus"
+    "fr": "{0} ms · {1}/{2} perdus",
+    "es": "{0} ms · {1}/{2} perdidos",
+    "ru": "{0} мс · потеряно {1}/{2}",
+    "zh": "{0} ms · 丢失 {1}/{2}",
+    "zh-TW": "{0} ms · 遺失 {1}/{2}",
+    "pt": "{0} ms · {1}/{2} perdidos",
+    "ja": "{0} ms · {1}/{2} 損失",
+    "ko": "{0} ms · {1}/{2} 손실"
   },
   "Network.Connection.Unacked": {
     "en": "unacknowledged for {0} s",
     "de": "unbestätigt seit {0} s",
-    "fr": "sans accusé de réception depuis {0} s"
+    "fr": "sans accusé de réception depuis {0} s",
+    "es": "sin confirmar desde hace {0} s",
+    "ru": "без подтверждения {0} с",
+    "zh": "{0} 秒未确认",
+    "zh-TW": "{0} 秒未確認",
+    "pt": "sem confirmação há {0} s",
+    "ja": "{0} 秒間 未確認",
+    "ko": "{0}초 동안 미확인"
   },
   "Network.Waiting": {
     "en": "Waiting for game traffic …",
     "de": "Warte auf Spielverkehr …",
-    "fr": "En attente du trafic du jeu …"
+    "fr": "En attente du trafic du jeu …",
+    "es": "Esperando tráfico del juego …",
+    "ru": "Ожидание трафика игры …",
+    "zh": "等待游戏流量 …",
+    "zh-TW": "等待遊戲流量 …",
+    "pt": "Aguardando tráfego do jogo …",
+    "ja": "ゲームの通信を待っています …",
+    "ko": "게임 트래픽 대기 중 …"
   },
   "Network.Ping.Detail": {
     "en": "avg {0} · min {1} · max {2}",
     "de": "Ø {0} · min {1} · max {2}",
-    "fr": "moy. {0} · min. {1} · max. {2}"
+    "fr": "moy. {0} · min. {1} · max. {2}",
+    "es": "media {0} · mín. {1} · máx. {2}",
+    "ru": "средн. {0} · мин. {1} · макс. {2}",
+    "zh": "平均 {0} · 最低 {1} · 最高 {2}",
+    "zh-TW": "平均 {0} · 最低 {1} · 最高 {2}",
+    "pt": "média {0} · mín. {1} · máx. {2}",
+    "ja": "平均 {0} · 最小 {1} · 最大 {2}",
+    "ko": "평균 {0} · 최소 {1} · 최대 {2}"
   },
   "Network.Traffic.Peak": {
     "en": "peak ↓ {0}",
     "de": "Spitze ↓ {0}",
-    "fr": "pic ↓ {0}"
+    "fr": "pic ↓ {0}",
+    "es": "pico ↓ {0}",
+    "ru": "пик ↓ {0}",
+    "zh": "峰值 ↓ {0}",
+    "zh-TW": "峰值 ↓ {0}",
+    "pt": "pico ↓ {0}",
+    "ja": "最大 ↓ {0}",
+    "ko": "최고 ↓ {0}"
   },
   "Network.Loss.Value": {
     "en": "{0} retransmitted · {1} gaps",
     "de": "{0} wiederholt · {1} Lücken",
-    "fr": "{0} retransmis · {1} trous"
+    "fr": "{0} retransmis · {1} trous",
+    "es": "{0} reenviados · {1} huecos",
+    "ru": "повторно {0} · пропущено {1}",
+    "zh": "重传 {0} · 缺口 {1}",
+    "zh-TW": "重傳 {0} · 缺口 {1}",
+    "pt": "{0} reenviados · {1} lacunas",
+    "ja": "再送 {0} · 欠落 {1}",
+    "ko": "재전송 {0} · 누락 {1}"
   },
   "Network.Connection.Online": {
     "en": "online {0}",
     "de": "online {0}",
-    "fr": "en ligne depuis {0}"
+    "fr": "en ligne depuis {0}",
+    "es": "en línea {0}",
+    "ru": "в сети {0}",
+    "zh": "已连接 {0}",
+    "zh-TW": "已連線 {0}",
+    "pt": "online {0}",
+    "ja": "接続中 {0}",
+    "ko": "접속 {0}"
   },
   "Network.Connection.Stalled": {
     "en": "no data for {0} s",
     "de": "keine Daten seit {0} s",
-    "fr": "aucune donnée depuis {0} s"
+    "fr": "aucune donnée depuis {0} s",
+    "es": "sin datos desde hace {0} s",
+    "ru": "нет данных {0} с",
+    "zh": "{0} 秒没有数据",
+    "zh-TW": "{0} 秒沒有資料",
+    "pt": "sem dados há {0} s",
+    "ja": "{0} 秒間 データなし",
+    "ko": "{0}초 동안 데이터 없음"
   },
   "Network.Connection.Reconnects": {
     "en": "{0} reconnect(s)",
     "de": "{0} Neuverbindung(en)",
-    "fr": "{0} reconnexion(s)"
+    "fr": "{0} reconnexion(s)",
+    "es": "{0} reconexión(es)",
+    "ru": "переподключений: {0}",
+    "zh": "重新连接 {0} 次",
+    "zh-TW": "重新連線 {0} 次",
+    "pt": "{0} reconexão(ões)",
+    "ja": "再接続 {0} 回",
+    "ko": "재연결 {0}회"
   },
   "Network.Load.Value": {
     "en": "queue {0} · dropped {1}",
     "de": "Warteschlange {0} · verworfen {1}",
-    "fr": "file {0} · perdus {1}"
+    "fr": "file {0} · perdus {1}",
+    "es": "cola {0} · descartados {1}",
+    "ru": "очередь {0} · отброшено {1}",
+    "zh": "队列 {0} · 丢弃 {1}",
+    "zh-TW": "佇列 {0} · 捨棄 {1}",
+    "pt": "fila {0} · descartados {1}",
+    "ja": "待ち {0} · 破棄 {1}",
+    "ko": "대기열 {0} · 버림 {1}"
   },
   "Network.Connection.Switches": {
     "en": "{0} server change(s)",
     "de": "{0} Serverwechsel",
-    "fr": "{0} changement(s) de serveur"
+    "fr": "{0} changement(s) de serveur",
+    "es": "{0} cambio(s) de servidor",
+    "ru": "смен сервера: {0}",
+    "zh": "切换服务器 {0} 次",
+    "zh-TW": "切換伺服器 {0} 次",
+    "pt": "{0} troca(s) de servidor",
+    "ja": "サーバー切替 {0} 回",
+    "ko": "서버 변경 {0}회"
   },
   "Sessions.All": {
     "en": "All sessions",
@@ -5095,6 +5542,30 @@
     "pt": "Salvar em arquivo ...",
     "ja": "ファイルに保存 ...",
     "ko": "파일로 저장 ..."
+  },
+  "Sessions.FileType": {
+    "en": "Aion DPS session",
+    "de": "Aion-DPS-Sitzung",
+    "fr": "Session Aion DPS",
+    "es": "Sesión de Aion DPS",
+    "ru": "Сессия Aion DPS",
+    "zh": "Aion DPS 会话",
+    "zh-TW": "Aion DPS 戰鬥記錄",
+    "pt": "Sessão do Aion DPS",
+    "ja": "Aion DPS セッション",
+    "ko": "Aion DPS 세션"
+  },
+  "Sessions.FromFile": {
+    "en": "from a file",
+    "de": "aus einer Datei",
+    "fr": "depuis un fichier",
+    "es": "desde un archivo",
+    "ru": "из файла",
+    "zh": "来自文件",
+    "zh-TW": "來自檔案",
+    "pt": "de um arquivo",
+    "ja": "ファイルから",
+    "ko": "파일에서"
   },
   "Sessions.SaveAll": {
     "en": "Save all ...",
@@ -6567,10 +7038,22 @@
     "es": "Tu archivo de ajustes estaba dañado: se restauraron los ajustes del último inicio (el archivo dañado se guarda al lado).",
     "ru": "Файл настроек был повреждён: восстановлены настройки с прошлого запуска (повреждённый файл сохранён рядом).",
     "zh": "设置文件已损坏：已恢复上次启动时的设置（损坏的文件保存在旁边）。",
+    "zh-TW": "設定檔已損毀：已還原上次啟動時的設定（損毀的檔案保存在旁邊）。",
     "pt": "O arquivo de configurações estava danificado: as configurações da última inicialização foram restauradas (o arquivo danificado fica ao lado).",
     "ja": "設定ファイルが破損していたため、前回起動時の設定を復元しました（破損したファイルは隣に残してあります）。",
-    "ko": "설정 파일이 손상되어 지난 실행 때의 설정을 복원했습니다(손상된 파일은 옆에 보관됩니다).",
-    "zh-TW": "設定檔已損毀：已還原上次啟動時的設定（損毀的檔案保存在旁邊）。"
+    "ko": "설정 파일이 손상되어 지난 실행 때의 설정을 복원했습니다(손상된 파일은 옆에 보관됩니다)."
+  },
+  "Main.StartFailed": {
+    "en": "Aion DPS could not start",
+    "de": "Aion DPS konnte nicht starten",
+    "fr": "Aion DPS n'a pas pu démarrer",
+    "es": "Aion DPS no pudo iniciarse",
+    "ru": "Не удалось запустить Aion DPS",
+    "zh": "Aion DPS 无法启动",
+    "zh-TW": "Aion DPS 無法啟動",
+    "pt": "Não foi possível iniciar o Aion DPS",
+    "ja": "Aion DPS を起動できませんでした",
+    "ko": "Aion DPS를 시작하지 못했습니다"
   },
   "History.ColumnUploaded": {
     "en": "Uploaded",
@@ -7556,6 +8039,18 @@
     "ja": "残り時間",
     "ko": "남은 시간"
   },
+  "Checklist.StepTip": {
+    "en": "+1: left click / -1: right click",
+    "de": "+1: Linksklick / -1: Rechtsklick",
+    "fr": "+1 : clic gauche / -1 : clic droit",
+    "es": "+1: clic izquierdo / -1: clic derecho",
+    "ru": "+1: левый клик / -1: правый клик",
+    "zh": "+1：左键点击 / -1：右键点击",
+    "zh-TW": "+1：左鍵點擊 / -1：右鍵點擊",
+    "pt": "+1: clique esquerdo / -1: clique direito",
+    "ja": "+1：左クリック / -1：右クリック",
+    "ko": "+1: 왼쪽 클릭 / -1: 오른쪽 클릭"
+  },
   "Checklist.NextReset": {
     "en": "next refill: {0}",
     "de": "nächster Refill: {0}",
@@ -7679,127 +8174,254 @@
   "Dummy.Duration": {
     "en": "Test duration",
     "de": "Testdauer",
-    "fr": "Durée du test"
+    "fr": "Durée du test",
+    "es": "Duración de la prueba",
+    "ru": "Длительность теста",
+    "zh": "测试时长",
+    "zh-TW": "測試時長",
+    "pt": "Duração do teste",
+    "ja": "テスト時間",
+    "ko": "테스트 시간"
   },
   "Dummy.DurationHint": {
     "en": "Minutes:seconds, for example 2:00",
     "de": "Minuten:Sekunden, zum Beispiel 2:00",
-    "fr": "Minutes:secondes, par exemple 2:00"
+    "fr": "Minutes:secondes, par exemple 2:00",
+    "es": "Minutos:segundos, por ejemplo 2:00",
+    "ru": "Минуты:секунды, например 2:00",
+    "zh": "分:秒，例如 2:00",
+    "zh-TW": "分:秒，例如 2:00",
+    "pt": "Minutos:segundos, por exemplo 2:00",
+    "ja": "分:秒（例：2:00）",
+    "ko": "분:초, 예: 2:00"
   },
   "Dummy.NoteNext": {
     "en": "Note for the next run",
     "de": "Notiz für den nächsten Lauf",
-    "fr": "Note pour la prochaine série"
+    "fr": "Note pour la prochaine série",
+    "es": "Nota para la próxima prueba",
+    "ru": "Заметка к следующему заходу",
+    "zh": "下一次测试的备注",
+    "zh-TW": "下一次測試的備註",
+    "pt": "Nota para o próximo teste",
+    "ja": "次の計測のメモ",
+    "ko": "다음 측정의 메모"
   },
   "Dummy.NoteHint": {
     "en": "Shown with the run in the list and in the comparison",
     "de": "Wird beim Lauf in der Liste und im Vergleich angezeigt",
-    "fr": "Affichée avec la série dans la liste et dans la comparaison"
+    "fr": "Affichée avec la série dans la liste et dans la comparaison",
+    "es": "Se muestra con la prueba en la lista y en la comparación",
+    "ru": "Показывается рядом с заходом в списке и в сравнении",
+    "zh": "在列表和比较中与该次测试一起显示",
+    "zh-TW": "在清單和比較中與該次測試一起顯示",
+    "pt": "Aparece com o teste na lista e na comparação",
+    "ja": "一覧と比較で計測と一緒に表示されます",
+    "ko": "목록과 비교에서 측정과 함께 표시됩니다"
   },
   "Dummy.ClockHint": {
     "en": "The time only starts with your first hit, skill or buff.",
     "de": "Die Zeit läuft erst ab dem ersten Treffer, Skill oder Buff.",
-    "fr": "Le chrono ne démarre qu'à votre premier coup, compétence ou buff."
+    "fr": "Le chrono ne démarre qu'à votre premier coup, compétence ou buff.",
+    "es": "El tiempo empieza con tu primer golpe, habilidad o buff.",
+    "ru": "Отсчёт начинается с первого удара, умения или баффа.",
+    "zh": "从你的第一次攻击、技能或增益开始计时。",
+    "zh-TW": "從你的第一次攻擊、技能或增益開始計時。",
+    "pt": "O tempo só começa com o seu primeiro golpe, habilidade ou buff.",
+    "ja": "最初の攻撃・スキル・バフから時間を計ります。",
+    "ko": "첫 공격, 스킬 또는 버프부터 시간이 흐릅니다."
   },
   "Dummy.NoRun": {
     "en": "No run yet",
     "de": "Noch kein Lauf",
-    "fr": "Aucune série pour l'instant"
+    "fr": "Aucune série pour l'instant",
+    "es": "Aún no hay pruebas",
+    "ru": "Заходов пока нет",
+    "zh": "还没有测试",
+    "zh-TW": "還沒有測試",
+    "pt": "Nenhum teste ainda",
+    "ja": "まだ計測がありません",
+    "ko": "아직 측정이 없습니다"
   },
   "Dummy.CurrentRun": {
     "en": "Run {0}",
     "de": "Lauf {0}",
-    "fr": "Série {0}"
+    "fr": "Série {0}",
+    "es": "Prueba {0}",
+    "ru": "Заход {0}",
+    "zh": "第 {0} 次",
+    "zh-TW": "第 {0} 次",
+    "pt": "Teste {0}",
+    "ja": "{0}回目",
+    "ko": "{0}회차"
   },
   "Dummy.RunNumber": {
     "en": "Run {0}",
     "de": "Lauf {0}",
-    "fr": "Série {0}"
+    "fr": "Série {0}",
+    "es": "Prueba {0}",
+    "ru": "Заход {0}",
+    "zh": "第 {0} 次",
+    "zh-TW": "第 {0} 次",
+    "pt": "Teste {0}",
+    "ja": "{0}回目",
+    "ko": "{0}회차"
   },
   "Dummy.StateRunning": {
     "en": "Running since {0}",
     "de": "Läuft seit {0}",
-    "fr": "En cours depuis {0}"
+    "fr": "En cours depuis {0}",
+    "es": "En marcha desde las {0}",
+    "ru": "Идёт с {0}",
+    "zh": "{0} 开始，进行中",
+    "zh-TW": "{0} 開始，進行中",
+    "pt": "Em andamento desde {0}",
+    "ja": "{0} から計測中",
+    "ko": "{0}부터 측정 중"
   },
   "Dummy.RunningHint": {
     "en": "Counted from your first hit",
     "de": "Gezählt ab dem ersten Treffer",
-    "fr": "Comptée à partir de votre premier coup"
+    "fr": "Comptée à partir de votre premier coup",
+    "es": "Contado desde tu primer golpe",
+    "ru": "Считается с первого удара",
+    "zh": "从第一次命中开始计算",
+    "zh-TW": "從第一次命中開始計算",
+    "pt": "Contado a partir do seu primeiro golpe",
+    "ja": "最初のヒットから計算",
+    "ko": "첫 타격부터 계산"
   },
   "Dummy.FinishedHint": {
     "en": "Recording stopped - result under Analyse",
     "de": "Aufnahme beendet - Ergebnis unter Analysieren",
-    "fr": "Enregistrement arrêté - résultat sous Analyser"
+    "fr": "Enregistrement arrêté - résultat sous Analyser",
+    "es": "Registro terminado: resultado en «Analizar»",
+    "ru": "Запись остановлена – результат на вкладке «Анализ»",
+    "zh": "记录已停止 - 结果见“分析”",
+    "zh-TW": "記錄已停止 - 結果見「分析」",
+    "pt": "Registro encerrado - resultado em \"Analisar\"",
+    "ja": "記録を終了しました。結果は「分析」にあります",
+    "ko": "기록 종료 - 결과는 '분석'에 있습니다"
   },
   "Dummy.Idle": {
     "en": "Press Start, then hit the dummy.",
     "de": "Start drücken und den Dummy schlagen.",
-    "fr": "Appuyez sur Démarrer, puis frappez le mannequin."
+    "fr": "Appuyez sur Démarrer, puis frappez le mannequin.",
+    "es": "Pulsa «Iniciar» y golpea el muñeco.",
+    "ru": "Нажмите «Старт» и бейте манекен.",
+    "zh": "点击“开始”，然后攻击木桩。",
+    "zh-TW": "點擊「開始」，然後攻擊木樁。",
+    "pt": "Clique em \"Iniciar\" e bata no boneco.",
+    "ja": "「開始」を押してから、ダミーを攻撃してください。",
+    "ko": "'시작'을 누른 다음 더미를 공격하세요."
   },
   "Dummy.OverlaySample": {
     "en": "Overlay position: unlocked, drag to move",
     "de": "Overlay-Position: entsperrt, zum Verschieben ziehen",
-    "fr": "Position de l'overlay : déverrouillé, glisser pour déplacer"
+    "fr": "Position de l'overlay : déverrouillé, glisser pour déplacer",
+    "es": "Posición del overlay: desbloqueado, arrástralo para moverlo",
+    "ru": "Положение оверлея: разблокирован, перетащите его",
+    "zh": "悬浮窗位置：已解锁，拖动即可移动",
+    "zh-TW": "浮動層位置：已解鎖，拖曳即可移動",
+    "pt": "Posição do overlay: desbloqueado, arraste para mover",
+    "ja": "オーバーレイの位置：ロック解除中、ドラッグで移動",
+    "ko": "오버레이 위치: 잠금 해제됨, 끌어서 이동"
   },
   "Dummy.Dps": {
     "en": "DPS",
     "de": "DPS",
-    "fr": "DPS"
+    "fr": "DPS",
+    "es": "DPS",
+    "ru": "DPS",
+    "zh": "DPS",
+    "zh-TW": "DPS",
+    "pt": "DPS",
+    "ja": "DPS",
+    "ko": "DPS"
   },
   "Dummy.Damage": {
     "en": "Damage",
     "de": "Schaden",
-    "fr": "Dégâts"
+    "fr": "Dégâts",
+    "es": "Daño",
+    "ru": "Урон",
+    "zh": "伤害",
+    "zh-TW": "傷害",
+    "pt": "Dano",
+    "ja": "ダメージ",
+    "ko": "대미지"
   },
   "Dummy.DpsNow": {
     "en": "DPS now",
     "de": "DPS jetzt",
-    "fr": "DPS actuel"
+    "fr": "DPS actuel",
+    "es": "DPS actual",
+    "ru": "DPS сейчас",
+    "zh": "当前 DPS",
+    "zh-TW": "目前 DPS",
+    "pt": "DPS agora",
+    "ja": "現在の DPS",
+    "ko": "현재 DPS"
   },
   "Dummy.DamageTotal": {
     "en": "Total damage",
     "de": "Schaden gesamt",
-    "fr": "Dégâts totaux"
+    "fr": "Dégâts totaux",
+    "es": "Daño total",
+    "ru": "Весь урон",
+    "zh": "总伤害",
+    "zh-TW": "總傷害",
+    "pt": "Dano total",
+    "ja": "合計ダメージ",
+    "ko": "총 대미지"
   },
   "Dummy.Hits": {
     "en": "Hits",
     "de": "Treffer",
-    "fr": "Coups"
+    "fr": "Coups",
+    "es": "Golpes",
+    "ru": "Попадания",
+    "zh": "命中",
+    "zh-TW": "命中",
+    "pt": "Acertos",
+    "ja": "ヒット",
+    "ko": "적중"
   },
   "Dummy.Overlay": {
     "en": "Overlay",
     "de": "Overlay",
-    "fr": "Overlay"
-  },
-  "Dummy.OverlayOn": {
-    "en": "Overlay on / off",
-    "de": "Overlay an / aus",
-    "fr": "Overlay activé / désactivé"
-  },
-  "Dummy.OverlayLock": {
-    "en": "Lock overlay",
-    "de": "Overlay sperren",
-    "fr": "Verrouiller l'overlay"
-  },
-  "Dummy.OverlayAll": {
-    "en": "All overlays on / off",
-    "de": "Alle Overlays an / aus",
-    "fr": "Tous les overlays activés / désactivés"
-  },
-  "Dummy.OverlayHint": {
-    "en": "Unlocked, the overlay can be moved and scaled in the game.",
-    "de": "Entsperrt lässt sich das Overlay im Spiel verschieben und skalieren.",
-    "fr": "Déverrouillé, l'overlay peut être déplacé et redimensionné dans le jeu."
+    "fr": "Overlay",
+    "es": "Overlay",
+    "ru": "Оверлей",
+    "zh": "悬浮窗",
+    "zh-TW": "浮動層",
+    "pt": "Overlay",
+    "ja": "オーバーレイ",
+    "ko": "오버레이"
   },
   "Dummy.Runs": {
     "en": "Recorded runs",
     "de": "Aufgezeichnete Läufe",
-    "fr": "Séries enregistrées"
+    "fr": "Séries enregistrées",
+    "es": "Pruebas registradas",
+    "ru": "Записанные заходы",
+    "zh": "已记录的测试",
+    "zh-TW": "已記錄的測試",
+    "pt": "Testes registrados",
+    "ja": "記録した計測",
+    "ko": "기록된 측정"
   },
   "Dummy.RunsNone": {
     "en": "No runs yet. Every Start makes a new run.",
     "de": "Noch keine Läufe. Jeder Start legt einen neuen Lauf an.",
-    "fr": "Aucune série pour l'instant. Chaque Démarrer crée une nouvelle série."
+    "fr": "Aucune série pour l'instant. Chaque Démarrer crée une nouvelle série.",
+    "es": "Aún no hay pruebas. Cada «Iniciar» crea una nueva.",
+    "ru": "Заходов пока нет. Каждый «Старт» начинает новый заход.",
+    "zh": "还没有测试。每次点击“开始”都会新建一次测试。",
+    "zh-TW": "還沒有測試。每次點擊「開始」都會新建一次測試。",
+    "pt": "Nenhum teste ainda. Cada \"Iniciar\" cria um novo teste.",
+    "ja": "まだ計測がありません。「開始」を押すたびに新しい計測が始まります。",
+    "ko": "아직 측정이 없습니다. '시작'을 누를 때마다 새 측정이 시작됩니다."
   },
   "Dummy.ChainLine": {
     "en": "Run {0}: chain skills taken {1} of {2}",
@@ -7816,212 +8438,482 @@
   "Dummy.ColRun": {
     "en": "Run",
     "de": "Lauf",
-    "fr": "Série"
+    "fr": "Série",
+    "es": "Prueba",
+    "ru": "Заход",
+    "zh": "测试",
+    "zh-TW": "測試",
+    "pt": "Teste",
+    "ja": "計測",
+    "ko": "측정"
   },
   "Dummy.ColStart": {
     "en": "Start",
     "de": "Start",
-    "fr": "Début"
+    "fr": "Début",
+    "es": "Inicio",
+    "ru": "Начало",
+    "zh": "开始",
+    "zh-TW": "開始",
+    "pt": "Início",
+    "ja": "開始",
+    "ko": "시작"
   },
   "Dummy.ColLength": {
     "en": "Length",
     "de": "Dauer",
-    "fr": "Durée"
-  },
-  "Dummy.ColAvgDps": {
-    "en": "Avg DPS",
-    "de": "Ø DPS",
-    "fr": "DPS moy."
+    "fr": "Durée",
+    "es": "Duración",
+    "ru": "Длительность",
+    "zh": "时长",
+    "zh-TW": "時長",
+    "pt": "Duração",
+    "ja": "時間",
+    "ko": "시간"
   },
   "Dummy.ColMinDps": {
     "en": "Min DPS",
     "de": "Min DPS",
-    "fr": "DPS min."
+    "fr": "DPS min.",
+    "es": "DPS mín.",
+    "ru": "Мин. DPS",
+    "zh": "最低 DPS",
+    "zh-TW": "最低 DPS",
+    "pt": "DPS mín.",
+    "ja": "最小 DPS",
+    "ko": "최소 DPS"
   },
   "Dummy.ColMaxDps": {
     "en": "Max DPS",
     "de": "Max DPS",
-    "fr": "DPS max."
+    "fr": "DPS max.",
+    "es": "DPS máx.",
+    "ru": "Макс. DPS",
+    "zh": "最高 DPS",
+    "zh-TW": "最高 DPS",
+    "pt": "DPS máx.",
+    "ja": "最大 DPS",
+    "ko": "최대 DPS"
   },
   "Dummy.ColDamage": {
     "en": "Damage",
     "de": "Schaden",
-    "fr": "Dégâts"
+    "fr": "Dégâts",
+    "es": "Daño",
+    "ru": "Урон",
+    "zh": "伤害",
+    "zh-TW": "傷害",
+    "pt": "Dano",
+    "ja": "ダメージ",
+    "ko": "대미지"
   },
   "Dummy.ColNote": {
     "en": "Note",
     "de": "Notiz",
-    "fr": "Note"
+    "fr": "Note",
+    "es": "Nota",
+    "ru": "Заметка",
+    "zh": "备注",
+    "zh-TW": "備註",
+    "pt": "Nota",
+    "ja": "メモ",
+    "ko": "메모"
   },
   "Dummy.ColMinHit": {
     "en": "Min hit",
     "de": "Min Treffer",
-    "fr": "Coup min."
+    "fr": "Coup min.",
+    "es": "Golpe mín.",
+    "ru": "Мин. удар",
+    "zh": "最小一击",
+    "zh-TW": "最小一擊",
+    "pt": "Golpe mín.",
+    "ja": "最小ヒット",
+    "ko": "최소 타격"
   },
   "Dummy.ColMaxHit": {
     "en": "Max hit",
     "de": "Max Treffer",
-    "fr": "Coup max."
+    "fr": "Coup max.",
+    "es": "Golpe máx.",
+    "ru": "Макс. удар",
+    "zh": "最大一击",
+    "zh-TW": "最大一擊",
+    "pt": "Golpe máx.",
+    "ja": "最大ヒット",
+    "ko": "최대 타격"
   },
   "Dummy.ColAvgHit": {
     "en": "Avg hit",
     "de": "Ø Treffer",
-    "fr": "Coup moy."
+    "fr": "Coup moy.",
+    "es": "Golpe medio",
+    "ru": "Средн. удар",
+    "zh": "平均一击",
+    "zh-TW": "平均一擊",
+    "pt": "Golpe médio",
+    "ja": "平均ヒット",
+    "ko": "평균 타격"
   },
   "Dummy.ColCrit": {
     "en": "Crit",
     "de": "Krit",
-    "fr": "Crit"
+    "fr": "Crit",
+    "es": "Crít.",
+    "ru": "Крит",
+    "zh": "暴击",
+    "zh-TW": "暴擊",
+    "pt": "Crít.",
+    "ja": "クリ",
+    "ko": "치명"
   },
   "Dummy.ColSkills": {
     "en": "Skills",
     "de": "Skills",
-    "fr": "Compétences"
+    "fr": "Compétences",
+    "es": "Habilidades",
+    "ru": "Умения",
+    "zh": "技能",
+    "zh-TW": "技能",
+    "pt": "Habilidades",
+    "ja": "スキル",
+    "ko": "스킬"
   },
   "Dummy.ColDelta": {
     "en": "Δ iDPS",
     "de": "Δ iDPS",
-    "fr": "Δ iDPS"
+    "fr": "Δ iDPS",
+    "es": "Δ iDPS",
+    "ru": "Δ iDPS",
+    "zh": "Δ iDPS",
+    "zh-TW": "Δ iDPS",
+    "pt": "Δ iDPS",
+    "ja": "Δ iDPS",
+    "ko": "Δ iDPS"
   },
   "Dummy.RunLive": {
     "en": "running …",
     "de": "läuft …",
-    "fr": "en cours …"
+    "fr": "en cours …",
+    "es": "en marcha …",
+    "ru": "идёт …",
+    "zh": "进行中 …",
+    "zh-TW": "進行中 …",
+    "pt": "em andamento …",
+    "ja": "計測中 …",
+    "ko": "측정 중 …"
   },
   "Dummy.NoteEdit": {
     "en": "Click to edit the note",
     "de": "Zum Bearbeiten der Notiz klicken",
-    "fr": "Cliquer pour modifier la note"
+    "fr": "Cliquer pour modifier la note",
+    "es": "Haz clic para editar la nota",
+    "ru": "Нажмите, чтобы изменить заметку",
+    "zh": "点击编辑备注",
+    "zh-TW": "點擊編輯備註",
+    "pt": "Clique para editar a nota",
+    "ja": "クリックしてメモを編集",
+    "ko": "클릭하여 메모 편집"
   },
   "Dummy.Remove": {
     "en": "Remove run",
     "de": "Lauf entfernen",
-    "fr": "Supprimer la série"
+    "fr": "Supprimer la série",
+    "es": "Quitar prueba",
+    "ru": "Удалить заход",
+    "zh": "删除测试",
+    "zh-TW": "刪除測試",
+    "pt": "Remover teste",
+    "ja": "計測を削除",
+    "ko": "측정 삭제"
   },
   "Dummy.RemoveAsk": {
     "en": "Remove {0}?",
     "de": "{0} entfernen?",
-    "fr": "Supprimer {0} ?"
+    "fr": "Supprimer {0} ?",
+    "es": "¿Quitar «{0}»?",
+    "ru": "Удалить «{0}»?",
+    "zh": "删除“{0}”？",
+    "zh-TW": "刪除「{0}」？",
+    "pt": "Remover \"{0}\"?",
+    "ja": "「{0}」を削除しますか？",
+    "ko": "'{0}' 측정을 삭제할까요?"
   },
   "Dummy.Compare": {
     "en": "Compare",
     "de": "Vergleichen",
-    "fr": "Comparer"
-  },
-  "Dummy.SelectAll": {
-    "en": "Select all",
-    "de": "Alle wählen",
-    "fr": "Tout sélectionner"
+    "fr": "Comparer",
+    "es": "Comparar",
+    "ru": "Сравнить",
+    "zh": "比较",
+    "zh-TW": "比較",
+    "pt": "Comparar",
+    "ja": "比較",
+    "ko": "비교"
   },
   "Dummy.PickNone": {
     "en": "No finished runs yet.",
     "de": "Noch keine fertigen Läufe.",
-    "fr": "Aucune série terminée pour l'instant."
+    "fr": "Aucune série terminée pour l'instant.",
+    "es": "Aún no hay pruebas terminadas.",
+    "ru": "Завершённых заходов пока нет.",
+    "zh": "还没有已完成的测试。",
+    "zh-TW": "還沒有已完成的測試。",
+    "pt": "Nenhum teste concluído ainda.",
+    "ja": "完了した計測がまだありません。",
+    "ko": "아직 완료된 측정이 없습니다."
   },
   "Dummy.PickTitle": {
     "en": "Choose the runs to compare",
     "de": "Läufe zum Vergleichen wählen",
-    "fr": "Choisir les séries à comparer"
+    "fr": "Choisir les séries à comparer",
+    "es": "Elige las pruebas para comparar",
+    "ru": "Выберите заходы для сравнения",
+    "zh": "选择要比较的测试",
+    "zh-TW": "選擇要比較的測試",
+    "pt": "Escolha os testes para comparar",
+    "ja": "比較する計測を選択",
+    "ko": "비교할 측정 선택"
   },
   "Dummy.PickCount": {
     "en": "Chosen: {0} of max. {1}",
     "de": "Gewählt: {0} von max. {1}",
-    "fr": "Choisies : {0} sur {1} max."
+    "fr": "Choisies : {0} sur {1} max.",
+    "es": "Elegidas: {0} de máx. {1}",
+    "ru": "Выбрано: {0} из макс. {1}",
+    "zh": "已选：{0}，最多 {1}",
+    "zh-TW": "已選：{0}，最多 {1}",
+    "pt": "Escolhidos: {0} de no máx. {1}",
+    "ja": "選択：{0}（最大 {1}）",
+    "ko": "선택: {0}(최대 {1})"
   },
   "Dummy.PickClear": {
     "en": "Clear choice",
     "de": "Auswahl leeren",
-    "fr": "Effacer le choix"
+    "fr": "Effacer le choix",
+    "es": "Borrar selección",
+    "ru": "Сбросить выбор",
+    "zh": "清除选择",
+    "zh-TW": "清除選擇",
+    "pt": "Limpar seleção",
+    "ja": "選択を解除",
+    "ko": "선택 해제"
   },
   "Dummy.ColPick": {
     "en": "Pick",
     "de": "Wahl",
-    "fr": "Choix"
+    "fr": "Choix",
+    "es": "Elegir",
+    "ru": "Выбор",
+    "zh": "选择",
+    "zh-TW": "選擇",
+    "pt": "Escolher",
+    "ja": "選択",
+    "ko": "선택"
   },
   "Dummy.ColRef": {
     "en": "Reference",
     "de": "Referenz",
-    "fr": "Référence"
+    "fr": "Référence",
+    "es": "Referencia",
+    "ru": "Эталон",
+    "zh": "基准",
+    "zh-TW": "基準",
+    "pt": "Referência",
+    "ja": "基準",
+    "ko": "기준"
   },
   "Dummy.ColTarget": {
     "en": "Target",
     "de": "Ziel",
-    "fr": "Cible"
+    "fr": "Cible",
+    "es": "Objetivo",
+    "ru": "Цель",
+    "zh": "目标",
+    "zh-TW": "目標",
+    "pt": "Alvo",
+    "ja": "ターゲット",
+    "ko": "대상"
   },
   "Dummy.ColTotalDamage": {
     "en": "Total damage",
     "de": "Gesamtschaden",
-    "fr": "Dégâts totaux"
+    "fr": "Dégâts totaux",
+    "es": "Daño total",
+    "ru": "Весь урон",
+    "zh": "总伤害",
+    "zh-TW": "總傷害",
+    "pt": "Dano total",
+    "ja": "合計ダメージ",
+    "ko": "총 대미지"
   },
   "Dummy.ColActiveDps": {
     "en": "DPS",
     "de": "DPS",
-    "fr": "DPS"
+    "fr": "DPS",
+    "es": "DPS",
+    "ru": "DPS",
+    "zh": "DPS",
+    "zh-TW": "DPS",
+    "pt": "DPS",
+    "ja": "DPS",
+    "ko": "DPS"
   },
   "Dummy.ColIdps": {
     "en": "iDPS",
     "de": "iDPS",
-    "fr": "iDPS"
+    "fr": "iDPS",
+    "es": "iDPS",
+    "ru": "iDPS",
+    "zh": "iDPS",
+    "zh-TW": "iDPS",
+    "pt": "iDPS",
+    "ja": "iDPS",
+    "ko": "iDPS"
   },
   "Dummy.RefTip": {
     "en": "The run the others are compared with",
     "de": "Der Lauf, mit dem die anderen verglichen werden",
-    "fr": "La série à laquelle les autres sont comparées"
+    "fr": "La série à laquelle les autres sont comparées",
+    "es": "La prueba con la que se comparan las demás",
+    "ru": "Заход, с которым сравниваются остальные",
+    "zh": "其他测试都与这一次比较",
+    "zh-TW": "其他測試都與這一次比較",
+    "pt": "O teste com o qual os outros são comparados",
+    "ja": "ほかの計測と比べる基準の計測",
+    "ko": "다른 측정과 비교할 기준 측정"
   },
   "Dummy.TargetUnknown": {
     "en": "unknown",
     "de": "unbekannt",
-    "fr": "inconnue"
+    "fr": "inconnue",
+    "es": "desconocido",
+    "ru": "неизвестно",
+    "zh": "未知",
+    "zh-TW": "未知",
+    "pt": "desconhecido",
+    "ja": "不明",
+    "ko": "알 수 없음"
   },
   "Dummy.BlockNoDummy": {
     "en": "no dummy",
     "de": "kein Dummy",
-    "fr": "pas un mannequin"
+    "fr": "pas un mannequin",
+    "es": "no es un muñeco",
+    "ru": "не манекен",
+    "zh": "不是木桩",
+    "zh-TW": "不是木樁",
+    "pt": "não é um boneco",
+    "ja": "ダミーではない",
+    "ko": "더미가 아님"
   },
   "Dummy.BlockStopped": {
     "en": "stopped early",
     "de": "vorzeitig beendet",
-    "fr": "arrêtée avant la fin"
+    "fr": "arrêtée avant la fin",
+    "es": "terminada antes de tiempo",
+    "ru": "остановлен раньше",
+    "zh": "提前结束",
+    "zh-TW": "提前結束",
+    "pt": "encerrado antes do fim",
+    "ja": "途中で終了",
+    "ko": "중간에 종료"
   },
   "Dummy.BlockLength": {
     "en": "other length",
     "de": "andere Länge",
-    "fr": "autre durée"
+    "fr": "autre durée",
+    "es": "otra duración",
+    "ru": "другая длительность",
+    "zh": "时长不同",
+    "zh-TW": "時長不同",
+    "pt": "outra duração",
+    "ja": "時間が違う",
+    "ko": "시간이 다름"
   },
   "Dummy.PickLegend": {
     "en": "Total damage = all damage numbers of the run · DPS = damage divided by the time in which damage fell (every pause is left out, slices of 1 s), it favours bursts · iDPS = damage divided by the whole time from the first to the last hit (pauses count against it), the fairest figure to compare classes · green = the best of the choice. Only runs of the same length at a training dummy can be compared; the others are greyed out and say why.",
     "de": "Gesamtschaden = alle Schadenszahlen des Laufs · DPS = Schaden geteilt durch die Zeit, in der Schaden fiel (jede Pause fällt heraus, Zeitscheiben von 1 s), das begünstigt Bursts · iDPS = Schaden geteilt durch die ganze Zeit vom ersten bis zum letzten Treffer (Pausen zählen mit), die fairste Zahl, um Klassen zu vergleichen · grün = der beste Wert der Auswahl. Verglichen werden nur Läufe gleicher Länge an einer Trainingspuppe; die anderen sind ausgegraut und sagen warum.",
-    "fr": "Dégâts totaux = tous les chiffres de dégâts de la série · DPS = dégâts divisés par le temps pendant lequel des dégâts sont tombés (chaque pause est exclue, tranches de 1 s), favorise les rafales · iDPS = dégâts divisés par tout le temps du premier au dernier coup (les pauses comptent), le chiffre le plus juste pour comparer les classes · vert = le meilleur de la sélection. Seules les séries de même durée sur un mannequin d'entraînement se comparent ; les autres sont grisées avec la raison."
+    "fr": "Dégâts totaux = tous les chiffres de dégâts de la série · DPS = dégâts divisés par le temps pendant lequel des dégâts sont tombés (chaque pause est exclue, tranches de 1 s), favorise les rafales · iDPS = dégâts divisés par tout le temps du premier au dernier coup (les pauses comptent), le chiffre le plus juste pour comparer les classes · vert = le meilleur de la sélection. Seules les séries de même durée sur un mannequin d'entraînement se comparent ; les autres sont grisées avec la raison.",
+    "es": "Daño total = todos los números de daño de la prueba · DPS = daño dividido por el tiempo en el que hubo daño (todas las pausas quedan fuera, en tramos de 1 s); favorece las ráfagas · iDPS = daño dividido por todo el tiempo desde el primer hasta el último golpe (las pausas cuentan en contra); la cifra más justa para comparar clases · verde = el mejor valor de la selección. Solo se pueden comparar pruebas de la misma duración en un muñeco de entrenamiento; las demás aparecen en gris e indican por qué.",
+    "ru": "Весь урон = все числа урона за заход · DPS = урон, делённый на время, когда урон шёл (все паузы исключены, отрезки по 1 с); это на руку коротким всплескам · iDPS = урон, делённый на всё время от первого до последнего удара (паузы учитываются); самое честное число для сравнения классов · зелёный = лучшее значение среди выбранных. Сравнивать можно только заходы одинаковой длительности на тренировочном манекене; остальные показаны серым с указанием причины.",
+    "zh": "总伤害 = 该次测试的全部伤害数字 · DPS = 伤害除以有伤害的时间（所有停顿都不计，按 1 秒分段），对爆发有利 · iDPS = 伤害除以从第一次到最后一次命中的全部时间（停顿也计入），是比较职业最公平的数字 · 绿色 = 所选中的最佳值。只能比较在训练木桩上时长相同的测试；其余的显示为灰色并注明原因。",
+    "zh-TW": "總傷害 = 該次測試的全部傷害數字 · DPS = 傷害除以有傷害的時間（所有停頓都不計，按 1 秒分段），對爆發有利 · iDPS = 傷害除以從第一次到最後一次命中的全部時間（停頓也計入），是比較職業最公平的數字 · 綠色 = 所選中的最佳值。只能比較在訓練木樁上時長相同的測試；其餘的顯示為灰色並註明原因。",
+    "pt": "Dano total = todos os números de dano do teste · DPS = dano dividido pelo tempo em que houve dano (todas as pausas ficam de fora, em fatias de 1 s); favorece picos · iDPS = dano dividido por todo o tempo do primeiro ao último golpe (as pausas contam contra); o número mais justo para comparar classes · verde = o melhor valor da seleção. Só dá para comparar testes da mesma duração em um boneco de treino; os outros ficam em cinza e dizem por quê.",
+    "ja": "合計ダメージ＝その計測のすべてのダメージ · DPS＝ダメージが出ていた時間で割った値（止まっていた時間は1秒単位ですべて除外）で、瞬間火力に有利 · iDPS＝最初から最後のヒットまでの全時間で割った値（止まっていた時間も含む）で、クラスを比べるのに最も公平 · 緑＝選択した中で最も良い値。比較できるのは、訓練用ダミーで同じ時間だけ行った計測のみです。それ以外は灰色になり、理由が表示されます。",
+    "ko": "총 대미지 = 측정의 모든 대미지 · DPS = 대미지가 들어간 시간으로 나눈 값(멈춘 시간은 1초 단위로 모두 제외)으로 순간 화력에 유리 · iDPS = 첫 타격부터 마지막 타격까지 전체 시간으로 나눈 값(멈춘 시간 포함)으로 직업 비교에 가장 공정한 수치 · 초록색 = 선택 중 가장 좋은 값. 훈련용 더미에서 같은 시간으로 한 측정만 비교할 수 있으며, 나머지는 회색으로 표시되고 이유가 나옵니다."
   },
   "Dummy.CompareNone": {
     "en": "Pick the runs to compare.",
     "de": "Läufe zum Vergleichen wählen.",
-    "fr": "Choisissez les séries à comparer."
+    "fr": "Choisissez les séries à comparer.",
+    "es": "Elige las pruebas para comparar.",
+    "ru": "Выберите заходы для сравнения.",
+    "zh": "请选择要比较的测试。",
+    "zh-TW": "請選擇要比較的測試。",
+    "pt": "Escolha os testes para comparar.",
+    "ja": "比較する計測を選んでください。",
+    "ko": "비교할 측정을 선택하세요."
   },
   "Dummy.Comparison": {
     "en": "Comparison",
     "de": "Vergleich",
-    "fr": "Comparaison"
+    "fr": "Comparaison",
+    "es": "Comparación",
+    "ru": "Сравнение",
+    "zh": "比较",
+    "zh-TW": "比較",
+    "pt": "Comparação",
+    "ja": "比較",
+    "ko": "비교"
   },
   "Dummy.Timeline": {
     "en": "Timeline: skills and effects",
     "de": "Zeitstrahl: Skills und Effekte",
-    "fr": "Chronologie : compétences et effets"
+    "fr": "Chronologie : compétences et effets",
+    "es": "Cronología: habilidades y efectos",
+    "ru": "Хронология: умения и эффекты",
+    "zh": "时间线：技能和效果",
+    "zh-TW": "時間線：技能和效果",
+    "pt": "Linha do tempo: habilidades e efeitos",
+    "ja": "タイムライン：スキルと効果",
+    "ko": "타임라인: 스킬과 효과"
   },
   "Dummy.LaneSkills": {
     "en": "Skills",
     "de": "Skills",
-    "fr": "Compétences"
+    "fr": "Compétences",
+    "es": "Habilidades",
+    "ru": "Умения",
+    "zh": "技能",
+    "zh-TW": "技能",
+    "pt": "Habilidades",
+    "ja": "スキル",
+    "ko": "스킬"
   },
   "Dummy.LaneEffects": {
     "en": "Effects",
     "de": "Effekte",
-    "fr": "Effets"
+    "fr": "Effets",
+    "es": "Efectos",
+    "ru": "Эффекты",
+    "zh": "效果",
+    "zh-TW": "效果",
+    "pt": "Efeitos",
+    "ja": "効果",
+    "ko": "효과"
   },
   "Dummy.TimelineNone": {
     "en": "No skills or effects were recorded for these runs.",
     "de": "Für diese Läufe wurden keine Skills oder Effekte aufgezeichnet.",
-    "fr": "Aucune compétence ni aucun effet n'ont été enregistrés pour ces séries."
+    "fr": "Aucune compétence ni aucun effet n'ont été enregistrés pour ces séries.",
+    "es": "No se registraron habilidades ni efectos en estas pruebas.",
+    "ru": "Для этих заходов умения и эффекты не записаны.",
+    "zh": "这些测试没有记录到技能或效果。",
+    "zh-TW": "這些測試沒有記錄到技能或效果。",
+    "pt": "Nenhuma habilidade ou efeito foi registrado nestes testes.",
+    "ja": "これらの計測ではスキルや効果が記録されていません。",
+    "ko": "이 측정에는 기록된 스킬이나 효과가 없습니다."
   },
   "Settings.Custom.Background": {
     "en": "Background colour:",
@@ -8347,6 +9239,30 @@
     "ja": "テーマ名（ファイル）：",
     "ko": "테마 이름(파일):"
   },
+  "ThemeEditor.FileType": {
+    "en": "Aion DPS design",
+    "de": "Aion-DPS-Design",
+    "fr": "Thème Aion DPS",
+    "es": "Tema de Aion DPS",
+    "ru": "Тема Aion DPS",
+    "zh": "Aion DPS 主题",
+    "zh-TW": "Aion DPS 佈景主題",
+    "pt": "Tema do Aion DPS",
+    "ja": "Aion DPS テーマ",
+    "ko": "Aion DPS 테마"
+  },
+  "ThemeEditor.SampleMuted": {
+    "en": "faint text",
+    "de": "blasser Text",
+    "fr": "texte atténué",
+    "es": "texto atenuado",
+    "ru": "бледный текст",
+    "zh": "淡色文字",
+    "zh-TW": "淡色文字",
+    "pt": "texto esmaecido",
+    "ja": "薄い文字",
+    "ko": "흐린 글자"
+  },
   "ThemeEditor.NameReserved": {
     "en": "This name is taken by a built-in design. Please choose another.",
     "de": "Dieser Name ist für ein eingebautes Design reserviert. Bitte einen anderen wählen.",
@@ -8385,15 +9301,15 @@
   },
   "ThemeEditor.NameTaken": {
     "en": "For a new design the name must differ from \"{0}\" - change the name.",
-    "de": "Für ein neues Design muss der Name ein anderer sein – bitte den Namen ändern.",
-    "fr": "Pour un nouveau thème, le nom doit être différent – modifiez-le.",
-    "es": "Para un tema nuevo el nombre debe ser distinto – cámbialo.",
-    "ru": "Для новой темы имя должно отличаться – измените его.",
-    "zh": "新主题的名称必须不同，请修改名称。",
-    "zh-TW": "新佈景主題的名稱必須不同，請修改名稱。",
-    "pt": "Para um novo tema o nome deve ser diferente – altere-o.",
-    "ja": "新しいテーマには別の名前が必要です。名前を変更してください。",
-    "ko": "새 테마는 이름이 달라야 합니다. 이름을 바꿔 주세요."
+    "de": "Für ein neues Design muss der Name anders lauten als „{0}“ – bitte den Namen ändern.",
+    "fr": "Pour un nouveau thème, le nom doit être différent de « {0} » – modifiez-le.",
+    "es": "Para un tema nuevo el nombre debe ser distinto de «{0}» – cámbialo.",
+    "ru": "Для новой темы имя должно отличаться от «{0}» – измените его.",
+    "zh": "新主题的名称不能是“{0}”，请修改名称。",
+    "zh-TW": "新佈景主題的名稱不能是「{0}」，請修改名稱。",
+    "pt": "Para um novo tema o nome deve ser diferente de \"{0}\" – altere-o.",
+    "ja": "新しいテーマには「{0}」とは別の名前が必要です。名前を変更してください。",
+    "ko": "새 테마는 '{0}'와(과) 다른 이름이어야 합니다. 이름을 바꿔 주세요."
   },
   "ThemeEditor.ExistsAsk": {
     "en": "A design named \"{0}\" already exists. Overwrite it?",
@@ -8598,26 +9514,6 @@
     "pt": "Bloquear overlay",
     "ja": "オーバーレイをロック",
     "ko": "오버레이 잠금"
-  },
-  "Main.FilterElyos": {
-    "en": "Elyos",
-    "de": "Elyos",
-    "fr": "Élyséens",
-    "es": "Elyos",
-    "ru": "Элийцы",
-    "pt": "Elyseano",
-    "ja": "天族",
-    "ko": "천족"
-  },
-  "Main.FilterAsmodian": {
-    "en": "Asmodians",
-    "de": "Asmodier",
-    "fr": "Asmodiens",
-    "es": "Asmodianos",
-    "ru": "Асмодиане",
-    "pt": "Asmodiano",
-    "ja": "魔族",
-    "ko": "마족"
   },
   "Settings.Nav.Meter": {
     "en": "DPS meter",
@@ -10888,69 +11784,88 @@
     "ko": "치명타는 일반 타격의 ×{0}배, 기본 배율은 {1}%입니다."
   },
   "Checklist.DaevaPass": {
-    "de": "Daeva-Pass",
     "en": "Daeva Pass",
-    "es": "Pase Daeva",
+    "de": "Daeva-Pass",
     "fr": "Pass Daeva",
-    "ja": "ディーヴァ パス",
-    "ko": "데바 패스",
+    "es": "Pase Daeva",
+    "ru": "Пропуск даэва",
+    "zh": "Daeva Pass",
+    "zh-TW": "Daeva Pass",
     "pt": "Passe de Daeva",
-    "ru": "Пропуск даэва"
+    "ja": "ディーヴァ パス",
+    "ko": "데바 패스"
   },
   "Checklist.PassLight1": {
-    "de": "Legion der Morgenröte",
     "en": "Dawn Legion",
-    "es": "Legión del Alba",
+    "de": "Legion der Morgenröte",
     "fr": "Légion de l'Aube",
-    "ja": "暁のレギオン",
-    "ko": "새벽의 레기온",
+    "es": "Legión del Alba",
+    "ru": "Легион рассвета",
+    "zh": "Dawn Legion",
+    "zh-TW": "Dawn Legion",
     "pt": "Legião da Alvorada",
-    "ru": "Легион рассвета"
+    "ja": "暁のレギオン",
+    "ko": "새벽의 레기온"
   },
   "Checklist.PassLight2": {
-    "de": "Ruf der Welt",
     "en": "Planet's Call",
-    "es": "Llamada del mundo",
+    "de": "Ruf der Welt",
     "fr": "Appel du Monde",
-    "ja": "世界の呼びかけ",
-    "ko": "세계의 부름",
+    "es": "Llamada del mundo",
+    "ru": "Зов мира",
+    "zh": "Planet's Call",
+    "zh-TW": "Planet's Call",
     "pt": "Chamado do Mundo",
-    "ru": "Зов мира"
+    "ja": "世界の呼びかけ",
+    "ko": "세계의 부름"
   },
   "Checklist.PassDark1": {
-    "de": "Söldner von Ishalgen",
     "en": "Ishalgen Mercenary",
-    "es": "Mercenario de Ishalgen",
+    "de": "Söldner von Ishalgen",
     "fr": "Mercenaire d'Ishalgen",
-    "ja": "イスハルゲンの傭兵",
-    "ko": "이스할겐의 용병",
+    "es": "Mercenario de Ishalgen",
+    "ru": "Наемник Исхальгена",
+    "zh": "Ishalgen Mercenary",
+    "zh-TW": "Ishalgen Mercenary",
     "pt": "Mercenário de Ishalgen",
-    "ru": "Наемник Исхальгена"
+    "ja": "イスハルゲンの傭兵",
+    "ko": "이스할겐의 용병"
   },
   "Checklist.PassDark2": {
-    "de": "Ruf der Welt",
     "en": "Planet's Call",
-    "es": "Llamada del mundo",
+    "de": "Ruf der Welt",
     "fr": "Appel du Monde",
-    "ja": "世界の呼びかけ",
-    "ko": "세계의 부름",
+    "es": "Llamada del mundo",
+    "ru": "Зов мира",
+    "zh": "Planet's Call",
+    "zh-TW": "Planet's Call",
     "pt": "Chamado do Mundo",
-    "ru": "Зов мира"
+    "ja": "世界の呼びかけ",
+    "ko": "세계의 부름"
   },
   "Checklist.AutoLoot": {
-    "de": "Auto. Aufsammeln durch Pets",
     "en": "Pet Auto-Loot",
-    "es": "Recogida automática de mascotas",
+    "de": "Auto. Aufsammeln durch Pets",
     "fr": "Ramassage automatique des familiers",
-    "ja": "ペット自動拾得",
-    "ko": "펫 자동 줍기",
+    "es": "Recogida automática de mascotas",
+    "ru": "Автосбор питомцем",
+    "zh": "宠物自动拾取",
+    "zh-TW": "寵物自動拾取",
     "pt": "Autocoleta de Mascote",
-    "ru": "Автосбор питомцем"
+    "ja": "ペット自動拾得",
+    "ko": "펫 자동 줍기"
   },
   "Checklist.Subs": {
     "en": "Subscriptions & tickets",
     "de": "Abo & Tickets",
-    "fr": "Abonnements et tickets"
+    "fr": "Abonnements et tickets",
+    "es": "Suscripciones y tickets",
+    "ru": "Подписки и билеты",
+    "zh": "订阅与票券",
+    "zh-TW": "訂閱與票券",
+    "pt": "Assinaturas e bilhetes",
+    "ja": "サブスクとチケット",
+    "ko": "구독 및 티켓"
   },
   "Checklist.DaysHours": {
     "en": "{0} d {1} h",
@@ -10967,37 +11882,86 @@
   "Checklist.HoursOnly": {
     "en": "{0} h",
     "de": "{0} Std",
-    "fr": "{0} h"
+    "fr": "{0} h",
+    "es": "{0} h",
+    "ru": "{0} ч",
+    "zh": "{0} 小时",
+    "zh-TW": "{0} 小時",
+    "pt": "{0} h",
+    "ja": "{0}時間",
+    "ko": "{0}시간"
   },
   "Checklist.Until": {
     "en": "until {0}",
     "de": "bis {0}",
-    "fr": "jusqu'au {0}"
+    "fr": "jusqu'au {0}",
+    "es": "hasta {0}",
+    "ru": "до {0}",
+    "zh": "至 {0}",
+    "zh-TW": "至 {0}",
+    "pt": "até {0}",
+    "ja": "{0} まで",
+    "ko": "{0}까지"
   },
   "Checklist.PremiumLoses": {
     "en": "afterwards without: Remote Storage, Market, Exchange, Wind Breeze Merchants; Odyle Energy max. {0} instead of {1}; Shugo Festival keys max. {2} instead of {3}",
     "de": "danach ohne: Fernlager, Marktplatz, Tauschbörse, Handelsgilde; Odenergie max. {0} statt {1}; Shugofesta-Schlüssel max. {2} statt {3}",
-    "fr": "ensuite sans : Entrepôt à distance, Marché, Échange, Boutique Brise Légère ; énergie Od max. {0} au lieu de {1} ; clés de la Fête des Shugos max. {2} au lieu de {3}"
+    "fr": "ensuite sans : Entrepôt à distance, Marché, Échange, Boutique Brise Légère ; énergie Od max. {0} au lieu de {1} ; clés de la Fête des Shugos max. {2} au lieu de {3}",
+    "es": "después sin: Almacén remoto, Mercado, Intercambio, Gremio de la Brisa; energía de Od máx. {0} en vez de {1}; llaves del Festival de Shugo máx. {2} en vez de {3}",
+    "ru": "потом недоступно: удалённый склад, биржа, обмен, Гильдия бриза; эфирная энергия макс. {0} вместо {1}; ключи Фестиваля шиго макс. {2} вместо {3}",
+    "zh": "之后将无法使用：远程仓库、交易所、交换所、Wind Breeze Merchants；奥德能量上限 {0}（原为 {1}）；Shugo Festa 钥匙上限 {2}（原为 {3}）",
+    "zh-TW": "之後將無法使用：遠端倉庫、交易所、交換所、Wind Breeze Merchants；奧德能量上限 {0}（原為 {1}）；Shugo Festa 鑰匙上限 {2}（原為 {3}）",
+    "pt": "depois sem: Armazém Remoto, Mercado, Posto de Troca, Associação Brisa; energia de Od máx. {0} em vez de {1}; chaves da Shugo Festa máx. {2} em vez de {3}",
+    "ja": "終了後は利用不可：遠隔倉庫、取引所、交換所、そよ風商会。オード エネルギーの上限は {1} ではなく {0}、シューゴ フェスタの鍵の上限は {3} ではなく {2}",
+    "ko": "종료 후 이용 불가: 원격 창고, 거래소, 교환소, 산들바람 상회. 오드 에너지 최대 {0}({1} 대신), 슈고 페스타 열쇠 최대 {2}({3} 대신)"
   },
   "Checklist.PremiumEnded": {
     "en": "expired on {0}",
     "de": "abgelaufen am {0}",
-    "fr": "expiré le {0}"
+    "fr": "expiré le {0}",
+    "es": "caducó el {0}",
+    "ru": "закончилась {0}",
+    "zh": "已于 {0} 到期",
+    "zh-TW": "已於 {0} 到期",
+    "pt": "expirou em {0}",
+    "ja": "{0} に終了",
+    "ko": "{0}에 만료됨"
   },
   "Checklist.PremiumNow": {
     "en": "now without: Remote Storage, Market, Exchange, Wind Breeze Merchants",
     "de": "jetzt ohne: Fernlager, Marktplatz, Tauschbörse, Handelsgilde",
-    "fr": "actuellement sans : Entrepôt à distance, Marché, Échange, Boutique Brise Légère"
+    "fr": "actuellement sans : Entrepôt à distance, Marché, Échange, Boutique Brise Légère",
+    "es": "ahora sin: Almacén remoto, Mercado, Intercambio, Gremio de la Brisa",
+    "ru": "сейчас недоступно: удалённый склад, биржа, обмен, Гильдия бриза",
+    "zh": "目前无法使用：远程仓库、交易所、交换所、Wind Breeze Merchants",
+    "zh-TW": "目前無法使用：遠端倉庫、交易所、交換所、Wind Breeze Merchants",
+    "pt": "agora sem: Armazém Remoto, Mercado, Posto de Troca, Associação Brisa",
+    "ja": "現在利用不可：遠隔倉庫、取引所、交換所、そよ風商会",
+    "ko": "현재 이용 불가: 원격 창고, 거래소, 교환소, 산들바람 상회"
   },
   "Checklist.AutoLootNone": {
     "en": "no ticket active",
     "de": "kein Ticket aktiv",
-    "fr": "aucun ticket actif"
+    "fr": "aucun ticket actif",
+    "es": "ningún ticket activo",
+    "ru": "нет активного билета",
+    "zh": "没有生效的票券",
+    "zh-TW": "沒有生效的票券",
+    "pt": "nenhum bilhete ativo",
+    "ja": "有効なチケットなし",
+    "ko": "활성화된 티켓 없음"
   },
   "Checklist.AutoLootNote": {
     "en": "keeps running while OFF",
     "de": "läuft auch bei AUS weiter",
-    "fr": "continue de fonctionner une fois désactivé"
+    "fr": "continue de fonctionner une fois désactivé",
+    "es": "el tiempo corre aunque esté desactivado",
+    "ru": "время идёт и при выключении",
+    "zh": "关闭时仍会继续计时",
+    "zh-TW": "關閉時仍會繼續計時",
+    "pt": "o tempo corre mesmo desligado",
+    "ja": "OFFでも時間は減ります",
+    "ko": "꺼 두어도 시간이 줄어듭니다"
   },
   "Checklist.WarnLostOne": {
     "en": "{0} is lost",
@@ -11026,82 +11990,158 @@
   "Checklist.PassEnds": {
     "en": "ends {0}",
     "de": "endet {0}",
-    "fr": "se termine le {0}"
+    "fr": "se termine le {0}",
+    "es": "termina el {0}",
+    "ru": "заканчивается {0}",
+    "zh": "{0} 结束",
+    "zh-TW": "{0} 結束",
+    "pt": "termina em {0}",
+    "ja": "{0} に終了",
+    "ko": "{0} 종료"
   },
   "Checklist.PassEnded": {
     "en": "ended {0}",
     "de": "beendet am {0}",
-    "fr": "terminé le {0}"
+    "fr": "terminé le {0}",
+    "es": "terminó el {0}",
+    "ru": "закончился {0}",
+    "zh": "已于 {0} 结束",
+    "zh-TW": "已於 {0} 結束",
+    "pt": "terminou em {0}",
+    "ja": "{0} に終了済み",
+    "ko": "{0}에 종료됨"
   },
   "Checklist.PassLevel": {
     "en": "Level {0}  ·  {1} / {2} XP",
     "de": "Stufe {0}  ·  {1} / {2} XP",
-    "fr": "Niveau {0}  ·  {1} / {2} XP"
+    "fr": "Niveau {0}  ·  {1} / {2} XP",
+    "es": "Nivel {0}  ·  {1} / {2} EXP",
+    "ru": "Уровень {0}  ·  опыт {1} / {2}",
+    "zh": "等级 {0}  ·  经验 {1} / {2}",
+    "zh-TW": "等級 {0}  ·  經驗 {1} / {2}",
+    "pt": "Nível {0}  ·  {1} / {2} EXP",
+    "ja": "レベル {0}  ·  経験値 {1} / {2}",
+    "ko": "레벨 {0}  ·  경험치 {1} / {2}"
   },
   "Checklist.PassTotal": {
     "en": "{0} XP in total",
     "de": "{0} XP gesamt",
-    "fr": "{0} XP au total"
+    "fr": "{0} XP au total",
+    "es": "{0} EXP en total",
+    "ru": "всего опыта: {0}",
+    "zh": "经验共 {0}",
+    "zh-TW": "經驗共 {0}",
+    "pt": "{0} EXP no total",
+    "ja": "経験値 合計 {0}",
+    "ko": "경험치 총 {0}"
   },
   "Checklist.PassWeek": {
     "en": "Week {0} / {1}",
     "de": "Woche {0} / {1}",
-    "fr": "Semaine {0} / {1}"
+    "fr": "Semaine {0} / {1}",
+    "es": "Semana {0} / {1}",
+    "ru": "Неделя {0} / {1}",
+    "zh": "第 {0} 周 / 共 {1} 周",
+    "zh-TW": "第 {0} 週 / 共 {1} 週",
+    "pt": "Semana {0} / {1}",
+    "ja": "第 {0} 週 / 全 {1} 週",
+    "ko": "{0}주차 / 총 {1}주"
   },
   "Checklist.WarnLegend": {
     "en": "▲ is lost tomorrow or runs out soon",
     "de": "▲ geht morgen verloren oder läuft bald ab",
-    "fr": "▲ est perdu demain ou expire bientôt"
+    "fr": "▲ est perdu demain ou expire bientôt",
+    "es": "▲ se pierde mañana o caduca pronto",
+    "ru": "▲ пропадёт завтра или скоро закончится",
+    "zh": "▲ 明天将失去或即将到期",
+    "zh-TW": "▲ 明天將失去或即將到期",
+    "pt": "▲ se perde amanhã ou acaba em breve",
+    "ja": "▲ 明日なくなる、またはまもなく期限切れ",
+    "ko": "▲ 내일 사라지거나 곧 만료됨"
   },
   "Checklist.Level": {
     "en": "Level {0}",
     "de": "Stufe {0}",
-    "fr": "Niveau {0}"
+    "fr": "Niveau {0}",
+    "es": "Nivel {0}",
+    "ru": "Уровень {0}",
+    "zh": "等级 {0}",
+    "zh-TW": "等級 {0}",
+    "pt": "Nível {0}",
+    "ja": "レベル {0}",
+    "ko": "레벨 {0}"
   },
   "Checklist.LastOnline": {
     "en": "last online {0}",
     "de": "zuletzt online {0}",
-    "fr": "dernière connexion {0}"
+    "fr": "dernière connexion {0}",
+    "es": "última conexión {0}",
+    "ru": "последний вход {0}",
+    "zh": "上次在线 {0}",
+    "zh-TW": "上次上線 {0}",
+    "pt": "último acesso {0}",
+    "ja": "最近のログイン {0}",
+    "ko": "최근 접속 {0}"
   },
   "Checklist.RelogNew": {
     "en": "No counters yet: log in once with this character (character switch) and its counters show up here.",
     "de": "Noch keine Zähler: Logge dich einmal mit diesem Charakter ein (Charakterwechsel), dann stehen seine Zähler hier.",
-    "fr": "Aucun compteur pour l'instant : connectez-vous une fois avec ce personnage (changement de personnage) et ses compteurs apparaîtront ici."
+    "fr": "Aucun compteur pour l'instant : connectez-vous une fois avec ce personnage (changement de personnage) et ses compteurs apparaîtront ici.",
+    "es": "Aún no hay contadores: inicia sesión una vez con este personaje (cambio de personaje) y sus contadores aparecerán aquí.",
+    "ru": "Счётчиков пока нет: зайдите один раз этим персонажем (смена персонажа), и его счётчики появятся здесь.",
+    "zh": "还没有计数：用该角色登录一次（切换角色），其计数就会显示在这里。",
+    "zh-TW": "還沒有計數：用該角色登入一次（切換角色），其計數就會顯示在這裡。",
+    "pt": "Ainda não há contadores: entre uma vez com este personagem (troca de personagem) e os contadores dele aparecem aqui.",
+    "ja": "まだ回数がありません。このキャラクターで一度ログインすると（キャラクター変更）、ここに回数が表示されます。",
+    "ko": "아직 횟수가 없습니다. 이 캐릭터로 한 번 접속하면(캐릭터 변경) 여기에 횟수가 표시됩니다."
   },
   "Checklist.RelogOld": {
     "en": "As of this character's last login. Log in with it again to see current data.",
     "de": "Stand vom letzten Login dieses Charakters. Für aktuelle Daten mit ihm umloggen.",
-    "fr": "État de la dernière connexion de ce personnage. Reconnectez-vous avec lui pour voir les données actuelles."
+    "fr": "État de la dernière connexion de ce personnage. Reconnectez-vous avec lui pour voir les données actuelles.",
+    "es": "Datos del último inicio de sesión de este personaje. Entra de nuevo con él para ver los datos actuales.",
+    "ru": "Данные на момент последнего входа этого персонажа. Зайдите им снова, чтобы увидеть актуальные данные.",
+    "zh": "数据为该角色上次登录时的状态。用该角色重新登录可查看最新数据。",
+    "zh-TW": "資料為該角色上次登入時的狀態。用該角色重新登入可查看最新資料。",
+    "pt": "Dados do último login deste personagem. Entre com ele de novo para ver os dados atuais.",
+    "ja": "このキャラクターの前回ログイン時点のデータです。最新のデータを見るには、もう一度ログインしてください。",
+    "ko": "이 캐릭터가 마지막으로 접속했을 때의 데이터입니다. 최신 데이터를 보려면 다시 접속하세요."
   },
   "Checklist.ItemLevel": {
-    "de": "Gegenstandsstufe {0}",
     "en": "Item Level {0}",
-    "es": "Nivel de objeto {0}",
+    "de": "Gegenstandsstufe {0}",
     "fr": "Niv. d'objet {0}",
-    "ja": "アイテム レベル {0}",
-    "ko": "아이템 레벨 {0}",
+    "es": "Nivel de objeto {0}",
+    "ru": "Ур. предметов {0}",
+    "zh": "装备等级 {0}",
+    "zh-TW": "裝備等級 {0}",
     "pt": "Nível do Item {0}",
-    "ru": "Ур. предметов {0}"
+    "ja": "アイテム レベル {0}",
+    "ko": "아이템 레벨 {0}"
   },
   "Character.ItemLevel": {
-    "de": "Gegenstandsstufe",
     "en": "Item Level",
-    "es": "Nivel de objeto",
+    "de": "Gegenstandsstufe",
     "fr": "Niv. d'objet",
-    "ja": "アイテム レベル",
-    "ko": "아이템 레벨",
+    "es": "Nivel de objeto",
+    "ru": "Ур. предметов",
+    "zh": "装备等级",
+    "zh-TW": "裝備等級",
     "pt": "Nível do Item",
-    "ru": "Ур. предметов"
+    "ja": "アイテム レベル",
+    "ko": "아이템 레벨"
   },
   "Character.CombatPower": {
-    "de": "Kampfkraft",
     "en": "Combat Power",
-    "es": "Poder de combate",
+    "de": "Kampfkraft",
     "fr": "Puissance de combat",
-    "ja": "戦闘力",
-    "ko": "전투력",
+    "es": "Poder de combate",
+    "ru": "Боевая мощь",
+    "zh": "战斗力",
+    "zh-TW": "戰鬥力",
     "pt": "Poder de Combate",
-    "ru": "Боевая мощь"
+    "ja": "戦闘力",
+    "ko": "전투력"
   },
   "Character.OtherNeedUpload": {
     "en": "The server fetches this character's data from aiondps.com: switch on the automatic profile upload (settings) so the character is known there.",
@@ -11190,55 +12230,122 @@
   "Settings.Speech.Volume": {
     "en": "Volume per announcement",
     "de": "Lautstärke je Ansage",
-    "fr": "Volume par annonce"
+    "fr": "Volume par annonce",
+    "es": "Volumen de cada aviso",
+    "ru": "Громкость каждого оповещения",
+    "zh": "每种播报的音量",
+    "zh-TW": "每種播報的音量",
+    "pt": "Volume de cada aviso",
+    "ja": "読み上げごとの音量",
+    "ko": "안내별 음량"
   },
   "Settings.Speech.PlayVolume": {
     "en": "Play a sample at this volume",
     "de": "Beispiel in dieser Lautstärke abspielen",
-    "fr": "Lire un exemple à ce volume"
+    "fr": "Lire un exemple à ce volume",
+    "es": "Reproducir un ejemplo con este volumen",
+    "ru": "Воспроизвести пример с этой громкостью",
+    "zh": "以此音量播放示例",
+    "zh-TW": "以此音量播放範例",
+    "pt": "Tocar um exemplo neste volume",
+    "ja": "この音量で試しに再生",
+    "ko": "이 음량으로 예시 재생"
   },
   "Settings.Audio.Title": {
     "en": "Audio output",
     "de": "Audio-Ausgabe",
-    "fr": "Sortie audio"
+    "fr": "Sortie audio",
+    "es": "Salida de audio",
+    "ru": "Вывод звука",
+    "zh": "音频输出",
+    "zh-TW": "音訊輸出",
+    "pt": "Saída de áudio",
+    "ja": "音声の出力先",
+    "ko": "오디오 출력"
   },
   "Settings.Audio.Hint": {
     "en": "Where the meter's sounds play: the voice output and the notification sounds. It can be another device than the game uses, for example the headset while the game plays on the speakers. A device that is not connected falls back to the Windows default.",
     "de": "Wo die Töne des Meters laufen: Sprachausgabe und Hinweistöne. Das kann ein anderes Gerät sein als das des Spiels, etwa das Headset, während das Spiel über die Boxen spielt. Ist das Gerät nicht angeschlossen, nimmt der Meter das Windows-Standardgerät.",
-    "fr": "Où sont lus les sons du compteur : la sortie vocale et les sons de notification. Ce peut être un autre appareil que celui du jeu, par exemple le casque pendant que le jeu sort sur les enceintes. Un appareil non connecté revient au périphérique par défaut de Windows."
+    "fr": "Où sont lus les sons du compteur : la sortie vocale et les sons de notification. Ce peut être un autre appareil que celui du jeu, par exemple le casque pendant que le jeu sort sur les enceintes. Un appareil non connecté revient au périphérique par défaut de Windows.",
+    "es": "Dónde suena el medidor: la salida de voz y los avisos sonoros. Puede ser otro dispositivo que el del juego, por ejemplo los auriculares mientras el juego suena por los altavoces. Si el dispositivo no está conectado, se usa el predeterminado de Windows.",
+    "ru": "Где звучит измеритель: голосовые оповещения и звуковые сигналы. Это может быть не то устройство, что у игры, например наушники, пока игра звучит через колонки. Если устройство не подключено, используется устройство Windows по умолчанию.",
+    "zh": "统计器的声音（语音播报和提示音）从哪里播放。可以使用与游戏不同的设备，例如游戏用音箱，统计器用耳机。如果设备未连接，则使用 Windows 默认设备。",
+    "zh-TW": "統計器的聲音（語音播報和提示音）從哪裡播放。可以使用與遊戲不同的裝置，例如遊戲用喇叭，統計器用耳機。如果裝置未連接，則使用 Windows 預設裝置。",
+    "pt": "Onde tocam os sons do medidor: a saída de voz e os sons de aviso. Pode ser outro dispositivo que o do jogo, por exemplo o fone enquanto o jogo toca nas caixas de som. Se o dispositivo não estiver conectado, é usado o padrão do Windows.",
+    "ja": "メーターの音（音声読み上げと通知音）を鳴らすデバイスです。ゲームとは別のデバイスにできます。たとえばゲームはスピーカー、メーターはヘッドセットなど。接続されていないときは Windows の既定のデバイスを使います。",
+    "ko": "미터의 소리(음성 안내와 알림음)가 나오는 장치입니다. 게임과 다른 장치를 고를 수 있습니다. 예를 들어 게임은 스피커, 미터는 헤드셋으로. 장치가 연결되어 있지 않으면 Windows 기본 장치를 사용합니다."
   },
   "Settings.Audio.Reset": {
     "en": "Restart audio",
     "de": "Audio neu starten",
     "fr": "Redémarrer l'audio",
-    "es": "Reiniciar el audio"
+    "es": "Reiniciar el audio",
+    "ru": "Перезапустить звук",
+    "zh": "重新启动音频",
+    "zh-TW": "重新啟動音訊",
+    "pt": "Reiniciar o áudio",
+    "ja": "音声を再起動",
+    "ko": "오디오 다시 시작"
   },
   "Settings.Audio.ResetDone": {
     "en": "Audio restarted",
     "de": "Audio neu gestartet",
     "fr": "Audio redémarré",
-    "es": "Audio reiniciado"
+    "es": "Audio reiniciado",
+    "ru": "Звук перезапущен",
+    "zh": "音频已重新启动",
+    "zh-TW": "音訊已重新啟動",
+    "pt": "Áudio reiniciado",
+    "ja": "音声を再起動しました",
+    "ko": "오디오를 다시 시작했습니다"
   },
   "Settings.Audio.ResetHint": {
     "en": "If sounds stop or come out on the wrong device (headset plugged in later, Windows default changed): stops all sounds, reads the devices anew and plays a short chime. No restart of the program needed.",
     "de": "Wenn Töne ausbleiben oder auf dem falschen Gerät kommen (Headset später angesteckt, Windows-Standard gewechselt): stoppt alle Töne, liest die Geräte neu ein und spielt einen kurzen Ton. Ein Neustart des Programms ist nicht nötig.",
     "fr": "Si les sons s'arrêtent ou sortent sur le mauvais appareil (casque branché plus tard, périphérique par défaut changé) : arrête tous les sons, relit les appareils et joue un court signal. Pas besoin de redémarrer le programme.",
-    "es": "Si los sonidos se detienen o salen por el dispositivo equivocado (auriculares conectados después, cambio del predeterminado de Windows): detiene todos los sonidos, vuelve a leer los dispositivos y reproduce un tono corto. No hace falta reiniciar el programa."
+    "es": "Si los sonidos se detienen o salen por el dispositivo equivocado (auriculares conectados después, cambio del predeterminado de Windows): detiene todos los sonidos, vuelve a leer los dispositivos y reproduce un tono corto. No hace falta reiniciar el programa.",
+    "ru": "Если звук пропал или идёт не на то устройство (наушники подключены позже, сменилось устройство Windows по умолчанию): останавливает все звуки, заново читает устройства и проигрывает короткий сигнал. Перезапускать программу не нужно.",
+    "zh": "如果没有声音或声音从错误的设备发出（后来才插入耳机、更改了 Windows 默认设备）：停止所有声音，重新读取设备并播放一声短音。无需重新启动程序。",
+    "zh-TW": "如果沒有聲音或聲音從錯誤的裝置發出（後來才插入耳機、變更了 Windows 預設裝置）：停止所有聲音，重新讀取裝置並播放一聲短音。不需要重新啟動程式。",
+    "pt": "Se os sons param ou saem no dispositivo errado (fone conectado depois, padrão do Windows alterado): para todos os sons, lê os dispositivos de novo e toca um sinal curto. Não é preciso reiniciar o programa.",
+    "ja": "音が出ない、または違うデバイスから出るとき（ヘッドセットを後から接続した、Windows の既定を変えたなど）：すべての音を止め、デバイスを読み直して短い音を鳴らします。プログラムの再起動は不要です。",
+    "ko": "소리가 나지 않거나 다른 장치에서 나올 때(헤드셋을 나중에 연결, Windows 기본 장치 변경 등): 모든 소리를 멈추고 장치를 다시 읽은 뒤 짧은 소리를 냅니다. 프로그램을 다시 시작할 필요는 없습니다."
   },
   "Settings.Audio.Device": {
     "en": "Output device",
     "de": "Ausgabegerät",
-    "fr": "Périphérique de sortie"
+    "fr": "Périphérique de sortie",
+    "es": "Dispositivo de salida",
+    "ru": "Устройство вывода",
+    "zh": "输出设备",
+    "zh-TW": "輸出裝置",
+    "pt": "Dispositivo de saída",
+    "ja": "出力デバイス",
+    "ko": "출력 장치"
   },
   "Settings.Audio.DeviceDefault": {
     "en": "Windows default device",
     "de": "Windows-Standardgerät",
-    "fr": "Périphérique Windows par défaut"
+    "fr": "Périphérique Windows par défaut",
+    "es": "Dispositivo predeterminado de Windows",
+    "ru": "Устройство Windows по умолчанию",
+    "zh": "Windows 默认设备",
+    "zh-TW": "Windows 預設裝置",
+    "pt": "Dispositivo padrão do Windows",
+    "ja": "Windows の既定のデバイス",
+    "ko": "Windows 기본 장치"
   },
   "Settings.Audio.DeviceMissing": {
     "en": "Saved device (not connected)",
     "de": "Gespeichertes Gerät (nicht angeschlossen)",
-    "fr": "Périphérique enregistré (non connecté)"
+    "fr": "Périphérique enregistré (non connecté)",
+    "es": "Dispositivo guardado (no conectado)",
+    "ru": "Сохранённое устройство (не подключено)",
+    "zh": "已保存的设备（未连接）",
+    "zh-TW": "已儲存的裝置（未連接）",
+    "pt": "Dispositivo salvo (não conectado)",
+    "ja": "保存したデバイス（未接続）",
+    "ko": "저장된 장치(연결되지 않음)"
   },
   "Timetable.Possible": {
     "en": "possible",
@@ -11255,47 +12362,74 @@
   "Settings.Gather.CubeLeft": {
     "en": "Out-of-sight sound: a falling tone when a cube leaves your range (same switch and volume)",
     "de": "Ton bei verlorenem Kubus: ein fallender Ton, wenn ein Kubus außer Reichweite geht (gleicher Schalter und gleiche Lautstärke)",
-    "fr": "Son de cube perdu : un son descendant quand un cube sort de votre portée (même interrupteur et même volume)"
+    "fr": "Son de cube perdu : un son descendant quand un cube sort de votre portée (même interrupteur et même volume)",
+    "es": "Aviso de pérdida: un tono descendente cuando un cubo sale de tu alcance (mismo interruptor y volumen)",
+    "ru": "Сигнал потери: нисходящий тон, когда куб выходит из зоны видимости (тот же переключатель и громкость)",
+    "zh": "离开提示音：方块离开你的范围时播放一声下降音（同一开关和音量）",
+    "zh-TW": "離開提示音：方塊離開你的範圍時播放一聲下降音（同一開關和音量）",
+    "pt": "Aviso de perda: um tom descendente quando um cubo sai do seu alcance (mesmo interruptor e volume)",
+    "ja": "見失ったときの音：キューブが範囲外に出ると、下がる音が鳴ります（同じスイッチと音量）",
+    "ko": "놓쳤을 때 소리: 큐브가 범위를 벗어나면 낮아지는 음이 납니다(같은 스위치와 음량)"
   },
   "Settings.Gather.CubeArrival": {
     "en": "Arrival chime: three rising notes as soon as a cube appears (same switch and volume)",
     "de": "Ankunftston: drei aufsteigende Töne, sobald ein Kubus auftaucht (gleicher Schalter und gleiche Lautstärke)",
     "fr": "Carillon d'arrivée : trois notes montantes dès qu'un cube apparaît (même interrupteur et même volume)",
     "es": "Aviso de llegada: tres notas ascendentes en cuanto aparece un cubo (mismo interruptor y volumen)",
+    "ru": "Сигнал появления: три восходящие ноты, как только появляется куб (тот же переключатель и громкость)",
+    "zh": "出现提示音：方块一出现就播放三声上升音（同一开关和音量）",
+    "zh-TW": "出現提示音：方塊一出現就播放三聲上升音（同一開關和音量）",
     "pt": "Aviso de chegada: três notas ascendentes assim que um cubo aparece (mesmo interruptor e volume)",
-    "ru": "Сигнал появления: три восходящие ноты, как только появляется куб (тот же переключатель и громкость)"
+    "ja": "出現の音：キューブが現れるとすぐ、上がる音が3つ鳴ります（同じスイッチと音量）",
+    "ko": "등장 소리: 큐브가 나타나면 높아지는 음이 세 번 납니다(같은 스위치와 음량)"
   },
   "Settings.Gather.ShowMapOnCube": {
     "en": "Show the map when a cube appears (even if it is hidden)",
     "de": "Karte zeigen, wenn ein Kubus auftaucht (auch wenn sie versteckt ist)",
     "fr": "Afficher la carte quand un cube apparaît (même si elle est cachée)",
     "es": "Mostrar el mapa cuando aparezca un cubo (aunque esté oculto)",
+    "ru": "Показывать карту, когда появляется куб (даже если она скрыта)",
+    "zh": "出现方块时显示地图（即使地图已隐藏）",
+    "zh-TW": "出現方塊時顯示地圖（即使地圖已隱藏）",
     "pt": "Mostrar o mapa quando um cubo aparecer (mesmo que esteja oculto)",
-    "ru": "Показывать карту, когда появляется куб (даже если она скрыта)"
+    "ja": "キューブが現れたらマップを表示（非表示中でも）",
+    "ko": "큐브가 나타나면 지도 표시(숨겨져 있어도)"
   },
   "Settings.Gather.ShowMapOnCube.Tip": {
     "en": "Only where Hidden Cubes are marked below. A map that is hidden (hotkey, module switch or map switch) comes back and goes away again 10 seconds after the last cube is gone (picked up or left behind); the switch itself stays as it was.",
     "de": "Nur wenn unten Versteckte Kuben markiert sind. Eine versteckte Karte (Hotkey, Modul-Schalter oder Karten-Schalter) kommt zurück und verschwindet 10 Sekunden nach dem letzten Kubus wieder (eingesammelt oder zurückgelassen); der Schalter selbst bleibt unverändert.",
     "fr": "Seulement si les cubes cachés sont cochés ci-dessous. Une carte cachée revient et disparaît 10 secondes après le dernier cube ; le réglage lui-même ne change pas.",
     "es": "Solo si los cubos ocultos están marcados abajo. Un mapa oculto vuelve y desaparece 10 segundos después del último cubo; el interruptor en sí no cambia.",
+    "ru": "Только если ниже отмечены скрытые кубы. Скрытая карта возвращается и исчезает через 10 секунд после последнего куба; сам переключатель не меняется.",
+    "zh": "仅在下方标记了隐藏方块时有效。隐藏的地图（快捷键、模块开关或地图开关）会重新出现，并在最后一个方块消失（被捡走或离开范围）10 秒后再次隐藏；开关本身保持不变。",
+    "zh-TW": "僅在下方標記了隱藏方塊時有效。隱藏的地圖（快速鍵、模組開關或地圖開關）會重新出現，並在最後一個方塊消失（被撿走或離開範圍）10 秒後再次隱藏；開關本身保持不變。",
     "pt": "Só se os cubos ocultos estiverem marcados abaixo. Um mapa oculto volta e desaparece 10 segundos depois do último cubo; o interruptor em si não muda.",
-    "ru": "Только если ниже отмечены скрытые кубы. Скрытая карта возвращается и исчезает через 10 секунд после последнего куба; сам переключатель не меняется."
+    "ja": "下でヒドゥン キューブが選ばれているときだけ働きます。非表示のマップ（ホットキー、モジュールまたはマップのスイッチ）が表示され、最後のキューブがなくなって（回収または範囲外）から10秒後にまた消えます。スイッチ自体は変わりません。",
+    "ko": "아래에서 히든 큐브를 표시하도록 한 경우에만 작동합니다. 숨겨진 지도(단축키, 모듈 스위치 또는 지도 스위치)가 다시 나타나고, 마지막 큐브가 사라진 뒤(획득 또는 범위 이탈) 10초 후에 다시 숨겨집니다. 스위치 자체는 그대로입니다."
   },
   "Settings.Gather.Guards": {
     "en": "Show enemy guards on the map",
     "de": "Feindliche Wachmänner auf der Karte zeigen",
     "fr": "Afficher les gardes ennemis sur la carte",
     "es": "Mostrar los guardas enemigos en el mapa",
+    "ru": "Показывать вражеских охранников на карте",
+    "zh": "在地图上显示敌方守卫",
+    "zh-TW": "在地圖上顯示敵方守衛",
     "pt": "Mostrar os guardas inimigos no mapa",
-    "ru": "Показывать вражеских охранников на карте"
+    "ja": "敵の警備兵をマップに表示",
+    "ko": "지도에 적 경비병 표시"
   },
   "Settings.Gather.Guards.Tip": {
-    "en": "The guards (\"Wachmann\" in the German client) of the other side's cities and camps kill you at once. On the maps of the other side they show as a red badge with a skull and a 20 m danger zone, and as a red arrow with the distance on the map edge when out of view. The game announces them only when you are close. On your own side's maps nothing is drawn.",
+    "en": "The guards of the other side's cities and camps kill you at once. On the maps of the other side they show as a red badge with a skull and a 20 m danger zone, and as a red arrow with the distance on the map edge when out of view. The game announces them only when you are close. On your own side's maps nothing is drawn.",
     "de": "Die Wachmänner in den Städten und Lagern der Gegenseite töten dich sofort. Auf den Karten der Gegenseite erscheinen sie als rote Marke mit Totenkopf und 20 m Gefahrenzone, außerhalb des Bildes als roter Pfeil mit Entfernung am Kartenrand. Das Spiel meldet sie nur, wenn du nah dran bist. Auf den Karten der eigenen Seite wird nichts gezeichnet.",
     "fr": "Les gardes des villes et camps du camp adverse vous tuent d'un coup. Sur les cartes adverses : un badge rouge avec une tête de mort et une zone de danger de 20 m, ou une flèche rouge au bord avec la distance.",
     "es": "Los guardas de las ciudades y campamentos del bando contrario te matan al instante. En los mapas del otro bando: una marca roja con calavera y una zona de peligro de 20 m, o una flecha roja en el borde con la distancia.",
+    "ru": "Охранники городов и лагерей противоположной стороны убивают сразу. На картах другой стороны: красная метка с черепом и зона опасности 20 м, а за пределами обзора красная стрелка с расстоянием.",
+    "zh": "对方阵营城市和营地的守卫会立即击杀你。在对方阵营的地图上，他们显示为带骷髅的红色标记和 20 米危险区；超出画面时显示为地图边缘带距离的红色箭头。只有当你靠近时游戏才会告知。在己方阵营的地图上不显示任何内容。",
+    "zh-TW": "對方陣營城市和營地的守衛會立即擊殺你。在對方陣營的地圖上，他們顯示為帶骷髏的紅色標記和 20 公尺危險區；超出畫面時顯示為地圖邊緣帶距離的紅色箭頭。只有當你靠近時遊戲才會告知。在己方陣營的地圖上不顯示任何內容。",
     "pt": "Os guardas das cidades e acampamentos do lado oposto matam-te de imediato. Nos mapas do outro lado: uma marca vermelha com caveira e uma zona de perigo de 20 m, ou uma seta vermelha na borda com a distância.",
-    "ru": "Охранники городов и лагерей противоположной стороны убивают сразу. На картах другой стороны: красная метка с черепом и зона опасности 20 м, а за пределами обзора красная стрелка с расстоянием."
+    "ja": "相手側の都市や野営地の警備兵には即座に倒されます。相手側のマップでは、ドクロ付きの赤い印と20 mの危険範囲で、画面外ではマップ端の赤い矢印と距離で示します。ゲームが知らせるのは近づいたときだけです。自分の側のマップには何も表示されません。",
+    "ko": "상대 종족의 도시와 야영지에 있는 경비병에게는 즉시 죽습니다. 상대 종족의 지도에서는 해골이 있는 빨간 표시와 20 m 위험 구역으로, 화면 밖이면 지도 가장자리의 빨간 화살표와 거리로 보여 줍니다. 게임은 가까이 갔을 때만 알려 줍니다. 자기 종족의 지도에는 아무것도 표시되지 않습니다."
   },
   "Checklist.OnlineNow": {
     "en": "logged in now",
@@ -11927,11 +13061,35 @@
     "fr": "Annuler",
     "es": "Cancelar",
     "ru": "Отмена",
+    "zh": "取消",
+    "zh-TW": "取消",
     "pt": "Cancelar",
     "ja": "キャンセル",
-    "ko": "취소",
-    "zh": "取消",
-    "zh-TW": "取消"
+    "ko": "취소"
+  },
+  "Config.Yes": {
+    "en": "Yes",
+    "de": "Ja",
+    "fr": "Oui",
+    "es": "Sí",
+    "ru": "Да",
+    "zh": "是",
+    "zh-TW": "是",
+    "pt": "Sim",
+    "ja": "はい",
+    "ko": "예"
+  },
+  "Config.No": {
+    "en": "No",
+    "de": "Nein",
+    "fr": "Non",
+    "es": "No",
+    "ru": "Нет",
+    "zh": "否",
+    "zh-TW": "否",
+    "pt": "Não",
+    "ja": "いいえ",
+    "ko": "아니요"
   },
   "Config.Close": {
     "en": "Close",
@@ -13208,132 +14366,314 @@
   "Dummy.StatTitle": {
     "en": "Is the difference real?",
     "de": "Ist der Unterschied echt?",
-    "fr": "La différence est-elle réelle ?"
+    "fr": "La différence est-elle réelle ?",
+    "es": "¿Es real la diferencia?",
+    "ru": "Разница настоящая?",
+    "zh": "差异是真实的吗？",
+    "zh-TW": "差異是真實的嗎？",
+    "pt": "A diferença é real?",
+    "ja": "その差は本物？",
+    "ko": "실제 차이일까요?"
   },
   "Dummy.StatNote": {
     "en": "Every run has some luck in it: the random damage of a hit, crits, double and perfect hits. The change in iDPS is set against the spread the hits themselves make; per skill, crit, double and perfect hits are brought back to a plain hit (with the factor measured for that skill) and the plain hits are compared with a 95 % interval. The rotation is yours and not counted as noise.",
     "de": "In jedem Lauf steckt etwas Glück: der zufällige Schaden eines Treffers, Krit-, Doppel- und Perfekt-Treffer. Die Änderung des iDPS wird mit der Streuung verglichen, die die Treffer selbst machen; pro Skill werden Krit-, Doppel- und Perfekt-Treffer auf einen normalen Treffer zurückgerechnet (mit dem für diesen Skill gemessenen Faktor) und die normalen Treffer mit einem 95-%-Bereich verglichen. Die Rotation ist deine und zählt nicht als Rauschen.",
-    "fr": "Chaque série a sa part de chance : les dégâts aléatoires d'un coup, les critiques, doubles et parfaits. La variation de l'iDPS est comparée à la dispersion que font les coups eux-mêmes ; par compétence, critiques, doubles et parfaits sont ramenés à un coup normal (avec le facteur mesuré pour cette compétence) et les coups normaux sont comparés avec un intervalle à 95 %. La rotation est la vôtre et ne compte pas comme du bruit."
+    "fr": "Chaque série a sa part de chance : les dégâts aléatoires d'un coup, les critiques, doubles et parfaits. La variation de l'iDPS est comparée à la dispersion que font les coups eux-mêmes ; par compétence, critiques, doubles et parfaits sont ramenés à un coup normal (avec le facteur mesuré pour cette compétence) et les coups normaux sont comparés avec un intervalle à 95 %. La rotation est la vôtre et ne compte pas comme du bruit.",
+    "es": "En cada prueba hay algo de suerte: el daño aleatorio de un golpe y los golpes críticos, dobles y perfectos. El cambio del iDPS se compara con la dispersión que causan los propios golpes; por habilidad, los golpes críticos, dobles y perfectos se convierten en un golpe normal (con el factor medido para esa habilidad) y los golpes normales se comparan con un intervalo del 95 %. La rotación es tuya y no cuenta como ruido.",
+    "ru": "В каждом заходе есть доля удачи: случайный урон удара, критические, двойные и идеальные удары. Изменение iDPS сравнивается с разбросом, который дают сами удары; для каждого умения критические, двойные и идеальные удары пересчитываются в обычный удар (с коэффициентом, измеренным для этого умения), и обычные удары сравниваются с 95 %-ным интервалом. Ротация ваша и шумом не считается.",
+    "zh": "每次测试都有运气成分：每一击的随机伤害、暴击、双重和完美命中。iDPS 的变化会与命中本身造成的波动进行比较；对每个技能，暴击、双重和完美命中会换算成普通命中（使用该技能测得的系数），再以 95% 区间比较普通命中。技能循环是你自己的操作，不算作波动。",
+    "zh-TW": "每次測試都有運氣成分：每一擊的隨機傷害、暴擊、雙重和完美命中。iDPS 的變化會與命中本身造成的波動進行比較；對每個技能，暴擊、雙重和完美命中會換算成普通命中（使用該技能測得的係數），再以 95% 區間比較普通命中。技能循環是你自己的操作，不算作波動。",
+    "pt": "Todo teste tem um pouco de sorte: o dano aleatório de um golpe e os golpes críticos, duplos e perfeitos. A mudança do iDPS é comparada com a variação que os próprios golpes causam; por habilidade, os golpes críticos, duplos e perfeitos são convertidos em um golpe normal (com o fator medido para essa habilidade) e os golpes normais são comparados com um intervalo de 95 %. A rotação é sua e não conta como ruído.",
+    "ja": "どの計測にも運の要素があります。ヒットごとのランダムなダメージ、クリティカル、ダブル、パーフェクトです。iDPS の変化は、ヒット自体が生むばらつきと比べます。スキルごとに、クリティカル、ダブル、パーフェクトを通常ヒットに換算し（そのスキルで測った係数を使用）、通常ヒットを95％の範囲で比べます。ローテーションは自分の操作なので、ばらつきには数えません。",
+    "ko": "모든 측정에는 운이 섞여 있습니다. 타격마다 무작위인 대미지, 치명타, 더블, 완벽 적중이 그렇습니다. iDPS 변화는 타격 자체가 만드는 편차와 비교합니다. 스킬별로 치명타, 더블, 완벽 적중을 일반 타격으로 환산하고(그 스킬에서 측정한 계수 사용) 일반 타격을 95% 범위로 비교합니다. 로테이션은 본인의 플레이이므로 편차로 보지 않습니다."
   },
   "Dummy.StatVersus": {
     "en": "{0} against {1}",
     "de": "{0} gegen {1}",
-    "fr": "{0} contre {1}"
+    "fr": "{0} contre {1}",
+    "es": "{0} contra {1}",
+    "ru": "{0} против {1}",
+    "zh": "{0} 对比 {1}",
+    "zh-TW": "{0} 對比 {1}",
+    "pt": "{0} contra {1}",
+    "ja": "{0} 対 {1}",
+    "ko": "{0} 대 {1}"
   },
   "Dummy.StatAbove": {
     "en": "iDPS {0}: above the noise. The difference is larger than the spread of the hits (about ±{1}).",
     "de": "iDPS {0}: über dem Rauschen. Der Unterschied ist größer als die Streuung der Treffer (etwa ±{1}).",
-    "fr": "iDPS {0} : au-dessus du bruit. La différence dépasse la dispersion des coups (environ ±{1})."
+    "fr": "iDPS {0} : au-dessus du bruit. La différence dépasse la dispersion des coups (environ ±{1}).",
+    "es": "iDPS {0}: por encima del ruido. La diferencia es mayor que la dispersión de los golpes (aprox. ±{1}).",
+    "ru": "iDPS {0}: выше шума. Разница больше, чем разброс ударов (примерно ±{1}).",
+    "zh": "iDPS {0}：超出波动。差异大于命中本身的波动（约 ±{1}）。",
+    "zh-TW": "iDPS {0}：超出波動。差異大於命中本身的波動（約 ±{1}）。",
+    "pt": "iDPS {0}: acima do ruído. A diferença é maior que a variação dos golpes (cerca de ±{1}).",
+    "ja": "iDPS {0}：ばらつきを超えています。差はヒットのばらつき（約 ±{1}）より大きいです。",
+    "ko": "iDPS {0}: 편차를 넘습니다. 차이가 타격의 편차(약 ±{1})보다 큽니다."
   },
   "Dummy.StatWithin": {
     "en": "iDPS {0}: within the noise, no measurable difference. The luck of the hits alone can make that much (about ±{1}).",
     "de": "iDPS {0}: im Rauschen, kein messbarer Unterschied. Allein das Glück der Treffer kann so viel ausmachen (etwa ±{1}).",
-    "fr": "iDPS {0} : dans le bruit, pas de différence mesurable. La chance des coups seule peut faire autant (environ ±{1})."
+    "fr": "iDPS {0} : dans le bruit, pas de différence mesurable. La chance des coups seule peut faire autant (environ ±{1}).",
+    "es": "iDPS {0}: dentro del ruido, sin diferencia medible. La suerte de los golpes por sí sola ya puede suponer tanto (aprox. ±{1}).",
+    "ru": "iDPS {0}: в пределах шума, измеримой разницы нет. Столько может дать одна только удача ударов (примерно ±{1}).",
+    "zh": "iDPS {0}：在波动范围内，没有可测量的差异。仅凭命中的运气就可能有这么大的变化（约 ±{1}）。",
+    "zh-TW": "iDPS {0}：在波動範圍內，沒有可測量的差異。僅憑命中的運氣就可能有這麼大的變化（約 ±{1}）。",
+    "pt": "iDPS {0}: dentro do ruído, sem diferença mensurável. Só a sorte dos golpes já pode dar tudo isso (cerca de ±{1}).",
+    "ja": "iDPS {0}：ばらつきの範囲内で、測れる差はありません。ヒットの運だけでもこのくらい変わります（約 ±{1}）。",
+    "ko": "iDPS {0}: 편차 범위 안이라 측정 가능한 차이가 없습니다. 타격의 운만으로도 이 정도는 달라질 수 있습니다(약 ±{1})."
   },
   "Dummy.StatNoData": {
     "en": "Too few hits to say anything about the noise.",
     "de": "Zu wenige Treffer für eine Aussage über das Rauschen.",
-    "fr": "Trop peu de coups pour parler du bruit."
+    "fr": "Trop peu de coups pour parler du bruit.",
+    "es": "Muy pocos golpes para decir algo sobre el ruido.",
+    "ru": "Слишком мало ударов, чтобы судить о шуме.",
+    "zh": "命中次数太少，无法判断波动。",
+    "zh-TW": "命中次數太少，無法判斷波動。",
+    "pt": "Poucos golpes para dizer algo sobre o ruído.",
+    "ja": "ヒット数が少なすぎて、ばらつきを判断できません。",
+    "ko": "타격 수가 너무 적어 편차를 판단할 수 없습니다."
   },
   "Dummy.StatSkill": {
     "en": "Skill",
     "de": "Skill",
-    "fr": "Compétence"
+    "fr": "Compétence",
+    "es": "Habilidad",
+    "ru": "Умение",
+    "zh": "技能",
+    "zh-TW": "技能",
+    "pt": "Habilidade",
+    "ja": "スキル",
+    "ko": "스킬"
   },
   "Dummy.StatHitsRef": {
     "en": "Hits ★",
     "de": "Treffer ★",
-    "fr": "Coups ★"
+    "fr": "Coups ★",
+    "es": "Golpes ★",
+    "ru": "Попадания ★",
+    "zh": "命中 ★",
+    "zh-TW": "命中 ★",
+    "pt": "Acertos ★",
+    "ja": "ヒット ★",
+    "ko": "적중 ★"
   },
   "Dummy.StatHitsOther": {
     "en": "Hits",
     "de": "Treffer",
-    "fr": "Coups"
+    "fr": "Coups",
+    "es": "Golpes",
+    "ru": "Попадания",
+    "zh": "命中",
+    "zh-TW": "命中",
+    "pt": "Acertos",
+    "ja": "ヒット",
+    "ko": "적중"
   },
   "Dummy.StatMeanRef": {
     "en": "Plain hit ★",
     "de": "Normaler Treffer ★",
-    "fr": "Coup normal ★"
+    "fr": "Coup normal ★",
+    "es": "Golpe normal ★",
+    "ru": "Обычный удар ★",
+    "zh": "普通命中 ★",
+    "zh-TW": "普通命中 ★",
+    "pt": "Golpe normal ★",
+    "ja": "通常ヒット ★",
+    "ko": "일반 타격 ★"
   },
   "Dummy.StatMeanOther": {
     "en": "Plain hit",
     "de": "Normaler Treffer",
-    "fr": "Coup normal"
+    "fr": "Coup normal",
+    "es": "Golpe normal",
+    "ru": "Обычный удар",
+    "zh": "普通命中",
+    "zh-TW": "普通命中",
+    "pt": "Golpe normal",
+    "ja": "通常ヒット",
+    "ko": "일반 타격"
   },
   "Dummy.StatChange": {
     "en": "Change (95 % range)",
     "de": "Änderung (95-%-Bereich)",
-    "fr": "Variation (intervalle 95 %)"
+    "fr": "Variation (intervalle 95 %)",
+    "es": "Cambio (intervalo del 95 %)",
+    "ru": "Изменение (интервал 95 %)",
+    "zh": "变化（95% 区间）",
+    "zh-TW": "變化（95% 區間）",
+    "pt": "Mudança (intervalo de 95 %)",
+    "ja": "変化（95％の範囲）",
+    "ko": "변화(95% 범위)"
   },
   "Dummy.StatVerdict": {
     "en": "Verdict",
     "de": "Urteil",
-    "fr": "Verdict"
+    "fr": "Verdict",
+    "es": "Veredicto",
+    "ru": "Вывод",
+    "zh": "结论",
+    "zh-TW": "結論",
+    "pt": "Veredito",
+    "ja": "判定",
+    "ko": "판정"
   },
   "Dummy.StatBetter": {
     "en": "better",
     "de": "besser",
-    "fr": "meilleur"
+    "fr": "meilleur",
+    "es": "mejor",
+    "ru": "лучше",
+    "zh": "更好",
+    "zh-TW": "更好",
+    "pt": "melhor",
+    "ja": "向上",
+    "ko": "향상"
   },
   "Dummy.StatWorse": {
     "en": "worse",
     "de": "schlechter",
-    "fr": "moins bon"
+    "fr": "moins bon",
+    "es": "peor",
+    "ru": "хуже",
+    "zh": "更差",
+    "zh-TW": "更差",
+    "pt": "pior",
+    "ja": "低下",
+    "ko": "저하"
   },
   "Dummy.StatNoDifference": {
     "en": "no measurable difference",
     "de": "kein messbarer Unterschied",
-    "fr": "pas de différence mesurable"
+    "fr": "pas de différence mesurable",
+    "es": "sin diferencia medible",
+    "ru": "измеримой разницы нет",
+    "zh": "没有可测量的差异",
+    "zh-TW": "沒有可測量的差異",
+    "pt": "sem diferença mensurável",
+    "ja": "測れる差なし",
+    "ko": "측정 가능한 차이 없음"
   },
   "Dummy.StatSkipped": {
     "en": "{0} skills with too few hits (at least {1} on each side) are not listed.",
     "de": "{0} Skills mit zu wenigen Treffern (mindestens {1} je Seite) sind nicht aufgeführt.",
-    "fr": "{0} compétences avec trop peu de coups (au moins {1} de chaque côté) ne sont pas listées."
+    "fr": "{0} compétences avec trop peu de coups (au moins {1} de chaque côté) ne sont pas listées.",
+    "es": "No aparecen {0} habilidades con muy pocos golpes (al menos {1} en cada lado).",
+    "ru": "Умений, у которых слишком мало ударов (нужно минимум {1} с каждой стороны) и которые поэтому не показаны: {0}.",
+    "zh": "有 {0} 个技能命中次数太少（每边至少 {1} 次），未列出。",
+    "zh-TW": "有 {0} 個技能命中次數太少（每邊至少 {1} 次），未列出。",
+    "pt": "{0} habilidades com poucos golpes (pelo menos {1} de cada lado) não são listadas.",
+    "ja": "ヒット数が少なすぎるスキル {0} 個（両方で {1} 回以上必要）は表示していません。",
+    "ko": "타격 수가 너무 적은 스킬 {0}개(양쪽 각각 {1}회 이상 필요)는 표시하지 않습니다."
   },
   "Dummy.StatLevel": {
     "en": "Level",
     "de": "Stufe",
-    "fr": "Niveau"
+    "fr": "Niveau",
+    "es": "Nivel",
+    "ru": "Уровень",
+    "zh": "等级",
+    "zh-TW": "等級",
+    "pt": "Nível",
+    "ja": "レベル",
+    "ko": "레벨"
   },
   "Dummy.StatLevelsUnknown": {
     "en": "The game's skill levels are not known for these runs (the meter did not see the login), so levels are not compared.",
     "de": "Die Skill-Stufen des Spiels sind für diese Läufe nicht bekannt (der Meter hat den Login nicht gesehen), deshalb werden Stufen nicht verglichen.",
-    "fr": "Les niveaux de compétences du jeu ne sont pas connus pour ces séries (le compteur n'a pas vu la connexion), ils ne sont donc pas comparés."
+    "fr": "Les niveaux de compétences du jeu ne sont pas connus pour ces séries (le compteur n'a pas vu la connexion), ils ne sont donc pas comparés.",
+    "es": "No se conocen los niveles de habilidad del juego para estas pruebas (el medidor no vio el inicio de sesión), por eso no se comparan.",
+    "ru": "Уровни умений в игре для этих заходов неизвестны (измеритель не видел входа в игру), поэтому они не сравниваются.",
+    "zh": "这些测试的游戏技能等级未知（统计器没有看到登录过程），因此不比较等级。",
+    "zh-TW": "這些測試的遊戲技能等級未知（統計器沒有看到登入過程），因此不比較等級。",
+    "pt": "Os níveis de habilidade do jogo não são conhecidos para estes testes (o medidor não viu o login), por isso não são comparados.",
+    "ja": "これらの計測ではゲームのスキルレベルが分からないため（メーターがログインを見ていません）、レベルは比較しません。",
+    "ko": "이 측정들은 게임의 스킬 레벨을 알 수 없어(미터가 접속 과정을 보지 못함) 레벨을 비교하지 않습니다."
   },
   "Dummy.StatLevelsSame": {
     "en": "All skill levels are the same in both runs: the difference does not come from a skill level (rotation, buffs, gear or luck).",
     "de": "Alle Skill-Stufen sind in beiden Läufen gleich: der Unterschied kommt nicht von einer Skill-Stufe (Rotation, Buffs, Ausrüstung oder Glück).",
-    "fr": "Tous les niveaux de compétences sont identiques dans les deux séries : la différence ne vient pas d'un niveau (rotation, buffs, équipement ou chance)."
+    "fr": "Tous les niveaux de compétences sont identiques dans les deux séries : la différence ne vient pas d'un niveau (rotation, buffs, équipement ou chance).",
+    "es": "Todos los niveles de habilidad son iguales en ambas pruebas: la diferencia no viene de un nivel de habilidad (sino de la rotación, los buffs, el equipo o la suerte).",
+    "ru": "Уровни всех умений в обоих заходах одинаковы: разница не из-за уровня умения (а из-за ротации, баффов, снаряжения или удачи).",
+    "zh": "两次测试的所有技能等级相同：差异并非来自技能等级（而是来自循环、增益、装备或运气）。",
+    "zh-TW": "兩次測試的所有技能等級相同：差異並非來自技能等級（而是來自循環、增益、裝備或運氣）。",
+    "pt": "Todos os níveis de habilidade são iguais nos dois testes: a diferença não vem de um nível de habilidade (e sim da rotação, dos buffs, do equipamento ou da sorte).",
+    "ja": "両方の計測ですべてのスキルレベルが同じです。差はスキルレベルによるものではありません（ローテーション、バフ、装備、運のいずれか）。",
+    "ko": "두 측정의 모든 스킬 레벨이 같습니다. 차이는 스킬 레벨 때문이 아닙니다(로테이션, 버프, 장비 또는 운)."
   },
   "Dummy.StatLevelsOne": {
     "en": "One skill level differs: {0}. The change can be put on that skill.",
     "de": "Eine Skill-Stufe unterscheidet sich: {0}. Die Änderung lässt sich diesem Skill zuordnen.",
-    "fr": "Un niveau diffère : {0}. La variation peut lui être attribuée."
+    "fr": "Un niveau diffère : {0}. La variation peut lui être attribuée.",
+    "es": "Un nivel de habilidad es distinto: {0}. El cambio se puede atribuir a esa habilidad.",
+    "ru": "Отличается уровень одного умения: {0}. Изменение можно отнести к нему.",
+    "zh": "有一个技能等级不同：{0}。变化可以归因于该技能。",
+    "zh-TW": "有一個技能等級不同：{0}。變化可以歸因於該技能。",
+    "pt": "Um nível de habilidade é diferente: {0}. A mudança pode ser atribuída a essa habilidade.",
+    "ja": "1つのスキルレベルが違います：{0}。変化はこのスキルによるものと考えられます。",
+    "ko": "스킬 레벨 하나가 다릅니다: {0}. 변화는 이 스킬 때문이라고 볼 수 있습니다."
   },
   "Dummy.StatLevelsMany": {
     "en": "{0} skill levels differ. The change in iDPS cannot be put on one skill; look at the skills one by one.",
     "de": "{0} Skill-Stufen unterscheiden sich. Die iDPS-Änderung lässt sich keinem einzelnen Skill zuordnen; schau dir die Skills einzeln an.",
-    "fr": "{0} niveaux diffèrent. La variation d'iDPS ne peut pas être attribuée à une seule compétence ; regardez les compétences une par une."
+    "fr": "{0} niveaux diffèrent. La variation d'iDPS ne peut pas être attribuée à une seule compétence ; regardez les compétences une par une.",
+    "es": "Hay {0} niveles de habilidad distintos. El cambio del iDPS no se puede atribuir a una sola habilidad; mira las habilidades una por una.",
+    "ru": "Различаются уровни умений: {0}. Изменение iDPS нельзя отнести к одному умению; смотрите умения по отдельности.",
+    "zh": "有 {0} 个技能等级不同。iDPS 的变化无法归因于某一个技能；请逐个查看技能。",
+    "zh-TW": "有 {0} 個技能等級不同。iDPS 的變化無法歸因於某一個技能；請逐個查看技能。",
+    "pt": "{0} níveis de habilidade são diferentes. A mudança do iDPS não pode ser atribuída a uma só habilidade; veja as habilidades uma a uma.",
+    "ja": "{0} 個のスキルレベルが違います。iDPS の変化を1つのスキルによるものとは言えません。スキルを1つずつ見てください。",
+    "ko": "스킬 레벨 {0}개가 다릅니다. iDPS 변화를 한 스킬 때문이라고 볼 수 없으니 스킬을 하나씩 확인하세요."
   },
   "Dummy.CurveTitle": {
     "en": "What a level is worth",
     "de": "Was eine Stufe bringt",
-    "fr": "Ce que vaut un niveau"
+    "fr": "Ce que vaut un niveau",
+    "es": "Lo que aporta un nivel",
+    "ru": "Что даёт уровень",
+    "zh": "每级的收益",
+    "zh-TW": "每級的收益",
+    "pt": "Quanto vale um nível",
+    "ja": "1レベルの価値",
+    "ko": "레벨 하나의 가치"
   },
   "Dummy.CurveNote": {
     "en": "Skills that were fought at two or more levels in the chosen runs: the change of the plain hit per level, and about how much iDPS one level adds. An estimate from few runs, without a range: it shows where a level seems to pay, not how much for sure.",
     "de": "Skills, die in den gewählten Läufen auf zwei oder mehr Stufen gespielt wurden: die Änderung des normalen Treffers pro Stufe und etwa, wie viel iDPS eine Stufe bringt. Eine Schätzung aus wenigen Läufen, ohne Bereich: sie zeigt, wo sich eine Stufe zu lohnen scheint, nicht sicher wie viel.",
-    "fr": "Compétences jouées à deux niveaux ou plus dans les séries choisies : la variation du coup normal par niveau, et à peu près combien d'iDPS un niveau ajoute. Une estimation à partir de peu de séries, sans intervalle : elle montre où un niveau semble payer, pas combien exactement."
+    "fr": "Compétences jouées à deux niveaux ou plus dans les séries choisies : la variation du coup normal par niveau, et à peu près combien d'iDPS un niveau ajoute. Une estimation à partir de peu de séries, sans intervalle : elle montre où un niveau semble payer, pas combien exactement.",
+    "es": "Habilidades usadas en dos o más niveles en las pruebas elegidas: el cambio del golpe normal por nivel y cuánto iDPS aporta más o menos un nivel. Es una estimación con pocas pruebas y sin intervalo: muestra dónde parece valer la pena un nivel, no cuánto con seguridad.",
+    "ru": "Умения, которые в выбранных заходах были на двух или более уровнях: изменение обычного удара за уровень и примерно сколько iDPS даёт один уровень. Оценка по немногим заходам, без интервала: она показывает, где уровень, похоже, окупается, но не точную величину.",
+    "zh": "在所选测试中以两个或更多等级使用过的技能：每级普通命中的变化，以及一级大约增加多少 iDPS。这是基于少量测试的估算，没有区间：它显示哪里升级似乎划算，而不是确切的数值。",
+    "zh-TW": "在所選測試中以兩個或更多等級使用過的技能：每級普通命中的變化，以及一級大約增加多少 iDPS。這是基於少量測試的估算，沒有區間：它顯示哪裡升級似乎划算，而不是確切的數值。",
+    "pt": "Habilidades usadas em dois ou mais níveis nos testes escolhidos: a mudança do golpe normal por nível e quanto iDPS, mais ou menos, um nível acrescenta. É uma estimativa com poucos testes e sem intervalo: mostra onde um nível parece valer a pena, não quanto com certeza.",
+    "ja": "選んだ計測で2つ以上のレベルで使われたスキル：1レベルごとの通常ヒットの変化と、1レベルで増えるおおよその iDPS。少ない計測からの推定で、範囲はありません。どこでレベル上げが得になりそうかを示すもので、確かな値ではありません。",
+    "ko": "선택한 측정에서 두 가지 이상의 레벨로 사용된 스킬: 레벨당 일반 타격의 변화와 레벨 하나가 올려 주는 대략적인 iDPS입니다. 적은 측정으로 낸 추정치이며 범위가 없습니다. 어디에 레벨을 올리면 이득일지 보여 줄 뿐 확실한 수치는 아닙니다."
   },
   "Dummy.CurveLine": {
     "en": "{0}: level {1} to {2}, {3} per level{4} (from {5} runs)",
     "de": "{0}: Stufe {1} bis {2}, {3} pro Stufe{4} (aus {5} Läufen)",
-    "fr": "{0} : niveau {1} à {2}, {3} par niveau{4} (sur {5} séries)"
+    "fr": "{0} : niveau {1} à {2}, {3} par niveau{4} (sur {5} séries)",
+    "es": "{0}: nivel {1} a {2}, {3} por nivel{4} (de {5} pruebas)",
+    "ru": "{0}: уровень {1}–{2}, {3} за уровень{4} (заходов: {5})",
+    "zh": "{0}：等级 {1} 到 {2}，每级 {3}{4}（来自 {5} 次测试）",
+    "zh-TW": "{0}：等級 {1} 到 {2}，每級 {3}{4}（來自 {5} 次測試）",
+    "pt": "{0}: nível {1} a {2}, {3} por nível{4} (de {5} testes)",
+    "ja": "{0}：レベル {1}～{2}、1レベルあたり {3}{4}（計測 {5} 回）",
+    "ko": "{0}: 레벨 {1}~{2}, 레벨당 {3}{4}(측정 {5}회)"
   },
   "Dummy.CurveGain": {
     "en": ", about {0} iDPS",
     "de": ", etwa {0} iDPS",
-    "fr": ", environ {0} iDPS"
+    "fr": ", environ {0} iDPS",
+    "es": ", aprox. {0} iDPS",
+    "ru": ", примерно {0} iDPS",
+    "zh": "，约 {0} iDPS",
+    "zh-TW": "，約 {0} iDPS",
+    "pt": ", cerca de {0} iDPS",
+    "ja": "、約 {0} iDPS",
+    "ko": ", 약 {0} iDPS"
   },
   "Main.ProtocolBreak.Text": {
     "en": "⚠ Missing: {0}",
@@ -15242,6 +16582,78 @@
     "pt": "Não instalado: sem atualização automática.",
     "ja": "未インストール:自動更新なし。",
     "ko": "설치되지 않음: 자동 업데이트 없음."
+  },
+  "Update.NotInstalled": {
+    "en": "This copy of the program was not installed with the setup, so it cannot update itself.\n\nInstall it once with the setup, then it updates itself.",
+    "de": "Diese Kopie des Programms wurde nicht mit dem Setup installiert und kann sich deshalb nicht selbst aktualisieren.\n\nInstalliere es einmal mit dem Setup, danach aktualisiert es sich von selbst.",
+    "fr": "Cette copie du programme n'a pas été installée avec le programme d'installation et ne peut donc pas se mettre à jour.\n\nInstallez-la une fois avec le programme d'installation : elle se mettra ensuite à jour toute seule.",
+    "es": "Esta copia del programa no se instaló con el instalador y por eso no puede actualizarse.\n\nInstálala una vez con el instalador y después se actualizará sola.",
+    "ru": "Эта копия программы установлена не через установщик, поэтому она не может обновляться сама.\n\nУстановите программу один раз через установщик, и дальше она будет обновляться сама.",
+    "zh": "此程序副本不是通过安装程序安装的，因此无法自动更新。\n\n请用安装程序安装一次，之后它会自动更新。",
+    "zh-TW": "此程式副本不是透過安裝程式安裝的，因此無法自動更新。\n\n請用安裝程式安裝一次，之後它會自動更新。",
+    "pt": "Esta cópia do programa não foi instalada com o instalador e por isso não consegue se atualizar.\n\nInstale-a uma vez com o instalador e depois ela se atualiza sozinha.",
+    "ja": "このプログラムはセットアップでインストールされていないため、自動更新できません。\n\n一度セットアップでインストールすると、その後は自動で更新されます。",
+    "ko": "이 프로그램은 설치 파일로 설치되지 않아 스스로 업데이트할 수 없습니다.\n\n설치 파일로 한 번 설치하면 이후에는 자동으로 업데이트됩니다."
+  },
+  "Update.Folder": {
+    "en": "Folder: {0}",
+    "de": "Ordner: {0}",
+    "fr": "Dossier : {0}",
+    "es": "Carpeta: {0}",
+    "ru": "Папка: {0}",
+    "zh": "文件夹：{0}",
+    "zh-TW": "資料夾：{0}",
+    "pt": "Pasta: {0}",
+    "ja": "フォルダー：{0}",
+    "ko": "폴더: {0}"
+  },
+  "Update.UpdaterFound": {
+    "en": "Update.exe found: {0}",
+    "de": "Update.exe gefunden: {0}",
+    "fr": "Update.exe trouvé : {0}",
+    "es": "Update.exe encontrado: {0}",
+    "ru": "Update.exe найден: {0}",
+    "zh": "已找到 Update.exe：{0}",
+    "zh-TW": "已找到 Update.exe：{0}",
+    "pt": "Update.exe encontrado: {0}",
+    "ja": "Update.exe あり：{0}",
+    "ko": "Update.exe 있음: {0}"
+  },
+  "Update.UpdaterMissing": {
+    "en": "Update.exe is missing: {0}",
+    "de": "Update.exe fehlt: {0}",
+    "fr": "Update.exe est absent : {0}",
+    "es": "Falta Update.exe: {0}",
+    "ru": "Update.exe отсутствует: {0}",
+    "zh": "缺少 Update.exe：{0}",
+    "zh-TW": "缺少 Update.exe：{0}",
+    "pt": "Update.exe não foi encontrado: {0}",
+    "ja": "Update.exe なし：{0}",
+    "ko": "Update.exe 없음: {0}"
+  },
+  "Update.CheckFailed": {
+    "en": "Could not reach GitHub to check for updates.",
+    "de": "GitHub war nicht erreichbar, die Suche nach Updates hat nicht geklappt.",
+    "fr": "GitHub est injoignable : impossible de rechercher des mises à jour.",
+    "es": "No se pudo contactar con GitHub para buscar actualizaciones.",
+    "ru": "Не удалось связаться с GitHub, чтобы проверить обновления.",
+    "zh": "无法连接 GitHub，未能检查更新。",
+    "zh-TW": "無法連線到 GitHub，未能檢查更新。",
+    "pt": "Não foi possível acessar o GitHub para verificar atualizações.",
+    "ja": "GitHub に接続できず、更新を確認できませんでした。",
+    "ko": "GitHub에 연결할 수 없어 업데이트를 확인하지 못했습니다."
+  },
+  "Update.DownloadFailed": {
+    "en": "The update could not be downloaded.",
+    "de": "Das Update konnte nicht geladen werden.",
+    "fr": "La mise à jour n'a pas pu être téléchargée.",
+    "es": "No se pudo descargar la actualización.",
+    "ru": "Не удалось загрузить обновление.",
+    "zh": "无法下载更新。",
+    "zh-TW": "無法下載更新。",
+    "pt": "Não foi possível baixar a atualização.",
+    "ja": "更新をダウンロードできませんでした。",
+    "ko": "업데이트를 내려받지 못했습니다."
   },
   "Hub.Dash.Changelog": {
     "en": "Open the changelog",
@@ -21392,12 +22804,12 @@
     "de": "Eine Zeile bringt dich von {1} auf {2} des Guide-Ziels",
     "fr": "Une ligne vous mène de {1} à {2} de l'objectif du guide",
     "es": "Una línea te lleva del {1} al {2} del objetivo de la guía",
-    "ru": "Строк к замене: {0}, цель гайда: {1} → {2}",
-    "zh": "替换 {0} 条属性，攻略目标从 {1} 提升到 {2}",
-    "zh-TW": "替換 {0} 條屬性，攻略目標從 {1} 提升到 {2}",
+    "ru": "Строк к замене: 1, цель гайда: {1} → {2}",
+    "zh": "替换 1 条属性，攻略目标从 {1} 提升到 {2}",
+    "zh-TW": "替換 1 條屬性，攻略目標從 {1} 提升到 {2}",
     "pt": "Uma linha leva você de {1} a {2} da meta do guia",
-    "ja": "{0}行の変更でガイド目標の達成度が{1}から{2}に",
-    "ko": "{0}줄을 바꾸면 가이드 목표 달성도가 {1}에서 {2}로"
+    "ja": "1行の変更でガイド目標の達成度が{1}から{2}に",
+    "ko": "1줄을 바꾸면 가이드 목표 달성도가 {1}에서 {2}로"
   },
   "GearCalc.Plan.SubNone": {
     "en": "{0} of the guide's goal, nothing to swap",

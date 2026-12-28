@@ -24,14 +24,14 @@ public static class StreamSnapshot
             maxRows,
         }, Options);
 
-    /// <summary>Without names, everyone is shown by their class ("Cleric", "Cleric 2", ...), you too: what is streamed is never more than the uploads carry by default.</summary>
-    public static IReadOnlyList<StreamRowData> HideNames(IReadOnlyList<StreamRowData> rows)
+    /// <summary>Without names, everyone is shown by their class ("Cleric", "Cleric 2", ..., as <paramref name="className"/> calls it), you too: what is streamed is never more than the uploads carry by default.</summary>
+    public static IReadOnlyList<StreamRowData> HideNames(IReadOnlyList<StreamRowData> rows, Func<string, string>? className = null)
     {
         var seen = new Dictionary<string, int>(StringComparer.Ordinal);
         var result = new List<StreamRowData>(rows.Count);
         foreach (StreamRowData row in rows)
         {
-            string cls = string.IsNullOrEmpty(row.ClassName) ? "?" : row.ClassName;
+            string cls = string.IsNullOrEmpty(row.ClassName) ? "?" : className?.Invoke(row.ClassName) ?? row.ClassName;
             int n = seen[cls] = seen.GetValueOrDefault(cls) + 1;
             result.Add(row with { Name = n == 1 ? cls : cls + " " + n });
         }

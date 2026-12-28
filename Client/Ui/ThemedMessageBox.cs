@@ -120,20 +120,21 @@ public static class ThemedMessageBox
             row.Children.Add(button);
         }
 
+        LocalizationManager loc = LocalizationManager.Instance;
         switch (buttons)
         {
             case MessageBoxButton.OKCancel:
                 AddButton("OK", MessageBoxResult.OK, isDefault: true);
-                AddButton("Cancel", MessageBoxResult.Cancel, isCancel: true);
+                AddButton(loc["Config.Cancel"], MessageBoxResult.Cancel, isCancel: true);
                 break;
             case MessageBoxButton.YesNo:
-                AddButton(labels?.Yes ?? "Yes", MessageBoxResult.Yes, isDefault: true);
-                AddButton(labels?.No ?? "No", MessageBoxResult.No, isCancel: true);
+                AddButton(labels?.Yes ?? loc["Config.Yes"], MessageBoxResult.Yes, isDefault: true);
+                AddButton(labels?.No ?? loc["Config.No"], MessageBoxResult.No, isCancel: true);
                 break;
             case MessageBoxButton.YesNoCancel:
-                AddButton(labels?.Yes ?? "Yes", MessageBoxResult.Yes, isDefault: true);
-                AddButton(labels?.No ?? "No", MessageBoxResult.No);
-                AddButton(labels?.Cancel ?? "Cancel", MessageBoxResult.Cancel, isCancel: true);
+                AddButton(labels?.Yes ?? loc["Config.Yes"], MessageBoxResult.Yes, isDefault: true);
+                AddButton(labels?.No ?? loc["Config.No"], MessageBoxResult.No);
+                AddButton(labels?.Cancel ?? loc["Config.Cancel"], MessageBoxResult.Cancel, isCancel: true);
                 break;
             default:
                 AddButton("OK", MessageBoxResult.OK, isDefault: true, isCancel: true);

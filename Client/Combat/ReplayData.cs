@@ -15,6 +15,9 @@ public sealed record ReplayEntity(int Id, string Name, string ClassName, ReplayR
     /// <summary>A monster with a single point (where it appeared) that never moved: it stands there until it dies.</summary>
     public bool Static => Track.T.Length == 1;
 
+    /// <summary>The name on the map, in the program's language. <see cref="Name"/> stays as the fight has it: the paths other clients sent are put together with the own ones by it.</summary>
+    public string ShownName => Ui.ShownNames.Of(Name);
+
     /// <summary>
     /// The own character's place is only reported now and then (with skills and corrections; the server sends no running position of one's own character), so between two
     /// readings the replay draws a straight walk: an estimate. True when no reading lies within <see cref="ExactSeconds"/> of this moment; false for everybody else, whose

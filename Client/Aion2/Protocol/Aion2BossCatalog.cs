@@ -25,6 +25,7 @@ public static class Aion2BossCatalog
     {
         _cache = null;
         _names = null;
+        _idByName = null;
     }
 
     /// <summary>The instances the meter offers (those that have bosses in the table), each once, in the table's order.</summary>
@@ -35,6 +36,17 @@ public static class Aion2BossCatalog
         Load().Values.Where(b => b.Name == bossName && Aion2Zones.BaseName(b.Instance) == instanceBase).Select(b => b.NpcId).FirstOrDefault();
 
     public static BossInfo? Find(int npcId) => Load().GetValueOrDefault(npcId);
+
+    private static Dictionary<string, int>? _idByName;
+
+    /// <summary>What the game calls a boss in a language, by the English name a fight is stored and uploaded under; the name itself when the table has no boss called so.
+    /// The variants of a boss share their name, except where the table keeps one English name for two of the game's ("Transcendent Bakarma"): the id the game calls so goes first.</summary>
+    public static string NameIn(string bossName, string language)
+    {
+        _idByName ??= Load().Values.GroupBy(b => b.Name, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.OrderBy(b => Aion2Npcs.NameOf(b.NpcId, "en") is not { } name ? 2 : name == g.Key ? 0 : 1).First().NpcId, StringComparer.Ordinal);
+        return _idByName.TryGetValue(bossName, out int id) ? Aion2Npcs.NameOf(id, language) ?? bossName : bossName;
+    }
 
     private static HashSet<string>? _names;
 

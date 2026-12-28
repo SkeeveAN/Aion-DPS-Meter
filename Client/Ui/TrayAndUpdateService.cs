@@ -385,16 +385,13 @@ internal sealed class TrayAndUpdateService
             return;
         }
 
+        LocalizationManager loc = LocalizationManager.Instance;
         if (!UpdateService.CanUpdate)
         {
             if (announceResult)
             {
-                ThemedMessageBox.Show(_h.OwnerWindow,
-                    "This copy was not installed by the updater, so it cannot update itself.\n\n" +
-                    "That is normal for a build run straight from source or unzipped by hand. " +
-                    "Installed copies update themselves silently.\n\n" +
-                    UpdateDiagnostics(),
-                    "Check for updates", MessageBoxButton.OK, MessageBoxImage.Information);
+                ThemedMessageBox.Show(_h.OwnerWindow, $"{loc["Update.NotInstalled"]}\n\n{UpdateDiagnostics()}",
+                    loc["Main.MenuApp.CheckForUpdates"], MessageBoxButton.OK, MessageBoxImage.Information);
             }
 
             return;
@@ -409,8 +406,8 @@ internal sealed class TrayAndUpdateService
         {
             if (announceResult)
             {
-                ThemedMessageBox.Show(_h.OwnerWindow, $"Could not reach GitHub to check for updates.\n\n{ex.Message}",
-                    "Check for updates", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ThemedMessageBox.Show(_h.OwnerWindow, $"{loc["Update.CheckFailed"]}\n\n{ex.Message}",
+                    loc["Main.MenuApp.CheckForUpdates"], MessageBoxButton.OK, MessageBoxImage.Warning);
             }
 
             return;
@@ -421,8 +418,8 @@ internal sealed class TrayAndUpdateService
             SetUpdateStatus(null, null);
             if (announceResult)
             {
-                ThemedMessageBox.Show(_h.OwnerWindow, $"You are running the latest version ({AppVersion.Text}).",
-                    "Check for updates", MessageBoxButton.OK, MessageBoxImage.Information);
+                ThemedMessageBox.Show(_h.OwnerWindow, $"{loc["Hub.Dash.UpToDate"]}\n\nAion DPS {AppVersion.Text}",
+                    loc["Main.MenuApp.CheckForUpdates"], MessageBoxButton.OK, MessageBoxImage.Information);
             }
 
             return;
@@ -451,7 +448,7 @@ internal sealed class TrayAndUpdateService
             return;
         }
 
-        SetUpdateStatus(string.Format(LocalizationManager.Instance["Overlay.UpdateDownloading"], version), "↓ " + version);
+        SetUpdateStatus(string.Format(loc["Overlay.UpdateDownloading"], version), "↓ " + version);
 
         try
         {
@@ -462,15 +459,15 @@ internal sealed class TrayAndUpdateService
             SetUpdateStatus(null, null);
             if (announceResult)
             {
-                ThemedMessageBox.Show(_h.OwnerWindow, $"The update could not be downloaded.\n\n{ex.Message}",
-                    "Check for updates", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ThemedMessageBox.Show(_h.OwnerWindow, $"{loc["Update.DownloadFailed"]}\n\n{ex.Message}",
+                    loc["Main.MenuApp.CheckForUpdates"], MessageBoxButton.OK, MessageBoxImage.Warning);
             }
 
             return;
         }
 
         _downloadedUpdate = update;
-        SetUpdateStatus(string.Format(LocalizationManager.Instance["Overlay.UpdateReady"], version), "↑ " + version);
+        SetUpdateStatus(string.Format(loc["Overlay.UpdateReady"], version), "↑ " + version);
 
         if (announceResult)
         {
@@ -486,8 +483,8 @@ internal sealed class TrayAndUpdateService
         string folder = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
         string? parent = Path.GetDirectoryName(folder);
         string updater = parent is null ? "" : Path.Combine(parent, "Update.exe");
-        return $"Running from: {folder}\nUpdate.exe expected at: {updater}\n"
-            + (File.Exists(updater) ? "Update.exe: found." : "Update.exe: MISSING.");
+        LocalizationManager loc = LocalizationManager.Instance;
+        return string.Format(loc["Update.Folder"], folder) + "\n" + string.Format(loc[File.Exists(updater) ? "Update.UpdaterFound" : "Update.UpdaterMissing"], updater);
     }
 
     internal void OnCheckForUpdatesClicked(object sender, RoutedEventArgs e)
@@ -556,8 +553,8 @@ internal sealed class TrayAndUpdateService
         catch (Exception ex)
         {
             SetUpdateStatus(null, null);
-            ThemedMessageBox.Show(_h.OwnerWindow, $"The update could not be downloaded.\n\n{ex.Message}",
-                "Check for updates", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ThemedMessageBox.Show(_h.OwnerWindow, $"{LocalizationManager.Instance["Update.DownloadFailed"]}\n\n{ex.Message}",
+                LocalizationManager.Instance["Main.MenuApp.CheckForUpdates"], MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
         {

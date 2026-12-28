@@ -528,7 +528,7 @@ internal sealed class MeterRowsService
         }
 
         // also without the compact overlay: the live meter widget reads these texts
-        MeterHeader.Target.Text = _h._selectedTargetId is int targetId ? ResolveDisplayName(targetId)
+        MeterHeader.Target.Text = _h._selectedTargetId is int targetId ? ShownNames.Of(ResolveDisplayName(targetId))
             : LocalizationManager.Instance["Main.FilterAllTargets"];
         var strings = LocalizationManager.Instance;
         MeterHeader.Instance.Text = Aion2.Protocol.Aion2Zones.NameOf(_h._lastZoneSeen, strings.Language) ?? "";

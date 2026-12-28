@@ -30,7 +30,7 @@ public partial class AppCore
         var bosses = new List<BossSnapshot>();
         foreach (var entry in _mobBossEntries.Where(e => !e.IsPlayer))
         {
-            var runs = MobBossRowsFor(entry.TargetId, entry.Name).ToList();
+            var runs = MobBossRowsFor(entry.TargetId, ShownNames.Of(entry.Name)).ToList();
             for (int i = 0; i < runs.Count; i++)
             {
                 if (runs[i].Damage > 0 && SnapshotBoss(directory, entry.TargetId, runs[i].Name, runs[i].Tag, i == runs.Count - 1) is { } boss)
@@ -118,10 +118,10 @@ public partial class AppCore
         switch (what)
         {
             case 0 when boss.Link.Length > 0:
-                Copying.CopyTextToClipboardIfAny(boss.Link, "There is no link yet.");
+                Copying.CopyTextToClipboardIfAny(boss.Link, LocalizationManager.Instance["Copy.NoLink"]);
                 break;
             case 1:
-                Copying.CopyChatLineChunk(Copying.BuildDmgChatLine(boss.Rows, boss.Name), "No damage has been recorded yet.");
+                Copying.CopyChatLineChunk(Copying.BuildDmgChatLine(boss.Rows, boss.Name), LocalizationManager.Instance["Copy.NoDamage"]);
                 break;
             case 2:
             {
@@ -131,7 +131,7 @@ public partial class AppCore
                     table += "\n" + boss.Link;
                 }
 
-                Copying.CopyTextToClipboardIfAny(table, "No damage has been recorded yet.");
+                Copying.CopyTextToClipboardIfAny(table, LocalizationManager.Instance["Copy.NoDamage"]);
                 break;
             }
         }

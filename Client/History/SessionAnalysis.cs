@@ -110,7 +110,7 @@ public static class SessionAnalyzer
                         ? new EnrageInfo(mark.Timestamp - mark.EngagedAt, BossEnrage.FactorAfter(bossOutput, from, to, mark.Timestamp), Exact: true)
                         : BossEnrage.Detect(bossOutput, from, to);
                     attempts.Add(new BossAttempt(targetId, name, from, to, counted, killed, check, enrage));
-                    string label = attemptNo > 1 || resets.Count > 0 ? $"{name} #{attemptNo}" : name;
+                    string shown = AionDPS.Ui.ShownNames.Of(name), label = attemptNo > 1 || resets.Count > 0 ? $"{shown} #{attemptNo}" : shown;
 
                     if (check is null)
                     {

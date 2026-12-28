@@ -248,7 +248,7 @@ internal sealed class SessionDataService
         // The picked boss narrows everything to its attempt (its time, and in damage mode the hits on it); no boss: the whole stay.
         IReadOnlyList<DamageEvent> scoped = SessionManagerWindow.ScopedEvents(session, boss?.Attempt, mode);
         var all = scoped.Where(ev => !ev.IsHeal).ToList();
-        string title = $"{boss?.Name ?? LocalizationManager.Instance["Sessions.Boss.Total"]}  \u203A  {row.Name}";
+        string title = $"{boss?.Name ?? LocalizationManager.Instance["Sessions.Boss.Total"]}  \u203A  {row.ShownName}";
         Func<int, string?> nameOf = id => session.Names.GetValueOrDefault(id) ?? _h.MeterRows.ResolveDisplayName(id);
         if (mode == SessionManagerWindow.PlayerMode.Taken)
         {
@@ -389,7 +389,7 @@ internal sealed class SessionDataService
             return ReplayBuilder.Build("", null, events, DateTime.Now, DateTime.Now, _ => ("", "", false), _ => null, _ => "");
         }
 
-        string title = (_h._selectedTargetId is int target ? _h.MeterRows.ResolveDisplayName(target) : "") + " " + from.ToString("g");
+        string title = (_h._selectedTargetId is int target ? ShownNames.Of(_h.MeterRows.ResolveDisplayName(target)) : "") + " " + from.ToString("g");
         if (_h._historyMode)
         {
             // the extras speak in ids of the live capture, the shown session in replay ids

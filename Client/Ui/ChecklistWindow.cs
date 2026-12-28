@@ -794,7 +794,7 @@ public sealed class ChecklistWindow : Window
 
         if (r.Manual is { } counter)
         {
-            var hit = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = "+1: left click / -1: right click" };
+            var hit = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = LocalizationManager.Instance["Checklist.StepTip"] };
             Grid.SetColumn(hit, 1);
             Grid.SetColumnSpan(hit, extraColumn);
             hit.MouseLeftButtonDown += (_, e) => { StepManual(character.Name, counter, 1); e.Handled = true; };

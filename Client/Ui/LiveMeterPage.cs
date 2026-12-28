@@ -34,7 +34,7 @@ public static class LiveMeterPage
     <Image Source='{Binding ClassIcon}' Width='26' Height='26' Margin='0,0,9,0' VerticalAlignment='Center'/>
     <StackPanel VerticalAlignment='Center'>
       <TextBlock Text='{Binding NameDisplay}' FontWeight='SemiBold' Foreground='{DynamicResource Brush.Text}' TextTrimming='CharacterEllipsis'/>
-      <TextBlock Text='{Binding ClassName}' FontSize='11' Foreground='{DynamicResource Brush.TextMuted}'/>
+      <TextBlock Text='{Binding ClassDisplay}' FontSize='11' Foreground='{DynamicResource Brush.TextMuted}'/>
     </StackPanel>
     </StackPanel>
     <ProgressBar Grid.Column='2' Height='12' Maximum='100' Value='{Binding FillPercent, Mode=OneWay}' Foreground='{Binding ClassBrush}' Background='{DynamicResource Brush.Control}' BorderThickness='0' VerticalAlignment='Center' Margin='0,0,12,0'/>

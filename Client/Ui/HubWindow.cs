@@ -907,7 +907,7 @@ public sealed class HubWindow : Window
             Width = 11, Height = 11, Fill = new SolidColorBrush(c), Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = loc[status.GameOn ? "Hub.GameOn" : "Hub.GameOff"],
             Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = c, BlurRadius = 8, ShadowDepth = 0, Opacity = 0.9 },
         });
-        var who = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, ToolTip = status.ClassName };
+        var who = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, ToolTip = status.ClassName is { Length: > 0 } own ? Data.ClassCatalog.DisplayName(own, loc.Language) : null };
         if (status.ClassName is { Length: > 0 } cn && Picture(Aion2Artwork.ClassEmblemPath(cn)) is { } icon)
         {
             who.Children.Add(new Image { Source = icon, Width = 20, Height = 20, Margin = new Thickness(0, 0, 8, 0) });

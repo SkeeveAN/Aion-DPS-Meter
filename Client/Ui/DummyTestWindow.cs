@@ -776,7 +776,7 @@ public sealed class DummyTestWindow : Window
 
             double? dps = DummyAnalysis.ActiveDps(run);
             double? idps = DummyAnalysis.IDps(run);
-            string target = DummyAnalysis.TargetName(run) ?? loc["Dummy.TargetUnknown"];
+            string target = DummyAnalysis.TargetName(run) is { } hit ? ShownNames.Of(hit) : loc["Dummy.TargetUnknown"];
             string[] cells =
             {
                 "", "", "", run.Note, FormatDuration(run.Length), DummyTestController.Compact(run.Events.Sum(e => e.Amount)),

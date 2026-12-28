@@ -495,7 +495,7 @@
                                        Height="24" Width="24" Margin="4,0,8,0"/>
                                 <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding Name, Mode=OneWay}" Foreground="{DynamicResource Brush.OverlayText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding ShownName, Mode=OneWay}" Foreground="{DynamicResource Brush.OverlayText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                                         <!-- the deaths: a drawn skull and the number, bold, in a bright red, on the line of the name -->
                                         <StackPanel Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center"
                                                     Visibility="{Binding HasDeaths, Converter={StaticResource BoolToVis}}">
@@ -518,7 +518,7 @@
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="{Binding CombatPowerLine}" FontFamily="Segoe UI Symbol" FontSize="10" Margin="0,0,10,0" Foreground="{DynamicResource Brush.OverlayText}" Opacity="0.85"/>
                                             <TextBlock Text="{Binding TakenDisplay}" Style="{StaticResource AllTakenSubtle}" FontSize="10" Margin="0,0,10,0"/>
-                                            <TextBlock Text="{Binding AbsorbedDisplay}" Foreground="#3AA0FF" FontSize="10" Margin="0,0,10,0" ToolTip="Damage the group shield absorbed on this player"
+                                            <TextBlock Text="{Binding AbsorbedDisplay}" Foreground="#3AA0FF" FontSize="10" Margin="0,0,10,0" ToolTip="{local:Loc Meter.AbsorbedTip}"
                                                        Visibility="{Binding HasAbsorbed, Converter={StaticResource BoolToVis}}"/>
                                             <local:AllLine FontSize="10" TextElement.Foreground="{DynamicResource Brush.OverlayText}"/>
                                             <TextBlock Text="{Binding ActiveDisplay}" FontSize="10" Margin="0,0,10,0" Foreground="{DynamicResource Brush.OverlayText}" Opacity="0.85"
@@ -527,12 +527,12 @@
                                     </Viewbox>
                                 </StackPanel>
                                 <StackPanel Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,0,0,0">
-                                    <TextBlock Text="{Binding Damage, StringFormat=N0}" Foreground="{DynamicResource Brush.OverlayText}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                    <TextBlock Text="{Binding DamageDisplay}" Foreground="{DynamicResource Brush.OverlayText}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                                     <TextBlock Text="{Binding RateOrHealDisplay}" Style="{StaticResource AllHealSubtle}" FontSize="10" HorizontalAlignment="Right"/>
                                 </StackPanel>
                                 <!-- the share of the group's damage, larger, to the right of damage and DPS, over both lines -->
                                 <TextBlock Grid.Column="4" Text="{Binding ShareDisplay}" Foreground="{DynamicResource Brush.OverlayText}" FontSize="15" FontWeight="SemiBold"
-                                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="10,0,0,0" ToolTip="Share of the boss's hit points"
+                                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="10,0,0,0" ToolTip="{local:Loc Meter.ShareTip}"
                                            Visibility="{Binding ShareVisible, Converter={StaticResource BoolToVis}}"/>
                             </Grid>
                             <StackPanel Orientation="Horizontal" Margin="40,0,0,0"
@@ -631,7 +631,7 @@
                             </Viewbox>
                             <TextBlock Text="{Binding Deaths}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource Brush.Danger}" Margin="3,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
-                        <TextBlock Text="{Binding Name, Mode=OneWay}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource Brush.Text}" TextTrimming="CharacterEllipsis" LineHeight="17" LineStackingStrategy="BlockLineHeight"/>
+                        <TextBlock Text="{Binding ShownName, Mode=OneWay}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource Brush.Text}" TextTrimming="CharacterEllipsis" LineHeight="17" LineStackingStrategy="BlockLineHeight"/>
                     </DockPanel>
                     <StackPanel Orientation="Horizontal" TextElement.FontSize="11.5" TextElement.Foreground="{DynamicResource Brush.TextSubtle}">
                         <TextBlock Text="{Binding CombatPowerLine}" FontFamily="Segoe UI, Segoe UI Symbol" Style="{StaticResource CardRowPart}"/>

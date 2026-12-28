@@ -830,7 +830,7 @@ internal sealed class HubController
                 int zone = _h._lastZoneSeen;
                 instance = !_h._historyMode && Aion2.Protocol.Aion2Zones.IsInstance(zone) ? Aion2.Protocol.Aion2Zones.NameOf(zone, language) ?? "" : "";
                 boss = (_h._selectedTargetId ?? LastBossHit()) is int target
-                    ? (_h.Uploads.BossNpcIdOf(target) is int npc ? Aion2.Protocol.Aion2Npcs.NameOf(npc, language) : null) ?? _h.MeterRows.ResolveDisplayName(target) : "";
+                    ? (_h.Uploads.BossNpcIdOf(target) is int npc ? Aion2.Protocol.Aion2Npcs.NameOf(npc, language) : null) ?? ShownNames.Of(_h.MeterRows.ResolveDisplayName(target)) : "";
                 now = s.ChipsShowOdyle ? HubDashboard.OdyleNow() : null;
             }
 

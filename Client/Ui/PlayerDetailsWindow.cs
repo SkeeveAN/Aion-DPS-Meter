@@ -12,7 +12,7 @@ public sealed class PlayerDetailsWindow : Window
         IReadOnlyList<Death>? deaths = null, bool taken = false, IReadOnlyList<DamageEvent>? fightEvents = null,
         FightExtras? extras = null, int playerId = -1, DateTime? fightStart = null, DateTime? fightEnd = null, ReplayData? replay = null, PlayerSeenInfo? seen = null)
     {
-        Title = "Character Details";
+        Title = LocalizationManager.Instance["Details.Title"];
         Height = 680;
         Width = 1000;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;

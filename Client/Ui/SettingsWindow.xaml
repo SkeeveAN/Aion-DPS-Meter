@@ -689,12 +689,9 @@
 <Border Style="{StaticResource SettingsCard}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource CardTitle}" Text="{local:Loc Settings.Card.Upload}"/>
-                                <CheckBox x:Name="AutoUploadProfileBox" Content="{local:Loc Settings.AutoUploadProfile}"
-                                          ToolTip="Uploads your own character (name, class, level, gear, skills, Daevanion, legion, server) a few seconds after you log in, so you can be found on aiondps.com. Nothing else is uploaded automatically unless you switch on the boss upload below."/>
-                                <CheckBox x:Name="UploadOtherProfilesBox" Content="{local:Loc Settings.UploadOtherProfiles}"
-                                          ToolTip="Also sends the data of other players the meter has seen (name, class, level, gear, legion), the members of your own legion and, with the replay upload, their positions in a fight. Off by default: with it off only your own character is sent."/>
-                                <CheckBox x:Name="AutoUploadBossBox" Content="{local:Loc Settings.AutoUploadBoss}"
-                                          ToolTip="Uploads the fight to aiondps.com a few seconds after a boss died, the same as the Upload button. Off by default."/>
+                                <CheckBox x:Name="AutoUploadProfileBox" Content="{local:Loc Settings.AutoUploadProfile}"/>
+                                <CheckBox x:Name="UploadOtherProfilesBox" Content="{local:Loc Settings.UploadOtherProfiles}"/>
+                                <CheckBox x:Name="AutoUploadBossBox" Content="{local:Loc Settings.AutoUploadBoss}"/>
                             </StackPanel>
                         </Border>
 <Border Style="{StaticResource SettingsCard}">
@@ -792,8 +789,7 @@
 <Border Style="{StaticResource SettingsCard}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource CardTitle}" Text="{local:Loc Settings.Updates}"/>
-                                <CheckBox x:Name="CheckForUpdatesBox" Content="{local:Loc Settings.CheckForUpdates}"
-                                          ToolTip="Asks GitHub whether a newer version exists and sends nothing but the request itself. 'Check for updates' in the App menu still works when you ask for it."/>
+                                <CheckBox x:Name="CheckForUpdatesBox" Content="{local:Loc Settings.CheckForUpdates}"/>
                             </StackPanel>
                         </Border>
 <Border Style="{StaticResource SettingsCard}">

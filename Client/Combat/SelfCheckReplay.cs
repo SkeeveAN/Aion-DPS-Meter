@@ -179,6 +179,17 @@ public static class SelfCheckReplay
         Console.WriteLine($"  -> the upload for the replay leaves other players' paths out without the switch ({upload}); the paths other clients sent fill the map ({merged})");
         ok &= upload && merged;
 
+        // the paths are put together by the name the fight has (the boss's English one); on the map the boss and a player without a name are called as the program's language has it
+        ReplayData named = ReplayBuilder.Build("Test", extras, hits, at, at.AddSeconds(10), id => id == boss ? ("Talisra of the Void", "", false) : ("Player #12", "Cleric", true), _ => 650, _ => "Slam");
+        ReplayData both = ReplayMerge.Apply(named, new[] { new AionDPS.Upload.ServerReplayTrack("boss", "Talisra of the Void", null, startMs, new[] { 5000 }, new[] { 500 }, new[] { 500 }, 1) });
+        string program = Ui.LocalizationManager.Instance.Language;
+        Ui.LocalizationManager.Instance.Language = "de";
+        string onMap = string.Join(", ", both.Entities.Select(e => e.ShownName).OrderBy(n => n, StringComparer.Ordinal));
+        Ui.LocalizationManager.Instance.Language = program;
+        bool oneBoss = both.Entities.Single(e => e.Role == ReplayRole.Boss) is { Name: "Talisra of the Void", Track.T.Length: 3 } && onMap == "Spieler #12, Talisra der Leere";
+        Console.WriteLine($"  -> the boss of the other clients' paths is the own one, on the map it has the name of the program's language ({onMap}): {oneBoss}");
+        ok &= oneBoss;
+
         // the program ended while it wrote: the line is cut off, and what a later run appended hangs on to it
         string[] lines = Enumerable.Range(1, 4).Select(i => SegmentRecording.Serialize(new TcpSegment(at.AddSeconds(i), "1.2.3.4:13328", "10.0.0.2:5000", (uint)i, new byte[] { 1, 2, 3 }, true))).ToArray();
         string cutFile = Path.Combine(Path.GetTempPath(), "aiondps-cut-" + Guid.NewGuid().ToString("N") + ".jsonl");

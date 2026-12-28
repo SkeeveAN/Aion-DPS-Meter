@@ -128,6 +128,8 @@ public partial class SessionManagerWindow : Window
         /// <summary>A dash while the deaths of the session are not known.</summary>
         public Brush ClassBrush => ClassBrushes.For(ClassName);
         public string DeathsDisplay => Deaths < 0 ? "–" : Deaths.ToString();
+        public string ShownName => ShownNames.Player(Name);
+        public string DamageDisplay => Damage.ToString("N0");
     }
 
     /// <summary>One line of the plausibility check.</summary>
@@ -433,7 +435,7 @@ public partial class SessionManagerWindow : Window
             }
 
             var row = table.NewRow();
-            row["n"] = session.Names.GetValueOrDefault(id) ?? $"0x{id:X8}";
+            row["n"] = ShownNames.Player(session.Names.GetValueOrDefault(id) ?? $"0x{id:X8}");
             for (int i = 0; i < attempts.Count; i++)
             {
                 int count = deaths.Count(d => d.Entity == id && d.At >= attempts[i].Start && d.At <= attempts[i].End);
@@ -451,7 +453,7 @@ public partial class SessionManagerWindow : Window
         for (int i = 0; i < attempts.Count; i++)
         {
             int sameBoss = attempts.Count(a => a.TargetId == attempts[i].TargetId);
-            string name = sameBoss > 1 ? $"{attempts[i].Name} #{attempts.Take(i + 1).Count(a => a.TargetId == attempts[i].TargetId)}" : attempts[i].Name;
+            string name = ShownNames.Of(attempts[i].Name) + (sameBoss > 1 ? $" #{attempts.Take(i + 1).Count(a => a.TargetId == attempts[i].TargetId)}" : "");
             DeathGrid.Columns.Add(new DataGridTextColumn { Header = name, Binding = new System.Windows.Data.Binding("b" + i), Width = DataGridLength.Auto });
         }
 
@@ -484,7 +486,7 @@ public partial class SessionManagerWindow : Window
                 $"{(int)rage.At.TotalMinutes:00}:{rage.At.Seconds:00}",
                 rage.Factor.ToString("0.#", CultureInfo.CurrentCulture))
             : loc["Sessions.Boss.NoEnrage"];
-        return new BossRow(attempt.Name, attempt.Start.ToString("HH:mm:ss"), $"{(int)attempt.Duration.TotalMinutes:00}:{attempt.Duration.Seconds:00}", result, damage, enrage, attempt);
+        return new BossRow(ShownNames.Of(attempt.Name), attempt.Start.ToString("HH:mm:ss"), $"{(int)attempt.Duration.TotalMinutes:00}:{attempt.Duration.Seconds:00}", result, damage, enrage, attempt);
     }
 
     /// <summary>Who dealt, healed or took how much in the stay: the players (the ids a class is known for; a file from the plain meter session has no classes, then everyone).</summary>
@@ -656,7 +658,7 @@ public partial class SessionManagerWindow : Window
         {
             InitialDirectory = SessionFile.DefaultDirectory,
             FileName = SafeFileName($"{SessionLabels.NameOf(session)} {session.Start:yyyy-MM-dd HH-mm}") + SessionFile.Extension,
-            Filter = $"Aion DPS session (*{SessionFile.Extension})|*{SessionFile.Extension}",
+            Filter = $"{LocalizationManager.Instance["Sessions.FileType"]} (*{SessionFile.Extension})|*{SessionFile.Extension}",
             DefaultExt = SessionFile.Extension,
         };
         if (DialogOwner.Show(dialog, this) != true)
@@ -827,7 +829,7 @@ public partial class SessionManagerWindow : Window
         var dialog = new OpenFileDialog
         {
             InitialDirectory = SessionFile.DefaultDirectory,
-            Filter = $"Aion DPS session (*{SessionFile.Extension})|*{SessionFile.Extension}",
+            Filter = $"{LocalizationManager.Instance["Sessions.FileType"]} (*{SessionFile.Extension})|*{SessionFile.Extension}",
         };
         if (DialogOwner.Show(dialog, this) != true)
         {

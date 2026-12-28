@@ -126,9 +126,9 @@ internal sealed class StreamService
         var rows = ordered.Select(r =>
         {
             var (values, sub) = cells(r);
-            return new Streaming.StreamRowData(r.Rank, r.Name, r.ClassName, r.FillPercent / 100.0, _h._source?.Entities.IsLocalPlayer(r.ObjectId) == true, values, sub);
+            return new Streaming.StreamRowData(r.Rank, r.ShownName, r.ClassName, r.FillPercent / 100.0, _h._source?.Entities.IsLocalPlayer(r.ObjectId) == true, values, sub);
         }).ToList();
-        return Streaming.StreamSnapshot.ToJson(label, headers, showNames ? rows : Streaming.StreamSnapshot.HideNames(rows), BuildStreamBoss(), 8);
+        return Streaming.StreamSnapshot.ToJson(label, headers, showNames ? rows : Streaming.StreamSnapshot.HideNames(rows, cls => Data.ClassCatalog.DisplayName(cls, LocalizationManager.Instance.Language)), BuildStreamBoss(), 8);
     }
 
     internal Streaming.StreamBoss? BuildStreamBoss()
@@ -155,7 +155,7 @@ internal sealed class StreamService
         long hp = samples[^1].Hp;
         double percent = 100.0 * hp / highest;
         string name = _h._targetNames.TryGetValue(targetId, out string? known) ? known : _h.MeterRows.ResolveDisplayName(targetId);
-        return new Streaming.StreamBoss(name, percent, $"{PlayerRow.Compact(hp)} / {PlayerRow.Compact(highest)} · {percent.ToString("0", CultureInfo.InvariantCulture)}%");
+        return new Streaming.StreamBoss(ShownNames.Of(name), percent, $"{PlayerRow.Compact(hp)} / {PlayerRow.Compact(highest)} · {percent.ToString("0", CultureInfo.InvariantCulture)}%");
     }
 
     /// <summary>The link for the browser source, on the clipboard.</summary>

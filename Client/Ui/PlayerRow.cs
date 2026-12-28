@@ -65,8 +65,11 @@ public sealed class PlayerRow : INotifyPropertyChanged
     public string Name
     {
         get => _name;
-        set { if (_name == value) { return; } _name = value; OnPropertyChanged(); OnPropertyChanged(nameof(NameDisplay)); }
+        set { if (_name == value) { return; } _name = value; OnPropertyChanged(); OnPropertyChanged(nameof(ShownName)); OnPropertyChanged(nameof(NameDisplay)); }
     }
+
+    /// <summary>The name on the screen: "Spieler #12" for a player whose name is not known yet.</summary>
+    public string ShownName => ShownNames.Player(Name);
 
     private int _deaths;
 
@@ -101,13 +104,16 @@ public sealed class PlayerRow : INotifyPropertyChanged
     public bool HasDeaths => Deaths > 0;
 
     /// <summary>The name, followed by a skull and the count when the player died.</summary>
-    public string NameDisplay => Deaths > 0 ? $"{Name}  ☠{(Deaths > 1 ? Deaths.ToString() : "")}" : Name;
+    public string NameDisplay => Deaths > 0 ? $"{ShownName}  ☠{(Deaths > 1 ? Deaths.ToString() : "")}" : ShownName;
 
     public string ClassName
     {
         get => _className;
-        set { if (_className == value) { return; } _className = value; OnPropertyChanged(); RefreshClassBrush(); OnPropertyChanged(nameof(ClassIcon)); }
+        set { if (_className == value) { return; } _className = value; OnPropertyChanged(); RefreshClassBrush(); OnPropertyChanged(nameof(ClassIcon)); OnPropertyChanged(nameof(ClassDisplay)); }
     }
+
+    /// <summary>The class in the program's language.</summary>
+    public string ClassDisplay => Data.ClassCatalog.DisplayName(ClassName, LocalizationManager.Instance.Language);
 
     /// <summary>The class's picture (assets/classes/icons), null when the class is unknown; for the lists of the new interface (the meter window binds the converter itself).</summary>
     public System.Windows.Media.ImageSource? ClassIcon => IconCache.Of("classes", ClassName);
@@ -212,7 +218,7 @@ public sealed class PlayerRow : INotifyPropertyChanged
     /// <summary>The damage with its thousands separators; "~" before it while it is an estimate.</summary>
     public string DamageDisplay => (IsEstimated ? "~" : "") + Damage.ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
 
-    /// <summary>Null renders as "n/a" in the grid -- see DpsCalculator's remarks on why a single
+    /// <summary>Null renders as "–" in the grid -- see DpsCalculator's remarks on why a single
     /// hit (or otherwise zero elapsed time) must not show a fabricated rate.</summary>
     public double? Dps
     {
@@ -234,7 +240,7 @@ public sealed class PlayerRow : INotifyPropertyChanged
         _ => value.ToString("N0", System.Globalization.CultureInfo.CurrentCulture),
     };
 
-    public string DpsDisplay => Dps is double d ? d.ToString("N0", System.Globalization.CultureInfo.CurrentCulture) : "n/a";
+    public string DpsDisplay => Dps is double d ? d.ToString("N0", System.Globalization.CultureInfo.CurrentCulture) : "–";
 
     /// <summary>AP the relics currently in this player's bag will pay out once exchanged (see
     /// Data/RelicApDatabase) -- shown on its own, not folded into the session's real AP total,

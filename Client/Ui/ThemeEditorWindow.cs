@@ -22,6 +22,9 @@ public sealed class ThemeEditorWindow : Window
         ("Nunzio", "Cleric", "17 940", "860K", 37),
     };
 
+    /// <summary>The boss of the pictures, by the name the game shows in the program's language.</summary>
+    private static string SampleBoss => ShownNames.Boss("Talisra of the Void");
+
     private readonly MeterSettings _settings;
     private readonly ColorField _background = new();
     private readonly ColorField _titleBar = new();
@@ -464,7 +467,7 @@ public sealed class ThemeEditorWindow : Window
 
         var dialog = new Microsoft.Win32.SaveFileDialog
         {
-            Filter = "Aion DPS design (*.aiondps-theme)|*.aiondps-theme|JSON (*.json)|*.json",
+            Filter = $"{LocalizationManager.Instance["ThemeEditor.FileType"]} (*.aiondps-theme)|*.aiondps-theme|JSON (*.json)|*.json",
             FileName = name + ThemeFile.Extension,
         };
         if (DialogOwner.Show(dialog, this) != true)
@@ -489,7 +492,7 @@ public sealed class ThemeEditorWindow : Window
     /// <summary>Loads a theme file into the fields and the preview; "Save and apply" makes it the real look.</summary>
     private void ImportTheme()
     {
-        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "Aion DPS design (*.aiondps-theme;*.json)|*.aiondps-theme;*.json" };
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = $"{LocalizationManager.Instance["ThemeEditor.FileType"]} (*.aiondps-theme;*.json)|*.aiondps-theme;*.json" };
         if (DialogOwner.Show(dialog, this) != true)
         {
             return;
@@ -597,6 +600,7 @@ public sealed class ThemeEditorWindow : Window
 
     private static UIElement MainWindowMock(Color? barColor)
     {
+        LocalizationManager loc = LocalizationManager.Instance;
         var frame = new Border { BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), ClipToBounds = true };
         frame.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
         frame.SetResourceReference(Border.BackgroundProperty, "Brush.Panel");
@@ -610,11 +614,11 @@ public sealed class ThemeEditorWindow : Window
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(90) });
-        header.Children.Add(Text("Name", "Brush.TextSubtle"));
+        header.Children.Add(Text(loc["Main.ColumnName"], "Brush.TextSubtle"));
         var dps = Text("DPS", "Brush.TextSubtle", right: true);
         Grid.SetColumn(dps, 1);
         header.Children.Add(dps);
-        var total = Text("Damage", "Brush.TextSubtle", right: true);
+        var total = Text(loc["Main.Overlay.ColDamage"], "Brush.TextSubtle", right: true);
         Grid.SetColumn(total, 2);
         header.Children.Add(total);
         stack.Children.Add(header);
@@ -644,8 +648,8 @@ public sealed class ThemeEditorWindow : Window
         }
 
         var footer = new Grid { Margin = new Thickness(10, 8, 10, 8) };
-        footer.Children.Add(Text("Elapsed 02:41 · Muted / disabled text", "Brush.TextMuted"));
-        var button = new Border { Padding = new Thickness(12, 3, 12, 3), CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Right, Child = Text("Reset", "Brush.Text") };
+        footer.Children.Add(Text($"{loc["Compare.Duration"]} 02:41 · {loc["ThemeEditor.SampleMuted"]}", "Brush.TextMuted"));
+        var button = new Border { Padding = new Thickness(12, 3, 12, 3), CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Right, Child = Text(loc["Designer.Reset"], "Brush.Text") };
         button.SetResourceReference(Border.BackgroundProperty, "Brush.Control");
         button.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
         footer.Children.Add(button);
@@ -679,8 +683,9 @@ public sealed class ThemeEditorWindow : Window
         var card = new Border { Padding = new Thickness(14, 10, 14, 10), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Width = 420, HorizontalAlignment = HorizontalAlignment.Left };
         card.SetResourceReference(Border.BackgroundProperty, "Brush.Panel");
         card.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
+        LocalizationManager loc = LocalizationManager.Instance;
         var stack = new StackPanel();
-        var title = Text("Anzeige", "Brush.TextMuted", bold: true);
+        var title = Text(loc["Settings.Card.Display"], "Brush.TextMuted", bold: true);
         title.Margin = new Thickness(0, 0, 0, 6);
         stack.Children.Add(title);
         foreach (bool on in new[] { true, false })
@@ -689,12 +694,12 @@ public sealed class ThemeEditorWindow : Window
             var sw = Switch(on);
             DockPanel.SetDock(sw, Dock.Right);
             row.Children.Add(sw);
-            row.Children.Add(Text(on ? "Always on top" : "Show damage taken", "Brush.Text"));
+            row.Children.Add(Text(loc[on ? "Main.MenuSettings.AlwaysOnTop" : "Settings.ShowDamageTaken"], "Brush.Text"));
             stack.Children.Add(row);
         }
 
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
-        var button = new Border { Padding = new Thickness(12, 3, 12, 3), CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 14, 0), Child = Text("Button", "Brush.Text") };
+        var button = new Border { Padding = new Thickness(12, 3, 12, 3), CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 14, 0), Child = Text(loc["Config.Save"], "Brush.Text") };
         button.SetResourceReference(Border.BackgroundProperty, "Brush.Control");
         button.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
         buttons.Children.Add(button);
@@ -716,7 +721,7 @@ public sealed class ThemeEditorWindow : Window
     /// <summary>The target of the target: picture, name and hit points, as in the combat overlay.</summary>
     private static UIElement TargetMock()
     {
-        var data = new TargetOfTargetData("Tahabata Pyrelord", "Aahz", null, IsBoss: true, Hp: 6_480_000, MaxHp: 9_000_000);
+        var data = new TargetOfTargetData(SampleBoss, "Aahz", null, IsBoss: true, Hp: 6_480_000, MaxHp: 9_000_000);
         var icon = new TargetIconView { Width = 56, Height = 56, Margin = new Thickness(0, 0, 6, 0) };
         icon.Show(data);
         var name = new TargetNameView { Margin = new Thickness(0, 0, 0, 4) };
@@ -732,7 +737,7 @@ public sealed class ThemeEditorWindow : Window
         var frame = new Border { CornerRadius = new CornerRadius(6), Padding = new Thickness(6, 5, 6, 5), Width = 320, HorizontalAlignment = HorizontalAlignment.Left };
         frame.SetResourceReference(Border.BackgroundProperty, "Brush.OverlayBg");
         var stack = new StackPanel();
-        var head = Text("Boss · 02:41", "Brush.OverlayText", bold: true);
+        var head = Text($"{SampleBoss} · 02:41", "Brush.OverlayText", bold: true);
         head.Margin = new Thickness(2, 0, 0, 4);
         stack.Children.Add(head);
         foreach (var (name, cls, dpsText, _, fill) in Sample.Take(3))

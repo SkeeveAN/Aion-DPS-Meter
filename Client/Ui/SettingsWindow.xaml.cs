@@ -200,13 +200,14 @@ public partial class SettingsWindow : Window
     private void PopulateCaptureAdapters(string? saved)
     {
         var adapters = AionDPS.Aion2.Capture.CaptureAdapters.List();
-        string auto = AppCore.Headless ? "Automatic (Ethernet, 192.168.1.20)" // the pictures of the render modes show a made-up address, not the PC's own
-            : AionDPS.Aion2.Capture.CaptureAdapters.Recommended(adapters) is { } rec ? $"Automatic ({rec.Name}, {rec.Ipv4})" : "Automatic";
+        LocalizationManager loc = LocalizationManager.Instance;
+        string auto = loc["Settings.CaptureAdapter.Auto"] + (AppCore.Headless ? " (Ethernet, 192.168.1.20)" // the pictures of the render modes show a made-up address, not the PC's own
+            : AionDPS.Aion2.Capture.CaptureAdapters.Recommended(adapters) is { } rec ? $" ({rec.Name}, {rec.Ipv4})" : "");
         CaptureAdapterBox.Items.Add(new ComboBoxItem { Content = auto, Tag = "" });
-        CaptureAdapterBox.Items.Add(new ComboBoxItem { Content = "All adapters", Tag = AionDPS.Aion2.Capture.CaptureAdapters.AllAdapters });
+        CaptureAdapterBox.Items.Add(new ComboBoxItem { Content = loc["Settings.CaptureAdapter.All"], Tag = AionDPS.Aion2.Capture.CaptureAdapters.AllAdapters });
         foreach (var adapter in adapters)
         {
-            CaptureAdapterBox.Items.Add(new ComboBoxItem { Content = adapter.Label, Tag = adapter.Id, ToolTip = adapter.Description });
+            CaptureAdapterBox.Items.Add(new ComboBoxItem { Content = adapter.LabelWith(loc["Settings.CaptureAdapter.Virtual"]), Tag = adapter.Id, ToolTip = adapter.Description });
         }
 
         CaptureAdapterBox.SelectedItem = CaptureAdapterBox.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (i.Tag as string) == (saved ?? "")) ?? CaptureAdapterBox.Items[0];
@@ -263,8 +264,8 @@ public partial class SettingsWindow : Window
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
         {
             StartWithWindowsBox.IsChecked = !enable;
-            ThemedMessageBox.Show(this, $"Could not update the Windows startup setting.\n\n{ex.Message}",
-                "Start with Windows", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ThemedMessageBox.Show(this, $"{LocalizationManager.Instance["Settings.StartWithWindows.Failed"]}\n\n{ex.Message}",
+                LocalizationManager.Instance["Settings.StartWithWindows"], MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 

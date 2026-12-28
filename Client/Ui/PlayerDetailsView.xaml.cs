@@ -33,6 +33,8 @@ public sealed record SkillRow(string Skill, int Hits, double CritRate, long Tota
     public string DoubleDisplay => Kinds is null ? "–" : Of(Kinds.Double);
 
     public string MultiDisplay => Kinds is null ? "–" : Of(Kinds.Multi);
+
+    public string ShareTip => string.Format(LocalizationManager.Instance["Details.ShareTip"], SharePercent.ToString("F1", CultureInfo.CurrentCulture));
 }
 
 /// <summary>
@@ -232,16 +234,19 @@ public partial class PlayerDetailsView : UserControl
         // Taken: the hits this player took, one row per attacker and attack ("Transcendent
         // Bakarma : Attack"); an attacker with no name of its own is "Monster".
         var loc = LocalizationManager.Instance;
+        Func<int, string?> stored = nameOf;
+        nameOf = id => stored(id) is { } known ? ShownNames.Of(known) : null; // the bosses come with the English name the website groups by
         if (taken)
         {
             string monster = loc["Details.Monster"];
             events = events.Select(e => e with { Skill = $"{nameOf(e.SourceObjectId) ?? monster} : {Aion2.Protocol.Aion2SkillNames.DisplayOf(e)}", SkillId = 0 }).ToList();
         }
 
+        Language = System.Windows.Markup.XmlLanguage.GetLanguage(CultureInfo.CurrentCulture.IetfLanguageTag); // a StringFormat in the markup writes 51,503 without it, everywhere else it is 51.503
         InitializeComponent();
-        DataContext = new { ClassName = className, Faction = faction };
+        DataContext = new { ClassName = className, Faction = faction, FactionName = ShownNames.Faction(faction) };
 
-        HeaderText.Text = name;
+        HeaderText.Text = ShownNames.Player(name);
         BuildSeenPanel(seen);
         StartRemoteLoad(seen, name);
 
@@ -274,6 +279,19 @@ public partial class PlayerDetailsView : UserControl
             .ToList();
 
         SkillsGrid.ItemsSource = rows;
+        if (taken)
+        {
+            SkillsGrid.Columns[0].MinWidth = 340; // the attack stands behind the name of the monster: "Gefängniswärter Santras : Illusionsschmetterling"
+        }
+
+        if (rows.All(r => r.Kinds is not { Known: > 0 }))
+        {
+            foreach (DataGridColumn column in new[] { BackColumn, FrontColumn, PerfectColumn, DoubleColumn, MultiColumn })
+            {
+                column.Visibility = Visibility.Collapsed; // nothing said how the hits landed: five columns of dashes
+            }
+        }
+
         foreach (DataGridColumn column in SkillsGrid.Columns)
         {
             _headers[column] = column.Header as string ?? "";
@@ -289,8 +307,8 @@ public partial class PlayerDetailsView : UserControl
         DrawCurve(damage);
         var targets = damage.Select(e => nameOf(e.TargetObjectId)).Where(n => n is not null).Distinct().Count();
         SummaryText.Text = taken
-            ? $"{className} · ☠ {deaths?.Count ?? 0} · {string.Format(loc["Details.Attacks"], rows.Count)}"
-            : $"{className} · {rows.Count} abilities, {targets} targets";
+            ? $"{Data.ClassCatalog.DisplayName(className, loc.Language)} · ☠ {deaths?.Count ?? 0} · {string.Format(loc["Details.Attacks"], rows.Count)}"
+            : $"{Data.ClassCatalog.DisplayName(className, loc.Language)} · {string.Format(loc["Details.Summary"], rows.Count, targets)}";
 
         // Wall-clock, first hit to last hit -- same definition as DpsCalculator.AllDpsWallClock's
         // "ALL" view (that method itself isn't reusable here: it filters events by sourceObjectId,
@@ -307,9 +325,9 @@ public partial class PlayerDetailsView : UserControl
         }
 
         DmgTileText.Text = total.ToString("N0");
-        DpsTileText.Text = seconds is double s ? (total / s).ToString("N0") : "n/a";
-        TimeTileText.Text = seconds is double s2 ? TimeSpan.FromSeconds(s2).ToString(@"mm\:ss") : "n/a";
-        HitsPerSecTileText.Text = seconds is double s3 ? (hits / s3).ToString("F1") : "n/a";
+        DpsTileText.Text = seconds is double s ? (total / s).ToString("N0") : "–";
+        TimeTileText.Text = seconds is double s2 ? TimeSpan.FromSeconds(s2).ToString(@"mm\:ss") : "–";
+        HitsPerSecTileText.Text = seconds is double s3 ? (hits / s3).ToString("F1") : "–";
         HitsTileText.Text = hits.ToString("N0");
         int critHits = breakdown.Sum(u => u.CritHits);
         // how the hits landed over the whole fight: only when the hit data said anything
