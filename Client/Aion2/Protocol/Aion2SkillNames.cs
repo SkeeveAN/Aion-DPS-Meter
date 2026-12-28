@@ -235,24 +235,16 @@ public static class Aion2SkillNames
 
     /// <summary>
     /// The name to show for an English skill name (as <see cref="NameOf"/> gives it): the client's
-    /// own text in the UI language when it has the skill, else the English name.
+    /// own text in the UI language (or in <paramref name="language"/>) when it has the skill, else the English name.
     /// </summary>
-    public static string Display(string? englishName)
-    {
-        if (englishName is null || Language == "en")
-        {
-            return englishName ?? "";
-        }
+    public static string Display(string? englishName, string? language = null) =>
+        englishName is null ? "" : Translated(englishName, language ?? Language) ?? englishName;
 
-        if (LocalizedIdsByName().TryGetValue(englishName, out int id)
-            && LoadLocalized().TryGetValue(id, out var names)
-            && names.TryGetValue(Language, out string? name) && !string.IsNullOrWhiteSpace(name))
-        {
-            return name;
-        }
-
-        return englishName;
-    }
+    /// <summary>The client's text in a language for an English skill name; null when it has none.</summary>
+    private static string? Translated(string englishName, string language) =>
+        language != "en" && LocalizedIdsByName().TryGetValue(englishName, out int id)
+        && LoadLocalized().TryGetValue(id, out var names)
+        && names.TryGetValue(language, out string? name) && !string.IsNullOrWhiteSpace(name) ? name : null;
 
     /// <summary>A plain "Attack": the skill has no name of its own (the client has no text for its id, or the text is just "Attack"), so a bar that names skills
     /// should lead with who casts instead.</summary>
@@ -266,17 +258,26 @@ public static class Aion2SkillNames
         return english == "Attack";
     }
 
-    /// <summary>The client's own text of one skill id in the UI language (English included: a monster's skill is "Attack" in
-    /// <see cref="NameOf"/> but has its real name in the client), else <see cref="Display"/> of the English name.</summary>
-    public static string DisplayOf(int skillId)
+    /// <summary>The client's own text of one skill id in the UI language, or in <paramref name="language"/> (English included: a monster's skill is "Attack" in
+    /// <see cref="NameOf"/> but has its real name in the client), else <see cref="Display"/> of the English name. A monster's skill the client has no text for in the language is an "Attack",
+    /// as in the game itself: an English name or a bare number between the words of another language helps nobody.</summary>
+    public static string DisplayOf(int skillId, string? language = null)
     {
+        language ??= Language;
         if (LoadLocalized().TryGetValue(skillId, out var names)
-            && (names.TryGetValue(Language, out string? name) || names.TryGetValue("en", out name)) && !string.IsNullOrWhiteSpace(name))
+            && (names.TryGetValue(language, out string? name) || names.TryGetValue("en", out name)) && !string.IsNullOrWhiteSpace(name))
         {
             return WithoutInstruction(skillId, name);
         }
 
-        return Display(NameOf(skillId));
+        string english = NameOf(skillId);
+        string? shown = Translated(english, language);
+        if (shown is null && skillId is >= 1_000_000 and < 2_000_000) // the monsters' skills
+        {
+            shown = Translated("Attack", language) ?? (english == skillId.ToString() ? "Attack" : null);
+        }
+
+        return shown ?? english;
     }
 
     /// <summary>Boss mechanics whose text starts with what to do ("Run – Acid Rain", "Stack – Ring Wave"): shown without that word, only the mechanic's name.</summary>

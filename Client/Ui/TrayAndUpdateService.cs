@@ -302,6 +302,7 @@ internal sealed class TrayAndUpdateService
             Aion2Maps.Reload();
             Aion2Pets.Reload();
             Aion2Gather.Reload();
+            SpokenForms.Reload();
         }
     }
 

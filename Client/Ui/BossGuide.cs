@@ -55,9 +55,12 @@ public static class BossGuides
 
     public static GuideMechanic? MechanicOf(BossGuide guide, int skillId) => guide.Mechanics.FirstOrDefault(m => m.Codes.Contains(skillId));
 
-    public static string Title(BossGuide g, string mechanic) => LocalizationManager.Instance[$"Guide.{g.Id}.{mechanic}.T"];
+    public static string Title(BossGuide g, string mechanic, string? language = null) => Text($"Guide.{g.Id}.{mechanic}.T", language);
 
-    public static string Action(BossGuide g, string mechanic) => LocalizationManager.Instance[$"Guide.{g.Id}.{mechanic}.A"];
+    public static string Action(BossGuide g, string mechanic, string? language = null) => Text($"Guide.{g.Id}.{mechanic}.A", language);
+
+    /// <summary>A text of the guide in the program's language, or in the one asked for.</summary>
+    private static string Text(string key, string? language) => LocalizationManager.Instance.In(key, language ?? LocalizationManager.Instance.Language);
 
     private static IReadOnlyList<BossGuide> Load()
     {

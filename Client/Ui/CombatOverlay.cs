@@ -106,7 +106,7 @@ public static class CombatOverlayData
     private static bool IsBoss(Aion2EntityDirectory dir, int entity) =>
         dir.BossNpcIdOf(entity) is not null || (dir.HitPoints.MaxOf(entity) ?? 0) >= Aion2EntityDirectory.BossHitPoints;
 
-    /// <summary>The casts the bar shows; <paramref name="all"/> (for the voice output) skips the bar's own filter and limit and keeps every cast in the order it began.</summary>
+    /// <summary>The casts the bar shows, every text of them in <paramref name="language"/>; <paramref name="all"/> (for the voice output) skips the bar's own filter and limit and keeps every cast in the order it began.</summary>
     public static IReadOnlyList<CastRowData> Casts(Aion2EntityDirectory dir, MeterSettings settings, DateTime now, string language, bool all = false)
     {
         var loc = LocalizationManager.Instance;
@@ -146,18 +146,18 @@ public static class CombatOverlayData
             }
 
             string target = atYou
-                ? loc["Combat.You"]
-                : cast.Target <= 0 || cast.Target == cast.Actor ? loc["Combat.AllAround"] : Name(dir, cast.Target, language);
+                ? loc.In("Combat.You", language)
+                : cast.Target <= 0 || cast.Target == cast.Actor ? loc.In("Combat.AllAround", language) : Name(dir, cast.Target, language);
             bool generic = Aion2SkillNames.IsGeneric(cast.SkillId);
             // a skill the client has no name for says what it paints on the floor ("Attack to the front") instead of a bare "Attack"
-            string skill = generic && CombatOverlayData.MechanicKey(cast.SkillId) is { } mechanic ? loc[mechanic]
-                : generic && Aion2SkillShapes.KindOf(cast.SkillId) is { } shape ? loc["Combat.Shape." + shape] : Aion2SkillNames.DisplayOf(cast.SkillId);
+            string skill = generic && CombatOverlayData.MechanicKey(cast.SkillId) is { } mechanic ? loc.In(mechanic, language)
+                : generic && Aion2SkillShapes.KindOf(cast.SkillId) is { } shape ? loc.In("Combat.Shape." + shape, language) : Aion2SkillNames.DisplayOf(cast.SkillId, language);
             string caster = Name(dir, cast.Actor, language);
             // a boss with a guide (Eternal Ludra): the attack gets its mechanic's name and what to do instead of "Attack" and the boss's name
             if (settings.CombatLudraGuide && castGuide is { } guide && BossGuides.MechanicOf(guide, cast.SkillId) is { } known)
             {
-                skill = BossGuides.Title(guide, known.Id);
-                caster = BossGuides.Action(guide, known.Id);
+                skill = BossGuides.Title(guide, known.Id, language);
+                caster = BossGuides.Action(guide, known.Id, language);
                 generic = false;
             }
 

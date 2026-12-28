@@ -761,6 +761,14 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 1 && args[0] == "aion2-speech")
+        {
+            // aion2-speech <recording.jsonl | texts.txt> [language]: what the voice output announces in a recording (every kind switched on), or each line of a text file, and behind a tab the spelling the
+            // voice is given when it differs. Nothing is spoken.
+            RunAion2SpeechMode(args[1], args.Length > 2 ? args[2] : "de");
+            return;
+        }
+
         if (args.Length > 0 && args[0] == "aion2-pvp-check")
         {
             if (args.Length < 2)
@@ -3299,6 +3307,54 @@ internal static class Program
 
     private static List<Combat.DamageEvent> BossFightRun(List<Combat.DamageEvent> events, int bossId, DateTime? from, Aion2.Aion2EntityDirectory directory)
         => Combat.BossFight.ShownHits(events, bossId, from, from is null ? null : DateTime.MaxValue, id => directory.BossNpcIdOf(id) is not null, id => directory.IsKnownMonster(id));
+
+    private static void RunAion2SpeechMode(string path, string language)
+    {
+        System.Diagnostics.Process.GetCurrentProcess().PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal; // the player may be in the game meanwhile
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+        void Print(string at, string text)
+        {
+            string spoken = Ui.SpokenForms.For(text, language);
+            Console.WriteLine(at + text + (spoken == text ? "" : "\t" + spoken));
+        }
+
+        if (path.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
+        {
+            foreach (string line in File.ReadLines(path))
+            {
+                Print("", line);
+            }
+
+            return;
+        }
+
+        var settings = new Ui.MeterSettings { SpeechOnYou = true, SpeechOnAll = true, SpeechLethalYou = true, SpeechLethalAll = true };
+        var speech = new Ui.CastSpeech();
+        var source = new Aion2.Aion2PacketCombatSource(Aion2.Protocol.Aion2Protocol.Load());
+        DateTime last = DateTime.MinValue;
+        foreach (var segment in Aion2.Capture.SegmentRecording.Read(path))
+        {
+            bool fromServer = segment.Source.EndsWith(":13328", StringComparison.Ordinal);
+            if (!fromServer && !segment.Destination.EndsWith(":13328", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            source.Ingest(segment with { FromServer = fromServer });
+            DateTime at = segment.Timestamp;
+            if ((at - last).TotalMilliseconds < 80 || source.Entities is not Aion2.Aion2EntityDirectory dir)
+            {
+                continue;
+            }
+
+            last = at;
+            dir.Clock = () => at;
+            if (speech.Announcement(dir, settings, 0, at, language) is { } say)
+            {
+                Print($"{at:HH:mm:ss.f} ", say.Text);
+            }
+        }
+    }
 
     private static void RunAion2UiTraceMode(string path, TimeSpan from, TimeSpan to)
     {

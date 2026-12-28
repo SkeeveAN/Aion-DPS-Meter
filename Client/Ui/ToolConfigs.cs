@@ -301,11 +301,12 @@ public static class ToolConfigs
         s.SpeechOnYou = s.SpeechOnAll = s.SpeechLethalYou = s.SpeechLethalAll = true;
         bool lethal = kind.Contains("Lethal");
         bool atYou = kind.EndsWith("You");
-        string skill = loc[lethal ? "Speech.SampleDeath" : "Speech.SampleIce"];
-        string? say = CastSpeech.Sentence(s, skill, atYou, !atYou, lethal, CastSpeech.WordsLanguage(s));
+        string words = CastSpeech.WordsLanguage(s);
+        string skill = loc.In(lethal ? "Speech.SampleDeath" : "Speech.SampleIce", words);
+        string? say = CastSpeech.Sentence(s, skill, atYou, !atYou, lethal, words);
         if (say is not null)
         {
-            SampleSpeech.Speak(say, s.SpeechVoiceId, volume, AudioOutput.DeviceId);
+            SampleSpeech.Speak(say, s, volume, AudioOutput.DeviceId);
         }
     }
 
@@ -398,10 +399,10 @@ public static class ToolConfigs
         else
         {
             var languages = voices.Select(v => v.Language).Distinct().Select(l => (l, CastSpeech.LanguageName(l))).ToList();
-            string own = loc.Language;
-            string chosen = languages.Any(l => l.l == now.SpeechLanguage) ? now.SpeechLanguage : languages.FirstOrDefault(l => CastSpeech.TableLanguage(l.l) == own).l ?? languages[0].l;
+            SpeechVoice speaking = CastSpeech.VoiceOf(now) ?? voices[0]; // what the lists show is the voice that is heard
+            string chosen = speaking.Language;
             rows.Add(c.Choice(loc["Settings.Speech.Language"], null, languages.Select(l => (l.l, l.Item2)).ToList(), s => chosen, (s, v) => { s.SpeechLanguage = v; s.SpeechVoiceId = ""; }, 240));
-            rows.Add(c.Choice(loc["Settings.Speech.Voice"], null, voices.Where(v => v.Language == chosen).Select(v => (v.Id, v.Name + " – " + loc[v.Female ? "Settings.Speech.Female" : "Settings.Speech.Male"])).ToList(), s => s.SpeechVoiceId, (s, v) => s.SpeechVoiceId = v, 300));
+            rows.Add(c.Choice(loc["Settings.Speech.Voice"], null, voices.Where(v => v.Language == chosen).Select(v => (v.Id, v.Name + " – " + loc[v.Female ? "Settings.Speech.Female" : "Settings.Speech.Male"])).ToList(), s => speaking.Id, (s, v) => { s.SpeechLanguage = chosen; s.SpeechVoiceId = v; }, 300));
         }
 
         var content = new TextBlock { Text = loc["Settings.Speech.Content"], FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 2) };

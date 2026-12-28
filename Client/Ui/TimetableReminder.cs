@@ -83,7 +83,7 @@ public sealed class TimetableReminder : IDisposable
         int minutes = (int)Math.Round(lead.TotalMinutes);
         string name = scheduled.NameIn(words);
         string text = minutes <= 0 ? string.Format(loc.In("Speech.EventNow", words), name) : string.Format(loc.In("Speech.EventSoon", words), name, minutes);
-        _speech.Speak(text, _settings.SpeechVoiceId, Math.Clamp(setting.Volume, 10, 100) / 100.0, AudioOutput.DeviceId);
+        _speech.Speak(text, _settings, Math.Clamp(setting.Volume, 10, 100) / 100.0, AudioOutput.DeviceId);
     }
 
     /// <summary>One line per played reminder, so a missed sound can be told from a sound that was too quiet.</summary>

@@ -20,6 +20,8 @@ public sealed class CastSpeech
     private readonly EchoFilter _echo = new();
     private readonly object _gate = new();
     private int _latest;
+    private MeterSettings? _wordsFor;
+    private string _words = "en";
     private MediaPlayer? _player;
     private IDisposable? _playing;
 
@@ -97,7 +99,10 @@ public sealed class CastSpeech
     private static string Clean(string display) => display.StartsWith("Microsoft ", StringComparison.OrdinalIgnoreCase) ? display[10..] : display;
 
     /// <summary>The program language (a key of the string table) a voice's language tag belongs to: "de-DE" is "de", "zh-TW" its own; anything unknown is English.</summary>
-    public static string TableLanguage(string tag)
+    public static string TableLanguage(string tag) => KnownLanguage(tag) ?? "en";
+
+    /// <summary>The same, but null for a language the program has no texts in (a Czech voice speaks no English).</summary>
+    private static string? KnownLanguage(string tag)
     {
         if (tag.StartsWith("zh-TW", StringComparison.OrdinalIgnoreCase) || tag.StartsWith("zh-HK", StringComparison.OrdinalIgnoreCase) || tag.StartsWith("zh-Hant", StringComparison.OrdinalIgnoreCase))
         {
@@ -105,7 +110,35 @@ public sealed class CastSpeech
         }
 
         string two = tag.Split('-')[0].ToLowerInvariant();
-        return LocalizationManager.SupportedLanguages.Any(l => l.Code == two) ? two : "en";
+        return LocalizationManager.SupportedLanguages.Any(l => l.Code == two) ? two : null;
+    }
+
+    /// <summary>The voice that speaks: the chosen one; when none is chosen, or Windows no longer has it, one of the chosen language, else one of the program's language, else the one Windows itself
+    /// prefers. So a sentence is always read by a voice of its own language when there is one. Null = there is no voice at all.</summary>
+    public static SpeechVoice? VoiceOf(MeterSettings s)
+    {
+        string windows = "";
+        try
+        {
+            windows = SpeechSynthesizer.DefaultVoice?.Id ?? "";
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // no speech engine: there are no voices either
+        }
+
+        return VoiceOf(s.SpeechVoiceId, s.SpeechLanguage, LocalizationManager.Instance.Language, Voices(), windows);
+    }
+
+    internal static SpeechVoice? VoiceOf(string voiceId, string language, string program, IReadOnlyList<SpeechVoice> voices, string windowsVoiceId)
+    {
+        string? wanted = KnownLanguage(language);
+        return voices.FirstOrDefault(v => v.Id == voiceId)
+            ?? voices.FirstOrDefault(v => v.Language == language)
+            ?? voices.FirstOrDefault(v => wanted is not null && KnownLanguage(v.Language) == wanted)
+            ?? voices.FirstOrDefault(v => KnownLanguage(v.Language) == program)
+            ?? voices.FirstOrDefault(v => v.Id == windowsVoiceId)
+            ?? voices.FirstOrDefault();
     }
 
     /// <summary>The language's name as a speaker of it writes it ("Deutsch (Deutschland)").</summary>
@@ -150,8 +183,8 @@ public sealed class CastSpeech
         return lethal ? text + ", " + loc.In("Speech.Lethal", tableLanguage) : text;
     }
 
-    /// <summary>The language the words around the skill's name are spoken in: the chosen voice's.</summary>
-    public static string WordsLanguage(MeterSettings s) => TableLanguage(s.SpeechLanguage.Length > 0 ? s.SpeechLanguage : LocalizationManager.Instance.Language);
+    /// <summary>The language everything is said in, the skill's name and the words around it: that of the voice that speaks.</summary>
+    public static string WordsLanguage(MeterSettings s) => VoiceOf(s) is { } voice ? TableLanguage(voice.Language) : LocalizationManager.Instance.Language;
 
     /// <summary>What the voice announces in a zone: the choice of the instance when it has one, else the general settings (null).</summary>
     public static PlaceSpeech? PlaceFor(MeterSettings s, int zoneId) =>
@@ -175,13 +208,27 @@ public sealed class CastSpeech
             return;
         }
 
-        DateTime now = DateTime.Now;
-        string words = WordsLanguage(settings);
+        if (!ReferenceEquals(settings, _wordsFor)) // read anew once a second: asking Windows for its voices at every tick would cost more than the rest of it
+        {
+            _wordsFor = settings;
+            _words = WordsLanguage(settings);
+        }
+
+        if (Announcement(dir, settings, zoneId, DateTime.Now, _words) is { } say)
+        {
+            Log($"say ({say.Volume:0.##}): {say.Text}");
+            Speak(say.Text, settings, say.Volume, AudioOutput.DeviceId);
+        }
+    }
+
+    /// <summary>What is to be said at this moment, in one language: the casts that are new and meant, with the volume of the loudest; null = nothing. A cast is said once.</summary>
+    internal (string Text, double Volume)? Announcement(Aion2EntityDirectory dir, MeterSettings settings, int zoneId, DateTime now, string words)
+    {
         PlaceSpeech? place = PlaceFor(settings, zoneId);
         var fresh = new List<string>();
         double volume = 0;
         var keys = new HashSet<string>();
-        foreach (CastRowData row in CombatOverlayData.Casts(dir, settings, now, LocalizationManager.Instance.Language, all: true))
+        foreach (CastRowData row in CombatOverlayData.Casts(dir, settings, now, words, all: true))
         {
             keys.Add(row.Key);
             bool known;
@@ -216,12 +263,7 @@ public sealed class CastSpeech
             _said.IntersectWith(keys); // what no longer runs is forgotten, so the set does not grow over a long session
         }
 
-        if (fresh.Count > 0)
-        {
-            string text = string.Join(". ", fresh);
-            Log($"say ({volume:0.##}): {text}");
-            Speak(text, settings.SpeechVoiceId, volume, AudioOutput.DeviceId);
-        }
+        return fresh.Count > 0 ? (string.Join(". ", fresh), volume) : null;
     }
 
     /// <summary>
@@ -248,8 +290,8 @@ public sealed class CastSpeech
         }
     }
 
-    /// <summary>Speaks a text now (a newer one cuts off the one still running) at a volume of 0 to 1 on the chosen device (empty or gone = the Windows default); also what the play buttons of the settings use.</summary>
-    public void Speak(string text, string voiceId, double volume, string deviceId)
+    /// <summary>Speaks a text (it has to be in the <see cref="WordsLanguage"/> of these settings) now with the voice of the settings (a newer one cuts off the one still running) at a volume of 0 to 1 on the chosen device (empty or gone = the Windows default); also what the play buttons of the settings use.</summary>
+    public void Speak(string text, MeterSettings settings, double volume, string deviceId)
     {
         int mine = Interlocked.Increment(ref _latest);
         _ = Task.Run(async () =>
@@ -257,12 +299,19 @@ public sealed class CastSpeech
             try
             {
                 using var synth = new SpeechSynthesizer();
+                string voiceId = VoiceOf(settings)?.Id ?? "";
                 if (SpeechSynthesizer.AllVoices.FirstOrDefault(v => v.Id == voiceId) is { } voice)
                 {
                     synth.Voice = voice;
                 }
 
-                var stream = await synth.SynthesizeTextToStreamAsync(text);
+                string spoken = SpokenForms.For(text, TableLanguage(synth.Voice.Language));
+                if (spoken != text)
+                {
+                    Log($"given to the voice as: {spoken}");
+                }
+
+                var stream = await synth.SynthesizeTextToStreamAsync(spoken);
                 if (mine != Volatile.Read(ref _latest))
                 {
                     stream.Dispose();

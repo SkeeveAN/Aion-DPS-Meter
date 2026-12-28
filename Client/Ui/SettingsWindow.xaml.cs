@@ -1557,13 +1557,11 @@ public partial class SettingsWindow : Window
         SpeechVolumeLethalAllSlider.Value = Math.Clamp(settings.SpeechVolumeLethalAll, 0, 100);
         ShowSpeechVolumes();
         SpeechNoVoices.Visibility = _voices.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        // the languages the voices come in; the saved one, else the program's own, else the first
+        // the languages the voices come in; what is shown as chosen is the voice that is heard
         var languages = _voices.Select(v => v.Language).Distinct().Select(l => (l, CastSpeech.LanguageName(l))).ToList();
-        string own = LocalizationManager.Instance.Language;
-        string chosen = languages.Any(l => l.l == settings.SpeechLanguage) ? settings.SpeechLanguage
-            : languages.FirstOrDefault(l => CastSpeech.TableLanguage(l.l) == own).l ?? languages.FirstOrDefault().l ?? "";
-        FillChoice(SpeechLanguageCombo, languages.Select(l => (l.l, l.Item2)), chosen);
-        FillSpeechVoices(settings.SpeechVoiceId);
+        SpeechVoice? speaking = CastSpeech.VoiceOf(settings);
+        FillChoice(SpeechLanguageCombo, languages.Select(l => (l.l, l.Item2)), speaking?.Language ?? "");
+        FillSpeechVoices(speaking?.Id ?? "");
         SpeechPanel.Visibility = settings.SpeechOn ? Visibility.Visible : Visibility.Collapsed;
         _speechLoading = false;
         RefreshSpeechExamples();
@@ -1636,11 +1634,12 @@ public partial class SettingsWindow : Window
             "lethalyou" => (true, false, true, SpeechVolumeLethalYouSlider),
             _ => (false, true, true, SpeechVolumeLethalAllSlider),
         };
-        string skill = loc[lethal ? "Speech.SampleDeath" : "Speech.SampleIce"];
-        string? say = CastSpeech.Sentence(s, skill, atYou, all, lethal, CastSpeech.WordsLanguage(s));
+        string words = CastSpeech.WordsLanguage(s);
+        string skill = loc.In(lethal ? "Speech.SampleDeath" : "Speech.SampleIce", words);
+        string? say = CastSpeech.Sentence(s, skill, atYou, all, lethal, words);
         if (say is not null)
         {
-            _speech.Speak(say, Chosen(SpeechVoiceCombo, ""), slider.Value / 100.0, Chosen(AudioDeviceCombo, ""));
+            _speech.Speak(say, s, slider.Value / 100.0, Chosen(AudioDeviceCombo, ""));
         }
     }
 
@@ -1668,9 +1667,9 @@ public partial class SettingsWindow : Window
         string words = CastSpeech.WordsLanguage(s);
         var samples = new[]
         {
-            (loc["Settings.Speech.SampleYou"], loc["Speech.SampleIce"], true, false, false),
-            (loc["Settings.Speech.SampleArea"], loc["Speech.SampleIce"], false, true, false),
-            (loc["Settings.Speech.SampleLethal"], loc["Speech.SampleDeath"], false, true, true),
+            (loc["Settings.Speech.SampleYou"], loc.In("Speech.SampleIce", words), true, false, false),
+            (loc["Settings.Speech.SampleArea"], loc.In("Speech.SampleIce", words), false, true, false),
+            (loc["Settings.Speech.SampleLethal"], loc.In("Speech.SampleDeath", words), false, true, true),
         };
         SpeechExamples.Children.Clear();
         for (int i = 0; i < samples.Length; i++)
@@ -1692,7 +1691,7 @@ public partial class SettingsWindow : Window
             var play = new Button { Content = "▶", Padding = new Thickness(12, 3, 12, 3), IsEnabled = say is not null && SpeechVoiceCombo.SelectedItem is not null, VerticalAlignment = VerticalAlignment.Center };
             string spoken = say ?? "";
             double volume = CastSpeech.Volume(s, atYou, all, lethal);
-            play.Click += (_, _) => _speech.Speak(spoken, Chosen(SpeechVoiceCombo, ""), volume, Chosen(AudioDeviceCombo, ""));
+            play.Click += (_, _) => _speech.Speak(spoken, s, volume, Chosen(AudioDeviceCombo, ""));
             Grid.SetColumn(text, 1);
             Grid.SetColumn(play, 2);
             row.Children.Add(desc);

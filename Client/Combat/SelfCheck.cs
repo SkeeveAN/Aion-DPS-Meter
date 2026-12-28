@@ -62,6 +62,7 @@ public static class SelfCheck
         ok &= SelfCheckFightClock.Run();
         ok &= SelfCheckColorPicker.Run();
         ok &= SelfCheckReplay.Run();
+        ok &= SelfCheckSpeech.Run();
         ok &= SelfCheckIdentity.Run();
         ok &= SelfCheckStatCalc.Run();
         ok &= SelfCheckGearCalc.Run();
