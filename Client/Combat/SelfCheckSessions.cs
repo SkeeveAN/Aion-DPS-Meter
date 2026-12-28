@@ -447,6 +447,16 @@ public static class SelfCheckSessions
         bool twoRuns = runs.Sessions.Count == 3 && runs.Sessions[0].Kind == SessionKind.Instance && runs.Sessions[1].ZoneId == Verteron && runs.Sessions[2].Kind == SessionKind.Instance && runs.Sessions[2].IsOpen;
         Console.WriteLine($"  -> a second run is a stay of its own, the map stay stays one: {twoRuns}");
 
+        // Which stay an upload reads: the one with the newest hit on the boss. The map stay picked up again is the last of the list and has newer events, but its hit on that id is an old one
+        // (the game handed the id out again); a heal is no hit, and nobody's target has no stay.
+        var fights = new SessionRecorder(zone => Aion2Zones.IsInstance(zone) ? SessionKind.Instance : SessionKind.Map);
+        fights.Feed(new CombatBatch(new[] { Hit(0) }, Array.Empty<AvoidEvent>(), Array.Empty<KillEvent>(), new[] { new ZoneChange(t0, Verteron) }));
+        fights.Feed(new CombatBatch(new[] { Hit(700) }, Array.Empty<AvoidEvent>(), Array.Empty<KillEvent>(), new[] { new ZoneChange(t0.AddSeconds(600), Krao) }));
+        fights.Feed(new CombatBatch(new[] { Hit(1300) with { TargetObjectId = 101 }, Hit(1301) with { IsHeal = true }, Hit(1302) with { TargetObjectId = 102, IsHeal = true } },
+            Array.Empty<AvoidEvent>(), Array.Empty<KillEvent>(), new[] { new ZoneChange(t0.AddSeconds(1200), Verteron) }));
+        bool found = fights.Current?.ZoneId == Verteron && fights.LastFightWith(100)?.ZoneId == Krao && fights.LastFightWith(101) == fights.Current && fights.LastFightWith(102) is null && fights.LastFightWith(999) is null;
+        Console.WriteLine($"  -> an upload reads the stay in which the boss was hit last, not the last of the list: {found}");
+
         // A map in between (not an instance) keeps the stays apart.
         var detour = new SessionRecorder(zone => Aion2Zones.IsInstance(zone) ? SessionKind.Instance : SessionKind.Map);
         detour.Feed(new CombatBatch(new[] { Hit(0) }, Array.Empty<AvoidEvent>(), Array.Empty<KillEvent>(), new[] { new ZoneChange(t0, Verteron) }));
@@ -515,6 +525,6 @@ public static class SelfCheckSessions
         bool instance = Aion2Zones.IsInstance(Krao) && !Aion2Zones.IsInstance(Verteron);
         Console.WriteLine($"  -> 600001 is an instance, 1010 is not: {instance}");
 
-        return restarted && two && kinds && twoRuns && apart && split && ends && hallGone && oneStay && unknown && merged && renamed && capped && roundTrip && compare && plausibility && rageSignal && instance;
+        return restarted && two && kinds && twoRuns && found && apart && split && ends && hallGone && oneStay && unknown && merged && renamed && capped && roundTrip && compare && plausibility && rageSignal && instance;
     }
 }

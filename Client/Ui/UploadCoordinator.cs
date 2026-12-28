@@ -68,7 +68,11 @@ internal sealed class UploadCoordinator
 
     internal bool _loginDumpBusy;
 
+    /// <summary>Bosses that have died and wait a few seconds for their last hits.</summary>
     internal readonly HashSet<int> _bossesToUpload = new();
+
+    /// <summary>Bosses whose wait is over and whose fight is not built yet (a world boss waits for the names of the players around it).</summary>
+    private readonly HashSet<int> _bossesToBuild = new();
 
     /// <summary>Hashes of the boss fights _h session has sent, so an unchanged fight is not sent again.</summary>
     internal readonly HashSet<string> _sentBossPayloads = new();
@@ -81,6 +85,11 @@ internal sealed class UploadCoordinator
     internal static readonly TimeSpan BossQuietBeforeUpload = TimeSpan.FromSeconds(20);
 
     internal static readonly TimeSpan BossMinFightLength = TimeSpan.FromSeconds(10);
+
+    /// <summary>Only a check or a trace sets this: a run without windows sends no boss fight by itself.</summary>
+    internal static bool WatchInHeadless;
+
+    private static bool SendsBosses => WatchInHeadless || (!AppCore.Headless && MeterSettings.Load().AutoUploadBoss && PrivacyConsent.CanUpload);
 
     /// <summary>Same limit the server applies (constants.ts MIN_KILL_DAMAGE_SHARE).</summary>
     internal const double MinKillDamageShare = 0.9;
@@ -175,6 +184,7 @@ internal sealed class UploadCoordinator
             : allTargetHits.ToList();
         if (targetHits.Count == 0)
         {
+            AutoUploadLog.Write($"boss {targetId}: not uploaded - no hit on it was recorded");
             return null;
         }
 
@@ -239,20 +249,24 @@ internal sealed class UploadCoordinator
     }
 
     /// <summary>Whether the target is a world boss of the field maps (see Aion2HitAverages.IsEstimatedBoss): proven by its NPC id from the game's own traffic.</summary>
-    internal bool IsWorldBossTarget(int targetId) =>
-        _h._source?.Entities is Aion2.Aion2EntityDirectory directory && directory.BossNpcIdOf(targetId) is int npc && Aion2.Protocol.Aion2HitAverages.IsEstimatedBoss(npc);
+    internal bool IsWorldBossTarget(int targetId) => IsWorldBoss(_h._source?.Entities as Aion2EntityDirectory, targetId);
+
+    private static bool IsWorldBoss(Aion2EntityDirectory? directory, int targetId) => directory?.BossNpcIdOf(targetId) is int npc && Aion2.Protocol.Aion2HitAverages.IsEstimatedBoss(npc);
+
+    /// <summary>Who is who in the running game, whatever the player has on show.</summary>
+    private Aion2EntityDirectory? Game => (_h._liveSource ?? _h._source)?.Entities as Aion2EntityDirectory;
 
     /// <summary>How many of the players who hit the target have no name or class yet (their "appeared" or cast frames have not been read). Such rows are left out of the upload.</summary>
     internal int UnresolvedAttackers(int targetId)
     {
-        if (_h._source?.Entities is not Aion2.Aion2EntityDirectory directory)
+        if (Game is not { } directory)
         {
             return 0;
         }
 
         var unresolved = new HashSet<int>();
         var seen = new HashSet<int>();
-        foreach (DamageEvent e in _h._aggregator.Events)
+        foreach (DamageEvent e in _h._sessions.LastFightWith(targetId)?.Data.Events ?? Array.Empty<DamageEvent>())
         {
             if (e.TargetObjectId != targetId || e.IsHeal || !seen.Add(e.SourceObjectId))
             {
@@ -279,6 +293,11 @@ internal sealed class UploadCoordinator
         int best = int.MaxValue;
         while (true)
         {
+            if (!_bossesToBuild.Contains(targetId))
+            {
+                return; // built meanwhile: the player left the map or closes the program (UploadKilledBossesNow)
+            }
+
             int open = UnresolvedAttackers(targetId);
             if (open < best)
             {
@@ -302,6 +321,7 @@ internal sealed class UploadCoordinator
     {
         if (targetHits.Count == 0 || _h._rows.Count == 0)
         {
+            AutoUploadLog.Write($"boss {targetId}: not uploaded - none of the players who hit it is known");
             return null;
         }
 
@@ -314,6 +334,7 @@ internal sealed class UploadCoordinator
         // Only a boss the game announced and the catalog knows may be uploaded.
         if (!IsKnownBoss(bossName, targetId))
         {
+            AutoUploadLog.Write($"boss {targetId} '{bossName}': not uploaded - not in the boss catalog");
             return null;
         }
 
@@ -519,6 +540,7 @@ internal sealed class UploadCoordinator
         // participants list.
         if (participants.Count == 0 || !participants.Any(p => p.IsSelf))
         {
+            AutoUploadLog.Write($"boss {targetId} '{bossName}': not uploaded - the own character ({ownName ?? "not known yet"}) is not among its {participants.Count} player(s)");
             return null;
         }
 
@@ -989,6 +1011,17 @@ internal sealed class UploadCoordinator
         }
     }
 
+    /// <summary>The automatic upload follows the capture, not the list on show: a boss may die, or the player leave its map, while he looks at an earlier stay.</summary>
+    internal void WatchBosses(CombatBatch live)
+    {
+        NoteBossActivity(live.Damage);
+        NoteDefeatedBosses();
+        if (live.ZoneChanges.Count > 0)
+        {
+            UploadKilledBossesNow();
+        }
+    }
+
     /// <summary>
     /// The upload of a defeated boss follows its hit points, not the kill notices of the stream (those go to the log): the hit points reach 0 when it dies (checked on a
     /// Fire Temple run, 2026-10-05: every boss's last reading is 0). A boss at 0 is queued for the
@@ -996,18 +1029,21 @@ internal sealed class UploadCoordinator
     /// </summary>
     internal void NoteDefeatedBosses()
     {
-        if (AppCore.Headless || _h._historyMode || _h._source?.Entities is not Aion2.Aion2EntityDirectory directory)
+        if ((AppCore.Headless && !WatchInHeadless) || Game is not { } directory)
         {
             return;
         }
 
         var defeated = new List<int>();
-        DateTime now = DateTime.Now;
+        DateTime now = TargetPickerService.ClockNow();
         foreach ((int entityId, _) in directory.KnownBosses())
         {
-            bool quietLong = _h.TargetPicker._bossActivity.TryGetValue(entityId, out (DateTime First, DateTime Last) activity)
-                && now - activity.Last >= BossQuietBeforeUpload
-                && activity.Last - activity.First >= BossMinFightLength;
+            if (!_h.TargetPicker._bossActivity.TryGetValue(entityId, out (DateTime First, DateTime Last) activity))
+            {
+                continue; // nobody has hit it: some are announced with no health before their fight begins
+            }
+
+            bool quietLong = now - activity.Last >= BossQuietBeforeUpload && activity.Last - activity.First >= BossMinFightLength;
             if (directory.HitPoints.Latest(entityId) is not { } hp)
             {
                 // No hit-point reading ever came for _h boss (some never send one): all that says
@@ -1029,7 +1065,7 @@ internal sealed class UploadCoordinator
                 // The last reading before the kill can stop just short of 0 (the final frame is
                 // lost or never sent): within 0.5 % and quiet for a few seconds counts as dead.
                 if (hp.Hp <= (directory.HitPoints.HighestSeen(entityId) ?? 0) * 0.005
-                    && activity.Last != default && now - activity.Last >= TimeSpan.FromSeconds(5) && _defeatNoted.Add(entityId))
+                    && now - activity.Last >= TimeSpan.FromSeconds(5) && _defeatNoted.Add(entityId))
                 {
                     defeated.Add(entityId);
                 }
@@ -1045,7 +1081,7 @@ internal sealed class UploadCoordinator
 
     internal void NoteBossActivity(IReadOnlyList<DamageEvent> events)
     {
-        if (events.Count == 0 || _h._source?.Entities is not Aion2.Aion2EntityDirectory directory)
+        if (events.Count == 0 || Game is not { } directory)
         {
             return;
         }
@@ -1126,7 +1162,7 @@ internal sealed class UploadCoordinator
 
     internal void NoteBossesToUpload(IEnumerable<int> bossEntityIds)
     {
-        if (AppCore.Headless || _h._historyMode || !MeterSettings.Load().AutoUploadBoss || !PrivacyConsent.CanUpload)
+        if (!SendsBosses)
         {
             return;
         }
@@ -1205,50 +1241,85 @@ internal sealed class UploadCoordinator
     /// <summary>Sends a boss fight; a test puts a server that does not answer in its place.</summary>
     internal static Func<EncounterUploadRequest, Task<UploadResult>> SendEncounter = UploadClient.SendAsync;
 
+    /// <summary>The wait after a boss's death is over: its fight is built, kept on the disk and sent.</summary>
     internal async Task UploadKilledBossesAsync()
     {
-        var targetIds = _bossesToUpload.ToList();
-        _bossesToUpload.Clear();
-        AutoUploadLog.Write($"automatic upload starts for {targetIds.Count} boss(es)");
-        if (_h.ResolveServerIdentity() is not (string fingerprint, var displayName))
-        {
-            AutoUploadLog.Write("server not identified - nothing sent");
-            ShowUploadStatus(ServerNotIdentified);
-            return;
-        }
-
+        List<int> targetIds = TakeKilledBosses();
         foreach (int targetId in targetIds)
         {
-            if (IsWorldBossTarget(targetId))
+            if (IsWorldBoss(Game, targetId))
             {
                 await WaitForCompleteWorldBossAsync(targetId);
             }
 
-            var payload = BuildWholeFight(targetId, fingerprint, displayName);
-            if (payload is null)
-            {
-                AutoUploadLog.Write($"boss {targetId}: no payload (no hits, unknown boss or no own character)");
-                continue;
-            }
-
-            // The very same fight (byte for byte) is never sent a second time: it adds nothing, and the server would turn it away anyway.
-            string payloadHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(payload))));
-            if (!_sentBossPayloads.Add(payloadHash))
-            {
-                AutoUploadLog.Write($"boss {targetId} '{payload.BossNpcName}': identical to the one sent before, not sent again");
-                continue;
-            }
-
-            if (_outbox.Keep(payload))
-            {
-                await SendWaitingFightsAsync();
-            }
-            else
-            {
-                NoteFightSent(payload, await SendEncounter(payload)); // the disk refuses: one try without it
-            }
+            await UploadBossAsync(targetId);
         }
     }
+
+    /// <summary>The same at once, for every boss still waiting: the player leaves the map, the capture starts anew or the program ends. No further hit can come in, and the game hands the
+    /// players' ids out again on the next map. What cannot be sent any more lies on the disk for the next start.</summary>
+    internal void UploadKilledBossesNow()
+    {
+        TakeKilledBosses();
+        foreach (int targetId in _bossesToBuild.ToList())
+        {
+            _ = UploadBossAsync(targetId);
+        }
+    }
+
+    private List<int> TakeKilledBosses()
+    {
+        List<int> targetIds = _bossesToUpload.ToList();
+        _bossesToUpload.Clear();
+        _bossesToBuild.UnionWith(targetIds);
+        if (targetIds.Count > 0)
+        {
+            AutoUploadLog.Write($"automatic upload starts for {targetIds.Count} boss(es)");
+        }
+
+        return targetIds;
+    }
+
+    private Task UploadBossAsync(int targetId) => CrashLog.GuardAsync("the boss upload", async () =>
+    {
+        if (!_bossesToBuild.Remove(targetId))
+        {
+            return; // built already, see UploadKilledBossesNow
+        }
+
+        EncounterUploadRequest? payload = _h.WithRowsOf(targetId, () =>
+        {
+            if (_h.ResolveServerIdentity() is (string fingerprint, var displayName))
+            {
+                return BuildEncounterUpload(targetId, fingerprint, displayName);
+            }
+
+            AutoUploadLog.Write($"boss {targetId}: not uploaded - server not identified");
+            ShowUploadStatus(ServerNotIdentified);
+            return null;
+        });
+        if (payload is null)
+        {
+            return; // the reason is in the log
+        }
+
+        // The very same fight (byte for byte) is never sent a second time: it adds nothing, and the server would turn it away anyway.
+        string payloadHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(payload))));
+        if (!_sentBossPayloads.Add(payloadHash))
+        {
+            AutoUploadLog.Write($"boss {targetId} '{payload.BossNpcName}': identical to the one sent before, not sent again");
+            return;
+        }
+
+        if (_outbox.Keep(payload))
+        {
+            await SendWaitingFightsAsync();
+        }
+        else
+        {
+            NoteFightSent(payload, await SendEncounter(payload)); // the disk refuses: one try without it
+        }
+    });
 
     /// <summary>Sends the boss fights that wait on the disk: the one just finished and what could not be sent before. On a thread of its own, from the files alone: the windows have no part in it.</summary>
     internal Task SendWaitingFightsAsync() => AppCore.Headless

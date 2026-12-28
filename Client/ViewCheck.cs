@@ -199,6 +199,8 @@ internal static class ViewCheck
             && rescanned == grouped && everybody == "Myself=2000 Friend=4000 Stranger=7000 Passerby=8000" && Shown() == grouped && training._aggregator.Events.Count == 12);
         training.Stop();
 
+        CheckBossUploads(Check);
+
         // closed by hand in the middle of an instance: the next start knows the players again, its list is empty as after every normal start
         string closed = Path.Combine(dataDir, "closed.aiondps");
         next._aggregator.IngestEvents(new[] { new Combat.DamageEvent(DateTime.Now, 7180, 30410, 1234, IsHeal: false, Skill: "Rending Blow") });
@@ -234,6 +236,181 @@ internal static class ViewCheck
         }
 
         Environment.Exit(1);
+    }
+
+    /// <summary>A capture that delivers what the check hands it, with a real directory of who is who.</summary>
+    private sealed class ScriptedSource : Combat.Sources.ICombatSource
+    {
+        private readonly Queue<Combat.Sources.CombatBatch> _next = new();
+
+        public Aion2EntityDirectory Who { get; } = new();
+
+        public Combat.Sources.IEntityDirectory Entities => Who;
+
+        public Combat.Sources.SourceCapabilities Capabilities => Combat.Sources.SourceCapabilities.None;
+
+        public string CurrentZone => "";
+
+        public bool InArena => false;
+
+        public event Action<string, string>? SkillUsed { add { } remove { } }
+
+        public event Action<Combat.Sources.SourceStatus>? StatusChanged { add { } remove { } }
+
+        public void Start()
+        {
+        }
+
+        public void Stop()
+        {
+        }
+
+        public void Dispose()
+        {
+        }
+
+        public void Deliver(Combat.Sources.CombatBatch batch) => _next.Enqueue(batch);
+
+        public Combat.Sources.CombatBatch Poll(bool paused) => _next.TryDequeue(out Combat.Sources.CombatBatch batch) ? batch : Combat.Sources.CombatBatch.Empty;
+    }
+
+    /// <summary>
+    /// The fight of a dead boss goes online whole, whatever happens in the few seconds until it is built. A Mutated Ulgorn never arrived (28 December 2026): the player was out of the
+    /// instance four and a half seconds after the kill, and the fight was read from the list on show, which the map change had just emptied.
+    /// </summary>
+    private static void CheckBossUploads(Action<string, bool> check)
+    {
+        const int me = 7001, friend = 7002, boss = 30410, npc = 2301014, instance = 600001, map = 1010;
+        const long health = 1_000_000;
+        var sent = new List<string>();
+        bool answers = true;
+        Ui.UploadCoordinator.SendEncounter = fight =>
+        {
+            if (!answers)
+            {
+                return new TaskCompletionSource<Upload.UploadResult>().Task; // the program is gone before the server has answered
+            }
+
+            sent.Add($"{fight.BossNpcId} " + string.Join(" ", fight.Participants.OrderBy(p => p.Name).Select(p => $"{p.Name}={p.TotalDamage}")));
+            return Task.FromResult(Upload.UploadResult.Ok);
+        };
+        Ui.UploadCoordinator.WatchInHeadless = true;
+        string whole = $"{npc} Friend=400000 Myself=600000";
+
+        (Ui.AppCore Core, ScriptedSource Game) Start()
+        {
+            sent.Clear();
+            var core = new Ui.AppCore();
+            core._liveSource?.Dispose();
+            var game = new ScriptedSource();
+            core._source = core._liveSource = game;
+            game.Who.SetLocalCharacter(new Aion2CharacterInfo(me, "Myself", 6, 45, Array.Empty<Aion2EquippedItem>(), DateTime.Now, ServerId: 1304));
+            game.Who.LocalPlayerId = me;
+            foreach ((int id, string name) in new[] { (me, "Myself"), (friend, "Friend") })
+            {
+                game.Who.Register(id, name);
+                game.Who.NoteClass(id, "Gladiator");
+            }
+
+            game.Who.RegisterNpc(boss, npc);
+            return (core, game);
+        }
+
+        void Tick(Ui.AppCore core) => core.OnPollTimerTick(null, EventArgs.Empty);
+        void Enter(Ui.AppCore core, ScriptedSource game, int zone)
+        {
+            game.Deliver(new Combat.Sources.CombatBatch(Array.Empty<Combat.DamageEvent>(), Array.Empty<Combat.Sources.AvoidEvent>(), Array.Empty<Combat.Sources.KillEvent>(), new[] { new Combat.Sources.ZoneChange(DateTime.Now, zone) }));
+            Tick(core);
+        }
+
+        // 40 s of fighting, the last hit a moment ago; both players together take the boss's whole health
+        void Kill(Ui.AppCore core, ScriptedSource game, int first = me)
+        {
+            DateTime from = DateTime.Now.AddSeconds(-41);
+            game.Who.HitPoints.Note(boss, from, health);
+            game.Deliver(Combat.Sources.CombatBatch.DamageOnly(Enumerable.Range(0, 40).Select(i => i % 2 == 0
+                ? new Combat.DamageEvent(from.AddSeconds(i), first, boss, 30_000, IsHeal: false, Skill: "Rending Blow")
+                : new Combat.DamageEvent(from.AddSeconds(i), friend, boss, 20_000, IsHeal: false, Skill: "Rending Blow")).ToList()));
+            Tick(core);
+            game.Who.HitPoints.Note(boss, from.AddSeconds(40), 0);
+            Tick(core);
+        }
+
+        void TimeIsUp(Ui.AppCore core) => core.Uploads.UploadKilledBossesAsync().GetAwaiter().GetResult(); // what the program's clock does four seconds after the death
+
+        (Ui.AppCore calm, ScriptedSource calmGame) = Start();
+        Enter(calm, calmGame, instance);
+        Kill(calm, calmGame);
+        int early = sent.Count;
+        TimeIsUp(calm);
+        check($"a boss dies and the player stays: its fight is sent once, after the wait ({early}, {string.Join(" | ", sent)})", early == 0 && sent.SequenceEqual(new[] { whole }));
+        calm.Stop();
+
+        (Ui.AppCore left, ScriptedSource leftGame) = Start();
+        Enter(left, leftGame, instance);
+        Kill(left, leftGame);
+        Enter(left, leftGame, map);
+        TimeIsUp(left);
+        check($"the player leaves the instance before the wait is over: the fight is sent all the same ({string.Join(" | ", sent)})", sent.SequenceEqual(new[] { whole }));
+        left.Stop();
+
+        (Ui.AppCore cleared, ScriptedSource clearedGame) = Start();
+        Enter(cleared, clearedGame, instance);
+        Kill(cleared, clearedGame);
+        cleared.ClearDamageData();
+        TimeIsUp(cleared);
+        check($"the list is emptied by hand before the wait is over: the fight is sent all the same ({string.Join(" | ", sent)})", sent.SequenceEqual(new[] { whole }));
+        cleared.Stop();
+
+        (Ui.AppCore reading, ScriptedSource readingGame) = Start();
+        Enter(reading, readingGame, instance);
+        Kill(reading, readingGame);
+        TimeIsUp(reading);
+        Enter(reading, readingGame, map);
+        Enter(reading, readingGame, instance);
+        sent.Clear();
+        readingGame.Who.HitPoints.Note(boss, DateTime.Now.AddSeconds(-42), health);
+        Tick(reading);
+        reading.SessionData.ShowPastSession(reading._sessions.Sessions.First(s => !s.IsOpen && s.Data.Events.Count > 0));
+        Kill(reading, readingGame);
+        Enter(reading, readingGame, map);
+        TimeIsUp(reading);
+        check($"an earlier stay is on show while the boss dies and the player leaves: the fight is sent all the same ({string.Join(" | ", sent)})", sent.SequenceEqual(new[] { whole }));
+        reading.Stop();
+
+        (Ui.AppCore closed, ScriptedSource closedGame) = Start();
+        Enter(closed, closedGame, instance);
+        Kill(closed, closedGame);
+        answers = false;
+        closed.Stop();
+        answers = true;
+        (Ui.AppCore later, _) = Start();
+        later.Uploads.SendWaitingFightsAsync().GetAwaiter().GetResult();
+        check($"the program is closed before the wait is over: the next start sends the fight ({string.Join(" | ", sent)})", sent.SequenceEqual(new[] { whole }));
+        later.Stop();
+
+        // the game announces a boss with no health before its fight has begun: nothing to send, and its real death counts later
+        (Ui.AppCore asleep, ScriptedSource asleepGame) = Start();
+        Enter(asleep, asleepGame, instance);
+        asleepGame.Who.HitPoints.Note(boss, DateTime.Now.AddSeconds(-60), 0);
+        Tick(asleep);
+        bool nothing = asleep.Uploads._bossesToUpload.Count == 0;
+        Kill(asleep, asleepGame);
+        TimeIsUp(asleep);
+        check($"a boss nobody has hit is not queued, its death after the fight is ({nothing}, {string.Join(" | ", sent)})", nothing && sent.SequenceEqual(new[] { whole }));
+        asleep.Stop();
+
+        // the log of the uploads names the reason when a dead boss is not sent
+        string reason = "";
+        Ui.AutoUploadLog.Listener = line => reason = line.Contains("not uploaded", StringComparison.Ordinal) ? line : reason;
+        (Ui.AppCore bystander, ScriptedSource bystanderGame) = Start();
+        Enter(bystander, bystanderGame, instance);
+        Kill(bystander, bystanderGame, first: friend);
+        TimeIsUp(bystander);
+        check($"a boss others killed is not sent, and the log says why ({reason})", sent.Count == 0 && reason.Contains("the own character (Myself) is not among its 1 player(s)", StringComparison.Ordinal));
+        bystander.Stop();
+        Ui.AutoUploadLog.Listener = null;
+        Ui.UploadCoordinator.WatchInHeadless = false;
     }
 
     private static int OptionValue(string[] args, string name, int fallback)

@@ -154,6 +154,28 @@ public sealed class SessionRecorder
 
     public SessionInfo? Current => _sessions.Count > 0 && _sessions[^1].IsOpen ? _sessions[^1] : null;
 
+    /// <summary>The stay in which <paramref name="targetId"/> was hit last (null: in none), for the uploads: they read a fight from here and not from the list on show. The newest hit
+    /// decides, because the game hands an id out again in another instance.</summary>
+    public SessionInfo? LastFightWith(int targetId)
+    {
+        (SessionInfo? Stay, DateTime Hit) newest = default;
+        foreach (SessionInfo stay in _sessions.Where(s => !s.FromFile && s.Data.Events.Count > 0).OrderByDescending(s => s.Data.Events[^1].Timestamp))
+        {
+            if (stay.Data.Events[^1].Timestamp <= newest.Hit)
+            {
+                break; // nothing in this stay or in the ones before it is newer
+            }
+
+            DateTime hit = stay.Data.Events.LastOrDefault(e => e.TargetObjectId == targetId && !e.IsHeal).Timestamp;
+            if (hit > newest.Hit)
+            {
+                newest = (stay, hit);
+            }
+        }
+
+        return newest.Stay;
+    }
+
     /// <summary>Raised when a session starts or ends (not for every event).</summary>
     public event Action? Changed;
 

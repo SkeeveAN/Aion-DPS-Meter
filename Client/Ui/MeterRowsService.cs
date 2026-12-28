@@ -87,12 +87,7 @@ internal sealed class MeterRowsService
     {
         _h._avoids.AddRange(batch.Avoids);
         _h._kills.AddRange(batch.Kills);
-        // The automatic boss upload follows the boss's hit points (NoteDefeatedBosses), as it always did: the kills the stream now delivers are for the log, and
-        // queueing a boss from them would move the moment of the upload.
         IReadOnlyList<DamageEvent> events = batch.Damage;
-        CrashLog.Guard("the boss watch", () => _h.Uploads.NoteBossActivity(events));
-        CrashLog.Guard("the boss upload", _h.Uploads.NoteDefeatedBosses);
-
         if (events.Count > 0 || batch.Avoids.Count > 0 || batch.Kills.Count > 0)
         {
             if (events.Count > 0)
@@ -491,7 +486,7 @@ internal sealed class MeterRowsService
     {
         row.TeamSide = TeamSideOf(sourceId);
         row.ShowCombatPower = _h._showCombatPower;
-        if (_h._playerIdentities.TryGetValue(sourceId, out var identity))
+        if (_h._historyMode && _h._playerIdentities.TryGetValue(sourceId, out var identity))
         {
             row.Name = identity.Name;
             row.ClassName = identity.ClassName;

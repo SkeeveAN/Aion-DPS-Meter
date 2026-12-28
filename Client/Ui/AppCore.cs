@@ -63,7 +63,7 @@ public sealed partial class AppCore
     /// </summary>
     internal readonly Dictionary<int, (string Name, string ClassName, int Level)> _playerIdentities = new();
 
-    internal readonly LiveAggregator _aggregator = new();
+    internal LiveAggregator _aggregator = new();
     internal GlobalHotkeys? _hotkeys;
 
     /// <summary>The dispatcher of the thread that made the core (the interface thread).</summary>
@@ -444,6 +444,7 @@ public sealed partial class AppCore
         Aion2.Capture.DebugRecording.Enabled = !Headless && settings.RecordsNetworkTraffic; // a test run beside the program would record the same traffic a second time
         Aion2.Capture.LoginCapture.Enabled = !Headless && settings.SharesLogin;
         _pollTimer.Stop();
+        Uploads.UploadKilledBossesNow(); // who is who is known only as long as the capture lives
         if (_historyMode)
         {
             // A new capture ends whatever replay is on show.
@@ -597,6 +598,8 @@ public sealed partial class AppCore
             }
         }
 
+        CrashLog.Guard("the boss watch", () => Uploads.WatchBosses(liveBatch));
+
         if (viewingLive && _sessionView == SessionView.Current && batch.ZoneChanges.Count > 0)
         {
             // A map change cuts the stay in two: what happened before it still belongs to the old view, which is then
@@ -621,7 +624,6 @@ public sealed partial class AppCore
                 // Back on a map after an instance run: the recorder picked the earlier stay up again, so its totals come back on show
                 // (it already holds this batch's hits after the change).
                 SessionData.ShowLiveView(SessionView.Current);
-                Uploads.NoteBossActivity(damage.Skip(from).ToList());
                 MeterRows.ApplyBatch(new CombatBatch(Array.Empty<DamageEvent>(), batch.Avoids, batch.Kills));
             }
             else
@@ -1037,6 +1039,7 @@ public sealed partial class AppCore
             TrayUpdates.SavePlayersOnExit(playersFile);
         }
 
+        Uploads.UploadKilledBossesNow();
         var networkLogUpload = Uploads.StartNetworkLogOnExit(); // in the background from now on; the windows go away at once, the last lines wait at the end
         _hubForceClose = true; // the program ends: the interface closes without asking
         PopOutWindow.Exiting = true; // the pop-out windows close with the meter: they are to come back at the next start
@@ -1124,13 +1127,17 @@ public sealed partial class AppCore
     /// <summary>The rows being filled are not the ones on show (see <see cref="WithRowsOf"/>): nothing the player sees may be touched.</summary>
     internal bool OffScreen { get; private set; }
 
-    /// <summary>Fills a list of its own with the damage on one target and hands it to <paramref name="work"/>, for the uploads. The list on show, its header, the chosen target and
-    /// the mode are not touched, not even for a moment: the player may be in the middle of the next fight.</summary>
+    /// <summary>Fills a list of its own with the damage on one target and hands it to <paramref name="work"/>, for the uploads. It reads the recording of the stay in which the target was hit
+    /// last, so it does not matter what the player has on show: an emptied list, the next map, an earlier stay (a Mutated Ulgorn was lost that way, 2026-12-28). The list on show, its header,
+    /// the chosen target and the mode are not touched, not even for a moment: the player may be in the middle of the next fight.</summary>
     internal T WithRowsOf<T>(int targetId, Func<T> work)
     {
         var shown = (_rows, _rowsByObjectId, _playersView, _mode, _selectedTargetId, _selectedRunWindowStart, _selectedRunWindowEnd, OffScreen);
+        var view = (_aggregator, _source, _historyMode, ForceFullRefresh);
         try
         {
+            // read through once: the running totals (DamageIndex) belong to the list on show
+            (_aggregator, _source, _historyMode, ForceFullRefresh) = (_sessions.LastFightWith(targetId)?.Data ?? new LiveAggregator(), _liveSource ?? _source, false, true);
             (_rows, _rowsByObjectId, _playersView, _mode) = (new(), new(), null, MeterMode.Damage);
             (_selectedTargetId, _selectedRunWindowStart, _selectedRunWindowEnd, OffScreen) = (targetId, null, null, true);
             RefreshRows();
@@ -1139,6 +1146,7 @@ public sealed partial class AppCore
         finally
         {
             (_rows, _rowsByObjectId, _playersView, _mode, _selectedTargetId, _selectedRunWindowStart, _selectedRunWindowEnd, OffScreen) = shown;
+            (_aggregator, _source, _historyMode, ForceFullRefresh) = view;
         }
     }
 

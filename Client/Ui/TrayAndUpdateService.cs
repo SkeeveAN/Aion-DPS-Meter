@@ -81,6 +81,7 @@ internal sealed class TrayAndUpdateService
     {
         path ??= RestartSnapshotPath;
         _restartSaved = true;
+        _h.Uploads.UploadKilledBossesNow();
         try
         {
             // Who is who is kept even without a fight in the list (the first minutes of an instance, an old session on show): the game names a player only when he comes into sight.

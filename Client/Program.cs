@@ -3302,6 +3302,7 @@ internal static class Program
 
     private static void RunAion2UiTraceMode(string path, TimeSpan from, TimeSpan to)
     {
+        System.Diagnostics.Process.GetCurrentProcess().PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal; // the player may be in the game meanwhile
         var app = new System.Windows.Application();
         var settings = Ui.MeterSettings.Load();
         Ui.ThemeManager.Apply(app, settings);
@@ -3318,18 +3319,22 @@ internal static class Program
             type.GetField("_autoBossView", flags)!.SetValue(window, true);
         }
 
-        // AIONDPS_TRACE_DEADSERVER=1: every killed boss is uploaded as in the running program (4 s after its death, then every 90 s what waits), to a server that does not answer: each try
-        // fails after 21 s, as a refused connection does on Windows. The list has to go on with the next boss meanwhile. AIONDPS_TRACE_SERVERBACK=HH:mm:ss: from then on it answers.
+        // AIONDPS_TRACE_DEADSERVER=1: every killed boss is uploaded as in the running program (the watch queues it, 4 s later its fight is built, then every 90 s what waits), to a server that
+        // does not answer: each try fails after 21 s, as a refused connection does on Windows. The list has to go on with the next boss meanwhile. AIONDPS_TRACE_SERVERBACK=HH:mm:ss: from
+        // then on it answers. AIONDPS_TRACE_WAIT: other seconds than 4 (the program looks once a second, so up to 5 pass after a death).
         TimeSpan serverBack = TimeSpan.TryParse(Environment.GetEnvironmentVariable("AIONDPS_TRACE_SERVERBACK"), out TimeSpan back) ? back : TimeSpan.MaxValue;
         DateTime nextRound = DateTime.MinValue;
         string waiting = System.IO.Path.Combine(Ui.MeterSettings.DataDirectory, "waiting-uploads");
         bool deadServer = Environment.GetEnvironmentVariable("AIONDPS_TRACE_DEADSERVER") == "1";
         var sending = new List<(DateTime Until, TaskCompletionSource<Upload.UploadResult> Answer)>();
-        var tries = new List<(DateTime At, int Boss)>();
-        var died = new HashSet<int>();
+        TimeSpan wait = TimeSpan.FromSeconds(double.TryParse(Environment.GetEnvironmentVariable("AIONDPS_TRACE_WAIT"), System.Globalization.CultureInfo.InvariantCulture, out double waitSeconds) ? waitSeconds : 4);
+        var queued = new HashSet<int>();
+        DateTime queuedAt = DateTime.MinValue;
+        Ui.UploadCoordinator.WatchInHeadless = deadServer;
         DateTime clock = DateTime.MinValue;
         if (deadServer)
         {
+            Ui.AutoUploadLog.Listener = line => Console.WriteLine($"{clock:HH:mm:ss} log: {line}");
             Ui.UploadCoordinator.SendEncounter = fight =>
             {
                 if (clock.TimeOfDay >= serverBack)
@@ -3356,23 +3361,16 @@ internal static class Program
                 due.Answer.SetResult(Upload.UploadResult.Failed("timeout"));
             }
 
-            if (source.Entities is Aion2.Aion2EntityDirectory directory)
+            // the program's clock: it starts anew with every boss that joins, and its time is up after the wait
+            if (window.Uploads._bossesToUpload.Except(queued).Any())
             {
-                foreach (var entry in window._mobBossEntries.Where(b => !died.Contains(b.TargetId)).ToList())
-                {
-                    if (directory.HitPoints.Latest(entry.TargetId) is { } hp && Ui.UploadCoordinator.BossDied(directory, directory.HitPoints, entry.TargetId, hp))
-                    {
-                        died.Add(entry.TargetId);
-                        tries.Add((at.AddSeconds(4), entry.TargetId));
-                    }
-                }
+                queuedAt = at;
             }
 
-            foreach (var due in tries.Where(t => t.At <= at).ToList())
+            queued = window.Uploads._bossesToUpload.ToHashSet();
+            if (queued.Count > 0 && at - queuedAt >= wait)
             {
-                tries.Remove(due);
-                Console.WriteLine($"{at:HH:mm:ss} upload of boss {due.Boss} starts, the server does not answer");
-                window.Uploads._bossesToUpload.Add(due.Boss);
+                Console.WriteLine($"{at:HH:mm:ss} upload of boss {string.Join(", ", queued)} starts, the server does not answer");
                 _ = window.Uploads.UploadKilledBossesAsync();
             }
 

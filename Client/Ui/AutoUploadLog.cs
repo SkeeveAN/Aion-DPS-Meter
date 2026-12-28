@@ -8,10 +8,14 @@ public static class AutoUploadLog
 {
     private static readonly object Gate = new();
 
+    /// <summary>Only a check or a trace sets this: it reads the lines a run without windows does not write.</summary>
+    internal static Action<string>? Listener;
+
     private static string Path_ => Path.Combine(MeterSettings.DataDirectory, "auto-upload.log");
 
     public static void Write(string message)
     {
+        Listener?.Invoke(message);
         if (AppCore.Headless)
         {
             return; // a test run: the log tells what the player's own program did, nothing else
