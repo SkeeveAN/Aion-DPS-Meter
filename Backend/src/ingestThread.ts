@@ -1,5 +1,6 @@
 import { Worker } from "node:worker_threads";
 import { clearPageCache, onPageCacheClear } from "./seo/cache.js";
+import { forwardViewsTo } from "./portraitService.js";
 
 type Log = { info: (o: object, m: string) => void; warn: (o: object, m: string) => void; error: (o: object, m: string) => void };
 
@@ -14,6 +15,7 @@ export const ncRequestsFromIngest = (): number => ncRequests;
 export function startIngestThread(log: Log): { close: () => Promise<void> } {
   let worker: Worker | null = null;
   let deaths: number[] = [];
+  let ready = false;
   let closing = false;
 
   const spawn = (): void => {
@@ -25,12 +27,14 @@ export function startIngestThread(log: Log): { close: () => Promise<void> } {
       } else if (msg.type === "nc") {
         ncRequests = msg.requestsLastHour ?? 0;
       } else if (msg.type === "ready") {
+        ready = true;
         log.info({}, "ingest thread ready");
       }
     });
     w.on("error", (err) => log.error({ err: String(err) }, "ingest thread failed"));
     w.on("exit", () => {
       worker = null;
+      ready = false;
       if (closing) {
         return;
       }
@@ -41,6 +45,14 @@ export function startIngestThread(log: Log): { close: () => Promise<void> } {
     });
   };
   spawn();
+  // Opened profiles are looked at by the ingest thread: the queue and the pace towards NC live there. While it is down the main thread does it.
+  forwardViewsTo((key, how) => {
+    if (!worker || !ready) {
+      return false;
+    }
+    worker.postMessage({ type: "view", key, how });
+    return true;
+  });
   // A clear that starts here (the main thread answered an upload itself, or a read) is told to the ingest thread, which holds caches of its own.
   onPageCacheClear(() => worker?.postMessage({ type: "clear" }));
 

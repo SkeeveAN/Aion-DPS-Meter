@@ -6,15 +6,17 @@ import { env } from "./env.js";
 import { startIngestServices } from "./ingestServices.js";
 import { clearPageCache, onPageCacheClear } from "./seo/cache.js";
 import { sqlite } from "./db/client.js";
-import { requestsLastHour } from "./portraitService.js";
+import { enqueueView, requestsLastHour } from "./portraitService.js";
 
 const port = parentPort!;
 const app = await buildServer("ingest");
 // An accepted upload clears the caches: the main thread (and through it the read threads) must hear of it.
 onPageCacheClear(() => port.postMessage({ type: "clear" }));
-port.on("message", async (msg: { type: string }) => {
+port.on("message", async (msg: { type: string; key?: Parameters<typeof enqueueView>[0]; how?: Parameters<typeof enqueueView>[1] }) => {
   if (msg.type === "clear") {
     clearPageCache(false);
+  } else if (msg.type === "view" && msg.key && msg.how) {
+    enqueueView(msg.key, msg.how);
   } else if (msg.type === "shutdown") {
     try {
       await app.close();

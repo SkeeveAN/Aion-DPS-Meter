@@ -815,6 +815,22 @@ export const portraitQueue = new PortraitQueue((key, job) => processPlayer(key, 
   pausedUntil: () => ncPacing.pausedUntil(),
 });
 
+type ViewHow = { priority?: Priority; force?: boolean };
+let viewForward: ((key: PlayerKey, how: ViewHow) => boolean) | null = null;
+/**
+ * Where the looks at opened profiles go instead of this thread's own queue: a read thread cannot store what NC answers (its database is read-only), and the pace
+ * towards NC is kept in the ingest thread. `forward` returns false when nobody takes the job, then the own queue does. Null = back to the own queue.
+ */
+export function forwardViewsTo(forward: ((key: PlayerKey, how: ViewHow) => boolean) | null): void {
+  viewForward = forward;
+}
+/** Queues the look at an opened profile where it can be stored (see forwardViewsTo). */
+export function enqueueView(key: PlayerKey, how: ViewHow, queue: PortraitQueue = portraitQueue): void {
+  if (queue !== portraitQueue || !viewForward?.(key, how)) {
+    queue.enqueue(key, how);
+  }
+}
+
 /**
  * The portrait URL for a player page, or null while there is no picture. Queues a fetch when the portrait or the character data
  * has no valid entry (never fetches in the request). A stale 'ok' keeps showing its old data while the new one is fetched.
@@ -826,7 +842,7 @@ export function portraitUrlFor(key: PlayerKey, now = Date.now(), queue: Portrait
     // Somebody looks at this profile: it goes to the front, and when the last look is older than six hours the character data is looked at again now.
     const looked = characterRow?.status === "ok" && now - characterRow.fetchedAt > EVENT_STALE_AFTER.view;
     if (!isFresh(row, now) || !isFresh(characterRow, now) || looked) {
-      queue.enqueue(key, { priority: PRIORITY.view, force: looked });
+      enqueueView(key, { priority: PRIORITY.view, force: looked }, queue);
     }
   }
   return row?.status === "ok" ? `/api/players/${key.playerId}/portrait?v=${row.fetchedAt}` : null;

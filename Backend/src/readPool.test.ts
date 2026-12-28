@@ -8,6 +8,7 @@ const { guildRoutes } = await import("./routes/guilds.js");
 const { startReadPool, isForwarded } = await import("./readPool.js");
 const { players, servers } = await import("./db/schema.js");
 const { clearPageCache } = await import("./seo/cache.js");
+const { forwardViewsTo } = await import("./portraitService.js");
 const { default: Fastify } = await import("fastify");
 
 const serverId = Number(db.insert(servers).values({ fingerprint: "aion2:kaisinel", displayName: "Europe - Kaisinel" }).run().lastInsertRowid);
@@ -65,4 +66,25 @@ test("a read thread answers like the main thread, a route outside the list stays
   assert.equal((await app.inject({ url: "/api/guilds", headers: { "accept-encoding": "identity" } })).headers["x-read-thread"], "kept");
   clearPageCache();
   assert.equal((await app.inject({ url: "/api/guilds", headers: { "accept-encoding": "identity" } })).headers["x-read-thread"], "kept");
+});
+
+test("a profile opened through a read thread is handed to the thread that may write", async () => {
+  // The read thread asked NC itself and could not store the answer: opened profiles stayed old for six days (22 to 28.12.2026).
+  const views: { playerId: number; priority?: number }[] = [];
+  forwardViewsTo((key, how) => {
+    views.push({ playerId: key.playerId, priority: how.priority });
+    return true;
+  });
+  try {
+    await ready();
+    const res = await app.inject({ url: `/api/players/${lone}`, headers: { "accept-encoding": "identity" } });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.headers["x-read-thread"], "1", "the read thread answered");
+    for (let i = 0; i < 50 && views.length === 0; i++) {
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    assert.deepEqual(views, [{ playerId: lone, priority: 2 }]);
+  } finally {
+    forwardViewsTo(null);
+  }
 });
