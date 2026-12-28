@@ -1696,5 +1696,9 @@
   "Legion Akatsuki (Kaisinel): the network logs are now kept in a file of their own on the server that is not part of the backups; they are still deleted after 14 days": {
     "en": "Legion Akatsuki: network logs are kept in their own file, outside the backups",
     "de": "Legion Akatsuki: Netzwerk-Logs liegen in einer eigenen Datei außerhalb der Backups"
+  },
+  "Damage list: an extra row \"Player #...\" could appear, for example after a teleport in an instance; it was a Cleric's Divine Aura, which the program no longer recognised since the game patch of 16 December. What a player puts on the ground now always counts for that player, also with two Sorcerers in the group (Fire Wall, Bittercold Wind)": {
+    "en": "Damage list: no extra \"Player #...\" row any more, auras and walls count for their owner",
+    "de": "Schadensliste: keine Zusatzzeile \"Player #...\" mehr, Auren zählen für ihren Besitzer"
   }
 }

@@ -32,6 +32,13 @@
      "Database"
     ],
     "date": "2026-12-28"
+   },
+   {
+    "text": "Damage list: an extra row \"Player #...\" could appear, for example after a teleport in an instance; it was a Cleric's Divine Aura, which the program no longer recognised since the game patch of 16 December. What a player puts on the ground now always counts for that player, also with two Sorcerers in the group (Fire Wall, Bittercold Wind)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-28"
    }
   ]
  },
