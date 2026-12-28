@@ -152,6 +152,13 @@ Beispiele: `1d37 943a 07 01 f10b 5a28 5a28` (S=1, dx=-15, dy=11), `1d37 def501 2
 Methode (`b3.py`): pro Dump eid -> letzter Spawn-Typ (4136 NPC, 4536 Spieler, 3436 Env, 3336 "Charakter"), Entfernen löscht (4236/3536).
 Ergebnis nach Opcode (Spieler/NPC/unbekannt): 2937 10749/1094/1484, 1a37 9112/2683/5428, 1b37 10159/2632/5374, 2a37 4805/4416/2027, 1e37 5043/1/2294, 2f37 4247/465/2197, 2e37 2086/17/774, 2037 12927/3/6397. "Unbekannt" ist der Anteil, dessen Spawn vor Beginn des Mitschnitts lag.
 - **4136 (NPC):** Frame-Layout `eid | 2 Typ-Byte | Flag | npcId u32 | ... x (npcId+6) | y (npcId+10)`; die erste Bewegungs-Position derselben eid liegt bei 787 von 824 Spawns (95 %) innerhalb von 8 m der Spawn-Position (`f6.py`, Positionsversatz +9 hinter der eid).
+  **Seit dem Patch vom 16.12.2026 (Client 2.0.16)** stehen zwei Nullbytes vor dem Flag. Ganzer Aufbau (28.12.2026, sieben Aufnahmen) [B]:
+  - `eid | 2 Typ-Byte | 00 00 (neu) | Flag | [Name: Länge, UTF-8, nur bei Flag 1] | npcId u32 | Zustand, Position, Blickrichtung, HP ... | Wirkungen | Besitzer-Teil`.
+  - **Der Name ist nicht der Besitzer**, sondern der Spieler, bei dem oder auf den das Objekt gesetzt wurde: Bei der Heiligen Aura ist das der Kleriker selbst, bei einem Bitterkalten Wind im Abyss das Opfer, bei Objekten vieler Bosse ihr Ziel.
+  - Wirkungen: `Anzahl u8`, dann je Wirkung `Art u8 | Nummer varint | Wirkungs-ID u32 | Restzeit u64 (8 x FF = dauerhaft) | Beginn u64 ms | wer sie gesetzt hat (varint) | Stufe varint | [Skill u32, nur bei Art & 2] | [1 Byte, nur in der ersten] | Position 12 Byte`.
+  - Besitzer-Teil bei Beschwörungen von Spielern: `07 02 xx | Besitzer u32` oder `09 xx | Besitzer u32`. In allen 1.644 Fällen vorhanden; 235-mal durch den passenden Wurf in der Sekunde davor bestätigt, 0 Widersprüche. Welche NPCs das sind: `NpcData.RelationshipEntity == PC_Summon` (188 IDs, `player_summon_npcs.json`).
+  - Monster haben an dieser Stelle etwas anderes (`06 <Eltern-eid>`, `07 02 xx ...`, `01...`, `02...`, teils gar keine eid): dort nie als Besitzer lesen. Auch der Urheber ihrer ersten Wirkung ist kein Besitzer (ein Elitehüter stärkt die Monster um sich).
+  - Das Spiel vergibt eids mehrfach: Ein Monster kann vorher dieselbe Nummer gehabt haben wie später eine Beschwörung.
 - **4536 (Spieler):** Name steht im Frame (z. B. `Supito...`, `Hidehamster`), Position hinter dem Namen (versatz hängt von der Namenslänge ab); 1958 von 2263 ersten Bewegungspositionen liegen innerhalb von 8 m davon.
 - **3436 (Env):** nie in einem Bewegungsframe.
 - Eigene eid: aus 0x008d-Frames (11 Byte) ablesbar; wechselt beim Zonenwechsel (cur3: 10987 -> 1828, `3336` nennt den Namen).
