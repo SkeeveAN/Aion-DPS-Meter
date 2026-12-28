@@ -19,7 +19,7 @@ import { classifyFight, learnSpawnHp, referenceOf, type FightClass } from "../bo
 import { recomputeEncounterTotals } from "./fightRows.js";
 import { normalizeName, jaccardSimilarity, withinRelativeTolerance } from "./roster.js";
 import type { ParticipantUpload, ProfilesUploadPayload, UploadPayload } from "../uploadSchema.js";
-import { UNASSIGNED_INSTANCE_NAME, type Game } from "../constants.js";
+import { AION2_CLASS_BY_ID, UNASSIGNED_INSTANCE_NAME, type Game } from "../constants.js";
 import { slugify, uniqueSlug } from "../seo/slug.js";
 import { SAME_READING, upsertProfile } from "../profile.js";
 import { ensurePlayerSlug } from "../seo/playerSlug.js";
@@ -261,6 +261,17 @@ function resolveBossId(payload: UploadPayload): number {
     .values({ instanceId: unassigned.id, name: npcName, nameEn, slug, npcNameAliases: [] })
     .run();
   return Number(insertedBoss.lastInsertRowid);
+}
+
+/**
+ * The uploader under the class of his own character record: a fight tells the class only by the skills that hit in it, and an effect of somebody else can mislead that (of 53,231 own reports
+ * 69 named another class than the record; NC agreed with the record in 65 of them and with the fight in none).
+ */
+function withOwnClass(participants: ParticipantUpload[]): ParticipantUpload[] {
+  return participants.map((p) => {
+    const own = p.isSelf && p.profile?.source === "self" && p.profile.classId !== undefined ? AION2_CLASS_BY_ID[p.profile.classId] : undefined;
+    return own ? { ...p, className: own } : p;
+  });
 }
 
 /** The server a participant belongs to: the one he announced himself with when the client sent it (a matched world holds players of
@@ -1154,7 +1165,7 @@ function processUploadAt(payload: UploadPayload): ProcessResult {
   readAt = readAtOf(payload);
   const serverId = upsertServer(payload.serverFingerprint, payload.serverName);
   rehomePlayers(payload.participants, serverId);
-  payload = { ...payload, participants: mergeDuplicateParticipants(payload.participants, serverId) };
+  payload = { ...payload, participants: mergeDuplicateParticipants(withOwnClass(payload.participants), serverId) };
   const bossId = resolveBossId(payload);
   // Nightmare bosses carry one NPC id per level (Pinopi 2980040 = level 1 ... 2980049 = level 10), so
   // the level is read off the id when the client did not name it.
@@ -1202,7 +1213,7 @@ export function registerUploadPlayers(payload: UploadPayload): number[] {
   const serverId = upsertServer(payload.serverFingerprint, payload.serverName);
   rehomePlayers(payload.participants, serverId);
   const ids = payload.participants.map((p) => upsertPlayer(p.name, serverOfParticipant(p, serverId), p.guild, factionOfParticipant(p), p.characterId));
-  payload.participants.forEach((p, i) => noteClassHint(ids[i], p.className));
+  withOwnClass(payload.participants).forEach((p, i) => noteClassHint(ids[i], p.className));
   const entryLevel = entryLevelOf(payload);
   if (entryLevel > 0) {
     ids.forEach((id) => noteLevelHint(id, entryLevel));

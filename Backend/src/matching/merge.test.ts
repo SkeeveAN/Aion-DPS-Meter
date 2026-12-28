@@ -804,3 +804,12 @@ test("a player's own profile is kept also when a teammate's upload brought the f
   const profile = db.select().from(playerProfiles).where(eq(playerProfiles.playerId, tina.playerId)).get()!;
   assert.deepEqual([profile.source, profile.level], ["self", 45]);
 });
+
+test("the uploader's class is the one of his own character record, not the one his fight looked like", () => {
+  const record = (over: Partial<Report>) => report("Tina", "Ranger", 800_000, { isSelf: true, profile: { source: "self", level: 45, classId: 7 } as Report["profile"], ...over });
+  const alone = fourWith(13, "Tina", record({}));
+  assert.deepEqual(tinaIn(alone.encounterId), [{ className: "Cleric", damage: 800_000, own: true }]);
+  const seen = fourWith(14, "Vera", report("Tina", "Cleric", 800_000));
+  fourWith(14, "Tina", record({}));
+  assert.deepEqual(tinaIn(seen.encounterId), [{ className: "Cleric", damage: 800_000, own: true }]);
+});
