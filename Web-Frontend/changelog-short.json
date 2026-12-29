@@ -1760,5 +1760,13 @@
   "Statistics: the time line is one calm line with one value a day instead of hundreds of dots, with the pieces you changed on your strongest days, a switch between gear score and combat power, and the last 7 or 30 days": {
     "en": "Statistics: a calm time line with the pieces you changed",
     "de": "Statistik: ruhiger Zeitstrahl mit den Teilen, die du geändert hast"
+  },
+  "Times, dates and distances come in the program's language, and so do the last texts that were a copy of the English ones: the modes of the list, team names, stagger, Layer II, the regions of the pets, monsters in the history": {
+    "en": "Times, dates and distances in the program's language",
+    "de": "Zeiten, Daten und Entfernungen in der Sprache des Programms"
+  },
+  "Longer languages fit: the tables of the dummy test are as wide as their headings need, and a few Russian, Spanish and French words are shorter": {
+    "en": "Longer languages fit into the tables of the dummy test",
+    "de": "Längere Sprachen passen in die Tabellen des Dummy-Tests"
   }
 }
