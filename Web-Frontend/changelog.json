@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-29",
+  "items": [
+   {
+    "text": "Gear calculator: it plans from the first gold piece on, whatever its level, because succession takes the lines along to better pieces; only blue pieces and gold ones with fixed lines (spirit-forged weapons) are left out",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-29"
+   }
+  ]
+ },
+ {
   "version": "2.14.21",
   "date": "2026-12-29",
   "items": [

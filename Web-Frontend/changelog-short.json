@@ -1864,5 +1864,9 @@
   "Meter: the small numbers of the rows stand in columns, digit under digit, in every row of the list over the game": {
     "en": "Numbers in the overlay stand in columns",
     "de": "Zahlen im Overlay stehen in Spalten"
+  },
+  "Gear calculator: it plans from the first gold piece on, whatever its level, because succession takes the lines along to better pieces; only blue pieces and gold ones with fixed lines (spirit-forged weapons) are left out": {
+    "en": "Gear calculator works from the first gold piece",
+    "de": "Gear-Rechner plant ab dem ersten goldenen Teil"
   }
 }
