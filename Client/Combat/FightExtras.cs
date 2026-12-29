@@ -22,7 +22,7 @@ public enum BuffKind
 }
 
 /// <summary>An effect put on, renewed on or taken off an entity. <see cref="DurationMs"/> is -1 for one without an end; an <see cref="BuffKind.End"/> carries no skill.
-/// <see cref="Part"/> is the last digit of the effect's id, which tells the effects of one skill apart (0: not known, in files of before 2.15).</summary>
+/// <see cref="Part"/> is the last digit of the effect's id, which tells the effects of one skill apart (0: not known, in files of before 2.14.20).</summary>
 public readonly record struct BuffEvent(DateTime At, BuffKind Kind, int Target, int Instance, int SkillId, int Caster, int DurationMs, int Part = 0);
 
 /// <summary>A reading of a monster's stagger bar (<see cref="Current"/> of <see cref="Max"/>), or the moment it broke.</summary>

@@ -576,7 +576,7 @@ public sealed class SessionRecorder
             Take(stay.SeenProfiles, session.SeenProfiles);
             Take(stay.Bosses, session.Bosses);
             (session.BuildStart, session.BuildEnd) = (stay.BuildStart, stay.BuildEnd);
-            // only the own character's cooldowns are in the stream: what tells the own character in a file from before 2.15
+            // only the own character's cooldowns are in the stream: what tells the own character in a file from before 2.14.20
             session.OwnId = stay.OwnId ?? stay.Extras?.Cooldowns?.Select(c => (int?)c.Actor).FirstOrDefault();
         }
         else
@@ -591,7 +591,7 @@ public sealed class SessionRecorder
         Take(file.Players, session.Players);
         if (session.Bosses.Count == 0 && Aion2Zones.NameOf(session.ZoneId, "en") is { } zone)
         {
-            // a file from before 2.15 only has the bosses' names
+            // a file from before 2.14.20 only has the bosses' names
             foreach ((int id, string name) in session.Names.Where(n => !session.Classes.ContainsKey(n.Key) && Aion2BossCatalog.Knows(n.Value)))
             {
                 if (Aion2BossCatalog.IdOf(name, Aion2Zones.BaseName(zone)) is > 0 and int npc)
