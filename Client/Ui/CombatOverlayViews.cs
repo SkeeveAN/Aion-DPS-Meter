@@ -58,7 +58,7 @@ internal static class OverlayPictures
     }
 
     /// <summary>Sizes (points at the standard 12 pt base) the overlay texts use; <see cref="ThemeManager"/> defines a scaled resource for each.</summary>
-    public static readonly double[] TextSizes = { 9, 11, 13, 14, 15 };
+    public static readonly double[] TextSizes = { 9, 11, 12, 13, 14, 15 };
 
     public static string SizeKey(double pt) => "FontSize.Overlay." + pt.ToString(System.Globalization.CultureInfo.InvariantCulture);
 

@@ -21396,16 +21396,16 @@
     "ko": "발구르기"
   },
   "Guide.Ludra.sides.A": {
-    "en": "Two purple circles spread out: dodge them",
-    "de": "Zwei lila Kreise breiten sich aus: ausweichen",
-    "fr": "Deux cercles violets s'étendent : esquivez-les",
-    "es": "Dos círculos morados se expanden: esquívalos",
-    "ru": "Расходятся два фиолетовых круга: уклонитесь от них",
-    "zh": "两个紫色圆圈向外扩散：躲开它们",
-    "zh-TW": "兩個紫色圓圈向外擴散：躲開它們",
-    "pt": "Dois círculos roxos se expandem: desvie deles",
-    "ja": "紫の円が2つ広がる：避ける",
-    "ko": "보라색 원 두 개가 퍼집니다: 피하세요"
+    "en": "Dodge the two purple circles",
+    "de": "Zwei lila Kreisen ausweichen",
+    "fr": "Esquivez les deux cercles violets",
+    "es": "Esquiva los dos círculos morados",
+    "ru": "Уклонитесь от двух фиолетовых кругов",
+    "zh": "躲开两个紫色圆圈",
+    "zh-TW": "躲開兩個紫色圓圈",
+    "pt": "Desvie dos dois círculos roxos",
+    "ja": "紫の円を2つとも避ける",
+    "ko": "보라색 원 두 개를 피하세요"
   },
   "Guide.Ludra.double-hit.T": {
     "en": "Double hit",
@@ -21444,16 +21444,16 @@
     "ko": "구체"
   },
   "Guide.Ludra.orbs.A": {
-    "en": "Soak the orbs before they land: the tank takes the RED one with block",
-    "de": "Kugeln vor dem Einschlag aufnehmen: der Tank nimmt die ROTE mit Block",
-    "fr": "Absorbez les orbes avant l'impact : le tank prend la ROUGE avec blocage",
-    "es": "Absorbe los orbes antes de que caigan: el tanque toma el ROJO con bloqueo",
-    "ru": "Примите сферы до падения: танк берёт КРАСНУЮ с блоком",
-    "zh": "在光球落地前吸收：坦克格挡承受红色光球",
-    "zh-TW": "在光球落地前吸收：坦克格擋承受紅色光球",
-    "pt": "Absorva os orbes antes de caírem: o tanque pega o VERMELHO com bloqueio",
-    "ja": "着弾前にオーブを受ける：タンクは赤をブロックで受ける",
-    "ko": "구체가 떨어지기 전에 받으세요: 탱커가 빨간 구체를 막기로 받습니다"
+    "en": "Soak them, tank blocks the RED one",
+    "de": "Aufnehmen, Tank blockt die ROTE",
+    "fr": "Absorbez, tank bloque la ROUGE",
+    "es": "Absorbe, el tanque bloquea el ROJO",
+    "ru": "Примите их, танк блокирует КРАСНУЮ",
+    "zh": "吸收光球，坦克格挡红色",
+    "zh-TW": "吸收光球，坦克格擋紅色",
+    "pt": "Absorva, tanque bloqueia o VERMELHO",
+    "ja": "受ける、赤はタンクがブロック",
+    "ko": "구체를 받고, 빨간색은 탱커가 막기"
   },
   "Guide.Ludra.eye.T": {
     "en": "Eye",
@@ -21468,16 +21468,16 @@
     "ko": "눈"
   },
   "Guide.Ludra.eye.A": {
-    "en": "Marked player: take the AoE away from the group",
-    "de": "Markierter Spieler: den Flächenschaden von der Gruppe wegführen",
-    "fr": "Joueur marqué : éloignez la zone du groupe",
-    "es": "Jugador marcado: lleva el área lejos del grupo",
-    "ru": "Помеченный игрок: уведите область от группы",
-    "zh": "被标记的玩家：把范围伤害带离队伍",
-    "zh-TW": "被標記的玩家：把範圍傷害帶離隊伍",
-    "pt": "Jogador marcado: leve a área para longe do grupo",
-    "ja": "マークされた人：範囲攻撃をグループから離す",
-    "ko": "표시된 플레이어: 범위 공격을 파티에서 멀리 빼세요"
+    "en": "Marked player: away from the group",
+    "de": "Markierter: weg von der Gruppe",
+    "fr": "Marqué : loin du groupe",
+    "es": "Marcado: lejos del grupo",
+    "ru": "Помеченный: дальше от группы",
+    "zh": "被标记的玩家：远离队伍",
+    "zh-TW": "被標記的玩家：遠離隊伍",
+    "pt": "Marcado: longe do grupo",
+    "ja": "マークされた人：グループから離れる",
+    "ko": "표시된 플레이어: 파티에서 떨어지세요"
   },
   "Guide.Ludra.jump.T": {
     "en": "Jump",
@@ -21492,16 +21492,16 @@
     "ko": "점프"
   },
   "Guide.Ludra.jump.A": {
-    "en": "Boss jumps on a player: small AoE that stuns",
-    "de": "Der Boss springt auf einen Spieler: kleiner Flächenschaden, betäubt",
-    "fr": "Le boss saute sur un joueur : petite zone qui étourdit",
-    "es": "El jefe salta sobre un jugador: área pequeña que aturde",
-    "ru": "Босс прыгает на игрока: небольшая область, оглушает",
-    "zh": "首领跳向一名玩家：小范围伤害并眩晕",
-    "zh-TW": "首領跳向一名玩家：小範圍傷害並暈眩",
-    "pt": "O chefe pula num jogador: área pequena que atordoa",
-    "ja": "ボスがプレイヤーに飛びかかる：小範囲、スタンあり",
-    "ko": "보스가 플레이어에게 뛰어듭니다: 작은 범위, 기절"
+    "en": "Jumps on a player: get out, it stuns",
+    "de": "Springt auf Spieler: raus, sonst betäubt",
+    "fr": "Saute sur un joueur : sortez",
+    "es": "Salta sobre un jugador: sal, aturde",
+    "ru": "Прыгает на игрока: выйдите, оглушает",
+    "zh": "跳向玩家：离开，否则眩晕",
+    "zh-TW": "跳向玩家：離開，否則暈眩",
+    "pt": "Pula num jogador: saia, atordoa",
+    "ja": "着地点から離れる、スタンあり",
+    "ko": "플레이어에게 뛰어듦: 피하세요, 기절"
   },
   "Guide.Ludra.tornados.T": {
     "en": "Tornados",
@@ -21516,16 +21516,16 @@
     "ko": "토네이도"
   },
   "Guide.Ludra.tornados.A": {
-    "en": "Ranged: kite them away. Melee: stay on Ludra",
-    "de": "Fernkämpfer: wegkiten. Nahkämpfer: bei Ludra bleiben",
-    "fr": "Distance : éloignez-les. Mêlée : restez sur Ludra",
-    "es": "A distancia: aléjalos. Cuerpo a cuerpo: quédate en Ludra",
-    "ru": "Дальники: уводите их. Ближники: оставайтесь на Лудре",
-    "zh": "远程：把龙卷风引开。近战：留在鲁德拉身上",
-    "zh-TW": "遠程：把龍捲風引開。近戰：留在魯德拉身上",
-    "pt": "À distância: afaste-os. Corpo a corpo: fique em Ludra",
-    "ja": "遠距離：竜巻を引き離す。近接：ルドラに張り付く",
-    "ko": "원거리: 멀리 끌고 가세요. 근접: 루드라에 붙어 있으세요"
+    "en": "Ranged: kite, melee: stay on the boss",
+    "de": "Fern: wegkiten, Nah: beim Boss",
+    "fr": "Distance : kitez, mêlée : au boss",
+    "es": "Distancia: aléjalos, melé: en el jefe",
+    "ru": "Дальники: уводите, ближники: у босса",
+    "zh": "远程：引开，近战：留在首领旁",
+    "zh-TW": "遠程：引開，近戰：留在首領旁",
+    "pt": "À distância: afaste, melee: no chefe",
+    "ja": "遠距離：引き離す、近接：ボスの近く",
+    "ko": "원거리: 끌고 가기, 근접: 보스 옆"
   },
   "Guide.Ludra.plus.T": {
     "en": "Plus AoE",
@@ -21540,16 +21540,16 @@
     "ko": "십자 범위"
   },
   "Guide.Ludra.plus.A": {
-    "en": "Dodge the plus-shaped AoE while you move",
-    "de": "Der kreuzförmigen Fläche in der Bewegung ausweichen",
-    "fr": "Esquivez la zone en croix en vous déplaçant",
-    "es": "Esquiva el área en cruz mientras te mueves",
-    "ru": "Уклоняйтесь от крестообразной области в движении",
-    "zh": "移动中躲开十字形范围",
-    "zh-TW": "移動中躲開十字形範圍",
-    "pt": "Desvie da área em cruz enquanto se move",
-    "ja": "動きながら十字の範囲を避ける",
-    "ko": "움직이며 십자 범위를 피하세요"
+    "en": "Dodge while you move",
+    "de": "In Bewegung ausweichen",
+    "fr": "Esquivez en bougeant",
+    "es": "Esquiva en movimiento",
+    "ru": "Уклоняйтесь в движении",
+    "zh": "移动中躲开",
+    "zh-TW": "移動中躲開",
+    "pt": "Desvie em movimento",
+    "ja": "動きながら避ける",
+    "ko": "움직이며 피하세요"
   },
   "Guide.Ludra.shrink.T": {
     "en": "Arena shrinks",
@@ -21564,16 +21564,16 @@
     "ko": "경기장 축소"
   },
   "Guide.Ludra.shrink.A": {
-    "en": "The outer arena is cut off: stay close to the boss",
-    "de": "Der Außenbereich fällt weg: nah beim Boss bleiben",
-    "fr": "L'extérieur est coupé : restez près du boss",
-    "es": "Se corta la parte exterior: quédate cerca del jefe",
-    "ru": "Внешняя часть арены отрезана: держитесь ближе к боссу",
-    "zh": "外围区域被切断：靠近首领",
-    "zh-TW": "外圍區域被切斷：靠近首領",
-    "pt": "A parte externa é cortada: fique perto do chefe",
-    "ja": "外側が消える：ボスの近くにいる",
-    "ko": "바깥쪽이 사라집니다: 보스 가까이에 있으세요"
+    "en": "Stay close to the boss",
+    "de": "Nah beim Boss bleiben",
+    "fr": "Restez près du boss",
+    "es": "Quédate cerca del jefe",
+    "ru": "Держитесь ближе к боссу",
+    "zh": "靠近首领",
+    "zh-TW": "靠近首領",
+    "pt": "Fique perto do chefe",
+    "ja": "ボスの近くにいる",
+    "ko": "보스 가까이에 있으세요"
   },
   "Guide.Ludra.run-out.T": {
     "en": "RUN OUT",
@@ -21588,16 +21588,16 @@
     "ko": "밖으로 달리세요"
   },
   "Guide.Ludra.run-out.A": {
-    "en": "The whole arena is hit: run all the way out",
-    "de": "Die ganze Arena wird getroffen: ganz nach außen laufen",
-    "fr": "Toute l'arène est touchée : courez tout au bord",
-    "es": "Toda la arena es golpeada: corre hasta el borde",
-    "ru": "Удар по всей арене: бегите к самому краю",
-    "zh": "整个场地都会受到攻击：一直跑到最外面",
-    "zh-TW": "整個場地都會受到攻擊：一直跑到最外面",
-    "pt": "A arena inteira é atingida: corra até a borda",
-    "ja": "アリーナ全体が攻撃される：一番外まで走る",
-    "ko": "경기장 전체가 공격받습니다: 끝까지 밖으로 달리세요"
+    "en": "Run all the way out",
+    "de": "Ganz nach außen laufen",
+    "fr": "Courez tout au bord",
+    "es": "Corre hasta el borde",
+    "ru": "Бегите к самому краю",
+    "zh": "一直跑到最外面",
+    "zh-TW": "一直跑到最外面",
+    "pt": "Corra até a borda",
+    "ja": "一番外まで走る",
+    "ko": "끝까지 밖으로 달리세요"
   },
   "Guide.Ludra.bingo.T": {
     "en": "BINGO",
@@ -21612,16 +21612,16 @@
     "ko": "빙고"
   },
   "Guide.Ludra.bingo.A": {
-    "en": "Go to your numbers, soak the orbs, then hide in the safe tile",
-    "de": "Zu deinen Zahlen gehen, Kugeln aufnehmen, dann in das sichere Feld",
-    "fr": "Allez à vos numéros, absorbez les orbes, puis cachez-vous sur la case sûre",
-    "es": "Ve a tus números, absorbe los orbes y escóndete en la casilla segura",
-    "ru": "Идите к своим числам, примите сферы, затем в безопасную клетку",
-    "zh": "前往你的数字，吸收光球，然后躲进安全格",
-    "zh-TW": "前往你的數字，吸收光球，然後躲進安全格",
-    "pt": "Vá aos seus números, absorva os orbes e esconda-se no quadrado seguro",
-    "ja": "自分の数字へ行き、オーブを受け、安全マスへ隠れる",
-    "ko": "자기 숫자로 가서 구체를 받고 안전한 칸에 숨으세요"
+    "en": "Numbers, orbs, then the safe tile",
+    "de": "Zahlen, Kugeln, dann sicheres Feld",
+    "fr": "Numéros, orbes, case sûre",
+    "es": "Números, orbes y casilla segura",
+    "ru": "Числа, сферы, безопасная клетка",
+    "zh": "数字，光球，然后安全格",
+    "zh-TW": "數字，光球，然後安全格",
+    "pt": "Números, orbes e quadrado seguro",
+    "ja": "数字、オーブ、最後に安全マス",
+    "ko": "숫자, 구체, 그다음 안전한 칸"
   },
   "Guide.Ludra.zikel.T": {
     "en": "Zikel + lasers",
@@ -21636,16 +21636,16 @@
     "ko": "지켈 + 레이저"
   },
   "Guide.Ludra.zikel.A": {
-    "en": "Zikel's apparition; lasers come from south, west, east, then north",
-    "de": "Zikels Erscheinung; Laser aus Süd, West, Ost, dann Nord",
-    "fr": "Apparition de Zikel ; lasers du sud, de l'ouest, de l'est, puis du nord",
-    "es": "Aparición de Zikel; láseres desde el sur, oeste, este y luego norte",
-    "ru": "Явление Зикеля; лазеры с юга, запада, востока, затем севера",
-    "zh": "齐克尔现身；激光依次来自南、西、东、北",
-    "zh-TW": "齊克爾現身；雷射依序來自南、西、東、北",
-    "pt": "Aparição de Zikel; lasers do sul, oeste, leste e depois norte",
-    "ja": "ジケルが現れる；レーザーは南、西、東、北の順",
-    "ko": "지켈이 나타납니다; 레이저는 남, 서, 동, 북 순서"
+    "en": "Lasers: south, west, east, then north",
+    "de": "Laser: Süd, West, Ost, dann Nord",
+    "fr": "Lasers : sud, ouest, est, nord",
+    "es": "Láseres: sur, oeste, este y norte",
+    "ru": "Лазеры: юг, запад, восток, север",
+    "zh": "激光：南、西、东，然后北",
+    "zh-TW": "雷射：南、西、東，然後北",
+    "pt": "Lasers: sul, oeste, leste e norte",
+    "ja": "レーザー：南、西、東、最後に北",
+    "ko": "레이저: 남, 서, 동, 그다음 북"
   },
   "Guide.Ludra.pizza.T": {
     "en": "Pizza",
@@ -21660,16 +21660,16 @@
     "ko": "피자"
   },
   "Guide.Ludra.pizza.A": {
-    "en": "Stand in the safe slice, then the opposite one (or block both)",
-    "de": "In das sichere Stück stellen, danach ins gegenüberliegende (oder beide blocken)",
-    "fr": "Placez-vous dans la part sûre, puis dans l'opposée (ou bloquez les deux)",
-    "es": "Ponte en la porción segura y luego en la opuesta (o bloquea ambas)",
-    "ru": "Встаньте в безопасный сектор, затем в противоположный (или заблокируйте оба)",
-    "zh": "站在安全扇区，然后换到对面（或两次都格挡）",
-    "zh-TW": "站在安全扇區，然後換到對面（或兩次都格擋）",
-    "pt": "Fique na fatia segura e depois na oposta (ou bloqueie as duas)",
-    "ja": "安全な区画に立ち、次に反対側へ（または両方ブロック）",
-    "ko": "안전한 조각에 서고 이어서 반대쪽으로 (또는 둘 다 막기)"
+    "en": "Safe slice, then the opposite one",
+    "de": "Sicheres Stück, dann gegenüber",
+    "fr": "Part sûre, puis en face",
+    "es": "Porción segura, luego la opuesta",
+    "ru": "Безопасный сектор, затем напротив",
+    "zh": "安全扇区，然后换到对面",
+    "zh-TW": "安全扇區，然後換到對面",
+    "pt": "Fatia segura, depois a oposta",
+    "ja": "安全な区画、次に反対側",
+    "ko": "안전한 조각, 그다음 반대쪽"
   },
   "Guide.Ludra.colors.T": {
     "en": "COLORS",
@@ -21684,16 +21684,16 @@
     "ko": "색상"
   },
   "Guide.Ludra.colors.A": {
-    "en": "Spread, check your color: RED goes RIGHT, BLUE goes LEFT. Stay on your side",
-    "de": "Verteilen, Farbe prüfen: ROT nach RECHTS, BLAU nach LINKS. Auf der Seite bleiben",
-    "fr": "Dispersez-vous, vérifiez votre couleur : ROUGE à DROITE, BLEU à GAUCHE. Restez de votre côté",
-    "es": "Dispérsense, mira tu color: ROJO a la DERECHA, AZUL a la IZQUIERDA. Quédate en tu lado",
-    "ru": "Рассредоточьтесь, проверьте цвет: КРАСНЫЕ вправо, СИНИЕ влево. Оставайтесь на своей стороне",
-    "zh": "分散开，查看你的颜色：红色去右边，蓝色去左边。留在自己这一侧",
-    "zh-TW": "分散開，查看你的顏色：紅色去右邊，藍色去左邊。留在自己這一側",
-    "pt": "Espalhem-se, veja sua cor: VERMELHO vai para a DIREITA, AZUL para a ESQUERDA. Fique do seu lado",
-    "ja": "散開して色を確認：赤は右、青は左。自分の側にとどまる",
-    "ko": "흩어져서 색을 확인하세요: 빨강은 오른쪽, 파랑은 왼쪽. 자기 쪽에 머무르세요"
+    "en": "Spread: RED right, BLUE left",
+    "de": "Verteilen: ROT rechts, BLAU links",
+    "fr": "ROUGE à droite, BLEU à gauche",
+    "es": "ROJO a la derecha, AZUL a la izquierda",
+    "ru": "КРАСНЫЕ вправо, СИНИЕ влево",
+    "zh": "分散：红色去右边，蓝色去左边",
+    "zh-TW": "分散：紅色去右邊，藍色去左邊",
+    "pt": "VERMELHO à direita, AZUL à esquerda",
+    "ja": "散開：赤は右、青は左",
+    "ko": "흩어지기: 빨강 오른쪽, 파랑 왼쪽"
   },
   "Guide.Ludra.line.T": {
     "en": "Line in front",
@@ -21708,16 +21708,16 @@
     "ko": "정면 직선"
   },
   "Guide.Ludra.line.A": {
-    "en": "Five hits in a long line in front of the boss (in Bingo: across the middle tiles): stay out of it",
-    "de": "Fünf Treffer in einer langen Linie vor dem Boss (bei Bingo: über die mittleren Felder): nicht hineinstellen",
-    "fr": "Cinq coups en longue ligne devant le boss (au Bingo : sur les cases du milieu) : restez dehors",
-    "es": "Cinco golpes en una línea larga frente al jefe (en Bingo: por las casillas centrales): no entres",
-    "ru": "Пять ударов по длинной линии перед боссом (в Бинго: по средним клеткам): не стойте в ней",
-    "zh": "首领前方一条长直线上连续五次攻击（宾果时：横穿中间格子）：不要站在里面",
-    "zh-TW": "首領前方一條長直線上連續五次攻擊（賓果時：橫穿中間格子）：不要站在裡面",
-    "pt": "Cinco golpes em linha longa à frente do chefe (no Bingo: pelos quadrados do meio): fique fora",
-    "ja": "ボスの前方に長い直線で5回攻撃（ビンゴ中は中央のマスを横切る）：中に入らない",
-    "ko": "보스 앞 긴 직선에 5회 공격 (빙고에서는 가운데 칸을 가로질러): 들어가지 마세요"
+    "en": "5 hits: get out (Bingo: avoid the middle)",
+    "de": "5 Treffer: raus (Bingo: Mitte meiden)",
+    "fr": "Sortez ; Bingo : évitez le milieu",
+    "es": "5 golpes: sal (Bingo: evita el centro)",
+    "ru": "5 ударов: выйдите (Бинго: не в центре)",
+    "zh": "连续5次攻击：离开（宾果：避开中间）",
+    "zh-TW": "連續5次攻擊：離開（賓果：避開中間）",
+    "pt": "5 golpes: saia (Bingo: evite o meio)",
+    "ja": "5回攻撃：離れる（ビンゴ：中央を避ける）",
+    "ko": "5회 공격: 벗어나세요 (빙고: 가운데 피하기)"
   },
   "Guide.Ludra.slam.T": {
     "en": "AoE around the boss",
@@ -21732,16 +21732,16 @@
     "ko": "보스 주변 범위"
   },
   "Guide.Ludra.slam.A": {
-    "en": "A 16 m AoE around the boss and small ones on players: get out, it stuns",
-    "de": "16 m Fläche um den Boss und kleine auf Spielern: raus, betäubt",
-    "fr": "Zone de 16 m autour du boss et petites sur les joueurs : sortez, ça étourdit",
-    "es": "Área de 16 m alrededor del jefe y pequeñas en jugadores: sal, aturde",
-    "ru": "Область 16 м вокруг босса и малые на игроках: выйдите, оглушает",
-    "zh": "首领周围16米范围及玩家脚下小范围：离开，会眩晕",
-    "zh-TW": "首領周圍16米範圍及玩家腳下小範圍：離開，會暈眩",
-    "pt": "Área de 16 m ao redor do chefe e pequenas nos jogadores: saia, atordoa",
-    "ja": "ボス周囲16mと各プレイヤーに小範囲：離れる、スタンあり",
-    "ko": "보스 주변 16m와 플레이어에게 작은 범위: 벗어나세요, 기절합니다"
+    "en": "16 m away from the boss, it stuns",
+    "de": "16 m weg vom Boss, sonst betäubt",
+    "fr": "À 16 m du boss, sinon étourdi",
+    "es": "A 16 m del jefe o quedas aturdido",
+    "ru": "16 м от босса, иначе оглушит",
+    "zh": "离首领16米，否则眩晕",
+    "zh-TW": "離首領16米，否則暈眩",
+    "pt": "A 16 m do chefe, senão atordoa",
+    "ja": "ボスから16m離れる、スタンあり",
+    "ko": "보스에게서 16m 떨어지세요, 기절"
   },
   "Guide.Ludra.leap.T": {
     "en": "Leap",
@@ -21756,16 +21756,16 @@
     "ko": "도약"
   },
   "Guide.Ludra.leap.A": {
-    "en": "The boss leaps onto a player: small AoE that stuns",
-    "de": "Der Boss springt auf einen Spieler: kleiner Flächenschaden, betäubt",
-    "fr": "Le boss bondit sur un joueur : petite zone qui étourdit",
-    "es": "El jefe salta sobre un jugador: área pequeña que aturde",
-    "ru": "Босс прыгает на игрока: небольшая область, оглушает",
-    "zh": "首领跃向一名玩家：小范围伤害并眩晕",
-    "zh-TW": "首領躍向一名玩家：小範圍傷害並暈眩",
-    "pt": "O chefe salta num jogador: área pequena que atordoa",
-    "ja": "ボスがプレイヤーに飛びかかる：小範囲、スタンあり",
-    "ko": "보스가 플레이어에게 도약합니다: 작은 범위, 기절"
+    "en": "Jumps on a player: get out, it stuns",
+    "de": "Springt auf Spieler: raus, sonst betäubt",
+    "fr": "Saute sur un joueur : sortez",
+    "es": "Salta sobre un jugador: sal, aturde",
+    "ru": "Прыгает на игрока: выйдите, оглушает",
+    "zh": "跃向玩家：离开，否则眩晕",
+    "zh-TW": "躍向玩家：離開，否則暈眩",
+    "pt": "Salta num jogador: saia, atordoa",
+    "ja": "着地点から離れる、スタンあり",
+    "ko": "플레이어에게 도약: 피하세요, 기절"
   },
   "Guide.Ludra.double-jump.T": {
     "en": "Double jump",
@@ -21780,16 +21780,16 @@
     "ko": "이중 점프"
   },
   "Guide.Ludra.double-jump.A": {
-    "en": "Two rings come out from the boss: jump over both",
-    "de": "Zwei Ringe gehen vom Boss aus: über beide springen",
-    "fr": "Deux anneaux partent du boss : sautez par-dessus les deux",
-    "es": "Dos anillos salen del jefe: salta ambos",
-    "ru": "От босса идут два кольца: перепрыгните оба",
-    "zh": "首领扩散出两道环：跳过两次",
-    "zh-TW": "首領擴散出兩道環：跳過兩次",
-    "pt": "Dois anéis saem do chefe: pule os dois",
-    "ja": "ボスから2つのリング：両方とも飛び越える",
-    "ko": "보스에게서 고리 두 개가 퍼집니다: 둘 다 뛰어넘으세요"
+    "en": "Jump over both rings",
+    "de": "Über beide Ringe springen",
+    "fr": "Sautez les deux anneaux",
+    "es": "Salta los dos anillos",
+    "ru": "Перепрыгните оба кольца",
+    "zh": "跳过两道环",
+    "zh-TW": "跳過兩道環",
+    "pt": "Pule os dois anéis",
+    "ja": "リングを2つとも飛び越える",
+    "ko": "고리 두 개를 뛰어넘으세요"
   },
   "Guide.Ludra.sweep.T": {
     "en": "BREATH ACROSS",
@@ -21804,16 +21804,16 @@
     "ko": "휩쓰는 브레스"
   },
   "Guide.Ludra.sweep.A": {
-    "en": "The breath sweeps from one side to the other: run to the opposite side",
-    "de": "Der Atem fegt von einer Seite zur anderen: auf die Gegenseite laufen",
-    "fr": "Le souffle balaie d'un côté à l'autre : courez du côté opposé",
-    "es": "El aliento barre de un lado a otro: corre al lado opuesto",
-    "ru": "Дыхание проходит с одной стороны на другую: бегите на противоположную",
-    "zh": "吐息从一侧扫向另一侧：跑到对面",
-    "zh-TW": "吐息從一側掃向另一側：跑到對面",
-    "pt": "O sopro varre de um lado ao outro: corra para o lado oposto",
-    "ja": "ブレスが片側から反対側へ薙ぎ払う：反対側へ走る",
-    "ko": "브레스가 한쪽에서 반대쪽으로 휩쓸어요: 반대편으로 달리세요"
+    "en": "Run to the opposite side",
+    "de": "Auf die Gegenseite laufen",
+    "fr": "Courez du côté opposé",
+    "es": "Corre al lado opuesto",
+    "ru": "Бегите на другую сторону",
+    "zh": "跑到对面",
+    "zh-TW": "跑到對面",
+    "pt": "Corra para o lado oposto",
+    "ja": "反対側へ走る",
+    "ko": "반대편으로 달리세요"
   },
   "Guide.Ludra.feet.T": {
     "en": "AoEs under your feet",
@@ -21828,16 +21828,16 @@
     "ko": "발밑 범위"
   },
   "Guide.Ludra.feet.A": {
-    "en": "AoEs under every player, they hit twice: spread out and dodge both",
-    "de": "Flächen unter jedem Spieler, sie treffen zweimal: verteilen und beiden ausweichen",
-    "fr": "Zones sous chaque joueur, elles frappent deux fois : dispersez-vous et esquivez les deux",
-    "es": "Áreas bajo cada jugador, golpean dos veces: dispérsense y esquiva ambas",
-    "ru": "Области под каждым игроком, бьют дважды: рассредоточьтесь и уклонитесь от обеих",
-    "zh": "每位玩家脚下都有范围，会打两次：分散并躲开两次",
-    "zh-TW": "每位玩家腳下都有範圍，會打兩次：分散並躲開兩次",
-    "pt": "Áreas sob cada jogador, atingem duas vezes: espalhem-se e desvie das duas",
-    "ja": "全員の足元に範囲、2回当たる：散開して両方避ける",
-    "ko": "모든 플레이어 발밑에 범위, 두 번 맞습니다: 흩어져서 둘 다 피하세요"
+    "en": "Spread out and dodge twice",
+    "de": "Verteilen, zweimal ausweichen",
+    "fr": "Écartez-vous, esquivez 2 fois",
+    "es": "Dispérsense y esquiva dos veces",
+    "ru": "Разойдитесь, уклонитесь дважды",
+    "zh": "分散，躲开两次",
+    "zh-TW": "分散，躲開兩次",
+    "pt": "Espalhem-se e desvie duas vezes",
+    "ja": "散開して2回避ける",
+    "ko": "흩어져서 두 번 피하세요"
   },
   "Guide.Ludra.acid-rain.T": {
     "en": "Acid Rain",
@@ -21852,14 +21852,14 @@
     "ko": "산성비"
   },
   "Guide.Ludra.acid-rain.A": {
-    "en": "Keep moving: get out of the acid rain",
-    "de": "In Bewegung bleiben: dem Säure-Regen ausweichen",
-    "fr": "Continuez de bouger : évitez la pluie d'acide",
-    "es": "Sigue moviéndote: esquiva la lluvia ácida",
-    "ru": "Не стойте на месте: уходите из кислотного дождя",
+    "en": "Keep moving",
+    "de": "In Bewegung bleiben",
+    "fr": "Continuez de bouger",
+    "es": "Sigue moviéndote",
+    "ru": "Не стойте на месте",
     "zh": "保持移动，躲开酸雨",
     "zh-TW": "保持移動，躲開酸雨",
-    "pt": "Continue se movendo: desvie da chuva ácida",
+    "pt": "Continue se movendo",
     "ja": "動き続けて酸の雨を避ける",
     "ko": "계속 움직여 산성비를 피하세요"
   },
@@ -21878,7 +21878,7 @@
   "Guide.Ludra.attack-1.A": {
     "en": "Not named yet (skill 1803225)",
     "de": "Noch ohne Namen (Skill 1803225)",
-    "fr": "Pas encore nommée (compétence 1803225)",
+    "fr": "Sans nom (compétence 1803225)",
     "es": "Aún sin nombre (habilidad 1803225)",
     "ru": "Пока без названия (умение 1803225)",
     "zh": "尚未命名（技能 1803225）",
@@ -21902,7 +21902,7 @@
   "Guide.Ludra.attack-2.A": {
     "en": "Not named yet (skill 1803060)",
     "de": "Noch ohne Namen (Skill 1803060)",
-    "fr": "Pas encore nommée (compétence 1803060)",
+    "fr": "Sans nom (compétence 1803060)",
     "es": "Aún sin nombre (habilidad 1803060)",
     "ru": "Пока без названия (умение 1803060)",
     "zh": "尚未命名（技能 1803060）",
@@ -21926,7 +21926,7 @@
   "Guide.Ludra.attack-3.A": {
     "en": "Not named yet (skill 1803070)",
     "de": "Noch ohne Namen (Skill 1803070)",
-    "fr": "Pas encore nommée (compétence 1803070)",
+    "fr": "Sans nom (compétence 1803070)",
     "es": "Aún sin nombre (habilidad 1803070)",
     "ru": "Пока без названия (умение 1803070)",
     "zh": "尚未命名（技能 1803070）",
@@ -21950,7 +21950,7 @@
   "Guide.Ludra.attack-4.A": {
     "en": "Not named yet (skill 1803270)",
     "de": "Noch ohne Namen (Skill 1803270)",
-    "fr": "Pas encore nommée (compétence 1803270)",
+    "fr": "Sans nom (compétence 1803270)",
     "es": "Aún sin nombre (habilidad 1803270)",
     "ru": "Пока без названия (умение 1803270)",
     "zh": "尚未命名（技能 1803270）",
@@ -21974,7 +21974,7 @@
   "Guide.Ludra.attack-5.A": {
     "en": "Not named yet (skill 1803272)",
     "de": "Noch ohne Namen (Skill 1803272)",
-    "fr": "Pas encore nommée (compétence 1803272)",
+    "fr": "Sans nom (compétence 1803272)",
     "es": "Aún sin nombre (habilidad 1803272)",
     "ru": "Пока без названия (умение 1803272)",
     "zh": "尚未命名（技能 1803272）",

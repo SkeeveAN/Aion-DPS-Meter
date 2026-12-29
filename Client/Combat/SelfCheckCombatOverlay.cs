@@ -60,6 +60,62 @@ public static class SelfCheckCombatOverlay
         return sides && zikel && retry && gone && impact;
     }
 
+    /// <summary>What the Ludra guide says to do is read in a second or not at all: in every language each line is whole in the overlay as it comes (done, going on now, coming and only probable, tied to her
+    /// hit points), what to do now is written larger than what comes, and the player's font size reaches every text.</summary>
+    private static bool RunGuideTexts()
+    {
+        const double Frame = 2 * (1 + 2 + 12); // the overlay's border, its padding and the one of the panel in it, left and right
+        var everything = new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity);
+        AionDPS.Ui.LocalizationManager loc = AionDPS.Ui.LocalizationManager.Instance;
+        string language = loc.Language;
+        AionDPS.Ui.BossGuide guide = AionDPS.Ui.BossGuides.All.First(g => g.Id == "Ludra");
+        double room = AionDPS.Ui.WidgetKind.SizeOf(AionDPS.Ui.LudraGuideView.Id).Width - Frame;
+        var announced = guide.Next.Values.SelectMany(rules => rules).Select(rule => rule.Mechanic).ToHashSet();
+        var cut = new List<string>();
+        bool larger = true, scaled = true;
+        foreach (string spoken in AionDPS.Ui.LocalizationManager.SupportedLanguages.Select(l => l.Code))
+        {
+            loc.Language = spoken;
+            foreach (string mechanic in guide.Mechanics.Select(m => m.Id))
+            {
+                AionDPS.Ui.GuideEntry Line(AionDPS.Ui.GuideKind kind, double? seconds, string badge = "", bool likely = false) =>
+                    new(new AionDPS.Ui.ForecastRowData(AionDPS.Ui.BossGuides.Title(guide, mechanic), AionDPS.Ui.BossGuides.Action(guide, mechanic), badge, seconds, false, likely), kind);
+                var lines = new List<AionDPS.Ui.GuideEntry> { Line(AionDPS.Ui.GuideKind.Now, 9), Line(AionDPS.Ui.GuideKind.Past, null) };
+                if (announced.Contains(mechanic))
+                {
+                    lines.Add(Line(AionDPS.Ui.GuideKind.Next, 59, likely: true));
+                }
+
+                lines.AddRange(guide.Gates.Where(g => g.Mechanic == mechanic).Select(g => Line(AionDPS.Ui.GuideKind.Next, null, string.Format(loc["Combat.Forecast.AtHp"], g.HpPercent))));
+                var body = (System.Windows.Controls.StackPanel)AionDPS.Ui.LudraGuideView.Body(lines, loc, false);
+                AionDPS.Ui.ThemeManager.AddOverlayFontSizes(body.Resources, 12);
+                body.Measure(new System.Windows.Size(room, double.PositiveInfinity));
+                body.Arrange(new System.Windows.Rect(0, 0, room, body.DesiredSize.Height));
+                var texts = body.Children.Cast<System.Windows.Controls.Border>()
+                    .Select(line => ((System.Windows.Controls.DockPanel)line.Child).Children.OfType<System.Windows.Controls.StackPanel>().Single()).ToList(); // the attack's name and what to do
+                larger &= texts.Skip(1).All(t => ((System.Windows.Controls.TextBlock)t.Children[1]).FontSize < ((System.Windows.Controls.TextBlock)texts[0].Children[1]).FontSize);
+                foreach (System.Windows.Controls.StackPanel text in texts)
+                {
+                    foreach (System.Windows.Controls.TextBlock words in text.Children)
+                    {
+                        words.Measure(everything);
+                        if (words.DesiredSize.Width > text.ActualWidth + 0.5)
+                        {
+                            cut.Add($"{spoken} {mechanic}: {words.Text} ({words.DesiredSize.Width:0} of {text.ActualWidth:0})");
+                        }
+                    }
+                }
+
+                AionDPS.Ui.ThemeManager.AddOverlayFontSizes(body.Resources, 24);
+                scaled &= texts.SelectMany(t => t.Children.Cast<System.Windows.Controls.TextBlock>()).All(words => words.FontSize >= 24);
+            }
+        }
+
+        loc.Language = language;
+        Console.WriteLine($"  -> Ludra guide: every line is whole in every language: {cut.Count == 0}{(cut.Count > 0 ? $" ({cut.Count}: " + string.Join("; ", cut.Take(8)) + " ...)" : "")}; what to do now is written larger: {larger}; the font size of the player reaches every line: {scaled}");
+        return cut.Count == 0 && larger && scaled;
+    }
+
     /// <summary>Whose bar the boss HP overlay shows: the marked boss, unless it is dead or left behind while another boss is hit; a boss marked before the pull is whole.</summary>
     private static bool RunBossBar()
     {
@@ -163,6 +219,7 @@ public static class SelfCheckCombatOverlay
         ok &= max;
         ok &= RunBossBar();
         ok &= RunBossGuide();
+        ok &= RunGuideTexts();
         return ok;
     }
 }
