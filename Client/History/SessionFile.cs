@@ -44,8 +44,14 @@ public static class SessionFile
 
     private sealed record RageDto(long At, int Entity, long Engaged);
 
+    /// <summary>A boss of the catalog: its NPC id (N) and level (L, 0 = not known).</summary>
+    private sealed record BossDto(int N, int L);
+
+    /// <summary>Own = the own character's combat id, Bosses = the bosses of the catalog by combat id.</summary>
     private sealed record StayDto(int ZoneId, int Kind, long Start, long? End, List<EventDto> Shields, Dictionary<string, string> Classes,
-        Dictionary<string, HpDto>? Hp = null, List<RageDto>? Rages = null, string? Extras = null);
+        Dictionary<string, HpDto>? Hp = null, List<RageDto>? Rages = null, string? Extras = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] int? Own = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, BossDto>? Bosses = null);
 
     /// <summary>A player's permanent character id (C), server id (S) and combat power (P); a field the capture did not know is left out.</summary>
     private sealed record PlayerDto(
@@ -188,7 +194,9 @@ public static class SessionFile
                     kv => new HpDto(kv.Value.Highest, kv.Value.Samples.Select(x => x.At.Ticks).ToList(), kv.Value.Samples.Select(x => x.Hp).ToList(),
                         kv.Value.Resets.Select(r => r.Ticks).ToList())),
                 stay.Enrages.Select(m => new RageDto(m.Timestamp.Ticks, m.EntityId, m.EngagedAt.Ticks)).ToList(),
-                extras is { IsEmpty: false } ? Convert.ToBase64String(ExtrasBlob.Pack(extras)) : null),
+                extras is { IsEmpty: false } ? Convert.ToBase64String(ExtrasBlob.Pack(extras)) : null,
+                stay.OwnId,
+                stay.Bosses.Count > 0 ? stay.Bosses.ToDictionary(kv => kv.Key.ToString(), kv => new BossDto(kv.Value.Npc, kv.Value.Level)) : null),
             ToDto(stay.Players),
             MakeMeta(StreamCounts(stay.Data.Events.Count, stay.Data.Shields.Count, stay.Avoids.Count, stay.Kills.Count, extras), capture, stay.BuildStart, stay.BuildEnd, encounters, stay.SeenProfiles, extras));
 
@@ -215,7 +223,8 @@ public static class SessionFile
 
     /// <summary>The stay part of a file written by <see cref="SaveStay"/>.</summary>
     public sealed record StoredStay(int ZoneId, SessionKind Kind, DateTime Start, DateTime? End, List<DamageEvent> Shields, Dictionary<int, string> Classes,
-        Dictionary<int, TargetHp> Hp, List<EnrageMark> Enrages, Combat.FightExtras? Extras = null);
+        Dictionary<int, TargetHp> Hp, List<EnrageMark> Enrages, Combat.FightExtras? Extras = null, int? OwnId = null, Dictionary<int, (int Npc, int Level)>? Bosses = null,
+        Dictionary<int, Aion2.Aion2SeenProfile>? SeenProfiles = null, BuildSnapshot? BuildStart = null, BuildSnapshot? BuildEnd = null);
 
     public static void Save(
         string path,
@@ -288,7 +297,12 @@ public static class SessionFile
                         kv.Value.At.Zip(kv.Value.Hp, (at, hp) => new Aion2.HpSample(new DateTime(at), hp)).ToList(),
                         kv.Value.Resets.Select(r => new DateTime(r)).ToList())),
                 (s.Rages ?? new List<RageDto>()).Select(r => new EnrageMark(new DateTime(r.At), r.Entity, new DateTime(r.Engaged))).ToList(),
-                s.Extras is { Length: > 0 } packed ? ExtrasBlob.Unpack(Convert.FromBase64String(packed)) : null)
+                s.Extras is { Length: > 0 } packed ? ExtrasBlob.Unpack(Convert.FromBase64String(packed)) : null,
+                s.Own,
+                s.Bosses?.ToDictionary(kv => int.Parse(kv.Key), kv => (kv.Value.N, kv.Value.L)),
+                payload.Meta?.SeenProfiles?.ToDictionary(kv => int.Parse(kv.Key), kv => kv.Value),
+                payload.Meta?.BuildStart,
+                payload.Meta?.BuildEnd)
             : null;
         var players = payload.Players?.ToDictionary(kv => int.Parse(kv.Key), kv => new PlayerMeta(kv.Value.C, kv.Value.S, kv.Value.P));
         return new LoadedSession(events, avoids, kills, names, payload.SavedAt, payload.Directory, stay, players);

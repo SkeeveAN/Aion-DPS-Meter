@@ -50,12 +50,18 @@ public static class Aion2BossCatalog
 
     private static HashSet<string>? _names;
 
+    /// <summary>True when the table has a boss of this (English) name: what tells a boss fight in the history, which keeps the names only, from a long one with an ordinary monster.</summary>
+    public static bool Knows(string bossName)
+    {
+        _names ??= Load().Values.Select(b => b.Name).Where(n => n.Length > 0).ToHashSet(StringComparer.Ordinal);
+        return _names.Contains(bossName);
+    }
+
     /// <summary>True when a monster of this NPC id carries the (English) name of a boss of the table without being one: a copy a boss makes of itself (Singing Ellyde's
     /// clones use her skills) has an NPC id of its own and is no entry of the table, but what it casts is the boss's.</summary>
     public static bool IsBossNamed(int npcId)
     {
-        _names ??= Load().Values.Select(b => b.Name).Where(n => n.Length > 0).ToHashSet(StringComparer.Ordinal);
-        return Aion2Npcs.NameOf(npcId, "en") is { Length: > 0 } name && _names.Contains(name);
+        return Aion2Npcs.NameOf(npcId, "en") is { Length: > 0 } name && Knows(name);
     }
 
     private static IReadOnlyDictionary<int, BossInfo> Load()

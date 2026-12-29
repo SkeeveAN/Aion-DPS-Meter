@@ -39,6 +39,7 @@ public static class SelfCheck
         ok &= SelfCheckPvp.Run();
         ok &= SelfCheckNews.Run();
         ok &= SelfCheckRotation.Run();
+        ok &= SelfCheckFights.Run();
         ok &= SelfCheckBuffUpload.Run();
         ok &= SelfCheckDummy.Run();
         ok &= SelfCheckMenu.Run();

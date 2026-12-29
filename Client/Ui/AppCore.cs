@@ -253,7 +253,8 @@ public sealed partial class AppCore
         _sessions.IdentifyBoss = id => BossOf(_liveSource?.Entities as Aion2EntityDirectory, id);
         _sessions.CountersSource = () => (_liveSource as Aion2PacketCombatSource)?.Counters();
         _sessions.BuildSource = SessionData.BuildSnapshotForSession;
-        _sessions.SeenProfileSource = id => (_liveSource?.Entities as Aion2EntityDirectory)?.SeenProfileOf(id);
+        _sessions.SeenProfileSource = SessionData.SeenProfileForSession;
+        _sessions.OwnIdSource = () => (_liveSource?.Entities as Aion2EntityDirectory)?.LocalPlayerId is >= 0 and int own ? own : null;
         _sessions.HpSource = MeterRows.HitPointsOfTarget;
         _sessions.Ended += SessionData.AutoSaveStay;
 

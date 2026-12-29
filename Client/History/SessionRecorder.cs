@@ -1,4 +1,5 @@
 using AionDPS.Aion2;
+using AionDPS.Aion2.Protocol;
 using AionDPS.Combat;
 using AionDPS.Combat.Sources;
 
@@ -51,8 +52,11 @@ public sealed class SessionInfo
 
     public Dictionary<int, string> Classes { get; } = new();
 
-    /// <summary>The bosses of the stay that are in the boss catalog: entity id -> the catalog's NPC id and the level of its spawn frame (0 = not known). Only for a live stay or a replay; a file does not keep it.</summary>
+    /// <summary>The bosses of the stay that are in the boss catalog: entity id -> the catalog's NPC id and the level of its spawn frame (0 = not known).</summary>
     public Dictionary<int, (int Npc, int Level)> Bosses { get; } = new();
+
+    /// <summary>The own character's combat id in this stay (another character can be played in the next one); null while it is not known.</summary>
+    public int? OwnId { get; internal set; }
 
     /// <summary>Character id, server and combat power of the players, as they were while the session ran (see <see cref="PlayerMeta"/>).</summary>
     public Dictionary<int, PlayerMeta> Players { get; } = new();
@@ -79,7 +83,8 @@ public sealed class SessionInfo
 
     public BuildSnapshot? BuildEnd { get; internal set; }
 
-    /// <summary>What the capture knew of the other players' look and gear (the "player appeared" frame) when the stay ended, by combat id.</summary>
+    /// <summary>What the capture knew of the players' level and gear when the stay ended, by combat id: of the others from the "player appeared" frame, of the own character (whom that frame
+    /// never names) its equipment list.</summary>
     public Dictionary<int, Aion2SeenProfile> SeenProfiles { get; } = new();
 
     /// <summary>The finished analysis, kept while the session has not changed (see SessionAnalyzer).</summary>
@@ -140,8 +145,11 @@ public sealed class SessionRecorder
     /// <summary>The own character's setup right now (see <see cref="BuildSnapshot"/>).</summary>
     public Func<BuildSnapshot?>? BuildSource { get; set; }
 
-    /// <summary>What the capture knows of another player's equipment right now.</summary>
+    /// <summary>What the capture knows of a player's level and equipment right now.</summary>
     public Func<int, Aion2SeenProfile?>? SeenProfileSource { get; set; }
+
+    /// <summary>The own character's combat id right now (see <see cref="SessionInfo.OwnId"/>).</summary>
+    public Func<int?>? OwnIdSource { get; set; }
 
     private void NoteStart(SessionInfo session)
     {
@@ -320,6 +328,33 @@ public sealed class SessionRecorder
         }
     }
 
+    /// <summary>Takes from the capture who the own character is and what is known of the players' equipment; a stay loaded from a file brought its own.</summary>
+    public void CaptureProfiles(SessionInfo session)
+    {
+        if (session.FromFile)
+        {
+            return;
+        }
+
+        if (OwnIdSource?.Invoke() is { } own && session.Classes.ContainsKey(own))
+        {
+            session.OwnId = own;
+        }
+
+        if (SeenProfileSource is not { } seen)
+        {
+            return;
+        }
+
+        foreach (int id in session.Players.Keys)
+        {
+            if (seen(id) is { } profile)
+            {
+                session.SeenProfiles[id] = profile;
+            }
+        }
+    }
+
     private void Close(SessionInfo session, DateTime end)
     {
         RefreshNames(session);
@@ -327,16 +362,7 @@ public sealed class SessionRecorder
         CaptureHp(session);
         session.CaptureEnd = CountersSource?.Invoke() ?? session.CaptureEnd;
         session.BuildEnd = BuildSource?.Invoke() ?? session.BuildEnd;
-        if (SeenProfileSource is { } seen)
-        {
-            foreach (int id in session.Players.Keys)
-            {
-                if (seen(id) is { } profile)
-                {
-                    session.SeenProfiles[id] = profile;
-                }
-            }
-        }
+        CaptureProfiles(session);
 
         if (session.Data.Events.Count == 0 && end - session.Start < TrivialStay)
         {
@@ -439,6 +465,11 @@ public sealed class SessionRecorder
         foreach (SessionInfo session in _sessions.Where(s => !s.FromFile))
         {
             session.Data.MergeIds(from, to);
+            if (session.OwnId == from)
+            {
+                session.OwnId = to;
+            }
+
             if (session.Extras is { } kept)
             {
                 try
@@ -526,6 +557,59 @@ public sealed class SessionRecorder
         _sessions.Insert(at, session);
         Changed?.Invoke();
         return session;
+    }
+
+    /// <summary>A loaded file as a session: a file of one stay comes back as that stay with all it holds, a plain meter-session file becomes a stay of an unknown map, from its first to its last hit.</summary>
+    public SessionInfo Import(SessionFile.LoadedSession file)
+    {
+        SessionInfo session;
+        if (file.Stay is { } stay)
+        {
+            session = Import(stay.ZoneId, stay.Kind, stay.Start, stay.End);
+            session.Data.IngestEvents(file.Events.Concat(stay.Shields));
+            session.Extras = stay.Extras;
+            session.Avoids.AddRange(file.Avoids);
+            session.Kills.AddRange(file.Kills);
+            session.Enrages.AddRange(stay.Enrages);
+            Take(stay.Classes, session.Classes);
+            Take(stay.Hp, session.Hp);
+            Take(stay.SeenProfiles, session.SeenProfiles);
+            Take(stay.Bosses, session.Bosses);
+            (session.BuildStart, session.BuildEnd) = (stay.BuildStart, stay.BuildEnd);
+            // only the own character's cooldowns are in the stream: what tells the own character in a file from before 2.15
+            session.OwnId = stay.OwnId ?? stay.Extras?.Cooldowns?.Select(c => (int?)c.Actor).FirstOrDefault();
+        }
+        else
+        {
+            DateTime first = file.Events.Count > 0 ? file.Events.Min(ev => ev.Timestamp) : file.SavedAt;
+            DateTime last = file.Events.Count > 0 ? file.Events.Max(ev => ev.Timestamp) : file.SavedAt;
+            session = Import(0, SessionKind.Map, first, last);
+            session.Data.IngestEvents(file.Events);
+        }
+
+        Take(file.Names, session.Names);
+        Take(file.Players, session.Players);
+        if (session.Bosses.Count == 0 && Aion2Zones.NameOf(session.ZoneId, "en") is { } zone)
+        {
+            // a file from before 2.15 only has the bosses' names
+            foreach ((int id, string name) in session.Names.Where(n => !session.Classes.ContainsKey(n.Key) && Aion2BossCatalog.Knows(n.Value)))
+            {
+                if (Aion2BossCatalog.IdOf(name, Aion2Zones.BaseName(zone)) is > 0 and int npc)
+                {
+                    session.Bosses[id] = (npc, 0);
+                }
+            }
+        }
+
+        return session;
+    }
+
+    private static void Take<T>(IReadOnlyDictionary<int, T>? from, Dictionary<int, T> into)
+    {
+        foreach ((int id, T value) in from ?? new Dictionary<int, T>())
+        {
+            into[id] = value;
+        }
     }
 
     /// <summary>Drops a finished session (the open one cannot be removed).</summary>

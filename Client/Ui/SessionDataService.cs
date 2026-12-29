@@ -130,6 +130,25 @@ internal sealed class SessionDataService
         return character is null && server is null && power is null ? null : new History.PlayerMeta(character, server, power);
     }
 
+    /// <summary>What the live capture knows of a player's level and equipment right now: the "player appeared" frame of the others; the own character is never named there, so its own lists.</summary>
+    internal Aion2SeenProfile? SeenProfileForSession(int id)
+    {
+        if (_h._liveSource?.Entities is not Aion2EntityDirectory directory)
+        {
+            return null;
+        }
+
+        if (id != directory.LocalPlayerId)
+        {
+            return directory.SeenProfileOf(id);
+        }
+
+        string? name = directory.LocalCharacter?.Name ?? directory.NameFor(id);
+        LegionMember? legion = name is null ? null : directory.LegionRoster().FirstOrDefault(m => m.Name == name);
+        return new Aion2SeenProfile(null, null, directory.LocalEquipment, directory.LocalCharacter?.Level ?? legion?.Level, legion?.ItemLevel,
+            legion?.CombatPower ?? (name is null ? null : directory.CombatPowerOfName(name, id)));
+    }
+
     /// <summary>The old per-fight history (fights.db) is gone for good - sessions replaced it - so a file left by an earlier version is removed.</summary>
     internal static void DeleteLegacyFightHistory()
     {
