@@ -1780,5 +1780,9 @@
   "Submerged Life Temple: the boss pages, statistics and cards offer stages 1 to 3 only, there is no stage 4": {
     "en": "Submerged Life Temple: stages 1 to 3 only",
     "de": "Versunkener Lebenstempel: nur die Stufen 1 bis 3"
+  },
+  "Ludra guide: what to do is said in a few words, so every instruction can be read whole, in all ten languages; the one for right now is written larger than the others": {
+    "en": "Ludra guide: short instructions that can be read whole",
+    "de": "Ludra-Führer: kurze Anweisungen, die ganz zu lesen sind"
   }
 }

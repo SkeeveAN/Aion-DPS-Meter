@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-29",
+  "items": [
+   {
+    "text": "Ludra guide: what to do is said in a few words, so every instruction can be read whole, in all ten languages; the one for right now is written larger than the others",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-29"
+   }
+  ]
+ },
+ {
   "version": "2.14.18",
   "date": "2026-12-29",
   "items": [
