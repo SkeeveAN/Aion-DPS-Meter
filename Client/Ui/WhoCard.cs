@@ -113,6 +113,13 @@ internal static class WhoCard
     internal static string FingerprintOf(int serverId) =>
         "aion2:" + System.Text.RegularExpressions.Regex.Replace(Aion2Servers.NameOf(serverId).ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
 
+    /// <summary>The portrait of a character, null while it is on its way (then <see cref="PortraitCame"/> tells) or when there is none.</summary>
+    internal static BitmapImage? PortraitOf(string name, int serverId)
+    {
+        StartPortraitLoad(name, serverId);
+        return Portraits.GetValueOrDefault(serverId + "/" + name);
+    }
+
     /// <summary>For the pictures: the portrait of a character from a file.</summary>
     internal static void SetPortrait(string name, int serverId, string file) => Portraits[serverId + "/" + name] = Picture(file);
 

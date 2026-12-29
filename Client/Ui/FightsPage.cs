@@ -11,14 +11,15 @@ using static AionDPS.Ui.HubLook;
 
 namespace AionDPS.Ui;
 
-/// <summary>What the page of the fights needs from the running program: the extra data and the deaths of a stay, the names of the own characters, the comparison, and where a fight's replay asks for the ways other clients sent.</summary>
+/// <summary>What the page of the fights needs from the running program: the extra data and the deaths of a stay, the names of the own characters, the comparison, where a fight's replay asks for the ways other clients sent, and what aiondps.com holds of a player (name, server).</summary>
 internal sealed record FightServices(
     Func<SessionInfo, FightExtras?> Extras,
     Func<SessionInfo, IReadOnlyList<DeathRecord>?> Deaths,
     Action<SessionInfo?> Compare,
     Func<SessionInfo, BossAttempt?, FightExtras, ReplayData?> Replay,
     Func<string?> InGame,
-    Action? LoadSaved = null);
+    Action? LoadSaved = null,
+    Func<string, int, Task<Upload.RemoteCharacter?>>? Remote = null);
 
 /// <summary>
 /// Every fight the program has recorded, on one page in three states: the list over the whole width; a fight (or a whole run) with the list beside it; the replay of the fight in the same place. The head of
@@ -107,6 +108,7 @@ internal sealed partial class FightsPage : Grid
         _recorder.Changed += OnRecorderChanged;
         FightHistory.Changed += OnHistoryChanged;
         LocalizationManager.Instance.PropertyChanged += OnLanguage;
+        WhoCard.PortraitCame += RedrawPlayer;
         _tick.Tick += OnTick;
         _tick.Start();
         _services.LoadSaved?.Invoke();
@@ -121,6 +123,7 @@ internal sealed partial class FightsPage : Grid
         _recorder.Changed -= OnRecorderChanged;
         FightHistory.Changed -= OnHistoryChanged;
         LocalizationManager.Instance.PropertyChanged -= OnLanguage;
+        WhoCard.PortraitCame -= RedrawPlayer;
         StopFight();
         (_last.View, _last.Stay, _last.Fight) = (_view, _stay?.Number, _fightAt);
         _last.Newest = _recorder.Sessions.Count > 0 ? _recorder.Sessions.MaxBy(s => s.Start)!.Number : 0;

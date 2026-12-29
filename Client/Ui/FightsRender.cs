@@ -52,6 +52,7 @@ internal static class FightsRender
         Console.WriteLine($"render-fights: {recorder.Sessions.Count} stays read in {clock.ElapsedMilliseconds} ms");
         FightHistory.Changed += () => { };
         Directory.CreateDirectory(into);
+        string known = Path.Combine(from, "..", "spieler"); // what the website holds of the players, for the tab "player": <name>.json (the answer of its interface) and <name>.png
         foreach (string size in sizes.Split(';'))
         {
             int[] wh = size.Split('x').Select(int.Parse).ToArray();
@@ -60,7 +61,7 @@ internal static class FightsRender
                 clock.Restart();
                 FightsPage.Forget();
                 FightsPage? page = null;
-                var services = new FightServices(s => s.Extras, s => s.Extras?.Deaths, _ => { }, ReplayOf, () => null);
+                var services = new FightServices(s => s.Extras, s => s.Extras?.Deaths, _ => { }, ReplayOf, () => null, null, (name, server) => Task.FromResult(HeldOf(name, server, known)));
                 var hub = new HubWindow(id => id == "hub.sessions" ? new ToolPage { Content = page = new FightsPage(recorder, services), Cleanup = () => page!.Stop() } : null, _ => { }, () => { }, () => { }, () => new HubStatus(true, "Veyra", "Gladiator", "Kaisinel (EU)"))
                 {
                     Width = wh[0], Height = wh[1],
@@ -89,6 +90,17 @@ internal static class FightsRender
         }
 
         Environment.Exit(0);
+    }
+
+    private static Upload.RemoteCharacter? HeldOf(string name, int server, string folder)
+    {
+        string file = Path.GetFullPath(Path.Combine(folder, name + ".json")), picture = Path.ChangeExtension(file, ".png");
+        if (File.Exists(picture))
+        {
+            WhoCard.SetPortrait(name, server, picture);
+        }
+
+        return File.Exists(file) ? Upload.RemoteCharacterClient.Parse(System.Text.Json.JsonDocument.Parse(File.ReadAllText(file)).RootElement) : null;
     }
 
     private static Combat.ReplayData? ReplayOf(SessionInfo stay, BossAttempt? fight, Combat.FightExtras extras)

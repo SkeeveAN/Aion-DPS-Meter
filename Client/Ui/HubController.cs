@@ -1119,7 +1119,8 @@ internal sealed class HubController
             {
                 _pendingCompare = picked;
                 _hubWindow?.GoTo("combat", "compare");
-            }, _h.SessionData.BuildFightReplay, () => (_h._liveSource?.Entities as Aion2EntityDirectory)?.LocalCharacter?.Name, LoadSavedSessions));
+            }, _h.SessionData.BuildFightReplay, () => (_h._liveSource?.Entities as Aion2EntityDirectory)?.LocalCharacter?.Name, LoadSavedSessions,
+                async (name, server) => AppCore.Headless || PrivacyConsent.Restricted ? null : (await Upload.RemoteCharacterClient.GetAsync(name, WhoCard.FingerprintOf(server))).Character));
             if (_pendingFight is { } wanted)
             {
                 _pendingFight = null;

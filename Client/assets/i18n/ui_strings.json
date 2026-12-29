@@ -30034,5 +30034,89 @@
     "pt": "Longe demais: o jogo só envia os efeitos em jogadores perto de você.",
     "ja": "遠すぎました。ゲームは近くのプレイヤーへの効果だけを送信します。",
     "ko": "너무 멀었어: 게임은 네 근처 플레이어의 효과만 보내 줘."
+  },
+  "Fights.Player.Gear": {
+    "en": "Weapons and armour",
+    "de": "Waffen und Rüstung",
+    "fr": "Armes et armures",
+    "es": "Armas y armadura",
+    "ru": "Оружие и броня",
+    "zh": "武器与防具",
+    "zh-TW": "武器與防具",
+    "pt": "Armas e armadura",
+    "ja": "武器と防具",
+    "ko": "무기와 방어구"
+  },
+  "Fights.Player.Runes": {
+    "en": "Runes and arcana",
+    "de": "Runen und Arkana",
+    "fr": "Runes et arcanes",
+    "es": "Runas y arcanas",
+    "ru": "Руны и арканы",
+    "zh": "符文与奥秘",
+    "zh-TW": "符文與奧秘",
+    "pt": "Runas e arcanas",
+    "ja": "ルーンとアルカナ",
+    "ko": "룬과 아르카나"
+  },
+  "Fights.Player.Power": {
+    "en": "Combat power in the group",
+    "de": "Kampfkraft in der Gruppe",
+    "fr": "Puissance de combat dans le groupe",
+    "es": "Poder de combate en el grupo",
+    "ru": "Боевая мощь в группе",
+    "zh": "队伍战斗力",
+    "zh-TW": "隊伍戰鬥力",
+    "pt": "Poder de combate no grupo",
+    "ja": "パーティーの戦闘力",
+    "ko": "파티 전투력"
+  },
+  "Fights.Player.FromSite": {
+    "en": "Rings, runes, arcana and the like: aiondps.com, {0}",
+    "de": "Ringe, Runen, Arkana und Ähnliches: aiondps.com, {0}",
+    "fr": "Anneaux, runes, arcanes, etc. : aiondps.com, {0}",
+    "es": "Anillos, runas, arcanas y demás: aiondps.com, {0}",
+    "ru": "Кольца, руны, арканы и прочее: aiondps.com, {0}",
+    "zh": "戒指、符文、奥秘等：aiondps.com，{0}",
+    "zh-TW": "戒指、符文、奧秘等：aiondps.com，{0}",
+    "pt": "Anéis, runas, arcanas e afins: aiondps.com, {0}",
+    "ja": "指輪・ルーン・アルカナなど：aiondps.com、{0}",
+    "ko": "반지, 룬, 아르카나 등: aiondps.com, {0}"
+  },
+  "Fights.Player.FromSite.Tip": {
+    "en": "The game shows weapon, armour, cape, necklace and earrings of others. Everything else is what aiondps.com holds of the character.",
+    "de": "Das Spiel zeigt von anderen Waffe, Rüstung, Umhang, Halskette und Ohrringe. Alles andere ist der Stand von aiondps.com.",
+    "fr": "Le jeu montre l'arme, l'armure, la cape, le collier et les boucles d'oreilles des autres. Le reste vient d'aiondps.com.",
+    "es": "El juego muestra de los demás el arma, la armadura, la capa, el collar y los pendientes. Todo lo demás es lo que tiene aiondps.com.",
+    "ru": "Игра показывает у других оружие, броню, плащ, ожерелье и серьги. Всё остальное взято с aiondps.com.",
+    "zh": "游戏会显示他人的武器、防具、披风、项链和耳环。其余为 aiondps.com 上的数据。",
+    "zh-TW": "遊戲會顯示他人的武器、防具、披風、項鍊和耳環。其餘為 aiondps.com 上的資料。",
+    "pt": "O jogo mostra arma, armadura, capa, colar e brincos dos outros. O resto é o que o aiondps.com tem do personagem.",
+    "ja": "ゲームが表示する他プレイヤーの装備は武器・防具・マント・首飾り・耳飾りです。それ以外は aiondps.com の情報です。",
+    "ko": "게임은 다른 플레이어의 무기, 방어구, 망토, 목걸이, 귀걸이를 보여 줘. 나머지는 aiondps.com의 정보야."
+  },
+  "Fights.Player.NotSeen": {
+    "en": "The game told nothing about this equipment.",
+    "de": "Zu dieser Ausrüstung hat das Spiel nichts gesagt.",
+    "fr": "Le jeu n'a rien dit sur cet équipement.",
+    "es": "El juego no dijo nada sobre este equipo.",
+    "ru": "Игра ничего не сообщила об этом снаряжении.",
+    "zh": "游戏没有提供这套装备的信息。",
+    "zh-TW": "遊戲沒有提供這套裝備的資訊。",
+    "pt": "O jogo não disse nada sobre este equipamento.",
+    "ja": "この装備についてゲームからの情報はありません。",
+    "ko": "게임이 이 장비에 대한 정보를 보내지 않았어."
+  },
+  "Fights.Player.NotSeenWhy": {
+    "en": "You have to come near a player once, then the game sends what they wear.",
+    "de": "Du musst einem Spieler einmal nahe kommen, dann schickt das Spiel, was er trägt.",
+    "fr": "Il faut s'approcher une fois d'un joueur pour que le jeu envoie ce qu'il porte.",
+    "es": "Tienes que acercarte una vez a un jugador para que el juego envíe lo que lleva.",
+    "ru": "Нужно один раз подойти к игроку, тогда игра пришлёт, что на нём надето.",
+    "zh": "需要靠近玩家一次，游戏才会发送其装备。",
+    "zh-TW": "需要靠近玩家一次，遊戲才會傳送其裝備。",
+    "pt": "Você precisa chegar perto de um jogador uma vez, aí o jogo envia o que ele usa.",
+    "ja": "一度プレイヤーに近づくと、ゲームが装備の情報を送信します。",
+    "ko": "플레이어에게 한 번 가까이 가면 게임이 장비 정보를 보내 줘."
   }
 }
