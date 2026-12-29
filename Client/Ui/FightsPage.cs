@@ -247,7 +247,7 @@ internal sealed partial class FightsPage : Grid
     /// <summary>The width of the page without its edges.</summary>
     private double Room => ActualWidth > 0 ? ActualWidth : FixedPage.PageWidth - 2 * Edge;
 
-    private bool Slim => Room < SideWide + SideGap + FightWidth;
+    private bool Slim => Room < SideWide + SideGap + FightWidth - 14; // a few pixels less cost nothing
 
     /// <summary>The width of the part with the fight.</summary>
     private double FightRoom => Room - SideGap - (Slim ? SideSlim : SideWide);

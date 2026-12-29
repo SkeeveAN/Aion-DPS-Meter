@@ -414,7 +414,7 @@ internal sealed partial class FightsPage
         Grid line = Columns(WhenWide, Between, -1, Between, ActsWide);
         Put(line, When(row, 18, 12.5), 0);
         System.Windows.Shapes.Path sign = Icon(map ? "flag" : "swords", 18, "Brush.TextSubtle");
-        TextBlock name = Text(SessionLabels.NameOf(stay), "Brush.Text", 15, true), what = Text(map ? Loc(stay.Away > TimeSpan.Zero ? "Fights.MapBetween" : "Sessions.KindMap") : Loc("Fights.NoBoss"), "Brush.TextSubtle", 13);
+        TextBlock name = Text(SessionLabels.NameOf(stay), "Brush.Text", 15, true), what = Text(map ? Loc(stay.Away > TimeSpan.Zero || _recorder.Sessions.Any(o => o.Kind == SessionKind.Instance && o.Start > stay.Start && o.Start < (stay.End ?? DateTime.Now)) ? "Fights.MapBetween" : "Sessions.KindMap") : Loc("Fights.NoBoss"), "Brush.TextSubtle", 13);
         name.Margin = what.Margin = new Thickness(10, 0, 0, 0);
         Put(line, new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { sign, name, what } }, 2);
         Put(line, Acts(stay), 4);
