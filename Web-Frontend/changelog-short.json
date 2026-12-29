@@ -1768,5 +1768,9 @@
   "Longer languages fit: the tables of the dummy test are as wide as their headings need, and a few Russian, Spanish and French words are shorter": {
     "en": "Longer languages fit into the tables of the dummy test",
     "de": "Längere Sprachen passen in die Tabellen des Dummy-Tests"
+  },
+  "Counts read right in every language (\"Boss fights: 1\"), the hint above the rotation moves to the next line when it is too long, and the columns of the session manager grow with their headings": {
+    "en": "Counts and table headings read right in every language",
+    "de": "Zahlen und Tabellenköpfe stimmen in jeder Sprache"
   }
 }

@@ -91,6 +91,13 @@
      "Backend"
     ],
     "date": "2026-12-29"
+   },
+   {
+    "text": "Counts read right in every language (\"Boss fights: 1\"), the hint above the rotation moves to the next line when it is too long, and the columns of the session manager grow with their headings",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-29"
    }
   ]
  },
