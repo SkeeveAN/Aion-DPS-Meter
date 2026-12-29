@@ -1477,6 +1477,11 @@ internal static class Program
         app.Resources.MergedDictionaries.Add(
             (System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
         var settings = Ui.MeterSettings.Load();
+        if (Environment.GetEnvironmentVariable("AIONDPS_LANG") is { Length: > 0 } language)
+        {
+            Ui.LocalizationManager.Instance.Language = language;
+        }
+
         Ui.ThemeManager.Apply(app, settings);
         Ui.AppCore.Headless = true;
         var parsed = Ui.OverlayTemplate.Parse(template.Replace("\\n", "\n"));
@@ -1484,7 +1489,7 @@ internal static class Program
         var samples = new (string Name, string Class, long Damage, double Dps, int Deaths, double Active)[]
         {
             ("Aahz", "Gladiator", 2_514_236, 35_700, 5, 66.4), ("Jiggsaw", "Gladiator", 2_168_400, 88_100, 3, 73.6),
-            ("Houfik", "Cleric", 934_200, 12_900, 9, 67.7), ("KoJIxo3n1k", "Ranger", 1_904_100, 61_800, 0, 97.7),
+            ("Houfik", "Cleric", 934_200, 12_900, 9, 67.7), ("KoJIxo3n1k", "Ranger", 11_745_325, 140_592, 1, 100),
         };
         int rank = 0;
         var chipRows = new List<Ui.PlayerRow>();

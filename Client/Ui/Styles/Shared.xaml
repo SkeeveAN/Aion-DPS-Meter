@@ -432,6 +432,19 @@
                                 </Grid>
                             </Grid>
                         </DataTemplate>
+<!-- the small numbers of a chip, under the name and the damage: as bright as the name, so they can be read on every class colour; an empty one takes no room -->
+<Style x:Key="ChipSmall" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="Segoe UI, Segoe UI Symbol"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.OverlayText}"/>
+    <Setter Property="Margin" Value="0,0,8,0"/>
+    <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers>
+</Style>
+<Style x:Key="ChipSmallTaken" TargetType="TextBlock" BasedOn="{StaticResource ChipSmall}">
+    <Style.Triggers><DataTrigger Binding="{Binding AllMode}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Brush.DangerSoft}"/></DataTrigger></Style.Triggers>
+</Style>
+<Style x:Key="ChipSmallHeal" TargetType="TextBlock" BasedOn="{StaticResource ChipSmall}">
+    <Style.Triggers><DataTrigger Binding="{Binding AllMode}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Brush.Heal}"/></DataTrigger></Style.Triggers>
+</Style>
 <DataTemplate x:Key="Meter.ChipRow">
                     <Border Margin="0,0,0,1" Padding="8,3" MinHeight="40">
                         <Border.Style>
@@ -476,7 +489,11 @@
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="ChipDamage"/>
                                     <ColumnDefinition Width="Auto" SharedSizeGroup="ChipShare"/>
                                 </Grid.ColumnDefinitions>
-                                <Grid Grid.Column="0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Grid Grid.Column="0" Grid.RowSpan="2" VerticalAlignment="Center" HorizontalAlignment="Center">
                                     <Image Source="{Binding Faction, Converter={StaticResource RaceIconConverter}}" Width="14" Height="14"/>
                                     <TextBlock Text="{Binding RankDisplay}" Foreground="{DynamicResource Brush.TextSubtle}" FontSize="10">
                                         <TextBlock.Style>
@@ -491,49 +508,50 @@
                                         </TextBlock.Style>
                                     </TextBlock>
                                 </Grid>
-                                <Image Grid.Column="1" Source="{Binding ClassName, Converter={StaticResource ClassIconConverter}}"
+                                <Image Grid.Column="1" Grid.RowSpan="2" Source="{Binding ClassName, Converter={StaticResource ClassIconConverter}}"
                                        Height="24" Width="24" Margin="4,0,8,0"/>
-                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding ShownName, Mode=OneWay}" Foreground="{DynamicResource Brush.OverlayText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                        <!-- the deaths: a drawn skull and the number, bold, in a bright red, on the line of the name -->
-                                        <StackPanel Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center"
-                                                    Visibility="{Binding HasDeaths, Converter={StaticResource BoolToVis}}">
-                                            <StackPanel.Effect>
-                                                <DropShadowEffect Color="Black" BlurRadius="1.5" ShadowDepth="1" Opacity="0.85"/>
-                                            </StackPanel.Effect>
-                                            <Viewbox Width="14" Height="14" VerticalAlignment="Center">
-                                                <!-- an outline skull on a 16 x 16 grid: skull and jaw as a firm line, the eyes as filled rings, nose and teeth as strokes -->
-                                                <Canvas Width="16" Height="16">
-                                                    <Path Stroke="#FF7A7A" StrokeThickness="1.9" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                                          Data="M8,1.3 C4.2,1.3 1.8,4 1.8,7.2 C1.8,9.4 2.9,10.8 4.3,11.6 L4.3,14 C4.3,14.5 4.6,14.8 5.1,14.8 L10.9,14.8 C11.4,14.8 11.7,14.5 11.7,14 L11.7,11.6 C13.1,10.8 14.2,9.4 14.2,7.2 C14.2,4 11.8,1.3 8,1.3 Z M6.5,12.2 L6.5,14.4 M9.5,12.2 L9.5,14.4"/>
-                                                    <Path Fill="#FF7A7A" Data="M5.1,5.8 A1.9,1.9 0 1 0 5.1,9.6 A1.9,1.9 0 1 0 5.1,5.8 Z M10.9,5.8 A1.9,1.9 0 1 0 10.9,9.6 A1.9,1.9 0 1 0 10.9,5.8 Z M8,9.5 L7,11.2 L9,11.2 Z"/>
-                                                </Canvas>
-                                            </Viewbox>
-                                            <TextBlock Text="{Binding Deaths}" FontSize="13" FontWeight="Bold" Foreground="White" Margin="4,0,0,0" VerticalAlignment="Center"/>
-                                        </StackPanel>
+                                <!-- where the room is short the name gets the "…", never the number of the deaths -->
+                                <Grid Grid.Column="2" HorizontalAlignment="Left">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding ShownName, Mode=OneWay}" Foreground="{DynamicResource Brush.OverlayText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <!-- the deaths: a drawn skull and the number, bold, in a bright red, on the line of the name -->
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="6,0,0,0" VerticalAlignment="Center"
+                                                Visibility="{Binding HasDeaths, Converter={StaticResource BoolToVis}}">
+                                        <StackPanel.Effect>
+                                            <DropShadowEffect Color="Black" BlurRadius="1.5" ShadowDepth="1" Opacity="0.85"/>
+                                        </StackPanel.Effect>
+                                        <Viewbox Width="14" Height="14" VerticalAlignment="Center">
+                                            <!-- an outline skull on a 16 x 16 grid: skull and jaw as a firm line, the eyes as filled rings, nose and teeth as strokes -->
+                                            <Canvas Width="16" Height="16">
+                                                <Path Stroke="#FF7A7A" StrokeThickness="1.9" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                      Data="M8,1.3 C4.2,1.3 1.8,4 1.8,7.2 C1.8,9.4 2.9,10.8 4.3,11.6 L4.3,14 C4.3,14.5 4.6,14.8 5.1,14.8 L10.9,14.8 C11.4,14.8 11.7,14.5 11.7,14 L11.7,11.6 C13.1,10.8 14.2,9.4 14.2,7.2 C14.2,4 11.8,1.3 8,1.3 Z M6.5,12.2 L6.5,14.4 M9.5,12.2 L9.5,14.4"/>
+                                                <Path Fill="#FF7A7A" Data="M5.1,5.8 A1.9,1.9 0 1 0 5.1,9.6 A1.9,1.9 0 1 0 5.1,5.8 Z M10.9,5.8 A1.9,1.9 0 1 0 10.9,9.6 A1.9,1.9 0 1 0 10.9,5.8 Z M8,9.5 L7,11.2 L9,11.2 Z"/>
+                                            </Canvas>
+                                        </Viewbox>
+                                        <TextBlock Text="{Binding Deaths}" FontSize="13" FontWeight="Bold" Foreground="White" Margin="4,0,0,0" VerticalAlignment="Center"/>
                                     </StackPanel>
-                                    <!-- a narrow overlay makes the line a little smaller instead of cutting its end off ("Active 78" without the %) -->
-                                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" MinHeight="13">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="{Binding CombatPowerLine}" FontFamily="Segoe UI Symbol" FontSize="10" Margin="0,0,10,0" Foreground="{DynamicResource Brush.OverlayText}" Opacity="0.85"/>
-                                            <TextBlock Text="{Binding TakenDisplay}" Style="{StaticResource AllTakenSubtle}" FontSize="10" Margin="0,0,10,0"/>
-                                            <TextBlock Text="{Binding AbsorbedDisplay}" Foreground="#3AA0FF" FontSize="10" Margin="0,0,10,0" ToolTip="{local:Loc Meter.AbsorbedTip}"
-                                                       Visibility="{Binding HasAbsorbed, Converter={StaticResource BoolToVis}}"/>
-                                            <local:AllLine FontSize="10" TextElement.Foreground="{DynamicResource Brush.OverlayText}"/>
-                                            <TextBlock Text="{Binding ActiveDisplay}" FontSize="10" Margin="0,0,10,0" Foreground="{DynamicResource Brush.OverlayText}" Opacity="0.85"
-                                                       Visibility="{Binding HasActive, Converter={StaticResource BoolToVis}}"/>
-                                        </StackPanel>
-                                    </Viewbox>
-                                </StackPanel>
-                                <StackPanel Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,0,0,0">
-                                    <TextBlock Text="{Binding DamageDisplay}" Foreground="{DynamicResource Brush.OverlayText}" FontWeight="SemiBold" HorizontalAlignment="Right"/>
-                                    <TextBlock Text="{Binding RateOrHealDisplay}" Style="{StaticResource AllHealSubtle}" FontSize="10" HorizontalAlignment="Right"/>
-                                </StackPanel>
-                                <!-- the share of the group's damage, larger, to the right of damage and DPS, over both lines -->
+                                </Grid>
+                                <TextBlock Grid.Column="3" Text="{Binding DamageDisplay}" Foreground="{DynamicResource Brush.OverlayText}" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="8,0,0,0"/>
+                                <!-- The second line runs under the name and the damage. It keeps its size in every width: what has no room goes to a line of its own
+                                     (it used to be made smaller until it fitted, down to 6 points in a narrow overlay). -->
+                                <DockPanel Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" TextElement.FontSize="{DynamicResource FontSize.Overlay.11}">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding RateOrHealDisplay}" Style="{StaticResource ChipSmallHeal}" Margin="8,0,0,0" VerticalAlignment="Top"/>
+                                    <WrapPanel MinHeight="13" Margin="0,0,-8,0">
+                                        <TextBlock Text="{Binding CombatPowerLine}" Style="{StaticResource ChipSmall}"/>
+                                        <TextBlock Text="{Binding TakenDisplay}" Style="{StaticResource ChipSmallTaken}"/>
+                                        <TextBlock Text="{Binding AbsorbedDisplay}" Style="{StaticResource ChipSmall}" Foreground="#3AA0FF" ToolTip="{local:Loc Meter.AbsorbedTip}"/>
+                                        <local:AllLine Margin="0,0,8,0" TextElement.Foreground="{DynamicResource Brush.OverlayText}" Visibility="{Binding AllCompact, Converter={StaticResource BoolToVis}}"/>
+                                    </WrapPanel>
+                                </DockPanel>
+                                <!-- the share of the group's damage, larger, to the right of the damage; under it how long the player was active (the bar at the foot in numbers) -->
                                 <TextBlock Grid.Column="4" Text="{Binding ShareDisplay}" Foreground="{DynamicResource Brush.OverlayText}" FontSize="15" FontWeight="SemiBold"
-                                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="10,0,0,0" ToolTip="{local:Loc Meter.ShareTip}"
+                                           VerticalAlignment="Center" HorizontalAlignment="Right" Margin="10,-3,0,-1" ToolTip="{local:Loc Meter.ShareTip}"
                                            Visibility="{Binding ShareVisible, Converter={StaticResource BoolToVis}}"/>
+                                <TextBlock Grid.Row="1" Grid.Column="4" Text="{Binding ActiveDisplay}" Style="{StaticResource ChipSmall}" FontSize="{DynamicResource FontSize.Overlay.11}"
+                                           HorizontalAlignment="Right" Margin="10,0,0,0"/>
                             </Grid>
                             <StackPanel Orientation="Horizontal" Margin="40,0,0,0"
                                         Visibility="{Binding HasExtraInfo, Converter={StaticResource BoolToVis}}">
