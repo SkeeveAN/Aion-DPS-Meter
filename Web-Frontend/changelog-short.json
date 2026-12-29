@@ -1784,5 +1784,9 @@
   "Ludra guide: what to do is said in a few words, so every instruction can be read whole, in all ten languages; the one for right now is written larger than the others": {
     "en": "Ludra guide: short instructions that can be read whole",
     "de": "Ludra-Führer: kurze Anweisungen, die ganz zu lesen sind"
+  },
+  "\"Killed by\": the name of the enemy is written large, as it was meant to be; a long name gets a little smaller instead of being cut off": {
+    "en": "\"Killed by\": the name of the enemy is written large",
+    "de": "„Getötet von“: der Name des Gegners steht groß"
   }
 }
