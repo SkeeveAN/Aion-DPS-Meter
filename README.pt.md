@@ -112,20 +112,20 @@ além de uma curva de DPS ao longo de toda a luta. As taxas de crítico são lid
 
 A mesma janela tem mais duas abas. **Rotação** desenha numa linha do tempo cada habilidade que o jogador usou, no momento em que a usou: as habilidades de apoio na faixa de cima, as de dano abaixo, e uma habilidade intercalada logo após outra, uma linha mais abaixo, de modo que uma sequência de intercalações parece uma escada. Por trás corre o DPS do jogador (a média dos últimos cinco segundos) e os momentos em que um monstro ficou em stagger. Arraste para se mover pelo combate, **Ctrl + roda** aplica zoom e, ao passar o cursor sobre um ícone, vê-se o uso (quando, qual uso de quantos, o tempo desde o anterior, o DPS naquele momento). Abaixo ficam a **Abertura** (as primeiras habilidades, por ordem) e a *rotação em resumo*: Usos, Por min, Intervalo entre dois usos, Primeiro e a parte do dano. **Efeitos** lista cada efeito que esteve no jogador com o seu tempo ativo, a parte que veio do próprio jogador, quantas vezes foi aplicado e quem o deu; um efeito que dois jogadores mantiveram ao mesmo tempo conta uma só vez.
 
-Sessões salvas em um arquivo com os dados de rotação (veja Sessões) mostram a rotação de novo ao serem carregadas.
+O **analisador de combate** (veja abaixo) mostra a rotação de cada luta gravada: uma faixa por habilidade ao longo de toda a luta, uma lupa com as imagens das habilidades por ordem, a abertura, a maior pausa e as cadeias usadas e perdidas. Só contam os usos reais, não as passivas nem os efeitos que disparam sozinhos. Partidas salvas em um arquivo com os dados de rotação mostram a rotação de novo ao serem carregadas.
 
 <p align="center">
-  <img src="Web-Frontend/images/features/rotation@2x.webp" width="640" alt="A aba Rotação da janela do jogador: habilidades numa linha do tempo com o DPS por trás, a abertura e a rotação em resumo">
+  <img src="Web-Frontend/images/features/rotation@2x.webp" width="640" alt="A rotação de um jogador no analisador de combate: a abertura, a maior pausa, as cadeias usadas, as habilidades por ordem e uma faixa por habilidade">
 </p>
 
 ### Replay de uma luta contra um chefe (teste inicial)
 
-Na janela do jogador de uma luta contra um chefe, **Replay** reproduz a luta vista de cima: o seu grupo como pontos na cor da classe com os últimos segundos do seu percurso, o chefe com a direção para onde olha e a sua vida, as áreas das habilidades que ele está a preparar (âmbar enquanto prepara, vermelho quando acerta; tracejadas enquanto o tamanho ainda é um palpite), um anel vermelho em quem ele atingiu, os mortos riscados. Sob o mapa, uma linha do tempo mostra os grandes ataques do chefe (âmbar), os golpes no grupo (vermelho), as mortes, os stagger (sombreados) e a vida do chefe; clique ou arraste nela para ir a esse momento. Reproduzir e pausar (Espaço), velocidades de metade a quatro vezes, ← e → avançam ou recuam cinco segundos, arraste o mapa, roda para dar zoom, duplo clique para reajustar.
+No analisador de combate, **Replay** mostra de novo uma luta contra um chefe. Um único eixo de tempo mostra a vida do chefe, os seus ataques e stagger, e uma faixa por jogador com o seu dano, as habilidades mais fortes e as mortes; clique ou arraste para ir a esse momento, ou salte para uma morte, um stagger ou o golpe mais forte. Abaixo, o mapa do jogo mostra quem estava onde: o seu grupo como emblemas de classe, o chefe com a direção para onde olha e as áreas das habilidades que ele está preparando (tracejadas enquanto o tamanho ainda é um palpite). Ao lado do mapa, uma lista conta o que aconteceu. Reproduzir e pausar (Espaço), velocidades de metade a quatro vezes, ← e → avançam ou recuam cinco segundos. O mapa também abre em uma janela própria.
 
 As posições são as leituras do próprio jogo: ele envia-as com os movimentos e as habilidades, não a intervalos regulares, por isso um percurso é desenhado em linha reta entre duas delas. O jogo nunca diz qual é o tamanho da área de um ataque: o medidor aprende o tamanho de cada habilidade a partir de quem ela atingiu e guarda-o entre lutas. Só são mostrados o seu grupo e os chefes, nunca outros jogadores. Uma luta mantém o seu replay no histórico local; as lutas gravadas por uma versão mais antiga não têm nenhum.
 
 <p align="center">
-  <img src="Web-Frontend/images/features/replay@2x.webp" width="640" alt="O replay de uma luta contra um chefe: o grupo em volta do chefe, uma área em preparação, a linha do tempo com a vida do chefe">
+  <img src="Web-Frontend/images/features/replay@2x.webp" width="640" alt="O replay de uma luta contra um chefe: a vida do chefe e uma faixa por jogador em um eixo de tempo, o mapa de quem estava onde e a lista do que aconteceu">
 </p>
 
 ### Todo o seu personagem num relance
@@ -258,15 +258,15 @@ Também funciona com **dois PCs** (o jogo em um, o OBS no outro): copie o link p
 
 Os seus combates, personagens e os contadores da lista de tarefas ficam guardados num banco de dados no seu PC (as entradas mais antigas são reduzidas após 90 dias); nada disso é enviado. A aba **Personagem** mostra as suas instâncias, as mortes de chefes com o melhor DPS, a evolução do nível de equipamento e do poder de combate ao longo do tempo com uma lista do que mudou em cada dia, o anel de atributos e um cartão de estatísticas montado como a janela de estatísticas do jogo e — se você permitir a consulta — o que o aiondps.com guarda sobre o seu personagem a partir dos envios de todos.
 
-### Sessões
+### Analisador de combate
 
-Cada mapa e instância é gravado como uma sessão própria, para você rever uma tentativa anterior. Uma verificação de plausibilidade compara o dano com os pontos de vida perdidos pelo chefe.
+Cada mapa e instância é gravado como uma partida própria e listado por dia, com a imagem, o tempo e o resultado de cada luta contra um chefe, o grupo e as mortes. A página mostra também quanto da vida perdida pelo chefe foi contado.
 
 <p align="center">
-  <img src="Web-Frontend/images/features/sessions@2x.webp" width="760" alt="Gerenciador de sessões e analisador de combate em uma janela">
+  <img src="Web-Frontend/images/features/sessions@2x.webp" width="760" alt="A lista de lutas no analisador de combate: cada partida com as imagens, os tempos e os resultados dos seus chefes">
 </p>
 
-O gerenciador de sessões e o **analisador de combate** dividem uma janela com um divisor móvel: escolha uma sessão à esquerda e, à direita, abrem-se os detalhes do jogador (habilidades, rotação, efeitos, o mapa de replay), limitados a essa sessão. Acima da lista de jogadores você alterna entre **dano, cura e dano recebido**; a lista mostra as mortes e quanto tempo cada jogador ficou morto. O próprio medidor continua gravando em segundo plano. **Salvar em arquivo** pode levar a rotação, os efeitos e os dados de replay (uma caixa que é lembrada; o arquivo fica bem maior, cerca de 0,5 a 5 MB em uma luta de chefe de cinco minutos), assim um arquivo carregado também os mostra. A janela lembra sua posição e o divisor.
+Um clique em um chefe abre essa luta, um clique na linha a partida inteira: cartões para cada jogador com aquilo em que foi melhor, e abas para **habilidades, rotação, buffs e debuffs** (quanto tempo, de quem, também no chefe) e o jogador com o seu equipamento. Você alterna entre **dano, cura e dano recebido**, e vê o recorde do grupo e quanta vida o chefe ainda tinha. O próprio medidor continua gravando em segundo plano. Guarde uma partida com um clique, pesquise em todos os dias, ou salve uma partida como arquivo e carregue-a de novo. Um arquivo pode levar a rotação, os efeitos e os dados de replay (uma opção que é lembrada; o arquivo fica bem maior, cerca de 0,5 a 5 MB em uma luta de chefe de cinco minutos).
 
 ## Como usar
 

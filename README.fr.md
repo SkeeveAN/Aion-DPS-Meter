@@ -114,20 +114,20 @@ directement dans les données de coups du serveur ; ils sont donc exacts. Le tab
 
 La même fenêtre a deux onglets de plus. **Rotation** dessine sur une frise chronologique chaque compétence utilisée par le joueur, au moment où il l'a utilisée : les compétences de soutien sur la ligne du haut, les compétences de dégâts en dessous, et une compétence enchaînée juste après une autre une ligne plus bas, de sorte qu'une série d'enchaînements forme un escalier. Derrière, on voit le DPS du joueur (la moyenne des cinq dernières secondes) et les moments où un monstre a été en stagger. Faites glisser pour vous déplacer dans le combat, **Ctrl + molette** zoome, et en survolant une icône, vous voyez l'usage (quand, quel usage sur combien, le temps écoulé depuis le précédent, le DPS à ce moment). En dessous se trouvent l'**Ouverture** (les premières compétences dans l'ordre) et la *rotation en bref* : Usages, Par min, Écart entre deux usages, Premier et la part des dégâts. **Effets** liste chaque effet qui était sur le joueur avec sa durée d'activité, la part venant du joueur lui-même, le nombre de fois où il a été appliqué et qui l'a donné ; un effet que deux joueurs ont maintenu en même temps ne compte qu'une fois.
 
-Les sessions enregistrées dans un fichier avec les données de rotation (voir Sessions) les montrent de nouveau une fois chargées.
+L'**analyseur de combat** (voir plus bas) montre la rotation de chaque combat enregistré : une ligne par compétence sur tout le combat, une loupe avec les images des compétences dans l'ordre, l'ouverture, la plus longue pause et les enchaînements utilisés et manqués. Seuls les vrais usages comptent, pas les passifs ni les effets qui se déclenchent tout seuls. Les passages enregistrés dans un fichier avec les données de rotation la montrent de nouveau une fois chargés.
 
 <p align="center">
-  <img src="Web-Frontend/images/features/rotation@2x.webp" width="640" alt="L'onglet Rotation de la fenêtre du joueur : compétences sur une frise chronologique avec le DPS derrière, l'ouverture et la rotation en bref">
+  <img src="Web-Frontend/images/features/rotation@2x.webp" width="640" alt="La rotation d'un joueur dans l'analyseur de combat : l'ouverture, la plus longue pause, les enchaînements utilisés, les compétences dans l'ordre et une ligne par compétence">
 </p>
 
 ### Replay d'un combat de boss (test précoce)
 
-Dans la fenêtre du joueur d'un combat de boss, **Replay** rejoue le combat vu de dessus : votre groupe sous forme de points aux couleurs des classes avec les dernières secondes de leur déplacement, le boss avec sa direction de regard et sa santé, les zones des compétences qu'il prépare (ambre pendant la préparation, rouge à l'impact ; en pointillés tant que la taille n'est qu'une estimation), un anneau rouge sur celui qu'il a touché, les morts barrés. Sous la carte, une chronologie montre les grandes attaques du boss (ambre), les coups sur le groupe (rouge), les morts, les stagger (grisés) et la santé du boss ; cliquez ou faites glisser dessus pour aller à cet instant. Lecture et pause (Espace), vitesses de la moitié au quadruple, ← et → avancent ou reculent de cinq secondes, faites glisser la carte, molette pour zoomer, double-clic pour la recadrer.
+Dans l'analyseur de combat, **Replay** rejoue un combat de boss. Un seul axe de temps montre la vie du boss, ses attaques et ses stagger, et une ligne par joueur avec ses dégâts, ses compétences les plus fortes et ses morts ; cliquez ou faites glisser pour aller à cet instant, ou sautez à une mort, à un stagger ou au coup le plus fort. En dessous, la carte du jeu montre qui se trouvait où : votre groupe sous forme d'emblèmes de classe, le boss avec sa direction de regard et les zones des compétences qu'il prépare (en pointillés tant que la taille n'est qu'une estimation). À côté de la carte, une liste raconte ce qui s'est passé. Lecture et pause (Espace), vitesses de la moitié au quadruple, ← et → avancent ou reculent de cinq secondes. La carte s'ouvre aussi dans sa propre fenêtre.
 
 Les positions sont les relevés propres au jeu : il les envoie avec les mouvements et les compétences, pas à intervalle régulier, c'est pourquoi un déplacement est tracé en ligne droite entre deux d'entre elles. Le jeu ne dit jamais quelle est la taille de la zone d'une attaque : le meter apprend la taille de chaque compétence d'après qui elle a touché et la retient d'un combat à l'autre. Seuls votre groupe et les boss sont affichés, jamais les autres joueurs. Un combat conserve son replay dans l'historique local ; les combats enregistrés avec une ancienne version n'en ont pas.
 
 <p align="center">
-  <img src="Web-Frontend/images/features/replay@2x.webp" width="640" alt="Le replay d'un combat de boss : le groupe autour du boss, une zone en préparation, la chronologie avec la santé du boss">
+  <img src="Web-Frontend/images/features/replay@2x.webp" width="640" alt="Le replay d'un combat de boss : la vie du boss et une ligne par joueur sur un axe de temps, la carte de qui se trouvait où et la liste de ce qui s'est passé">
 </p>
 
 ### Tout votre personnage d'un coup d'œil
@@ -260,15 +260,15 @@ Il fonctionne aussi avec **deux PC** (le jeu sur l'un, OBS sur l'autre) : copiez
 
 Vos combats, vos personnages et les compteurs de la checklist sont conservés dans une base de données sur votre PC (les entrées de plus de 90 jours sont éclaircies) ; rien n'en est envoyé. L'onglet **Personnage** montre vos instances, vos victoires sur des boss avec le meilleur DPS, l'évolution du score d'équipement et de la puissance de combat dans le temps avec la liste de ce qui a changé chaque jour, l'anneau des attributs et une carte de statistiques disposée comme la fenêtre de stats du jeu, et — si vous autorisez la requête — ce que aiondps.com détient sur votre personnage d'après les envois de tous.
 
-### Sessions
+### Analyseur de combat
 
-Chaque carte et chaque instance est enregistrée comme session à part, pour revoir un passage précédent. Un contrôle de plausibilité compare les dégâts aux points de vie perdus par le boss.
+Chaque carte et chaque instance est enregistrée comme un passage à part et rangée par jour, avec l'image, le temps et le résultat de chaque combat de boss, le groupe et les morts. La page montre aussi quelle part des points de vie perdus par le boss a été comptée.
 
 <p align="center">
-  <img src="Web-Frontend/images/features/sessions@2x.webp" width="760" alt="Gestionnaire de sessions et analyseur de combat dans une fenêtre">
+  <img src="Web-Frontend/images/features/sessions@2x.webp" width="760" alt="La liste des combats dans l'analyseur de combat : chaque passage avec les images, les temps et les résultats de ses boss">
 </p>
 
-Le gestionnaire de sessions et l'**analyseur de combat** partagent une fenêtre avec une séparation déplaçable : choisissez une session à gauche, et à droite s'ouvrent les détails du joueur (compétences, rotation, effets, carte de replay), limités à cette session. Au-dessus de la liste des joueurs, vous passez entre **dégâts, soins et dégâts subis** ; la liste montre les morts et le temps passé mort. Le compteur continue d'enregistrer en arrière-plan. **Enregistrer dans un fichier** peut emporter la rotation, les effets et les données de replay (une case à cocher mémorisée ; le fichier devient bien plus gros, environ 0,5 à 5 Mo pour un combat de boss de cinq minutes), pour qu'un fichier chargé les montre aussi. La fenêtre mémorise sa position et la séparation.
+Un clic sur un boss ouvre ce combat, un clic sur la ligne le passage entier : des cartes pour chaque joueur avec ce qu'il a fait de mieux, et des onglets pour **compétences, rotation, buffs et debuffs** (combien de temps, de qui, aussi sur le boss) et le joueur avec son équipement. Vous passez entre **dégâts, soins et dégâts subis**, et voyez votre record et la vie qui restait au boss. Le compteur continue d'enregistrer en arrière-plan. Gardez un passage d'un clic, cherchez dans tous les jours, ou enregistrez un passage dans un fichier et rechargez-le. Un fichier peut emporter la rotation, les effets et les données de replay (une option mémorisée ; le fichier devient bien plus gros, environ 0,5 à 5 Mo pour un combat de boss de cinq minutes).
 
 ## Utilisation
 

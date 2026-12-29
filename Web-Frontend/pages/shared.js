@@ -11,7 +11,7 @@ export const FEATURE_BLOCKS = [
   { id: "creative", images: [["own-look", 1760, 1238], ["theme", 1760, 1100, { h: 300 }]] },
   { id: "modes", images: [["mode-all", 780, 426, { h: 250 }], ["mode-all-compact", 780, 426, { h: 250 }], ["mode-own", 780, 368, { h: 210 }]] },
   { id: "meter", images: [["meter", 1760, 1128]] },
-  { id: "details", images: [["analyzer", 2000, 1012]] },
+  { id: "details", images: [["analyzer", 2000, 1136]] },
   { id: "assist", images: [["assist", 1760, 1045]] },
   { id: "bossfight", images: [["bossfight", 956, 326, { flat: true }]] },
   { id: "character", images: [["character-gear", 1760, 1230], ["character-skills", 1760, 851]] },

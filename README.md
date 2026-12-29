@@ -112,20 +112,20 @@ plus a DPS curve over the whole fight. Crit rates are read straight from the ser
 
 The same window has two more tabs. **Rotation** draws every skill the player used on a timeline at the moment they used it: support skills in the lane on top, damage skills below, a skill woven in right after another one row lower, so a run of weaves reads as a staircase. Behind it runs the player's DPS (the average of the last five seconds) and the moments a monster was staggered. Drag to move along the fight, **Ctrl + wheel** zooms, hover an icon for the use (when, which use of how many, the time since the one before, the DPS then). Below, the **opener** (the first skills in order) and *rotation in short*: uses, per minute, the time between two uses, the first use and the share of the damage. **Buffs** lists every effect that was on the player with its uptime, the part of it that came from the player themself, how many times it was put on, and who gave it - an effect two players kept up at once counts once.
 
-Sessions that are saved to a file with the rotation data (see Sessions) show it again when loaded.
+The **combat analyzer** (see below) shows the rotation of every recorded fight: one lane per skill over the whole fight, a magnifier with the pictures of the skills in order, the opener, the longest pause and the chains used and missed. Only real uses count, not passives or effects that go off by themselves. Runs that are saved to a file with the rotation data show it again when loaded.
 
 <p align="center">
-  <img src="Web-Frontend/images/features/rotation@2x.webp" width="640" alt="The Rotation tab of the player window: skills on a timeline with the DPS behind them, the opener and the rotation in short">
+  <img src="Web-Frontend/images/features/rotation@2x.webp" width="640" alt="The rotation of a player in the combat analyzer: the opener, the longest pause, the chains used, the skills in order and one lane per skill">
 </p>
 
 ### Replay of a boss fight (early test)
 
-In the player window of a boss fight, **Replay** plays the fight back from above: your group as class-coloured dots with the last seconds of their walk, the boss with the way it faces and its health, the areas of the skills it is winding up (amber while it winds up, red as it lands - dashed while the size is still a guess), a red ring on whoever it hit, the dead crossed out. Under the map a timeline shows the boss's big attacks (amber), the hits on the group (red), deaths, staggers (shaded) and the boss's health; click or drag on it to go to that moment. Play and pause (Space), speeds from half to four times, ← and → move five seconds, drag the map, wheel to zoom, double-click to fit it again.
+In the combat analyzer, **Replay** plays a boss fight again. One time axis shows the boss's life, his attacks and staggers, and a lane for every player with their damage, strongest skills and deaths; click or drag anywhere to go to that moment, or jump to a death, a stagger or the strongest hit. Below it the map of the game shows who stood where: your group as class emblems, the boss with the way it faces, and the areas of the skills it is winding up (dashed while the size is still a guess). Beside the map a list tells what happened. Play and pause (Space), speeds from half to four times, ← and → move five seconds. The map also opens in a window of its own.
 
 The positions are the game's own readings: it sends them with movements and skills, not on a regular beat, so a walk is drawn straight between two of them. The game never says how big an attack's area is: the meter learns each skill's size from who it hit and remembers it between fights. Only your group and the bosses are shown, never other players. A fight keeps its replay in the local history; fights recorded by an older version have none.
 
 <p align="center">
-  <img src="Web-Frontend/images/features/replay@2x.webp" width="640" alt="The replay of a boss fight: the group around the boss, an area being wound up, the timeline with the boss's health">
+  <img src="Web-Frontend/images/features/replay@2x.webp" width="640" alt="The replay of a boss fight: the boss's life and a lane for every player on one time axis, the map with who stood where and the list of what happened">
 </p>
 
 ### Your whole character at a glance
@@ -258,15 +258,15 @@ It also works with **two PCs** (the game on one, OBS on the other): copy the lin
 
 Your fights, characters and the checklist counters are kept in a database on your PC (older entries are thinned out after 90 days); nothing of it is uploaded. The **Character** tab shows your instances, boss kills with the best DPS, the development of gear score and combat power over time with a list of what changed on which day, the attribute ring and a stat card laid out like the game's stat window, and — if you allow the lookup — what aiondps.com holds for your character from everyone's uploads.
 
-### Sessions
+### Combat analyzer
 
-Every map and instance is recorded as its own session, so you can look at an earlier run again. A plausibility check compares the damage with the boss's lost hit points.
+Every map and instance is recorded as its own run and listed by day, with the picture, the time and the result of every boss fight, the group and the deaths. The page also shows how much of the boss's lost hit points was counted.
 
 <p align="center">
-  <img src="Web-Frontend/images/features/sessions@2x.webp" width="760" alt="Session manager and combat analyzer in one window">
+  <img src="Web-Frontend/images/features/sessions@2x.webp" width="760" alt="The list of fights in the combat analyzer: every run with the pictures, times and results of its bosses">
 </p>
 
-The session manager and the **combat analyzer** share one window with a splitter you can move: pick a session on the left, and on the right the player details open (skills, rotation, effects, the replay map), limited to that session. Above the player list you switch between **damage, healing and damage taken**; the list shows the deaths and how long each player was dead. The meter itself keeps recording in the background. **Save to file** can take the rotation, effects and replay data with it (a checkbox that is remembered; the file gets several times bigger, about 0.5 to 5 MB for a five-minute boss fight), so a loaded file shows them too. The window remembers its place and the splitter.
+A click on a boss opens that fight, a click on the row the whole run: cards for every player with what they were best at, and tabs for **skills, rotation, buffs and debuffs** (how long, from whom, also on the boss) and the player with equipment. You switch between **damage, healing and damage taken**, and see your record and what the boss had left. The meter itself keeps recording in the background. Keep a run with one click, search across all days, or save a run as a file and load it again. A file can take the rotation, effects and replay data with it (an option that is remembered; the file gets several times bigger, about 0.5 to 5 MB for a five-minute boss fight).
 
 ## Using it
 

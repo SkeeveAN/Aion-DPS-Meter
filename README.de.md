@@ -111,20 +111,20 @@ dazu eine DPS-Kurve über den gesamten Kampf. Crit-Raten werden direkt aus den T
 
 Dasselbe Fenster hat zwei weitere Tabs. **Rotation** zeichnet jeden Skill, den der Spieler benutzt hat, im Moment der Benutzung auf eine Zeitleiste: Unterstützungsskills in der oberen Spur, Schadensskills darunter, ein direkt nach einem anderen eingeflochtener Skill eine Zeile tiefer, sodass eine Folge von Einflechtungen wie eine Treppe aussieht. Dahinter läuft der DPS des Spielers (der Durchschnitt der letzten fünf Sekunden) und die Momente, in denen ein Monster gestaggert war. Zieh, um dich durch den Kampf zu bewegen, **Strg + Mausrad** zoomt, und beim Überfahren eines Symbols siehst du den Einsatz (wann, der wievielte von wie vielen, die Zeit seit dem vorherigen, der DPS zu diesem Zeitpunkt). Darunter stehen der **Opener** (die ersten Skills in Reihenfolge) und die *Rotation in Kürze*: Einsätze, Pro Min., Abstand zwischen zwei Einsätzen, Erster Einsatz und der Anteil am Schaden. **Buffs** listet jeden Effekt auf, der auf dem Spieler lag, mit seiner Laufzeit, dem Teil davon, der vom Spieler selbst stammte, wie oft er aufgelegt wurde und wer ihn gegeben hat - ein Effekt, den zwei Spieler gleichzeitig aufrechterhalten haben, zählt nur einmal.
 
-Sessions, die mit den Rotationsdaten in eine Datei gespeichert wurden (siehe Sessions), zeigen sie nach dem Laden wieder.
+Der **Kampf-Analysator** (siehe unten) zeigt die Rotation jedes aufgezeichneten Kampfs: eine Spur pro Skill über den ganzen Kampf, eine Lupe mit den Bildern der Skills in ihrer Reihenfolge, den Opener, die längste Pause und die genutzten und verpassten Ketten. Es zählen nur echte Einsätze, keine passiven Skills und keine Effekte, die von selbst auslösen. Läufe, die mit den Rotationsdaten in eine Datei gespeichert wurden, zeigen sie nach dem Laden wieder.
 
 <p align="center">
-  <img src="Web-Frontend/images/features/rotation@2x.webp" width="640" alt="Der Rotation-Tab des Spielerfensters: Skills auf einer Zeitleiste mit dem DPS dahinter, der Opener und die Rotation in Kürze">
+  <img src="Web-Frontend/images/features/rotation@2x.webp" width="640" alt="Die Rotation eines Spielers im Kampf-Analysator: der Opener, die längste Pause, die genutzten Ketten, die Skills in ihrer Reihenfolge und eine Spur pro Skill">
 </p>
 
 ### Replay eines Boss-Kampfs (früher Test)
 
-Im Spielerfenster eines Boss-Kampfs spielt **Replay** den Kampf von oben ab: Deine Gruppe als klassenfarbige Punkte mit den letzten Sekunden ihres Wegs, der Boss mit seiner Blickrichtung und seiner Gesundheit, die Flächen der Skills, die er gerade aufbaut (bernsteinfarben beim Aufbau, rot beim Auftreffen – gestrichelt, solange die Größe noch geraten ist), ein roter Ring um jeden, den er getroffen hat, die Toten durchgestrichen. Unter der Karte zeigt eine Zeitleiste die großen Angriffe des Bosses (bernstein), die Treffer auf die Gruppe (rot), Tode, Stagger (schattiert) und die Gesundheit des Bosses; per Klick oder Ziehen springst Du zu diesem Moment. Abspielen und Pause (Leertaste), Geschwindigkeiten von halb bis vierfach, ← und → springen fünf Sekunden, Karte ziehen, Mausrad zum Zoomen, Doppelklick zum erneuten Einpassen.
+Im Kampf-Analysator spielt **Replay** einen Boss-Kampf noch einmal ab. Eine Zeitachse zeigt das Leben des Bosses, seine Angriffe und Stagger und für jeden Spieler eine Spur mit seinem Schaden, seinen stärksten Skills und seinen Toden; per Klick oder Ziehen springst du zu diesem Moment, oder direkt zu einem Tod, einem Stagger oder dem stärksten Treffer. Darunter zeigt die Karte des Spiels, wer wo stand: deine Gruppe als Klassenzeichen, der Boss mit seiner Blickrichtung und die Flächen der Skills, die er gerade aufbaut (gestrichelt, solange die Größe noch geraten ist). Neben der Karte steht als Liste, was passiert ist. Abspielen und Pause (Leertaste), Geschwindigkeiten von halb bis vierfach, ← und → springen fünf Sekunden. Die Karte lässt sich auch in einem eigenen Fenster öffnen.
 
 Die Positionen sind die eigenen Messwerte des Spiels: Es sendet sie mit Bewegungen und Skills, nicht in regelmäßigem Takt, deshalb wird ein Weg gerade zwischen zwei Positionen gezeichnet. Das Spiel sagt nie, wie groß die Fläche eines Angriffs ist: Der Meter lernt die Größe jedes Skills daraus, wen er getroffen hat, und merkt sie sich über Kämpfe hinweg. Gezeigt werden nur Deine Gruppe und die Bosse, nie andere Spieler. Ein Kampf behält sein Replay im lokalen Verlauf; Kämpfe, die mit einer älteren Version aufgezeichnet wurden, haben keines.
 
 <p align="center">
-  <img src="Web-Frontend/images/features/replay@2x.webp" width="640" alt="Das Replay eines Boss-Kampfs: die Gruppe um den Boss, eine Fläche im Aufbau, die Zeitleiste mit der Gesundheit des Bosses">
+  <img src="Web-Frontend/images/features/replay@2x.webp" width="640" alt="Das Replay eines Boss-Kampfs: das Leben des Bosses und eine Spur für jeden Spieler auf einer Zeitachse, die Karte, wer wo stand, und die Liste, was passiert ist">
 </p>
 
 ### Dein ganzer Charakter auf einen Blick
@@ -256,15 +256,15 @@ Es funktioniert auch mit **zwei PCs** (das Spiel auf dem einen, OBS auf dem ande
 
 Deine Kämpfe, Charaktere und die Zähler der Checkliste werden in einer Datenbank auf deinem PC aufbewahrt (ältere Einträge werden nach 90 Tagen ausgedünnt); nichts davon wird hochgeladen. Der **Charakter**-Reiter zeigt deine Instanzen, Boss-Kills mit dem besten DPS, die Entwicklung von Ausrüstungswert und Kampfkraft über die Zeit mit einer Liste, was sich an welchem Tag geändert hat, den Attributring und eine Werte-Karte nach dem Vorbild des Statfensters des Spiels und - wenn du die Abfrage erlaubst - was aiondps.com aus den Uploads aller über deinen Charakter weiß.
 
-### Sessions
+### Kampf-Analysator
 
-Jede Karte und jede Instanz wird als eigene Session aufgezeichnet, damit du dir einen früheren Durchlauf noch einmal ansehen kannst. Ein Plausibilitätscheck vergleicht den Schaden mit den verlorenen Lebenspunkten des Bosses.
+Jede Karte und jede Instanz wird als eigener Lauf aufgezeichnet und nach Tagen aufgelistet, mit Bild, Zeit und Ergebnis jedes Boss-Kampfs, der Gruppe und den Toden. Die Seite zeigt auch, wie viel von den verlorenen Lebenspunkten des Bosses gezählt wurde.
 
 <p align="center">
-  <img src="Web-Frontend/images/features/sessions@2x.webp" width="760" alt="Session-Manager und Kampf-Analysator in einem Fenster">
+  <img src="Web-Frontend/images/features/sessions@2x.webp" width="760" alt="Die Kampf-Liste im Kampf-Analysator: jeder Lauf mit den Bildern, Zeiten und Ergebnissen seiner Bosse">
 </p>
 
-Session-Manager und **Kampf-Analysator** teilen sich ein Fenster mit verschiebbarem Trenner: links eine Session wählen, rechts öffnen sich die Spielerdetails (Skills, Rotation, Effekte, die Replay-Karte), begrenzt auf diese Session. Über der Spielerliste schaltest du zwischen **Schaden, Heilung und erlittenem Schaden** um; die Liste zeigt die Tode und wie lange jeder Spieler tot war. Der Meter selbst zeichnet im Hintergrund weiter auf. **In Datei speichern** kann Rotation, Effekte und Replay-Daten mitnehmen (ein Kontrollkästchen, das gemerkt wird; die Datei wird um ein Vielfaches größer, etwa 0,5 bis 5 MB bei einem Bosskampf von fünf Minuten), damit auch eine geladene Datei sie zeigt. Das Fenster merkt sich seinen Platz und den Trenner.
+Ein Klick auf einen Boss öffnet diesen Kampf, ein Klick auf die Zeile den ganzen Lauf: Karten für jeden Spieler mit dem, worin er am besten war, und Reiter für **Skills, Rotation, Buffs und Debuffs** (wie lange, von wem, auch auf dem Boss) und den Spieler mit seiner Ausrüstung. Du schaltest zwischen **Schaden, Heilung und erlittenem Schaden** um und siehst euren Rekord und wie viel Leben der Boss noch hatte. Der Meter selbst zeichnet im Hintergrund weiter auf. Du sicherst einen Lauf mit einem Klick, suchst über alle Tage oder speicherst einen Lauf als Datei und lädst ihn wieder. Eine Datei kann Rotation, Effekte und Replay-Daten mitnehmen (eine Einstellung, die gemerkt wird; die Datei wird um ein Vielfaches größer, etwa 0,5 bis 5 MB bei einem Boss-Kampf von fünf Minuten).
 
 ## Benutzung
 

@@ -75,7 +75,8 @@ internal static class FightsRender
                 Settle(frame, wh[0], wh[1]);
                 page!.ChooseForRender(state);
                 Settle(frame, wh[0], wh[1]);
-                var bitmap = new RenderTargetBitmap(wh[0], wh[1], 96, 96, PixelFormats.Pbgra32);
+                double scale = double.TryParse(Environment.GetEnvironmentVariable("AIONDPS_RENDER_SCALE"), System.Globalization.CultureInfo.InvariantCulture, out double wished) ? wished : 1; // 2 for the pictures of the website
+                var bitmap = new RenderTargetBitmap((int)(wh[0] * scale), (int)(wh[1] * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
                 bitmap.Render(frame);
                 var encoder = new PngBitmapEncoder { Frames = { BitmapFrame.Create(bitmap) } };
                 string path = Path.Combine(into, $"{state.Replace(':', '-').Replace('*', 'x')}_{size}_{language}.png");
