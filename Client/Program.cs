@@ -1486,6 +1486,7 @@ internal static class Program
         Ui.AppCore.Headless = true;
         var parsed = Ui.OverlayTemplate.Parse(template.Replace("\\n", "\n"));
         var stack = new System.Windows.Controls.StackPanel { Margin = new System.Windows.Thickness(8) };
+        System.Windows.Controls.Grid.SetIsSharedSizeScope(stack, true); // as the list over the game
         var samples = new (string Name, string Class, long Damage, double Dps, int Deaths, double Active)[]
         {
             ("Aahz", "Gladiator", 2_514_236, 35_700, 5, 66.4), ("Jiggsaw", "Gladiator", 2_168_400, 88_100, 3, 73.6),
@@ -1499,7 +1500,7 @@ internal static class Program
             var row = new Ui.PlayerRow(++rank)
             {
                 Name = x.Name, ClassName = x.Class, Level = 55, Damage = x.Damage, Dps = x.Dps, SharePercent = 100.0 * x.Damage / samples.Sum(y => y.Damage), FillPercent = 100.0 * x.Damage / top, Rank = rank,
-                Deaths = x.Deaths, ShowDamageTaken = true, DamageTaken = 4_770 + (rank % 2) * 31_868, ActivePercent = x.Active, ShowCombatPower = true, CombatPower = 240_000 + rank * 3000, Faction = rank % 2 == 1 ? "Elyos" : "Asmodian",
+                Deaths = x.Deaths, ShowDamageTaken = true, DamageTaken = 4_770 + (rank % 2) * 31_868, ActivePercent = x.Active, ShowCombatPower = true, CombatPower = rank == 3 ? 98_400 : 240_000 + rank * 3000, Faction = rank % 2 == 1 ? "Elyos" : "Asmodian",
             };
             if (Environment.GetEnvironmentVariable("AIONDPS_CHIPS") == "1")
             {

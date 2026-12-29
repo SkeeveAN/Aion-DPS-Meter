@@ -344,6 +344,7 @@
         </Style>
         <local:ClassIconConverter x:Key="ClassIconConverter"/>
         <local:RaceIconConverter x:Key="RaceIconConverter"/>
+        <local:SignAndNumberConverter x:Key="SignAndNumber"/>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
                 <ControlTemplate x:Key="ClassBar" TargetType="ProgressBar">
                     <Grid>
@@ -537,12 +538,30 @@
                                 <TextBlock Grid.Column="3" Text="{Binding DamageDisplay}" Foreground="{DynamicResource Brush.OverlayText}" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="8,0,0,0"/>
                                 <!-- The second line runs under the name and the damage. It keeps its size in every width: what has no room goes to a line of its own
                                      (it used to be made smaller until it fitted, down to 6 points in a narrow overlay). -->
-                                <DockPanel Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" TextElement.FontSize="{DynamicResource FontSize.Overlay.11}">
-                                    <TextBlock DockPanel.Dock="Right" Text="{Binding RateOrHealDisplay}" Style="{StaticResource ChipSmallHeal}" Margin="8,0,0,0" VerticalAlignment="Top"/>
+                                <DockPanel Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" TextElement.FontSize="{DynamicResource FontSize.Overlay.10}">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding RateOrHealDisplay}" Style="{StaticResource ChipSmallHeal}" Margin="4,0,0,0" VerticalAlignment="Top"/>
                                     <WrapPanel MinHeight="13" Margin="0,0,-8,0">
-                                        <TextBlock Text="{Binding CombatPowerLine}" Style="{StaticResource ChipSmall}"/>
-                                        <TextBlock Text="{Binding TakenDisplay}" Style="{StaticResource ChipSmallTaken}"/>
-                                        <TextBlock Text="{Binding AbsorbedDisplay}" Style="{StaticResource ChipSmall}" Foreground="#3AA0FF" ToolTip="{local:Loc Meter.AbsorbedTip}"/>
+                                        <!-- every number has its own column, the same in all rows: the sign at its left edge, the digits flush right under one another -->
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="ChipPowerSign"/>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="ChipPower"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding CombatPowerLine, Converter={StaticResource SignAndNumber}, ConverterParameter=0}" Style="{StaticResource ChipSmall}" Margin="0,0,3,0"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding CombatPowerLine, Converter={StaticResource SignAndNumber}, ConverterParameter=1}" Style="{StaticResource ChipSmall}" Margin="0,0,8,0" HorizontalAlignment="Right"/>
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="ChipTakenSign"/>
+                                                <ColumnDefinition Width="Auto" SharedSizeGroup="ChipTaken"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding TakenDisplay, Converter={StaticResource SignAndNumber}, ConverterParameter=0}" Style="{StaticResource ChipSmallTaken}" Margin="0,0,3,0"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding TakenDisplay, Converter={StaticResource SignAndNumber}, ConverterParameter=1}" Style="{StaticResource ChipSmallTaken}" Margin="0,0,8,0" HorizontalAlignment="Right"/>
+                                        </Grid>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="ChipAbsorbed"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding AbsorbedDisplay}" Style="{StaticResource ChipSmall}" Foreground="#3AA0FF" HorizontalAlignment="Right" ToolTip="{local:Loc Meter.AbsorbedTip}"/>
+                                        </Grid>
                                         <local:AllLine Margin="0,0,8,0" TextElement.Foreground="{DynamicResource Brush.OverlayText}" Visibility="{Binding AllCompact, Converter={StaticResource BoolToVis}}"/>
                                     </WrapPanel>
                                 </DockPanel>
@@ -550,8 +569,14 @@
                                 <TextBlock Grid.Column="4" Text="{Binding ShareDisplay}" Foreground="{DynamicResource Brush.OverlayText}" FontSize="15" FontWeight="SemiBold"
                                            VerticalAlignment="Center" HorizontalAlignment="Right" Margin="10,-3,0,-1" ToolTip="{local:Loc Meter.ShareTip}"
                                            Visibility="{Binding ShareVisible, Converter={StaticResource BoolToVis}}"/>
-                                <TextBlock Grid.Row="1" Grid.Column="4" Text="{Binding ActiveDisplay}" Style="{StaticResource ChipSmall}" FontSize="{DynamicResource FontSize.Overlay.11}"
-                                           HorizontalAlignment="Right" Margin="10,0,0,0"/>
+                                <Grid Grid.Row="1" Grid.Column="4" HorizontalAlignment="Right" Margin="7,0,0,0" TextElement.FontSize="{DynamicResource FontSize.Overlay.10}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="ChipActiveSign"/>
+                                        <ColumnDefinition Width="Auto" SharedSizeGroup="ChipActive"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding ActiveDisplay, Converter={StaticResource SignAndNumber}, ConverterParameter=0}" Style="{StaticResource ChipSmall}" Margin="0,0,3,0"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding ActiveDisplay, Converter={StaticResource SignAndNumber}, ConverterParameter=1}" Style="{StaticResource ChipSmall}" Margin="0" HorizontalAlignment="Right"/>
+                                </Grid>
                             </Grid>
                             <StackPanel Orientation="Horizontal" Margin="40,0,0,0"
                                         Visibility="{Binding HasExtraInfo, Converter={StaticResource BoolToVis}}">
