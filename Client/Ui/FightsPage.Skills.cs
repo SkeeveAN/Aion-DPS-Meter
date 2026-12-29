@@ -241,7 +241,7 @@ internal sealed partial class FightsPage
         Put(part, new Border { CornerRadius = new CornerRadius(5), Background = mode switch { FightMode.Heal => HealBar, FightMode.Taken => BlowBar, _ => HitBar } }, 0);
         bar.Children.Add(part);
         TextBlock amount = Number(Num(line.Amount), 14.5, "Brush.Text");
-        (amount.Margin, amount.VerticalAlignment, amount.HorizontalAlignment) = (new Thickness(9, 0, 0, 0), VerticalAlignment.Center, HorizontalAlignment.Left);
+        (amount.Margin, amount.VerticalAlignment, amount.HorizontalAlignment) = (new Thickness(9, 3, 0, 0), VerticalAlignment.Center, HorizontalAlignment.Left);
         if (line.Amount > most * 0.5)
         {
             amount.Foreground = Solid(OnPicture);
@@ -256,7 +256,7 @@ internal sealed partial class FightsPage
             bool bright = c.Strong || c.Bright || c.Own is { } own && value >= own;
             TextBlock cell = Number(c.Words(value), 14.5, c.Strong ? "Brush.Text" : bright ? "Brush.Text" : "Brush.TextMuted");
             cell.FontWeight = c.Strong ? FontWeights.Bold : FontWeights.SemiBold;
-            (cell.HorizontalAlignment, cell.VerticalAlignment, cell.Margin) = (HorizontalAlignment.Right, VerticalAlignment.Center, new Thickness(-20, 0, 0, 0));
+            (cell.HorizontalAlignment, cell.VerticalAlignment, cell.Margin) = (HorizontalAlignment.Right, VerticalAlignment.Center, new Thickness(-20, 3, 0, 0));
             Put(row, cell, 6 + 2 * i);
         }
 

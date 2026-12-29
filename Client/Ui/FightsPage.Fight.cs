@@ -698,7 +698,7 @@ internal sealed partial class FightsPage
         Color ground = CardGround;
         body.Background = Solid(ground);
         var box = new RoundedBox { Width = width, Height = height, CornerRadius = new CornerRadius(12), Child = body };
-        var ring = new Border { CornerRadius = new CornerRadius(13), Margin = new Thickness(-1), BorderThickness = new Thickness(2), BorderBrush = chosen ? Solid(Gold) : Brushes.Transparent, IsHitTestVisible = false };
+        var ring = new Border { CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(2), BorderBrush = chosen ? Solid(Gold) : Brushes.Transparent, IsHitTestVisible = false };
         var card = new PlainButton(new Grid { Children = { box, ring } }, ShownNames.Player(p.Name), () => ShowPlayer(p));
         if (!chosen)
         {
