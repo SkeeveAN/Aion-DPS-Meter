@@ -746,7 +746,7 @@ internal sealed partial class FightsPage
         value.Margin = new Thickness(0, 3, 0, 0);
 
         Grid sum = Columns(-1, 0);
-        TextBlock per = Text(PerSecondName(mode) + " ", "Brush.TextSubtle", 13.5), number = Number(Num(p.PerSecond(mode)), 13.5, "Brush.Text");
+        TextBlock per = Text(PerSecondName(mode) + " ", "Brush.TextSubtle", 13.5), number = Number(RateOf(p, mode), 13.5, "Brush.Text");
         Put(sum, new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { per, number } }, 0);
         Put(sum, DeathCount(p, 13.5), 1);
         body.Children.Add(new StackPanel { Margin = new Thickness(13, 11, 13, 0), Children = { head, value, sum } });
@@ -759,6 +759,9 @@ internal sealed partial class FightsPage
         body.Children.Add(new Border { Height = 31, VerticalAlignment = VerticalAlignment.Bottom, Background = Solid(Clear(Tone("Brush.Window"), 0.6)), Padding = new Thickness(8, 0, 8, 0), Child = new Fitted2(medal) { HorizontalAlignment = HorizontalAlignment.Center } });
         return CardFrame(p, body, width, CardHigh);
     }
+
+    /// <summary>The rate in words: one single heal or hit has no span and so no rate.</summary>
+    private static string RateOf(FightPlayer p, FightMode mode) => p.PerSecond(mode) is > 0 and var rate ? Num(rate) : p.Amount(mode) > 0 ? "–" : "0";
 
     private static string PerSecondName(FightMode mode) => mode switch { FightMode.Heal => Loc("Details.Tile.Hps"), FightMode.Taken => Loc("Details.Tile.Dtps"), _ => "iDPS" };
 

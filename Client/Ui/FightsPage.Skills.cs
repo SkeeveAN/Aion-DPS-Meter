@@ -93,17 +93,17 @@ internal sealed partial class FightsPage
         {
             FightMode.Heal => TileRow(new[] { 1.15, 1, 1, 1.1, 1.2 }, new FrameworkElement[]
             {
-                NumberTile(Loc("Main.ModeHeal"), Short(p.Healing, 2), null, null, TargetsTip(m, p, mode), "users"), NumberTile(Loc("Details.Tile.Hps"), Num(p.PerSecond(mode))), NumberTile(Loc("Fights.Heals"), Num(count)),
+                NumberTile(Loc("Main.ModeHeal"), Short(p.Healing, 2), null, null, TargetsTip(m, p, mode), "users"), NumberTile(Loc("Details.Tile.Hps"), RateOf(p, mode)), NumberTile(Loc("Fights.Heals"), Num(count)),
                 NumberTile(Loc("Fights.StrongestHeal"), Num(lines.Max(l => l.Max))), NumberTile(Loc("Fights.ShareOfGroup"), Percent(m.Share(p, mode)), m.Share(p, mode) / 100),
             }),
             FightMode.Taken => TileRow(new[] { 1.15, 1, 0.9, 1.1, 1, 1, 1 }, new FrameworkElement[]
             {
-                NumberTile(Loc("Fights.Taken"), Short(p.Taken, 2)), NumberTile(Loc("Details.Tile.Dtps"), Num(p.PerSecond(mode))), NumberTile(Loc("Compare.Hits"), Num(count)), NumberTile(Loc("Fights.Medal.Strongest"), Num(lines.Max(l => l.Max))),
+                NumberTile(Loc("Fights.Taken"), Short(p.Taken, 2)), NumberTile(Loc("Details.Tile.Dtps"), RateOf(p, mode)), NumberTile(Loc("Compare.Hits"), Num(count)), NumberTile(Loc("Fights.Medal.Strongest"), Num(lines.Max(l => l.Max))),
                 Rate(Loc("Compare.Parry"), r => r.Parry), Rate(Loc("Details.Col.Back"), r => r.Back), NumberTile(Loc("Compare.Deaths"), p.Deaths.Count > 0 ? $"{p.Deaths.Count}  ·  {Clock(p.DeadSeconds)}" : "0", null, null, OwnDeaths(m, p)),
             }),
             _ => TileRow(new[] { 1.15, 1, 0.9, 1.3, 1, 1, 1, 1, 1 }, new FrameworkElement[]
             {
-                NumberTile(Loc("Compare.Damage"), Short(p.Damage, 2), null, null, TargetsTip(m, p, mode), "target"), NumberTile("iDPS", Num(p.PerSecond(mode)), null, null, Loc("Best.Foot")), NumberTile(Loc("Compare.Hits"), Num(count)),
+                NumberTile(Loc("Compare.Damage"), Short(p.Damage, 2), null, null, TargetsTip(m, p, mode), "target"), NumberTile("iDPS", RateOf(p, mode), null, null, Loc("Best.Foot")), NumberTile(Loc("Compare.Hits"), Num(count)),
                 NumberTile(Loc("Fights.HitsPerSecond"), Part(count / span, 1)), crit, Rate(Loc("Details.Col.Back"), r => r.Back), Rate(Loc("Details.Col.Perfect"), r => r.Perfect), Rate(Loc("Details.Col.Double"), r => r.Double),
                 Rate(Loc("Details.Col.Multi"), r => r.Multi),
             }),

@@ -263,7 +263,7 @@ internal sealed partial class FightsPage
 
                 dc.Pop();
             }), 1);
-            TextBlock amount = Number(Short(p.Amount(mode)), 16, p.IsYou ? "Brush.Accent" : "Brush.Text"), per = Text(PerSecondName(mode) + " ", "Brush.TextSubtle", 12), rate = Number(Num(p.PerSecond(mode)), 12.5, "Brush.Text");
+            TextBlock amount = Number(Short(p.Amount(mode)), 16, p.IsYou ? "Brush.Accent" : "Brush.Text"), per = Text(PerSecondName(mode) + " ", "Brush.TextSubtle", 12), rate = Number(RateOf(p, mode), 12.5, "Brush.Text");
             Put(row, new StackPanel { Margin = new Thickness(11, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, Children = { new Fitted(amount), new Fitted2(new StackPanel { Orientation = Orientation.Horizontal, Children = { per, rate } }) { HorizontalAlignment = HorizontalAlignment.Left } } }, 2);
             lanes.Children.Add(row);
         }

@@ -308,7 +308,7 @@ internal sealed partial class FightsPage
         Grid curveRow = LaneRow(null, Loc("Fights.DamagePerSecond"), lane, UseColumns);
         curveRow.Height = CurveHigh;
         Put(curveRow, curve, 3);
-        TextBlock perSecond = Text("iDPS ", "Brush.TextSubtle", 13), value = Number(Num(p.PerSecond(FightMode.Damage)), 15, "Brush.Text");
+        TextBlock perSecond = Text("iDPS ", "Brush.TextSubtle", 13), value = Number(RateOf(p, FightMode.Damage), 15, "Brush.Text");
         var sum = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Children = { perSecond, value } };
         value.Margin = new Thickness(0, 3, 0, 0);
         SetColumnSpan(sum, 9);
