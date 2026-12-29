@@ -106,6 +106,14 @@ public sealed class Aion2CombatState
     private const int MaxTargets = 3000;
 
     private readonly object _gate = new();
+    private readonly Func<int, int?> _ownerOf;
+
+    /// <param name="ownerOf">The player who summoned an entity: what a wall, a spirit or an aura puts on somebody is that player's.</param>
+    public Aion2CombatState(Func<int, int?>? ownerOf = null) => _ownerOf = ownerOf ?? (_ => null);
+
+    /// <summary>The effect as its player's when a summon gave it. Only the effects of the classes: ids are used again, and a monster's effect stays the monster's.</summary>
+    private BuffEvent Owned(BuffEvent buff) => buff.SkillId is >= 11_000_000 and < 20_000_000 && _ownerOf(buff.Caster) is { } owner ? buff with { Caster = owner } : buff;
+
     private readonly List<ActiveCast> _active = new();
     private readonly Dictionary<int, SkillLesson> _lessons = new();
     private readonly Dictionary<int, (int Target, DateTime At)> _lastAim = new();
@@ -806,7 +814,7 @@ public sealed class Aion2CombatState
         {
             DateTime buffFrom = from - TimeSpan.FromMinutes(10);
             var uses = _uses.Where(u => u.At >= from && u.At <= to).ToList();
-            var buffs = _buffLog.Where(b => b.At >= buffFrom && b.At <= to).ToList();
+            var buffs = _buffLog.Where(b => b.At >= buffFrom && b.At <= to).Select(Owned).ToList(); // whose a summon is may only have come out after its first effect
             var staggers = _staggerLog.Where(s => s.At >= from && s.At <= to).ToList();
             var ids = new HashSet<int>();
             foreach (SkillUse u in uses) { ids.Add(u.Actor); }
@@ -871,7 +879,7 @@ public sealed class Aion2CombatState
     {
         lock (_gate)
         {
-            AppendBig(_buffLog, new BuffEvent(buff.At, renewed ? BuffKind.Renewed : BuffKind.On, buff.Target, buff.Instance, buff.SkillId, buff.Caster, buff.DurationMs), b => b.At, ref _buffsCutAt);
+            AppendBig(_buffLog, Owned(new BuffEvent(buff.At, renewed ? BuffKind.Renewed : BuffKind.On, buff.Target, buff.Instance, buff.SkillId, buff.Caster, buff.DurationMs)), b => b.At, ref _buffsCutAt);
             if (!_buffs.TryGetValue(buff.Target, out var byInstance))
             {
                 if (_buffs.Count >= MaxTargets)

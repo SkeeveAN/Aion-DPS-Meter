@@ -94,6 +94,13 @@ def main():
         german.setdefault(k, localized[k].get("de", localized[k]["en"]))
     print(f"skill_names: {len(new_english)} added")
 
+    # an effect a basic attack sets off is no attack (the Assassin's Insignia and Bloodlust): it has its own name
+    for r in rows("SkillAbnormal"):
+        k = str(r["ID"]["Value"] // 10)
+        names = names_of(f"SkillAbnormalString_{r['SkillAbnormalString_Key']}_desc_name")
+        if k not in skills and english.get(k) in ("Basic Attack", names.get("en")) and len(k) == 8 and int(k) % 10000 and k[2:4] == "00" and names.get("en"):
+            english[k], german[k], localized[k] = names["en"], names.get("de", names["en"]), names
+
     named = typed = translated = 0
     for r in rows("SkillAbnormal"):
         effect, skill = r["ID"]["Value"], r["ID"]["Value"] // 10

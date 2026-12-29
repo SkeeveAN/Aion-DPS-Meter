@@ -31,7 +31,7 @@ internal sealed partial class FightsPage
             : events.GroupBy(e => (From: "", Name: Aion2SkillNames.DisplayOf(e)));
         List<SkillLine> lines = groups.Select(g =>
         {
-            List<DamageEvent> same = g.ToList(), hits = same.Where(e => !e.IsTick).ToList(), counted = hits.Count > 0 ? hits : same;
+            List<DamageEvent> same = g.ToList(), hits = same.Where(e => mode == FightMode.Heal || !e.IsTick).ToList(), counted = hits.Count > 0 ? hits : same;
             long sum = same.Sum(e => e.Amount);
             return new SkillLine(g.Key.Name, g.Key.From, same.Select(e => e.SkillId).FirstOrDefault(id => id != 0), sum, 100.0 * sum / all, counted.Count, FightRates.Of(same), counted.Min(e => e.Amount),
                 counted.Average(e => (double)e.Amount), counted.Max(e => e.Amount), mode == FightMode.Taken && same.Any(e => deadly.Contains((e.SourceObjectId, e.SkillId))), same[0].SourceObjectId);

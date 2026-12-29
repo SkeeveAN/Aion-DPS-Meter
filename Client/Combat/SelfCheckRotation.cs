@@ -80,6 +80,18 @@ public static class SelfCheckRotation
         Console.WriteLine($"  -> a slice without a replay filter still holds the deaths, so the upload tells when a player died: {sliceOk}");
         ok &= sliceOk;
 
+        // what a summon puts on somebody is its player's (a Sorcerer's wall burns the boss), also when its player only came out later; a monster's effect stays the monster's
+        var known = new Aion2.Aion2EntityDirectory();
+        known.SetSummonOwner(500, 7, false);
+        known.Combat.NoteBuff(new Aion2.BuffNotice(t0.AddSeconds(1), 99, 1, 153900401, 15390040, 6000, 500));
+        known.Combat.NoteBuff(new Aion2.BuffNotice(t0.AddSeconds(2), 99, 2, 153900401, 15390040, 6000, 600));
+        known.Combat.NoteBuff(new Aion2.BuffNotice(t0.AddSeconds(3), 7, 3, 18034001, 1803400, 6000, 500));
+        known.SetSummonOwner(600, 8, false);
+        bool ownersOk = known.Combat.Slice(t0, t0.AddMinutes(1), _ => null).Buffs.Select(b => b.Caster).SequenceEqual(new[] { 7, 8, 500 });
+        bool marksOk = Aion2.Protocol.Aion2SkillNames.DisplayOf(13000001, "de") == "Glyphe" && Aion2.Protocol.Aion2SkillNames.NameOf(13000002) == "Bloodlust";
+        Console.WriteLine($"  -> the effect of a summon is its player's, the effects of the Assassin's basic attack have their own names: {ownersOk && marksOk}");
+        ok &= ownersOk && marksOk;
+
         // the active share: A hits every second for 40 s; B hits for 10 s, stands still for 20 s (a pause), then hits for 10 s; C only heals, once a second, from second 5 to 40
         var meter = new ActivityMeter();
         for (int sec = 0; sec <= 40; sec++)

@@ -2418,7 +2418,9 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     }
 
     /// <summary>Casts, whom entities aim at and the effects on them (see <see cref="Aion2CombatState"/>).</summary>
-    public Aion2CombatState Combat { get; } = new();
+    public Aion2CombatState Combat { get; }
+
+    public Aion2EntityDirectory() => Combat = new Aion2CombatState(SummonOwnerOf);
 
     // Every entity announced by the monster-appears frame: monsters and summons, never players.
     private readonly HashSet<int> _spawned = new();
