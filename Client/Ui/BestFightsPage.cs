@@ -41,14 +41,14 @@ public sealed class BestFightsPage : Grid
     private readonly WrapPanel _names = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly Border _switch = new() { VerticalAlignment = VerticalAlignment.Center }, _head = new(), _pills = new(), _side = new();
     private readonly QuietScroll _wall = new(null, CardGap);
-    private readonly Grid _body = Columns(-996, CardGap, -424);
+    private readonly Grid _body = Columns(-1, CardGap, 367);
     private readonly Dictionary<string, Border> _frames = new();
     private readonly List<(Border Place, double Top, Func<UIElement> Draw)> _rows = new();
     private readonly Dictionary<string, double> _tops = new(); // where the line of a boss begins
     private int _drawn;
     private Border _detail = new();
     private List<BossTile> _shown = new();
-    private (bool Wide, bool Roomy, int Columns, bool Beside) _form;
+    private (bool Wide, int Columns, bool Beside) _form;
     private double _pillsNeed;
     private Loaded? _data;
     private bool _loading, _again;
@@ -78,7 +78,6 @@ public sealed class BestFightsPage : Grid
         Children.Add(_head);
 
         // the bosses, beside them the one clicked on; in a narrow window everything one below the other
-        _body.ColumnDefinitions[2].MaxWidth = 560;
         _body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _body.RowDefinitions.Add(new RowDefinition());
         _body.Margin = new Thickness(0, CardGap, 0, 0);
@@ -123,15 +122,14 @@ public sealed class BestFightsPage : Grid
     /// <summary>Room for the bosses and the one clicked on beside each other.</summary>
     private bool Wide => ActualWidth >= 1150 && ActualHeight >= 580;
 
-    /// <summary>Room for the big pictures and numbers on top.</summary>
-    private bool Roomy => ActualWidth >= 1390;
-
     /// <summary>The width the bosses have.</summary>
     private double Room => Wide ? _body.ColumnDefinitions[0].ActualWidth : ActualWidth;
 
-    /// <summary>What the drawing depends on besides the data: while that stays the same, another size of the window only changes the card of the chosen boss. Most instances have three bosses, with a
-    /// multiple of three beside each other the rows get full (a boss is about 160 wide).</summary>
-    private (bool Wide, bool Roomy, int Columns, bool Beside) Form() => (Wide, Roomy, new[] { 3, 6, 9, 12, 15 }.MinBy(n => Math.Abs(Math.Log((Room + TileGap) / n / 168))), _pillsNeed <= Room);
+    /// <summary>What one more boss beside the others needs: the page grows by this, so a wider window shows more bosses and never larger ones.</summary>
+    internal const double TileStep = 142;
+
+    /// <summary>What the drawing depends on besides the data: while that stays the same, another size of the window only changes the card of the chosen boss.</summary>
+    private (bool Wide, int Columns, bool Beside) Form() => (Wide, Math.Max(3, (int)((Room + TileGap) / TileStep)), _pillsNeed <= Room);
 
     private static string Loc(string key) => LocalizationManager.Instance[key];
 
@@ -346,15 +344,15 @@ public sealed class BestFightsPage : Grid
         }
 
         var idps = Best(BestMeasure.Idps);
-        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(Roomy ? 13 : 9, 0, 0, 0), MaxWidth = Roomy ? 190 : 150 };
+        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(9, 0, 0, 0), MaxWidth = 150 };
         words.Children.Add(new Fitted(Text(Loc("Best.YourBest"), "Brush.TextSubtle", 13, true)));
-        words.Children.Add(new Fitted(Number(Num(idps.Fight.Fight.Idps), Roomy ? 31 : 27)));
+        words.Children.Add(new Fitted(Number(Num(idps.Fight.Fight.Idps), 27)));
         words.Children.Add(new Fitted(Text(FullName(idps.Step), "Brush.TextSubtle", 12.5)));
         Grid best = Columns(0, 0);
         best.Background = Brushes.Transparent;
-        Put(best, Round(Painted(idps.Step.Kind), null, Roomy ? 58 : 46), 0);
+        Put(best, Round(Painted(idps.Step.Kind), null, 46), 0);
         Put(best, words, 1);
-        var right = new PlainButton(best, $"{Loc("Best.YourBest")}: {Num(idps.Fight.Fight.Idps)}", () => Pick(idps.Tile, true)) { ToolTip = Tip(idps.Tile), Margin = new Thickness(0, 0, Roomy ? 22 : 14, 0), VerticalAlignment = VerticalAlignment.Center };
+        var right = new PlainButton(best, $"{Loc("Best.YourBest")}: {Num(idps.Fight.Fight.Idps)}", () => Pick(idps.Tile, true)) { ToolTip = Tip(idps.Tile), Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
         FrameworkElement card = WhoCard.Build(d.Character, right);
 
         var damage = Best(BestMeasure.Damage);
@@ -362,10 +360,10 @@ public sealed class BestFightsPage : Grid
         DateTime first = d.Tiles.Min(t => t.Steps.Min(s => s.Fights[0].Fight.Start));
         FrameworkElement[] tiles =
         {
-            HeadTile(Round(Painted(damage.Step.Kind), null, Roomy ? 52 : 42), Loc("Best.BestDamage"), Damage(damage.Fight.Fight.Own), "Brush.Text", FullName(damage.Step), false, Tip(damage.Tile), () => Pick(damage.Tile, true)),
-            HeadTile(Round(null, Icon("crown", 27, fresh > 0 ? "Brush.Heal" : "Brush.TextMuted"), Roomy ? 52 : 42), Loc("Best.New"), Num(fresh), fresh > 0 ? "Brush.Heal" : "Brush.Text", Say("Best.NewDays", NewDays), _only == OnlyNew, null,
+            HeadTile(Round(Painted(damage.Step.Kind), null, 42), Loc("Best.BestDamage"), Damage(damage.Fight.Fight.Own), "Brush.Text", FullName(damage.Step), false, Tip(damage.Tile), () => Pick(damage.Tile, true)),
+            HeadTile(Round(null, Icon("crown", 27, fresh > 0 ? "Brush.Heal" : "Brush.TextMuted"), 42), Loc("Best.New"), Num(fresh), fresh > 0 ? "Brush.Heal" : "Brush.Text", Say("Best.NewDays", NewDays), _only == OnlyNew, null,
                 fresh > 0 ? () => Show(() => _only = _only == OnlyNew ? "" : OnlyNew) : null),
-            HeadTile(Round(null, Icon("swords", 27, "Brush.Text"), Roomy ? 52 : 42), Loc("Best.Fought"), Num(fights), "Brush.Text", Say("Wallet.Since", first.Year == DateTime.Today.Year ? first.ToString("M", Words) : first.ToString("d", CultureInfo.CurrentCulture)), false, null, null),
+            HeadTile(Round(null, Icon("swords", 27, "Brush.Text"), 42), Loc("Best.Fought"), Num(fights), "Brush.Text", Say("Wallet.Since", first.Year == DateTime.Today.Year ? first.ToString("M", Words) : first.ToString("d", CultureInfo.CurrentCulture)), false, null, null),
         };
         return Wide ? Beside(new[] { 547.0, 283, 283, 283 }, tiles.Prepend(card).ToArray()) : Below(-1, card, Beside(new[] { 1.0, 1, 1 }, tiles));
     }
@@ -373,8 +371,8 @@ public sealed class BestFightsPage : Grid
     /// <summary>A number on top; one that can be clicked has a small arrow (a cross while the page is narrowed down by it).</summary>
     private FrameworkElement HeadTile(FrameworkElement symbol, string title, string number, string brush, string small, bool on, string? tip, Action? click)
     {
-        double pad = Roomy ? 16 : 12;
-        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(Roomy ? 13 : 9, 0, 0, 0) };
+        double pad = 12;
+        var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(9, 0, 0, 0) };
         words.Children.Add(new Fitted(Text(title, "Brush.TextSubtle", 13, true)) { Margin = new Thickness(0, 0, click is null ? 0 : 14, 0) });
         words.Children.Add(new Fitted(Number(number, 25, brush)));
         words.Children.Add(new Fitted(Text(small, "Brush.TextSubtle", 12.5)));

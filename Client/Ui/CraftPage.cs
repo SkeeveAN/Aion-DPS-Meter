@@ -18,8 +18,11 @@ public sealed class CraftPage : StackPanel
     private readonly Button _tabMissing = new();
     private readonly Button _tabAll = new();
     private readonly TextBlock _stock = new() { Margin = new Thickness(0, 0, 0, 8), FontSize = 12 };
-    private readonly StackPanel _cards = new();
+    private readonly WrapPanel _cards = new();
     private readonly SharedTimer _refresh = new() { Interval = TimeSpan.FromMilliseconds(700) };
+
+    /// <summary>What one more card beside the others needs.</summary>
+    internal const double CardStep = 408;
     private bool _showAll;
     private string _shown = "";
 
@@ -127,7 +130,7 @@ public sealed class CraftPage : StackPanel
     private Border Card(CraftResult result)
     {
         var loc = LocalizationManager.Instance;
-        var card = new Border { CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 8) };
+        var card = new Border { CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), Padding = new Thickness(12, 8, 12, 8), Width = CardStep - 8, Margin = new Thickness(0, 0, 8, 8) };
         card.SetResourceReference(Border.BackgroundProperty, "Brush.Panel");
         card.SetResourceReference(Border.BorderBrushProperty, "Brush.Border");
         var stack = new StackPanel();

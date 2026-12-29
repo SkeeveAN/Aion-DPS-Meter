@@ -206,13 +206,13 @@
                     </ItemsControl>
                 </StackPanel>
             </Border>
-            <DataGrid x:Name="BossGrid" Grid.Row="3" MaxHeight="150" Margin="0,0,0,8" SelectionMode="Single" SelectionChanged="OnBossSelected">
+            <DataGrid x:Name="BossGrid" FrozenColumnCount="1" Grid.Row="3" MaxHeight="150" Margin="0,0,0,8" SelectionMode="Single" SelectionChanged="OnBossSelected">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="{local:Loc Sessions.Col.Boss}" Binding="{Binding Name}" MinWidth="140" Width="*"/>
                     <DataGridTextColumn Header="{local:Loc History.ColumnDuration}" Binding="{Binding Length}" Width="Auto" MinWidth="60"/>
                     <DataGridTextColumn Header="{local:Loc Sessions.Col.Result}" Binding="{Binding Result}" Width="Auto" MinWidth="95"/>
-                    <DataGridTextColumn Header="{local:Loc History.ColumnDamage}" Binding="{Binding Damage}" Width="120"/>
-                    <DataGridTextColumn Header="{local:Loc Sessions.Col.Enrage}" Binding="{Binding Enrage}" Width="170"/>
+                    <DataGridTextColumn Header="{local:Loc History.ColumnDamage}" Binding="{Binding Damage}" Width="Auto" MinWidth="140"/>
+                    <DataGridTextColumn Header="{local:Loc Sessions.Col.Enrage}" Binding="{Binding Enrage}" Width="Auto" MinWidth="110"/>
                 </DataGrid.Columns>
             </DataGrid>
             <Grid x:Name="PlayersPanel" Grid.Row="4">

@@ -71,7 +71,7 @@ public sealed class ModulePage : DockPanel
 
         SetDock(header, Dock.Top);
         Children.Add(header);
-        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, Content = body };
+        var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = body is CraftPage ? ScrollBarVisibility.Disabled : ScrollBarVisibility.Auto, Content = body }; // the cards of the crafts wrap to the width
         // tabs under the title: the display and the configuration, or the list the owner gave (the pet map has four)
         var pages = tabList ?? (config is null ? null : new[] { (loc["Hub.Tab.View"], body), (loc["Hub.Tab.Config"], config) });
         if (pages is not null)

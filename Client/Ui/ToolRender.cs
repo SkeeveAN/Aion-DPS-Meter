@@ -541,6 +541,27 @@ public static class ToolRender
 
     private static ToolPage SessionsPage()
     {
+        if (Environment.GetEnvironmentVariable("AIONDPS_SESSIONS_RECORDING") is { Length: > 0 } recording)
+        {
+            // the stays of a recording, the newest (or AIONDPS_SESSIONS_PICK) chosen, and in it the player with the most damage
+            string language = LocalizationManager.Instance.Language;
+            AppCore played = ViewCheck.PlayToPeak(recording);
+            LocalizationManager.Instance.Language = language;
+            ToolPage real = played.Hub.BuildToolPage("hub.sessions")!;
+            var root = (DependencyObject)real.Content;
+            if (LogicalTreeHelper.FindLogicalNode(root, "SessionList") is ListBox stays && stays.Items.Count > 0)
+            {
+                stays.SelectedIndex = Math.Min(stays.Items.Count - 1, int.TryParse(Environment.GetEnvironmentVariable("AIONDPS_SESSIONS_PICK"), out int pick) ? pick : 0);
+            }
+
+            if (LogicalTreeHelper.FindLogicalNode(root, "PlayersGrid") is DataGrid people && people.Items.Count > 0)
+            {
+                people.SelectedIndex = 0;
+            }
+
+            return real;
+        }
+
         if (Environment.GetEnvironmentVariable("AIONDPS_SESSIONS_DEMO") is not { Length: > 0 })
         {
             return HubController.TakeWithStyles(new SessionManagerWindow(new History.SessionRecorder(_ => History.SessionKind.Map)));

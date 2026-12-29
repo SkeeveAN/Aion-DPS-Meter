@@ -1172,6 +1172,7 @@ public sealed class HubWindow : Window
 
         LocalizationManager loc = LocalizationManager.Instance;
         ToolPage? settings = null;
+        FixedPage? settingsPlace = null; // the settings keep their width on a page that grows with the window
         var shown = new Border { Child = view };
         var strip = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(14, 8, 0, 0) };
         var line = new Border { BorderBrush = Line, BorderThickness = new Thickness(0, 0, 0, 1), Child = strip };
@@ -1211,7 +1212,7 @@ public sealed class HubWindow : Window
         var settingsTab = Tab(loc["Hub.Tab.Options"], false, () =>
         {
             settings ??= _build("hub.cfg." + tool);
-            shown.Child = settings?.Content ?? new TextBlock { Text = "–" };
+            shown.Child = settingsPlace ??= new FixedPage(settings?.Content ?? new TextBlock { Text = "–" });
         });
         _toolSettingsTab = settingsTab;
         strip.Children.Add(settingsTab);
@@ -1243,6 +1244,12 @@ public sealed class HubWindow : Window
     }
 
     private static readonly HashSet<string> LiveTools = new() { "loot", "craft", "petmap", "boss", "combat", "assist", "network", "dummy", "hub.live" };
+
+    /// <summary>The pages a wider window shows more on, and by what they grow: the tables of the fights take all the room, the others one more card at a time. All other pages keep their width.</summary>
+    private static readonly Dictionary<string, double> MoreRoom = new()
+    {
+        ["hub.sessions"] = 1, ["hub.compare"] = 1, ["hub.replay"] = 1, ["bestfights"] = BestFightsPage.TileStep, ["craft"] = CraftPage.CardStep,
+    };
 
     private bool GameIsOn()
     {
@@ -1308,7 +1315,7 @@ public sealed class HubWindow : Window
                 // the checklist has columns of a fixed width of its own: a wider window shows more characters
                 if (entry.Target != "checklist")
                 {
-                    content = new FixedPage(content);
+                    content = new FixedPage(content, MoreRoom.GetValueOrDefault(entry.Target));
                 }
 
                 // tools that live on what the game sends say so while the game is off: what they show is a sample or the last thing they saw
