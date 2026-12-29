@@ -639,6 +639,9 @@ public static class HubDashboard
 
     // ───────────────────────────── fights, best ─────────────────────────────
 
+    /// <summary>"Boss fights: 4": the number stands behind the word, so the word is right for every number in every language.</summary>
+    private static string Counted(string key, int number) => LocalizationManager.Instance[key] + HubLook.Marks.Colon + number.ToString("N0");
+
     private static void Fights(WrapPanel wrap, DashboardSources src, DateTime now)
     {
         var loc = LocalizationManager.Instance;
@@ -650,7 +653,7 @@ public static class HubDashboard
                 ?? string.Format(loc[s.Kind == SessionKind.Instance ? "Sessions.UnknownInstance" : "Sessions.UnknownZone"], s.ZoneId);
             string when = (s.Start.Date == DateTime.Today ? s.Start.ToString("HH:mm") : TimeText.DayAndTime(s.Start)) + " – " + s.End.ToString("HH:mm");
             string detail = (s.Kind == SessionKind.Instance ? loc["Sessions.KindInstance"] : loc["Sessions.KindMap"]) + "  ·  " + TimeText.Duration(s.Time)
-                + (s.Attempts.Count > 0 ? "  ·  " + s.Attempts.Count + " " + loc["Hub.Dash.BossFights"] : "");
+                + (s.Attempts.Count > 0 ? "  ·  " + Counted("Hub.Dash.BossFights", s.Attempts.Count) : "");
             var row = Line(where + "   " + when, detail, true, "Brush.TextSubtle");
             row.Cursor = System.Windows.Input.Cursors.Hand;
             row.MouseLeftButtonUp += (_, _) => src.OpenSessions();
@@ -670,7 +673,7 @@ public static class HubDashboard
             string Took(int seconds) => TimeText.Duration(TimeSpan.FromSeconds(seconds));
             (string Name, string Detail, (string Boss, bool Killed, int Seconds, long Damage)[] Fights)[] sample =
             {
-                (Stay("Draupnir", 42, 31), loc["Sessions.KindInstance"] + "  ·  " + Took(660) + "  ·  4 " + loc["Hub.Dash.BossFights"],
+                (Stay("Draupnir", 42, 31), loc["Sessions.KindInstance"] + "  ·  " + Took(660) + "  ·  " + Counted("Hub.Dash.BossFights", 4),
                     new[] { ("Predator Saraswati", true, 86, 18_591_030L), ("Phantasmal Lakshmi", true, 74, 18_583_016L), ("Transcendent Bakarma", false, 108, 22_846_804L), ("Transcendent Bakarma", true, 127, 28_000_755L) }),
                 (Stay("Verteron", 70, 44), loc["Sessions.KindMap"] + "  ·  " + Took(1560), Array.Empty<(string, bool, int, long)>()),
             };
@@ -813,7 +816,7 @@ public static class HubDashboard
                 string key = s.Name;
                 row.Background = System.Windows.Media.Brushes.Transparent;
                 row.Cursor = System.Windows.Input.Cursors.Hand;
-                row.ToolTip = $"{s.Bosses.Count} {loc["Hub.Stats.Bosses"]}  ·  {s.Bosses.Sum(b => b.Fights)} {loc["Hub.Dash.BossFights"]}";
+                row.ToolTip = Counted("Hub.Stats.Bosses", s.Bosses.Count) + "  ·  " + Counted("Hub.Dash.BossFights", s.Bosses.Sum(b => b.Fights));
                 row.MouseLeftButtonUp += (_, _) =>
                 {
                     if (!OpenInstances.Remove(key))
@@ -984,7 +987,7 @@ public static class HubDashboard
             overview.Children.Add(Line(loc["Hub.Stats.DistinctInstances"], stats.Count.ToString()));
             overview.Children.Add(Line(loc["Hub.Stats.DistinctBosses"], siteRuns.Select(r => r.Boss).Distinct().Count().ToString()));
             overview.Children.Add(Line(loc["Hub.Stats.Period"], siteRuns.Min(r => r.At).ToString("d") + " – " + siteRuns.Max(r => r.At).ToString("d")));
-            overview.Children.Add(Text(loc["Hub.Stats.ThisPc"] + ": " + instances.Count + " " + loc["Hub.Stats.Instances"] + ", " + attempts.Count + " " + loc["Hub.Dash.BossFights"], false, "Brush.TextMuted", 11));
+            overview.Children.Add(Text(loc["Hub.Stats.ThisPc"] + "  ·  " + Counted("Hub.Stats.Instances", instances.Count) + "  ·  " + Counted("Hub.Dash.BossFights", attempts.Count), false, "Brush.TextMuted", 11));
         }
         else
         {

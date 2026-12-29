@@ -209,8 +209,8 @@
             <DataGrid x:Name="BossGrid" Grid.Row="3" MaxHeight="150" Margin="0,0,0,8" SelectionMode="Single" SelectionChanged="OnBossSelected">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="{local:Loc Sessions.Col.Boss}" Binding="{Binding Name}" MinWidth="140" Width="*"/>
-                    <DataGridTextColumn Header="{local:Loc History.ColumnDuration}" Binding="{Binding Length}" Width="60"/>
-                    <DataGridTextColumn Header="{local:Loc Sessions.Col.Result}" Binding="{Binding Result}" Width="95"/>
+                    <DataGridTextColumn Header="{local:Loc History.ColumnDuration}" Binding="{Binding Length}" Width="Auto" MinWidth="60"/>
+                    <DataGridTextColumn Header="{local:Loc Sessions.Col.Result}" Binding="{Binding Result}" Width="Auto" MinWidth="95"/>
                     <DataGridTextColumn Header="{local:Loc History.ColumnDamage}" Binding="{Binding Damage}" Width="120"/>
                     <DataGridTextColumn Header="{local:Loc Sessions.Col.Enrage}" Binding="{Binding Enrage}" Width="170"/>
                 </DataGrid.Columns>
@@ -241,7 +241,7 @@
                     </DataGridTemplateColumn>
                     <DataGridTextColumn x:Name="PlayerValueColumn" Header="{local:Loc History.ColumnDamage}" Binding="{Binding DamageDisplay}" SortMemberPath="Damage" Width="110"/>
                     <DataGridTextColumn Header="DPS" Binding="{Binding DpsDisplay}" Width="80"/>
-                    <DataGridTextColumn Header="{local:Loc Sessions.Col.Deaths}" Binding="{Binding DeathsDisplay}" Width="60"/>
+                    <DataGridTextColumn Header="{local:Loc Sessions.Col.Deaths}" Binding="{Binding DeathsDisplay}" Width="Auto" MinWidth="60"/>
                     <DataGridTextColumn Header="{local:Loc Sessions.Col.DeadTime}" Binding="{Binding DeadTime}" Width="96"/>
                 </DataGrid.Columns>
             </DataGrid>

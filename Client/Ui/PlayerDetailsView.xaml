@@ -217,12 +217,12 @@
         </DataGrid>
 
         <DockPanel x:Name="RotationPanel" Visibility="Collapsed">
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                 <CheckBox x:Name="ShowPassivesBox" Foreground="{DynamicResource Brush.Text}" Content="{local:Loc Rotation.ShowPassives}" IsChecked="True" Margin="0,0,16,0" Checked="OnRotationOptionChanged" Unchecked="OnRotationOptionChanged"/>
                 <CheckBox x:Name="ShowDpsBox" Foreground="{DynamicResource Brush.Text}" Content="{local:Loc Rotation.ShowDps}" IsChecked="True" Margin="0,0,16,0" Checked="OnRotationOptionChanged" Unchecked="OnRotationOptionChanged"/>
                 <CheckBox x:Name="ShowStaggerBox" Foreground="{DynamicResource Brush.Text}" Content="{local:Loc Rotation.ShowStagger}" IsChecked="True" Margin="0,0,16,0" Checked="OnRotationOptionChanged" Unchecked="OnRotationOptionChanged"/>
-                <TextBlock Text="{local:Loc Rotation.Hint}" Foreground="{DynamicResource Brush.TextSubtle}" FontSize="11" VerticalAlignment="Center"/>
-            </StackPanel>
+                <TextBlock Text="{local:Loc Rotation.Hint}" Foreground="{DynamicResource Brush.TextSubtle}" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            </WrapPanel>
             <TextBlock x:Name="NoRotationText" DockPanel.Dock="Top" Text="{local:Loc Rotation.NoData}" Foreground="{DynamicResource Brush.TextMuted}" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"/>
             <Border x:Name="RotationBox" DockPanel.Dock="Top" Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="4">
                 <ScrollViewer x:Name="RotationScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Height="172">
