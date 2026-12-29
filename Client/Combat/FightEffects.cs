@@ -17,16 +17,17 @@ public static class FightEffects
     /// <summary>An effect under this share of the fight is a flicker and left out.</summary>
     public const double MinUptime = 0.5;
 
-    /// <summary>What an effect id has no name for that a player would know: the game's own markers and switches (weapon equipped, shield raised, updraft), a monster's plain attack.</summary>
+    /// <summary>What has no name a player would know: the game's own markers and switches (sitting, gliding, weapon equipped, shield raised, updraft), a monster's plain attack and the names in
+    /// brackets its makers wrote for themselves.</summary>
     public static bool IsNameless(int skillId)
     {
-        if (skillId < 1_000_000 || skillId is >= 1_900_000 and < 1_900_010 or >= 10_000_000 and < 11_000_000 || skillId >= 11_000_000 && skillId % 1_000_000 == 0)
+        if (skillId < 1_000_000 || skillId is >= 1_900_000 and < 1_900_010 || skillId >= 11_000_000 && skillId % 1_000_000 == 0)
         {
             return true;
         }
 
         string name = Aion2SkillNames.DisplayOf(skillId, "en");
-        return name is "Attack" || name.All(char.IsAsciiDigit);
+        return name is "Attack" || name.All(char.IsAsciiDigit) || name.StartsWith('[') || Aion2SkillNames.DisplayOf(skillId).StartsWith('[');
     }
 
     /// <summary>The helpful effects that were on a player.</summary>
