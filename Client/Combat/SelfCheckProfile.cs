@@ -66,12 +66,12 @@ public static class SelfCheckProfile
         bool symbols = Enumerable.Range(2, 5).All(species => CharacterPage.SpeciesGlyph(species) is not null);
         Console.WriteLine($"  -> the lines of a piece have names: {named}, the god stone has one: {god}, every species has its symbol: {symbols}");
 
-        // nothing to swap means finished only when no piece is under the guide's level and none lacks its soul binding: the gear of a level 45 character stood at 14 % and "done"
+        // nothing to swap means finished only when every piece is a gold one whose lines can go on and none lacks its soul binding: the gear of a level 45 character stood at 14 % and "done"
         string? Before(int item, params Aion2RolledStat[] rolled) => data is null ? "" : GearCalcPage.SheetFor(data, "Aahz", 6, "Gladiator", 45, new[] { new Aion2EquippedItem(7, item, Stats: rolled) }, null, Array.Empty<Aion2SkillEntry>())?.Before;
-        int low = data?.Items.First(i => i.Value is { Slot: "gloves", Level: 70, Lines: > 0 }).Key ?? 0, high = data?.Items.First(i => i.Value is { Slot: "gloves", Lines: > 0 } && i.Value.Level >= data.FromLevel).Key ?? 0;
+        int low = data?.Items.First(i => i.Value is { Slot: "gloves", Lines: > 0 } && data.DeadEnd(i.Key)).Key ?? 0, high = data?.Items.First(i => i.Value is { Slot: "gloves", Lines: > 0 } && data.Carries(i.Key)).Key ?? 0;
         var rolls = new[] { new Aion2RolledStat(193, 100), new Aion2RolledStat(199, 50) };
         bool under = Before(low, rolls) == "GearCalc.Plan.Low", unbound = Before(high) == "Profile.Unbound", good = Before(high, rolls) is null;
-        Console.WriteLine($"  -> gear with nothing to swap is not finished under the guide's level: {under}, nor without a soul binding: {unbound}, else it is: {good}");
+        Console.WriteLine($"  -> gear with nothing to swap is not finished with a blue piece: {under}, nor without a soul binding: {unbound}, else it is: {good}");
 
         // the server says its times in UTC, the page in the player's time
         bool clock = CharacterPage.ServerTime("2026-12-20 05:31:42") == new DateTime(2026, 12, 20, 5, 31, 42, DateTimeKind.Utc).ToLocalTime().ToString("g") && CharacterPage.ServerTime("yesterday") == "yesterday";

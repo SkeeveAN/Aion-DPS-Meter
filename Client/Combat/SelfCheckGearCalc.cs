@@ -1,4 +1,5 @@
 using AionDPS.Aion2;
+using AionDPS.Aion2.Protocol;
 
 namespace AionDPS.Combat;
 
@@ -293,14 +294,17 @@ public static class SelfCheckGearCalc
             w.Skill == 0 ? null : new[] { new Aion2SkillBonus(w.Skill, 1) }, "en"))), reserve);
     }
 
-    /// <summary>What the plan leaves out: the extra line of the Philosopher's Stone, pieces under the guide's level, unknown pieces and a character without lines; the data the guide's notes gave.</summary>
+    /// <summary>What the plan leaves out: the extra line of the Philosopher's Stone, blue pieces and spirit-forged ones (their lines cannot go on), unknown pieces and a character without lines; the data the guide's notes gave.</summary>
     private static bool Limits(GearCalcData data)
     {
         GearRating? shoulder = GearScoring.Rate(data, "shoulder", "gladiator", 210430053, new[] { new Aion2RolledStat(128, 32), new Aion2RolledStat(44, 1215), new Aion2RolledStat(318, 42), new Aion2RolledStat(255, 20) }, new[] { new Aion2SkillBonus(11760000, 1) }, "en");
         bool extra = shoulder is { WisdomUsed: true } && shoulder.Lines.Select(l => l.Wisdom).SequenceEqual(new[] { false, false, false, true, false });
-        int low = data.Items.First(i => i.Value is { Slot: "gloves", Level: 70, Lines: > 0 }).Key; // two lines the guide does not want: worth changing on a better piece only
-        GearPlan under = MakePlan(data, new[] { ("gloves", 7, low, new[] { (193, 100), (199, 50) }, 0) });
-        bool level = under.Steps.Count == 0 && under.Pieces.Count == 1 && under.Now == under.Then;
+        // two lines the guide does not want: worth changing on a gold piece of any level, never on a blue one
+        GearPlan Gloves(Func<int, GearItem, bool> which) => MakePlan(data, new[] { ("gloves", 7, data.Items.First(i => i.Value is { Slot: "gloves", Lines: > 0 } && which(i.Key, i.Value)).Key, new[] { (193, 100), (199, 50) }, 0) });
+        GearPlan blue = Gloves((id, _) => Aion2ItemNames.GradeOf(id) == 3);
+        const int spiritForged = 110530047;
+        bool level = blue is { Steps.Count: 0, Pieces.Count: 0 } && new[] { 36, 70, 86 }.All(at => Gloves((id, i) => Aion2ItemNames.GradeOf(id) == 4 && i.Level >= at) is { Steps.Count: > 0, Pieces.Count: 1 } gold && gold.Then > gold.Now)
+            && data.Items.Any(i => i.Value.Level < 45 && data.Carries(i.Key)) && data.DeadEnd(spiritForged) && !data.Carries(spiritForged) && data.Items.Keys.All(id => data.Carries(id) != data.DeadEnd(id));
         GearPlan none = MakePlan(data, new[] { ("gloves", 7, 1, new[] { (193, 100) }, 0), ("cape", 19, 210730053, Array.Empty<(int, int)>(), 0) });
         bool empty = none is { Now: 0, Then: 0, Pieces.Count: 0, Steps.Count: 0 };
         bool classes = data.Classes.Keys.All(c => new GearWeights(data.For(c), "dark", c) is var w && w.Overall.Any() && w.Overall.All(o => o.Worth is > 0 and <= 100) && w.Goals("weapon").Count > 0 && w.Goals("ring") is var ring && ring.Count(g => GearWeights.IsSkill(g.Key)) >= 4 && ring.All(g => g.Key == "STR" || data.Items[310330097].SkillPool(data.Classes[c]).Any(p => p.Token == g.Key))
@@ -309,8 +313,8 @@ public static class SelfCheckGearCalc
         bool At(string token, double? accuracy, double? critical) => data.AtCap(token, t => t == "WeaponAccuracy" ? accuracy : t == "Critical" ? critical : null);
         bool cap = At("WeaponAccuracy", 1400, 0) && !At("WeaponAccuracy", 1399, 9999) && At("Critical", 0, 1727) && !At("Critical", 9999, null) && At("AGI", 1606, 1727) && !At("AGI", 1606, 1499) && !At("AGI", 1399, 1727) && !At("STR", 1606, 1727);
         Console.WriteLine($"  -> a stat that has reached the guide's limit is known, the attribute precision when both its stats have: {cap}");
-        bool notes = data.FromLevel == 86 && data.Caps.GetValueOrDefault("WeaponAccuracy") == 1400 && data.Caps.GetValueOrDefault("Critical") == 1500 && data.ResetCost.GetValueOrDefault(4) is [300000, 3];
-        Console.WriteLine($"  -> the extra line of the Philosopher's Stone is known and stays: {extra}, no changes under level {data.FromLevel}: {level}, nothing to rate gives an empty plan: {empty}, every class has its wishes: {classes}, the guide's limits and the reset cost: {notes}");
+        bool notes = data.Caps.GetValueOrDefault("WeaponAccuracy") == 1400 && data.Caps.GetValueOrDefault("Critical") == 1500 && data.ResetCost.GetValueOrDefault(4) is [300000, 3];
+        Console.WriteLine($"  -> the extra line of the Philosopher's Stone is known and stays: {extra}, lines are changed on gold pieces of every level, not on blue or spirit-forged ones: {level}, nothing to rate gives an empty plan: {empty}, every class has its wishes: {classes}, the guide's limits and the reset cost: {notes}");
         return extra && level && empty && classes && notes && cap;
     }
 }

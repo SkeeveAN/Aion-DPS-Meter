@@ -14,8 +14,8 @@ What comes from where (names ONLY from the client, never from the guide):
   PcData.json / TradeRecommend.json  main weapon per class (EWeaponType / EquipCategory, they agree)
   item_names.json            item names, item_details.json + l10n   stat names, skill_names_*.json  skill names
   SoulBindCost.json          what a reset of the soul binding costs per item grade
-  the guide snapshot         priorities per slot (option keys -> EStat tokens below), the ranked passives per class, the skills it wants on level 20 and 16, and two of its notes
-                             (the item level to start changing lines at, how much accuracy and critical hit are enough)
+  the guide snapshot         priorities per slot (option keys -> EStat tokens below), the ranked passives per class, the skills it wants on level 20 and 16, and its note
+                             on how much accuracy and critical hit are enough
 Stat ids (Aion2RolledStat.StatId in the packet stream): build_species.py STATS, Client stat_sheet.json, Aion2AttributeTable
 (main attributes / lords) and value-range matching of saved equipment; a2meter StatMapping.cs has no licence and is NOT used.
 """
@@ -215,11 +215,13 @@ def main():
                          "drop" if re.search(r"_drop[A-Za-z0-9]*_", r["Name"]) else "other")
     race_of = {"Light": "light", "Dark": "dark", "All": "all"}
     items = {}
+    fixed = []   # gold pieces whose lines are fixed (the spirit-forged weapons and the bracelets of the ascension): a succession takes only the plus level
     used_tokens = set()
     for r in items_raw:
-        if r.get("ItemType") != "EItemType::Equip" or (r.get("ItemLevel") or 0) < 45 or not r.get("SubStats"):
+        if r.get("ItemType") != "EItemType::Equip" or not r.get("SubStats"):
             continue
-        if enum(r.get("ItemGrade")) not in ("Unique", "Legend", "Epic"):
+        # gold pieces of every level (their lines can go on to a better piece), blue ones only from 45 up
+        if enum(r.get("ItemGrade")) not in ("Unique", "Legend", "Epic") or (enum(r["ItemGrade"]) == "Legend" and (r.get("ItemLevel") or 0) < 45):
             continue
         cat = enum(r.get("EquipCategory") or "")
         slot = CATEGORY_SLOT.get(cat)
@@ -228,7 +230,10 @@ def main():
         iid = r["ID"]["Value"]
         pool = [[enum(s["Key"]), s["Value"]["RandomWeight"], s["Value"]["MinValue"], s["Value"]["MaxValue"]] for s in r["SubStats"]]
         if sum(p[1] for p in pool) == 0:   # fixed stats (quest pieces), no random soul-binding pool
+            if enum(r["ItemGrade"]) != "Legend":
+                fixed.append(iid)
             continue
+        assert enum(r["ItemGrade"]) == "Legend" or r["SuccessionGroup"] != "None", r["Name"]   # every gold piece with rolled lines can hand them on
         used_tokens.update(p[0] for p in pool)
         e = {"slot": slot, "level": r["ItemLevel"], "kind": kind_of(r), "race": race_of[enum(r["ItemRace"])],
              "lines": r.get("SoulbindRandomStatCount") or 0, "skills": r.get("SoulbindRandomSkillCountMax") or 0,
@@ -339,10 +344,9 @@ def main():
 
     # ---- the notes of the guide the calculator uses, and the cost of a reset (grade as in item_names.json)
     notes = " ".join(n["text"] for n in guide["block"]["notes"])
-    from_level = re.search(r"ab Basis-Gearscore \*\*(\d+)\*\*", notes)
     caps = re.search(r"Präzision ca\. \*\*([\d.]+)\*\*, Kritischer Treffer ca\. \*\*([\d.]+)\*\*", notes)
-    if not from_level or not caps:
-        raise SystemExit("guide: the notes on the item level or the caps read differently now")
+    if not caps:
+        raise SystemExit("guide: the note on the caps reads differently now")
     reset = {}
     for r in rows(os.path.join(T, "SoulBindCost.json")):
         grade = {"Common": 1, "Rare": 2, "Legend": 3, "Unique": 4, "Epic": 5}.get(r["Name"].split("_")[0])
@@ -351,11 +355,11 @@ def main():
             reset[str(grade)] = [r["RerollCostCount"], r["RerollCostItemCount"]]
 
     meta = {"guide": "Community guide (wakayashi.gg)", "guideDate": guide["block"]["updated"], "chanceNote": "weight/1000 = percent",
-            "fromLevel": int(from_level[1]), "caps": {"WeaponAccuracy": int(caps[1].replace(".", "")), "Critical": int(caps[2].replace(".", ""))}}
+            "caps": {"WeaponAccuracy": int(caps[1].replace(".", "")), "Critical": int(caps[2].replace(".", ""))}}
     out = {
         "meta": meta, "stats": stats, "reset": reset,
         "slots": [{"key": k, "group": g, "indexes": ix} for k, g, ix in SLOTS],
-        "classes": classes, "prios": prios, "items": items, "best": best,
+        "classes": classes, "prios": prios, "items": items, "fixed": sorted(fixed), "best": best,
         "chains": chains, "craftCategories": categories,
         "ids": {str(k): v for k, v in sorted(ids.items()) if v in stats},
     }

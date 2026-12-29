@@ -94,8 +94,17 @@ public sealed class GearCraftInfo
 public sealed class GearCalcData
 {
     public string GuideDate { get; private set; } = "";
-    /// <summary>The guide's note: change lines only on pieces of this item level and up, below still better ones drop.</summary>
-    public int FromLevel { get; private set; }
+    /// <summary>Gold pieces whose lines are fixed (the spirit-forged weapons, the bracelets of the ascension): they cannot be rolled and a succession does not take them along.</summary>
+    public HashSet<int> Fixed { get; private set; } = new();
+
+    /// <summary>The lines of the piece can be swapped and go along to a better one by succession: every gold piece with rolled lines, whatever its level. Blue pieces have no succession in the game.</summary>
+    public bool Carries(int itemId) => Items.TryGetValue(itemId, out GearItem? item) && item.Lines > 0 && Aion2ItemNames.GradeOf(itemId) >= GoldGrade;
+
+    /// <summary>The piece is known to end with itself: blue or lower, or gold with fixed lines.</summary>
+    public bool DeadEnd(int itemId) => Fixed.Contains(itemId) || Aion2ItemNames.GradeOf(itemId) is > 0 and < GoldGrade;
+
+    private const int GoldGrade = 4;
+
     /// <summary>The guide's note: how much of a stat is enough for Ludra (accuracy, critical hit).</summary>
     public Dictionary<string, int> Caps { get; private set; } = new();
 
@@ -197,10 +206,10 @@ public sealed class GearCalcData
         if (root.TryGetProperty("meta", out JsonElement meta))
         {
             data.GuideDate = Str(meta, "guideDate");
-            data.FromLevel = Int(meta, "fromLevel");
             data.Caps = Get<Dictionary<string, int>>(meta, "caps", options) ?? new();
         }
 
+        data.Fixed = Get<HashSet<int>>(root, "fixed", options) ?? new();
         data.ResetCost = Get<Dictionary<int, int[]>>(root, "reset", options) ?? new();
         data.Stats = Get<Dictionary<string, GearStatDef>>(root, "stats", options) ?? new();
         foreach (GearStatDef stat in data.Stats.Values)
@@ -664,7 +673,7 @@ public sealed class GearPlan
         var open = new List<(GearPlanPiece Piece, List<int> Lines, Queue<(double Worth, GearPoolEntry Entry)> Missing)>();
         foreach ((string slot, int index, int itemId, GearRating? rating) in worn)
         {
-            if (rating is not { Total: > 0 } || !data.Items.TryGetValue(itemId, out GearItem? item) || item.Lines == 0 || IsQuestBracelet(slot, item))
+            if (rating is not { Total: > 0 } || !data.Items.TryGetValue(itemId, out GearItem? item) || !data.Carries(itemId) || IsQuestBracelet(slot, item))
             {
                 continue;
             }
@@ -680,11 +689,6 @@ public sealed class GearPlan
             var piece = new GearPlanPiece { Slot = slot, Index = index, ItemId = itemId, Item = item, Rating = rating, Goal = goal, Wanted = goals.Select(g => g.Key).ToHashSet(), Worths = rating.Lines.Select(l => weights.Of(slot, l)).ToArray(), Stats = rating.Lines.Select(l => l.Wisdom ? "" : GearWeights.KeyOf(l)).ToArray() };
             piece.Now = piece.Then = piece.Reached(piece.Worths);
             pieces.Add(piece);
-            if (item.Level < data.FromLevel)
-            {
-                continue;
-            }
-
             GearPoolEntry[] pool = item.Pool.Concat(item.SkillPool(cls)).ToArray();
             open.Add((piece, Enumerable.Range(0, rating.Total).Where(i => !rating.Lines[i].Wisdom).OrderBy(i => piece.Worths[i]).ToList(),
                 new(goals.Where(g => !have.Contains(g.Key)).Select(g => (g.Worth, Entry: pool.FirstOrDefault(p => p.Token == g.Key))).Where(g => g.Entry.Token is not null))));

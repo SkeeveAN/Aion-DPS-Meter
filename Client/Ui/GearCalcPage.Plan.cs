@@ -84,10 +84,10 @@ public sealed partial class GearCalcPage
         }
         else
         {
-            // nothing to swap: everything is good, the pieces are too low, or there is no binding yet
-            bool ready = plan.Pieces.Any(p => p.Item.Level >= v.Data.FromLevel), unbound = v.Slots.Any(s => IsUnbound(s) && s.Level >= v.Data.FromLevel);
+            // nothing to swap: everything is good, there is no gold piece to work on, or no binding yet
+            bool ready = plan.Pieces.Count > 0, unbound = v.Slots.Any(IsUnbound);
             string title = ready ? "GearCalc.Plan.Done" : unbound ? "GearCalc.NoLinesRead" : "GearCalc.Plan.Low";
-            string text = ready ? string.Format(Loc("GearCalc.Plan.DoneText"), Percent(GearPlan.LeastGain)) : unbound ? Loc("GearCalc.NotRead.Text") : string.Format(Loc("GearCalc.Plan.LowText"), v.Data.FromLevel);
+            string text = ready ? string.Format(Loc("GearCalc.Plan.DoneText"), Percent(GearPlan.LeastGain)) : unbound ? Loc("GearCalc.NotRead.Text") : Loc("GearCalc.Plan.LowText");
             var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             words.Children.Add(Words(Loc(title), Ink(ready ? "Brush.Heal" : "Brush.Accent"), 17, true));
             TextBlock line = HubLook.Text(text, "Brush.TextSubtle", 13);
@@ -142,7 +142,13 @@ public sealed partial class GearCalcPage
     private static string CostText(GearPlanStep step) => string.Format(Loc("GearCalc.Plan.Cost"), Stones(step.Stones))
         + (Stones(step.AnyStones) == Stones(step.Stones) ? "" : " " + string.Format(Loc("GearCalc.Plan.CostAny"), Stones(step.AnyStones)));
 
-    private static bool IsUnbound(SlotView s) => s is { Piece: not null, Own.Lines: > 0, Rating.Total: 0 } && !GearPlan.IsQuestBracelet(s.Slot.Key, s.Own);
+    private static bool IsUnbound(SlotView s) => s is { Piece: not null, Own.Lines: > 0, Rating.Total: 0 } && !s.DeadEnd && !GearPlan.IsQuestBracelet(s.Slot.Key, s.Own);
+
+    /// <summary>A piece to replace before its lines are worth anything. Bracelets do not count: the good ones come from the raid only.</summary>
+    private static bool EndsHere(SlotView s) => s.DeadEnd && s.Slot.Key != "bracelet";
+
+    /// <summary>Why a piece has no share of the goal: the sentence of its hint.</summary>
+    internal static string WhyNoGoal(SlotView s) => Loc(EndsHere(s) ? "GearCalc.Swap.Low" : s.Own is null ? "GearCalc.Tip.NoData" : GearPlan.IsQuestBracelet(s.Slot.Key, s.Own) ? "GearCalc.Tip.Quest" : "GearCalc.NoLinesRead");
 
     // ---------------------------------------------------------------- the order of the changes
 
@@ -370,7 +376,7 @@ public sealed partial class GearCalcPage
         List<Hint> hints = v.Slots.Where(IsUnbound).Select(s => new Hint(Place(s), Loc("GearCalc.Unbound"), s, NameOf(s.Piece!.ItemId))).ToList();
 
         // a piece far from the goal with mostly wrong lines: rolling all of them again is cheaper than changing one after the other
-        foreach (SlotView s in v.Slots.Where(s => s.Goal is { } goal && s.Level >= data.FromLevel && GoalTone(goal.Now) == "Brush.Danger"))
+        foreach (SlotView s in v.Slots.Where(s => s.Goal is { } goal && GoalTone(goal.Now) == "Brush.Danger"))
         {
             List<GearLine> open = s.Goal!.Rating.Lines.Where(l => !l.Wisdom).ToList();
             int unwanted = open.Count(l => !l.InGuide);
@@ -385,10 +391,10 @@ public sealed partial class GearCalcPage
             hints.Add(new Hint(Loc("GearCalc.Wisdom.Name"), string.Format(Loc("GearCalc.Also.Wisdom"), free, v.Plan.Pieces.Count), null, Loc("GearCalc.Wisdom.Hint")));
         }
 
-        List<SlotView> worn = v.Slots.Where(s => s.Level > 0 && s.Slot.Key != "bracelet").ToList(); // the good bracelets come from the raid only
-        if (worn.Count(s => s.Level < data.FromLevel) is > 0 and int low)
+        List<SlotView> worn = v.Slots.Where(s => s.Level > 0 && s.Slot.Key != "bracelet").ToList();
+        if (worn.Count(EndsHere) is > 0 and int low)
         {
-            hints.Add(new Hint(string.Format(Loc("GearCalc.Also.LowHead"), data.FromLevel), string.Format(Loc("GearCalc.Also.Low"), low, worn.Count)));
+            hints.Add(new Hint(Loc("GearCalc.Also.LowHead"), string.Format(Loc("GearCalc.Also.Low"), low, worn.Count)));
         }
 
         foreach (IGrouping<bool, string> caps in data.Caps.Keys.GroupBy(t => AtCap(v, t)).OrderBy(g => g.Key))

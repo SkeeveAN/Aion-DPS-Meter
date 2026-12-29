@@ -124,7 +124,7 @@ public sealed partial class GearCalcPage
             }
             else
             {
-                Add(Tag(Loc("GearCalc.NoLinesRead"), "Brush.Accent"));
+                Add(Tag(Loc(EndsHere(s) ? "GearCalc.Also.LowHead" : "GearCalc.NoLinesRead"), "Brush.Accent"));
             }
         }
 
@@ -533,6 +533,11 @@ public sealed partial class GearCalcPage
             return line;
         }
 
+        if (EndsHere(s))
+        {
+            return Say(Loc("GearCalc.Swap.Low"), "Brush.Accent");
+        }
+
         if (s.Piece is null || s.Own is null)
         {
             return null; // nothing is known about the piece
@@ -546,11 +551,6 @@ public sealed partial class GearCalcPage
         if (s.Goal is null)
         {
             return s.Rating is { Total: 0 } ? Say(Loc("GearCalc.Unbound"), "Brush.Accent") : null;
-        }
-
-        if (s.Level < v.Data.FromLevel)
-        {
-            return Say(string.Format(Loc("GearCalc.Swap.Low"), v.Data.FromLevel), "Brush.Accent");
         }
 
         return missing is not null

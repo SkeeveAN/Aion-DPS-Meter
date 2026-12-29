@@ -310,7 +310,7 @@ public sealed partial class CharacterPage
                 double Worth(GearLine line) => slot is null ? 0 : v.Plan!.Weights.Of(slot.Slot.Key, GearWeights.KeyOf(line));
 
                 FrameworkElement piece = GearCalcPage.PieceRow(g.Item.ItemId, g.Item.Enchant, new[] { new Run(ItemKind(g)) }, slot?.Rating?.ItemTier, slot?.Goal?.Now,
-                    slot is null ? null : Loc(slot.Own is { } own && GearPlan.IsQuestBracelet(slot.Slot.Key, own) ? "GearCalc.Tip.Quest" : "GearCalc.NoLinesRead"));
+                    slot is null ? null : GearCalcPage.WhyNoGoal(slot));
                 UniformGrid carries = Cells(RoomNow == Room.Medium || _width < 900 ? 2 : 3, lines.OrderBy(swaps.Contains).ThenByDescending(Worth).Select(l => LineCell(l, swaps.Contains(l))));
                 var stones = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { small ? Cells(3, StonesOf(g.Item)) : InTwo(StonesOf(g.Item).ToList(), right) } };
                 if (GodStone(g.Item) is { } god)

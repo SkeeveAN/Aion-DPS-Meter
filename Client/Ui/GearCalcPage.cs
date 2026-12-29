@@ -29,7 +29,7 @@ public sealed partial class GearCalcPage : Grid
     private const string PlanKey = "plan";
 
     /// <summary>A slot of the character: the piece it wears there, the best one and what the calculator says about it.</summary>
-    internal sealed record SlotView(GearSlotDef Slot, int Index, GearPiece? Piece, int Level, GearItem? Own, int BestId, GearItem? Best, GearRating? Rating, GearPlanPiece? Goal)
+    internal sealed record SlotView(GearSlotDef Slot, int Index, GearPiece? Piece, int Level, GearItem? Own, int BestId, GearItem? Best, GearRating? Rating, GearPlanPiece? Goal, bool DeadEnd)
     {
         public string Key => Slot.Key + ":" + Index;
 
@@ -41,8 +41,8 @@ public sealed partial class GearCalcPage : Grid
 
     internal sealed record Sheet(GearCalcData Data, GearChar Char, IReadOnlyList<SlotView> Slots, GearPlan Plan)
     {
-        /// <summary>What has to come before the lines of all pieces can be swapped (a text key): a soul binding, or pieces of the guide's level. Null: nothing, a plan without swaps is finished.</summary>
-        internal string? Before => Slots.Any(IsUnbound) ? "Profile.Unbound" : Plan.Pieces.Any(p => p.Item.Level < Data.FromLevel) ? "GearCalc.Plan.Low" : null;
+        /// <summary>What has to come before the lines of all pieces can be swapped (a text key): a soul binding, or gold pieces whose lines can go on to better ones. Null: nothing, a plan without swaps is finished.</summary>
+        internal string? Before => Slots.Any(IsUnbound) ? "Profile.Unbound" : Slots.Any(s => EndsHere(s)) ? "GearCalc.Plan.Low" : null;
     }
 
     /// <summary>How much room the right side has.</summary>
@@ -325,7 +325,7 @@ public sealed partial class GearCalcPage : Grid
             GearItem? own = r.Piece is null ? null : data.Items.GetValueOrDefault(r.Piece.ItemId);
             int bestId = best?.GetValueOrDefault(r.Slot.Key) ?? 0;
             int level = own?.Level ?? (r.Piece is null ? 0 : Aion2ItemCatalog.Find(r.Piece.ItemId)?.ItemLevel ?? 0);
-            return new SlotView(r.Slot, r.Index, r.Piece, level, own, bestId, data.Items.GetValueOrDefault(bestId), r.Rating, plan.Pieces.FirstOrDefault(p => p.Index == r.Index));
+            return new SlotView(r.Slot, r.Index, r.Piece, level, own, bestId, data.Items.GetValueOrDefault(bestId), r.Rating, plan.Pieces.FirstOrDefault(p => p.Index == r.Index), r.Piece is not null && data.DeadEnd(r.Piece.ItemId));
         }).ToList(), plan);
     }
 
@@ -435,7 +435,7 @@ public sealed partial class GearCalcPage : Grid
         }
 
         about.Add(new Run((about.Count > 0 ? " · " : "") + (s.Rating is { Total: > 0 } r ? string.Format(Loc("GearCalc.InGuideShort"), r.InGuide, r.Total) : Loc("GearCalc.NoLines"))));
-        return PieceRow(piece.ItemId, piece.Enchant, about, s.Rating?.ItemTier, s.Goal?.Now, Loc(s.Own is null ? "GearCalc.Tip.NoData" : GearPlan.IsQuestBracelet(s.Slot.Key, s.Own) ? "GearCalc.Tip.Quest" : "GearCalc.NoLinesRead"));
+        return PieceRow(piece.ItemId, piece.Enchant, about, s.Rating?.ItemTier, s.Goal?.Now, WhyNoGoal(s));
     }
 
     /// <summary>A piece in a list, here and on the equipment page of the profile: its picture, the name with a line about it, the note of the item and how much of the guide's goal it reaches.</summary>

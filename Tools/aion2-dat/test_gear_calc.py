@@ -56,7 +56,8 @@ for c, cl in g["classes"].items():
     pool = [a[0] for a in cl["actives"]]
     wanted = cl["rings"]["20"] + cl["rings"]["16"]
     check(len(pool) == 12 and cl["rings"]["20"] and cl["rings"]["16"] and len(set(wanted)) == len(wanted) and set(wanted) <= set(pool), f"{c}: the skills for the rings: {cl['rings']}")
-check(50 <= g["meta"]["fromLevel"] <= 200, f"guide's item level: {g['meta']['fromLevel']}")
+check(len(g["fixed"]) >= 22 and 110530047 in g["fixed"] and not any(str(i) in items for i in g["fixed"]), f"spirit-forged pieces have fixed lines: {len(g['fixed'])}")
+check(any(i["level"] < 45 for i in items.values()), "gold pieces under level 45 are there")
 check(set(g["meta"]["caps"]) == {"WeaponAccuracy", "Critical"} and all(500 < v < 10000 for v in g["meta"]["caps"].values()), f"guide's caps: {g['meta']['caps']}")
 check(sorted(g["reset"]) == ["1", "2", "3", "4", "5"] and all(k > 0 and n > 0 for k, n in g["reset"].values()), f"reset cost: {g['reset']}")
 print(f"{size} bytes, {len(items)} items, {len(g['stats'])} stats")
