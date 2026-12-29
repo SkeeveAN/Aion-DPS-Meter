@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-29",
+  "items": [
+   {
+    "text": "Meter: the small numbers under the name can be read again in a narrow overlay: they keep their size instead of shrinking, are as bright as the name, and \"Active\" stands under the share",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-29"
+   }
+  ]
+ },
+ {
   "version": "2.14.20",
   "date": "2026-12-29",
   "items": [

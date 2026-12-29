@@ -1856,5 +1856,9 @@
   "Player details: the window opens wide enough for every column of the skill table": {
     "en": "Player details open wide enough",
     "de": "Spielerdetails öffnen breit genug"
+  },
+  "Meter: the small numbers under the name can be read again in a narrow overlay: they keep their size instead of shrinking, are as bright as the name, and \"Active\" stands under the share": {
+    "en": "Small numbers in the overlay readable again",
+    "de": "Kleine Zahlen im Overlay wieder lesbar"
   }
 }
