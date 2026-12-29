@@ -71,6 +71,16 @@ export const CATEGORY_MODES: Readonly<Record<string, readonly string[]>> = {
   transcendence: ["1", "2", "3", "4"],
 };
 
+/** Instances with other steps than their category: Submerged Life Temple came with season 2 and has three stages (the older two had four in season 1). */
+const INSTANCE_MODES: Readonly<Record<string, readonly string[]>> = {
+  "submerged-life-temple": ["1", "2", "3"],
+};
+
+/** The difficulty steps of an instance; empty when it has none. */
+export function stepsOf(category: string | null, instanceSlug: string | null): readonly string[] {
+  return INSTANCE_MODES[instanceSlug ?? ""] ?? CATEGORY_MODES[category ?? ""] ?? [];
+}
+
 /**
  * How much of the boss's hit points the uploaded damage has to cover for a fight to count as a kill.
  * Real kills in the data sit between 90 % and 110 % (overkill and the odd lost packet); nothing lies

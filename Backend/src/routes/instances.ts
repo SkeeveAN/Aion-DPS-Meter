@@ -3,7 +3,7 @@ import { ne, eq, and, asc, count, desc, inArray } from "drizzle-orm";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { db } from "../db/client.js";
 import { bosses, encounters, instances, serverCatalogInstances } from "../db/schema.js";
-import { CATEGORY_MODES, UNASSIGNED_INSTANCE_NAME, type Game } from "../constants.js";
+import { stepsOf, UNASSIGNED_INSTANCE_NAME, type Game } from "../constants.js";
 import { parseIdOrSlug } from "../seo/slug.js";
 import { parseGearRange } from "../gearFilter.js";
 import { MIN_RUNS, weekFromFilter } from "../isoWeek.js";
@@ -170,7 +170,7 @@ export async function instanceRoutes(app: FastifyInstance) {
       const scope = combined ? null : selected!.id;
       // Difficulty steps of this instance's category (Transcendence stage, Ascension step, ...) with their run counts, and the
       // chosen one narrowing the figures; an unknown or missing step means every step together.
-      const stepNames = CATEGORY_MODES[instance.category ?? ""] ?? [];
+      const stepNames = stepsOf(instance.category, instance.slug);
       const stepRuns = new Map(
         bossIds.length === 0
           ? []

@@ -617,7 +617,7 @@ const CATEGORY_INTRO: Record<string, string> = {
   expedition: "Expeditions in two difficulties: Exploration and Conquest, which has the steps Normal and Hard",
   nightmare: "Nightmare bosses, each with ten challenge levels that are ranked separately",
   ascension: "Ascension Rite instances with four difficulties: Easy, Medium, Hard and Extreme",
-  transcendence: "Transcendence dungeons with four stages",
+  transcendence: "Transcendence dungeons with several stages that are ranked separately",
   sanctuary: "Sanctuary raids for ten players: Abyssal Forge: Ludra in three difficulties",
   event: "Event sanctuaries that are open for a limited time, like the Corroded Decontamination Facility (item level 2,100 or higher)",
   worldboss: "World bosses of Verteron, Altgard and the Abyss: field bosses that roam the open world, ranked like any other boss",
@@ -761,7 +761,7 @@ export function bossPage(game: Game, idOrSlug: string, query: { server?: string;
   const tag = (p: { playerName: string; serverName: string | null }) => (combined && p.serverName ? `${p.playerName} [${p.serverName}]` : p.playerName);
   const basePath = `/bosses/${boss.slug}`;
   // Difficulty steps (Nightmare level ...): each is ranked on its own and has its own address.
-  const modes = modesFor(boss.id, found.instanceCategory);
+  const modes = modesFor(boss.id, found.instanceCategory, found.instanceSlug);
   const requestedMode = modes.find((m) => m.mode === (query.mode === UNKNOWN_MODE ? "" : query.mode))?.mode;
   const mode = modes.length === 0 ? null : requestedMode ?? [...modes].sort((a, b) => b.runs - a.runs)[0].mode;
   const modeText = mode !== null ? modeLabelEn(found.instanceCategory, mode) : "";
@@ -871,7 +871,7 @@ export function bossStatisticsPage(game: Game, idOrSlug: string, query: { server
   const name = displayName(boss);
   const instanceName = found.instanceNameEn ?? found.instanceName;
   const label = GAME_LABEL[game];
-  const modes = modesFor(boss.id, found.instanceCategory);
+  const modes = modesFor(boss.id, found.instanceCategory, found.instanceSlug);
   const requestedMode = modes.find((m) => m.mode === (query.mode === UNKNOWN_MODE ? "" : query.mode))?.mode;
   const mode = modes.length === 0 ? null : requestedMode ?? [...modes].sort((a, b) => b.runs - a.runs)[0].mode;
   const modeText = mode !== null ? modeLabelEn(found.instanceCategory, mode) : "";

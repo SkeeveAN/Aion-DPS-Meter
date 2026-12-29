@@ -192,7 +192,7 @@ export const TRANSCENDENCE_STAGES = { "shattered-arkanis": ["1", "2"], "deus-res
 
 
 export function modeCardsPane(list, category) {
-  const grid = (season) => el("div", { className: "ip-grid" }, list.map((i) => instanceFactCard(i, { chips: ((category === "transcendence" && season === 2 && TRANSCENDENCE_STAGES[i.slug]) || CATEGORY_MODE_LIST[category]).map(modeLabel) })));
+  const grid = (season) => el("div", { className: "ip-grid" }, list.map((i) => instanceFactCard(i, { chips: ((category === "transcendence" && (season === 2 || i.slug === "submerged-life-temple") && TRANSCENDENCE_STAGES[i.slug]) || CATEGORY_MODE_LIST[category]).map(modeLabel) })));
   if (category !== "transcendence") {
     return grid(2);
   }

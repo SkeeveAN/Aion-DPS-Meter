@@ -9,7 +9,7 @@ import { profileBadge } from "../profileBadge.js";
 import { topBuffsByParticipant, type TopBuff } from "../skills/topBuffs.js";
 import { parseIdOrSlug } from "../seo/slug.js";
 import { gameFromQuery } from "./instances.js";
-import { CATEGORY_MODES, type Game } from "../constants.js";
+import { stepsOf, type Game } from "../constants.js";
 import { boxesByClass, skillStatsByClass } from "../classStats.js";
 import { skillIconByName, skillNameById, skillNamesByName } from "../profile.js";
 import { MIN_RUNS, weekFromFilter, type WeekInfo } from "../isoWeek.js";
@@ -75,9 +75,9 @@ function encounterScope(bossId: number | number[], serverId: number | null, mode
   );
 }
 
-/** The difficulty steps a boss of this category has, with how many runs each one already has. */
-export function modesFor(bossId: number, category: string | null) {
-  const names = category ? (CATEGORY_MODES[category] ?? []) : [];
+/** The difficulty steps a boss of this instance has, with how many runs each one already has. */
+export function modesFor(bossId: number, category: string | null, instanceSlug: string | null) {
+  const names = stepsOf(category, instanceSlug);
   if (names.length === 0) {
     return [];
   }
@@ -503,7 +503,7 @@ export async function bossRoutes(app: FastifyInstance) {
       };
       // Bosses with difficulty steps (Nightmare stages ...) rank each step on its own: the requested
       // step, else the one with the most runs, else the first.
-      const modes = modesFor(boss.id, found.instanceCategory);
+      const modes = modesFor(boss.id, found.instanceCategory, found.instanceSlug);
       const requested = request.query.mode === UNKNOWN_MODE ? "" : request.query.mode;
       const mode =
         modes.length === 0

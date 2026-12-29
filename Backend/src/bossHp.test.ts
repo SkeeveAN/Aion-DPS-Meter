@@ -202,7 +202,10 @@ test("an upload with the boss's late-join reading is accepted as a partial fight
   const groups = topGroups(bossId, null, "aion2");
   assert.equal(groups.length, 3);
   assert.ok(groups.every((g) => g.isPartial === false));
-  assert.equal(modesFor(bossId, "expedition").length, 0);
+  assert.equal(modesFor(bossId, "expedition", null).length, 0);
+  // Submerged Life Temple has three stages, the older Transcendence dungeons four
+  assert.deepEqual(modesFor(bossId, "transcendence", "submerged-life-temple").map((m) => m.mode).filter(Boolean), ["1", "2", "3"]);
+  assert.deepEqual(modesFor(bossId, "transcendence", "shattered-arkanis").map((m) => m.mode).filter(Boolean), ["1", "2", "3", "4"]);
   assert.equal(db.select().from(encounters).where(eq(encounters.bossId, bossId)).all().length, 5);
   const reference = referenceFor(fight({ day: 9, maxHp: 5_220_000 }) as never);
   assert.equal(reference.runs, 3);
