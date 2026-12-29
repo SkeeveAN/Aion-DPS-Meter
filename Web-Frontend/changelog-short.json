@@ -1860,5 +1860,9 @@
   "Meter: the small numbers under the name can be read again in a narrow overlay: they keep their size instead of shrinking, are as bright as the name, and \"Active\" stands under the share": {
     "en": "Small numbers in the overlay readable again",
     "de": "Kleine Zahlen im Overlay wieder lesbar"
+  },
+  "Meter: the small numbers of the rows stand in columns, digit under digit, in every row of the list over the game": {
+    "en": "Numbers in the overlay stand in columns",
+    "de": "Zahlen im Overlay stehen in Spalten"
   }
 }
