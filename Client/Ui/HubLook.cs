@@ -498,7 +498,13 @@ internal sealed class PlainButton : Button
         Content = content;
         Cursor = Cursors.Hand;
         System.Windows.Automation.AutomationProperties.SetName(this, name);
-        Click += (_, _) => click();
+        Click += (_, e) =>
+        {
+            if (ReferenceEquals(e.OriginalSource, this)) // a click goes on to what lies around: a boss, the star or the menu in a line of the list would open the whole stay of the line as well
+            {
+                click();
+            }
+        };
     }
 }
 
