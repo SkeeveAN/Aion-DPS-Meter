@@ -93,7 +93,7 @@ function loadJson<T>(file: string, fallback: T): T {
   }
 }
 
-let skillIconTokens: Record<string, string> | null = null; // skill id / 10000 -> ICON_xx_SKILL_nnn
+let skillIconTokens: Record<string, string> | null = null; // skill id / 10000 (or a whole skill id) -> ICON_xx_SKILL_nnn
 let effectIcons: Record<string, string> | null = null; // effect id (a consumable) -> the item's icon name
 let skillNamesI18n: Record<string, Record<string, string>> | null = null;
 let itemNamesI18n: Record<string, Record<string, string>> | null = null;
@@ -102,7 +102,7 @@ export function buffIcon(skillId: number): { icon: string; iconKind: "skill" | "
   skillIconTokens ??= loadJson<Record<string, string>>("skill_icon_tokens.json", {});
   effectIcons ??= loadJson<Record<string, string>>("effect_icons.json", {});
   if (skillId >= 10_000_000) {
-    const token = skillIconTokens[String(Math.floor(skillId / 10000))];
+    const token = skillIconTokens[String(skillId)] ?? skillIconTokens[String(Math.floor(skillId / 10000))];
     if (token) {
       return { icon: token, iconKind: "skill" };
     }

@@ -8,8 +8,8 @@ namespace AionDPS.Aion2.Protocol;
 /// A skill's icon: assets/aion2/skills/skill_icon_tokens.json maps a skill's first four digits
 /// (skill id / 10000: 1528 for Bittercold Wind 15280000) to the client's icon name
 /// (ICON_SO_SKILL_025), and assets/aion2/skills/icons holds those icons at 48 px, exported from the
-/// game client (UI/Resource/Texture/Skill). A spirit's attacks share their summon's four digits, so
-/// they show its icon. Null when there is none.
+/// game client (UI/Resource/Texture/Skill). A row with a whole skill id goes before the one of its four digits: the commanded
+/// attacks of the spirits (1600xxxx) share them with the dodge. Null when there is none.
 /// </summary>
 public static class Aion2SkillIcons
 {
@@ -18,7 +18,7 @@ public static class Aion2SkillIcons
 
     public static string? PathFor(int skillId)
     {
-        if (skillId <= 0 || !Tokens().TryGetValue(skillId / 10000, out string? token))
+        if (skillId <= 0 || (!Tokens().TryGetValue(skillId, out string? token) && !Tokens().TryGetValue(skillId / 10000, out token)))
         {
             return null;
         }
