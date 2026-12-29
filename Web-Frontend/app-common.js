@@ -645,7 +645,7 @@ export function scrollToHash() {
   if (id) document.getElementById(id)?.scrollIntoView();
 }
 
-export const FEATURE_VERSION = "20261229a";
+export const FEATURE_VERSION = "20261229b";
 
 
 // Set by renderFeatures, run by route() when the page is left.
