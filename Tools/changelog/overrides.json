@@ -367,5 +367,8 @@
   "e11479d1": "Combat analyzer, replay: one time axis for the boss and every player, the map of the game and a list of what happened",
   "7e516fa5": "The live details and the dummy test count only real uses of a skill",
   "fcf6452a": "Uploaded fights: the time axis counts only real skill uses, and an effect on the boss ends when the game takes it off; effects on players are no longer listed as effects on the boss",
-  "fdf2c88c": "The healing potion, the holiday tree cookie, the festival champagne and two fireworks show their picture as effects"
+  "fdf2c88c": "The healing potion, the holiday tree cookie, the festival champagne and two fireworks show their picture as effects",
+  "135c107b": null,
+  "8687a57a": "Skill uses are counted right for all nine classes: parts of a skill, auras and effects no longer count as uses, which mattered most for the Brawler, the Spiritmaster, the Cleric and the Chanter",
+  "cb07ee5d": "Skills show the picture they have in the game: Onslaught, Noble Aura, Ascending Blow, the dodge and others showed a wrong one or none, and the attacks of the Spiritmaster's spirits have one now"
 }

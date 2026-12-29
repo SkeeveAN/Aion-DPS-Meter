@@ -1824,5 +1824,13 @@
   "The healing potion, the holiday tree cookie, the festival champagne and two fireworks show their picture as effects": {
     "en": "Five more effects show their picture",
     "de": "Fünf weitere Effekte zeigen ihr Bild"
+  },
+  "Skill uses are counted right for all nine classes: parts of a skill, auras and effects no longer count as uses, which mattered most for the Brawler, the Spiritmaster, the Cleric and the Chanter": {
+    "en": "Skill uses are counted right for all nine classes",
+    "de": "Skill-Einsätze stimmen jetzt bei allen neun Klassen"
+  },
+  "Skills show the picture they have in the game: Onslaught, Noble Aura, Ascending Blow, the dodge and others showed a wrong one or none, and the attacks of the Spiritmaster's spirits have one now": {
+    "en": "Wrong or missing skill pictures corrected for all classes",
+    "de": "Falsche oder fehlende Skill-Bilder bei allen Klassen berichtigt"
   }
 }
