@@ -82,6 +82,14 @@
      "Backend"
     ],
     "date": "2026-12-29"
+   },
+   {
+    "text": "What a summon puts on somebody now counts for its player: a Sorcerer's Fire Wall or Cold Storm on the boss was missing in uploads and had no owner in the Combat analyzer; the Assassin's Insignia and Bloodlust are no longer called Basic Attack",
+    "areas": [
+     "Client",
+     "Backend"
+    ],
+    "date": "2026-12-29"
    }
   ]
  },

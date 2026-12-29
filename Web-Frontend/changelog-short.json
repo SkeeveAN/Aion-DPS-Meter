@@ -1832,5 +1832,9 @@
   "Skills show the picture they have in the game: Onslaught, Noble Aura, Ascending Blow, the dodge and others showed a wrong one or none, and the attacks of the Spiritmaster's spirits have one now": {
     "en": "Wrong or missing skill pictures corrected for all classes",
     "de": "Falsche oder fehlende Skill-Bilder bei allen Klassen berichtigt"
+  },
+  "What a summon puts on somebody now counts for its player: a Sorcerer's Fire Wall or Cold Storm on the boss was missing in uploads and had no owner in the Combat analyzer; the Assassin's Insignia and Bloodlust are no longer called Basic Attack": {
+    "en": "Effects of summons count for their player",
+    "de": "Effekte beschworener Objekte zählen für ihren Spieler"
   }
 }

@@ -370,5 +370,8 @@
   "fdf2c88c": "The healing potion, the holiday tree cookie, the festival champagne and two fireworks show their picture as effects",
   "135c107b": null,
   "8687a57a": "Skill uses are counted right for all nine classes: parts of a skill, auras and effects no longer count as uses, which mattered most for the Brawler, the Spiritmaster, the Cleric and the Chanter",
-  "cb07ee5d": "Skills show the picture they have in the game: Onslaught, Noble Aura, Ascending Blow, the dodge and others showed a wrong one or none, and the attacks of the Spiritmaster's spirits have one now"
+  "cb07ee5d": "Skills show the picture they have in the game: Onslaught, Noble Aura, Ascending Blow, the dodge and others showed a wrong one or none, and the attacks of the Spiritmaster's spirits have one now",
+  "957a0b92": "What a summon puts on somebody now counts for its player: a Sorcerer's Fire Wall or Cold Storm on the boss was missing in uploads and had no owner in the Combat analyzer; the Assassin's Insignia and Bloodlust are no longer called Basic Attack",
+  "a76ee2a1": null,
+  "d642a163": null
 }
