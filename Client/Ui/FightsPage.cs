@@ -253,7 +253,7 @@ internal sealed partial class FightsPage : Grid
     private bool Slim => Room < SideWide + SideGap + FightWidth - 14; // a few pixels less cost nothing
 
     /// <summary>The width of the part with the fight.</summary>
-    private double FightRoom => Room - SideGap - (Slim ? SideSlim : SideWide);
+    private double FightRoom => Room - SideGap - (Slim ? SideSlim : SideWide) - (ActualHeight > 0 && ActualHeight < FightHeight - 1 ? 4 : 0); // where it scrolls the bar takes a little more than the edge of the page
 
     private void RenderAll()
     {
@@ -359,10 +359,20 @@ internal sealed partial class FightsPage : Grid
             default:
                 (_last.Tab, _last.Who) = (parts.Length > 3 ? parts[3] : "skills", parts.Length > 4 ? parts[4] : "");
                 _last.Mode = parts.Length > 5 ? Enum.Parse<FightMode>(parts[5]) : FightMode.Damage;
+                string more = parts.Length > 6 ? parts[6] : ""; // what is open on the sheet: "debuffs", "boss", "passives", "use12"
+                (_sheet, _passives, _showUse) = (more is "debuffs" or "boss" ? more : "buffs", more == "passives", more.StartsWith("use", StringComparison.Ordinal) ? int.Parse(more[3..]) : -1);
                 Open(stay!, fight?.Start, true);
                 if (parts[0] == "replay")
                 {
                     Look(Seen.Replay);
+                }
+
+                if (more == "menu")
+                {
+                    Border sheet = MenuSheet(StayLines(stay!), () => { });
+                    (sheet.HorizontalAlignment, sheet.VerticalAlignment, sheet.Margin) = (HorizontalAlignment.Right, VerticalAlignment.Top, new Thickness(0, 176, 16, 0));
+                    SetColumnSpan(sheet, 9);
+                    Children.Add(sheet);
                 }
 
                 break;

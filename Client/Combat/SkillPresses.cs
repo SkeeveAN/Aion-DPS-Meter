@@ -79,33 +79,36 @@ public static class SkillPresses
         return effect || Auras.Contains(skillId) ? null : PressKind.Skill;
     }
 
-    /// <summary>The real uses of a player between two moments, oldest first. <paramref name="hits"/> are the hits of the player that count (for a boss fight the ones on the boss).</summary>
-    public static List<SkillPress> Of(IEnumerable<SkillUse> uses, int playerId, DateTime start, DateTime end, IEnumerable<DamageEvent> hits)
+    /// <summary>The uses of one player that were real ones, oldest first: without effects, auras and the second parts of a press.</summary>
+    public static IEnumerable<(SkillUse Use, PressKind Kind)> Real(IEnumerable<SkillUse> uses)
     {
-        var found = new List<(double At, int Id, string Name, PressKind Kind)>();
-        var last = new Dictionary<int, (double At, int Id)>();
-        foreach (SkillUse use in uses.Where(u => u.Actor == playerId && u.At >= start && u.At <= end).OrderBy(u => u.At))
+        var last = new Dictionary<int, SkillUse>();
+        foreach (SkillUse use in uses.OrderBy(u => u.At))
         {
             if (KindOf(use.SkillId) is not { } kind)
             {
                 continue;
             }
 
-            double at = (use.At - start).TotalSeconds;
             if (kind == PressKind.Skill)
             {
                 int family = use.SkillId / 10000;
-                if (use.SkillId % 10 != 0 && last.TryGetValue(family, out var first) && first.Id % 10 == 0 && first.Id != use.SkillId && at - first.At < SamePress)
+                if (use.SkillId % 10 != 0 && last.TryGetValue(family, out var first) && first.SkillId % 10 == 0 && first.SkillId != use.SkillId && (use.At - first.At).TotalSeconds < SamePress)
                 {
                     continue; // the second part of the press just seen
                 }
 
-                last[family] = (at, use.SkillId);
+                last[family] = use;
             }
 
-            found.Add((at, use.SkillId, Aion2SkillNames.DisplayOf(use.SkillId), kind));
+            yield return (use, kind);
         }
+    }
 
+    /// <summary>The real uses of a player between two moments, oldest first. <paramref name="hits"/> are the hits of the player that count (for a boss fight the ones on the boss).</summary>
+    public static List<SkillPress> Of(IEnumerable<SkillUse> uses, int playerId, DateTime start, DateTime end, IEnumerable<DamageEvent> hits)
+    {
+        var found = Real(uses.Where(u => u.Actor == playerId && u.At >= start && u.At <= end)).Select(r => (At: (r.Use.At - start).TotalSeconds, Id: r.Use.SkillId, Name: Aion2SkillNames.DisplayOf(r.Use.SkillId), r.Kind)).ToList();
         var damage = hits.Where(h => !h.IsHeal).GroupBy(Aion2SkillNames.DisplayOf).ToDictionary(g => g.Key, g => g.Select(h => ((h.Timestamp - start).TotalSeconds, h.Amount)).OrderBy(h => h.Item1).ToList());
         var ofName = found.GroupBy(u => u.Name).ToDictionary(g => g.Key, g => g.Select(u => u.At).ToList());
         var pressed = found.Where(u => u.Kind == PressKind.Skill).GroupBy(u => u.Id).ToDictionary(g => g.Key, g => g.Select(u => u.At).ToList());

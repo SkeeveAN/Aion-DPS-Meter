@@ -391,7 +391,7 @@ internal sealed class FightMap : FrameworkElement
         {
             var pen = new Pen(Solid(Tone("Brush.TextSubtle")), 2) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
             dc.DrawLine(pen, new Point(ActualWidth - 14 - bar, ActualHeight - 12), new Point(ActualWidth - 14, ActualHeight - 12));
-            Words(dc, DistanceText.Metres(10), 11.5, new Point(ActualWidth - 14 - bar / 2, ActualHeight - 30), 0.5, dip, Tone("Brush.TextSubtle"));
+            Words(dc, DistanceText.Metres(10), 11.5, new Point(ActualWidth - 14 - bar / 2, ActualHeight - 30), 0.5, dip, OnPicture);
         }
     }
 

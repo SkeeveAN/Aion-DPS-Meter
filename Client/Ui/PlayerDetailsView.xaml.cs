@@ -394,7 +394,9 @@ public partial class PlayerDetailsView : UserControl
         _curveShown = CurvePanel.Visibility == Visibility.Visible;
         if (extras is { IsEmpty: false } && playerId >= 0 && from is DateTime start && to is DateTime end && end > start)
         {
-            _rotation = RotationAnalysis.Build(extras, playerId, start, end, mine, nameOf);
+            // only real uses of this player, as on the page of the fights; the ones of the others tell who is of the group
+            List<SkillUse> real = SkillPresses.Real(extras.Uses.Where(u => u.Actor == playerId)).Select(r => r.Use).Concat(extras.Uses.Where(u => u.Actor != playerId)).ToList();
+            _rotation = RotationAnalysis.Build(extras with { Uses = real }, playerId, start, end, mine, nameOf);
         }
 
         var report = _rotation;

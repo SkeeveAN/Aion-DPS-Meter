@@ -5327,30 +5327,6 @@
     "ja": "サーバー切替 {0} 回",
     "ko": "서버 변경 {0}회"
   },
-  "Sessions.All": {
-    "en": "All sessions",
-    "de": "Alle Sitzungen",
-    "fr": "Toutes les sessions",
-    "es": "Todas las sesiones",
-    "ru": "Все сессии",
-    "zh": "全部会话",
-    "zh-TW": "全部戰鬥記錄",
-    "pt": "Todas as sessões",
-    "ja": "すべてのセッション",
-    "ko": "모든 세션"
-  },
-  "Sessions.AllHint": {
-    "en": "keeps recording",
-    "de": "zeichnet immer mit",
-    "fr": "continue d'enregistrer",
-    "es": "sigue grabando",
-    "ru": "запись идёт",
-    "zh": "持续记录",
-    "zh-TW": "持續記錄",
-    "pt": "continua gravando",
-    "ja": "記録は継続",
-    "ko": "계속 기록"
-  },
   "Sessions.Now": {
     "en": "now",
     "de": "jetzt",
@@ -5362,18 +5338,6 @@
     "pt": "agora",
     "ja": "現在",
     "ko": "현재"
-  },
-  "Sessions.Recent": {
-    "en": "Recent",
-    "de": "Zuletzt",
-    "fr": "Récentes",
-    "es": "Recientes",
-    "ru": "Недавние",
-    "zh": "最近",
-    "zh-TW": "最近",
-    "pt": "Recentes",
-    "ja": "最近",
-    "ko": "최근"
   },
   "Sessions.UnknownMap": {
     "en": "Current map",
@@ -5411,18 +5375,6 @@
     "ja": "インスタンス {0}",
     "ko": "인스턴스 {0}"
   },
-  "Sessions.None": {
-    "en": "No finished sessions yet",
-    "de": "Noch keine beendeten Sitzungen",
-    "fr": "Aucune session terminée",
-    "es": "Aún no hay sesiones terminadas",
-    "ru": "Завершённых сессий пока нет",
-    "zh": "暂无已结束的会话",
-    "zh-TW": "尚無已結束的記錄",
-    "pt": "Nenhuma sessão encerrada ainda",
-    "ja": "終了したセッションはまだありません",
-    "ko": "종료된 세션이 아직 없습니다"
-  },
   "Main.SessionAllBanner": {
     "en": "Showing all sessions together - click to return to the current session.",
     "de": "Alle Sitzungen zusammen werden angezeigt - klicken, um zur aktuellen Sitzung zurückzukehren.",
@@ -5446,54 +5398,6 @@
     "pt": "Exibindo a sessão: {0} ({1}) - clique para voltar à sessão ao vivo.",
     "ja": "セッションを表示中：{0}（{1}）- クリックでライブセッションに戻ります。",
     "ko": "세션을 보는 중: {0} ({1}) - 클릭하면 실시간 세션으로 돌아갑니다."
-  },
-  "Sessions.ManagerTitle": {
-    "en": "Session manager",
-    "de": "Sitzungs-Manager",
-    "fr": "Gestionnaire de sessions",
-    "es": "Gestor de sesiones",
-    "ru": "Менеджер сессий",
-    "zh": "会话管理器",
-    "zh-TW": "記錄管理員",
-    "pt": "Gerenciador de sessões",
-    "ja": "セッションマネージャー",
-    "ko": "세션 관리자"
-  },
-  "Sessions.OpenManager": {
-    "en": "Session manager ...",
-    "de": "Sitzungs-Manager ...",
-    "fr": "Gestionnaire de sessions ...",
-    "es": "Gestor de sesiones ...",
-    "ru": "Менеджер сессий ...",
-    "zh": "会话管理器 ...",
-    "zh-TW": "記錄管理員 ...",
-    "pt": "Gerenciador de sessões ...",
-    "ja": "セッションマネージャー ...",
-    "ko": "세션 관리자 ..."
-  },
-  "Sessions.Search": {
-    "en": "Search by map or instance name",
-    "de": "Nach Karten- oder Instanzname suchen",
-    "fr": "Rechercher par nom de carte ou d'instance",
-    "es": "Buscar por nombre de mapa o instancia",
-    "ru": "Поиск по названию карты или подземелья",
-    "zh": "按地图或副本名称搜索",
-    "zh-TW": "依地圖或副本名稱搜尋",
-    "pt": "Buscar por nome de mapa ou instância",
-    "ja": "マップまたはインスタンス名で検索",
-    "ko": "맵 또는 인스턴스 이름으로 검색"
-  },
-  "Sessions.FilterAll": {
-    "en": "All kinds",
-    "de": "Alle Arten",
-    "fr": "Tous types",
-    "es": "Todos los tipos",
-    "ru": "Все типы",
-    "zh": "全部类型",
-    "zh-TW": "全部類型",
-    "pt": "Todos os tipos",
-    "ja": "すべての種類",
-    "ko": "모든 종류"
   },
   "Sessions.FilterMaps": {
     "en": "Maps",
@@ -5687,30 +5591,6 @@
     "ja": "削除",
     "ko": "삭제"
   },
-  "Sessions.SelectOne": {
-    "en": "Select a session on the left.",
-    "de": "Links eine Sitzung auswählen.",
-    "fr": "Choisissez une session à gauche.",
-    "es": "Elige una sesión a la izquierda.",
-    "ru": "Выберите сессию слева.",
-    "zh": "请在左侧选择一个会话。",
-    "zh-TW": "請在左側選擇一個記錄。",
-    "pt": "Selecione uma sessão à esquerda.",
-    "ja": "左側でセッションを選択してください。",
-    "ko": "왼쪽에서 세션을 선택하세요."
-  },
-  "Sessions.Hits": {
-    "en": "hits",
-    "de": "Treffer",
-    "fr": "coups",
-    "es": "golpes",
-    "ru": "ударов",
-    "zh": "次命中",
-    "zh-TW": "次命中",
-    "pt": "golpes",
-    "ja": "ヒット",
-    "ko": "타격"
-  },
   "Sessions.Running": {
     "en": "running",
     "de": "läuft",
@@ -5794,18 +5674,6 @@
     "pt": "Remover \"{0}\" da lista? Um arquivo salvo é mantido.",
     "ja": "「{0}」を一覧から削除しますか？保存済みのファイルは残ります。",
     "ko": "목록에서 \"{0}\"을(를) 제거할까요? 저장된 파일은 그대로 남습니다."
-  },
-  "Sessions.Check.Title": {
-    "en": "Plausibility check",
-    "de": "Plausibilitätsprüfung",
-    "fr": "Contrôle de plausibilité",
-    "es": "Comprobación de plausibilidad",
-    "ru": "Проверка достоверности",
-    "zh": "合理性检查",
-    "zh-TW": "合理性檢查",
-    "pt": "Verificação de plausibilidade",
-    "ja": "妥当性チェック",
-    "ko": "타당성 검사"
   },
   "Sessions.Check.HpOk": {
     "en": "{0}: {1} of the {2} HP lost counted",
@@ -5903,42 +5771,6 @@
     "ja": "このセッションにボス戦はありません - 確認するものはありません。",
     "ko": "이 세션에는 보스전이 없음 - 확인할 것이 없습니다."
   },
-  "Sessions.Col.Boss": {
-    "en": "Boss",
-    "de": "Boss",
-    "fr": "Boss",
-    "es": "Jefe",
-    "ru": "Босс",
-    "zh": "首领",
-    "zh-TW": "首領",
-    "pt": "Chefe",
-    "ja": "ボス",
-    "ko": "보스"
-  },
-  "Sessions.Col.Start": {
-    "en": "Start",
-    "de": "Beginn",
-    "fr": "Début",
-    "es": "Inicio",
-    "ru": "Начало",
-    "zh": "开始",
-    "zh-TW": "開始",
-    "pt": "Início",
-    "ja": "開始",
-    "ko": "시작"
-  },
-  "Sessions.Col.Result": {
-    "en": "Result",
-    "de": "Ergebnis",
-    "fr": "Résultat",
-    "es": "Resultado",
-    "ru": "Итог",
-    "zh": "结果",
-    "zh-TW": "結果",
-    "pt": "Resultado",
-    "ja": "結果",
-    "ko": "결과"
-  },
   "Sessions.Col.Enrage": {
     "en": "Enrage",
     "de": "Wut",
@@ -5950,18 +5782,6 @@
     "pt": "Fúria",
     "ja": "激怒",
     "ko": "격노"
-  },
-  "Sessions.Boss.Total": {
-    "en": "Total",
-    "de": "Gesamt",
-    "fr": "Total",
-    "es": "Total",
-    "ru": "Всего",
-    "zh": "总计",
-    "zh-TW": "總計",
-    "pt": "Total",
-    "ja": "合計",
-    "ko": "합계"
   },
   "Sessions.Boss.Killed": {
     "en": "defeated",
@@ -6010,30 +5830,6 @@
     "pt": "nenhuma vista",
     "ja": "なし",
     "ko": "관찰되지 않음"
-  },
-  "Sessions.Earlier": {
-    "en": "Earlier",
-    "de": "Früher",
-    "fr": "Plus tôt",
-    "es": "Antes",
-    "ru": "Раньше",
-    "zh": "更早",
-    "zh-TW": "更早",
-    "pt": "Antes",
-    "ja": "前へ",
-    "ko": "이전"
-  },
-  "Sessions.Later": {
-    "en": "Later",
-    "de": "Später",
-    "fr": "Plus tard",
-    "es": "Después",
-    "ru": "Позже",
-    "zh": "更晚",
-    "zh-TW": "更晚",
-    "pt": "Depois",
-    "ja": "次へ",
-    "ko": "이후"
   },
   "Sessions.JumpNow": {
     "en": "Now",
@@ -7654,54 +7450,6 @@
     "pt": "Salva a rotação de habilidades, os efeitos, o desequilíbrio e o mapa de replay no arquivo, para ver depois ou em outro PC. O arquivo fica bem maior (cerca de 0,5 a 5 MB em uma luta de chefe de cinco minutos).",
     "ja": "スキルのローテーション、効果、グロッキー、リプレイマップをファイルに一緒に保存し、後から、または別のPCで見られるようにします。ファイルはかなり大きくなります(5分のボス戦で約0.5〜5MB)。",
     "ko": "스킬 로테이션, 효과, 그로기, 리플레이 지도를 파일에 함께 저장해 나중에 또는 다른 PC에서 볼 수 있게 합니다. 파일이 훨씬 커집니다(5분짜리 보스전 기준 약 0.5~5MB)."
-  },
-  "Sessions.Analyzer.Title": {
-    "en": "Combat analyzer",
-    "de": "Kampf-Analysator",
-    "fr": "Analyseur de combat",
-    "es": "Analizador de combate",
-    "ru": "Анализатор боя",
-    "zh": "战斗分析器",
-    "zh-TW": "戰鬥分析器",
-    "pt": "Analisador de combate",
-    "ja": "戦闘アナライザー",
-    "ko": "전투 분석기"
-  },
-  "Sessions.Analyzer.Empty": {
-    "en": "Pick a session on the left: its players and their details appear here, on that session's hits only.",
-    "de": "Wähle links eine Sitzung: Ihre Spieler und deren Details erscheinen hier, nur mit den Treffern dieser Sitzung.",
-    "fr": "Choisissez une session à gauche : ses joueurs et leurs détails apparaissent ici, uniquement avec les coups de cette session.",
-    "es": "Elige una sesión a la izquierda: sus jugadores y sus detalles aparecen aquí, solo con los golpes de esa sesión.",
-    "ru": "Выберите сессию слева: здесь появятся её игроки и их подробности, только по ударам этой сессии.",
-    "zh": "在左侧选择一个会话：其玩家和详情会显示在这里，仅包含该会话的命中。",
-    "zh-TW": "在左側選擇一個工作階段：其玩家與詳細資料會顯示在這裡，僅包含該工作階段的命中。",
-    "pt": "Escolha uma sessão à esquerda: os jogadores e os detalhes dela aparecem aqui, só com os golpes dessa sessão.",
-    "ja": "左で記録を選ぶと、そのプレイヤーと詳細がここに表示されます(その記録の攻撃のみ)。",
-    "ko": "왼쪽에서 세션을 선택하면 해당 세션의 플레이어와 상세 정보가 여기에 표시됩니다(그 세션의 적중만 사용)."
-  },
-  "Sessions.Col.Deaths": {
-    "en": "Deaths",
-    "de": "Tode",
-    "fr": "Morts",
-    "es": "Muertes",
-    "ru": "Смерти",
-    "zh": "死亡",
-    "zh-TW": "死亡",
-    "pt": "Mortes",
-    "ja": "死亡",
-    "ko": "사망"
-  },
-  "Sessions.Col.DeadTime": {
-    "en": "Time dead",
-    "de": "Tot für",
-    "fr": "Temps mort",
-    "es": "Tiempo muerto",
-    "ru": "Мёртв",
-    "zh": "死亡时长",
-    "zh-TW": "死亡時長",
-    "pt": "Tempo morto",
-    "ja": "死亡時間",
-    "ko": "사망 시간"
   },
   "Details.DeathsTotal": {
     "en": "Deaths: {0}, dead for {1} in total (revived ones)",
@@ -16895,18 +16643,6 @@
     "ja": "リプレイ",
     "ko": "리플레이"
   },
-  "Hub.ReplayNone": {
-    "en": "Open a replay from the details of a player (Sessions).",
-    "de": "Ein Replay öffnest du in den Details eines Spielers (Sitzungen).",
-    "fr": "Ouvrez un replay depuis les détails d'un joueur (Sessions).",
-    "es": "Abre un replay desde los detalles de un jugador (Sesiones).",
-    "ru": "Откройте повтор из сведений об игроке (Сессии).",
-    "zh": "请在玩家详情(会话)中打开回放。",
-    "zh-TW": "請在玩家詳情(工作階段)中開啟回放。",
-    "pt": "Abra um replay a partir dos detalhes de um jogador (Sessões).",
-    "ja": "プレイヤーの詳細(セッション)からリプレイを開きます。",
-    "ko": "플레이어 상세(세션)에서 리플레이를 엽니다."
-  },
   "Hub.Dash.BossesNone": {
     "en": "No current times: open the field boss list on the in-game map.",
     "de": "Keine aktuellen Zeiten: öffne die Feldboss-Liste auf der Karte im Spiel.",
@@ -18202,18 +17938,6 @@
     "pt": "Comparar jogadores entre si",
     "ja": "プレイヤー同士の比較",
     "ko": "플레이어끼리 비교"
-  },
-  "Hub.Dash.Desc.replay": {
-    "en": "Play a recorded fight again",
-    "de": "Einen aufgezeichneten Kampf erneut abspielen",
-    "fr": "Rejouer un combat enregistré",
-    "es": "Reproducir un combate grabado",
-    "ru": "Воспроизвести записанный бой",
-    "zh": "重放已记录的战斗",
-    "zh-TW": "重播已記錄的戰鬥",
-    "pt": "Reproduzir uma luta gravada",
-    "ja": "記録した戦闘を再生",
-    "ko": "기록된 전투 다시 재생"
   },
   "Hub.Dash.Desc.dummy": {
     "en": "Damage test on a training dummy",
@@ -23566,18 +23290,6 @@
     "pt": "Os sons do cubo (proximidade, chegada, saída do alcance) e o mapa que abre para um cubo ficam desligados enquanto o personagem não tiver nenhuma chave de cubo oculto no inventário. Desative para tê-los sem chaves. Até o jogo enviar o inventário (login), eles ficam ativos.",
     "ja": "キャラクターのインベントリに隠しキューブの鍵がない間は、キューブの音（接近音・出現音・圏外音）とキューブ出現時に開くマップが作動しません。オフにすると鍵がなくても作動します。ゲームがインベントリを送信する（ログイン）までは作動します。",
     "ko": "인벤토리에 숨겨진 큐브 열쇠가 없으면 큐브 소리(접근음, 등장음, 범위 이탈음)와 큐브가 나타날 때 열리는 지도가 작동하지 않습니다. 끄면 열쇠가 없어도 작동합니다. 게임이 인벤토리를 보내기(로그인) 전에는 작동합니다."
-  },
-  "Sessions.DeathTable.Title": {
-    "en": "Deaths per boss",
-    "de": "Tode je Boss",
-    "fr": "Morts par boss",
-    "es": "Muertes por jefe",
-    "ru": "Смерти по боссам",
-    "zh": "每个首领的死亡",
-    "zh-TW": "每個首領的死亡",
-    "pt": "Mortes por chefe",
-    "ja": "ボスごとの死亡",
-    "ko": "보스별 사망"
   },
   "Sessions.Boss.Unknown": {
     "en": "Unknown enemy",

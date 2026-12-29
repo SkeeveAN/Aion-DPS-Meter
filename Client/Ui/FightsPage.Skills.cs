@@ -14,7 +14,7 @@ namespace AionDPS.Ui;
 internal sealed partial class FightsPage
 {
     /// <summary>One line of the table.</summary>
-    private sealed record SkillLine(string Name, string From, int SkillId, long Amount, double Share, int Count, FightRates Rates, long Min, double Average, long Max, bool Deadly);
+    private sealed record SkillLine(string Name, string From, int SkillId, long Amount, double Share, int Count, FightRates Rates, long Min, double Average, long Max, bool Deadly, int FromId = 0);
 
     /// <summary>A column at the right of the bar: its name, its width and what stands in it; the brightness compares with the player's own average.</summary>
     private sealed record SkillColumn(string Id, string Name, double Width, Func<SkillLine, double> Value, Func<double, string> Words, double? Own = null, bool Strong = false, bool Bright = false);
@@ -27,14 +27,14 @@ internal sealed partial class FightsPage
         IReadOnlyList<DamageEvent> events = p.Events(mode);
         long all = Math.Max(1, p.Amount(mode));
         var deadly = p.Deaths.Select(d => (d.KillerId, d.SkillId)).Where(d => d.SkillId > 0).ToHashSet();
-        var groups = mode == FightMode.Taken ? events.GroupBy(e => (From: m.Stay.Names.GetValueOrDefault(e.SourceObjectId) ?? "", Name: Aion2SkillNames.DisplayOf(e)))
+        var groups = mode == FightMode.Taken ? events.GroupBy(e => (From: m.Stay.Names.GetValueOrDefault(e.SourceObjectId) is { Length: > 0 } from ? ShownNames.Boss(from) : Loc("Details.Monster"), Name: Aion2SkillNames.DisplayOf(e)))
             : events.GroupBy(e => (From: "", Name: Aion2SkillNames.DisplayOf(e)));
         List<SkillLine> lines = groups.Select(g =>
         {
             List<DamageEvent> same = g.ToList(), hits = same.Where(e => !e.IsTick).ToList(), counted = hits.Count > 0 ? hits : same;
             long sum = same.Sum(e => e.Amount);
             return new SkillLine(g.Key.Name, g.Key.From, same.Select(e => e.SkillId).FirstOrDefault(id => id != 0), sum, 100.0 * sum / all, counted.Count, FightRates.Of(same), counted.Min(e => e.Amount),
-                counted.Average(e => (double)e.Amount), counted.Max(e => e.Amount), mode == FightMode.Taken && same.Any(e => deadly.Contains((e.SourceObjectId, e.SkillId))));
+                counted.Average(e => (double)e.Amount), counted.Max(e => e.Amount), mode == FightMode.Taken && same.Any(e => deadly.Contains((e.SourceObjectId, e.SkillId))), same[0].SourceObjectId);
         }).OrderByDescending(l => l.Amount).ToList();
         return (lines, lines.Sum(l => l.Count));
     }
@@ -64,6 +64,11 @@ internal sealed partial class FightsPage
     private static FrameworkElement Legend(FightMode mode)
     {
         var first = new StackPanel { Orientation = Orientation.Horizontal, Children = { new Border { Width = 2.5, Height = 12, CornerRadius = new CornerRadius(1), Background = Solid(Tone("Brush.Text")), Margin = new Thickness(6, 1, 8, 0) }, Text(Loc("Fights.Legend.Others"), "Brush.TextMuted", 12.5) } };
+        if (mode == FightMode.Heal)
+        {
+            return new Border(); // nothing on this sheet is compared with the others
+        }
+
         if (mode != FightMode.Damage)
         {
             return first;
@@ -86,10 +91,10 @@ internal sealed partial class FightsPage
         Border crit = Rate(Loc("Compare.Crit"), r => r.Crit);
         FrameworkElement tiles = mode switch
         {
-            FightMode.Heal => TileRow(new[] { 1.15, 1, 1, 1.1, 1.2, 1.2 }, new FrameworkElement[]
+            FightMode.Heal => TileRow(new[] { 1.15, 1, 1, 1.1, 1.2 }, new FrameworkElement[]
             {
                 NumberTile(Loc("Main.ModeHeal"), Short(p.Healing, 2), null, null, TargetsTip(m, p, mode), "users"), NumberTile(Loc("Details.Tile.Hps"), Num(p.PerSecond(mode))), NumberTile(Loc("Fights.Heals"), Num(count)),
-                NumberTile(Loc("Fights.StrongestHeal"), Num(lines.Max(l => l.Max))), NumberTile(Loc("Fights.ShareOfGroup"), Percent(m.Share(p, mode)), m.Share(p, mode) / 100), crit,
+                NumberTile(Loc("Fights.StrongestHeal"), Num(lines.Max(l => l.Max))), NumberTile(Loc("Fights.ShareOfGroup"), Percent(m.Share(p, mode)), m.Share(p, mode) / 100),
             }),
             FightMode.Taken => TileRow(new[] { 1.15, 1, 0.9, 1.1, 1, 1, 1 }, new FrameworkElement[]
             {
@@ -115,7 +120,7 @@ internal sealed partial class FightsPage
         var columns = new List<SkillColumn> { new("share", Loc("Compare.Share"), 54, l => l.Share, v => Percent(v, 1), null, true), new("count", Loc(mode == FightMode.Heal ? "Fights.Heals" : "Compare.Hits"), mode == FightMode.Heal ? 78 : 52, l => l.Count, Num, null, false, true) };
         columns.AddRange(mode switch
         {
-            FightMode.Heal => new[] { Rated("crit", "Compare.Crit", 48, r => r.Crit) },
+            FightMode.Heal => Array.Empty<SkillColumn>(), // the game marks no heal as a critical one
             FightMode.Taken => new[] { Rated("crit", "Compare.Crit", 48, r => r.Crit), Rated("parry", "Compare.Parry", 54, r => r.Parry), Rated("back", "Details.Col.Back", 54, r => r.Back), Rated("front", "Details.Col.Front", 48, r => r.Front) },
             _ => new[]
             {
@@ -207,14 +212,14 @@ internal sealed partial class FightsPage
     {
         Grid row = Columns(widths);
         row.Height = 34;
-        Put(row, SkillPicture(line.SkillId, 30, 6), 0);
+        Put(row, EffectPicture(line.SkillId) is { } picture ? PictureBox(picture, 30, 6) : mode == FightMode.Taken ? Face(m, line.FromId, 30) : SkillPicture(line.SkillId, 30, 6), 0); // an attack without a picture shows who struck
         var name = new Fitted(Text(line.Name, "Brush.Text", 14.5, true)) { VerticalAlignment = VerticalAlignment.Center };
         if (mode == FightMode.Taken)
         {
             var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { name } };
             if (line.From.Length > 0)
             {
-                TextBlock from = Text(ShownNames.Boss(line.From), "Brush.TextMuted", 11.5);
+                TextBlock from = Text(line.From, "Brush.TextMuted", 11.5);
                 (from.TextTrimming, from.Margin) = (TextTrimming.CharacterEllipsis, new Thickness(0, -3, 0, 0));
                 words.Children.Add(from);
             }

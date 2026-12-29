@@ -469,7 +469,7 @@ internal sealed partial class FightsPage
             return Door(line, title, chosen, click, null, Fill);
         }
 
-        IReadOnlyList<FightPlayer> top = m.Players.Take(6).ToList();
+        IReadOnlyList<FightPlayer> top = m.Players.Take(5).ToList();
         const double thick = 5.5;
         var bars = new StackPanel { Width = 150, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 16, 0) };
         foreach (FightPlayer p in top)
@@ -610,8 +610,8 @@ internal sealed partial class FightsPage
         if (m.Players.Count > 6)
         {
             // many players: two rows of small cards are seen, the others by scrolling
-            int columns = Math.Max(1, (int)((room - 14 + PartGap) / (CardWide + PartGap)));
-            double wide = (room - 14 - PartGap * (columns - 1)) / columns;
+            int columns = Math.Max(1, (int)((room - 26 + PartGap) / (CardWide + PartGap)));
+            double wide = (room - 26 - PartGap * (columns - 1)) / columns;
             var wrap = new WrapPanel { Margin = new Thickness(0, 0, -PartGap, -PartGap) };
             foreach (FightPlayer p in m.Players)
             {

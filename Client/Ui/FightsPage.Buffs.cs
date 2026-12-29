@@ -75,7 +75,7 @@ internal sealed partial class FightsPage
             Put(line, Cell(boss ? "" : e.Beside > 0 ? Percent(e.Beside) : "–", false), 7);
             Put(line, Cell(Num(e.Spans.Count), false), 9);
             var from = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(9, 0, 0, 0) };
-            foreach (int giver in e.Givers.Take(4))
+            foreach (int giver in e.Givers.Select(g => OneOf(m, g)).Distinct().Take(4))
             {
                 FrameworkElement face = Face(m, giver, 23);
                 face.Margin = new Thickness(0, 0, 4, 0);
@@ -150,7 +150,7 @@ internal sealed partial class FightsPage
         var from = new Dictionary<int, List<EffectRow>>();
         foreach (EffectRow e in effects.OrderBy(e => e.Uptime >= 99).ThenByDescending(e => e.Uptime))
         {
-            foreach (int id in e.Givers.Select(g => m.Find(g) is null && !m.Stay.Names.ContainsKey(g) ? 0 : g).Distinct())
+            foreach (int id in e.Givers.Select(g => OneOf(m, g)).Distinct())
             {
                 (from.TryGetValue(id, out List<EffectRow>? list) ? list : from[id] = new List<EffectRow>()).Add(e);
             }
@@ -199,6 +199,10 @@ internal sealed partial class FightsPage
         row.Margin = new Thickness(0, 0, 0, 9);
         return row;
     }
+
+    /// <summary>One id for everything of the same name: the game gives a boss and what it calls up ids of their own. 0: a source without a name.</summary>
+    private static int OneOf(FightModel m, int id) =>
+        m.Find(id) is not null ? id : m.Stay.Names.GetValueOrDefault(id) is { Length: > 0 } name ? m.Stay.Names.Where(n => m.Find(n.Key) is null && ShownNames.BossShort(n.Value) == ShownNames.BossShort(name)).Min(n => n.Key) : 0;
 
     /// <summary>A round picture of who gave an effect: the emblem of a player's class, the face of a boss, a skull for a monster.</summary>
     private static FrameworkElement Face(FightModel m, int id, double size)

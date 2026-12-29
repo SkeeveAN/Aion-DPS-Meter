@@ -326,23 +326,17 @@ public static class DummyAnalysis
     /// </summary>
     public static (int Offered, int Taken) Chains(DummyRun run)
     {
-        var uses = run.Uses.Where(u => !Aion2Artwork.IsPassive(u.SkillId)).OrderBy(u => u.At).ToList();
-        int offered = 0, taken = 0;
-        foreach (SkillUse use in uses)
+        if (run.Uses.Count == 0)
         {
-            foreach ((int next, int windowMs) in Aion2SkillChains.After(use.SkillId))
-            {
-                offered++;
-                DateTime until = use.At.AddMilliseconds(windowMs + 300);
-                if (uses.Any(u => u.SkillId == next && u.At > use.At && u.At <= until))
-                {
-                    taken++;
-                }
-            }
+            return (0, 0);
         }
 
-        return (offered, taken);
+        List<ChainLink> links = SkillPresses.Of(run.Uses, run.Uses[0].Actor, run.Uses.Min(u => u.At), run.Uses.Max(u => u.At), Array.Empty<DamageEvent>()).Select(u => u.Chain).OfType<ChainLink>().ToList();
+        return (links.Count, links.Count(l => l.After is not null));
     }
+
+    /// <summary>The skills that were really used: no passives, effects, dodges or potions, and a press the game reports twice once.</summary>
+    private static IEnumerable<SkillUse> Pressed(DummyRun run) => SkillPresses.Real(run.Uses).Where(r => r.Kind == PressKind.Skill).Select(r => r.Use);
 
     public static DummyStats Summarize(DummyRun run)
     {
@@ -364,7 +358,7 @@ public static class DummyAnalysis
         long maxHit = hits.Count > 0 ? hits.Max(e => e.Amount / Math.Max(1, e.HitCount)) : 0;
         double crit = hits.Count > 0 ? 100.0 * hits.Count(e => e.IsCritical) / hits.Count : 0;
         return new DummyStats(seconds, total, hitCount, total / seconds, perSecond.Min(), perSecond.Max(), minHit, maxHit,
-            hitCount > 0 ? (double)hits.Sum(e => e.Amount) / hitCount : 0, crit, run.Uses.Count);
+            hitCount > 0 ? (double)hits.Sum(e => e.Amount) / hitCount : 0, crit, Pressed(run).Count());
     }
 
     /// <summary>One line of the timeline: a skill (a tick per use) or an effect (a bar per stretch it was on), for each run that was compared.</summary>
@@ -378,13 +372,8 @@ public static class DummyAnalysis
         var skills = new Dictionary<string, (int Id, double First, List<(double, double)>[] Uses)>();
         for (int r = 0; r < runs.Count; r++)
         {
-            foreach (SkillUse use in runs[r].Uses.OrderBy(u => u.At))
+            foreach (SkillUse use in Pressed(runs[r]))
             {
-                if (Aion2Artwork.IsPassive(use.SkillId))
-                {
-                    continue;
-                }
-
                 string name = Aion2SkillNames.NameOf(use.SkillId);
                 double at = (use.At - runs[r].Start).TotalSeconds;
                 if (at < -1 || at > runs[r].Length.TotalSeconds + 1)

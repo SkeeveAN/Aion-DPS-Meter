@@ -1314,7 +1314,7 @@ public sealed class HubWindow : Window
                 // the checklist has columns of a fixed width of its own: a wider window shows more characters
                 if (entry.Target != "checklist")
                 {
-                    content = new FixedPage(content, MoreRoom.GetValueOrDefault(entry.Target));
+                    content = new FixedPage(content, MoreRoom.GetValueOrDefault(entry.Target), entry.Target == "hub.sessions" ? 1190 : FixedPage.PageWidth);
                 }
 
                 // tools that live on what the game sends say so while the game is off: what they show is a sample or the last thing they saw

@@ -154,7 +154,7 @@ internal sealed partial class FightsPage
                 }
             }
 
-            dc.DrawRoundedRectangle(Solid(Tone("Brush.Inset")), null, new Rect(0, FilmTop, wide, BossLane), 8, 8);
+            dc.DrawRoundedRectangle(Solid(Night), null, new Rect(0, FilmTop, wide, BossLane), 8, 8); // dark in every design: the picture and the light words stand on it
         }), FilmLeft, 0);
         var labels = (Drawn)film.Children[0];
         Grid head = Columns(46, 10, -1);
@@ -412,7 +412,9 @@ internal sealed partial class FightsPage
             {
                 mapTime.Text = time;
                 List<string> away = _ways.Data is { } data && map is not null ? m.Players.Where(p => !FightMap.IsPlaced(data, p.Name, at)).Select(p => ShownNames.Player(p.Name)).ToList() : new();
-                missing.Text = away.Count > 0 ? Say("Fights.Map.Missing", string.Join(", ", away)) : "";
+                bool guessed = away.Count == 0 && map is not null && _ways.Data!.Entities.Any(e => e.EstimatedAt(m.Start, at));
+                string own = Loc("Replay.OwnEstimated");
+                missing.Text = away.Count > 0 ? Say("Fights.Map.Missing", string.Join(", ", away)) : guessed ? char.ToUpper(own[0], TimeText.Words) + own[1..] : "";
                 missing.ToolTip = away.Count > 0 ? missing.Text : null;
             }
 

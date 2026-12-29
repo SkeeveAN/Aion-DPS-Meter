@@ -189,7 +189,7 @@ internal sealed partial class FightsPage
         {
             ("folder", Loc("Sessions.AutoSave.Folder.Title"), false, PickAutoFolder),
             (null, "", false, null),
-            (extras ? "check" : null, Loc("Sessions.SaveExtras"), extras, () =>
+            (extras ? "check" : null, $"{Loc("Sessions.SaveExtras")}\t{Loc("Sessions.SaveExtras.Tip")}", extras, () =>
             {
                 MeterSettings settings = MeterSettings.Load();
                 settings.SessionSaveExtras = !extras;

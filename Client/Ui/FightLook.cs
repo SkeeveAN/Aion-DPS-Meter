@@ -282,8 +282,10 @@ internal static class FightLook
     internal static Border MenuSheet(IEnumerable<(string? Icon, string Words, bool On, Action? Click)> lines, Action close)
     {
         var stack = new StackPanel { MinWidth = 190 };
-        foreach ((string? icon, string words, bool on, Action? click) in lines)
+        foreach ((string? icon, string line1, bool on, Action? click) in lines)
         {
+            string[] said = line1.Split('\t'); // after a tab: what the mouse says about the line
+            string words = said[0];
             if (words.Length == 0)
             {
                 Border gap = RowLine();
@@ -306,7 +308,7 @@ internal static class FightLook
             {
                 close();
                 click?.Invoke();
-            }) { IsEnabled = click is not null, Opacity = click is null ? 0.4 : 1 };
+            }) { IsEnabled = click is not null, Opacity = click is null ? 0.4 : 1, ToolTip = said.Length > 1 ? said[1] : null };
             button.MouseEnter += (_, _) => row.SetResourceReference(Border.BackgroundProperty, "Brush.Control");
             button.MouseLeave += (_, _) => row.Background = Brushes.Transparent;
             stack.Children.Add(button);
