@@ -30,7 +30,7 @@ internal sealed partial class FightsPage
         if (buffs.Count == 0 && debuffs.Count == 0 && sheet != "boss")
         {
             head = TabHead(m, p, null, boss.Count > 0 ? Sheets() : null);
-            body = Empty("spark", p.IsYou ? Loc("Fights.Buffs.EmptyYou") : Say("Fights.Buffs.Empty", ShownNames.Player(p.Name)), Loc("Fights.Buffs.EmptyWhy"));
+            body = Empty("spark", p.IsYou ? Loc("Fights.Buffs.EmptyYou") : Say("Fights.Buffs.Empty", ShownNames.Player(p.Name)), Loc(m.Extras is null ? "Fights.OnlyHits" : "Fights.Buffs.EmptyWhy"));
         }
         else
         {

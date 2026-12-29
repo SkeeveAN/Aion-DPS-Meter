@@ -574,7 +574,7 @@ internal sealed partial class FightsPage
         if (data is null || FightMap.Ways(data) < Math.Min(3, m.Players.Count))
         {
             made(null);
-            var empty = (StackPanel)Empty("users", Loc("Fights.Map.None"), Loc("Fights.Map.NoneWhy"));
+            var empty = (StackPanel)Empty("users", Loc("Fights.Map.None"), Loc(m.Extras is null ? "Fights.OnlyHits" : "Fights.Map.NoneWhy"));
             empty.Margin = new Thickness(40, 20, 40, 0);
             if (ask)
             {

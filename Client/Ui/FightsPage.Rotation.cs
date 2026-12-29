@@ -37,7 +37,7 @@ internal sealed partial class FightsPage
         if (pressed.Count < 3)
         {
             head = TabHead(m, p);
-            body = Empty("clock", p.IsYou ? Loc("Fights.Rot.EmptyYou") : Say("Fights.Rot.Empty", ShownNames.Player(p.Name)), Loc("Fights.Rot.EmptyWhy"));
+            body = Empty("clock", p.IsYou ? Loc("Fights.Rot.EmptyYou") : Say("Fights.Rot.Empty", ShownNames.Player(p.Name)), Loc(m.Extras is null ? "Fights.OnlyHits" : "Fights.Rot.EmptyWhy"));
         }
         else
         {

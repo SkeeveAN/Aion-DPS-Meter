@@ -30190,5 +30190,17 @@
     "pt": "A tentativa termina",
     "ja": "挑戦終了",
     "ko": "도전 종료"
+  },
+  "Fights.OnlyHits": {
+    "en": "This file was saved without rotation, buffs and ways.",
+    "de": "Diese Datei wurde ohne Rotation, Buffs und Laufwege gespeichert.",
+    "fr": "Ce fichier a été enregistré sans la rotation, les buffs et les déplacements.",
+    "es": "Este archivo se guardó sin rotación, buffs ni recorridos.",
+    "ru": "Этот файл сохранён без ротации, баффов и путей.",
+    "zh": "此文件保存时未包含技能循环、增益和移动路径。",
+    "zh-TW": "此檔案儲存時未包含技能循環、增益和移動路徑。",
+    "pt": "Este arquivo foi salvo sem rotação, buffs e caminhos.",
+    "ja": "このファイルはローテーション、バフ、移動の記録なしで保存されています。",
+    "ko": "이 파일은 로테이션, 버프, 이동 경로 없이 저장됐어."
   }
 }
