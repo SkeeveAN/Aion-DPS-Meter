@@ -1,4 +1,4 @@
-"""Builds Client/assets/aion2/skills/effect_names_i18n.json: what the game itself calls an effect where that is another name than the one of the skill it comes from (a Ranger's Drill Bolt leaves "Bleed" on the boss).
+"""Builds Client/assets/aion2/skills/effect_names_i18n.json: what the game itself calls an effect where that is another name than the one of the skill it comes from (a Ranger's Drill Dart leaves "Bleed" on the boss).
 
 python3 build_effect_names.py <decoded Table folder> <l10n folder> <skills asset folder>
 

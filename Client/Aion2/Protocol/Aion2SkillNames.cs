@@ -369,7 +369,7 @@ public static class Aion2SkillNames
     private static Dictionary<string, Dictionary<string, string>>? _ownEffectNames;
 
     /// <summary>
-    /// What the game itself calls an effect, where that is another name than its skill's (a Drill Bolt leaves "Bleed"): effect_names_i18n.json, built by Tools/aion2-dat/build_effect_names.py.
+    /// What the game itself calls an effect, where that is another name than its skill's (a Drill Dart leaves "Bleed"): effect_names_i18n.json, built by Tools/aion2-dat/build_effect_names.py.
     /// Null when it is the same, or when the skill has effects of different names and <paramref name="part"/> (the last digit of the effect's id, 0 = not known) does not tell which one it was.
     /// </summary>
     public static string? EffectNameOf(int skillId, int part, string? language = null)

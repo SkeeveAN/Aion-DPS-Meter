@@ -92,7 +92,7 @@
     "date": "2026-12-29"
    },
    {
-    "text": "Combat analyzer: buffs and debuffs go by the name the game shows for them, with the skill they come from beneath it (\"Bleed\" from Drill Bolt), and two effects of one skill are two rows",
+    "text": "Combat analyzer: buffs and debuffs go by the name the game shows for them, with the skill they come from beneath it (\"Bleed\" from Drill Dart), and two effects of one skill are two rows",
     "areas": [
      "Client"
     ],
