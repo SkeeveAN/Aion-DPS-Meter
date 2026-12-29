@@ -335,7 +335,7 @@ internal sealed partial class FightsPage
             {
                 TextBlock share = Number(Percent(e.Uptime), 14, "Brush.Text");
                 (share.Margin, share.VerticalAlignment) = (new Thickness(7, 0, 0, 0), VerticalAlignment.Center);
-                rings.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent, ToolTip = e.Name, Children = { Ring(e), share } });
+                rings.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent, ToolTip = e.Names, Children = { Ring(e), share } });
             }
 
             rings.Children.Add(new Grid()); // the row keeps its last two places for buttons that are not needed here

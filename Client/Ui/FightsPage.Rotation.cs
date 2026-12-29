@@ -538,22 +538,30 @@ internal sealed partial class FightsPage
         return part;
     }
 
-    /// <summary>A row beside a lane: picture, name, the lane's place (column 3), then the columns at 5, 7, 9 …</summary>
-    private static Grid LaneRow(FrameworkElement? picture, string name, double lane, double[] columns)
+    /// <summary>A row beside a lane: picture, name (and small under it <paramref name="under"/>), the lane's place (column 3), then the columns at 5, 7, 9 …</summary>
+    private static Grid LaneRow(FrameworkElement? picture, string name, double lane, double[] columns, string under = "")
     {
         Grid row = Columns(new[] { 32, LaneLeft - 39, 7, lane }.Concat(columns.SelectMany(c => new[] { 7, c })).ToArray());
         row.HorizontalAlignment = HorizontalAlignment.Left;
         TextBlock words = Text(name, "Brush.Text", 14, true);
         (words.TextTrimming, words.ToolTip, words.VerticalAlignment, words.Margin) = (TextTrimming.CharacterEllipsis, name, VerticalAlignment.Center, new Thickness(picture is null ? 3 : 7, 0, 0, 1));
+        FrameworkElement label = words;
+        if (under.Length > 0)
+        {
+            TextBlock small = Text(under, "Brush.TextMuted", 11.5);
+            (small.TextTrimming, small.ToolTip, small.Margin) = (TextTrimming.CharacterEllipsis, under, new Thickness(words.Margin.Left, -3.5, 0, 0));
+            label = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, 1), Children = { words, small } };
+        }
+
         if (picture is not null)
         {
             Put(row, picture, 0);
-            Put(row, words, 1);
+            Put(row, label, 1);
         }
         else
         {
-            SetColumnSpan(words, 2);
-            Put(row, words, 0);
+            SetColumnSpan(label, 2);
+            Put(row, label, 0);
         }
 
         Border line = RowLine();

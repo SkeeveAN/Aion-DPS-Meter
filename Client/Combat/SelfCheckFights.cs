@@ -118,7 +118,19 @@ public static class SelfCheckFights
         Console.WriteLine($"  -> a buff of two givers is one bar, with the share of the own one and the givers in order: {helpful}");
         Console.WriteLine($"  -> a debuff counts for the player who had it, until it was taken off, with the group's beside it: {harmful}");
         Console.WriteLine($"  -> what the group put on the boss, renewed or from someone else: {onBoss}");
-        return helpful && harmful && onBoss;
+        // the game's own name of an effect with its skill beside it; two effects of one skill are two rows when it is known which was which, and the file keeps that
+        var named = new FightExtras(Array.Empty<SkillUse>(), new[]
+        {
+            new BuffEvent(At(0), BuffKind.On, Boss, 1, 14050000, You, 10_000, 1),
+            new BuffEvent(At(0), BuffKind.On, You, 2, 15160020, You, 10_000, 1), new BuffEvent(At(0), BuffKind.On, You, 3, 15160020, You, 20_000, 2), new BuffEvent(At(0), BuffKind.On, Healer, 4, 15160020, Healer, 20_000),
+        }, Array.Empty<StaggerEvent>(), new Dictionary<int, string>());
+        named = ExtrasBlob.Unpack(ExtrasBlob.Pack(named));
+        string Said(IEnumerable<EffectRow> rows) => string.Join("; ", rows.Select(r => $"{Aion2SkillNames.EffectNameOf(r.SkillId, r.Part, "de")}/{r.Skill.Length > 0}/{r.Uptime:0}"));
+        string said = $"{Said(FightEffects.OnBoss(named, Boss, players, T0, At(100)))} | {Said(FightEffects.Buffs(named, You, players, T0, At(100)))} | {Said(FightEffects.Buffs(named, Healer, players, T0, At(100)))}";
+        bool upload = FightEffects.FromOthersOn(named, Boss, T0, At(100), Aion2SkillNames.NameOf) is [{ Skill: "" } bolt] && bolt.Name == Aion2SkillNames.NameOf(14050000);
+        bool ownNames = said == "Blutung/True/10 | LP-Regeneration/True/20; /False/10 | /False/20" && upload;
+        Console.WriteLine($"  -> an effect goes by the game's name for it with its skill beside it, the upload by the skill: {ownNames}{(ownNames ? "" : $" ({said})")}");
+        return helpful && harmful && onBoss && ownNames;
     }
 
     private static bool Near(double a, double b) => Math.Abs(a - b) < 0.05;

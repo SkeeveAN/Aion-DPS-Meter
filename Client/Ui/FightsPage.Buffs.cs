@@ -12,7 +12,7 @@ namespace AionDPS.Ui;
 /// <summary>The tab "buffs": what helped a player, what hindered them and what the group put on the boss; when, how long and from whom.</summary>
 internal sealed partial class FightsPage
 {
-    private const double EffectRowHigh = 31;
+    private const double EffectRowHigh = 34;
 
     private static readonly double[] EffectColumns = { 66, 62, 42, 98 };
 
@@ -69,7 +69,7 @@ internal sealed partial class FightsPage
         var rows = new StackPanel();
         foreach (EffectRow e in timed)
         {
-            Grid line = LaneRow(EffectSign(e, 27, 6), e.Name, lane, EffectColumns);
+            Grid line = LaneRow(EffectSign(e, 28, 6), e.Name, lane, EffectColumns, e.Skill);
             line.Height = EffectRowHigh;
             Put(line, Cell(Percent(e.Uptime), true), 5);
             Put(line, Cell(boss ? "" : e.Beside > 0 ? Percent(e.Beside) : "–", false), 7);
@@ -107,7 +107,7 @@ internal sealed partial class FightsPage
                     foreach ((double a, double b) in timed[i].Spans)
                     {
                         double wide = Math.Max(1.6, axis.X(b - a) - 0.6), round = Math.Min(3.5, wide / 2);
-                        dc.DrawRoundedRectangle(ink, null, new Rect(axis.X(a), EffectRowHigh * i + 8, wide, 15), round, round);
+                        dc.DrawRoundedRectangle(ink, null, new Rect(axis.X(a), EffectRowHigh * i + 9.5, wide, 15), round, round);
                     }
                 }
             });
@@ -175,14 +175,14 @@ internal sealed partial class FightsPage
             foreach (EffectRow e in seen.Take(shown))
             {
                 FrameworkElement sign = EffectSign(e, 21, 5);
-                (sign.Margin, sign.ToolTip) = (new Thickness(0, 0, 4, 0), $"{e.Name}  {Percent(e.Uptime)}");
+                (sign.Margin, sign.ToolTip) = (new Thickness(0, 0, 4, 0), $"{e.Names}  {Percent(e.Uptime)}");
                 pictures.Children.Add(sign);
             }
 
             if (seen.Count != shown || seen.Count == 0)
             {
                 TextBlock rest = Text(seen.Count == 0 ? Loc("Fights.Buffs.Nothing") : $"+{seen.Count - shown}", "Brush.TextMuted", 12.5);
-                rest.ToolTip = seen.Count == 0 ? null : string.Join("\n", seen.Skip(shown).Select(e => $"{e.Name}  {Percent(e.Uptime)}"));
+                rest.ToolTip = seen.Count == 0 ? null : string.Join("\n", seen.Skip(shown).Select(e => $"{e.Names}  {Percent(e.Uptime)}"));
                 pictures.Children.Add(rest);
             }
 
@@ -239,13 +239,13 @@ internal sealed partial class FightsPage
         }
         else
         {
-            string english = Aion2.Protocol.Aion2SkillNames.DisplayOf(e.SkillId, "en");
+            string english = $"{Aion2.Protocol.Aion2SkillNames.EffectNameOf(e.SkillId, e.Part, "en")} {Aion2.Protocol.Aion2SkillNames.DisplayOf(e.SkillId, "en")}";
             bool Says(params string[] words) => words.Any(w => english.Contains(w, StringComparison.OrdinalIgnoreCase));
             string icon = Says("stun", "knock", "stagger") ? "spark" : Says("poison", "bleed", "burn", "gas") ? "flame" : e.Helpful ? "shield" : "down";
             sign = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(radius), Background = Solid(ThemeManager.Mix(Tone("Brush.Window"), e.Helpful ? Good : Bad, 0.2)), Child = InkIcon(icon, size * 0.62, e.Helpful ? Good : Bad, 1.9) };
         }
 
-        (sign.ToolTip, sign.VerticalAlignment) = (e.Name, VerticalAlignment.Center);
+        (sign.ToolTip, sign.VerticalAlignment) = (e.Names, VerticalAlignment.Center);
         return sign;
     }
 

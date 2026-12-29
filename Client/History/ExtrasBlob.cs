@@ -13,7 +13,8 @@ public static class ExtrasBlob
         [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] int? Q = null,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] int? M = null);
 
-    private sealed record Buff(long T, int K, int G, int I, int S, int C, int D);
+    private sealed record Buff(long T, int K, int G, int I, int S, int C, int D,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] int P = 0);
 
     private sealed record Stagger(long T, int E, int C, int M, bool B);
 
@@ -44,7 +45,7 @@ public static class ExtrasBlob
     {
         var payload = new Payload(
             extras.Uses.Select(u => new Use(u.At.Ticks, u.Actor, u.SkillId, u.Target != 0 ? u.Target : null, u.Seq >= 0 ? u.Seq : null, u.Aim >= 0 ? u.Aim : null)).ToList(),
-            extras.Buffs.Select(b => new Buff(b.At.Ticks, (int)b.Kind, b.Target, b.Instance, b.SkillId, b.Caster, b.DurationMs)).ToList(),
+            extras.Buffs.Select(b => new Buff(b.At.Ticks, (int)b.Kind, b.Target, b.Instance, b.SkillId, b.Caster, b.DurationMs, b.Part)).ToList(),
             extras.Staggers.Select(s => new Stagger(s.At.Ticks, s.Entity, s.Current, s.Max, s.Broke)).ToList(),
             extras.Names.ToDictionary(kv => kv.Key.ToString(), kv => kv.Value),
             extras.Tracks?.Select(t => new Track(t.Entity, t.Start.Ticks, t.T, t.X, t.Y)).ToList(),
@@ -76,7 +77,7 @@ public static class ExtrasBlob
         DateTime At(long ticks) => new(ticks, DateTimeKind.Local);
         return new FightExtras(
             payload.U.Select(u => new SkillUse(At(u.T), u.A, u.S, u.G ?? 0, u.Q ?? -1, u.M ?? -1)).ToList(),
-            payload.B.Select(b => new BuffEvent(At(b.T), (BuffKind)b.K, b.G, b.I, b.S, b.C, b.D)).ToList(),
+            payload.B.Select(b => new BuffEvent(At(b.T), (BuffKind)b.K, b.G, b.I, b.S, b.C, b.D, b.P)).ToList(),
             payload.S.Select(s => new StaggerEvent(At(s.T), s.E, s.C, s.M, s.B)).ToList(),
             payload.N.ToDictionary(kv => int.Parse(kv.Key), kv => kv.Value),
             payload.R?.Select(t => new PositionTrack(t.E, At(t.S), t.T, t.X, t.Y)).ToList(),

@@ -879,7 +879,7 @@ public sealed class Aion2CombatState
     {
         lock (_gate)
         {
-            AppendBig(_buffLog, Owned(new BuffEvent(buff.At, renewed ? BuffKind.Renewed : BuffKind.On, buff.Target, buff.Instance, buff.SkillId, buff.Caster, buff.DurationMs)), b => b.At, ref _buffsCutAt);
+            AppendBig(_buffLog, Owned(new BuffEvent(buff.At, renewed ? BuffKind.Renewed : BuffKind.On, buff.Target, buff.Instance, buff.SkillId, buff.Caster, buff.DurationMs, buff.EffectId / 10 == buff.SkillId ? buff.EffectId % 10 : 0)), b => b.At, ref _buffsCutAt);
             if (!_buffs.TryGetValue(buff.Target, out var byInstance))
             {
                 if (_buffs.Count >= MaxTargets)

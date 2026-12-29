@@ -6,7 +6,14 @@ namespace AionDPS.Combat;
 /// An effect that was on a player or a boss during a fight: how long (percent of the fight), when, and who gave it (combat ids, the one who kept it up longest first). <see cref="Beside"/> is the
 /// second share: for a buff how long the player's own was on them, for a debuff how long anyone of the group had it.
 /// </summary>
-public sealed record EffectRow(int SkillId, string Name, bool Helpful, double Uptime, double Beside, IReadOnlyList<int> Givers, IReadOnlyList<(double Start, double End)> Spans);
+public sealed record EffectRow(int SkillId, string Name, bool Helpful, double Uptime, double Beside, IReadOnlyList<int> Givers, IReadOnlyList<(double Start, double End)> Spans, int Part = 0)
+{
+    /// <summary>The skill the effect comes from, when the game calls the effect otherwise; else empty.</summary>
+    public string Skill { get; init; } = "";
+
+    /// <summary>Both names, for a tooltip.</summary>
+    public string Names => Skill.Length > 0 ? $"{Name} ({Skill})" : Name;
+}
 
 /// <summary>
 /// The effects of a fight, for one player at a time: what helped them, what a monster put on them, and what the group put on the boss. Pure, so a test can run it. (The upload has its own reading
@@ -54,7 +61,7 @@ public static class FightEffects
         ev.Caster > 0 && ev.SkillId >= 1000 && !Aion2Artwork.IsPassiveEffect(ev.SkillId)
         && (Aion2Artwork.IsDebuffEffect(ev.SkillId) || !players.Contains(ev.Caster) && !Aion2Artwork.IsBeneficialEffect(ev.SkillId));
 
-    private readonly record struct Span(int SkillId, int Caster, int Target, double Start, double End);
+    private readonly record struct Span(int SkillId, int Part, int Caster, int Target, double Start, double End);
 
     /// <summary>When each wanted effect was on, cut to the fight. An effect ends when the game takes it off, when its time is over, or with the fight.</summary>
     private static List<Span> Spans(FightExtras extras, DateTime start, DateTime end, Func<int, bool> onTarget, Func<BuffEvent, bool> wanted)
@@ -74,7 +81,7 @@ public static class FightEffects
             double from = Math.Max(0, (o.On.At - start).TotalSeconds), to = Math.Min(length, (stop - start).TotalSeconds);
             if (to > from)
             {
-                spans.Add(new Span(o.On.SkillId, o.On.Caster, o.On.Target, from, to));
+                spans.Add(new Span(o.On.SkillId, o.On.Part, o.On.Caster, o.On.Target, from, to));
             }
         }
 
@@ -113,8 +120,15 @@ public static class FightEffects
 
     private static List<EffectRow> Rows(List<Span> spans, double seconds, bool helpful, Func<Span, bool> beside, Func<Span, bool> shown, Func<int, string>? nameOf = null)
     {
+        // on the page an effect goes by the game's own name for it, with its skill beside it; the upload names the skill
+        (string Name, string Skill) Called(Span s)
+        {
+            string skill = nameOf is null ? Aion2SkillNames.DisplayOf(s.SkillId) : nameOf(s.SkillId);
+            return nameOf is null && Aion2SkillNames.EffectNameOf(s.SkillId, s.Part) is { } own && own != skill ? (own, own.StartsWith(skill, StringComparison.Ordinal) ? "" : skill) : (skill, "");
+        }
+
         var rows = new List<EffectRow>();
-        foreach (var same in spans.Where(s => !IsNameless(s.SkillId)).GroupBy(s => nameOf is null ? Aion2SkillNames.DisplayOf(s.SkillId) : nameOf(s.SkillId)))
+        foreach (var same in spans.Where(s => !IsNameless(s.SkillId)).GroupBy(Called))
         {
             List<Span> own = same.Where(shown).ToList();
             if (own.Count == 0)
@@ -130,7 +144,7 @@ public static class FightEffects
             }
 
             var givers = own.GroupBy(s => s.Caster).OrderByDescending(g => Length(Merge(g))).Select(g => g.Key).ToList();
-            rows.Add(new EffectRow(own[0].SkillId, same.Key, helpful, Math.Min(100, uptime), Math.Min(100, 100 * Length(Merge(same.Where(beside))) / Math.Max(1, seconds)), givers, bars));
+            rows.Add(new EffectRow(own[0].SkillId, same.Key.Name, helpful, Math.Min(100, uptime), Math.Min(100, 100 * Length(Merge(same.Where(beside))) / Math.Max(1, seconds)), givers, bars, own[0].Part) { Skill = same.Key.Skill });
         }
 
         return rows.OrderByDescending(r => r.Uptime).ThenBy(r => r.Name, StringComparer.CurrentCulture).ToList();

@@ -366,6 +366,32 @@ public static class Aion2SkillNames
         return table;
     }
 
+    private static Dictionary<string, Dictionary<string, string>>? _ownEffectNames;
+
+    /// <summary>
+    /// What the game itself calls an effect, where that is another name than its skill's (a Drill Bolt leaves "Bleed"): effect_names_i18n.json, built by Tools/aion2-dat/build_effect_names.py.
+    /// Null when it is the same, or when the skill has effects of different names and <paramref name="part"/> (the last digit of the effect's id, 0 = not known) does not tell which one it was.
+    /// </summary>
+    public static string? EffectNameOf(int skillId, int part, string? language = null)
+    {
+        if (_ownEffectNames is null)
+        {
+            try
+            {
+                _ownEffectNames = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(File.ReadAllText(AssetStore.Path("aion2", "skills", "effect_names_i18n.json")));
+            }
+            catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+            {
+                // No table: an effect goes by the name of its skill.
+            }
+
+            _ownEffectNames ??= new();
+        }
+
+        return (_ownEffectNames.GetValueOrDefault(skillId.ToString()) ?? _ownEffectNames.GetValueOrDefault($"{skillId}.{part}")) is { } names
+            ? names.GetValueOrDefault(language ?? Language) ?? names.GetValueOrDefault("en") : null;
+    }
+
     /// <summary>The English name (the data model's; see <see cref="Display"/> for the UI).</summary>
     public static string NameOf(int skillId)
     {
