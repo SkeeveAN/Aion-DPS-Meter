@@ -12,7 +12,7 @@ public static class SelfCheckDummy
         Console.WriteLine("[selftest] Dummy test:");
         const int you = 1, other = 2, dummy = 100;
         DateTime t0 = new(2026, 10, 13, 21, 0, 0);
-        int skill = 17278949, buff = 17000010;
+        int skill = 17270040, buff = 17000010;
         var test = new DummyTest();
         int captured = 0;
         test.Capture = run =>

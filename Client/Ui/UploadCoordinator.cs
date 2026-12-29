@@ -505,7 +505,7 @@ internal sealed class UploadCoordinator
                 Estimated: estimated,
                 CharacterId: CharacterIdFor(aion2Directory, row.Name, aion2Directory?.ServerIdOf(ProfileIdOf(row))),
                 Timeline: buffExtras is not null && aion2Directory is not null
-                    ? TimelineBuilder.For(buffExtras, row.ObjectId, windowStart, windowEnd, id => aion2Directory.NameFor(id), targetId, analysisByPlayer.GetValueOrDefault(row.ObjectId))
+                    ? TimelineBuilder.For(buffExtras, row.ObjectId, windowStart, windowEnd, targetId, analysisByPlayer.GetValueOrDefault(row.ObjectId))
                     : null,
                 Stagger: stagger?.BySource.GetValueOrDefault(row.ObjectId) ?? 0,
                 CombatPower: shareOthers || isSelf ? aion2Directory?.CombatPowerOfName(row.Name, ProfileIdOf(row)) : null));
@@ -555,6 +555,7 @@ internal sealed class UploadCoordinator
             BossLevel: (_h._source?.Entities as Aion2EntityDirectory)?.NpcLevelOf(targetId),
             BossHp: bossHp,
             BossDebuffs: bossDebuffs,
+            BossDebuffsExact: bossDebuffs is null ? null : true,
             StaggerTotal: stagger is { Total: > 0 } ? stagger.Total : null);
     }
 

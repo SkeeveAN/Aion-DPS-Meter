@@ -93,10 +93,10 @@ public static class RotationAnalysis
     private static IReadOnlyList<BuffRow> Buffs(FightExtras extras, DateTime start, DateTime end, double duration, Func<int, string?> nameOf, Func<BuffEvent, bool> filter, Func<Span, bool> isMine, int playerId)
     {
         var spans = new List<Span>();
-        var open = new Dictionary<int, (DateTime Start, int Skill, int Caster, int Target, DateTime? Expect)>();
+        var open = new Dictionary<(int Target, int Instance), (DateTime Start, int Skill, int Caster, int Target, DateTime? Expect)>();
         var applications = new Dictionary<int, int>();
 
-        void Close(int instance, DateTime at)
+        void Close((int, int) instance, DateTime at)
         {
             if (open.Remove(instance, out var o))
             {
@@ -108,40 +108,41 @@ public static class RotationAnalysis
             }
         }
 
-        foreach (BuffEvent ev in extras.Buffs.Where(filter).OrderBy(b => b.At))
+        foreach (BuffEvent ev in extras.Buffs.Where(b => b.Kind == BuffKind.End || filter(b)).OrderBy(b => b.At))
         {
-            foreach (int instance in open.Where(kv => kv.Value.Expect is DateTime expect && expect < ev.At).Select(kv => kv.Key).ToList())
+            foreach ((int, int) instance in open.Where(kv => kv.Value.Expect is DateTime expect && expect < ev.At).Select(kv => kv.Key).ToList())
             {
                 Close(instance, open[instance].Expect!.Value);
             }
 
+            (int, int) key = (ev.Target, ev.Instance); // the end names no skill: whatever ran under this number is over
             DateTime? expectAt = ev.DurationMs >= 0 ? ev.At.AddMilliseconds(ev.DurationMs) : null;
             switch (ev.Kind)
             {
                 case BuffKind.On:
-                    Close(ev.Instance, ev.At);
-                    open[ev.Instance] = (ev.At, ev.SkillId, ev.Caster, ev.Target, expectAt);
+                    Close(key, ev.At);
+                    open[key] = (ev.At, ev.SkillId, ev.Caster, ev.Target, expectAt);
                     applications[ev.SkillId] = applications.GetValueOrDefault(ev.SkillId) + 1;
                     break;
                 case BuffKind.Renewed:
-                    if (open.TryGetValue(ev.Instance, out var current))
+                    if (open.TryGetValue(key, out var current))
                     {
-                        open[ev.Instance] = current with { Expect = expectAt };
+                        open[key] = current with { Expect = expectAt };
                     }
                     else
                     {
-                        open[ev.Instance] = (ev.At, ev.SkillId, ev.Caster, ev.Target, expectAt);
+                        open[key] = (ev.At, ev.SkillId, ev.Caster, ev.Target, expectAt);
                         applications[ev.SkillId] = applications.GetValueOrDefault(ev.SkillId) + 1;
                     }
 
                     break;
                 case BuffKind.End:
-                    Close(ev.Instance, ev.At);
+                    Close(key, ev.At);
                     break;
             }
         }
 
-        foreach (int instance in open.Keys.ToList())
+        foreach ((int, int) instance in open.Keys.ToList())
         {
             DateTime stop = open[instance].Expect is DateTime expect && expect < end ? expect : end;
             Close(instance, stop);

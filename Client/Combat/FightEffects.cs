@@ -45,6 +45,10 @@ public static class FightEffects
     public static List<EffectRow> OnBoss(FightExtras extras, int bossId, IReadOnlyCollection<int> players, DateTime start, DateTime end) =>
         Rows(Spans(extras, start, end, id => id == bossId, ev => ev.Caster != bossId && IsHarmful(ev, players)), (end - start).TotalSeconds, helpful: false, _ => true, _ => true);
 
+    /// <summary>For the upload: everything the others put on a boss, helpful or not, under the names <paramref name="nameOf"/> gives (one language for all clients).</summary>
+    internal static List<EffectRow> FromOthersOn(FightExtras extras, int bossId, DateTime start, DateTime end, Func<int, string> nameOf) =>
+        Rows(Spans(extras, start, end, id => id == bossId, ev => ev.Caster != bossId && ev.Caster > 0 && !Aion2Artwork.IsPassiveEffect(ev.SkillId)), (end - start).TotalSeconds, helpful: false, _ => true, _ => true, nameOf);
+
     /// <summary>What the game lists as a debuff, and what someone outside the group put on the target that is neither a buff nor a passive.</summary>
     private static bool IsHarmful(BuffEvent ev, IReadOnlyCollection<int> players) =>
         ev.Caster > 0 && ev.SkillId >= 1000 && !Aion2Artwork.IsPassiveEffect(ev.SkillId)
@@ -107,10 +111,10 @@ public static class FightEffects
         return spans;
     }
 
-    private static List<EffectRow> Rows(List<Span> spans, double seconds, bool helpful, Func<Span, bool> beside, Func<Span, bool> shown)
+    private static List<EffectRow> Rows(List<Span> spans, double seconds, bool helpful, Func<Span, bool> beside, Func<Span, bool> shown, Func<int, string>? nameOf = null)
     {
         var rows = new List<EffectRow>();
-        foreach (var same in spans.Where(s => !IsNameless(s.SkillId)).GroupBy(s => Aion2SkillNames.DisplayOf(s.SkillId)))
+        foreach (var same in spans.Where(s => !IsNameless(s.SkillId)).GroupBy(s => nameOf is null ? Aion2SkillNames.DisplayOf(s.SkillId) : nameOf(s.SkillId)))
         {
             List<Span> own = same.Where(shown).ToList();
             if (own.Count == 0)

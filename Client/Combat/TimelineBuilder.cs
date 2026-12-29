@@ -20,22 +20,22 @@ public static class TimelineBuilder
     private static int Tenths(double seconds) => (int)Math.Clamp(Math.Round(seconds * 10), 0, 100_000);
 
     /// <summary>One player's skill uses and deaths in the window; null when the stream named no skill use for them.</summary>
-    public static TimelineUpload? For(FightExtras extras, int playerId, DateTime start, DateTime end, Func<int, string?> nameOf, int bossId = 0, AnalysisUpload? analysis = null)
+    public static TimelineUpload? For(FightExtras extras, int playerId, DateTime start, DateTime end, int bossId = 0, AnalysisUpload? analysis = null)
     {
-        RotationReport report = RotationAnalysis.Build(extras, playerId, start, end, Array.Empty<DamageEvent>(), nameOf);
         var skills = new List<TimelineSkillUpload>();
         var indexOfName = new Dictionary<string, int>();
         var times = new List<int>();
         var index = new List<int>();
-        foreach (RotationUse use in report.Uses)
+        // only what the player really used, as on the page of the fights: no passives, no effects, a press the game reports twice once
+        foreach ((SkillUse use, PressKind kind) in SkillPresses.Real(extras.Uses.Where(u => u.Actor == playerId && u.At >= start && u.At <= end)))
         {
-            // a passive skill is no use; one name has an id per level, the first seen stands for it
-            if (use.Passive || times.Count >= MaxUses)
+            if (kind == PressKind.Passive || times.Count >= MaxUses)
             {
                 continue;
             }
 
-            if (!indexOfName.TryGetValue(use.Name, out int at))
+            string name = Aion2.Protocol.Aion2SkillNames.NameOf(use.SkillId); // one name has an id per level, the first seen stands for it
+            if (!indexOfName.TryGetValue(name, out int at))
             {
                 if (skills.Count >= MaxSkills)
                 {
@@ -43,11 +43,11 @@ public static class TimelineBuilder
                 }
 
                 at = skills.Count;
-                indexOfName[use.Name] = at;
-                skills.Add(new TimelineSkillUpload(use.SkillId, use.Name));
+                indexOfName[name] = at;
+                skills.Add(new TimelineSkillUpload(use.SkillId, name));
             }
 
-            times.Add(Tenths(use.At));
+            times.Add(Tenths((use.At - start).TotalSeconds));
             index.Add(at);
         }
 
@@ -61,7 +61,7 @@ public static class TimelineBuilder
             .Select(d => Tenths((d.At - start).TotalSeconds))
             .Take(40)
             .ToList();
-        return new TimelineUpload(skills, times, index, deaths, bossId > 0 ? FocusOf(extras, playerId, bossId, start, end) : null, analysis);
+        return new TimelineUpload(skills, times, index, deaths, bossId > 0 ? FocusOf(extras, playerId, bossId, start, end) : null, analysis, RealUses: true);
     }
 
     /// <summary>

@@ -75,7 +75,7 @@ public static class SelfCheckRotation
 
         // the upload slices the log with no replay filter and still has to get the deaths (they went missing for weeks: every timeline said nobody died)
         FightExtras sliced = state.Slice(t0, t0.AddMinutes(2), _ => "x");
-        var sliceTimeline = TimelineBuilder.For(sliced with { Uses = new List<SkillUse> { new(t0.AddSeconds(1), 7, 11010000) } }, 7, t0, t0.AddMinutes(2), _ => "x");
+        var sliceTimeline = TimelineBuilder.For(sliced with { Uses = new List<SkillUse> { new(t0.AddSeconds(1), 7, 11010000) } }, 7, t0, t0.AddMinutes(2));
         bool sliceOk = sliced.Deaths is { Count: 2 } && sliceTimeline is not null && sliceTimeline.Deaths.SequenceEqual(new[] { 50, 600 });
         Console.WriteLine($"  -> a slice without a replay filter still holds the deaths, so the upload tells when a player died: {sliceOk}");
         ok &= sliceOk;

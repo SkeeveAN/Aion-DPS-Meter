@@ -49,20 +49,16 @@ public static class BuffUpload
     /// </summary>
     public static IReadOnlyList<BuffUsageUpload>? OnBoss(FightExtras extras, int bossId, DateTime start, DateTime end, Func<int, string?> nameOf)
     {
-        RotationReport report = RotationAnalysis.Build(extras, bossId, start, end, Array.Empty<DamageEvent>(), nameOf);
         var list = new List<BuffUsageUpload>();
-        // for the boss the analysis files what the group put on it as "debuffs" (the boss counts as one of the party it looks at), what it gave itself as "buffs"
-        foreach (BuffRow row in (report.Debuffs ?? Array.Empty<BuffRow>()).Concat(report.Buffs).GroupBy(r => r.SkillId).Select(g => g.First()).OrderByDescending(r => r.UptimePercent))
+        foreach (EffectRow row in FightEffects.FromOthersOn(extras, bossId, start, end, Aion2SkillNames.NameOf))
         {
-            // "★" would be the boss itself as the giver: its own effects (rage, shields) are not what the players did to it
-            var givers = row.Givers.Split(", ", StringSplitOptions.RemoveEmptyEntries).Where(g => g != "★").ToList();
-            if (row.UptimePercent < MinUptimePercent || row.SkillId < 1000 || IsPotion(row.SkillId) || Aion2Artwork.IsPassiveEffect(row.SkillId) || givers.Count == 0)
+            var givers = row.Givers.Select(id => nameOf(id) ?? extras.Names.GetValueOrDefault(id)).OfType<string>().Where(n => n.Length > 0 && n != "?").Distinct().Take(3).ToList();
+            if (row.Uptime < MinUptimePercent || IsPotion(row.SkillId) || givers.Count == 0)
             {
                 continue;
             }
 
-            list.Add(new BuffUsageUpload(Aion2SkillNames.NameOf(row.SkillId), Math.Max(1, row.Applications), row.SkillId,
-                (int)Math.Round(Math.Clamp(row.UptimePercent, 0, 100) * 10), givers, SpansOf(row.Spans)));
+            list.Add(new BuffUsageUpload(row.Name, Math.Max(1, row.Spans.Count), row.SkillId, (int)Math.Round(Math.Clamp(row.Uptime, 0, 100) * 10), givers, SpansOf(row.Spans)));
             if (list.Count >= MaxPerPlayer)
             {
                 break;

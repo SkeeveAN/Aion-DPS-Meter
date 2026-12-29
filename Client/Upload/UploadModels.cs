@@ -36,7 +36,9 @@ public sealed record TimelineUpload(IReadOnlyList<TimelineSkillUpload> Skills, I
     // Whom this player had selected: see FocusUpload. Null when the stream named no target of his.
     FocusUpload? Focus = null,
     // What the analysis of the fight needs besides the skills (see AnalysisUpload). Null where the client has no data for it.
-    AnalysisUpload? Analysis = null);
+    AnalysisUpload? Analysis = null,
+    // The times are real uses only (since 2.15; before, passives and effects that went off by themselves were counted too): the server prefers such an axis.
+    bool? RealUses = null);
 
 /// <summary>One line of the hostile damage a player took: from the fight's boss, another monster (an add) or anything else, by skill.</summary>
 public sealed record TakenUpload(string From, string Skill, int Hits, long Total, long Max);
@@ -255,6 +257,8 @@ public sealed record EncounterUploadRequest(
     IReadOnlyList<int>? BossHp = null,
     // The effects the players put on the boss during the fight (uptime, who gave it, when), like a participant's effects. Null when none were seen.
     IReadOnlyList<BuffUsageUpload>? BossDebuffs = null,
+    // The effects on the boss end when the game took them off, and hold only what was on the boss himself (before 2.15 neither): the server prefers such a list.
+    bool? BossDebuffsExact = null,
     // How far the boss's stagger bar fell in the fight in all (the players' Stagger values add up to part of it; the rest no hit could be matched to). Null when the bar was not read.
     int? StaggerTotal = null);
 

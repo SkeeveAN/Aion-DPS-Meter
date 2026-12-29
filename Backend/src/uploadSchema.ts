@@ -57,6 +57,8 @@ const timelineSchema = z
     // How the player split his time between the boss and anything else he had selected (tenths of a second), and how often he changed targets. Only his target, never a place.
     focus: z.object({ onBoss: z.number().int().min(0).max(100_000), onOthers: z.number().int().min(0).max(100_000), switches: z.number().int().min(0).max(10_000) }).optional(),
     analysis: analysisSchema.optional(),
+    // The times are real uses only; older clients counted passives and effects that went off by themselves too.
+    realUses: z.boolean().optional(),
   })
   .refine((t) => t.times.length === t.index.length && t.index.every((i) => i < t.skills.length), { message: "timeline: times and index must pair up with skills" });
 
@@ -160,6 +162,8 @@ export const uploadSchema = z
   bossHp: z.array(z.number().int().min(0).max(100_000)).max(800).optional(),
   // The effects that were on the boss during the fight (what the players put on it), like the effects of a participant: uptime, who gave it, the spans.
   bossDebuffs: z.array(buffUsageSchema).max(40).optional(),
+  // The effects end when the game took them off; older clients let them run to their full time and mixed in effects on players.
+  bossDebuffsExact: z.boolean().optional(),
   // How far the boss's stagger bar fell in all; the players' stagger values add up to the part that could be matched to a hit.
   staggerTotal: z.number().int().min(0).max(10_000_000).optional(),
   })

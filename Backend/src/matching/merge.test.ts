@@ -668,6 +668,35 @@ test("the analysis of a time axis is stored with it: an upload that brings one r
   assert.deepEqual(loadEncounterTimeline(first.encounterId)!.analysis?.groupDamage.slice(0, 1), [999], "a longer axis keeps its own analysis whole, never mixed with the older one");
 });
 
+test("a time axis of real uses and an exact list of the boss's effects go before the ones of older clients, in either order", async () => {
+  const { loadEncounterTimeline } = await import("../encounterTimeline.js");
+  const instance = db.insert(instances).values({ name: "Real uses place", nameEn: "Real uses place", game: "aion2", slug: "real-uses-place", category: "expedition" }).returning().get();
+  db.insert(bosses).values({ name: "Real Uses Boss", instanceId: instance.id }).run();
+  const at = (times: number[], effects: string[], exact: boolean) =>
+    processUpload(
+      basePayload({
+        bossNpcName: "Real Uses Boss",
+        startedAt: "2026-08-03T18:00:00.000Z",
+        endedAt: "2026-08-03T18:01:30.000Z",
+        bossDebuffs: effects.map((skill, i) => ({ skill, casts: 1, skillId: 11000000 + 10000 * (i + 1), uptimePermille: 500, givers: ["Anna"], spans: [0, 450] })),
+        ...(exact ? { bossDebuffsExact: true } : {}),
+        participants: basePayload().participants.map((p) => (p.name === "Anna" ? { ...p, timeline: { skills: [{ id: 1, name: "Rending Blow" }], times, index: times.map(() => 0), deaths: [], ...(exact ? { realUses: true } : {}) } } : p)),
+      }),
+    );
+  const seen = () => {
+    const shaped = loadEncounterTimeline(first.encounterId)!;
+    return [shaped.players[0]!.uses.length, shaped.bossDebuffs.length];
+  };
+  const first = at([10, 20, 30, 40, 50], ["A", "B", "C"], false);
+  assert.deepEqual(seen(), [5, 3]);
+  at([10, 30], ["A"], true);
+  assert.deepEqual(seen(), [2, 1], "the real uses replace the longer axis");
+  at([10, 20, 30, 40, 50, 60], ["A", "B", "C", "D"], false);
+  assert.deepEqual(seen(), [2, 1], "an older client does not bring the wrong ones back");
+  at([10, 30, 50], ["A", "B"], true);
+  assert.deepEqual(seen(), [3, 2], "among equals the longer one stays the better one");
+});
+
 test("a plain time axis is packed by the archive job and reads back unchanged", async () => {
   const { encounterTimelines } = await import("../db/schema.js");
   const { eq } = await import("drizzle-orm");

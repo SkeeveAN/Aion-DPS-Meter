@@ -51,15 +51,32 @@ public static class SelfCheckBuffUpload
         bool bossEffects = debuffs is { Count: 1 } bd && bd[0].SkillId == light && bd[0].Givers is { Count: 1 } bg && bg[0] == "Wendy" && bd[0].UptimePermille >= 995;
         Console.WriteLine($"  -> the effects on the boss: what a player put on it, not what it gave itself: {bossEffects}");
 
+        // an effect the game takes off early ends there (its end names neither skill nor giver), and what runs on a player under the same number is not on the boss
+        const int coldSnap = 15730007;
+        var early = new List<BuffEvent>
+        {
+            new(start, BuffKind.On, boss, 11, coldSnap, wendy, 20_000), new(start, BuffKind.On, you, 11, light, wendy, 20_000), new(start.AddSeconds(5), BuffKind.End, boss, 11, 0, 0, 0),
+        };
+        FightExtras cut = extras with { Buffs = early };
+        IReadOnlyList<BuffUsageUpload>? ended = BuffUpload.OnBoss(cut, boss, start, end, id => names.GetValueOrDefault(id));
+        bool endsEarly = ended is { Count: 1 } e && e[0].SkillId == coldSnap && Math.Abs(e[0].UptimePermille - 250) <= 5
+            && BuffUpload.For(cut, you, start, end, id => names.GetValueOrDefault(id)) is { Count: 1 } mineOnly && mineOnly[0].UptimePermille >= 995;
+        Console.WriteLine($"  -> an effect on the boss ends when the game takes it off, one on a player is not his: {endsEarly}");
+
         // the time axis: skills used (the passive and the duplicates by name aside), the death of the player, the boss's health
         var uses = new List<SkillUse> { new(start.AddSeconds(1), you, 11000100), new(start.AddSeconds(3.5), you, 11000100), new(start.AddSeconds(6), you, 11000200), new(start.AddSeconds(2), wendy, 17000010) };
         var deaths = new List<DeathRecord> { new(start.AddSeconds(8), you), new(start.AddSeconds(9), wendy) };
         var hp = new List<HpSeries> { new(boss, start, new[] { 0, 200, 400, 5000, 10_000 }, new short[] { 1000, 990, 985, 600, 300 }) };
         var withTime = extras with { Uses = uses, Deaths = deaths, Hp = hp };
-        TimelineUpload? line = TimelineBuilder.For(withTime, you, start, end, id => names.GetValueOrDefault(id));
+        TimelineUpload? line = TimelineBuilder.For(withTime, you, start, end);
         bool axis = line is not null && line.Times.Count == 3 && line.Times[0] == 10 && line.Times[1] == 35 && line.Times[2] == 60 && line.Skills.Count == 2
             && line.Index[0] == line.Index[1] && line.Index[2] != line.Index[0] && line.Deaths.SequenceEqual(new[] { 80 });
         Console.WriteLine($"  -> the player's skill uses and death in tenths of a second, nobody else's: {axis}");
+        // a press the game reports in two parts is one use; an aura that reports itself and an effect of a skill are none
+        var notices = new List<SkillUse> { new(start.AddSeconds(1), you, 17270000), new(start.AddSeconds(1.5), you, 17270041), new(start.AddSeconds(2), you, 17410041), new(start.AddSeconds(3), you, 17270007), new(start.AddSeconds(9), you, 17270000) };
+        TimelineUpload? pressed = TimelineBuilder.For(extras with { Uses = notices }, you, start, end);
+        bool realOnly = pressed is { RealUses: true } && pressed.Times.SequenceEqual(new[] { 10, 90 }) && pressed.Skills.Count == 1;
+        Console.WriteLine($"  -> only real uses are on the time axis: {realOnly}");
         IReadOnlyList<int>? curve = TimelineBuilder.BossHp(withTime, boss, start, end);
         bool health = curve is not null && curve.Count % 2 == 0 && curve[0] == 0 && curve[1] == 1000 && curve[^1] == 300 && curve[^2] == 100;
         Console.WriteLine($"  -> the boss's health curve, at most one point per half second: {health}");
@@ -76,7 +93,7 @@ public static class SelfCheckBuffUpload
         chosen.NoteTarget(boss, 0, start.AddMinutes(6));
         bool dropped = chosen.TargetOf(boss, start.AddMinutes(7), TimeSpan.FromSeconds(5)) is null;
         Console.WriteLine($"  -> an entity's selected target holds until he drops it: {holds && dropped}");
-        bool noUses = TimelineBuilder.For(FightExtras.Empty, you, start, end, _ => null) is null;
+        bool noUses = TimelineBuilder.For(FightExtras.Empty, you, start, end) is null;
         Console.WriteLine($"  -> a player without skill uses has no time axis: {noUses}");
 
         // the analysis of the fight: damage on the boss in 5-second slices, damage on adds, time dead, hostile damage taken by source
@@ -110,10 +127,10 @@ public static class SelfCheckBuffUpload
         Console.WriteLine($"  -> the damage taken by source and skill, heals and self-inflicted damage left out: {takenOk}");
         Console.WriteLine($"  -> a player without anything to report has no analysis: {noBystander}");
         bool analysisOk = slices && addsOk && deadOk && takenOk && noBystander;
-        TimelineUpload? analysed = TimelineBuilder.For(FightExtras.Empty, you, start, end, _ => null, boss, mine);
+        TimelineUpload? analysed = TimelineBuilder.For(FightExtras.Empty, you, start, end, boss, mine);
         bool carried = analysed is not null && analysed.Analysis == mine && analysed.Times.Count == 0;
         Console.WriteLine($"  -> the analysis goes along even for a player without skill uses: {carried}");
 
-        return uptime && givers && noPotion && monster && spans && joined && capped && bossEffects && axis && health && focused && holds && dropped && noUses && analysisOk && carried;
+        return uptime && givers && noPotion && monster && spans && joined && capped && bossEffects && endsEarly && axis && realOnly && health && focused && holds && dropped && noUses && analysisOk && carried;
     }
 }

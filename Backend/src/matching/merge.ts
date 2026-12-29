@@ -645,12 +645,15 @@ function storeTimeline(participantId: number, timeline: ParticipantUpload["timel
   }
   const existing = db.select().from(encounterTimelines).where(eq(encounterTimelines.participantId, participantId)).get();
   if (existing) {
-    const stored = JSON.parse(timelineJsonOf(existing) ?? "{}") as { times?: unknown[]; analysis?: unknown };
+    const stored = JSON.parse(timelineJsonOf(existing) ?? "{}") as { times?: unknown[]; analysis?: unknown; realUses?: boolean };
     const known = stored.times?.length ?? 0;
     // an upload with the analysis replaces an axis without it, even with fewer skill uses, and one without never replaces one that has it; the analysis is never mixed from two uploads (its buckets start at its own origin)
     const bringsAnalysis = timeline.analysis !== undefined && stored.analysis === undefined;
     const losesAnalysis = timeline.analysis === undefined && stored.analysis !== undefined;
-    if ((known >= timeline.times.length && !bringsAnalysis) || losesAnalysis) {
+    // an axis of real uses goes before one with passives and effects counted in, which is longer only because of them
+    const better = timeline.realUses === true && stored.realUses !== true;
+    const worse = timeline.realUses !== true && stored.realUses === true;
+    if ((known >= timeline.times.length && !bringsAnalysis && !better) || losesAnalysis || worse) {
       return;
     }
   }
@@ -662,15 +665,16 @@ function storeTimeline(participantId: number, timeline: ParticipantUpload["timel
   storeChainUsage(participantId, timeline);
 }
 
-/** The effects on the boss: kept when the fight has none yet or the new list is longer (a client that joined late saw fewer). */
-function storeBossDebuffs(encounterId: number, list: unknown[]) {
+/** The effects on the boss: kept when the fight has none yet or the new list is longer (a client that joined late saw fewer); an exact list goes before one of an older client (see uploadSchema.ts). */
+function storeBossDebuffs(encounterId: number, list: unknown[], exact = false) {
   if (list.length === 0) {
     return;
   }
   const row = db.select({ json: encounters.bossDebuffsJson }).from(encounters).where(eq(encounters.id, encounterId)).get();
-  const known = row?.json ? ((JSON.parse(row.json) as { list?: unknown[] }).list?.length ?? 0) : 0;
-  if (known < list.length) {
-    db.update(encounters).set({ bossDebuffsJson: JSON.stringify({ o: uploadOrigin, list }) }).where(eq(encounters.id, encounterId)).run();
+  const stored = row?.json ? (JSON.parse(row.json) as { list?: unknown[]; exact?: boolean }) : null;
+  const known = stored?.list?.length ?? 0;
+  if (known === 0 || (exact === (stored?.exact === true) ? known < list.length : exact)) {
+    db.update(encounters).set({ bossDebuffsJson: JSON.stringify({ o: uploadOrigin, list, ...(exact ? { exact } : {}) }) }).where(eq(encounters.id, encounterId)).run();
   }
 }
 
@@ -1129,7 +1133,7 @@ function mergeDuplicateParticipants(participants: ParticipantUpload[], serverId:
       skills: group.reduce((acc, p) => mergeSkillLists(acc, p.skills), [] as ParticipantUpload["skills"]),
       healSkills: group.reduce((acc, p) => mergeSkillLists(acc, p.healSkills), [] as ParticipantUpload["healSkills"]),
       buffs: group.reduce((acc, p) => mergeBuffLists(acc, p.buffs), [] as ParticipantUpload["buffs"]),
-      timeline: group.map((p) => p.timeline).filter((t) => t !== undefined).sort((a, b) => b!.times.length - a!.times.length)[0],
+      timeline: group.map((p) => p.timeline).filter((t) => t !== undefined).sort((a, b) => Number(b!.realUses === true) - Number(a!.realUses === true) || b!.times.length - a!.times.length)[0],
     };
   });
 }
@@ -1190,7 +1194,7 @@ function processUploadAt(payload: UploadPayload): ProcessResult {
     }
     mergeIntoEncounter(candidateEncounterId, serverId, bossId, payload);
     storeBossHp(candidateEncounterId, payload.bossHp ?? []);
-    storeBossDebuffs(candidateEncounterId, payload.bossDebuffs ?? []);
+    storeBossDebuffs(candidateEncounterId, payload.bossDebuffs ?? [], payload.bossDebuffsExact);
     storeStaggerTotal(candidateEncounterId, payload.staggerTotal);
     checkUploadedPlayers(payload.participants, serverId);
     return { status: "merged", encounterId: candidateEncounterId, serverId };
@@ -1198,7 +1202,7 @@ function processUploadAt(payload: UploadPayload): ProcessResult {
 
   const encounterId = createEncounter(bossId, serverId, payload, fightClassOf(payload, bossId));
   storeBossHp(encounterId, payload.bossHp ?? []);
-  storeBossDebuffs(encounterId, payload.bossDebuffs ?? []);
+  storeBossDebuffs(encounterId, payload.bossDebuffs ?? [], payload.bossDebuffsExact);
   storeStaggerTotal(encounterId, payload.staggerTotal);
   checkUploadedPlayers(payload.participants, serverId);
   return { status: "created", encounterId, serverId };
