@@ -3490,7 +3490,7 @@ public sealed class Aion2FrameDecoder
         for (int o = 0; o < 8 && from + o < frame.Length; o++)
         {
             int length = frame[from + o];
-            if (length is < 2 or > 24 || from + o + 1 + length > frame.Length)
+            if (length < 2 || from + o + 1 + length > frame.Length || !NameLength.Fits(frame, from + o + 1, length))
             {
                 continue;
             }
@@ -4639,7 +4639,7 @@ public sealed class Aion2FrameDecoder
         return null;
     }
 
-    /// <summary>A plausible character name at <paramref name="at"/>: a length byte (3-24) followed
+    /// <summary>A plausible character name at <paramref name="at"/>: a length byte (<see cref="NameLength"/>) followed
     /// by that many UTF-8 bytes that are all letters or digits (no spaces, no control bytes).</summary>
     private static bool TryReadName(ReadOnlySpan<byte> frame, int at, out string name, int minLength = 3)
     {
@@ -4650,7 +4650,7 @@ public sealed class Aion2FrameDecoder
         }
 
         int length = frame[at];
-        if (length < minLength || length > 24 || at + 1 + length > frame.Length)
+        if (length < minLength || at + 1 + length > frame.Length || !NameLength.Fits(frame, at + 1, length))
         {
             return false;
         }

@@ -20,7 +20,7 @@ public static class Aion2ArenaTeams
         for (int k = 2; k < frame.Length - 8; k++)
         {
             int length = frame[k];
-            if (length < 2 || length > 24 || k + 1 + length + 6 > frame.Length)
+            if (length < 2 || k + 1 + length + 6 > frame.Length || !NameLength.Fits(frame, k + 1, length))
             {
                 continue;
             }

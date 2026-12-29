@@ -39,6 +39,7 @@ public static class SelfCheckAion2
         ok &= RunAion2RosterReplacesPartyScenario();
         ok &= RunAion2GuildScenario();
         ok &= RunAion2PartyByClassScenario();
+        ok &= RunAion2LongNameScenario();
         ok &= RunAion2RosterCombatPowerScenario();
         ok &= RunAion2AccentAndLeftoverSummonScenario();
         ok &= RunAion2WindOnUnseenBossScenario();
@@ -908,6 +909,34 @@ public static class SelfCheckAion2
         bool arenaIgnored = dir.CombatPowerOfName("Arena") is null;
         Console.WriteLine($"  -> read from the roster: {read}; drop on entering ignored: {dropIgnored}; rise taken: {rise}; low value too short: {heldTooShort}; low value that holds: {dropTaken}; arena value left out: {arenaIgnored}");
         return read && dropIgnored && rise && heldTooShort && dropTaken && arenaIgnored;
+    }
+
+    /// <summary>
+    /// A passer-by in Verteron whose name is nine Chinese characters, 27 bytes (kill notice of 2026-12-29 17:34:10, here with made-up names): names were read up to 24 bytes only, and he stood in the
+    /// damage list as "Player #12365" although the game had named him. A name has twelve characters at most, up to 36 bytes; 25 plain letters in a row are no name.
+    /// </summary>
+    private static bool RunAion2LongNameScenario()
+    {
+        Console.WriteLine("[selftest] Aion 2 names longer than 24 bytes:");
+        static byte[] Notice(int id, string name)
+        {
+            byte[] text = System.Text.Encoding.UTF8.GetBytes(name);
+            var body = new List<byte>(Convert.FromHexString("048D97ED0151681E01")) { (byte)(id & 0x7f | 0x80), (byte)(id >> 7), 0x18, 0x05, (byte)text.Length };
+            body.AddRange(text);
+            body.AddRange(Convert.FromHexString("0B53616D706C654C6567696F010000000000000100"));
+            body.Insert(0, (byte)(body.Count + 4));
+            return body.ToArray();
+        }
+
+        const string Chinese = "示例玩家的长名字啊", Twelve = "가나다라마바사아자차카타";
+        byte[] real = Convert.FromHexString("42048D97ED0151681E01CD6018051BE7A4BAE4BE8BE78EA9E5AEB6E79A84E995BFE5908DE5AD97E5958A0B53616D706C654C6567696F010000000000000100");
+        using var source = new Aion2PacketCombatSource(Aion2Protocol.Load());
+        source.Ingest(Segment(9900, Notice(12365, Chinese).Concat(Notice(5001, Twelve)).Concat(Notice(5002, new string('a', 25))).ToArray()));
+        source.Poll(false);
+        var dir = (Aion2EntityDirectory)source.Entities;
+        bool same = Notice(12365, Chinese).SequenceEqual(real), chinese = dir.NameFor(12365) == Chinese, twelve = dir.NameFor(5001) == Twelve, letters = dir.NameFor(5002) is null;
+        Console.WriteLine($"  -> the frame as the game sends it: {same}; nine Chinese characters: {chinese}; twelve Korean ones: {twelve}; 25 letters are no name: {letters}");
+        return same && chinese && twelve && letters;
     }
 
     /// <summary>

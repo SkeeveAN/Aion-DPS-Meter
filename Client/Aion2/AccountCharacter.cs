@@ -113,7 +113,7 @@ public static class AccountCharacterList
     {
         name = "";
         int length = frame[at];
-        if (length is < 2 or > 24 || at + 1 + length > frame.Length)
+        if (length < 2 || at + 1 + length > frame.Length || !NameLength.Fits(frame, at + 1, length))
         {
             return false;
         }
