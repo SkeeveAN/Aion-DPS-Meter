@@ -1788,5 +1788,41 @@
   "\"Killed by\": the name of the enemy is written large, as it was meant to be; a long name gets a little smaller instead of being cut off": {
     "en": "\"Killed by\": the name of the enemy is written large",
     "de": "„Getötet von“: der Name des Gegners steht groß"
+  },
+  "Combat analyzer, completely redrawn: one page leads from the list of all fights to a single fight and on to its replay; the list shows every run with the pictures of its bosses, the time, the result and the best times": {
+    "en": "New combat analyzer: list, fight and replay on one page",
+    "de": "Neuer Kampf-Analysator: Liste, Kampf und Replay auf einer Seite"
+  },
+  "Combat analyzer: a chosen fight shows the cards of all players and the skills with every column; a whole run opens the same way": {
+    "en": "Combat analyzer: a card for every player, all skills with every column",
+    "de": "Kampf-Analysator: eine Karte je Spieler, alle Skills mit allen Spalten"
+  },
+  "Combat analyzer, rotation: one lane per skill over the whole fight and a magnifier with the pictures of the skills in order; only real key presses count, not passives or effects that go off by themselves": {
+    "en": "Rotation: one lane per skill, only real key presses count",
+    "de": "Rotation: eine Bahn je Skill, nur echte Tastendrücke zählen"
+  },
+  "Combat analyzer, buffs: when each effect was on, how long and from whom, separately for buffs, debuffs and the effects on the boss": {
+    "en": "Buffs: when each effect was on, how long and from whom",
+    "de": "Buffs: wann jeder Effekt lief, wie lange und von wem"
+  },
+  "Combat analyzer, player: portrait, combat power within the group and everything worn": {
+    "en": "Player: portrait, combat power and everything worn",
+    "de": "Spieler: Porträt, Kampfkraft und die ganze Ausrüstung"
+  },
+  "Combat analyzer, replay: one time axis for the boss and every player, the map of the game and a list of what happened": {
+    "en": "Replay: one time axis for the boss and every player, with map",
+    "de": "Replay: eine Zeitachse für Boss und alle Spieler, mit Karte"
+  },
+  "The live details and the dummy test count only real uses of a skill": {
+    "en": "Live details and dummy test count only real skill uses",
+    "de": "Live-Details und Dummy-Test zählen nur echte Einsätze"
+  },
+  "Uploaded fights: the time axis counts only real skill uses, and an effect on the boss ends when the game takes it off; effects on players are no longer listed as effects on the boss": {
+    "en": "Uploads: only real skill uses, right times for effects on the boss",
+    "de": "Uploads: nur echte Einsätze, richtige Zeiten für Effekte auf dem Boss"
+  },
+  "The healing potion, the holiday tree cookie, the festival champagne and two fireworks show their picture as effects": {
+    "en": "Five more effects show their picture",
+    "de": "Fünf weitere Effekte zeigen ihr Bild"
   }
 }

@@ -1,5 +1,75 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-29",
+  "items": [
+   {
+    "text": "Combat analyzer, completely redrawn: one page leads from the list of all fights to a single fight and on to its replay; the list shows every run with the pictures of its bosses, the time, the result and the best times",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-29"
+   },
+   {
+    "text": "Combat analyzer: a chosen fight shows the cards of all players and the skills with every column; a whole run opens the same way",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-29"
+   },
+   {
+    "text": "Combat analyzer, rotation: one lane per skill over the whole fight and a magnifier with the pictures of the skills in order; only real key presses count, not passives or effects that go off by themselves",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-29"
+   },
+   {
+    "text": "Combat analyzer, buffs: when each effect was on, how long and from whom, separately for buffs, debuffs and the effects on the boss",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-29"
+   },
+   {
+    "text": "Combat analyzer, player: portrait, combat power within the group and everything worn",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-29"
+   },
+   {
+    "text": "Combat analyzer, replay: one time axis for the boss and every player, the map of the game and a list of what happened",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-29"
+   },
+   {
+    "text": "The live details and the dummy test count only real uses of a skill",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-29"
+   },
+   {
+    "text": "Uploaded fights: the time axis counts only real skill uses, and an effect on the boss ends when the game takes it off; effects on players are no longer listed as effects on the boss",
+    "areas": [
+     "Client",
+     "Backend"
+    ],
+    "date": "2026-12-29"
+   },
+   {
+    "text": "The healing potion, the holiday tree cookie, the festival champagne and two fireworks show their picture as effects",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-29"
+   }
+  ]
+ },
+ {
   "version": "2.14.19",
   "date": "2026-12-29",
   "items": [

@@ -354,5 +354,18 @@
   "4e35d304": null,
   "36bebf61": "Player pages: equipment, boards and legion of players nobody has opened for a while are brought up to date in the background again; since 22 December that had almost come to a halt",
   "17508a6e": null,
-  "dc989ca6": null
+  "dc989ca6": null,
+  "ce95ff8c": null,
+  "a2ef7fe4": null,
+  "eba93022": null,
+  "4a6c5337": null,
+  "d9cb4005": "Combat analyzer, completely redrawn: one page leads from the list of all fights to a single fight and on to its replay; the list shows every run with the pictures of its bosses, the time, the result and the best times",
+  "6631e225": "Combat analyzer: a chosen fight shows the cards of all players and the skills with every column; a whole run opens the same way",
+  "a87fdc7b": "Combat analyzer, rotation: one lane per skill over the whole fight and a magnifier with the pictures of the skills in order; only real key presses count, not passives or effects that go off by themselves",
+  "81242b9e": "Combat analyzer, buffs: when each effect was on, how long and from whom, separately for buffs, debuffs and the effects on the boss",
+  "e20ac55b": "Combat analyzer, player: portrait, combat power within the group and everything worn",
+  "e11479d1": "Combat analyzer, replay: one time axis for the boss and every player, the map of the game and a list of what happened",
+  "7e516fa5": "The live details and the dummy test count only real uses of a skill",
+  "fcf6452a": "Uploaded fights: the time axis counts only real skill uses, and an effect on the boss ends when the game takes it off; effects on players are no longer listed as effects on the boss",
+  "fdf2c88c": "The healing potion, the holiday tree cookie, the festival champagne and two fireworks show their picture as effects"
 }
