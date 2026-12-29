@@ -1836,5 +1836,9 @@
   "What a summon puts on somebody now counts for its player: a Sorcerer's Fire Wall or Cold Storm on the boss was missing in uploads and had no owner in the Combat analyzer; the Assassin's Insignia and Bloodlust are no longer called Basic Attack": {
     "en": "Effects of summons count for their player",
     "de": "Effekte beschworener Objekte zählen für ihren Spieler"
+  },
+  "Combat analyzer: buffs and debuffs go by the name the game shows for them, with the skill they come from beneath it (\"Bleed\" from Drill Bolt), and two effects of one skill are two rows": {
+    "en": "Buffs and debuffs carry their in-game names",
+    "de": "Buffs und Debuffs heißen wie im Spiel"
   }
 }
