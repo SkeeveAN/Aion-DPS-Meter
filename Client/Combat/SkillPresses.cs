@@ -41,11 +41,8 @@ public static class SkillPresses
     /// <summary>A notice of another part of the same skill this soon after it belongs to the same press.</summary>
     private const double SamePress = 1;
 
-    /// <summary>Auras of the Chanter and the Cleric that report themselves every second while they are on.</summary>
-    private static readonly HashSet<int> Auras = new() { 18190041, 17410041 };
-
     /// <summary>
-    /// What a notice stands for by its skill id; null for one that is no use at all: the plain attack, an effect of a skill (the last digit tells) and what has no name. A class skill's id is
+    /// What a notice stands for by its skill id; null for one that is no use at all: the plain attack, an effect or a part of a skill (the last digit or the game's table tells, see <see cref="Aion2Artwork.IsPressed"/>) and what has no name. A class skill's id is
     /// class (2 digits), skill (2 digits), specialisation (3 digits) and part (1 digit); the client's table of passives knows the skill only, so it is asked for the id without the rest.
     /// </summary>
     public static PressKind? KindOf(int skillId)
@@ -62,10 +59,10 @@ public static class SkillPresses
 
         if (skillId < 10_000_000)
         {
-            return PressKind.Passive;
+            return Aion2Artwork.IsPressed(skillId) == true ? PressKind.Skill : PressKind.Passive;
         }
 
-        bool effect = skillId % 10 >= 6;
+        bool effect = skillId % 10 >= 6 || Aion2Artwork.IsPressed(skillId) == false;
         if (skillId / 10000 % 100 == 0)
         {
             return effect ? null : PressKind.Dodge;
@@ -76,7 +73,7 @@ public static class SkillPresses
             return PressKind.Passive;
         }
 
-        return effect || Auras.Contains(skillId) ? null : PressKind.Skill;
+        return effect ? null : PressKind.Skill;
     }
 
     /// <summary>The uses of one player that were real ones, oldest first: without effects, auras and the second parts of a press.</summary>

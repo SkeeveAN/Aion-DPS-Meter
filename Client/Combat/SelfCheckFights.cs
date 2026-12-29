@@ -26,8 +26,17 @@ public static class SelfCheckFights
         (int, PressKind?)[] kinds =
         {
             (17040000, PressKind.Skill), (17042351, PressKind.Skill), (17040007, null), (17410041, null), (17000010, PressKind.Dodge), (17000007, null), (17710000, PressKind.Passive),
-            (17712351, PressKind.Passive), (2020101, PressKind.Consumable), (9100001, PressKind.Passive), (1605306, null), (301, null),
+            (17712351, PressKind.Passive), (2020101, PressKind.Consumable), (9100001, PressKind.Passive), (1605306, null), (301, null), (4900701, PressKind.Skill),
         };
+        // every class: a skill that is pressed, and a part or an aura of the class the game sets off by itself
+        (int, PressKind?)[] classes =
+        {
+            (11280450, PressKind.Skill), (11280057, null), (12240340, PressKind.Skill), (12240007, null), (13352450, PressKind.Skill), (13350008, null), (14012353, PressKind.Skill), (14010064, null),
+            (15011450, PressKind.Skill), (15280152, null), (16302350, PressKind.Skill), (16300002, null), (16370001, null), (17370450, PressKind.Skill), (17370051, null), (17410031, null),
+            (18300350, PressKind.Skill), (18300051, null), (18190031, null), (18190040, PressKind.Skill), (19310020, PressKind.Skill), (19310021, null), (19330001, null), (19090001, null),
+            (19000100, PressKind.Dodge), (19000002, null),
+        };
+        kinds = kinds.Concat(classes).ToArray();
         string[] wrong = kinds.Where(k => SkillPresses.KindOf(k.Item1) != k.Item2).Select(k => $"{k.Item1} is {SkillPresses.KindOf(k.Item1)?.ToString() ?? "nothing"}").ToArray();
         Console.WriteLine($"  -> what a cast notice stands for: skill, dodge, potion, passive or nothing{(wrong.Length > 0 ? " (" + string.Join(", ", wrong) + ")" : "")}: {wrong.Length == 0}");
 

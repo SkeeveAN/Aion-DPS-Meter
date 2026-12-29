@@ -64,6 +64,16 @@ public static class Aion2Artwork
         return _skillTypes.TryGetValue(skillId, out string? type) && type == "p";
     }
 
+    private static IReadOnlyDictionary<int, string>? _pressTypes;
+
+    /// <summary>What the game's skill table says about a skill whose id does not tell it (skill_press_types.json, built by Tools/aion2-dat/build_skill_press_types.py): false for one the
+    /// game sets off by itself, true for one the player presses although it is no class skill, null for all others.</summary>
+    public static bool? IsPressed(int skillId)
+    {
+        _pressTypes ??= ReadMap(AssetStore.Path("aion2", "skills", "skill_press_types.json"));
+        return _pressTypes.TryGetValue(skillId, out string? type) ? type == "s" : null;
+    }
+
     private static Dictionary<int, string>? _abnormalVariants, _abnormalBases;
 
     /// <summary>
