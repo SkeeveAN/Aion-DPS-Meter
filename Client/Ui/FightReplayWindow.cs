@@ -10,7 +10,7 @@ namespace AionDPS.Ui;
 public sealed class FightReplayWindow : Window
 {
     private ReplayData _data;
-    private readonly ReplayView _view = new();
+    private readonly FightMap _view = new();
     private readonly ReplayTimeline _timeline = new();
     private readonly SharedTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(33) };
     private readonly Button _play = new() { Width = 34, Padding = new Thickness(0, 3, 0, 3), Margin = new Thickness(0, 0, 8, 0) };

@@ -68,13 +68,27 @@ internal sealed class HubController
     internal SessionInfo? _pendingCompare;
 
     /// <summary>A fight the best fights page asked for: the sessions page opens at it when it is built next.</summary>
-    private (string File, int ZoneId, DateTime StayStart, string Character)? _pendingFight;
+    private Action<FightsPage>? _pendingFight;
+    private FightsPage? _fightsPage;
+
+    /// <summary>Goes to the page of the fights (the dashboard opens when it is not there) and shows a fight on it, when one is named.</summary>
+    internal void OpenFights(Action<FightsPage>? show)
+    {
+        ShowHub();
+        if (_fightsPage is { } open)
+        {
+            show?.Invoke(open);
+            return;
+        }
+
+        _pendingFight = show;
+        _hubWindow?.GoTo("combat", "sessions");
+    }
 
     /// <summary>"Open fight" of the best fights page: the stay's file joins the sessions (unless it is there already) and the sessions page shows it, on the own character.</summary>
     internal void OpenSavedFight(string file, int zoneId, DateTime stayStart, string character)
     {
-        _pendingFight = (file, zoneId, stayStart, character);
-        _hubWindow?.GoTo("combat", "sessions");
+        OpenFights(page => ShowPendingFight(page, (file, zoneId, stayStart, character)));
     }
 
     private void ShowPendingFight(FightsPage page, (string File, int ZoneId, DateTime StayStart, string Character) wanted)
@@ -324,7 +338,7 @@ internal sealed class HubController
             {
                 if (tool == "analyzer")
                 {
-                    _h.SessionData.OpenSessionManager();
+                    OpenFights(null);
                 }
             },
             () =>
@@ -610,13 +624,13 @@ internal sealed class HubController
         SyncSort();
         var list = new QuietItemsControl { ItemsSource = realView, ItemTemplate = MeterRowTemplates.Compact };
         Grid.SetIsSharedSizeScope(list, true);
-        // a double click on a player goes to his session in the session manager, with the combat analyzer on him
+        // a double click on a player goes to the fight on the page of the fights
         var openAnalyzer = new MouseButtonEventHandler((sender, e) =>
         {
             object? context = (e.OriginalSource as FrameworkElement)?.DataContext ?? (e.OriginalSource as FrameworkContentElement)?.DataContext;
             if (e.ClickCount == 2 && context is PlayerRow row)
             {
-                _h.SessionData.OpenSessionManagerAt(row.Name);
+                _h.SessionData.OpenFightsAt(row.Name);
             }
         });
         list.AddHandler(UIElement.MouseLeftButtonDownEvent, openAnalyzer, true);
@@ -920,7 +934,7 @@ internal sealed class HubController
             {
                 if (tool == "analyzer")
                 {
-                    _h.SessionData.OpenSessionManager();
+                    OpenFights(null);
                 }
             }) { Owner = _h.OwnerWindow };
             _toolsWindow.Closed += (_, _) => _toolsWindow = null;
@@ -1121,13 +1135,21 @@ internal sealed class HubController
                 _hubWindow?.GoTo("combat", "compare");
             }, _h.SessionData.BuildFightReplay, () => (_h._liveSource?.Entities as Aion2EntityDirectory)?.LocalCharacter?.Name, LoadSavedSessions,
                 async (name, server) => AppCore.Headless || PrivacyConsent.Restricted ? null : (await Upload.RemoteCharacterClient.GetAsync(name, WhoCard.FingerprintOf(server))).Character));
-            if (_pendingFight is { } wanted)
+            Action<FightsPage>? wanted = _pendingFight;
+            (_pendingFight, _fightsPage) = (null, page);
+            wanted?.Invoke(page);
+            return new ToolPage
             {
-                _pendingFight = null;
-                ShowPendingFight(page, wanted);
-            }
-
-            return new ToolPage { Content = page, Cleanup = page.Stop };
+                Content = page,
+                Cleanup = () =>
+                {
+                    page.Stop();
+                    if (ReferenceEquals(_fightsPage, page))
+                    {
+                        _fightsPage = null;
+                    }
+                },
+            };
         }
 
         if (module == "hub.compare")
@@ -1137,18 +1159,6 @@ internal sealed class HubController
             var compare = new CompareWindow(_h._sessions, session => session.Extras ?? _h.SessionData.ExtrasForSession(session), _h._sessions.Import,
                 first is { Data.Events.Count: > 0 } ? new[] { first } : null);
             return TakeWithStyles(compare);
-        }
-
-        if (module == "hub.replay")
-        {
-            if (HubWindow.PendingReplay is not { } replayData)
-            {
-                var none = new TextBlock { Text = loc["Hub.ReplayNone"], Margin = new Thickness(24), TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Left };
-                none.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
-                return new ToolPage { Content = none };
-            }
-
-            return TakeWithStyles(new FightReplayWindow(replayData));
         }
 
         if (module == "hub.live")

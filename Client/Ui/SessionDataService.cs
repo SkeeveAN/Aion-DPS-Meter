@@ -46,7 +46,6 @@ internal sealed class SessionDataService
     /// <summary>The skills learnt so far, also while a stored fight is shown (that has no live directory): from the file the learning is kept in.</summary>
     internal Aion2.Aion2CombatState? _lessonFile;
 
-    internal SessionManagerWindow? _sessionManager;
 
     internal void FeedSessions(CombatBatch batch)
     {
@@ -257,41 +256,6 @@ internal sealed class SessionDataService
             : null;
     }
 
-    internal UIElement? BuildSessionAnalyzer(SessionInfo session, SessionManagerWindow.PlayerRow row, SessionManagerWindow.PlayerMode mode, SessionManagerWindow.BossRow? boss)
-    {
-        if (session.Data.Events.Count == 0)
-        {
-            return null;
-        }
-
-        // The picked boss narrows everything to its attempt (its time, and in damage mode the hits on it); no boss: the whole stay.
-        IReadOnlyList<DamageEvent> scoped = SessionManagerWindow.ScopedEvents(session, boss?.Attempt, mode);
-        var all = scoped.Where(ev => !ev.IsHeal).ToList();
-        string title = $"{boss?.Name ?? LocalizationManager.Instance["Sessions.Boss.Total"]}  \u203A  {row.ShownName}";
-        Func<int, string?> nameOf = id => session.Names.GetValueOrDefault(id) ?? _h.MeterRows.ResolveDisplayName(id);
-        if (mode == SessionManagerWindow.PlayerMode.Taken)
-        {
-            // what hit _h player in the session, one row per attacker and attack
-            var hits = all.Where(ev => ev.TargetObjectId == row.Id && !session.Classes.ContainsKey(ev.SourceObjectId)).ToList();
-            var deaths = (DeathsForSession(session) ?? Array.Empty<DeathRecord>()).Where(d => d.Entity == row.Id)
-                .Select(d => new Death(d.At, d.Entity, hits.Where(h => h.Timestamp <= d.At && h.Timestamp >= d.At - Deaths.BlowWindow).Cast<DamageEvent?>().LastOrDefault(), d.RevivedAt)).ToList();
-            return new PlayerDetailsView(title, row.ClassName, "", hits, nameOf, deaths: deaths, taken: true);
-        }
-
-        if (mode == SessionManagerWindow.PlayerMode.Heal)
-        {
-            var heals = scoped.Where(ev => ev.IsHeal).ToList();
-            return new PlayerDetailsView(title, row.ClassName, "", heals.Where(ev => ev.SourceObjectId == row.Id).ToList(), nameOf, heals: true, fightEvents: heals);
-        }
-
-        var mine = scoped.Where(ev => ev.SourceObjectId == row.Id).ToList();
-        DateTime from = boss?.Attempt?.Start ?? (all.Count > 0 ? all.Min(ev => ev.Timestamp) : session.Start);
-        DateTime to = boss?.Attempt?.End ?? (all.Count > 0 ? all.Max(ev => ev.Timestamp) : session.End ?? session.Start);
-        FightExtras? extras = session.Extras ?? ExtrasForSession(session);
-        return new PlayerDetailsView(title, row.ClassName, "", mine, nameOf, fightEvents: all, extras: extras, playerId: row.Id, fightStart: from, fightEnd: to,
-            replay: BuildSessionReplay(session, all, extras, from, to));
-    }
-
     /// <summary>The replay of the picked boss (or the whole stay), shown by the button of the combat analyzer; null when there is no replay data.</summary>
     internal ReplayData? BuildSessionReplay(SessionInfo session, List<DamageEvent> all, FightExtras? extras, DateTime from, DateTime to)
     {
@@ -317,7 +281,23 @@ internal sealed class SessionDataService
         }
 
         DateTime from = fight?.Start ?? all.Min(ev => ev.Timestamp), to = fight?.End ?? all.Max(ev => ev.Timestamp);
-        return BuildSessionReplay(stay, all, extras, from, to);
+        // a running stay: the zone it began in may not be its zone yet
+        int zone = stay.ZoneId != 0 ? stay.ZoneId : ReferenceEquals(stay, _h._sessions.Current) ? _h._lastZoneSeen : 0;
+        ReplayData? built = BuildSessionReplay(stay, all, extras, from, to);
+        return built is null ? null : built with { ZoneId = zone, Lookup = LookupOf(stay, fight) };
+    }
+
+    /// <summary>Under which name the server keeps the ways other clients sent of a fight: the server of the group, the boss and when it began; null when one of them is not known.</summary>
+    private ReplayLookup? LookupOf(SessionInfo stay, BossAttempt? fight)
+    {
+        if (fight is null || !stay.Bosses.TryGetValue(fight.TargetId, out var boss) || boss.Npc <= 0)
+        {
+            return null;
+        }
+
+        int server = stay.OwnId is { } own ? stay.Players.GetValueOrDefault(own)?.ServerId ?? 0 : 0;
+        string? fingerprint = server > 0 ? WhoCard.FingerprintOf(server) : _h.ResolveServerIdentity()?.Fingerprint;
+        return fingerprint is null ? null : new ReplayLookup(fingerprint, boss.Npc, fight.Start.ToUniversalTime());
     }
 
     /// <summary>The rotation, effect, stagger and replay data of a session, read from the live capture, for saving it with the file: the players of the session and the bosses.</summary>
@@ -488,37 +468,14 @@ internal sealed class SessionDataService
         return ids.ToDictionary(id => id, _h.MeterRows.ResolveDisplayName);
     }
 
-    internal void OpenSessionManager()
-    {
-        if (_sessionManager is not null)
-        {
-            _sessionManager.Activate();
-            return;
-        }
-
-        _sessionManager = new SessionManagerWindow(_h._sessions) { Owner = _h.OwnerWindow };
-        _sessionManager.ExtrasFor = ExtrasForSession;
-        _sessionManager.AnalyzerFactory = BuildSessionAnalyzer;
-        _sessionManager.DeathsFor = DeathsForSession;
-        _sessionManager.Closed += (_, _) => _sessionManager = null;
-        _sessionManager.Show();
-    }
-
-    /// <summary>A double click on a player of the live meter: the session manager opens at the stay the meter shows (the one running, or the past one in view) with
-    /// the combat analyzer on that player.</summary>
-    internal void OpenSessionManagerAt(string playerName)
+    /// <summary>A double click on a player of the live meter: the page of the fights opens at the stay the meter shows (the one running, or the past one in view), on that player.</summary>
+    internal void OpenFightsAt(string playerName)
     {
         SessionInfo? session = _h._historyMode && _h._viewedSessionNumber is int viewed
             ? _h._sessions.Sessions.FirstOrDefault(s => s.Number == viewed)
             : _h._sessions.Current ?? _h._sessions.Sessions.LastOrDefault();
-        OpenSessionManager();
-        if (session is null || _sessionManager is null)
-        {
-            return;
-        }
-
-        var mode = _h._takenMode ? SessionManagerWindow.PlayerMode.Taken : _h._healMode ? SessionManagerWindow.PlayerMode.Heal : SessionManagerWindow.PlayerMode.Damage;
-        _sessionManager.ShowSession(session.Number, playerName, mode);
+        FightMode mode = _h._takenMode ? FightMode.Taken : _h._healMode ? FightMode.Heal : FightMode.Damage;
+        _h.Hub.OpenFights(session is null ? null : page => page.ShowStay(session.Number, playerName, mode));
     }
 
     internal void ShowLiveViewFromMenu(AppCore.SessionView view)

@@ -391,12 +391,6 @@ internal static class Program
             return;
         }
 
-        if (args.Length > 0 && args[0] == "render-sessions")
-        {
-            RunRenderSessionsMode(args.Length > 1 ? args[1] : "sessions.png", args.Length > 2 ? int.Parse(args[2]) : 1, args.Length > 3 ? args[3] : null);
-            return;
-        }
-
         if (args.Length > 0 && args[0] == "render-compare")
         {
             RunRenderCompareMode(args.Length > 1 ? args[1] : "compare.png", args.Length > 2 ? args[2] : null);
@@ -1262,61 +1256,6 @@ internal static class Program
         }
 
         return recorder;
-    }
-
-    /// <summary>Draws the session manager with a day of invented stays into a picture; no window is shown.</summary>
-    private static void RunRenderSessionsMode(string path, int args_selected = 1, string? analyzerTab = null)
-    {
-        var app = new System.Windows.Application();
-        var settings = Ui.MeterSettings.Load();
-        if (settings.Language.Length > 0)
-        {
-            Ui.LocalizationManager.Instance.Language = settings.Language;
-        }
-
-        Ui.ThemeManager.Apply(app, settings);
-        Ui.AppCore.Headless = true;
-        app.Resources.MergedDictionaries.Add(
-            (System.Windows.ResourceDictionary)System.Windows.Application.LoadComponent(new Uri("/Ui/Styles/Shared.xaml", UriKind.Relative)));
-
-        var recorder = BuildSampleSessionRecorder();
-        recorder.Sessions[1].IsSaved = true;
-        var window = new Ui.SessionManagerWindow(recorder);
-        window.AnalyzerFactory = (session, row, mode, boss) => analyzerTab is not null ? CreateSampleDetails(analyzerTab, row.Name, row.ClassName) : new Ui.PlayerDetailsView(row.Name, row.ClassName, "",
-            session.Data.Events.Where(ev => ev.SourceObjectId == row.Id).ToList(), id => session.Names.GetValueOrDefault(id),
-            fightEvents: session.Data.Events.Where(ev => !ev.IsHeal).ToList());
-        const double width = 1760, height = 820;
-        var content = (System.Windows.UIElement)window.Content;
-        content.Measure(new System.Windows.Size(width, height));
-        content.Arrange(new System.Windows.Rect(0, 0, width, height));
-        content.UpdateLayout();
-        if (window.FindName("SessionList") is System.Windows.Controls.ListBox list && list.Items.Count > 1)
-        {
-            list.SelectedIndex = args_selected;
-        }
-
-        if (analyzerTab is not null && window.FindName("PlayersGrid") is System.Windows.Controls.DataGrid players && players.Items.Count > 1)
-        {
-            players.SelectedIndex = 1; // the Sorcerer: the sample skills are a Sorcerer's
-        }
-
-        content.UpdateLayout();
-        content.UpdateLayout();
-        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)width, (int)height, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
-        var back = new System.Windows.Shapes.Rectangle { Width = width, Height = height, Fill = (System.Windows.Media.Brush)app.Resources["Brush.Window"] };
-        back.Measure(new System.Windows.Size(width, height));
-        back.Arrange(new System.Windows.Rect(0, 0, width, height));
-        bitmap.Render(back);
-        bitmap.Render(content);
-        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
-        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
-        using (var file = File.Create(path))
-        {
-            encoder.Save(file);
-        }
-
-        Console.WriteLine("render-sessions: wrote " + path);
-        Environment.Exit(0);
     }
 
     /// <summary>Draws the comparison window with two invented Sorcerers (one of them with a different skill mix) into a picture; no window is shown.</summary>

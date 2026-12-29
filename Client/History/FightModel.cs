@@ -492,10 +492,10 @@ public sealed class FightModel
     public List<EffectRow> OnBoss() => Extras is null || Boss is null ? new List<EffectRow>() : FightEffects.OnBoss(Extras, Boss.TargetId, _playerIds, Start, End);
 
     /// <summary>Damage per second over the fight, one value per <paramref name="step"/> seconds, each the average of the last <paramref name="window"/> seconds. No player: the whole group.</summary>
-    public double[] Course(FightPlayer? player, double window = 5, double step = 1)
+    public double[] Course(FightPlayer? player, double window = 5, double step = 1, FightMode mode = FightMode.Damage)
     {
         var bins = new double[(int)(Seconds / step) + 2];
-        foreach (DamageEvent h in player is null ? Players.SelectMany(p => p.Hits) : player.Hits)
+        foreach (DamageEvent h in player is null ? Players.SelectMany(p => p.Events(mode)) : player.Events(mode))
         {
             bins[Math.Clamp((int)((h.Timestamp - Start).TotalSeconds / step), 0, bins.Length - 1)] += h.Amount;
         }

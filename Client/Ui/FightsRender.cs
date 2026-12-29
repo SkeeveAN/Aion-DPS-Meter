@@ -107,7 +107,7 @@ internal static class FightsRender
     {
         List<DamageEvent> all = FightModel.ScopedEvents(stay, fight, FightMode.Damage).Where(e => !e.IsHeal).ToList();
         return all.Count == 0 ? null : Combat.ReplayBuilder.Build(SessionLabels.NameOf(stay), extras, all, fight?.Start ?? all.Min(e => e.Timestamp), fight?.End ?? all.Max(e => e.Timestamp),
-            id => (stay.Names.GetValueOrDefault(id) ?? "", stay.Classes.GetValueOrDefault(id) ?? "", stay.Classes.ContainsKey(id)), _ => null, id => Aion2.Protocol.Aion2SkillNames.DisplayOf(id));
+            id => (stay.Names.GetValueOrDefault(id) ?? "", stay.Classes.GetValueOrDefault(id) ?? "", stay.Classes.ContainsKey(id)), _ => null, id => Aion2.Protocol.Aion2SkillNames.DisplayOf(id)) with { ZoneId = stay.ZoneId };
     }
 
     /// <summary>Lays the page out and lets what it asked for on other threads come back.</summary>

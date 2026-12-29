@@ -301,7 +301,7 @@ internal sealed partial class FightsPage
 
     private static object OwnDeaths(FightModel m, FightPlayer p) => p.Deaths.Count == 0 ? Loc("Details.NoDeath") : string.Join("\n", p.Deaths.Select(d =>
     {
-        string by = d.SkillId > 0 ? string.Format(Loc("Details.KilledBy"), ShownNames.Boss(m.Stay.Names.GetValueOrDefault(d.KillerId) ?? Loc("Details.Monster")), Aion2SkillNames.DisplayOf(d.SkillId), Num(d.Amount)) : Loc("Details.Died");
+        string by = d.SkillId > 0 ? string.Format(Loc("Details.KilledBy"), ShownNames.Boss(KillerOf(m, d)), Aion2SkillNames.DisplayOf(d.SkillId), Num(d.Amount)) : Loc("Details.Died");
         return $"{Clock(d.At)}  {by}  ·  {Say("Details.DeadFor", Clock(d.Until - d.At))}";
     }));
 

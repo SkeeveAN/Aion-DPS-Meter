@@ -124,7 +124,7 @@ public sealed record ReplayHp(int Entity, double[] Seconds, double[] Fraction);
 /// <summary>What the server needs to find the paths the other clients of this fight sent: the server, the boss's NPC id and the start (UTC).</summary>
 public sealed record ReplayLookup(string ServerFingerprint, int BossNpcId, DateTime StartedAtUtc);
 
-/// <summary>Everything the replay map shows of one fight.</summary>
+/// <summary>Everything the replay map shows of one fight; <see cref="ZoneId"/> says on which map of the game (0: not known).</summary>
 public sealed record ReplayData(
     string Title,
     DateTime Start,
@@ -135,7 +135,8 @@ public sealed record ReplayData(
     IReadOnlyList<ReplayDeath> Deaths,
     IReadOnlyList<StaggerPhase> Staggers,
     IReadOnlyList<ReplayHp> Hp,
-    ReplayLookup? Lookup = null)
+    ReplayLookup? Lookup = null,
+    int ZoneId = 0)
 {
     public bool HasData => Entities.Count(e => e.Role == ReplayRole.Player) > 0 && Entities.Any(e => e.Track.T.Length >= 2) && DurationSeconds > 1;
 }

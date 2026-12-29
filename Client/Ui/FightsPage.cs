@@ -377,5 +377,9 @@ internal sealed partial class FightsPage : Grid
             e.Handled = true;
             Close();
         }
+        else if (!e.Handled && FilmKey(e.Key))
+        {
+            e.Handled = true;
+        }
     }
 }

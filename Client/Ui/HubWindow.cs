@@ -347,7 +347,6 @@ public sealed class HubWindow : Window
             new("live", loc["Hub.LiveMeter"], "tool", "hub.live"),
             new("sessions", loc["Hub.Sessions"], "tool", "hub.sessions"),
             new("compare", loc["Hub.Compare"], "tool", "hub.compare"),
-            new("replay", loc["Hub.Replay"], "tool", "hub.replay"),
         };
         combat.AddRange(Tools("dummy"));
         var character = new List<Entry>
@@ -1095,7 +1094,7 @@ public sealed class HubWindow : Window
     private static readonly Dictionary<string, string> MenuSymbols = new()
     {
         ["overview"] = "home", ["fights"] = "swords", ["best"] = "star", ["updates"] = "up", ["news"] = "mail", ["designer"] = "frame",
-        ["live"] = "bolt", ["sessions"] = "sheet", ["compare"] = "compare", ["replay"] = "play", ["dummy"] = "target",
+        ["live"] = "bolt", ["sessions"] = "sheet", ["compare"] = "compare", ["dummy"] = "target",
         ["profile"] = "face", ["wallet"] = "coin", ["gearcalc"] = "hammer", ["bestfights"] = "crown", ["stats"] = "sigma",
         ["checklist"] = "todo", ["weekpoints"] = "clock", ["attributes"] = "sliders", ["statcalc"] = "calc",
         ["client.general"] = "gear", ["client.meter"] = "bolt", ["client.install"] = "down", ["client.hotkeys"] = "keys", ["client.updates"] = "reload", ["theme"] = "brush",
@@ -1248,7 +1247,7 @@ public sealed class HubWindow : Window
     /// <summary>The pages a wider window shows more on, and by what they grow: the tables of the fights take all the room, the others one more card at a time. All other pages keep their width.</summary>
     private static readonly Dictionary<string, double> MoreRoom = new()
     {
-        ["hub.sessions"] = 1, ["hub.compare"] = 1, ["hub.replay"] = 1, ["bestfights"] = BestFightsPage.TileStep, ["craft"] = CraftPage.CardStep,
+        ["hub.sessions"] = 1, ["hub.compare"] = 1, ["bestfights"] = BestFightsPage.TileStep, ["craft"] = CraftPage.CardStep,
     };
 
     private bool GameIsOn()
@@ -1337,21 +1336,6 @@ public sealed class HubWindow : Window
             default:
                 _host.Child = Message(entry.Title, loc["Hub.Soon"], null);
                 break;
-        }
-    }
-
-    /// <summary>The replay the Replay page shows (set by <see cref="ShowReplay"/>).</summary>
-    internal static Combat.ReplayData? PendingReplay { get; private set; }
-
-    /// <summary>A player's details asked for the replay of a fight: the Replay page of the Combat &amp; Analysis tab shows it.</summary>
-    internal void ShowReplay(Combat.ReplayData data)
-    {
-        PendingReplay = data;
-        Entry? shown = _entry;
-        GoTo("combat", "replay");
-        if (shown is { Id: "replay" })
-        {
-            ShowEntry(shown); // already on the page: it is built again for the new data
         }
     }
 

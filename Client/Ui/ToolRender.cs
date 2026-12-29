@@ -539,50 +539,30 @@ public static class ToolRender
         Environment.Exit(0);
     }
 
+    /// <summary>The page of the fights: with the stays of a recording (AIONDPS_SESSIONS_RECORDING), with a day of invented ones (AIONDPS_SESSIONS_DEMO) or empty; AIONDPS_SESSIONS_STATE says what is open, see <see cref="FightsPage.ChooseForRender"/>.</summary>
     private static ToolPage SessionsPage()
     {
+        ToolPage page;
         if (Environment.GetEnvironmentVariable("AIONDPS_SESSIONS_RECORDING") is { Length: > 0 } recording)
         {
-            // the stays of a recording, the newest (or AIONDPS_SESSIONS_PICK) chosen, and in it the player with the most damage
             string language = LocalizationManager.Instance.Language;
             AppCore played = ViewCheck.PlayToPeak(recording);
             LocalizationManager.Instance.Language = language;
-            ToolPage real = played.Hub.BuildToolPage("hub.sessions")!;
-            var root = (DependencyObject)real.Content;
-            if (LogicalTreeHelper.FindLogicalNode(root, "SessionList") is ListBox stays && stays.Items.Count > 0)
-            {
-                stays.SelectedIndex = Math.Min(stays.Items.Count - 1, int.TryParse(Environment.GetEnvironmentVariable("AIONDPS_SESSIONS_PICK"), out int pick) ? pick : 0);
-            }
-
-            if (LogicalTreeHelper.FindLogicalNode(root, "PlayersGrid") is DataGrid people && people.Items.Count > 0)
-            {
-                people.SelectedIndex = 0;
-            }
-
-            return real;
+            page = played.Hub.BuildToolPage("hub.sessions")!;
         }
-
-        if (Environment.GetEnvironmentVariable("AIONDPS_SESSIONS_DEMO") is not { Length: > 0 })
+        else
         {
-            return HubController.TakeWithStyles(new SessionManagerWindow(new History.SessionRecorder(_ => History.SessionKind.Map)));
+            History.SessionRecorder recorder = Environment.GetEnvironmentVariable("AIONDPS_SESSIONS_DEMO") is { Length: > 0 } ? Program.BuildSampleSessionRecorder() : new History.SessionRecorder(_ => History.SessionKind.Map);
+            var fights = new FightsPage(recorder, new FightServices(s => s.Extras, s => s.Extras?.Deaths, _ => { }, (_, _, _) => null, () => null));
+            page = new ToolPage { Content = fights, Cleanup = fights.Stop };
         }
 
-        // a day of invented stays with the second instance chosen, for the picture of the combat analyzer
-        var recorder = Program.BuildSampleSessionRecorder();
-        recorder.Sessions[1].IsSaved = true;
-        var window = new SessionManagerWindow(recorder);
-        window.AnalyzerFactory = (session, row, mode, boss) => Program.CreateSampleDetails("skills", row.Name, row.ClassName); // the sample skills of a Sorcerer, as the analyzer picture has them
-        if (window.FindName("SessionList") is ListBox list && list.Items.Count > 1)
+        if (Environment.GetEnvironmentVariable("AIONDPS_SESSIONS_STATE") is { Length: > 0 } state && page.Content is FightsPage shown)
         {
-            list.SelectedIndex = 1;
+            shown.ChooseForRender(state);
         }
 
-        if (window.FindName("PlayersGrid") is DataGrid players && players.Items.Count > 1)
-        {
-            players.SelectedIndex = 1; // the Sorcerer: the sample skills are a Sorcerer's
-        }
-
-        return HubController.TakeWithStyles(window);
+        return page;
     }
 
     private static ToolPage LivePage()
