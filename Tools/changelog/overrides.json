@@ -374,5 +374,6 @@
   "957a0b92": "What a summon puts on somebody now counts for its player: a Sorcerer's Fire Wall or Cold Storm on the boss was missing in uploads and had no owner in the Combat analyzer; the Assassin's Insignia and Bloodlust are no longer called Basic Attack",
   "a76ee2a1": null,
   "d642a163": null,
-  "65e4b513": "Combat analyzer: buffs and debuffs go by the name the game shows for them, with the skill they come from beneath it (\"Bleed\" from Drill Dart), and two effects of one skill are two rows"
+  "65e4b513": "Combat analyzer: buffs and debuffs go by the name the game shows for them, with the skill they come from beneath it (\"Bleed\" from Drill Dart), and two effects of one skill are two rows",
+  "29b1d5ca": "The features page and the download page show the new Combat analyzer, with new pictures and texts"
 }
