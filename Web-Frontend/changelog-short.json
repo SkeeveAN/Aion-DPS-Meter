@@ -1776,5 +1776,9 @@
   "Wide windows show more: the combat analyzer, the comparison and the replay use the whole width, best fights and the crafting calculator put more cards beside each other; nothing gets larger, and narrow tables scroll instead of cutting their columns": {
     "en": "Wide windows show more, above all in the combat analyzer",
     "de": "Breite Fenster zeigen mehr, vor allem im Kampf-Analysator"
+  },
+  "Submerged Life Temple: the boss pages, statistics and cards offer stages 1 to 3 only, there is no stage 4": {
+    "en": "Submerged Life Temple: stages 1 to 3 only",
+    "de": "Versunkener Lebenstempel: nur die Stufen 1 bis 3"
   }
 }
