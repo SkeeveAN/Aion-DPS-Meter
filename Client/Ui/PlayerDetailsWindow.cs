@@ -14,7 +14,7 @@ public sealed class PlayerDetailsWindow : Window
     {
         Title = LocalizationManager.Instance["Details.Title"];
         Height = 680;
-        Width = 1000;
+        Width = 1060; // all columns of the skill table without a scroll bar
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         SetResourceReference(BackgroundProperty, "Brush.Window");
         SetResourceReference(ForegroundProperty, "Brush.Text");
