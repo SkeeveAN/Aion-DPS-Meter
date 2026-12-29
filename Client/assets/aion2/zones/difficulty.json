@@ -1,0 +1,516 @@
+{
+ "_note": "Difficulty of the instances that share a name, by zone id, in the game's words (Tools/aion2-dat/build_zone_difficulty.py)",
+ "words": {
+  "STR_DUNGEONDIFFICULTY_ADVANCED": {
+   "en": "Conquest [Hard]",
+   "de": "Eroberung [Schwer]",
+   "fr": "Conquête [Difficile]",
+   "es": "Conquista [Difícil]",
+   "ru": "[Сложный] Завоевание",
+   "pt": "Conquista [Difícil]",
+   "ja": "征服[難しい]",
+   "ko": "정복[어려움]",
+   "zh": "征服[困难]",
+   "zh-TW": "征服[困難]"
+  },
+  "STR_DUNGEONDIFFICULTY_EASY": {
+   "en": "Exploration",
+   "de": "Erkundung",
+   "fr": "Exploration",
+   "es": "Exploración",
+   "ru": "Исследование",
+   "pt": "Exploração",
+   "ja": "探険",
+   "ko": "탐험",
+   "zh": "探索",
+   "zh-TW": "探索"
+  },
+  "STR_DUNGEONDIFFICULTY_HARD": {
+   "en": "Transcendence",
+   "de": "Transzendenz",
+   "fr": "Transcendance",
+   "es": "Trascendencia",
+   "ru": "Возвышение",
+   "pt": "Transcendência",
+   "ja": "超越",
+   "ko": "초월",
+   "zh": "超越",
+   "zh-TW": "超越"
+  },
+  "STR_DUNGEONDIFFICULTY_NORMAL": {
+   "en": "Conquest",
+   "de": "Eroberung",
+   "fr": "Conquête",
+   "es": "Conquista",
+   "ru": "Завоевание",
+   "pt": "Conquista",
+   "ja": "征服",
+   "ko": "정복",
+   "zh": "征服",
+   "zh-TW": "征服"
+  },
+  "UI_AWAKEN_DIFFICULTY_DESPAIR": {
+   "en": "Insane",
+   "de": "Verzweiflung",
+   "fr": "Désespoir",
+   "es": "Desesperación",
+   "ru": "Отчаяние",
+   "pt": "Desespero",
+   "ja": "絶望",
+   "ko": "절망",
+   "zh": "绝望",
+   "zh-TW": "絕望"
+  },
+  "UI_AWAKEN_DIFFICULTY_EASY": {
+   "en": "Easy",
+   "de": "Einfach",
+   "fr": "Facile",
+   "es": "Fácil",
+   "ru": "Легкий",
+   "pt": "Fácil",
+   "ja": "簡単",
+   "ko": "쉬움",
+   "zh": "简单",
+   "zh-TW": "簡單"
+  },
+  "UI_AWAKEN_DIFFICULTY_EXTREME": {
+   "en": "Extreme",
+   "de": "Extrem",
+   "fr": "Extrême",
+   "es": "Extremo",
+   "ru": "Экстремальный",
+   "pt": "Extremo",
+   "ja": "極限",
+   "ko": "극한",
+   "zh": "极限",
+   "zh-TW": "極限"
+  },
+  "UI_AWAKEN_DIFFICULTY_HARD": {
+   "en": "Hard",
+   "de": "Schwer",
+   "fr": "Difficile",
+   "es": "Difícil",
+   "ru": "Сложный",
+   "pt": "Difícil",
+   "ja": "難しい",
+   "ko": "어려움",
+   "zh": "困难",
+   "zh-TW": "困難"
+  },
+  "UI_AWAKEN_DIFFICULTY_HELL": {
+   "en": "Hell",
+   "de": "Hölle",
+   "fr": "Infernal",
+   "es": "Infierno",
+   "ru": "Ад",
+   "pt": "Inferno",
+   "ja": "地獄",
+   "ko": "지옥",
+   "zh": "地狱",
+   "zh-TW": "地獄"
+  },
+  "UI_AWAKEN_DIFFICULTY_NORMAL": {
+   "en": "Normal",
+   "de": "Mittel",
+   "fr": "Normal",
+   "es": "Normal",
+   "ru": "Средний",
+   "pt": "Médio",
+   "ja": "普通",
+   "ko": "보통",
+   "zh": "普通",
+   "zh-TW": "普通"
+  },
+  "UI_PARTYDUNGEON_RAID_DIFFICULTY_ADVANCED": {
+   "en": "Hard",
+   "de": "Schwer",
+   "fr": "Difficile",
+   "es": "Difícil",
+   "ru": "Сложный",
+   "pt": "Difícil",
+   "ja": "難しい",
+   "ko": "어려움",
+   "zh": "困难",
+   "zh-TW": "困難"
+  },
+  "UI_PARTYDUNGEON_RAID_DIFFICULTY_EASY": {
+   "en": "Easy",
+   "de": "Einfach",
+   "fr": "Facile",
+   "es": "Fácil",
+   "ru": "Легкий",
+   "pt": "Fácil",
+   "ja": "簡単",
+   "ko": "쉬움",
+   "zh": "简单",
+   "zh-TW": "簡單"
+  },
+  "UI_PARTYDUNGEON_RAID_DIFFICULTY_NORMAL": {
+   "en": "Normal",
+   "de": "Mittel",
+   "fr": "Normale",
+   "es": "Normal",
+   "ru": "Средний",
+   "pt": "Médio",
+   "ja": "普通",
+   "ko": "보통",
+   "zh": "普通",
+   "zh-TW": "普通"
+  }
+ },
+ "zones": {
+  "600001": {
+   "word": "STR_DUNGEONDIFFICULTY_NORMAL"
+  },
+  "600002": {
+   "word": "STR_DUNGEONDIFFICULTY_EASY"
+  },
+  "600003": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600004": {
+   "word": "STR_DUNGEONDIFFICULTY_ADVANCED"
+  },
+  "600011": {
+   "word": "STR_DUNGEONDIFFICULTY_EASY"
+  },
+  "600012": {
+   "word": "STR_DUNGEONDIFFICULTY_NORMAL"
+  },
+  "600013": {
+   "word": "STR_DUNGEONDIFFICULTY_ADVANCED"
+  },
+  "600014": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600021": {
+   "word": "STR_DUNGEONDIFFICULTY_EASY"
+  },
+  "600022": {
+   "word": "STR_DUNGEONDIFFICULTY_NORMAL"
+  },
+  "600023": {
+   "word": "STR_DUNGEONDIFFICULTY_ADVANCED"
+  },
+  "600024": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600031": {
+   "word": "STR_DUNGEONDIFFICULTY_EASY"
+  },
+  "600032": {
+   "word": "STR_DUNGEONDIFFICULTY_NORMAL"
+  },
+  "600033": {
+   "word": "STR_DUNGEONDIFFICULTY_ADVANCED"
+  },
+  "600034": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600041": {
+   "word": "STR_DUNGEONDIFFICULTY_EASY"
+  },
+  "600042": {
+   "word": "STR_DUNGEONDIFFICULTY_NORMAL"
+  },
+  "600043": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600044": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600045": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600046": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600047": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600048": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600049": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600051": {
+   "word": "STR_DUNGEONDIFFICULTY_EASY"
+  },
+  "600052": {
+   "word": "STR_DUNGEONDIFFICULTY_NORMAL"
+  },
+  "600053": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600054": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600055": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD",
+   "step": 2
+  },
+  "600056": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600057": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600058": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600059": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600061": {
+   "word": "STR_DUNGEONDIFFICULTY_EASY"
+  },
+  "600062": {
+   "word": "STR_DUNGEONDIFFICULTY_NORMAL"
+  },
+  "600063": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600064": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600065": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD",
+   "step": 2
+  },
+  "600066": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600067": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600068": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600069": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "600071": {
+   "word": "STR_DUNGEONDIFFICULTY_EASY"
+  },
+  "600072": {
+   "word": "STR_DUNGEONDIFFICULTY_NORMAL"
+  },
+  "600073": {
+   "word": "STR_DUNGEONDIFFICULTY_ADVANCED"
+  },
+  "600081": {
+   "word": "UI_PARTYDUNGEON_RAID_DIFFICULTY_EASY"
+  },
+  "600082": {
+   "word": "UI_PARTYDUNGEON_RAID_DIFFICULTY_NORMAL"
+  },
+  "600083": {
+   "word": "UI_PARTYDUNGEON_RAID_DIFFICULTY_ADVANCED"
+  },
+  "600091": {
+   "word": "STR_DUNGEONDIFFICULTY_EASY"
+  },
+  "600092": {
+   "word": "STR_DUNGEONDIFFICULTY_NORMAL"
+  },
+  "600093": {
+   "word": "STR_DUNGEONDIFFICULTY_ADVANCED"
+  },
+  "600121": {
+   "word": "STR_DUNGEONDIFFICULTY_EASY"
+  },
+  "600122": {
+   "word": "STR_DUNGEONDIFFICULTY_NORMAL"
+  },
+  "600123": {
+   "word": "STR_DUNGEONDIFFICULTY_ADVANCED"
+  },
+  "600131": {
+   "word": "STR_DUNGEONDIFFICULTY_EASY"
+  },
+  "600132": {
+   "word": "STR_DUNGEONDIFFICULTY_NORMAL"
+  },
+  "600133": {
+   "word": "STR_DUNGEONDIFFICULTY_ADVANCED"
+  },
+  "600141": {
+   "word": "STR_DUNGEONDIFFICULTY_EASY"
+  },
+  "600142": {
+   "word": "STR_DUNGEONDIFFICULTY_NORMAL"
+  },
+  "600143": {
+   "word": "STR_DUNGEONDIFFICULTY_ADVANCED"
+  },
+  "600151": {
+   "word": "STR_DUNGEONDIFFICULTY_EASY"
+  },
+  "600152": {
+   "word": "STR_DUNGEONDIFFICULTY_NORMAL"
+  },
+  "600153": {
+   "word": "STR_DUNGEONDIFFICULTY_ADVANCED"
+  },
+  "610010": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "610011": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD",
+   "step": 1
+  },
+  "610012": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD",
+   "step": 2
+  },
+  "610013": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD",
+   "step": 3
+  },
+  "610014": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "610015": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "610016": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "610017": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "610018": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "610019": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "610020": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "610021": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD",
+   "step": 1
+  },
+  "610022": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD",
+   "step": 2
+  },
+  "610023": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD",
+   "step": 3
+  },
+  "610041": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "610042": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "610043": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "610044": {
+   "word": "STR_DUNGEONDIFFICULTY_ADVANCED"
+  },
+  "610051": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "610052": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD",
+   "step": 4
+  },
+  "610053": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "610061": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "610062": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD",
+   "step": 4
+  },
+  "610063": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD"
+  },
+  "610070": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD",
+   "step": 1
+  },
+  "610071": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD",
+   "step": 2
+  },
+  "610072": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD",
+   "step": 3
+  },
+  "610073": {
+   "word": "STR_DUNGEONDIFFICULTY_HARD",
+   "step": 4
+  },
+  "620011": {
+   "word": "UI_PARTYDUNGEON_RAID_DIFFICULTY_NORMAL"
+  },
+  "620021": {
+   "word": "UI_PARTYDUNGEON_RAID_DIFFICULTY_ADVANCED"
+  },
+  "620022": {
+   "word": "UI_PARTYDUNGEON_RAID_DIFFICULTY_NORMAL"
+  },
+  "690001": {
+   "word": "UI_AWAKEN_DIFFICULTY_EASY"
+  },
+  "690002": {
+   "word": "UI_AWAKEN_DIFFICULTY_NORMAL"
+  },
+  "690003": {
+   "word": "UI_AWAKEN_DIFFICULTY_HARD"
+  },
+  "690011": {
+   "word": "UI_AWAKEN_DIFFICULTY_EASY"
+  },
+  "690012": {
+   "word": "UI_AWAKEN_DIFFICULTY_NORMAL"
+  },
+  "690013": {
+   "word": "UI_AWAKEN_DIFFICULTY_HARD"
+  },
+  "690031": {
+   "word": "UI_AWAKEN_DIFFICULTY_EASY"
+  },
+  "690032": {
+   "word": "UI_AWAKEN_DIFFICULTY_NORMAL"
+  },
+  "690033": {
+   "word": "UI_AWAKEN_DIFFICULTY_HARD"
+  },
+  "690034": {
+   "word": "UI_AWAKEN_DIFFICULTY_EXTREME"
+  },
+  "690035": {
+   "word": "UI_AWAKEN_DIFFICULTY_DESPAIR"
+  },
+  "690036": {
+   "word": "UI_AWAKEN_DIFFICULTY_HELL"
+  },
+  "690041": {
+   "word": "UI_AWAKEN_DIFFICULTY_EASY"
+  },
+  "690042": {
+   "word": "UI_AWAKEN_DIFFICULTY_NORMAL"
+  },
+  "690043": {
+   "word": "UI_AWAKEN_DIFFICULTY_HARD"
+  },
+  "690044": {
+   "word": "UI_AWAKEN_DIFFICULTY_EXTREME"
+  },
+  "690045": {
+   "word": "UI_AWAKEN_DIFFICULTY_DESPAIR"
+  },
+  "690046": {
+   "word": "UI_AWAKEN_DIFFICULTY_HELL"
+  }
+ }
+}

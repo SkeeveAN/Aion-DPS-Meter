@@ -171,7 +171,7 @@ internal sealed partial class FightsPage
             m.IsRun ? Loc(stay.Kind == SessionKind.Instance ? "Fights.WholeRun" : "Compare.WholeStay") : SessionLabels.NameOf(stay), DayShort(stay.Start),
             $"{Time(stay.Start)} – {(stay.End is { } end ? Time(end) : Loc("Sessions.Now"))}",
         };
-        foreach (string part in parts)
+        foreach (string part in parts.Take(1).Append(SessionLabels.DifficultyOf(stay)).Concat(parts.Skip(1)).Where(p => p.Length > 0))
         {
             if (place.Children.Count > 0)
             {

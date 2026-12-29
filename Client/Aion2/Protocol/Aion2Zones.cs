@@ -98,6 +98,42 @@ public static class Aion2Zones
 
     private static Dictionary<int, (bool Instance, Dictionary<string, string> Names)> Table() => _zones ??= Load();
 
+    private static Dictionary<int, (Dictionary<string, string> Words, int Step)>? _difficulties;
+
+    /// <summary>How hard the instance of a zone id is, in the game's words: "Conquest [Hard]", "Transcendence 2" (three zones are called "Fire Temple"). "" where the name says it already or there is only one kind.</summary>
+    public static string DifficultyOf(int zoneId, string language)
+    {
+        _difficulties ??= LoadDifficulties();
+        if (!_difficulties.TryGetValue(zoneId, out var held) || (held.Words.GetValueOrDefault(language) ?? held.Words.GetValueOrDefault("en")) is not { } word)
+        {
+            return "";
+        }
+
+        return held.Step > 0 ? $"{word} {held.Step}" : word;
+    }
+
+    /// <summary>zones/difficulty.json, written by Tools/aion2-dat/build_zone_difficulty.py.</summary>
+    private static Dictionary<int, (Dictionary<string, string>, int)> LoadDifficulties()
+    {
+        var table = new Dictionary<int, (Dictionary<string, string>, int)>();
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(AssetStore.Path("aion2", "zones", "difficulty.json")));
+            Dictionary<string, Dictionary<string, string>> words = doc.RootElement.GetProperty("words").Deserialize<Dictionary<string, Dictionary<string, string>>>()!;
+            foreach (JsonProperty zone in doc.RootElement.GetProperty("zones").EnumerateObject())
+            {
+                table[int.Parse(zone.Name, System.Globalization.CultureInfo.InvariantCulture)] =
+                    (words[zone.Value.GetProperty("word").GetString()!], zone.Value.TryGetProperty("step", out JsonElement step) ? step.GetInt32() : 0);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or KeyNotFoundException or InvalidOperationException or FormatException)
+        {
+            table.Clear(); // without the file the names stand alone, as before
+        }
+
+        return table;
+    }
+
     private static Dictionary<int, (bool, Dictionary<string, string>)> Load()
     {
         var table = new Dictionary<int, (bool, Dictionary<string, string>)>();

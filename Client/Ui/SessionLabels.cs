@@ -46,6 +46,9 @@ public static class SessionLabels
             ?? string.Format(loc[session.Kind == SessionKind.Instance ? "Sessions.UnknownInstance" : "Sessions.UnknownZone"], session.ZoneId);
     }
 
+    /// <summary>How hard the instance of the stay is ("Conquest [Hard]"); "" for a map and where there is only one kind.</summary>
+    public static string DifficultyOf(SessionInfo session) => session.Kind == SessionKind.Instance ? Aion2Zones.DifficultyOf(session.ZoneId, LocalizationManager.Instance.Language) : "";
+
     /// <summary>"14:05 - 14:20", or "14:20 - now" while the player is still there. A stay from an earlier day carries its date.</summary>
     public static string TimeSpanOf(SessionInfo session)
     {

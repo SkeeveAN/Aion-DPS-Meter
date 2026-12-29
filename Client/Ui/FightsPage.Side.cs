@@ -149,7 +149,15 @@ internal sealed partial class FightsPage
     {
         Grid head = Columns(-1, 0);
         head.Margin = new Thickness(2, 4, 2, 6);
-        Put(head, new Fitted(Text(SessionLabels.NameOf(group.Rows[0].Stay), "Brush.Text", 14, true)) { VerticalAlignment = VerticalAlignment.Bottom }, 0);
+        TextBlock title = Text(SessionLabels.NameOf(group.Rows[0].Stay), "Brush.Text", 14, true);
+        if (SessionLabels.DifficultyOf(group.Rows[0].Stay) is { Length: > 0 } hard)
+        {
+            var how = new System.Windows.Documents.Run($"  {hard}") { FontSize = 12.5 };
+            how.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "Brush.TextSubtle");
+            title.Inlines.Add(how);
+        }
+
+        Put(head, new Fitted(title) { VerticalAlignment = VerticalAlignment.Bottom }, 0);
         if (group.Rows[0].Stay.Kind == SessionKind.Instance)
         {
             TextBlock runs = Text(Say("Fights.Runs", group.Rows.Count), "Brush.TextMuted", 13);

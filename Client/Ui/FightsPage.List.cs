@@ -345,6 +345,13 @@ internal sealed partial class FightsPage
         Grid head = Columns(-1, Between, GroupWide, Between, DeathsWide, Between, ResultWide, Between, ActsWide);
         head.Margin = new Thickness(2, 0, 12, 6);
         var name = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom, Children = { Text(SessionLabels.NameOf(group.Rows[0].Stay), "Brush.Text", 17, true) } };
+        if (SessionLabels.DifficultyOf(group.Rows[0].Stay) is { Length: > 0 } hard)
+        {
+            TextBlock how = Text(hard, "Brush.TextSubtle", 13.5, true);
+            how.Margin = new Thickness(9, 3, 0, 0);
+            name.Children.Add(how);
+        }
+
         if (group.Rows[0].Stay.Kind == SessionKind.Instance)
         {
             TextBlock runs = Text(Say("Fights.Runs", group.Rows.Count), "Brush.TextMuted", 13.5);

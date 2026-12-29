@@ -14,8 +14,8 @@ public static class SelfCheckFights
 
     public static bool Run()
     {
-        Console.WriteLine("[selftest] Fights (presses, effects, one fight, best times, files):");
-        return Presses() & Effects() & Fight() & Records() & File();
+        Console.WriteLine("[selftest] Fights (presses, effects, one fight, how hard an instance is, best times, files):");
+        return Presses() & Effects() & Fight() & Difficulty() & Records() & File();
     }
 
     private static DateTime At(double seconds) => T0.AddSeconds(seconds);
@@ -197,6 +197,18 @@ public static class SelfCheckFights
         Console.WriteLine($"  -> crits and back hits in percent, the boss's life between two readings, out of sight from 40 to 70 s, his stagger only: {rates && life && check}");
         Console.WriteLine($"  -> the whole run holds all hits on monsters: {whole}");
         return who && death && medals && rates && life && check && whole;
+    }
+
+    /// <summary>Instances of one name are told apart by the game's word for how hard they are.</summary>
+    private static bool Difficulty()
+    {
+        string De(int zone) => Aion2Zones.DifficultyOf(zone, "de");
+        bool words = De(600022) == "Eroberung" && De(600023) == "Eroberung [Schwer]" && De(610012) == "Transzendenz 2" && De(610062) == "Transzendenz 4" && De(1010) == "" && De(0) == "";
+        string[] languages = ["de", "en", "fr", "es", "ru", "zh", "zh-TW", "pt", "ja", "ko"];
+        bool all = languages.All(l => Aion2Zones.DifficultyOf(600022, l) is { Length: > 0 } normal && Aion2Zones.DifficultyOf(600023, l) is { Length: > 0 } hard && normal != hard);
+        Console.WriteLine($"  -> the two Fire Temples and the steps of the transcendence have their word, a map has none: {words}");
+        Console.WriteLine($"  -> the words are there in all ten languages: {all}");
+        return words && all;
     }
 
     private static bool Records()
