@@ -1772,5 +1772,9 @@
   "Counts read right in every language (\"Boss fights: 1\"), the hint above the rotation moves to the next line when it is too long, and the columns of the session manager grow with their headings": {
     "en": "Counts and table headings read right in every language",
     "de": "Zahlen und Tabellenköpfe stimmen in jeder Sprache"
+  },
+  "Wide windows show more: the combat analyzer, the comparison and the replay use the whole width, best fights and the crafting calculator put more cards beside each other; nothing gets larger, and narrow tables scroll instead of cutting their columns": {
+    "en": "Wide windows show more, above all in the combat analyzer",
+    "de": "Breite Fenster zeigen mehr, vor allem im Kampf-Analysator"
   }
 }

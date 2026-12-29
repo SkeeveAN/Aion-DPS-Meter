@@ -98,6 +98,13 @@
      "Client"
     ],
     "date": "2026-12-29"
+   },
+   {
+    "text": "Wide windows show more: the combat analyzer, the comparison and the replay use the whole width, best fights and the crafting calculator put more cards beside each other; nothing gets larger, and narrow tables scroll instead of cutting their columns",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-29"
    }
   ]
  },
