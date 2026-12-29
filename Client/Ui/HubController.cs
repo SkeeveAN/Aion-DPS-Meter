@@ -77,14 +77,14 @@ internal sealed class HubController
         _hubWindow?.GoTo("combat", "sessions");
     }
 
-    private void ShowPendingFight(SessionManagerWindow manager, (string File, int ZoneId, DateTime StayStart, string Character) wanted)
+    private void ShowPendingFight(FightsPage page, (string File, int ZoneId, DateTime StayStart, string Character) wanted)
     {
         SessionInfo? stay = _h._sessions.Sessions.FirstOrDefault(s => s.ZoneId == wanted.ZoneId && Math.Abs((s.Start - wanted.StayStart).TotalSeconds) < 30);
         if (stay is null)
         {
             try
             {
-                stay = SessionManagerWindow.Import(_h._sessions, SessionFile.Load(wanted.File));
+                stay = _h._sessions.Import(SessionFile.Load(wanted.File));
             }
             catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or InvalidDataException or UnauthorizedAccessException)
             {
@@ -92,7 +92,7 @@ internal sealed class HubController
             }
         }
 
-        manager.ShowSession(stay.Number, wanted.Character, SessionManagerWindow.PlayerMode.Damage);
+        page.ShowStay(stay.Number, wanted.Character, FightMode.Damage);
     }
 
     internal bool _savedSessionsLoaded;
@@ -1015,8 +1015,8 @@ internal sealed class HubController
         return body;
     }
 
-    /// <summary>The sessions that were saved to files (by hand, or the automatic saving) join the list once, newest 40, so old sessions can be looked at again.</summary>
-    internal void LoadSavedSessions()
+    /// <summary>The sessions that were saved to files (by hand, or the automatic saving) join the list once, newest 40, so old sessions can be looked at again. Read on a worker thread, one after the other.</summary>
+    internal async void LoadSavedSessions()
     {
         if (_savedSessionsLoaded)
         {
@@ -1024,27 +1024,36 @@ internal sealed class HubController
         }
 
         _savedSessionsLoaded = true;
-        try
+        string own = MeterSettings.Load().SessionAutoSaveFolder;
+        List<string> files = await Task.Run(() =>
         {
-            var files = new[] { SessionFile.DefaultDirectory, SessionFile.DefaultAutoFolder, MeterSettings.Load().SessionAutoSaveFolder }
-                .Where(d => !string.IsNullOrEmpty(d) && Directory.Exists(d)).Distinct()
-                .SelectMany(d => Directory.EnumerateFiles(d, "*" + SessionFile.Extension, SearchOption.TopDirectoryOnly))
-                .OrderByDescending(File.GetLastWriteTime).Take(40).ToList();
-            foreach (string file in files)
+            try
             {
-                try
+                return new[] { SessionFile.DefaultDirectory, SessionFile.DefaultAutoFolder, own }
+                    .Where(d => !string.IsNullOrEmpty(d) && Directory.Exists(d)).Distinct()
+                    .SelectMany(d => Directory.EnumerateFiles(d, "*" + SessionFile.Extension, SearchOption.TopDirectoryOnly))
+                    .OrderByDescending(File.GetLastWriteTime).Take(40).ToList();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return new List<string>(); // no saved sessions
+            }
+        });
+        foreach (string file in files)
+        {
+            try
+            {
+                SessionFile.LoadedSession loaded = await Task.Run(() => SessionFile.Load(file));
+                bool there = loaded.Stay is { } stay && _h._sessions.Sessions.Any(s => s.ZoneId == stay.ZoneId && Math.Abs((s.Start - stay.Start).TotalSeconds) < 2);
+                if (!there)
                 {
-                    SessionManagerWindow.Import(_h._sessions, SessionFile.Load(file));
-                }
-                catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or InvalidDataException or UnauthorizedAccessException)
-                {
-                    // a file that cannot be read stays out
+                    _h._sessions.Import(loaded);
                 }
             }
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // no saved sessions
+            catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or InvalidDataException or UnauthorizedAccessException)
+            {
+                // a file that cannot be read stays out
+            }
         }
     }
 
@@ -1106,33 +1115,25 @@ internal sealed class HubController
         ToolPage Hosted(Window window) => new() { Content = ThemedChrome.TakeContent(window) ?? new Grid(), Cleanup = window.Close };
         if (module == "hub.sessions")
         {
-            LoadSavedSessions();
-            // the sessions inside the new interface: the content of the session window (never shown); loading, saving and the analysis work as in the window
-            var manager = new SessionManagerWindow(_h._sessions)
+            var page = new FightsPage(_h._sessions, new FightServices(_h.SessionData.ExtrasForSession, _h.SessionData.DeathsForSession, picked =>
             {
-                ExtrasFor = _h.SessionData.ExtrasForSession,
-                AnalyzerFactory = _h.SessionData.BuildSessionAnalyzer,
-                DeathsFor = _h.SessionData.DeathsForSession,
-                CompareInHost = picked =>
-                {
-                    _pendingCompare = picked;
-                    _hubWindow?.GoTo("combat", "compare");
-                },
-            };
+                _pendingCompare = picked;
+                _hubWindow?.GoTo("combat", "compare");
+            }, _h.SessionData.BuildFightReplay, () => (_h._liveSource?.Entities as Aion2EntityDirectory)?.LocalCharacter?.Name, LoadSavedSessions));
             if (_pendingFight is { } wanted)
             {
                 _pendingFight = null;
-                ShowPendingFight(manager, wanted);
+                ShowPendingFight(page, wanted);
             }
 
-            return TakeWithStyles(manager);
+            return new ToolPage { Content = page, Cleanup = page.Stop };
         }
 
         if (module == "hub.compare")
         {
             SessionInfo? first = _pendingCompare;
             _pendingCompare = null;
-            var compare = new CompareWindow(_h._sessions, session => session.Extras ?? _h.SessionData.ExtrasForSession(session), file => SessionManagerWindow.Import(_h._sessions, file),
+            var compare = new CompareWindow(_h._sessions, session => session.Extras ?? _h.SessionData.ExtrasForSession(session), _h._sessions.Import,
                 first is { Data.Events.Count: > 0 } ? new[] { first } : null);
             return TakeWithStyles(compare);
         }

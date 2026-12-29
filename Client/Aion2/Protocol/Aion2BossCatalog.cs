@@ -48,6 +48,109 @@ public static class Aion2BossCatalog
         return _idByName.TryGetValue(bossName, out int id) ? Aion2Npcs.NameOf(id, language) ?? bossName : bossName;
     }
 
+    /// <summary>Last words of a boss's English name that are no name ("Mau Mender", "Water Spirit"): such a boss keeps the whole one.</summary>
+    private static readonly HashSet<string> PlainWords = new(StringComparer.Ordinal)
+    {
+        "Brawler", "Mender", "Soldier", "Totem", "Spirit", "Sword", "Reactor", "Ordeal", "Chief", "Device", "Specimen",
+    };
+
+    /// <summary>
+    /// The name of a boss without his title: "Nayatman" for "Broodkeeper Nayatman", in every language of the game. In English it is the last word before "of"; the languages written with Latin or
+    /// Cyrillic letters have it as the word that is most like that one, Korean puts it last, Japanese writes it in Katakana at the end. Where none of this fits, the whole name.
+    /// </summary>
+    public static string ShortNameOf(string english, string local, string language)
+    {
+        static string Bare(string s) => System.Text.RegularExpressions.Regex.Replace(s, @"\s*[(（][^)）]*[)）]", "").Trim();
+        string whole = Bare(local);
+        string[] title = System.Text.RegularExpressions.Regex.Split(Bare(english), " (?:of|the) ")[0].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (whole.Length == 0 || title.Length == 0 || english.Contains("'s ", StringComparison.Ordinal) || PlainWords.Contains(title[^1]))
+        {
+            return local;
+        }
+
+        string proper = title[^1];
+        if (language == "en")
+        {
+            return Bare(english) == whole ? proper : local;
+        }
+
+        if (language == "ja")
+        {
+            int from = whole.Length;
+            while (from > 0 && whole[from - 1] is (>= 'ァ' and <= 'ヺ') or 'ー')
+            {
+                from--;
+            }
+
+            return whole.Length - from >= 2 ? whole[from..] : local;
+        }
+
+        string[] words = whole.Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries);
+        if (language is "zh" or "zh-TW")
+        {
+            return local;
+        }
+
+        if (words.Length < 2)
+        {
+            return local;
+        }
+
+        if (language == "ko")
+        {
+            return words[^1];
+        }
+
+        string wanted = Plain(proper);
+        (string word, int off) = words.Select(w => (w, Distance(Plain(w), wanted))).MinBy(w => w.Item2);
+        return off <= Math.Max(1, wanted.Length * (language == "ru" ? 0.55 : 0.34)) ? word : local;
+    }
+
+    /// <summary>Small letters without accents; Russian ones as they are spoken.</summary>
+    private static string Plain(string word)
+    {
+        const string cyrillic = "абвгдежзийклмнопрстуфхцчшщыэюя";
+        string[] latin = { "a", "b", "v", "g", "d", "e", "j", "z", "i", "i", "k", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "h", "c", "c", "s", "s", "y", "e", "u", "a" };
+        var plain = new System.Text.StringBuilder();
+        foreach (char c in word.ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD))
+        {
+            if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) == System.Globalization.UnicodeCategory.NonSpacingMark || c is 'ь' or 'ъ')
+            {
+                continue;
+            }
+
+            int at = cyrillic.IndexOf(c);
+            plain.Append(at >= 0 ? latin[at] : c.ToString());
+        }
+
+        return plain.ToString();
+    }
+
+    /// <summary>How many letters have to be changed, added, taken away or swapped with their neighbour to get from one word to the other.</summary>
+    private static int Distance(string a, string b)
+    {
+        var d = new int[a.Length + 1, b.Length + 1];
+        for (int i = 0; i <= a.Length; i++)
+        {
+            for (int j = 0; j <= b.Length; j++)
+            {
+                if (i == 0 || j == 0)
+                {
+                    d[i, j] = i + j;
+                    continue;
+                }
+
+                d[i, j] = Math.Min(Math.Min(d[i - 1, j], d[i, j - 1]) + 1, d[i - 1, j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1));
+                if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1])
+                {
+                    d[i, j] = Math.Min(d[i, j], d[i - 2, j - 2] + 1);
+                }
+            }
+        }
+
+        return d[a.Length, b.Length];
+    }
+
     private static HashSet<string>? _names;
 
     /// <summary>True when the table has a boss of this (English) name: what tells a boss fight in the history, which keeps the names only, from a long one with an ordinary monster.</summary>

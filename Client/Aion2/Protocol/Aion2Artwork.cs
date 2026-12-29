@@ -206,6 +206,7 @@ public static class Aion2Artwork
     }
 
     private static Dictionary<string, string>? _bossCards;
+    private static readonly Dictionary<string, (double X, double Y)> CardFocus = new(StringComparer.Ordinal);
 
     /// <summary>The large picture of a boss by its name in any language (a recorded fight knows its boss by name only); built by Tools/aion2-icons/build_boss_thumbs.py, null when there is none.</summary>
     public static string? BossCardPath(string boss)
@@ -223,6 +224,14 @@ public static class Aion2Artwork
                     {
                         map[entry.Name] = entry.Value.GetString() ?? "";
                     }
+
+                    if (doc.RootElement.TryGetProperty("focus", out JsonElement focus))
+                    {
+                        foreach (JsonProperty card in focus.EnumerateObject())
+                        {
+                            CardFocus[card.Name] = (card.Value[0].GetDouble(), card.Value[1].GetDouble());
+                        }
+                    }
                 }
             }
             catch (Exception ex) when (ex is IOException or JsonException or KeyNotFoundException)
@@ -234,6 +243,41 @@ public static class Aion2Artwork
         }
 
         return _bossCards.TryGetValue(boss, out string? name) ? Existing(AssetStore.Path("aion2", "bosses", "cards", name)) : null;
+    }
+
+    /// <summary>Where the boss's face is on his card, as shares of its width and height: what a small cut-out of the card has in its middle.</summary>
+    public static (double X, double Y) BossCardFocus(string boss) =>
+        BossCardPath(boss) is { } path && CardFocus.TryGetValue(Path.GetFileName(path), out (double X, double Y) at) ? at : (0.5, 0.36);
+
+    private static Dictionary<string, string>? _banners;
+
+    /// <summary>The wide strip of an instance or map by its English name (with or without a mode in brackets); built by Tools/aion2-icons/build_instance_banners.py, null when there is none.</summary>
+    public static string? InstanceBannerPath(string? english)
+    {
+        if (_banners is null)
+        {
+            var map = new Dictionary<string, string>(StringComparer.Ordinal);
+            try
+            {
+                string index = AssetStore.Path("aion2", "instances", "index.json");
+                if (File.Exists(index))
+                {
+                    using var doc = JsonDocument.Parse(File.ReadAllText(index));
+                    foreach (JsonProperty entry in doc.RootElement.GetProperty("banners").EnumerateObject())
+                    {
+                        map[entry.Name] = entry.Value.GetString() ?? "";
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is IOException or JsonException or KeyNotFoundException)
+            {
+                // no pictures: the head of the fight stands on a plain ground
+            }
+
+            _banners = map;
+        }
+
+        return english is { Length: > 0 } && _banners.TryGetValue(english.Split(" (")[0], out string? name) ? Existing(AssetStore.Path("aion2", "instances", name)) : null;
     }
 
     public static string? ClassEmblemPath(string className) =>

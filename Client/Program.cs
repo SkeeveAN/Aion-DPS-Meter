@@ -306,6 +306,12 @@ internal static class Program
             return;
         }
 
+        if (args.Length > 3 && args[0] == "render-fights")
+        {
+            Ui.FightsRender.Run(args[1], args[2], args[3], args.Length > 4 ? args[4] : "list");
+            return;
+        }
+
         if (args.Length > 0 && args[0] == "render-privacy")
         {
             Ui.PrivacyRender.Run(args.Length > 1 ? args[1] : "privacy.png", args.Length > 2 ? args[2] : "dialog");

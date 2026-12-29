@@ -15,22 +15,29 @@ public sealed class FightRecords
 
     private readonly Dictionary<(int Zone, string Boss), List<(AttemptRecord Fight, StayRecord Stay)>> _won = new();
     private readonly Dictionary<int, List<(StayRecord Stay, HashSet<string> Won)>> _runs = new();
-    private readonly Dictionary<int, List<string>> _bosses = new();
+    private readonly Dictionary<int, List<string>> _bosses = new(), _usual = new();
 
     public static FightRecords Empty { get; } = new(Array.Empty<StayRecord>());
 
     public FightRecords(IEnumerable<StayRecord> stays)
     {
         var order = new Dictionary<(int, string), (double Sum, int Count)>();
+        var visits = new Dictionary<int, int>();
+        var met = new Dictionary<(int, string), int>();
         foreach (StayRecord stay in stays)
         {
-            var won = new HashSet<string>(StringComparer.Ordinal);
+            HashSet<string> won = new(StringComparer.Ordinal), here = new(StringComparer.Ordinal);
             int place = 0;
             foreach (AttemptRecord a in stay.Attempts.Where(a => Aion2BossCatalog.Knows(a.Boss)).OrderBy(a => a.Start))
             {
                 (int, string) key = (stay.ZoneId, a.Boss);
                 (double sum, int count) = order.GetValueOrDefault(key);
                 order[key] = (sum + place++, count + 1);
+                if (here.Add(a.Boss))
+                {
+                    met[key] = met.GetValueOrDefault(key) + 1;
+                }
+
                 if (!a.Killed)
                 {
                     continue;
@@ -43,6 +50,11 @@ public sealed class FightRecords
                 }
 
                 list.Add((a, stay));
+            }
+
+            if (here.Count > 0)
+            {
+                visits[stay.ZoneId] = visits.GetValueOrDefault(stay.ZoneId) + 1;
             }
 
             if (stay.Kind == SessionKind.Instance && won.Count > 1)
@@ -59,11 +71,15 @@ public sealed class FightRecords
         foreach (var zone in order.GroupBy(o => o.Key.Item1))
         {
             _bosses[zone.Key] = zone.OrderBy(o => o.Value.Sum / o.Value.Count).ThenBy(o => o.Key.Item2, StringComparer.Ordinal).Select(o => o.Key.Item2).ToList();
+            _usual[zone.Key] = _bosses[zone.Key].Where(b => 2 * met[(zone.Key, b)] >= visits[zone.Key]).ToList();
         }
     }
 
     /// <summary>The bosses fought in a map or instance, in the order they usually come.</summary>
     public IReadOnlyList<string> BossesOf(int zoneId) => _bosses.GetValueOrDefault(zoneId) ?? (IReadOnlyList<string>)Array.Empty<string>();
+
+    /// <summary>The ones of them that belong to a complete run: fought in at least every second visit (a boss that only sometimes appears or is mostly left out does not count).</summary>
+    public IReadOnlyList<string> UsualBossesOf(int zoneId) => _usual.GetValueOrDefault(zoneId) ?? (IReadOnlyList<string>)Array.Empty<string>();
 
     /// <summary>The shortest fight won against a boss with these hit points (a boss of the same name can come in several strengths); null when there is none or his hit points are not known.</summary>
     public FightRecord? OfBoss(int zoneId, string boss, long hitPoints)
@@ -81,18 +97,19 @@ public sealed class FightRecords
     public int CountOf(int zoneId, string boss, long hitPoints) =>
         hitPoints > 0 && _won.TryGetValue((zoneId, boss), out var fights) ? fights.Count(f => f.Fight.Counted >= hitPoints * Least && f.Fight.Counted <= hitPoints * Most) : 0;
 
-    /// <summary>The shortest run of an instance in which all its bosses were beaten; null for an instance with a single boss or without a complete run.</summary>
-    public FightRecord? OfRun(int zoneId)
+    /// <summary>The runs of an instance in which all its bosses were beaten; none for an instance with a single boss.</summary>
+    private List<StayRecord> CompleteRuns(int zoneId)
     {
-        if (!_runs.TryGetValue(zoneId, out var runs))
-        {
-            return null;
-        }
-
-        int all = BossesOf(zoneId).Count;
-        var complete = runs.Where(r => r.Won.Count >= all).Select(r => r.Stay).ToList();
-        return complete.MinBy(s => s.End - s.Start) is { } best ? new FightRecord(best.End - best.Start, best.Start, best.Start) : null;
+        IReadOnlyList<string> all = UsualBossesOf(zoneId);
+        return all.Count > 1 && _runs.TryGetValue(zoneId, out var runs) ? runs.Where(r => all.All(r.Won.Contains)).Select(r => r.Stay).ToList() : new List<StayRecord>();
     }
+
+    /// <summary>The shortest run of an instance in which all its bosses were beaten; null for an instance with a single boss or without a complete run.</summary>
+    public FightRecord? OfRun(int zoneId) =>
+        CompleteRuns(zoneId).MinBy(s => s.End - s.Start) is { } best ? new FightRecord(best.End - best.Start, best.Start, best.Start) : null;
+
+    /// <summary>How many complete runs there are to compare with.</summary>
+    public int RunsOf(int zoneId) => CompleteRuns(zoneId).Count;
 
     /// <summary>What a boss's hit points are for the comparison: what the server said, else what a won fight counted.</summary>
     public static long HitPointsOf(BossAttempt fight) => fight.Check is { Highest: > 0 } check ? check.Highest : fight.Killed ? fight.Counted : 0;

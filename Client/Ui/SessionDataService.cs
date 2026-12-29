@@ -307,6 +307,19 @@ internal sealed class SessionDataService
             id => Aion2.Protocol.Aion2SkillNames.DisplayOf(id));
     }
 
+    /// <summary>The replay of a boss fight or of a whole stay for the page of the fights, with the place where the ways other clients sent are asked for.</summary>
+    internal ReplayData? BuildFightReplay(SessionInfo stay, BossAttempt? fight, FightExtras extras)
+    {
+        List<DamageEvent> all = FightModel.ScopedEvents(stay, fight, FightMode.Damage).Where(ev => !ev.IsHeal).ToList();
+        if (all.Count == 0)
+        {
+            return null;
+        }
+
+        DateTime from = fight?.Start ?? all.Min(ev => ev.Timestamp), to = fight?.End ?? all.Max(ev => ev.Timestamp);
+        return BuildSessionReplay(stay, all, extras, from, to);
+    }
+
     /// <summary>The rotation, effect, stagger and replay data of a session, read from the live capture, for saving it with the file: the players of the session and the bosses.</summary>
     internal FightExtras? ExtrasForSession(SessionInfo session)
     {

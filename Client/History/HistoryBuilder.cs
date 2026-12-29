@@ -59,7 +59,7 @@ public static class HistoryBuilder
                         {
                             var loaded = SessionFile.Load(saved.FullName);
                             var recorder = new SessionRecorder(_ => SessionKind.Map);
-                            SessionInfo stay = Ui.SessionManagerWindow.Import(recorder, loaded);
+                            SessionInfo stay = recorder.Import(loaded);
                             if (FightHistory.Summarize(stay) is { } record)
                             {
                                 FightHistory.Add(new[] { record });

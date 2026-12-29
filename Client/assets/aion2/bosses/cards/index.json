@@ -1,5 +1,231 @@
 {
 "_readme": "name of a boss (all languages) -> picture; built by Tools/aion2-icons/build_boss_cards.py",
+"focus": {
+"abyssal-wings-ketu.jpg": [
+0.5,
+0.42
+],
+"basilus-the-false.jpg": [
+0.42,
+0.55
+],
+"black-tentacle-lawa.jpg": [
+0.48,
+0.42
+],
+"blood-warrior-lannar.jpg": [
+0.5,
+0.5
+],
+"dark-shadow-vishwada.jpg": [
+0.52,
+0.42
+],
+"decaying-durvati-specimen.jpg": [
+0.45,
+0.62
+],
+"deceiver-trid.jpg": [
+0.48,
+0.5
+],
+"desecrator-newbold.jpg": [
+0.5,
+0.47
+],
+"divided-aponos.jpg": [
+0.5,
+0.45
+],
+"divine-auldor.jpg": [
+0.55,
+0.38
+],
+"eloen.jpg": [
+0.48,
+0.46
+],
+"enhanced-harcon.jpg": [
+0.5,
+0.2
+],
+"enraged-reda.jpg": [
+0.5,
+0.56
+],
+"executioner-barthien.jpg": [
+0.5,
+0.6
+],
+"executor-tamasa.jpg": [
+0.52,
+0.55
+],
+"fafnirs-giftblut.jpg": [
+0.58,
+0.55
+],
+"faithful-rajit.jpg": [
+0.56,
+0.4
+],
+"festenhueter-notun.jpg": [
+0.48,
+0.74
+],
+"filthy-grollack.jpg": [
+0.24,
+0.3
+],
+"forbidden-hexbeast-griosa.jpg": [
+0.52,
+0.66
+],
+"furious-saursus.jpg": [
+0.49,
+0.42
+],
+"gargaum.jpg": [
+0.48,
+0.42
+],
+"geist-giselle.jpg": [
+0.47,
+0.4
+],
+"guardian-lord-nahma.jpg": [
+0.45,
+0.46
+],
+"heretic-layla.jpg": [
+0.5,
+0.46
+],
+"kaisinels-illusion.jpg": [
+0.5,
+0.64
+],
+"karlix.jpg": [
+0.48,
+0.42
+],
+"kromedes-desire.jpg": [
+0.5,
+0.52
+],
+"kromedes-desolation.jpg": [
+0.57,
+0.42
+],
+"menoch.jpg": [
+0.52,
+0.54
+],
+"multiverse-veltiras.jpg": [
+0.5,
+0.5
+],
+"mutated-ulgorn.jpg": [
+0.5,
+0.62
+],
+"mutierter-gerod.jpg": [
+0.46,
+0.34
+],
+"nazarak.jpg": [
+0.42,
+0.45
+],
+"nazmun.jpg": [
+0.5,
+0.4
+],
+"necromancer-duanka.jpg": [
+0.5,
+0.42
+],
+"phantasm-kasia.jpg": [
+0.5,
+0.48
+],
+"rasender-feruk.jpg": [
+0.5,
+0.4
+],
+"red-spark-ignus.jpg": [
+0.5,
+0.42
+],
+"rotten-kutar.jpg": [
+0.5,
+0.42
+],
+"sealed-sura.jpg": [
+0.52,
+0.64
+],
+"sharp-aulak.jpg": [
+0.5,
+0.64
+],
+"shining-mau-totem.jpg": [
+0.41,
+0.5
+],
+"silver-blade-rotan.jpg": [
+0.5,
+0.47
+],
+"singing-ellyde.jpg": [
+0.48,
+0.55
+],
+"solemn-valkan.jpg": [
+0.57,
+0.42
+],
+"soul-ruler-kashapa-altgard.jpg": [
+0.48,
+0.44
+],
+"soulreaper-rathman.jpg": [
+0.5,
+0.66
+],
+"submerged-emon.jpg": [
+0.56,
+0.34
+],
+"thamon.jpg": [
+0.49,
+0.45
+],
+"tiere.jpg": [
+0.5,
+0.44
+],
+"ultimate-berk.jpg": [
+0.52,
+0.42
+],
+"vakron.jpg": [
+0.49,
+0.5
+],
+"visionary-karuka.jpg": [
+0.5,
+0.42
+],
+"warden-santras.jpg": [
+0.5,
+0.62
+],
+"willful-turgen.jpg": [
+0.38,
+0.56
+]
+},
 "cards": {
 "Abgrundsflügel Ketu": "abyssal-wings-ketu.jpg",
 "Abismo de Kromede": "kromedes-desolation.jpg",

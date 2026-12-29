@@ -100,7 +100,7 @@ public static class CompareModel
     /// <summary>The entry for one player of a session: the damage he dealt in the picked boss attempt (or the whole stay), by skill, with the cast notices of the extras when there are some.</summary>
     public static CompareEntry FromSession(SessionInfo session, BossAttempt? attempt, int playerId, FightExtras? extras, string label)
     {
-        IReadOnlyList<DamageEvent> scoped = Ui.SessionManagerWindow.ScopedEvents(session, attempt, Ui.SessionManagerWindow.PlayerMode.Damage);
+        IReadOnlyList<DamageEvent> scoped = FightModel.ScopedEvents(session, attempt, FightMode.Damage);
         List<DamageEvent> mine = scoped.Where(e => e.SourceObjectId == playerId && !e.IsHeal).ToList();
         DateTime from = attempt?.Start ?? (scoped.Count > 0 ? scoped.Min(e => e.Timestamp) : session.Start);
         DateTime to = attempt?.End ?? (scoped.Count > 0 ? scoped.Max(e => e.Timestamp) : session.End ?? session.Start);

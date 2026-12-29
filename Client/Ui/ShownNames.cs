@@ -31,6 +31,9 @@ public static class ShownNames
         return boss != name ? boss : Aion2Npcs.Translate(name, loc.Language) ?? name;
     }
 
+    /// <summary>A boss where there is little room: his name without the title ("Nayatman" for "Broodkeeper Nayatman"); the whole name where that cannot be told for sure.</summary>
+    public static string BossShort(string name) => Aion2BossCatalog.ShortNameOf(name, Boss(name), LocalizationManager.Instance.Language);
+
     /// <summary>"Elyos" or "Asmodian" in the program's language.</summary>
     public static string Faction(string faction) => faction switch
     {

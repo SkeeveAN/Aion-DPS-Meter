@@ -290,7 +290,7 @@ public sealed class CompareWindow : Window
     private static void FillPlayers(Source source)
     {
         SessionInfo session = source.Session!;
-        IReadOnlyList<DamageEvent> scoped = SessionManagerWindow.ScopedEvents(session, AttemptOf(source), SessionManagerWindow.PlayerMode.Damage);
+        IReadOnlyList<DamageEvent> scoped = FightModel.ScopedEvents(session, AttemptOf(source), FightMode.Damage);
         var damage = scoped.Where(e => !e.IsHeal).GroupBy(e => e.SourceObjectId)
             .Where(g => session.Classes.Count == 0 || session.Classes.ContainsKey(g.Key))
             .Select(g => (Id: g.Key, Total: g.Sum(e => e.Amount)))
