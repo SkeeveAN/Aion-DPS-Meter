@@ -1852,5 +1852,9 @@
   "Combat analyzer: beside the name of an instance stands how hard it was, in the words of the game (Conquest, Conquest [Hard], Transcendence 2), so two groups called \"Fire Temple\" are told apart": {
     "en": "Fight list shows the difficulty",
     "de": "Kampf-Liste zeigt den Schwierigkeitsgrad"
+  },
+  "Player details: the window opens wide enough for every column of the skill table": {
+    "en": "Player details open wide enough",
+    "de": "Spielerdetails öffnen breit genug"
   }
 }
