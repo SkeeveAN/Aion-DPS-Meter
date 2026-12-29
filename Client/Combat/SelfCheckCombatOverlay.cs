@@ -116,6 +116,80 @@ public static class SelfCheckCombatOverlay
         return cut.Count == 0 && larger && scaled;
     }
 
+    /// <summary>Who it was is what a player looks for after dying: in every language the killer's name is written larger than everything around it, a long one gets smaller instead of losing its end - though never
+    /// smaller than normal text -, nothing is cut off in the overlay as it comes, and the player's font size reaches every text.</summary>
+    private static bool RunKilledBy()
+    {
+        (double width, double height) = AionDPS.Ui.WidgetKind.SizeOf(AionDPS.Ui.KilledByView.Id);
+        double room = width - 2 * (1 + 2 + 12), tall = height - 2 * (1 + 2 + 8); // without the overlay's border, its padding and the one of the panel in it
+        AionDPS.Ui.LocalizationManager loc = AionDPS.Ui.LocalizationManager.Instance;
+        string language = loc.Language;
+        static IEnumerable<System.Windows.Controls.TextBlock> Words(System.Windows.DependencyObject of) => System.Windows.LogicalTreeHelper.GetChildren(of).OfType<System.Windows.DependencyObject>()
+            .SelectMany(child => child is System.Windows.Controls.TextBlock words ? new[] { words } : Words(child));
+        System.Windows.Controls.Border Drawn(AionDPS.Ui.KilledByData data, double font)
+        {
+            var body = (System.Windows.Controls.Border)AionDPS.Ui.KilledByView.Body(data, loc, false);
+            AionDPS.Ui.ThemeManager.AddOverlayFontSizes(body.Resources, font);
+            body.Measure(new System.Windows.Size(room, double.PositiveInfinity));
+            body.Arrange(new System.Windows.Rect(0, 0, room, body.DesiredSize.Height));
+            return body;
+        }
+
+        static double SizeOf(System.Windows.Controls.TextBlock words, System.Windows.Controls.Border body) => words.FontSize * words.TransformToAncestor(body).TransformBounds(new System.Windows.Rect(0, 0, 1, 1)).Width;
+        double Width(string name, double size)
+        {
+            var words = new System.Windows.Controls.TextBlock { Text = name, FontSize = size, FontWeight = System.Windows.FontWeights.Bold };
+            words.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+            return words.DesiredSize.Width;
+        }
+
+        var small = new List<string>();
+        var cut = new List<string>();
+        var shortened = new List<string>();
+        bool scaled = true;
+        foreach (string spoken in AionDPS.Ui.LocalizationManager.SupportedLanguages.Select(l => l.Code))
+        {
+            loc.Language = spoken;
+            AionDPS.Ui.KilledByData sample = AionDPS.Ui.KilledByView.Sample(loc);
+            System.Windows.Controls.Border body = Drawn(sample, 12);
+            var words = Words(body).ToList();
+            System.Windows.Controls.TextBlock killer = words.Single(w => w.Text == sample.Killer);
+            double largest = words.Where(w => w != killer).Max(w => SizeOf(w, body));
+            if (SizeOf(killer, body) <= largest)
+            {
+                small.Add($"{spoken}: {SizeOf(killer, body):0.#}, beside it {largest:0.#}");
+            }
+
+            if (body.DesiredSize.Height > tall)
+            {
+                cut.Add($"{spoken}: {body.DesiredSize.Height:0.0} of {tall:0}");
+            }
+
+            // the longest name its place holds in the size of normal text
+            double place = ((System.Windows.FrameworkElement)words.Single(w => w.Text.StartsWith('☠')).Parent).ActualWidth;
+            string longest = "n";
+            while (Width(longest + "n", 12) <= place)
+            {
+                longest += "n";
+            }
+
+            body = Drawn(sample with { Killer = longest }, 12);
+            killer = Words(body).Single(w => w.Text == longest);
+            if (killer.ActualWidth < Width(longest, killer.FontSize) - 0.5 || SizeOf(killer, body) < 11.99)
+            {
+                shortened.Add($"{spoken}: {killer.ActualWidth:0} of {Width(longest, killer.FontSize):0} at {SizeOf(killer, body):0.#}");
+            }
+
+            scaled &= Words(Drawn(sample, 24)).All(w => w.FontSize >= 24);
+        }
+
+        loc.Language = language;
+        static string Why(List<string> wrong) => (wrong.Count == 0) + (wrong.Count == 0 ? "" : " (" + string.Join("; ", wrong) + ")");
+        Console.WriteLine($"  -> killed by: the killer's name is the largest text in every language: {Why(small)}; nothing is cut off in the overlay as it comes: {Why(cut)}; "
+            + $"a long name gets smaller, not shorter, down to normal text: {Why(shortened)}; the font size of the player reaches every line: {scaled}");
+        return small.Count == 0 && cut.Count == 0 && shortened.Count == 0 && scaled;
+    }
+
     /// <summary>Whose bar the boss HP overlay shows: the marked boss, unless it is dead or left behind while another boss is hit; a boss marked before the pull is whole.</summary>
     private static bool RunBossBar()
     {
@@ -220,6 +294,7 @@ public static class SelfCheckCombatOverlay
         ok &= RunBossBar();
         ok &= RunBossGuide();
         ok &= RunGuideTexts();
+        ok &= RunKilledBy();
         return ok;
     }
 }

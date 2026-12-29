@@ -490,14 +490,17 @@ internal sealed class PlainButton : Button
     }
 }
 
-/// <summary>Words that get a little smaller where their place is too narrow, instead of losing their end. Below four fifths of their size they do end in an ellipsis.</summary>
+/// <summary>Words that get a little smaller where their place is too narrow, instead of losing their end. Below four fifths of their size (or the part given) they do end in an ellipsis.</summary>
 internal sealed class Fitted : Viewbox
 {
     /// <summary>How small the words may get.</summary>
     public const double Least = 0.8;
 
-    public Fitted(TextBlock words)
+    private readonly double _least;
+
+    public Fitted(TextBlock words, double least = Least)
     {
+        _least = least;
         StretchDirection = StretchDirection.DownOnly;
         HorizontalAlignment = words.HorizontalAlignment == HorizontalAlignment.Stretch ? HorizontalAlignment.Left : words.HorizontalAlignment;
         VerticalAlignment = words.VerticalAlignment;
@@ -506,7 +509,7 @@ internal sealed class Fitted : Viewbox
 
     protected override Size MeasureOverride(Size room)
     {
-        ((TextBlock)Child).MaxWidth = room.Width / Least;
+        ((TextBlock)Child).MaxWidth = room.Width / _least;
         return base.MeasureOverride(room);
     }
 }

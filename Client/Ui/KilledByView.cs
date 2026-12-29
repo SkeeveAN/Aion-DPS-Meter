@@ -121,7 +121,7 @@ public static class KilledByView
         detail.Text = hit;
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(label);
-        text.Children.Add(killer);
+        text.Children.Add(new Fitted(killer, 12.0 / 16)); // a long name gets smaller, down to normal text, before it loses its end
         if (hit.Length > 0)
         {
             text.Children.Add(detail);
@@ -135,7 +135,7 @@ public static class KilledByView
             line.Children.Add(image);
         }
 
-        var ago = OverlayPictures.Scaled(new() { Foreground = OverlayPictures.Red, FontWeight = FontWeights.Bold }, 16);
+        var ago = OverlayPictures.Scaled(new() { Foreground = OverlayPictures.Red, FontWeight = FontWeights.Bold }, 12); // small: the room is the name's
         ago.Text = string.Format(loc["Hub.Dash.KilledByAgo"], data.SecondsAgo.ToString("0", culture));
         ago.VerticalAlignment = VerticalAlignment.Center;
         ago.Margin = new Thickness(10, 0, 0, 0);
@@ -144,7 +144,7 @@ public static class KilledByView
         line.Children.Add(text);
         return new Border
         {
-            Child = line, Margin = new Thickness(0, 0, 0, 3), Padding = new Thickness(10, 6, 10, 6), CornerRadius = new CornerRadius(8), Background = OverlayPictures.Panel,
+            Child = line, Margin = new Thickness(0, 0, 0, 3), Padding = new Thickness(10, 4, 10, 4), CornerRadius = new CornerRadius(8), Background = OverlayPictures.Panel,
             BorderThickness = new Thickness(1), BorderBrush = OverlayPictures.Red, Opacity = 0.95,
         };
     }
