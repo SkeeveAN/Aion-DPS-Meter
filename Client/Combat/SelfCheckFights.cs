@@ -210,6 +210,7 @@ public static class SelfCheckFights
         var events = Enumerable.Range(1, 3).Select(s => new DamageEvent(At(s), You, Third, 1_000, false, "a", SkillId: 11020000)).ToList();
         events.Add(new DamageEvent(At(4), Third, You, 700, false, "b", SkillId: 14040000));
         events.Add(new DamageEvent(At(5), You, Third, 2_000_000, false, "z", SkillId: 5002001));
+        events.Add(new DamageEvent(At(6), Add, You, 9_999_999, false, "z", SkillId: 5009009));
         recorder.Feed(new CombatBatch(events, Array.Empty<AvoidEvent>(), Array.Empty<KillEvent>()));
         recorder.Enter(new ZoneChange(At(300), 1010 + (zone == 1010 ? 100 : 0)));
         return new FightModel(recorder.Sessions[0], null, null, null, You);

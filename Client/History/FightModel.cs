@@ -272,8 +272,8 @@ public sealed class FightModel
             .Select(s => (s.At - Start).TotalSeconds).OrderBy(t => t).ToList();
     }
 
-    /// <summary>The Outland's own blows (skills 5002001 to 5002003, of the type System in the client's table: millions of damage on everyone at once, written on a player).</summary>
-    private static bool IsZoneDamage(DamageEvent e) => e.SkillId is >= 5002000 and <= 5002003;
+    // a recording or a stay from before 2.15.1 still has them
+    private static bool IsZoneDamage(DamageEvent e) => Aion2.Protocol.Aion2SkillNames.IsOutlandZoneBlow(e.SkillId);
 
     private static List<DamageEvent> Ordered(List<DamageEvent> events)
     {

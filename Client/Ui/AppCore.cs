@@ -1324,6 +1324,7 @@ public sealed partial class AppCore
             sourceIds = sourceIds.Where(id => id == strangerDir.LocalPlayerId
                 || hitsBySource.GetValueOrDefault(id) > 1
                 || strangerDir.NameFor(id) is not string stranger
+                || strangerDir.IsChallenger(id)
                 || !stranger.StartsWith("Player #", StringComparison.Ordinal)).ToList();
         }
 

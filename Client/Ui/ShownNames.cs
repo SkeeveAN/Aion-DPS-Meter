@@ -11,9 +11,19 @@ public static class ShownNames
     /// <summary>How the entity directory calls a player without a name, followed by the object id.</summary>
     public const string Unnamed = "Player #";
 
-    /// <summary>A player: the name, or "Spieler #12" while it is not known.</summary>
-    public static string Player(string name) =>
-        name.StartsWith(Unnamed, StringComparison.Ordinal) ? string.Format(LocalizationManager.Instance["Main.UnnamedPlayer"], name[Unnamed.Length..]) : name;
+    /// <summary>A player: the name, or "Spieler #12" while it is not known; "Magier #7" for a nameless challenger of the Abyss Outland (<see cref="Aion2.Aion2EntityDirectory.ChallengerName"/>).</summary>
+    public static string Player(string name)
+    {
+        if (!name.StartsWith(Unnamed, StringComparison.Ordinal))
+        {
+            return name;
+        }
+
+        string rest = name[Unnamed.Length..];
+        return rest.LastIndexOf(' ') is > 0 and int gap
+            ? $"{Data.ClassCatalog.DisplayName(rest[..gap], LocalizationManager.Instance.Language)} #{rest[(gap + 1)..]}"
+            : string.Format(LocalizationManager.Instance["Main.UnnamedPlayer"], rest);
+    }
 
     /// <summary>A name that can be a player's or a boss's (what hit whom): a boss by its English name is what the game calls it in the program's language.</summary>
     public static string Of(string name) => Aion2BossCatalog.NameIn(Player(name), LocalizationManager.Instance.Language);

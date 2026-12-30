@@ -94,7 +94,7 @@ public static class KilledByView
             return (death.At, new KilledByData(loc["Sessions.Boss.Unknown"], "", null, 0, 0, true));
         }
 
-        string killer = entities.NameFor(blow.SourceObjectId) ?? loc["Sessions.Boss.Unknown"];
+        string killer = entities.NameFor(blow.SourceObjectId) is { } known ? ShownNames.Of(known) : loc["Sessions.Boss.Unknown"];
         string skill = Aion2SkillNames.DisplayOf(blow);
         return (death.At, new KilledByData(killer, skill, Aion2SkillIcons.PathFor(blow.SkillId), blow.Amount, 0, true));
     }

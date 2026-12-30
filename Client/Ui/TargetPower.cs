@@ -36,7 +36,7 @@ public static class TargetPowerView
         }
 
         string? name = entities.NameFor(target.EntityId);
-        if (name is null || name.StartsWith("Player #", StringComparison.Ordinal))
+        if (name is null || (name.StartsWith("Player #", StringComparison.Ordinal) && !entities.IsChallenger(target.EntityId)))
         {
             return null;
         }
@@ -50,7 +50,7 @@ public static class TargetPowerView
         string? className = entities.ClassOf(target.EntityId)
             ?? (entities.SeenProfileOf(target.EntityId)?.ClassId is int id ? Aion2.Protocol.Aion2SkillNames.ClassFromCode(id * 4 + 1) : null);
         int own = entities.LocalCharacter?.Name is { Length: > 0 } ownName ? entities.CombatPowerOfName(ownName) ?? 0 : 0;
-        return new TargetPowerData(name, className, power, power > 0 && own > 0 ? power / (double)own : null);
+        return new TargetPowerData(ShownNames.Player(name), className, power, power > 0 && own > 0 ? power / (double)own : null);
     }
 
     /// <summary>-1 = the target is weaker (green), 1 = stronger (red), 0 = about the same or unknown.</summary>

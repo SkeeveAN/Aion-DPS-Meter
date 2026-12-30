@@ -559,6 +559,35 @@ public sealed class SessionRecorder
         return session;
     }
 
+    /// <summary>A round of the Abyss Outland saved before 2.15.1 still has the names of the others, whom the game keeps nameless: they become class and number, in the order they struck or were struck.</summary>
+    private static void HideChallengers(SessionInfo session)
+    {
+        if (!Aion2Zones.IsOutland(session.ZoneId) || session.OwnId is not { } own)
+        {
+            return;
+        }
+
+        int number = 0;
+        foreach (int id in session.Data.Events.SelectMany(e => new[] { e.SourceObjectId, e.TargetObjectId }).Concat(session.Names.Keys).Distinct().ToList())
+        {
+            if (id == own || !session.Classes.TryGetValue(id, out string? cls) || !session.Names.TryGetValue(id, out string? name))
+            {
+                continue;
+            }
+
+            number++;
+            if (!name.StartsWith("Player #", StringComparison.Ordinal))
+            {
+                session.Names[id] = Aion2EntityDirectory.ChallengerName(cls, number);
+            }
+
+            if (session.Players.TryGetValue(id, out PlayerMeta? meta))
+            {
+                session.Players[id] = new PlayerMeta(null, null, meta.CombatPower);
+            }
+        }
+    }
+
     /// <summary>A loaded file as a session: a file of one stay comes back as that stay with all it holds, a plain meter-session file becomes a stay of an unknown map, from its first to its last hit.</summary>
     public SessionInfo Import(SessionFile.LoadedSession file)
     {
@@ -589,6 +618,7 @@ public sealed class SessionRecorder
 
         Take(file.Names, session.Names);
         Take(file.Players, session.Players);
+        HideChallengers(session);
         if (session.Bosses.Count == 0 && Aion2Zones.NameOf(session.ZoneId, "en") is { } zone)
         {
             // a file from before 2.14.20 only has the bosses' names

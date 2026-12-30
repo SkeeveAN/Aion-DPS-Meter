@@ -154,7 +154,11 @@ public sealed record Aion2DirectorySnapshot(
     Dictionary<string, int>? PartyPowers = null,
     Dictionary<int, int>? SummonOwners = null,
     Dictionary<int, int>? Npcs = null,
-    Dictionary<string, int>? Ids = null);
+    Dictionary<string, int>? Ids = null,
+    // null in a file of a version before 2.15.1
+    Dictionary<int, int>? Challengers = null,
+    Dictionary<string, int>? ChallengerNumbers = null,
+    bool InOutland = false);
 
 public sealed class Aion2EntityDirectory : IEntityDirectory
 {
@@ -1082,11 +1086,74 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 // the game does not take the players away one by one when the zone changes: nobody is in view any more (Stacy's fork)
                 _inView.Clear();
                 _sideById.Clear();
+                if (Aion2Zones.IsOutland(zoneId))
+                {
+                    // a new round, new numbers
+                    _challengers.Clear();
+                    _challengerNumbers.Clear();
+                    _challengerIds.Clear();
+                    _lastChallenger = 0;
+                }
             }
 
             _zoneId = zoneId;
         }
     }
+
+    // ---- The Abyss Outland's nameless challengers ----
+
+    // The game calls every other player there "Nameless Challenger", although the stream carries the real names: the meter does not give away either who it was. Combat id -> a number
+    // that only counts who was met first in this round; a player keeps it when he comes back into view under another combat id. It is kept after the round (its rows and its stay are still shown) until the id is announced again elsewhere.
+    private readonly Dictionary<int, int> _challengers = new();
+    private readonly Dictionary<string, int> _challengerNumbers = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, int> _challengerIds = new(StringComparer.Ordinal); // the round's own _idOfName: nobody is linked to who he is elsewhere
+    private int _lastChallenger;
+
+    /// <summary>Whether this is another player of an Abyss Outland round, who is shown by class and number only (see <see cref="NameFor"/>).</summary>
+    public bool IsChallenger(int id)
+    {
+        lock (_gate)
+        {
+            return _challengers.ContainsKey(id) && id != LocalPlayerId;
+        }
+    }
+
+    // Called under _gate for every id that is a player's; the name when it was just announced.
+    private void NoteChallenger(int id, string? name = null)
+    {
+        if (!Aion2Zones.IsOutland(_zoneId))
+        {
+            _challengers.Remove(id);
+            return;
+        }
+
+        if (id == LocalPlayerId)
+        {
+            return;
+        }
+
+        bool numbered = _challengers.TryGetValue(id, out int number);
+        if (name is null)
+        {
+            if (!numbered)
+            {
+                _challengers[id] = ++_lastChallenger;
+            }
+
+            return;
+        }
+
+        if (!_challengerNumbers.TryGetValue(name, out int his))
+        {
+            // the number he fought under before he was announced, unless it is somebody else's (ids are handed out again)
+            his = _challengerNumbers[name] = numbered && !_challengerNumbers.ContainsValue(number) ? number : ++_lastChallenger;
+        }
+
+        _challengers[id] = his;
+    }
+
+    /// <summary>What a nameless challenger is called: a player without a name (so no upload ever takes him), with class and number, "Player #Sorcerer 7"; <see cref="Ui.ShownNames"/> puts it into words.</summary>
+    public static string ChallengerName(string? className, int number) => className is { Length: > 0 } and not "?" ? $"Player #{className} {number}" : $"Player #{number}";
 
     // ---- The PvP alerts' data (the idea and the frames are Stacy's fork's, 2026-11-14, MIT; see Ui/PvpWatch.cs): who is in view, who aims at whom ----
 
@@ -1100,6 +1167,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         lock (_gate)
         {
             _inView.Add(id);
+            NoteChallenger(id);
         }
     }
 
@@ -2879,18 +2947,20 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         int? moved = null;
         lock (_gate)
         {
+            bool challenger = IsChallenger(id);
+            Dictionary<string, int> idOfName = challenger ? _challengerIds : _idOfName;
             if (serverId is >= 1000 and <= 9999 && !_serverOfName.ContainsKey(name))
             {
                 _serverOfName[name] = serverId;
             }
 
-            if (_idOfName.TryGetValue(name, out int previous) && previous != id && !AreNamesakes(previous, id, name, serverId))
+            if (idOfName.TryGetValue(name, out int previous) && previous != id && !AreNamesakes(previous, id, name, serverId))
             {
                 moved = previous;
                 IdentityMovesSeen++;
             }
 
-            _idOfName[name] = id;
+            idOfName[name] = id;
         }
 
         if (moved is int old)
@@ -3056,7 +3126,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 return own.ServerId;
             }
 
-            return _names.TryGetValue(id, out string? name) && _serverOfName.TryGetValue(name, out int server) ? server : null;
+            return !_challengers.ContainsKey(id) && _names.TryGetValue(id, out string? name) && _serverOfName.TryGetValue(name, out int server) ? server : null;
         }
     }
 
@@ -3076,7 +3146,10 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 _partyPower.ToDictionary(kv => kv.Key, kv => kv.Value.Value),
                 new Dictionary<int, int>(_summonOwners),
                 new Dictionary<int, int>(_npcIds),
-                _ids.Where(kv => kv.Key != own).ToDictionary());
+                _ids.Where(kv => kv.Key != own).ToDictionary(),
+                _challengers.Count > 0 ? new Dictionary<int, int>(_challengers) : null,
+                _challengerNumbers.Count > 0 ? new Dictionary<string, int>(_challengerNumbers) : null,
+                Aion2Zones.IsOutland(_zoneId));
         }
     }
 
@@ -3143,6 +3216,22 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             if (_explicitLocalId < 0 && snapshot.LocalPlayerId >= 0)
             {
                 _explicitLocalId = snapshot.LocalPlayerId;
+            }
+
+            foreach ((int id, int number) in snapshot.Challengers ?? new())
+            {
+                _challengers.TryAdd(id, number);
+                _lastChallenger = Math.Max(_lastChallenger, number);
+            }
+
+            foreach ((string name, int number) in snapshot.ChallengerNumbers ?? new())
+            {
+                _challengerNumbers.TryAdd(name, number);
+            }
+
+            if (_zoneId == 0 && snapshot.InOutland)
+            {
+                _zoneId = Aion2Zones.Outland; // the game does not say it again before the next change of the map
             }
         }
     }
@@ -3307,7 +3396,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     {
         lock (_gate)
         {
-            return _guilds.GetValueOrDefault(id);
+            return IsChallenger(id) ? null : _guilds.GetValueOrDefault(id);
         }
     }
 
@@ -3707,6 +3796,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         string? registered;
         lock (_gate)
         {
+            if (IsChallenger(id))
+            {
+                return ChallengerName(ClassOf(id), _challengers[id]);
+            }
+
             registered = _names.GetValueOrDefault(id);
             if (registered is null && _bossNpcs.TryGetValue(id, out int npcId) && Protocol.Aion2BossCatalog.Find(npcId) is { } boss)
             {
@@ -3730,6 +3824,12 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                     ?? (RememberedOwnName() is { } remembered && (_party.Count <= 1 || _party.Contains(remembered))
                         ? remembered
                         : LocalRosterName());
+            }
+
+            if (registered is null && Aion2Zones.IsOutland(_zoneId) && LocalPlayerId >= 0 && ClassOf(id) is { } fighter)
+            {
+                NoteChallenger(id); // seen fighting before he was announced
+                return _challengers.TryGetValue(id, out int number) ? ChallengerName(fighter, number) : null;
             }
         }
 
@@ -3863,6 +3963,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
             _names[id] = name;
             _ids[name] = id;
+            NoteChallenger(id, name);
         }
     }
 }

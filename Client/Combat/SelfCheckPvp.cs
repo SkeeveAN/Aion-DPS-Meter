@@ -79,7 +79,7 @@ public static class SelfCheckPvp
         entities.NoteActorTarget(1001, 900, t.AddSeconds(5));
         entities.NoteActorTarget(5555, 900, t.AddSeconds(5)); // not a player in view: a monster
         var aimed = arena.Poll(entities, 190, t.AddSeconds(5), true, true);
-        bool everyone = all.Count == 1 && all[0] is { Kind: PvpAlertKind.EnemyNear, Name: "Friend" } && aimed.Count == 1 && aimed[0] is { Kind: PvpAlertKind.TargetedByEnemy, Name: "Friend" };
+        bool everyone = all.Count == 1 && all[0] is { Kind: PvpAlertKind.EnemyNear, Name: "Player #1" } && aimed.Count == 1 && aimed[0] is { Kind: PvpAlertKind.TargetedByEnemy, Name: "Player #1" }; // nameless there, as in the game
         entities.NoteZone(20);
         var back = new PvpWatch();
         back.Poll(entities, 20, t, true, true);

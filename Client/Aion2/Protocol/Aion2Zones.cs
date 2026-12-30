@@ -24,7 +24,9 @@ public static class Aion2Zones
     public static bool IsArena(int zoneId) => zoneId is 60 or 61 or 62;
 
     /// <summary>The Abyss Outland (map and dungeon id 190 in the client's tables, open since 30 December 2026): a solo battle of up to 100 players, everyone against everyone.</summary>
-    public static bool IsOutland(int zoneId) => zoneId == 190;
+    public static bool IsOutland(int zoneId) => zoneId == Outland;
+
+    public const int Outland = 190;
 
     /// <summary>Where players fight players and nothing else counts: the arenas and the Abyss Outland. What a player does to another is his damage there.</summary>
     public static bool IsPlayerBattle(int zoneId) => IsArena(zoneId) || IsOutland(zoneId);

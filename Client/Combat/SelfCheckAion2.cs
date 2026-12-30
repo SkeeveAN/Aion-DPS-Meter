@@ -2430,7 +2430,7 @@ public static class SelfCheckAion2
     private static bool RunArenaRefillScenario()
     {
         Console.WriteLine("[selftest] The arena's refills between rounds are no damage:");
-        bool refills = Aion2SkillNames.IsNonDamageEffect(1900908) && Aion2SkillNames.IsNonDamageEffect(1900910) && Aion2SkillNames.IsNonDamageEffect(1900911);
+        bool refills = Aion2SkillNames.IsNonDamageEffect(1900908) && Aion2SkillNames.IsNonDamageEffect(1900910) && Aion2SkillNames.IsNonDamageEffect(1900911) && Aion2SkillNames.IsNonDamageEffect(5002001) && Aion2SkillNames.IsNonDamageEffect(5009009);
         bool realDamage = !Aion2SkillNames.IsNonDamageEffect(1900906) && !Aion2SkillNames.IsNonDamageEffect(11010340);
         Console.WriteLine($"  -> the three refill skills are effects, the arena's own damage skill and a Gladiator skill are not: {refills && realDamage}");
         return refills && realDamage;

@@ -49,6 +49,10 @@ public static class Aion2SkillNames
     private static readonly string WatchlistPath = AssetStore.Path("aion2", "skills", "rdps_watchlist.json");
     private static IReadOnlySet<int>? _buffBases;
 
+    /// <summary>The Abyss Outland's own blows, millions on everyone at once and no player's doing (round of 30 December 2026): the System skills 5002001 to 5002003, written on a player, and 5009009, the only skill
+    /// of an invisible object of the map, which hit all 167 players of the round for 117 billion in all.</summary>
+    public static bool IsOutlandZoneBlow(int skillId) => skillId is (>= 5_002_001 and <= 5_002_003) or 5_009_009;
+
     /// <summary>True for ids that show up in damage frames but are not damage: consumable uses
     /// (item ids 2,000,000-2,999,999, e.g. "Life Potion" with an amount of 1) and the passive/party
     /// buffs listed in rdps_watchlist.json (e.g. "Experienced Counterstrike" with an amount of 7).
@@ -58,7 +62,7 @@ public static class Aion2SkillNames
     /// at 100.0 % once they are counted (98.8 / 99.5 / 99.5 / 99.6 % before).</summary>
     public static bool IsNonDamageEffect(int skillId)
     {
-        if (skillId is >= 2_000_000 and < 3_000_000)
+        if (skillId is >= 2_000_000 and < 3_000_000 || IsOutlandZoneBlow(skillId))
         {
             return true;
         }

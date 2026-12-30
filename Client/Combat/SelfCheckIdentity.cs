@@ -1,12 +1,81 @@
 using System.Text;
 using AionDPS.Aion2;
 using AionDPS.Aion2.Protocol;
+using AionDPS.Ui;
 
 namespace AionDPS.Combat;
 
 /// <summary>One player under several combat ids: the game hands out a new id whenever a player comes into view again, so a name seen under a second id is the same player unless the servers, the classes or the permanent character ids say otherwise.</summary>
 public static class SelfCheckIdentity
 {
+    /// <summary>The Abyss Outland (zone 190): the others are class and number only, as nameless as the game keeps them, each with a number of this round that has nothing to do with his combat id.</summary>
+    private static bool Challengers()
+    {
+        const int Me = 500, SorcererA = 90_001, SorcererB = 90_002, Cleric = 90_003, Friend = 90_004, Late = 90_005;
+        var directory = new Aion2EntityDirectory();
+        var moves = new List<(int Old, int New)>();
+        directory.IdentityMoved += (o, n) => moves.Add((o, n));
+        void Meet(int id, string name, string? cls)
+        {
+            directory.Register(id, name);
+            directory.NoteIdentity(id, name, 1304);
+            directory.NoteAppearance(id);
+            if (cls is not null)
+            {
+                directory.NoteClass(id, cls);
+            }
+        }
+
+        directory.NoteZone(1010);
+        directory.LocalPlayerId = Me;
+        directory.Register(Me, "Aahz");
+        Meet(70, "Tanda", "Ranger");
+        directory.NoteZone(Aion2Zones.Outland);
+        Meet(SorcererA, "Kuro", "Sorcerer");
+        Meet(SorcererB, "Bob", "Sorcerer");
+        Meet(Cleric, "Cid", null);
+        Meet(Friend, "Tanda", "Ranger");
+        directory.NoteClass(Late, "Templar"); // strikes before he was announced
+        string?[] names = new[] { SorcererA, SorcererB, Cleric, Friend, Late }.Select(directory.NameFor).ToArray();
+        bool hidden = names.SequenceEqual(new[] { "Player #Sorcerer 1", "Player #Sorcerer 2", "Player #3", "Player #Ranger 4", "Player #Templar 5" })
+            && directory.NameFor(Me) == "Aahz" && directory.NameFor(70) == "Tanda" && directory.ServerIdOf(SorcererA) is null && moves.Count == 0;
+        directory.NoteClass(Cleric, "Cleric");
+        hidden &= directory.NameFor(Cleric) == "Player #Cleric 3"; // the number stays when the class is known
+        Console.WriteLine($"  -> Abyss Outland: the others are class and number, the own name and those met before stay: {hidden}");
+
+        // out of sight and back again: another combat id, the same player and so the same number and the same row
+        Meet(90_015, "Bob", "Sorcerer");
+        bool back = directory.NameFor(90_015) == "Player #Sorcerer 2" && moves.SequenceEqual(new[] { (SorcererB, 90_015) });
+        Console.WriteLine($"  -> Abyss Outland: who comes back into view keeps his number: {back}");
+        moves.Clear();
+
+        var next = new Aion2EntityDirectory();
+        next.RestoreFrom(directory.Snapshot());
+        next.Register(90_006, "Dora");
+        next.Register(90_016, "Kuro");
+        bool restart = next.NameFor(90_016) == "Player #1" && next.NameFor(SorcererB) == "Player #Sorcerer 2" && next.NameFor(90_006) == "Player #6" && next.NameFor(Me) == "Aahz";
+        Console.WriteLine($"  -> Abyss Outland: a restart in the middle of the round gives nobody away: {restart}");
+
+        directory.NoteZone(1010);
+        bool after = directory.NameFor(SorcererA) == "Player #Sorcerer 1";
+        Meet(71, "Tanda", "Ranger");
+        Meet(72, "Kuro", "Sorcerer");
+        after &= directory.NameFor(71) == "Tanda" && directory.NameFor(SorcererA) == "Player #Sorcerer 1" && moves.SequenceEqual(new[] { (70, 71) });
+        directory.NoteZone(Aion2Zones.Outland);
+        Meet(SorcererB, "Bob", "Sorcerer");
+        after &= directory.NameFor(SorcererB) == "Player #Sorcerer 1";
+        Console.WriteLine($"  -> Abyss Outland: nameless after the round too, never linked to the same player elsewhere, new numbers in the next round: {after}");
+
+        LocalizationManager loc = LocalizationManager.Instance;
+        string language = loc.Language;
+        loc.Language = "de";
+        bool words = ShownNames.Player("Player #Sorcerer 7") == "Magier #7" && ShownNames.Player("Player #12") == "Spieler #12" && ShownNames.Player("Tanda") == "Tanda";
+        loc.Language = language;
+        Console.WriteLine($"  -> Abyss Outland: \"Magier #7\" on the screen: {words}");
+
+        return hidden && back && restart && after && words;
+    }
+
     public static bool Run()
     {
         Console.WriteLine("[selftest] One player under several combat ids:");
@@ -30,6 +99,8 @@ public static class SelfCheckIdentity
         bool recycled = directory.NameFor(2) == "Kuro";
         Console.WriteLine($"  -> an id that now belongs to another player carries the new name: {recycled}");
         ok &= recycled;
+
+        ok &= Challengers();
 
         // two classes under one name are two players
         moves.Clear();
