@@ -29,6 +29,36 @@
   "ja": "クロタン要塞の指令書",
   "ko": "크로탄 요새 지령서"
  },
+ "middle_west": {
+  "en": "Chaos Western Base Command: Middle",
+  "de": "Schriftrolle: Westlicher Stützpunkt des Chaos: Mittlere Ebene",
+  "fr": "Parchemin de consigne de Base de l'Ouest du Chaos : intermédiaire",
+  "es": "Orden de la Base del oeste del caos: Piso Intermedio",
+  "ru": "Свиток приказа: западная база Хаоса средн. ур.",
+  "pt": "Pergaminho de Ordem da Base Oeste do Caos: Piso Intermediário",
+  "ja": "混沌の西の拠点の指令書：中層",
+  "ko": "혼돈의 서쪽 거점 지령서: 중층"
+ },
+ "middle_east": {
+  "en": "Chaos Eastern Base Command: Middle",
+  "de": "Schriftrolle: Östlicher Stützpunkt des Chaos: Mittlere Ebene",
+  "fr": "Parchemin de consigne de Base de l'Est du Chaos : intermédiaire",
+  "es": "Orden de la Base del este del Caos: Piso Intermedio",
+  "ru": "Свиток приказа восточной базы хаоса: средний",
+  "pt": "Pergaminho de Ordem da Base Leste do Caos: Piso Intermediário",
+  "ja": "混沌の東の拠点の指令書：中層",
+  "ko": "혼돈의 동쪽 거점 지령서: 중층"
+ },
+ "middle_scar": {
+  "en": "Battelscar Abyss Command: Middle",
+  "de": "Kampfnarbe-Abyss-Schriftrolle: Mittlere Ebene",
+  "fr": "Parchemin de consigne de l'Abysse de la bataille acharnée : intermédiaire",
+  "es": "Orden del Abismo Implacable: Piso Intermedio",
+  "ru": "Свиток приказа: Поле боя сред. ур. Бездны",
+  "pt": "Pergaminho de Ordem do Abismo da Batalha Feroz: Intermediário",
+  "ja": "激戦のアビス指令書：中層",
+  "ko": "격전의 어비스 지령서: 중층"
+ },
  "abyss": {
   "en": "Latesran Western Root Command",
   "de": "Schriftrolle: Westwurzel von Latesran",

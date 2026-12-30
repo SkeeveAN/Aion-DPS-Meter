@@ -166,6 +166,9 @@ public static class ChecklistRows
         }
         if (character.Level == 0 || character.Level >= Aion2.Aion2Tickets.CorridorMinLevel)
         {
+            // the scroll merchant of the Middle Abyss: the scroll of the own base (5 a week) and the Battlescar Abyss scroll (2 a week)
+            rows.Add(new ChecklistRow("weekly:middle", ChecklistGroup.Weekly, ChecklistWindow.ScrollName(Aion2.ChecklistManual.MiddleFromEast(shared) ? "middle_east" : "middle_west", language, loc["Checklist.ScrollMiddle"]), Aion2.ChecklistManual.MiddleCount(shared), Aion2.ChecklistManual.MiddleMax, false, true));
+            rows.Add(new ChecklistRow("weekly:middlescar", ChecklistGroup.Weekly, ChecklistWindow.ScrollName("middle_scar", language, loc["Checklist.ScrollMiddleScar"]), Aion2.ChecklistManual.MiddleScarCount(shared), Aion2.ChecklistManual.MiddleScarMax, false, true));
             // the scroll merchant of the Outer Abyss: each side sells one scroll (Elyos: Dukysas Fortress, Asmodians: Krotan Fortress), 12 a week
             bool asmodianSide = character.ServerId / 1000 == 2;
             rows.Add(new ChecklistRow("weekly:outer", ChecklistGroup.Weekly, ChecklistWindow.ScrollName(asmodianSide ? "outer_asmodian" : "outer_elyos", language, loc["Checklist.ScrollOuter"]), Aion2.ChecklistManual.OuterCount(shared), Aion2.ChecklistManual.OuterMax, false, true));

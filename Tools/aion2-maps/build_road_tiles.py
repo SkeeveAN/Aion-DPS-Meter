@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import path_tiles  # noqa: E402
 
 # map key -> (road texture family, tile size of the ground tiles: the client ships Altgard and the Abyss at 1024 px, so the roads get that size too)
-MAPS = {"verteron": ("World_L_A", 2048), "altgard": ("World_D_A", 1024), "abyss": ("Abyss_Reshanta_A", 1024), "abyss_outer": ("Abyss_Reshanta_D", 1024)}
+MAPS = {"verteron": ("World_L_A", 2048), "altgard": ("World_D_A", 1024), "abyss": ("Abyss_Reshanta_A", 1024), "abyss_middle": ("Abyss_Reshanta_C", 1024), "abyss_outer": ("Abyss_Reshanta_D", 1024)}
 
 
 def main():

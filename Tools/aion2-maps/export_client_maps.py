@@ -16,6 +16,7 @@ MAPS = {
     "verteron": dict(folder="Verteron_tiles", table="World/World_L/World_L_A", title="Verteron", faction="Elyos"),
     "altgard": dict(folder="Altgard_tiles", table="World/World_D/World_D_A", title="Altgard", faction="Asmodian"),
     "abyss": dict(folder="Abyss_tiles", table="Intersever/Abyss/Abyss_Reshanta_A", title="Abyss", faction=""),
+    "abyss_middle": dict(folder="Abyss_C_tiles", table="Intersever/Abyss/Abyss_Reshanta_C", title="Abyss_C", faction=""),
     "abyss_outer": dict(folder="Abyss_D_tiles", table="Intersever/Abyss/Abyss_Reshanta_D", title="Abyss_D", faction=""),
 }
 ONLY = sys.argv[4:]  # optional: only these map keys (the others stay as they are in <out>)

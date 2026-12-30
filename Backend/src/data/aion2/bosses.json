@@ -3292,6 +3292,91 @@
       "hasMechanics": false
     },
     {
+      "key": "WorldAbyss/enraged-guardian-lord-nahma",
+      "instanceKey": "WorldAbyss",
+      "slug": "enraged-guardian-lord-nahma",
+      "name": {
+        "de": "Wütender Wächtergott Nahma",
+        "en": "Enraged Guardian Lord Nahma",
+        "es": "Gran Vigía Nahma iracundo",
+        "fr": "Nahma le seigneur gardien enragé",
+        "ja": "怒りの守護神将ナフマ",
+        "ko": "분노한 수호신장 나흐마",
+        "pt": "Senhor Guardião Nahma Furioso",
+        "ru": "Разъяренный страж Нахма"
+      },
+      "npcIds": [
+        2600479,
+        2600480
+      ],
+      "level": null,
+      "internalName": "M_AR3_AbBoss_01_002",
+      "hasMechanics": false
+    },
+    {
+      "key": "WorldAbyss/turncoat-ducal",
+      "instanceKey": "WorldAbyss",
+      "slug": "turncoat-ducal",
+      "name": {
+        "de": "Verräter Ducal",
+        "en": "Turncoat Ducal",
+        "es": "Desleal Ducal",
+        "fr": "Ducal le traître",
+        "ja": "反逆者デュカル",
+        "ko": "반역자 듀칼",
+        "pt": "Traidor Ducal",
+        "ru": "Изменник Дюгал"
+      },
+      "npcIds": [
+        2600521
+      ],
+      "level": null,
+      "internalName": "M_AR3_Evspirit_02_CV02_001",
+      "hasMechanics": false
+    },
+    {
+      "key": "WorldAbyss/executioner-dramos",
+      "instanceKey": "WorldAbyss",
+      "slug": "executioner-dramos",
+      "name": {
+        "de": "Scharfrichter Dhramos",
+        "en": "Executioner Dramos",
+        "es": "Sayón Dramos",
+        "fr": "Dramos l'exécuteur",
+        "ja": "処刑官ドラモス",
+        "ko": "처형관 드라모스",
+        "pt": "Carrasco Dramos",
+        "ru": "Палач Драмос"
+      },
+      "npcIds": [
+        2600520
+      ],
+      "level": null,
+      "internalName": "M_AR3_Kashapa_01_CV02_001",
+      "hasMechanics": false
+    },
+    {
+      "key": "WorldAbyss/ravager-marakha",
+      "instanceKey": "WorldAbyss",
+      "slug": "ravager-marakha",
+      "name": {
+        "de": "Verwüster Maraka",
+        "en": "Ravager Marakha",
+        "es": "Desintegrador Maraka",
+        "fr": "Maraka d'anéantissement",
+        "ja": "破滅者マラカ",
+        "ko": "파멸자 마라카",
+        "pt": "Destruidor Marakha",
+        "ru": "Уничтожитель Марака"
+      },
+      "npcIds": [
+        2600522
+      ],
+      "level": null,
+      "internalName": "M_AR3_Nahid_01_CV02_001",
+      "hasMechanics": false
+    },
+    {
       "key": "WorldVerteron/neikel-of-the-east",
       "instanceKey": "WorldVerteron",
       "slug": "neikel-of-the-east",

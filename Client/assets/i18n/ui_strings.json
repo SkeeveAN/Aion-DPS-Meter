@@ -4103,6 +4103,18 @@
     "ja": "下層アビス",
     "ko": "하층 어비스"
   },
+  "Settings.PetRegion.Group.abyss_middle": {
+    "en": "Middle Abyss",
+    "de": "Mittleres Abyss",
+    "fr": "Abysse intermédiaire",
+    "es": "Abismo intermedio",
+    "ru": "Средняя Бездна",
+    "zh": "中层深渊",
+    "zh-TW": "中層深淵",
+    "pt": "Abismo Intermediário",
+    "ja": "中層アビス",
+    "ko": "중층 어비스"
+  },
   "Settings.PetRegion.Group.abyss_outer": {
     "en": "Outer Abyss",
     "de": "Äußeres Abyss",
@@ -19151,6 +19163,18 @@
     "ja": "下層アビス",
     "ko": "하층 어비스"
   },
+  "Settings.FarmMap.AbyssMiddle": {
+    "en": "Middle Abyss",
+    "de": "Mittleres Abyss",
+    "fr": "Abysse intermédiaire",
+    "es": "Abismo intermedio",
+    "ru": "Средняя Бездна",
+    "zh": "中层深渊",
+    "zh-TW": "中層深淵",
+    "pt": "Abismo Intermediário",
+    "ja": "中層アビス",
+    "ko": "중층 어비스"
+  },
   "Settings.FarmMap.AbyssOuter": {
     "en": "Outer Abyss",
     "de": "Äußeres Abyss",
@@ -19162,18 +19186,6 @@
     "pt": "Abismo Exterior",
     "ja": "外郭アビス",
     "ko": "표층 어비스"
-  },
-  "Settings.FarmMap.AbyssThird": {
-    "en": "Third level (soon)",
-    "de": "Dritte Ebene (folgt)",
-    "fr": "Troisième niveau (bientôt)",
-    "es": "Tercer nivel (próximamente)",
-    "ru": "Третий уровень (скоро)",
-    "zh": "第三层（即将推出）",
-    "zh-TW": "第三層（即將推出）",
-    "pt": "Terceiro nível (em breve)",
-    "ja": "第3階層（近日）",
-    "ko": "3층 (예정)"
   },
   "Settings.FarmMap.AutoSwitch": {
     "en": "Change the map in the overlay / widget automatically when I enter a map",
@@ -24058,6 +24070,30 @@
     "pt": "Pergaminho do Abismo exterior (comprado nesta semana, por servidor)",
     "ja": "外部アビスのスクロール（今週購入済み、サーバーごと）",
     "ko": "외부 어비스 두루마리 (이번 주 구매, 서버별)"
+  },
+  "Checklist.ScrollMiddle": {
+    "en": "Middle Abyss scroll (bought this week, per server)",
+    "de": "Schriftrolle Mittleres Abyss (diese Woche gekauft, pro Server)",
+    "fr": "Parchemin de l'Abysse intermédiaire (acheté cette semaine, par serveur)",
+    "es": "Pergamino del Abismo intermedio (comprado esta semana, por servidor)",
+    "ru": "Свиток средней Бездны (куплено на этой неделе, на сервер)",
+    "zh": "中层深渊卷轴（本周已购买，每服务器）",
+    "zh-TW": "中層深淵卷軸（本週已購買，每伺服器）",
+    "pt": "Pergaminho do Abismo intermediário (comprado nesta semana, por servidor)",
+    "ja": "中層アビスのスクロール（今週購入済み、サーバーごと）",
+    "ko": "중층 어비스 두루마리 (이번 주 구매, 서버별)"
+  },
+  "Checklist.ScrollMiddleScar": {
+    "en": "Battlescar Abyss scroll (bought this week, per server)",
+    "de": "Kampfnarbe-Abyss-Schriftrolle (diese Woche gekauft, pro Server)",
+    "fr": "Parchemin de l'Abysse de la bataille acharnée (acheté cette semaine, par serveur)",
+    "es": "Pergamino del Abismo Implacable (comprado esta semana, por servidor)",
+    "ru": "Свиток «Поле боя Бездны» (куплено на этой неделе, на сервер)",
+    "zh": "激战深渊卷轴（本周已购买，每服务器）",
+    "zh-TW": "激戰深淵卷軸（本週已購買，每伺服器）",
+    "pt": "Pergaminho do Abismo da Batalha Feroz (comprado nesta semana, por servidor)",
+    "ja": "激戦のアビスのスクロール（今週購入済み、サーバーごと）",
+    "ko": "격전의 어비스 두루마리 (이번 주 구매, 서버별)"
   },
   "News.DropsIntro": {
     "en": "Watch AION 2 streams on Twitch that have Drops enabled and earn in-game rewards. The campaigns are run by NC; the rewards arrive at the NC account your Twitch account is linked to.",

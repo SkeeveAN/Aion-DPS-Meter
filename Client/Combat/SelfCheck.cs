@@ -270,6 +270,10 @@ public static class SelfCheck
         // The shipped table also has the Abyss's executor bosses and Guardian Lord Nahma (European clock, 21:30 Thu/Sat and 21:00 Fri/Sun).
         bool boss = Schedule.EventSchedule.Events.Any(e => e.Id == "executor_bosses" && e.Windows[0].Days.SequenceEqual(new[] { 4, 6 }) && e.Windows[0].Start == TimeSpan.FromHours(21.5))
             && Schedule.EventSchedule.Events.Any(e => e.Id == "guardian_lord_nahma" && e.NameIn("de") == "Wächtergott Nahma" && e.Windows[0].Days.SequenceEqual(new[] { 0, 5 }));
+        // ... and since the patch of 30 December 2026 the Middle Abyss at the same times and the Abyss Outland (14 starts a day, every 30 minutes from 11:10 to 13:40 and from 20:10 to 23:40)
+        bool At(string id, int[] days, double hour) => Schedule.EventSchedule.Events.Any(e => e.Id == id && e.Windows[0].Days.SequenceEqual(days) && e.Windows[0].Start == TimeSpan.FromHours(hour));
+        boss &= At("abyss_raid_middle", new[] { 4, 6 }, 21) && At("middle_abyss_bosses", new[] { 4, 6 }, 21.5) && At("enraged_nahma", new[] { 0, 5 }, 21)
+            && Schedule.EventSchedule.Events.Single(e => e.Id == "abyss_outland").Windows.Count == 14;
         Console.WriteLine($"  -> soon 30 min before, active with time left, silent between, past midnight, next day: {ok}; shipped table: {shipped}; UTC events: {utc}; server clock: {clock}; executor bosses and Nahma: {boss}");
         return ok && shipped && utc && clock && boss;
     }

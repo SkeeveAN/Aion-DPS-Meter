@@ -70,10 +70,13 @@ SCROLLS = {
     "verteron": "String_STR_ITEM_QUESTSCROLL_DUTY_L1_VERTERON_01_body",
     "outer_elyos": "String_STR_ITEM_G_QUESTSCROLL_DUTY_L1_ABYSS_RARE_01_body",  # the Outer Abyss scroll merchant (16 Dec 2026): 12 a week, each side sells one scroll
     "outer_asmodian": "String_STR_ITEM_G_QUESTSCROLL_DUTY_D1_ABYSS_RARE_01_body",
+    "middle_west": "String_STR_ITEM_QUESTSCROLL_DUTY_L1_ABYSS_B_RARE_01_03A_B_body",  # the Middle Abyss scroll merchants (30 Dec 2026): the scroll of the own base, 5 a week ...
+    "middle_east": "String_STR_ITEM_QUESTSCROLL_DUTY_L1_ABYSS_B_RARE_02_03A_B_body",
+    "middle_scar": "String_STR_ITEM_QUESTSCROLL_DUTY_L1_ABYSS_C_RARE_03_01A_B_body",  # ... and the Battlescar Abyss scroll, 2 a week
     "abyss": "String_STR_ITEM_QUESTSCROLL_DUTY_L1_ABYSS_COMMON_01_body",  # the four kinds (common to unique) are named "<name>", ": Veteran", ": Elite", ": Special Mission"
 }
 # the trailing "(Bound)" (in each language its own word) is left out: the checklist shows the scroll's name
-scrolls = {kind: {code: re.sub(r"\s*[(（][^()（）]*[)）]\s*$", "", tables[code][key]) for code in LANGS if key in tables[code]} for kind, key in SCROLLS.items()}
+scrolls = {kind: {code: re.sub(r"\s*\n\s*", " ", re.sub(r"\s*[(（][^()（）]*[)）]\s*$", "", tables[code][key])) for code in LANGS if key in tables[code]} for kind, key in SCROLLS.items()}
 scroll_path = out.replace("tickets.json", "scrolls.json")
 json.dump(scrolls, open(scroll_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("scrolls ->", scroll_path)

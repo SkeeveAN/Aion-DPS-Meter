@@ -22,6 +22,7 @@ public static class FarmMapRenderer
             "verteron" => "Settings.FarmMap.Verteron",
             "altgard" => "Settings.FarmMap.Altgard",
             "abyss" => "Settings.FarmMap.AbyssLower",
+            "abyss_middle" => "Settings.FarmMap.AbyssMiddle",
             "abyss_outer" => "Settings.FarmMap.AbyssOuter",
             _ => null,
         };

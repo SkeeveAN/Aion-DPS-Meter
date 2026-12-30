@@ -37,5 +37,12 @@
   "offset_x_1024": 512.0,
   "offset_y_1024": 512.0,
   "fit": "not fitted, taken from the world box: 99.9 % of the 741 pet-monster spawn points of Reshanta_D lie on land (flipped or swapped: 57-72 %, a 50 px shift: 73 %)"
+ },
+ "Abyss_C": {
+  "world": "Intersever/Abyss/Abyss_Reshanta_C",
+  "note": "Chaotic Middle Reshanta (open since 30 December 2026), 2x2 tiles of 1024 px: the world box in WorldMap/Abyss_Reshanta_C.dat is -102000..102000 like the Outer Abyss, so the same mapping",
+  "scale_px_per_unit_1024": 0.0050196,
+  "offset_x_1024": 512.0,
+  "offset_y_1024": 512.0
  }
 }

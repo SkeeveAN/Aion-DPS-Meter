@@ -280,14 +280,38 @@
       "id": "abyss_raid",
       "kind": "raid",
       "names": {
-        "en": "Artifact Siege (Abyss)",
-        "de": "Artefakt-Eroberung (Abyss)",
-        "fr": "Siège d'artefact (Abysse)",
-        "ru": "Захват артефактов (Бездна)",
-        "es": "Asedio de artefacto (Abismo)",
-        "pt": "Cerco de Artefatos (Abismo)",
-        "ja": "アーティファクト占領戦 (アビス)",
-        "ko": "아티팩트 점령전 (어비스)"
+        "en": "Artifact Siege (Lower Abyss)",
+        "de": "Artefakt-Eroberung (Unteres Abyss)",
+        "fr": "Siège d'artefact (Abysse inférieur)",
+        "ru": "Захват артефактов (Нижняя Бездна)",
+        "es": "Asedio de artefacto (Abismo inferior)",
+        "pt": "Cerco de Artefatos (Abismo Inferior)",
+        "ja": "アーティファクト占領戦 (下層アビス)",
+        "ko": "아티팩트 점령전 (하층 어비스)"
+      },
+      "windows": [
+        {
+          "days": [
+            4,
+            6
+          ],
+          "start": "21:00",
+          "end": "22:00"
+        }
+      ]
+    },
+    {
+      "id": "abyss_raid_middle",
+      "kind": "raid",
+      "names": {
+        "en": "Artifact Siege (Middle Abyss)",
+        "de": "Artefakt-Eroberung (Mittleres Abyss)",
+        "fr": "Siège d'artefact (Abysse intermédiaire)",
+        "ru": "Захват артефактов (Средняя Бездна)",
+        "es": "Asedio de artefacto (Abismo intermedio)",
+        "pt": "Cerco de Artefatos (Abismo Intermediário)",
+        "ja": "アーティファクト占領戦 (中層アビス)",
+        "ko": "아티팩트 점령전 (중층 어비스)"
       },
       "windows": [
         {
@@ -1086,14 +1110,38 @@
       "id": "executor_bosses",
       "kind": "world_boss",
       "names": {
-        "en": "Executor Bosses (Abyss)",
-        "de": "Vollstrecker-Bosse (Abyss)",
-        "fr": "Boss exécuteurs (Abysse)",
-        "es": "Jefes ejecutantes (Abismo)",
-        "ru": "Боссы-исполнители (Бездна)",
-        "pt": "Chefes Executores (Abismo)",
-        "ja": "執行者ボス (アビス)",
-        "ko": "집행자 보스 (어비스)"
+        "en": "Executor Bosses (Lower Abyss)",
+        "de": "Vollstrecker-Bosse (Unteres Abyss)",
+        "fr": "Boss exécuteurs (Abysse inférieur)",
+        "es": "Jefes ejecutantes (Abismo inferior)",
+        "ru": "Боссы-исполнители (Нижняя Бездна)",
+        "pt": "Chefes Executores (Abismo Inferior)",
+        "ja": "執行者ボス (下層アビス)",
+        "ko": "집행자 보스 (하층 어비스)"
+      },
+      "windows": [
+        {
+          "days": [
+            4,
+            6
+          ],
+          "start": "21:30",
+          "end": "22:00"
+        }
+      ]
+    },
+    {
+      "id": "middle_abyss_bosses",
+      "kind": "world_boss",
+      "names": {
+        "en": "Ducal, Dramos, Marakha (Middle Abyss)",
+        "de": "Ducal, Dhramos, Maraka (Mittleres Abyss)",
+        "fr": "Ducal, Dramos, Maraka (Abysse intermédiaire)",
+        "es": "Ducal, Dramos, Maraka (Abismo intermedio)",
+        "ru": "Дюгал, Драмос, Марака (Средняя Бездна)",
+        "pt": "Ducal, Dramos, Marakha (Abismo Intermediário)",
+        "ja": "デュカル・ドラモス・マラカ (中層アビス)",
+        "ko": "듀칼, 드라모스, 마라카 (중층 어비스)"
       },
       "windows": [
         {
@@ -1160,6 +1208,30 @@
         "ko": "수호신장 나흐마",
         "pt": "Senhor Guardião Nahma",
         "ru": "Лорд-хранитель Нахма"
+      },
+      "windows": [
+        {
+          "days": [
+            0,
+            5
+          ],
+          "start": "21:00",
+          "end": "21:30"
+        }
+      ]
+    },
+    {
+      "id": "enraged_nahma",
+      "kind": "world_boss",
+      "names": {
+        "en": "Enraged Guardian Lord Nahma",
+        "de": "Wütender Wächtergott Nahma",
+        "fr": "Nahma le seigneur gardien enragé",
+        "es": "Gran Vigía Nahma iracundo",
+        "ru": "Разъяренный страж Нахма",
+        "pt": "Senhor Guardião Nahma Furioso",
+        "ja": "怒りの守護神将ナフマ",
+        "ko": "분노한 수호신장 나흐마"
       },
       "windows": [
         {

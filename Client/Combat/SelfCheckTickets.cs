@@ -365,6 +365,17 @@ public static class SelfCheckTickets
         bool safeZoneEntry = ChecklistManual.CorridorEntered("Skeeve", 503001, thu.AddHours(3)) && Aion2.Protocol.Aion2Zones.IsAbyssCorridor(504013);
         corridorKept = corridorKept && safeZoneEntry && ownersRead && ownerClosed && closedAtJoin && openNotEntered && usedUp && zeroAlone && partUsed;
         Console.WriteLine($"  -> abyss corridor entries per character, kept after reload={corridorKept}");
+        // the scroll merchants of the Middle Abyss (30 December 2026): the scroll of the own base (5 a week) and the Battlescar scroll (2 a week), each in its own row; a purchase adds up, the opened shop replaces
+        DateTime week = thu.AddHours(4);
+        ChecklistManual.NoteGoods(new[] { (141019901u, 3), (141019902u, 1) }, week, true);
+        ChecklistManual.NoteGoods(new[] { (141019901u, 1) }, week, true);
+        ChecklistManual.State scrolls = ChecklistManual.Get(ChecklistManual.SharedKey, week);
+        bool middleScrolls = ChecklistManual.MiddleCount(scrolls) == 4 && ChecklistManual.MiddleScarCount(scrolls) == 1 && ChecklistManual.MiddleFromEast(scrolls) && ChecklistManual.OuterCount(scrolls) == 0;
+        ChecklistManual.NoteGoods(new[] { (141019901u, 5), (141019902u, 2) }, week, false);
+        scrolls = ChecklistManual.Get(ChecklistManual.SharedKey, week);
+        middleScrolls &= ChecklistManual.MiddleCount(scrolls) == 5 && ChecklistManual.MiddleScarCount(scrolls) == 2;
+        Console.WriteLine($"  -> scrolls of the Middle Abyss counted from the shop: {middleScrolls}");
+        corridorKept &= middleScrolls;
         ChecklistManual.PathOverride = null;
         ChecklistManual.Reset();
         try { File.Delete(tmp); } catch (IOException) { }

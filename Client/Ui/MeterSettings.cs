@@ -678,6 +678,7 @@ public sealed class MeterSettings
     public bool FarmMapAltgard { get; set; } = true;
     public bool FarmMapInstances { get; set; }
     public bool FarmMapAbyssLower { get; set; } = true;
+    public bool FarmMapAbyssMiddle { get; set; } = true;
     public bool FarmMapAbyssOuter { get; set; } = true;
     public bool FarmMapAutoSwitch { get; set; } = true;
     /// <summary>The folder the farm map pictures were saved to last (shown in the result block).</summary>

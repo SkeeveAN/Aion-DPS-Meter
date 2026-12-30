@@ -13,6 +13,7 @@ public partial class SettingsWindow
         s.FarmMapAltgard = FarmAltgardBox.IsChecked ?? true;
         s.FarmMapInstances = FarmInstancesBox.IsChecked ?? false;
         s.FarmMapAbyssLower = FarmAbyssLowerBox.IsChecked ?? true;
+        s.FarmMapAbyssMiddle = FarmAbyssMiddleBox.IsChecked ?? true;
         s.FarmMapAbyssOuter = FarmAbyssOuterBox.IsChecked ?? true;
         s.FarmMapAutoSwitch = FarmAutoSwitchBox.IsChecked ?? true;
     }
@@ -23,6 +24,7 @@ public partial class SettingsWindow
         FarmAltgardBox.IsChecked = s.FarmMapAltgard;
         FarmInstancesBox.IsChecked = s.FarmMapInstances;
         FarmAbyssLowerBox.IsChecked = s.FarmMapAbyssLower;
+        FarmAbyssMiddleBox.IsChecked = s.FarmMapAbyssMiddle;
         FarmAbyssOuterBox.IsChecked = s.FarmMapAbyssOuter;
         FarmAutoSwitchBox.IsChecked = s.FarmMapAutoSwitch;
         ShowFarmOffers();
@@ -73,6 +75,7 @@ public partial class SettingsWindow
             if (FarmVerteronBox.IsChecked == true) keys.Add("verteron");
             if (FarmAltgardBox.IsChecked == true) keys.Add("altgard");
             if (FarmAbyssLowerBox.IsChecked == true) keys.Add("abyss");
+            if (FarmAbyssMiddleBox.IsChecked == true) keys.Add("abyss_middle");
             if (FarmAbyssOuterBox.IsChecked == true) keys.Add("abyss_outer");
             var maps = Aion2Maps.All.Where(m => keys.Contains(m.Key)).OrderBy(m => keys.IndexOf(m.Key)).ToList();
             if (FarmInstancesBox.IsChecked == true)

@@ -53,6 +53,31 @@
     20
    ]
   },
+  "abyss_middle": {
+   "title": "Middle Abyss",
+   "table": "Intersever/Abyss/Abyss_Reshanta_C",
+   "tile": 1024,
+   "grid": 2,
+   "scale": 0.0100392,
+   "offsetX": 1024.0,
+   "offsetY": 1024.0,
+   "tiles": 4,
+   "names": {
+    "en": "Middle Abyss",
+    "de": "Mittleres Abyss",
+    "fr": "Abysse intermédiaire",
+    "es": "Abismo intermedio",
+    "ru": "Средняя Бездна",
+    "zh": "中层深渊",
+    "zh-TW": "中層深淵",
+    "pt": "Abismo Intermediário",
+    "ja": "中層アビス",
+    "ko": "중층 어비스"
+   },
+   "openZones": [
+    22
+   ]
+  },
   "abyss_outer": {
    "title": "Outer Abyss",
    "table": "Intersever/Abyss/Abyss_Reshanta_D",

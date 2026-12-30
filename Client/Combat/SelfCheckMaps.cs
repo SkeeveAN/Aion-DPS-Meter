@@ -8,7 +8,7 @@ public static class SelfCheckMaps
     public static bool Run()
     {
         Console.WriteLine("[selftest] Maps (open world and instances):");
-        bool open = Aion2Maps.OfZone(1010)?.Key == "verteron" && Aion2Maps.OfZone(1110)?.Key == "altgard" && Aion2Maps.All.Count == 4;
+        bool open = Aion2Maps.OfZone(1010)?.Key == "verteron" && Aion2Maps.OfZone(1110)?.Key == "altgard" && Aion2Maps.All.Count == 5;
         Console.WriteLine($"  -> open maps by zone: {open}; the instances are not part of the open maps: {Aion2Maps.All.All(m => !m.Instance)}");
 
         // the Lower Abyss (A) and the Outer Abyss (D, open since 24 November 2026): their own maps with the names the user chose, the spawn points of the pet monsters on land
@@ -27,6 +27,16 @@ public static class SelfCheckMaps
 
         bool abyss = lower?.NameIn("de") == "Unteres Abyss" && outer?.NameIn("de") == "Äußeres Abyss" && outer.Table.EndsWith("Abyss_Reshanta_D", StringComparison.Ordinal) && onLand > 500 && onMap == onLand;
         Console.WriteLine($"  -> Lower Abyss '{lower?.NameIn("de")}', Outer Abyss '{outer?.NameIn("de")}' with {onLand} pet spawn points, all inside the map: {abyss}");
+
+        // the Middle Abyss (C, open since 30 December 2026, zone 22): its map with all its pets' spawn points on it, its regions in the pet list and its bosses among the bosses a fight is recognised by
+        var middle = Aion2Maps.OfZone(22);
+        var middlePoints = middle is null ? new() : Aion2Maps.PointsOf(middle, Aion2Pets.AllPetIds.ToHashSet()).Select(p => Aion2Maps.ToNative(middle, p.Item2, p.Item3)).ToList();
+        double middleSide = middle is null ? 0 : middle.Tile * middle.Grid;
+        bool middleMap = middle?.Key == "abyss_middle" && middle.NameIn("de") == "Mittleres Abyss" && middlePoints.Count > 1000 && middlePoints.All(p => p.Item1 > 0 && p.Item2 > 0 && p.Item1 < middleSide && p.Item2 < middleSide)
+            && System.IO.File.Exists(System.IO.Path.Combine(Aion2Maps.TileFolder(middle), "1_1.jpg"));
+        bool middleBosses = new[] { 2600479, 2600480, 2600520, 2600521, 2600522 }.All(id => Aion2BossCatalog.Find(id) is not null);
+        abyss &= middleMap && middleBosses && Aion2Maps.OfZone(190) is null;
+        Console.WriteLine($"  -> Middle Abyss '{middle?.NameIn("de")}' with {middlePoints.Count} pet spawn points, all inside the map: {middleMap}; its bosses are known: {middleBosses}");
 
         // zone ids of instances: the Ferocious Horn Den (600091..93) and the Dungeon_L_0010 (210010); a zone the files do not know has no map
         var horn = Aion2Maps.OfZone(600092);

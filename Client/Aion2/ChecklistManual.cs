@@ -18,6 +18,9 @@ public static class ChecklistManual
     public const int AbyssMax = 20;
     /// <summary>The scroll merchant of the Outer Abyss (patch of 16 December 2026): one scroll per side, 12 a week and server account.</summary>
     public const int OuterMax = 12;
+    /// <summary>The scroll merchant of the Middle Abyss (patch of 30 December 2026): the scroll of the own base, 5 a week and server account, and the Battlescar Abyss scroll, 2 a week.</summary>
+    public const int MiddleMax = 5;
+    public const int MiddleScarMax = 2;
 
     /// <summary>The two weekly conversions of Odyle energy (x16 and x4): the meter has not found their frame yet, so they are a note ticked by hand.</summary>
     public const int ConvertBigMax = 16;
@@ -375,6 +378,22 @@ public static class ChecklistManual
     /// <summary>The Outer Abyss scrolls bought this week: what the shop's purchase counter said.</summary>
     public static int OuterCount(State state) => Math.Clamp(GameSum(state, OuterGoods), 0, OuterMax);
 
+    /// <summary>The goods of the Middle Abyss scroll merchants: the scroll of the Western and of the Eastern Chaos base (Elyos 136019901 and 141019901, Asmodians 236019901 and 241019901; a side holds one of the two bases).</summary>
+    private static readonly uint[] MiddleWestGoods = { 136019901, 236019901 };
+    private static readonly uint[] MiddleEastGoods = { 141019901, 241019901 };
+    /// <summary>The Battlescar Abyss scroll of the same merchants.</summary>
+    private static readonly uint[] MiddleScarGoods = { 136019902, 141019902, 236019902, 241019902 };
+
+    public static int MiddleCount(State state) => Math.Clamp(GameSum(state, MiddleWestGoods) + GameSum(state, MiddleEastGoods), 0, MiddleMax);
+
+    public static int MiddleScarCount(State state) => Math.Clamp(GameSum(state, MiddleScarGoods), 0, MiddleScarMax);
+
+    /// <summary>Whether the scrolls bought this week came from the Eastern base (the row then carries that scroll's name).</summary>
+    public static bool MiddleFromEast(State state) => GameSum(state, MiddleEastGoods) > GameSum(state, MiddleWestGoods);
+
+    private static bool IsScrollGoods(uint goods) =>
+        new[] { VerteronGoods, OuterGoods, MiddleWestGoods, MiddleEastGoods, MiddleScarGoods }.Concat(AbyssTiers).Any(list => Array.IndexOf(list, goods) >= 0);
+
     private static int GameSum(State state, uint[] goods)
     {
         int sum = 0;
@@ -413,7 +432,7 @@ public static class ChecklistManual
             State state = Get(SharedKey, now);
             foreach ((uint goods, int bought) in list)
             {
-                if (Array.IndexOf(VerteronGoods, goods) < 0 && Array.IndexOf(OuterGoods, goods) < 0 && !AbyssTiers.Any(t => Array.IndexOf(t, goods) >= 0))
+                if (!IsScrollGoods(goods))
                 {
                     continue;
                 }
