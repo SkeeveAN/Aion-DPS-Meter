@@ -439,5 +439,44 @@
    "ru": "Снеговик в клетчатом шарфе (плечо)"
   },
   "icon": "images/twitch-drops/frosty-snowman.png"
+ },
+ "lower abyss rift stone": {
+  "names": {
+   "en": "Lower Abyss Rift Stone",
+   "de": "Abyss-Rissstein: Untere Ebene",
+   "es": "Piedra de Grieta del Abismo del Piso Inferior",
+   "fr": "Pierre de Faille de l’Abysse inférieur",
+   "ja": "アビス下層の亀裂石",
+   "ko": "어비스 하층 균열석",
+   "pt": "Pedra da Fenda do Piso Inferior do Abismo",
+   "ru": "Камень разлома нижнего уровня Бездны"
+  },
+  "icon": "images/twitch-drops/lower-abyss-rift-stone.png"
+ },
+ "middle abyss rift stone": {
+  "names": {
+   "en": "Middle Abyss Rift Stone",
+   "de": "Abyss-Rissstein: Mittlere Ebene",
+   "es": "Piedra de Grieta del Abismo del Piso Intermedio",
+   "fr": "Pierre de Faille de l'Abysse intermédiaire",
+   "ja": "アビス中層の亀裂石",
+   "ko": "어비스 중층 균열석",
+   "pt": "Pedra da Fenda do Piso Intermediário do Abismo",
+   "ru": "Камень разлома среднего уровня Бездны"
+  },
+  "icon": "images/twitch-drops/middle-abyss-rift-stone.png"
+ },
+ "outer abyss rift stone": {
+  "names": {
+   "en": "Outer Abyss Rift Stone",
+   "de": "Äußerer Abyss-Rissstein",
+   "es": "Piedra de Grieta del Abismo del Piso Exterior",
+   "fr": "Pierre de Faille de l'Abysse extérieur",
+   "ja": "アビス表層の亀裂石",
+   "ko": "어비스 표층 균열석",
+   "pt": "Pedra da Fenda do Piso Exterior do Abismo",
+   "ru": "Камень разлома внешнего уровня Бездны"
+  },
+  "icon": "images/twitch-drops/outer-abyss-rift-stone.png"
  }
 }
