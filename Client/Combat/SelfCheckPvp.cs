@@ -65,6 +65,29 @@ public static class SelfCheckPvp
         bool cleared = entities.HostilePlayersInView().Count == 0;
         Console.WriteLine($"  -> a change of zone clears the view: {cleared}");
         ok &= cleared;
+
+        // the Abyss Outland (zone 190): everyone is an enemy, the own faction and even a party member too; only the local player himself is not
+        var arena = new PvpWatch();
+        entities.NoteParty(new[] { "Friend" }, t);
+        entities.NoteZone(190);
+        arena.Poll(entities, 190, t, true, true);
+        entities.NoteAppearance(900);
+        arena.Poll(entities, 190, t.AddSeconds(1), true, true);
+        bool self = arena.Poll(entities, 190, t.AddSeconds(3), true, true).Count == 0;
+        entities.NoteAppearance(1001);
+        var all = arena.Poll(entities, 190, t.AddSeconds(4), true, true);
+        entities.NoteActorTarget(1001, 900, t.AddSeconds(5));
+        entities.NoteActorTarget(5555, 900, t.AddSeconds(5)); // not a player in view: a monster
+        var aimed = arena.Poll(entities, 190, t.AddSeconds(5), true, true);
+        bool everyone = all.Count == 1 && all[0] is { Kind: PvpAlertKind.EnemyNear, Name: "Friend" } && aimed.Count == 1 && aimed[0] is { Kind: PvpAlertKind.TargetedByEnemy, Name: "Friend" };
+        entities.NoteZone(20);
+        var back = new PvpWatch();
+        back.Poll(entities, 20, t, true, true);
+        back.Poll(entities, 20, t.AddSeconds(2), true, true);
+        entities.NoteAppearance(1001);
+        bool friendAgain = back.Poll(entities, 20, t.AddSeconds(3), true, true).Count == 0;
+        Console.WriteLine($"  -> Abyss Outland: the own faction is an enemy ({everyone}), the player himself is not ({self}); back in the Abyss a friend is a friend ({friendAgain})");
+        ok &= everyone && self && friendAgain;
         return ok;
     }
 }

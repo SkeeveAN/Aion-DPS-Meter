@@ -18696,16 +18696,16 @@
     "ko": "볼륨"
   },
   "Settings.PvpAlerts.Hint": {
-    "en": "Only in the Abyss. An enemy is a player of the other faction; party members never count. Every alert is written to the log with the faction and server the meter knows.",
-    "de": "Nur im Abyss. Ein Feind ist ein Spieler der anderen Fraktion, Gruppenmitglieder zählen nie. Jeder Alarm steht mit der Fraktion und dem Server, die der Meter kennt, im Protokoll.",
-    "fr": "Seulement dans l'Abysse. Un ennemi est un joueur de l'autre faction, les membres du groupe ne comptent jamais. Chaque alerte est écrite dans le journal avec la faction et le serveur connus du compteur.",
-    "es": "Solo en el Abismo. Un enemigo es un jugador de la otra facción; los miembros del grupo nunca cuentan. Cada alerta se escribe en el registro con la facción y el servidor que conoce el medidor.",
-    "ru": "Только в Бездне. Враг — игрок другой фракции, участники группы не считаются. Каждое оповещение записывается в журнал с фракцией и сервером, известными счётчику.",
-    "zh": "仅在深渊中生效。敌人是另一阵营的玩家，队友不算。每次提示都会连同计量器已知的阵营和服务器写入日志。",
-    "zh-TW": "僅在深淵中生效。敵人是另一陣營的玩家，隊友不算。每次提示都會連同計量器已知的陣營和伺服器寫入記錄。",
-    "pt": "Só no Abismo. Um inimigo é um jogador da outra facção; membros do grupo nunca contam. Cada alerta é escrito no registo com a facção e o servidor que o medidor conhece.",
-    "ja": "アビスでのみ有効です。敵は別の陣営のプレイヤーで、パーティーメンバーは対象外です。アラートごとに、メーターが把握している陣営とサーバーがログに記録されます。",
-    "ko": "어비스에서만 작동합니다. 적은 다른 진영의 플레이어이며 파티원은 포함되지 않습니다. 모든 알림은 미터가 아는 진영과 서버와 함께 로그에 기록됩니다."
+    "en": "Only in the Abyss. An enemy is a player of the other faction; party members never count. In Abyss Outland everyone fights everyone: there every other player is an enemy, your own server included. Every alert is written to the log with the faction and server the tool knows.",
+    "de": "Nur im Abyss. Ein Feind ist ein Spieler der anderen Fraktion, Gruppenmitglieder zählen nie. Im Abyss-Outland kämpft jeder gegen jeden: Dort ist jeder andere Spieler ein Feind, auch vom eigenen Server. Jeder Alarm steht mit der Fraktion und dem Server, die das Tool kennt, im Protokoll.",
+    "fr": "Seulement dans l'Abysse. Un ennemi est un joueur de l'autre faction, les membres du groupe ne comptent jamais. Dans l'Outreterre des Abysses, c'est chacun pour soi : tout autre joueur y est un ennemi, même ceux de votre serveur. Chaque alerte est écrite dans le journal avec la faction et le serveur connus de l'outil.",
+    "es": "Solo en el Abismo. Un enemigo es un jugador de la otra facción; los miembros del grupo nunca cuentan. En Confines del Abismo luchan todos contra todos: allí cualquier otro jugador es un enemigo, también los de tu servidor. Cada alerta se escribe en el registro con la facción y el servidor que conoce la herramienta.",
+    "ru": "Только в Бездне. Враг — игрок другой фракции, участники группы не считаются. В режиме «Бездна: Чужеземье» каждый сам за себя: там враг — любой другой игрок, даже с вашего сервера. Каждое оповещение записывается в журнал с фракцией и сервером, известными программе.",
+    "zh": "仅在深渊中生效。敌人是另一阵营的玩家，队友不算。在深渊 Outland 中所有人互相为敌：其他玩家全部是敌人，包括自己服务器的玩家。每次提示都会连同工具已知的阵营和服务器写入日志。",
+    "zh-TW": "僅在深淵中生效。敵人是另一陣營的玩家，隊友不算。在深淵 Outland 中所有人互相為敵：其他玩家全部是敵人，包括自己伺服器的玩家。每次提示都會連同工具已知的陣營和伺服器寫入記錄。",
+    "pt": "Só no Abismo. Um inimigo é um jogador da outra facção; membros do grupo nunca contam. Na Vastidão do Abismo é cada um por si: lá, qualquer outro jogador é um inimigo, mesmo os do seu servidor. Cada alerta é escrito no registo com a facção e o servidor que a ferramenta conhece.",
+    "ja": "アビスでのみ有効です。敵は別の陣営のプレイヤーで、パーティーメンバーは対象外です。アビス アウトランドでは全員が敵同士で、同じサーバーのプレイヤーも含め、ほかのプレイヤーはすべて敵になります。アラートごとに、ツールが把握している陣営とサーバーがログに記録されます。",
+    "ko": "어비스에서만 작동합니다. 적은 다른 진영의 플레이어이며 파티원은 포함되지 않습니다. 어비스 아웃랜드에서는 모두가 서로 적이므로 같은 서버의 플레이어를 포함한 다른 모든 플레이어가 적입니다. 모든 알림은 도구가 아는 진영과 서버와 함께 로그에 기록됩니다."
   },
   "Settings.PvpAlerts.Tab": {
     "en": "Enemy alert",

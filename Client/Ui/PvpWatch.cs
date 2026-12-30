@@ -15,13 +15,17 @@ public sealed record PvpAlert(PvpAlertKind Kind, string Name);
 /// The PvP alerts in the Abyss (the idea, the frames and the rules are Stacy's fork's, 2026-11-14, MIT; ported here with our own enemy test): in the Abyss maps (zones 20, 22 and 23: the lower, middle and upper
 /// Chaotic Reshanta) it tells when an enemy comes into view (one sound for the first enemy who comes while nobody was there; it is armed again once no enemy has been in view for <see cref="EmptyFor"/>) and when an
 /// enemy marks the local player as target (the same player not more often than every <see cref="Cooldown"/>). Out of the Abyss nothing sounds. An enemy is a player of the other faction (see
-/// <see cref="Aion2EntityDirectory.IsHostilePlayer"/>); party members never count. Every alert is written to the trace with the faction byte and the server the meter knows, so it can be checked afterwards.
+/// <see cref="Aion2EntityDirectory.IsHostilePlayer"/>); party members never count. In the Abyss Outland (<see cref="IsFreeForAll"/>) everyone but the local player is an enemy. Every alert is written to the trace with the faction byte and the server the meter knows, so it can be checked afterwards.
 /// Pure: the directory and the time are handed in, so a test can walk through it.
 /// </summary>
 public sealed class PvpWatch
 {
     /// <summary>The Abyss maps: lower, middle and upper Chaotic Reshanta.</summary>
     public static bool IsAbyss(int zoneId) => zoneId is 20 or 22 or 23;
+
+    /// <summary>The Abyss Outland (map and dungeon id 190 in the client's tables, open since 30 December 2026): a solo battle of up to 100 players, everyone against everyone. Every other player is an
+    /// enemy there, whatever his faction or server, and the members of the own party are too.</summary>
+    public static bool IsFreeForAll(int zoneId) => zoneId == 190;
 
     /// <summary>The same player does not set off the same alert more often than this.</summary>
     public static readonly TimeSpan Cooldown = TimeSpan.FromSeconds(10);
@@ -44,7 +48,8 @@ public sealed class PvpWatch
     /// <summary>One look. Returns the alerts to play now (none while out of the Abyss). <paramref name="near"/> and <paramref name="targeted"/> are the two options.</summary>
     public IReadOnlyList<PvpAlert> Poll(Aion2EntityDirectory entities, int zoneId, DateTime now, bool near, bool targeted)
     {
-        if (!IsAbyss(zoneId))
+        bool everyone = IsFreeForAll(zoneId);
+        if (!everyone && !IsAbyss(zoneId))
         {
             _active = false;
             return [];
@@ -66,11 +71,23 @@ public sealed class PvpWatch
         int me = entities.LocalPlayerId;
         IReadOnlySet<string> party = entities.PartyNames;
 
+        // Who can be an enemy at all. In the free-for-all a player without a known name counts too: only players are ever noted as "in view".
+        string? EnemyName(int id)
+        {
+            string? name = entities.NameFor(id);
+            if (everyone)
+            {
+                return name ?? $"Player #{id}";
+            }
+
+            return name is null || name.StartsWith("Player #", StringComparison.Ordinal) || party.Contains(name) ? null : name;
+        }
+
         // The enemies in view now (the first-sight frame lists them, the "gone" frame takes them away); the state is kept up even while the option is off.
         (int Id, string Name)? first = null;
-        foreach (int id in entities.HostilePlayersInView())
+        foreach (int id in everyone ? entities.PlayersInView() : entities.HostilePlayersInView())
         {
-            if (id != me && entities.NameFor(id) is { } name && !name.StartsWith("Player #", StringComparison.Ordinal) && !party.Contains(name))
+            if (id != me && EnemyName(id) is { } name)
             {
                 first = (id, name);
                 break;
@@ -107,8 +124,8 @@ public sealed class PvpWatch
                     continue;
                 }
 
-                string? name = entities.NameFor(actor);
-                if (name is null || name.StartsWith("Player #", StringComparison.Ordinal) || party.Contains(name) || !entities.IsHostilePlayer(actor))
+                string? name = EnemyName(actor);
+                if (name is null || !(everyone ? entities.IsPlayerInView(actor) : entities.IsHostilePlayer(actor)))
                 {
                     continue; // a monster, a party member or a friend: not a threat
                 }

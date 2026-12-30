@@ -1236,6 +1236,24 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         return own != 0 && his != 0 && own != his;
     }
 
+    /// <summary>All players in view right now, friend or foe (for the free-for-all of the Abyss Outland).</summary>
+    public IReadOnlyCollection<int> PlayersInView()
+    {
+        lock (_gate)
+        {
+            return _inView.ToList();
+        }
+    }
+
+    /// <summary>Whether this is a player who is in view right now.</summary>
+    public bool IsPlayerInView(int id)
+    {
+        lock (_gate)
+        {
+            return _inView.Contains(id);
+        }
+    }
+
     /// <summary>The enemies in view right now: appeared, counted as enemies, and not gone since.</summary>
     public IReadOnlyCollection<int> HostilePlayersInView()
     {
