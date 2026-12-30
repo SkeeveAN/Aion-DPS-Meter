@@ -1,6 +1,6 @@
 [
  {
-  "version": "Unreleased",
+  "version": "2.15.1",
   "date": "2026-12-30",
   "items": [
    {
@@ -14,6 +14,13 @@
     "text": "Twitch drops: pictures for the Abyss rift stones of the lower, middle and outer layer",
     "areas": [
      "Website"
+    ],
+    "date": "2026-12-30"
+   },
+   {
+    "text": "Abyss Outland: the other players are nameless as in the game, shown by class and a number that only counts in that round; the zone's own blows are no damage",
+    "areas": [
+     "Client"
     ],
     "date": "2026-12-30"
    }
