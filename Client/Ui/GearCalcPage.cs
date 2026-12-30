@@ -39,7 +39,8 @@ public sealed partial class GearCalcPage : Grid
         public bool Reached => Own is not null && Best is not null && Own.Level >= Best.Level && (Best.Kind != "craft" || Own.Kind == "craft");
     }
 
-    internal sealed record Sheet(GearCalcData Data, GearChar Char, IReadOnlyList<SlotView> Slots, GearPlan Plan)
+    /// <param name="Stones">The changes in the order of what a Sync Stone brings.</param>
+    internal sealed record Sheet(GearCalcData Data, GearChar Char, IReadOnlyList<SlotView> Slots, GearPlan Plan, GearStonePlan Stones, bool Pvp)
     {
         /// <summary>What has to come before the lines of all pieces can be swapped (a text key): a soul binding, or gold pieces whose lines can go on to better ones. Null: nothing, a plan without swaps is finished.</summary>
         internal string? Before => Slots.Any(IsUnbound) ? "Profile.Unbound" : Slots.Any(s => EndsHere(s)) ? "GearCalc.Plan.Low" : null;
@@ -60,6 +61,7 @@ public sealed partial class GearCalcPage : Grid
     private readonly SharedTimer _refresh = new() { Interval = TimeSpan.FromSeconds(4) };
     private readonly TextBlock _title = HubLook.Text("", "Brush.Text", 20, true);
     private readonly WrapPanel _chips = new() { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 14, 0) };
+    private readonly StackPanel _purpose = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 18, 0) };
     private readonly TextBlock _who = HubLook.Text("", "Brush.TextSubtle", 13);
     private readonly TextBlock _message = HubLook.Text("", "Brush.TextSubtle", 14);
     private readonly Grid _body = new();
@@ -76,6 +78,7 @@ public sealed partial class GearCalcPage : Grid
     private string _selected = PlanKey;
     private string _signature = "";
     private Sheet? _sheet;
+    private bool _pvp, _byStone;
     private double _width = 786;
 
     /// <summary>The margin of the page at the sides.</summary>
@@ -86,16 +89,22 @@ public sealed partial class GearCalcPage : Grid
         _directory = directory;
         _fixture = fixture;
         _data = GearCalcData.Load();
+        MeterSettings settings = MeterSettings.Load();
+        (_pvp, _byStone) = (settings.GearCalcPvp, settings.GearCalcByStone);
         Margin = new Thickness(Edge, 14, Edge, 14);
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         RowDefinitions.Add(new RowDefinition());
 
-        Grid head = Columns(0, -1, 0);
+        Grid head = Columns(0, -1, 0, 0);
         head.MinHeight = 34;
         head.Margin = new Thickness(0, 0, 0, 10);
         Put(head, _title, 0);
         Put(head, _chips, 1);
-        Put(head, _who, 2);
+        Put(head, _purpose, 2);
+        Put(head, _who, 3);
+        head.RowDefinitions.Add(new RowDefinition());
+        head.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        head.SizeChanged += (_, _) => FitHead();
         Children.Add(head);
 
         _message.TextWrapping = TextWrapping.Wrap;
@@ -170,6 +179,25 @@ public sealed partial class GearCalcPage : Grid
 
         ShowDetail();
         _detailScroll.ScrollToTop();
+    }
+
+    /// <summary>What the equipment is meant for, and the order of the changes. Both stay as they were chosen.</summary>
+    internal void Set(bool pvp, bool byStone, bool save = true)
+    {
+        if ((pvp, byStone) == (_pvp, _byStone))
+        {
+            return;
+        }
+
+        (_pvp, _byStone) = (pvp, byStone);
+        if (save)
+        {
+            MeterSettings s = MeterSettings.Load();
+            (s.GearCalcPvp, s.GearCalcByStone) = (pvp, byStone);
+            s.Save();
+        }
+
+        Render();
     }
 
     /// <summary>Shows a character and one of its entries, for the profile and the picture mode; "ring" is the first ring.</summary>
@@ -268,10 +296,39 @@ public sealed partial class GearCalcPage : Grid
 
     // ---------------------------------------------------------------- the page
 
+    /// <summary>The names of the characters stand in one line with the rest, or in a line of their own when that is too narrow.</summary>
+    private void FitHead()
+    {
+        double Needs(FrameworkElement e)
+        {
+            e.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return e.DesiredSize.Width;
+        }
+
+        var head = (Grid)_chips.Parent;
+        if (head.ActualWidth <= 0)
+        {
+            return;
+        }
+
+        bool own = Needs(_title) + _chips.Children.OfType<FrameworkElement>().Sum(Needs) + 28 + Needs(_purpose) + Needs(_who) > head.ActualWidth;
+        head.InvalidateMeasure(); // the parts were measured without a limit
+        if (GetRow(_chips) == (own ? 1 : 0))
+        {
+            return;
+        }
+
+        SetRow(_chips, own ? 1 : 0);
+        SetColumn(_chips, own ? 0 : 1);
+        SetColumnSpan(_chips, own ? 4 : 1);
+        _chips.Margin = own ? new Thickness(-4, 6, 0, 0) : new Thickness(14, 0, 14, 0);
+    }
+
     private void Render()
     {
         _title.Text = Loc("Hub.GearCalc");
         _chips.Children.Clear();
+        _purpose.Children.Clear();
         _list.Children.Clear();
         _foot.Children.Clear();
         _entries.Clear();
@@ -295,30 +352,45 @@ public sealed partial class GearCalcPage : Grid
             return;
         }
 
-        _sheet = Read(_data!, c!);
+        if (_data!.PriosPvp.Count > 0)
+        {
+            TextBlock ask = HubLook.Text(Loc("GearCalc.Purpose"), "Brush.TextSubtle", 13);
+            ask.Margin = new Thickness(0, 0, 9, 0);
+            _purpose.Children.Add(ask);
+            _purpose.Children.Add(HubLook.Switch(new (string, bool, Action, string?)[]
+            {
+                ("PvE", !_pvp, () => Set(false, _byStone), Loc("GearCalc.Purpose.Pve")),
+                ("PvP", _pvp, () => Set(true, _byStone), Loc("GearCalc.Purpose.Pvp")),
+            }, 13));
+        }
+
+        _sheet = Read(_data, c!, _pvp);
         if (_sheet.Slots.All(s => s.Key != _selected))
         {
             _selected = PlanKey;
         }
 
         FillList(_sheet);
-        FillFoot(_sheet.Data);
+        FillFoot(_sheet);
         FitFoot();
+        FitHead();
         _entries[_selected].Mark(true);
         ShowDetail();
     }
 
     /// <summary>Everything the page says about a character: each slot with its notes, and the plan over all of them.</summary>
-    private static Sheet Read(GearCalcData data, GearChar c)
+    private static Sheet Read(GearCalcData data, GearChar c, bool pvp)
     {
         GearCalcData.AttributeSuffix = Loc("GearCalc.AttributeSuffix");
         double? Own(string token, IReadOnlyDictionary<int, int>? stats) => CharacterPage.StatTotal(data.StatName(token, "en"), stats);
-        GearReserve? reserve = c.Stats is { Count: > 0 } own ? new GearReserve(data, own, Own) : null;
-        data = data.For(c.ClassKey, token => Own(token, c.Stats), skill => c.SkillLevels is { } levels && levels.TryGetValue(skill, out int at) ? at : null);
+        pvp &= data.PriosPvp.Count > 0;
+        GearReserve? reserve = !pvp && c.Stats is { Count: > 0 } own ? new GearReserve(data, own, Own) : null; // the limits are Ludra's
+        data = data.For(c.ClassKey, token => Own(token, c.Stats), skill => c.SkillLevels is { } levels && levels.TryGetValue(skill, out int at) ? at : null, pvp);
         GearClassDef cls = data.Classes[c.ClassKey];
         var rows = data.Slots.Where(slot => slot.Key != "offhand" || cls.Offhand.Length > 0).SelectMany(slot => slot.Indexes.Select(index => (Slot: slot, Index: index, Piece: c.Pieces.FirstOrDefault(p => p.SlotIndex == index))))
             .Select(r => (r.Slot, r.Index, r.Piece, Rating: r.Piece is null ? null : GearScoring.Rate(data, r.Slot.Key, c.ClassKey, r.Piece.ItemId, r.Piece.Stats, r.Piece.Skills, UiLanguage))).ToList();
         GearPlan plan = GearPlan.Make(data, c.Race, c.ClassKey, rows.Where(r => r.Piece is not null).Select(r => (r.Slot.Key, r.Index, r.Piece!.ItemId, r.Rating)), reserve);
+        GearStonePlan stones = GearStonePlan.Make(data, c.ClassKey, plan, c.Stats, reserve, token => data.AtCap(token, t => Own(t, c.Stats)), pvp);
         Dictionary<string, int>? best = data.Best.GetValueOrDefault(c.Race)?.GetValueOrDefault(c.ClassKey);
         return new Sheet(data, c, rows.Select(r =>
         {
@@ -326,14 +398,14 @@ public sealed partial class GearCalcPage : Grid
             int bestId = best?.GetValueOrDefault(r.Slot.Key) ?? 0;
             int level = own?.Level ?? (r.Piece is null ? 0 : Aion2ItemCatalog.Find(r.Piece.ItemId)?.ItemLevel ?? 0);
             return new SlotView(r.Slot, r.Index, r.Piece, level, own, bestId, data.Items.GetValueOrDefault(bestId), r.Rating, plan.Pieces.FirstOrDefault(p => p.Index == r.Index), r.Piece is not null && data.DeadEnd(r.Piece.ItemId));
-        }).ToList(), plan);
+        }).ToList(), plan, stones, pvp);
     }
 
     /// <summary>The same for a character of the profile; null when the guide has nothing for its class.</summary>
     internal static Sheet? SheetFor(GearCalcData data, string name, int classCode, string className, int level, IEnumerable<Aion2EquippedItem> worn, IReadOnlyDictionary<int, int>? stats, IEnumerable<Aion2SkillEntry> skills)
     {
         GearChar c = MakeChar(name, classCode, className, level, worn.Select(PieceOf).ToList(), stats, Levels(skills.Select(k => (k.SkillId, k.Level))));
-        return data.Classes.ContainsKey(c.ClassKey) ? Read(data, c) : null;
+        return data.Classes.ContainsKey(c.ClassKey) ? Read(data, c, MeterSettings.Load().GearCalcPvp) : null;
     }
 
     private static GearPiece PieceOf(Aion2EquippedItem e) => new(e.SlotIndex, e.ItemId, e.Enchant, e.Stones, e.Stats, e.SkillBonuses);
@@ -350,7 +422,7 @@ public sealed partial class GearCalcPage : Grid
 
     private void FillList(Sheet v)
     {
-        AddEntry(PlanKey, PlanEntry(v.Plan), Loc("GearCalc.Plan.Title"), 42, Alpha(Tone("Brush.Heal"), 0x14));
+        AddEntry(PlanKey, PlanEntry(v.Plan, _byStone ? StoneLine(v.Stones) : null), Loc("GearCalc.Plan.Title"), 42, Alpha(Tone("Brush.Heal"), 0x14));
 
         string group = "";
         foreach (SlotView s in v.Slots)
@@ -374,13 +446,13 @@ public sealed partial class GearCalcPage : Grid
     }
 
     /// <summary>What to change first, in two lines.</summary>
-    internal static Grid PlanEntry(GearPlan plan)
+    internal static Grid PlanEntry(GearPlan plan, string? line = null)
     {
         Grid first = Columns(26, -1);
         Put(first, HubLook.Icon("up", 18, "Brush.Heal", 1.9), 0);
         var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
         words.Children.Add(Words(Loc("GearCalc.Plan.Title"), Ink("Brush.Heal"), 12.5, true));
-        words.Children.Add(HubLook.Text(PlanLine(plan), "Brush.TextSubtle", 11.5));
+        words.Children.Add(HubLook.Text(line ?? PlanLine(plan), "Brush.TextSubtle", 11.5));
         Put(first, words, 1);
         return first;
     }
@@ -521,9 +593,9 @@ public sealed partial class GearCalcPage : Grid
         return notes;
     }
 
-    private void FillFoot(GearCalcData data)
+    private void FillFoot(Sheet v)
     {
-        string rolls = Loc("GearCalc.RollsRules"), source = string.Format(Loc("GearCalc.Source"), data.GuideDate);
+        string rolls = Loc("GearCalc.RollsRules"), source = SourceText(v);
         _print.Children.Clear();
         _print.Children.Add(Note(rolls));
         _print.Children.Add(Note(source));
@@ -683,13 +755,13 @@ public sealed partial class GearCalcPage : Grid
     private static string ChanceText(double weight, double all) => all <= 0 ? "–" : (100 * weight / all).ToString("0.#", CultureInfo.CurrentCulture) + " %";
 
     /// <summary>A small bar and the number it stands for.</summary>
-    private static StackPanel BarAndNumber(double value, double width)
+    private static StackPanel BarAndNumber(double value, double width, string? words = null)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         Grid bar = HubLook.Bar(value / 100, "Brush.Accent", 6);
         bar.Width = width;
         bar.VerticalAlignment = VerticalAlignment.Center;
-        TextBlock number = HubLook.Text(value.ToString("0", CultureInfo.CurrentCulture), "Brush.Text", 12.5, true);
+        TextBlock number = HubLook.Text(words ?? value.ToString("0", CultureInfo.CurrentCulture), "Brush.Text", 12.5, true);
         number.Margin = new Thickness(7, 0, 0, 0);
         row.Children.Add(bar);
         row.Children.Add(number);

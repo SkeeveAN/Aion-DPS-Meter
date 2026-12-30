@@ -842,6 +842,11 @@ public sealed class MeterSettings
 
     public int StatCalcSideRate { get; set; } = 70;
 
+    /// <summary>The gear calculator: whether the equipment is meant for fights against players, and whether the changes are ordered by what a stone brings instead of the largest step.</summary>
+    public bool GearCalcPvp { get; set; }
+
+    public bool GearCalcByStone { get; set; }
+
     /// <summary>The identifier of this installation, made and saved when there is none yet.</summary>
     public static string EnsureAnonymousId()
     {

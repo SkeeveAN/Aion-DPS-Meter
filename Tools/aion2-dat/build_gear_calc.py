@@ -70,6 +70,25 @@ OWN_WISHES = {"helm": ["AmplifyHpHealGet"]}
 # The guide has Wisdom, then Illusion, Destruction, Justice and Death.
 OWN_PRIOS = {"bracelet": (["Wisdom", "Illusion", "Destruction", "Death"], [["Justice"]])}
 PSEUDO = {"SkillsLevel20", "SkillsLevel16"}
+# The same for fights against players: slot -> (required, then the priorities, whether the class's two best passives follow). The guide above is for PvE only, so this list is our own, made on
+# 2026-12-30 from what several sources agree on: every piece keeps its best damage line; Weapon Damage Tolerance, Damage Tolerance, Endurance (IronWall), its penetration and Status Effect Resist
+# come before the plain stats, Status Effect Chance on weapon and guard (raidrelay.com/aion-2-pvp-soul-binding-guide of 2026-12-16, gameple.co.kr 214690, inven.co.kr aion2/6493/75);
+# Intelligence on the accessories raises the Status Effect Chance (client table PcStatSecond, ggwtb.com). The limits of accuracy and critical hit are Ludra's and do not count here.
+PVP_PRIOS = {
+    "weapon": (["CombatSpeed"], [["AmplifyWeaponDamage"], ["AmplifyAllDamage"], ["AbnormalAccuracy"], ["STR"], ["WeaponFixingDamage", "AGI"]], False),
+    "offhand": (["CombatSpeed"], [["AmplifyWeaponDamage"], ["AmplifyAllDamage"], ["AbnormalAccuracy"], ["STR"], ["WeaponFixingDamage", "AGI"]], False),
+    "helm": (["HardHit", "DecreaseWeaponDamage"], [["IronWall", "AbnormalResistance"], ["DamageRatio"], ["AmplifyHpHealGet"], ["WeaponFixingDamage"]], True),
+    "shoulder": (["HardHit", "AmplifyCriticalDamage"], [["IgnoreIronWall", "AbnormalResistance"], ["WeaponFixingDamage"]], True),
+    "torso": (["AmplifyAllDamage", "DecreaseWeaponDamage"], [["AbnormalResistance"], ["HardHitResist"], ["Perfect"], ["WeaponFixingDamage"]], True),
+    "pants": (["DecreaseDamage", "DamageRatio"], [["IronWall", "AbnormalResistance"], ["HardHitResist"], ["Perfect"], ["WeaponFixingDamage"]], True),
+    "gloves": (["CombatSpeed"], [["IgnoreIronWall", "AbnormalResistance"], ["Perfect"], ["WeaponFixingDamage"]], True),
+    "cape": (["HardHit", "DecreaseWeaponDamage"], [["IronWall", "DamageRatio", "DecreaseCriticalDamage"], ["AbnormalResistance", "IgnoreIronWall"], ["WeaponFixingDamage"]], True),
+    "boots": (["MoveSpeed"], [["IgnoreIronWall", "AbnormalResistance"], ["Perfect"], ["WeaponFixingDamage"]], True),
+    "earring": (["MoveSpeed", "STR"], [["AGI", "INT"], ["WeaponFixingDamage"], ["WeaponAccuracy"]], True),
+    "necklace": (["CombatSpeed", "STR"], [["AGI", "INT"], ["WeaponFixingDamage"], ["WeaponAccuracy"]], True),
+    "ring": (["SkillsLevel20"], [["SkillsLevel16"], ["STR"], ["AGI"], ["WeaponFixingDamage"]], False),
+}
+PVP_DATE = "2026-12-30"
 GUIDE_SLOT = {"Weapon": "weapon", "Guard": "offhand", "Helm": "helm", "Shoulder": "shoulder", "Chest": "torso", "Leg": "pants",
               "Glove": "gloves", "Cloak": "cape", "Boots": "boots", "Earring": "earring", "Necklace": "necklace", "Ring": "ring", "Bracelet": "bracelet"}
 
@@ -265,6 +284,9 @@ def main():
         used_tokens.update(t for t in prios[key]["must"])
         used_tokens.update(t for grp in lst for t in grp)
 
+    pvp = {slot: {"must": must, "list": lst, "passives": passives} for slot, (must, lst, passives) in PVP_PRIOS.items()}
+    pvp["bracelet"] = prios["bracelet"]   # the divine stats are the same for both
+
     # ---- stat ids and names
     src = open(os.path.join(HERE, "build_species.py"), encoding="utf-8").read()
     species = ast.literal_eval(re.sub(r"#.*", "", re.search(r"^STATS = (\{.*?^\})", src, re.S | re.M).group(1)))
@@ -360,12 +382,12 @@ def main():
             assert enum(r["RerollCostCurrency"]) == "GoldCombined" and r["RerollCostItem"] == "Reroll_Soulbind_A_s_01a_b", r["Name"]
             reset[str(grade)] = [r["RerollCostCount"], r["RerollCostItemCount"]]
 
-    meta = {"guide": "Community guide (wakayashi.gg)", "guideDate": guide["block"]["updated"], "chanceNote": "weight/1000 = percent",
+    meta = {"guide": "Community guide (wakayashi.gg)", "guideDate": guide["block"]["updated"], "pvpDate": PVP_DATE, "chanceNote": "weight/1000 = percent",
             "caps": {"WeaponAccuracy": int(caps[1].replace(".", "")), "Critical": int(caps[2].replace(".", ""))}}
     out = {
         "meta": meta, "stats": stats, "reset": reset,
         "slots": [{"key": k, "group": g, "indexes": ix} for k, g, ix in SLOTS],
-        "classes": classes, "prios": prios, "items": items, "fixed": sorted(fixed), "best": best,
+        "classes": classes, "prios": prios, "priosPvp": pvp, "items": items, "fixed": sorted(fixed), "best": best,
         "chains": chains, "craftCategories": categories,
         "ids": {str(k): v for k, v in sorted(ids.items()) if v in stats},
     }

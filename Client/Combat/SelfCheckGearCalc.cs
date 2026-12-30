@@ -196,7 +196,7 @@ public static class SelfCheckGearCalc
         }
 
         Console.WriteLine($"  -> the plan of a real character: every piece reaches what the draft says: {reached}, {plan.Now:0} % now and {plan.Then:0} % after {plan.Steps.Count} changes: {total}, the changes in their order: {order}, worth and chance: {chance}");
-        return Belongs(data, plan) && Limit(data, worn) && reached && total && order && chance;
+        return Belongs(data, plan) && Limit(data, worn) && Players(data, worn) && ByStones(data, worn) && reached && total && order && chance;
     }
 
     /// <summary>What belongs on a piece, one line for every place: the list in the window starts with it, and when the piece has all of it, it is finished.</summary>
@@ -285,6 +285,53 @@ public static class SelfCheckGearCalc
             && plenty.Plan.Steps.Any(x => x.Target.Token == "WeaponFixingDamage");
         Console.WriteLine($"  -> at the limit attack comes before accuracy and critical hit, below it the order stays: {order}, a line is given away only while the limit is kept ({plenty.Given}, {tight.Given}, {none.Given}): {reserve}");
         return order && reserve;
+    }
+
+    /// <summary>PvP is a list of its own: other wishes than against bosses, without Ludra's limits, and the PvE list stays as it is.</summary>
+    private static bool Players(GearCalcData data, (string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)[] worn)
+    {
+        double? Plenty(string token) => 9999;
+        GearCalcData pve = data.For("gladiator", Plenty), pvp = data.For("gladiator", Plenty, pvp: true);
+        string List(GearCalcData d, string slot) => string.Join(" ", d.Prios[slot].List.Select(g => string.Join("/", g)));
+        bool own = data.PriosPvp.Count == data.Prios.Count && data.PriosPvp.Keys.All(data.Prios.ContainsKey) && data.Prios.Keys.Count(s => List(pve, s) != List(pvp, s)) >= 8;
+        bool limits = pvp.Caps.Count == 0 && !pvp.AtCap("WeaponAccuracy", Plenty) && pve.AtCap("WeaponAccuracy", Plenty) && data.Caps.Count > 0;
+        bool classes = data.Classes.Keys.All(c => new GearWeights(data.For(c, pvp: true), "dark", c).Overall is var o && o.Any() && o.All(w => w.Worth is > 0 and <= 100));
+        GearPlan plan = MakePlan(pvp, worn);
+        bool changes = plan.Steps.Count > 0 && plan.Then > plan.Now;
+        Console.WriteLine($"  -> PvP has a list of its own for every slot: {own}, without Ludra's limits: {limits}, wishes for every class: {classes}, a plan of its own ({plan.Now:0} % now, {plan.Then:0} % after {plan.Steps.Count} changes): {changes}");
+        return own && limits && classes && changes;
+    }
+
+    /// <summary>The order by stones: every step is the best that is left, every target can come, the Philosopher's Stone line and the limits stay; by damage only in PvE and for a class the stat calculator knows.</summary>
+    private static bool ByStones(GearCalcData data, (string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)[] worn)
+    {
+        // a Gladiator's raw stats: attack, its bonus, the damage and critical damage boosts, accuracy and critical hit
+        var stats = new Dictionary<int, int> { [19] = 600, [317] = 900, [31] = 700, [33] = 500, [32] = 3000, [425] = 2500, [28] = 4000, [44] = 8000, [442] = 3000, [443] = 1000, [318] = 3000, [128] = 3000 };
+        double? Total(string token, IReadOnlyDictionary<int, int> s) => token == "WeaponAccuracy" ? s[318] * (1 + s.GetValueOrDefault(427) / 10000.0) : s[128] * (1 + s.GetValueOrDefault(429) / 10000.0);
+        double? Own(string token) => Total(token, stats);
+        GearReserve Reserve() => new(data, stats, Total);
+        GearCalcData pve = data.For("gladiator", Own), pvp = data.For("gladiator", Own, pvp: true);
+        GearPlan plan = MakePlan(data, worn, reserve: Reserve(), own: Own);
+        GearStonePlan Make(GearCalcData d, GearPlan p, IReadOnlyDictionary<int, int>? s, bool players) => GearStonePlan.Make(d, "gladiator", p, s, players ? null : Reserve(), t => d.AtCap(t, Own), players);
+
+        GearStonePlan damage = Make(pve, plan, stats, false);
+        bool order = damage.ByDamage && damage.Steps.Count > 3 && damage.Steps.All(s => s.Gain >= 0.25 && s.Chance is > 0 and <= 80 && s.Targets.Count > 0 && Math.Abs(s.PerTen - s.Gain * s.Chance / 10) < 1e-9)
+            && Sorted(damage) && Sorted(Make(pvp, MakePlan(pvp, worn), stats, true));
+        bool Sorted(GearStonePlan p) => p.Steps.Zip(p.Steps.Skip(1)).All(x => x.First.PerTen >= x.Second.PerTen);
+        bool stays = damage.Steps.All(s => !s.Line.Wisdom) && damage.Steps.GroupBy(s => (s.Piece, s.Line.StatId, s.Line.Token)).All(g => g.Count() == 1);
+        bool keep = Make(pve, plan, stats, false).Steps.All(s => s.Targets.All(t => s.Piece.Item.Pool.Any(p => p.Token == t.Token)));
+        GearPlan pvpPlan = MakePlan(pvp, worn);
+        GearStonePlan none = Make(pve, plan, null, false), players = Make(pvp, pvpPlan, stats, true);
+        // whatever the other order changes is changed here, too (2026-12-30: pieces counted as done, their points were those after the other plan)
+        bool same = pvpPlan.Steps.Select(s => s.Piece.Index).Distinct().All(i => players.Steps.Any(s => s.Piece.Index == i)) && players.Steps.Count >= pvpPlan.Steps.Count * 2 / 3;
+        bool points = same && none is { ByDamage: false, Steps.Count: > 0 } && players is { ByDamage: false, Steps.Count: > 0 } && none.Steps.Concat(players.Steps).All(s => s.Gain >= GearPlan.LeastGain && s.Targets.All(t => s.Piece.Wanted.Contains(t.Token)));
+
+        // nothing to give away: accuracy and critical hit are exactly at the limit
+        var atLimit = new Dictionary<int, int>(stats) { [318] = 1400, [128] = 1500 };
+        GearStonePlan tight = GearStonePlan.Make(pve, "gladiator", plan, atLimit, new GearReserve(data, atLimit, Total), t => pve.AtCap(t, x => Total(x, atLimit)), false);
+        bool limit = tight.Steps.All(s => data.CapsOf(s.Line.Token).Length == 0) && damage.Steps.Any(s => data.CapsOf(s.Line.Token).Length > 0);
+        Console.WriteLine($"  -> the order by stones: the best step first: {order}, the Philosopher's Stone line stays and no line goes twice: {stays}, every target can come: {keep}, without stats and in PvP by points: {points}, the limits stay: {limit}");
+        return order && stays && keep && points && limit;
     }
 
     private static GearPlan MakePlan(GearCalcData data, IEnumerable<(string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)> worn, string classKey = "gladiator", GearReserve? reserve = null, Func<string, double?>? own = null, Func<int, int?>? skill = null)

@@ -345,7 +345,7 @@ public sealed partial class GearCalcPage
 
     /// <summary>The words of a reached limit fit behind every stat that has one (41: the flag, the mark of the Philosopher's Stone and the margin). If not, the flags stand alone and the words beside the title.</summary>
     private bool CapWords => _sheet?.Data is { } data && _width - 32 - Table().Widths.Fixed
-        >= data.Stats.Keys.Where(t => data.CapsOf(t).Length > 0).Max(t => Wide(data.StatName(t, UiLanguage), 13, true)) + Wide(" " + Loc("GearCalc.AtCap"), 11.5) + 41;
+        >= data.Stats.Keys.Where(t => data.CapsOf(t).Length > 0).Select(t => Wide(data.StatName(t, UiLanguage), 13, true)).DefaultIfEmpty(0).Max() + Wide(" " + Loc("GearCalc.AtCap"), 11.5) + 41;
 
     private (TableShape Shape, TableWidths Widths) Table()
     {

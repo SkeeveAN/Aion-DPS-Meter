@@ -94,6 +94,9 @@ public sealed class GearCraftInfo
 public sealed class GearCalcData
 {
     public string GuideDate { get; private set; } = "";
+
+    /// <summary>The date of the list for fights against players (our own, see build_gear_calc.py).</summary>
+    public string PvpDate { get; private set; } = "";
     /// <summary>Gold pieces whose lines are fixed (the spirit-forged weapons, the bracelets of the ascension): they cannot be rolled and a succession does not take them along.</summary>
     public HashSet<int> Fixed { get; private set; } = new();
 
@@ -130,9 +133,17 @@ public sealed class GearCalcData
         ? must.Min(k => SkillLevels[k].Goal) : 0;
 
     /// <summary>The same data for a character: "skills on level 20" becomes the skills of its class and the best passives stand behind the stats of the armour. A stat that has reached its limit is
-    /// worth less than attack and those passives, so it moves to the end. Below the limit, and on slots where attack is not wanted or comes first anyway, the order stays.</summary>
-    public GearCalcData For(string classKey, Func<string, double?>? own = null, Func<int, int?>? skillLevel = null)
+    /// worth less than attack and those passives, so it moves to the end. Below the limit, and on slots where attack is not wanted or comes first anyway, the order stays.
+    /// <paramref name="pvp"/>: the wishes for fights against players; the limits do not count there, they are Ludra's.</summary>
+    public GearCalcData For(string classKey, Func<string, double?>? own = null, Func<int, int?>? skillLevel = null, bool pvp = false)
     {
+        if (pvp && PriosPvp.Count > 0)
+        {
+            var players = (GearCalcData)MemberwiseClone();
+            (players.Prios, players.PriosPvp, players.Caps) = (PriosPvp, new(), new());
+            return players.For(classKey, own, skillLevel);
+        }
+
         GearClassDef cls = Classes.GetValueOrDefault(classKey) ?? new GearClassDef();
         HashSet<string> full = own is null ? new() : Caps.Keys.Append("AGI").Where(t => AtCap(t, own)).ToHashSet();
         string[] Skills(string[] group) => group.SelectMany(t => t.StartsWith("SkillsLevel", StringComparison.Ordinal)
@@ -162,6 +173,9 @@ public sealed class GearCalcData
     public List<GearSlotDef> Slots { get; private set; } = new();
     public Dictionary<string, GearClassDef> Classes { get; private set; } = new();
     public Dictionary<string, GearPrio> Prios { get; private set; } = new();
+
+    /// <summary>The same for fights against players; empty in a data file from before 2026-12-30.</summary>
+    public Dictionary<string, GearPrio> PriosPvp { get; private set; } = new();
     public Dictionary<int, GearItem> Items { get; private set; } = new();
     public Dictionary<string, Dictionary<string, Dictionary<string, int>>> Best { get; private set; } = new();
     public Dictionary<string, Dictionary<string, List<GearChainStep>>> Chains { get; private set; } = new();
@@ -206,6 +220,7 @@ public sealed class GearCalcData
         if (root.TryGetProperty("meta", out JsonElement meta))
         {
             data.GuideDate = Str(meta, "guideDate");
+            data.PvpDate = Str(meta, "pvpDate");
             data.Caps = Get<Dictionary<string, int>>(meta, "caps", options) ?? new();
         }
 
@@ -220,6 +235,7 @@ public sealed class GearCalcData
         data.Slots = Get<List<GearSlotDef>>(root, "slots", options) ?? new();
         data.Classes = Get<Dictionary<string, GearClassDef>>(root, "classes", options) ?? new();
         data.Prios = Get<Dictionary<string, GearPrio>>(root, "prios", options) ?? new();
+        data.PriosPvp = Get<Dictionary<string, GearPrio>>(root, "priosPvp", options) ?? new();
         data.Best = Get<Dictionary<string, Dictionary<string, Dictionary<string, int>>>>(root, "best", options) ?? new();
 
         if (root.TryGetProperty("ids", out JsonElement ids))
@@ -615,7 +631,7 @@ public sealed record GearPlanStep(GearPlanPiece Piece, GearLine Line, GearPoolEn
 public sealed class GearPlan
 {
     /// <summary>A new line counts as rolled in the middle of its range; a skill always comes with one level.</summary>
-    private static double Expected(string key) => GearWeights.IsSkill(key) ? 1 : 0.75;
+    internal static double Expected(string key) => GearWeights.IsSkill(key) ? 1 : 0.75;
 
     /// <summary>A change that gains less of a piece's goal than this (percent) is not worth its material.</summary>
     public const double LeastGain = 5;

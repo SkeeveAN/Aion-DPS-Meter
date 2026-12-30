@@ -2192,7 +2192,12 @@ internal static class Program
             page.Choose(null, slot);
         }
 
-        const int width = 1650, height = 990;
+        if (saved)
+        {
+            page.Set(Environment.GetEnvironmentVariable("AIONDPS_GEAR_PVP") == "1", Environment.GetEnvironmentVariable("AIONDPS_GEAR_STONES") == "1", save: false); // the picture has its own choice, nothing is saved
+        }
+
+        int width = int.TryParse(Environment.GetEnvironmentVariable("AIONDPS_GEAR_WIDTH"), out int wide) ? wide : 1650, height = 990;
         var host = new System.Windows.Controls.Border { Width = width, Height = height, Child = page, Background = (System.Windows.Media.Brush)app.Resources["Brush.Window"] ?? System.Windows.Media.Brushes.Black };
         host.Resources[typeof(System.Windows.Controls.Button)] = System.Windows.Markup.XamlReader.Parse(
             "<Style xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" TargetType=\"Button\">" +

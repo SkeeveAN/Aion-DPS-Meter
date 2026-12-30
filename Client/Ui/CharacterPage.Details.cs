@@ -372,7 +372,7 @@ public sealed partial class CharacterPage
                 Mark(GearCalcPage.WisdomMark(), Loc("GearCalc.Wisdom.Line"));
             }
 
-            var legend = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent, ToolTip = Say("GearCalc.Source", guide.Data.GuideDate), Children = { marks, GearCalcPage.TierNotes() } };
+            var legend = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent, ToolTip = GearCalcPage.SourceText(guide), Children = { marks, GearCalcPage.TierNotes() } };
             FrameworkElement? plan = open is null ? null : Clickable(GearCalcPage.PlanEntry(guide.Plan), Loc("GearCalc.Plan.Title"), () => open(null), 42, Alpha(Tone("Brush.Heal"), 0x14));
             if (small || plan is null)
             {
