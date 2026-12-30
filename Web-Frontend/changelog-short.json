@@ -1913,8 +1913,8 @@
     "en": "\"Killed by\" names ordinary monsters too",
     "de": "„Getötet von“ nennt auch gewöhnliche Monster beim Namen"
   },
-  "Gear calculator: a bracelet needs Wisdom, Illusion, Justice and Death": {
-    "en": "Gear calculator: Wisdom, Illusion, Justice and Death are the four stats for the bracelet",
-    "de": "Gear-Rechner: Weisheit, Illusion, Gerechtigkeit und Tod sind die vier Werte fürs Armband"
+  "Gear calculator: a bracelet needs Wisdom, Illusion, Destruction and Death, with Justice as the fifth stat": {
+    "en": "Gear calculator: Wisdom, Illusion, Destruction and Death for the bracelet, Justice as the fifth stat",
+    "de": "Gear-Rechner: Weisheit, Illusion, Zerstörung und Tod fürs Armband, Gerechtigkeit als fünfter Wert"
   }
 }
