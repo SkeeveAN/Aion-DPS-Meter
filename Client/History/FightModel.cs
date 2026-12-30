@@ -217,6 +217,9 @@ public sealed class FightModel
             list.Add(e);
         }
 
+        // in an arena and in the Abyss Outland the hits on players are the fight (30 December 2026: a round of the Outland showed the hits on chests and monsters alone, and nothing for yourself);
+        // the game's own zone damage is written on the players there and is nobody's
+        bool battle = boss is null && Aion2.Protocol.Aion2Zones.IsPlayerBattle(stay.ZoneId);
         foreach (DamageEvent e in all)
         {
             if (e.Timestamp < Start || e.Timestamp > End)
@@ -235,12 +238,12 @@ public sealed class FightModel
                 continue;
             }
 
-            if (from && (boss is not null ? e.TargetObjectId == boss.TargetId : !to || !known))
+            if (from && (boss is not null ? e.TargetObjectId == boss.TargetId : battle ? !IsZoneDamage(e) : !to || !known))
             {
                 Put(hits, e.SourceObjectId, e);
             }
 
-            if (to && !from)
+            if (to && (!from || battle) && !(battle && IsZoneDamage(e)))
             {
                 Put(blows, e.TargetObjectId, e);
             }
@@ -268,6 +271,9 @@ public sealed class FightModel
         Staggers = (extras?.Staggers ?? Array.Empty<StaggerEvent>()).Where(s => s.Broke && bosses.Contains(s.Entity) && s.At >= Start && s.At <= End)
             .Select(s => (s.At - Start).TotalSeconds).OrderBy(t => t).ToList();
     }
+
+    /// <summary>The Outland's own blows (skills 5002001 to 5002003, of the type System in the client's table: millions of damage on everyone at once, written on a player).</summary>
+    private static bool IsZoneDamage(DamageEvent e) => e.SkillId is >= 5002000 and <= 5002003;
 
     private static List<DamageEvent> Ordered(List<DamageEvent> events)
     {

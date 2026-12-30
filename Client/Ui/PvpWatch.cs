@@ -25,7 +25,7 @@ public sealed class PvpWatch
 
     /// <summary>The Abyss Outland (map and dungeon id 190 in the client's tables, open since 30 December 2026): a solo battle of up to 100 players, everyone against everyone. Every other player is an
     /// enemy there, whatever his faction or server, and the members of the own party are too.</summary>
-    public static bool IsFreeForAll(int zoneId) => zoneId == 190;
+    public static bool IsFreeForAll(int zoneId) => Aion2.Protocol.Aion2Zones.IsOutland(zoneId);
 
     /// <summary>The same player does not set off the same alert more often than this.</summary>
     public static readonly TimeSpan Cooldown = TimeSpan.FromSeconds(10);

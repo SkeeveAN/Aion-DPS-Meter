@@ -196,7 +196,23 @@ public static class SelfCheckFights
         Console.WriteLine($"  -> every player gets the first feat nobody before them has: {medals}");
         Console.WriteLine($"  -> crits and back hits in percent, the boss's life between two readings, out of sight from 40 to 70 s, his stagger only: {rates && life && check}");
         Console.WriteLine($"  -> the whole run holds all hits on monsters: {whole}");
-        return who && death && medals && rates && life && check && whole;
+        bool outland = PlayersAgainstPlayers(190) is { You: { Damage: 3_000, Hits.Count: 3, Blows.Count: 1 } } && PlayersAgainstPlayers(62) is { You: { Damage: 3_000 } } arena && arena.Find(Third) is { Taken: 3_000 } && PlayersAgainstPlayers(1010).You is not { Damage: > 0 }
+            && Aion2Zones.NameOf(190, "de") == "Abyss-Outland";
+        Console.WriteLine($"  -> in the Abyss Outland and in an arena the hits on players are the fight, without the zone's own damage; on a map they are not: {outland}");
+        return who && death && medals && rates && life && check && whole && outland;
+    }
+
+    /// <summary>Two players of a map hit each other, and the Outland's own blow (skill 5002001) is written on one of them.</summary>
+    private static FightModel PlayersAgainstPlayers(int zone)
+    {
+        var recorder = new SessionRecorder(_ => SessionKind.Map) { Identify = id => id switch { You => ("Aahz", "Gladiator"), Third => ("Tanda", "Ranger"), _ => (null, null) }, OwnIdSource = () => You };
+        recorder.Enter(new ZoneChange(At(0), zone));
+        var events = Enumerable.Range(1, 3).Select(s => new DamageEvent(At(s), You, Third, 1_000, false, "a", SkillId: 11020000)).ToList();
+        events.Add(new DamageEvent(At(4), Third, You, 700, false, "b", SkillId: 14040000));
+        events.Add(new DamageEvent(At(5), You, Third, 2_000_000, false, "z", SkillId: 5002001));
+        recorder.Feed(new CombatBatch(events, Array.Empty<AvoidEvent>(), Array.Empty<KillEvent>()));
+        recorder.Enter(new ZoneChange(At(300), 1010 + (zone == 1010 ? 100 : 0)));
+        return new FightModel(recorder.Sessions[0], null, null, null, You);
     }
 
     /// <summary>Instances of one name are told apart by the game's word for how hard they are.</summary>

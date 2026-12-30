@@ -23,6 +23,12 @@ public static class Aion2Zones
     /// <summary>The arenas (60 Fire Temple Arena, 61 Impetusium Arena, 62 the 10 against 10 arena): the players met there are uploaded once the fight is over.</summary>
     public static bool IsArena(int zoneId) => zoneId is 60 or 61 or 62;
 
+    /// <summary>The Abyss Outland (map and dungeon id 190 in the client's tables, open since 30 December 2026): a solo battle of up to 100 players, everyone against everyone.</summary>
+    public static bool IsOutland(int zoneId) => zoneId == 190;
+
+    /// <summary>Where players fight players and nothing else counts: the arenas and the Abyss Outland. What a player does to another is his damage there.</summary>
+    public static bool IsPlayerBattle(int zoneId) => IsArena(zoneId) || IsOutland(zoneId);
+
     /// <summary>The Abyss Corridor (zone ids 503001 to 503003, one per corridor; since the entrance from the safe zone one id per visit, 504013 seen on 18 December).</summary>
     public static bool IsAbyssCorridor(int zoneId) => zoneId is >= 503001 and < 505000;
 
