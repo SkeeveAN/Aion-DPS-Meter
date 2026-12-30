@@ -85,6 +85,7 @@ public static class KilledByView
             }
         }
 
+        hits.Reverse(); // oldest first: of two blows in one moment the last one counts
         List<Death> deaths = Deaths.Find(self, readings, hits, credits);
         if (deaths.Count == 0)
         {
@@ -93,7 +94,7 @@ public static class KilledByView
 
         Death death = deaths[^1];
         var loc = LocalizationManager.Instance;
-        string? Named(int id) => entities.NameFor(id) is { } known ? ShownNames.Of(known) : null;
+        string? Named(int id) => (entities.NameFor(id) ?? entities.MonsterNameFor(id)) is { } known ? ShownNames.Of(known) : null; // a boss or a player; any other monster is known by its npc id only
 
         // In a fight between players the notice says who it was, also when his hit was not counted.
         KillCredit credit = credits.LastOrDefault(c => c.At >= death.At - TimeSpan.FromMilliseconds(200) && c.At <= death.At + Deaths.CreditWindow);

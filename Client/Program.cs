@@ -4222,6 +4222,11 @@ internal static class Program
                 if (killer != lastKiller && killer.Length > 0)
                 {
                     Console.WriteLine($"  {clock:HH:mm:ss} KILLED BY {killer}");
+                    foreach (var hit in all.Where(e => !e.IsHeal && e.TargetObjectId == directory.LocalPlayerId && e.Timestamp > clock.AddSeconds(-6)).Where(e => !directory.IsKnownPlayer(e.SourceObjectId)).Concat(all.Where(e => !e.IsHeal && e.TargetObjectId == directory.LocalPlayerId).TakeLast(4)))
+                    {
+                        Console.WriteLine($"      {hit.Timestamp:HH:mm:ss.f} {directory.NameFor(hit.SourceObjectId) ?? directory.MonsterNameFor(hit.SourceObjectId) ?? "#" + hit.SourceObjectId} (npc {directory.NpcIdOf(hit.SourceObjectId)}, owner {directory.SummonOwnerOf(hit.SourceObjectId)}): {Aion2.Protocol.Aion2SkillNames.DisplayOf(hit)} [{hit.SkillId}] {hit.Amount}");
+                    }
+
                 }
 
                 lastKiller = killer;

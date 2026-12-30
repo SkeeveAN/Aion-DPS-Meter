@@ -117,7 +117,17 @@ public static class SelfCheckPvp
         bool killer = Killed(901, true, false) is { Killer: "Kuro", Damage: 842, Skill.Length: > 0 } && Killed(902, false, false) is { Killer: "Kuro", Damage: 0, Skill.Length: > 0 }
             && Killed(903, true, true) is { Killer: var nobody } && nobody != "Kuro";
         KilledByView.Build(new Aion2EntityDirectory(), Array.Empty<DamageEvent>(), t); // forget it again
-        Console.WriteLine($"  -> killed by a player: the overlay names him as soon as the game does: {killer}");
+
+        // killed by an ordinary monster of the map: it is known by its npc id only; of two blows in one moment the last one counts
+        var wild = new Aion2EntityDirectory();
+        wild.LocalPlayerId = 904;
+        wild.RegisterNpc(20909, 2600449);
+        wild.HitPoints.Note(904, t, 900);
+        wild.HitPoints.Note(904, t.AddSeconds(5), 0);
+        var bites = new[] { 100, 442 }.Select(n => new DamageEvent(t.AddSeconds(4.9), 20909, 904, n, false, "Attack", SkillId: 1226200)).ToList();
+        killer &= wild.NameFor(20909) is null && KilledByView.Build(wild, bites, t.AddSeconds(5.1)) is { Damage: 442 } bitten && bitten.Killer == wild.MonsterNameFor(20909);
+        KilledByView.Build(new Aion2EntityDirectory(), Array.Empty<DamageEvent>(), t);
+        Console.WriteLine($"  -> killed by: the overlay names a player as soon as the game does, and every monster: {killer}");
         ok &= killer;
         return ok;
     }
