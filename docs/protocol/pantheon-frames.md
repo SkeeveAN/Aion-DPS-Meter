@@ -4,7 +4,7 @@ Das Pantheon (Fenster mit 17 Dekoration-Slots, drei Aufstellungen/Presets) kommt
 
 | Frame | Inhalt | Aufbau |
 |---|---|---|
-| `0x8ce2` | Login-Zustand (Schnellleiste, siehe skill-frames.md); die **letzten 88 Byte** sind die aktive Aufstellung | Block s.u. |
+| `0x8ce2` | Login-Zustand (Schnellleiste, siehe skill-frames.md); die **letzten 88 Byte** sind die aktive Aufstellung; spätestens seit 18.12.2026 folgen dahinter noch 2 Byte `01 00` | Block s.u. |
 | `0xaf8a` | alle freigeschalteten Dekorationen | `n (u8)` dann `n` x (`id u32`, `slot u8`); Slot 0 = nicht in der aktiven Aufstellung aufgestellt |
 | `0x96e2` | Aufstellung des gezeigten Tabs (bei Änderung und Tab-Wechsel) | Block s.u. + 1 Byte `00` |
 | `0xb18a` | die aufgestellten Dekorationen als Liste | `n (u8)` dann `n` x (`id u32`, `slot u8`) |

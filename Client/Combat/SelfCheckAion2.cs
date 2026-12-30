@@ -1900,6 +1900,14 @@ public static class SelfCheckAion2
             && entities.LocalPantheon is { Owned.Count: 11 } own && own.Owned.Contains(1006) && own.Owned.Contains(1001) && own.Owned.Contains(1002);
         Console.WriteLine($"  -> the login gives preset 1 with eight decorations and eleven registered: {login}");
 
+        // since December two bytes follow the block (the end of Aahz's real login of 2026-12-30)
+        using var newer = new Aion2PacketCombatSource(Aion2Protocol.Load());
+        newer.Ingest(Segment(500, Wire("8ce2" + new string('0', 80)
+            + "0101113400000001760000000223000000037700000004780000000536000000066d0000000767000000087a00000009b10000000a350000000bbb0000000ce80300000d210400000eff0300000f1e04000010921300001100"[..^2] + "0100")));
+        string now = ((Aion2EntityDirectory)newer.Entities).LocalPantheon is { } today && today.Presets.TryGetValue(1, out var set) ? string.Join(" ", set.Select(k => $"{k.Slot}:{k.Id}")) : "-";
+        bool trailed = now == "1:52 2:118 3:35 4:119 5:120 6:54 7:109 8:103 9:122 10:177 11:53 12:187 13:1000 14:1057 15:1023 16:1054 17:5010";
+        Console.WriteLine($"  -> the login of the December client, with two more bytes behind the setup: {trailed}");
+
         // the window: the colossus taken out (slot 17 empty) replaces preset 1, an empty tab 2 is stored as empty
         string withoutColossus = setup.Replace("97130000", "00000000");
         Send("96e2" + withoutColossus, "96e2" + "01020000");
@@ -1925,7 +1933,7 @@ public static class SelfCheckAion2
             new[] { new AionDPS.Upload.ProfilePantheonPresetUpload(1, new[] { new AionDPS.Upload.ProfilePantheonSlotUpload(1, 43) }) }, new[] { 43, 9 }), uploadJson);
         bool upload = sent == "{\"presets\":[{\"preset\":1,\"slots\":[{\"slot\":1,\"id\":43}]}],\"owned\":[43,9]}";
         Console.WriteLine($"  -> the profile upload carries presets, slots and registered decorations: {upload}");
-        return login && changes && foreign && disk && upload;
+        return login && trailed && changes && foreign && disk && upload;
     }
 
     /// <summary>The action bars of the login (0x8ce2), cut out of the real frames of 2026-11-01: Aahz (Gladiator) has three filled pages, Nunzio (Ranger) two and an unused third.
