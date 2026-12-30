@@ -1912,5 +1912,9 @@
   "Killed by: ordinary monsters are named too, and of two blows in one moment the last one counts": {
     "en": "\"Killed by\" names ordinary monsters too",
     "de": "„Getötet von“ nennt auch gewöhnliche Monster beim Namen"
+  },
+  "Gear calculator: a bracelet needs Wisdom, Illusion, Justice and Death": {
+    "en": "Gear calculator: Wisdom, Illusion, Justice and Death are the four stats for the bracelet",
+    "de": "Gear-Rechner: Weisheit, Illusion, Gerechtigkeit und Tod sind die vier Werte fürs Armband"
   }
 }
