@@ -27,6 +27,8 @@ public sealed class Aion2FrameDecoder
     // A shield's share of the blow a monster (actor) is striking a player (target) with, waiting for that blow's hit
     // frame (see DecodeVarintDot).
     private readonly Dictionary<(int Actor, int Target), (DateTime At, long Amount)> _shieldShares = new();
+    // Heals over time of a monster on another one that are running, with what is still to come (see DecodeVarintDot).
+    private readonly Dictionary<(int Actor, int Target, uint Effect), long> _mending = new();
 
     /// <summary>AION2_FIND=text: reports every decoded frame holding that text (UTF-8 or UTF-16), for
     /// finding where something typed in the game - chat, say - shows up. Diagnostic only.</summary>
@@ -2252,7 +2254,8 @@ public sealed class Aion2FrameDecoder
     /// <summary>
     /// A damage- or heal-over-time tick, sent once a second per running effect: opcode | target
     /// (varint) | flags (1) | actor (varint) | stack (varint) | effect id (u32) | amount (varint, if
-    /// flags &amp; 0x02) | heal (varint, if flags &amp; 0x01) | skill id (u32 LE, if flags &amp; 0x08).
+    /// flags &amp; 0x02) | heal (varint, if flags &amp; 0x01) | the skill that set it off (u32 LE, if flags
+    /// &amp; 0x40) | skill id (u32 LE, if flags &amp; 0x08).
     /// Every one of a capture's 556 tick frames parses to its exact length this way.
     /// <para>Damage (flags 0x0a): the amount is the tick's damage - the 23 ticks of the local player's
     /// Jointstrike: Curse on Ultimate Berk sum to 12,180, exactly what the in-game combat analyzer
@@ -2270,6 +2273,12 @@ public sealed class Aion2FrameDecoder
     /// times the hit - Deadshot 30,697, tick 122,788, hit points 665,980 -> 758,071, up exactly
     /// 122,788 - 30,697. Counted as damage, the Ranger dealt 1.4 M to a boss of 869 K (HP check
     /// 163 %). It is the target healing itself, recorded as such (source = target).</para>
+    /// <para>A monster's helper mending it has the heal's shape as well: Nayatman's (2026-12-30, skill 1232680)
+    /// announced 3,349,995 and gave 669,999 five times, the last time as 0x0a with what was left. Read as
+    /// damage, the boss had taken 143 % of the hit points it lost.</para>
+    /// <para>Thrown-back damage (flags 0x4a): Wave Armor returning a monster's blow, or a boss's thorns on a
+    /// player. The target's hit points go down by exactly that (7,780 + 492 = 8,272, same recording); the hit
+    /// frame that comes with it has no skill id and is not counted.</para>
     /// </summary>
     private IEnumerable<DamageEvent> DecodeVarintDot(ReadOnlySpan<byte> frame, DateTime timestamp)
     {
@@ -2295,7 +2304,8 @@ public sealed class Aion2FrameDecoder
         uint effectId = BinaryPrimitives.ReadUInt32LittleEndian(frame[p..]);
         p += 4;
         long healed = 0;
-        if (!TryReadVarint(frame, ref p, out long amount) || (flags & 0x01) != 0 && !TryReadVarint(frame, ref p, out healed) || frame.Length != p + 4)
+        if (!TryReadVarint(frame, ref p, out long amount) || (flags & 0x01) != 0 && !TryReadVarint(frame, ref p, out healed)
+            || frame.Length != (p += (flags & 0x40) != 0 ? 4 : 0) + 4)
         {
             SkippedShortFrames++;
             return Array.Empty<DamageEvent>();
@@ -2333,6 +2343,30 @@ public sealed class Aion2FrameDecoder
         if (amount <= 0 || amount > MaxPlausibleAmount || target == actor)
         {
             return Array.Empty<DamageEvent>();
+        }
+
+        // A helper mending its monster (see the remarks above): the heal field counts, and the last tick is what was still to come.
+        if (Aion2SkillNames.ClassOf(skillId) is null)
+        {
+            var mending = ((int)actor, (int)target, effectId);
+            bool last = _mending.Remove(mending, out long left) && (flags & 0x01) == 0 && left == amount;
+            if ((flags & 0x01) != 0 || last)
+            {
+                if (!last)
+                {
+                    if (_mending.Count > 512)
+                    {
+                        _mending.Clear(); // helpers whose last tick never came
+                    }
+
+                    _mending[mending] = amount;
+                }
+
+                long given = last ? amount : healed;
+                return given > 0 && given <= MaxPlausibleAmount && !_entities.IsKnownPlayer((int)target)
+                    ? new[] { new DamageEvent(timestamp, (int)target, (int)target, given, IsHeal: true, Aion2SkillNames.NameOf(skillId), IsTick: true, SkillId: skillId) }
+                    : Array.Empty<DamageEvent>();
+            }
         }
 
         // A shield's share of a blow: a monster's tick naming the shield a player wears. The blow itself comes in the

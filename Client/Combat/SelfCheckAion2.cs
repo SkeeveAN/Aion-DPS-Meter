@@ -440,7 +440,37 @@ public static class SelfCheckAion2
         var hotEvents = hotSource.Poll(false).Damage;
         bool hotTicks = hotEvents.Count == 2 && hotEvents.All(e => e.IsHeal && e.IsTick && e.Amount == 83 && e.Skill == "Recuperation");
         Console.WriteLine($"  -> Recuperation's ticks are heals of 83 each, the announcement is no heal: {hotTicks}");
-        return all && ticksNotHits && recuperationIsHeal && hotTicks;
+        // Nayatman's helper mends him (2026-12-30 17:38:12): 3,349,995 announced, then five ticks of 669,999, the last one in the shape of a damage tick.
+        // The boss's hit points went down by that much less than the group hit; read as damage, the ticks put 7,369,989 on him.
+        string[] mend =
+        {
+            "053888EB05098A8406AC0113A04607EBBBCC0128CF1200",
+            "053888EB050B8A8406AC0113A04607BCC9A301AFF22828CF1200",
+            "053888EB050B8A8406AC0113A046078DD77AAFF22828CF1200",
+            "053888EB050B8A8406AC0113A04607DEE451AFF22828CF1200",
+            "053888EB050B8A8406AC0113A04607AFF228AFF22828CF1200",
+            "053888EB050A8A8406AC0113A04607AFF22828CF1200",
+        };
+        // Wave Armor throws a monster's blow back (flags 0x4a): the skill that set it off stands between the amount and the skill.
+        const string thrownBack = "053891AF054AFC108701EC560244F6022CD51200781AAE00";
+        var mendWire = new List<byte>();
+        foreach (string hex in mend.Append(thrownBack))
+        {
+            byte[] body = Convert.FromHexString(hex);
+            mendWire.Add((byte)(body.Length + 4));
+            mendWire.AddRange(body);
+        }
+
+        using var mendSource = new Aion2PacketCombatSource(Aion2Protocol.Load());
+        mendSource.Ingest(Segment(9000, mendWire.ToArray()));
+        var mendEvents = mendSource.Poll(false).Damage;
+        var mended = mendEvents.Where(e => e.TargetObjectId == 95624).ToList();
+        bool mends = mended.Count == 5 && mended.All(e => e.IsHeal && e.IsTick && e.SourceObjectId == 95624 && e.Amount == 669_999);
+        var back = mendEvents.Where(e => e.TargetObjectId != 95624).ToList();
+        bool reflected = back.Count == 1 && !back[0].IsHeal && back[0].IsTick && back[0].Amount == 374 && back[0].SourceObjectId == 2172 && back[0].Skill == "Wave Armor";
+        Console.WriteLine($"  -> a helper mending its boss is a heal of 669,999 five times, never damage: {mends}");
+        Console.WriteLine($"  -> the blow Wave Armor throws back counts, 374: {reflected}");
+        return all && ticksNotHits && recuperationIsHeal && hotTicks && mends && reflected;
     }
 
     /// <summary>
