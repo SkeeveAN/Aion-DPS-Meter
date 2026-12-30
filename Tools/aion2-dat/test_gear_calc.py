@@ -43,7 +43,7 @@ for slot, pr in g["prios"].items():
 heal = "AmplifyHpHealGet"  # not in the guide, wanted by the players before accuracy and critical hit; only a helmet can have it
 check(g["prios"]["helm"]["list"][:3] == [[heal], ["WeaponAccuracy"], ["Critical"]], f"helmet: incoming healing before accuracy and critical hit: {g['prios']['helm']['list']}")
 check([s for s, t in slot_tokens.items() if heal in t] == ["helm"], "incoming healing is in the pool of another slot too")
-check(g["prios"]["bracelet"] == {"must": ["Wisdom", "Illusion", "Justice", "Death"], "list": [], "passives": False}, f"bracelet: four lines, all four required: {g['prios']['bracelet']}")
+check(g["prios"]["bracelet"] == {"must": ["Wisdom", "Illusion", "Destruction", "Death"], "list": [["Justice"]], "passives": False}, f"bracelet: four required lines, Justice as the fifth: {g['prios']['bracelet']}")
 for sid, tok in g["ids"].items():
     check(tok in g["stats"], f"id {sid} -> {tok} not in stats")
 rolled = set().union(*slot_tokens.values())
