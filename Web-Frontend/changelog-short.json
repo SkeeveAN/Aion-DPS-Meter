@@ -1888,5 +1888,9 @@
   "All lists compared with the game data of December 30: 61 new item names, 10 titles, three boss artworks, corrected names of skills, items and monsters in every language; what the game no longer has keeps its name for old fights": {
     "en": "Names and lists follow the patch of December 30",
     "de": "Namen und Listen auf dem Stand des Patches vom 30. Dezember"
+  },
+  "Timetable: a round of the Abyss Outland is shown for up to 20 minutes, as the game's data have it": {
+    "en": "Timetable: Abyss Outland rounds last up to 20 minutes",
+    "de": "Timetable: Abyss-Outland-Runden dauern bis zu 20 Minuten"
   }
 }
