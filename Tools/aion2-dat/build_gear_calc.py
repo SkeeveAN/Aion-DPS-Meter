@@ -66,6 +66,8 @@ OPTION_TOKEN = {
 # Wishes the guide does not have, slot -> tokens, each a priority of its own right behind the required stats. Incoming healing: only a helmet can have it, and it is worth
 # more there than accuracy and critical hit, which come from nearly every other piece (aion2vault.com and cfnboost.com put it in the same place).
 OWN_WISHES = {"helm": ["AmplifyHpHealGet"]}
+# Slots where our own list replaces the guide's: a bracelet has four lines, and these four belong on it (2026-12-30). The guide has Wisdom, then Illusion, Destruction, Justice and Death.
+OWN_MUST = {"bracelet": ["Wisdom", "Illusion", "Justice", "Death"]}
 PSEUDO = {"SkillsLevel20", "SkillsLevel16"}
 GUIDE_SLOT = {"Weapon": "weapon", "Guard": "offhand", "Helm": "helm", "Shoulder": "shoulder", "Chest": "torso", "Leg": "pants",
               "Glove": "gloves", "Cloak": "cape", "Boots": "boots", "Earring": "earring", "Necklace": "necklace", "Ring": "ring", "Bracelet": "bracelet"}
@@ -256,6 +258,8 @@ def main():
             if opts:
                 lst.append([OPTION_TOKEN[o] for o in opts])
         prios[key] = {"must": [OPTION_TOKEN[o] for o in gs.get("mustHave", [])], "list": lst, "passives": passives}
+        if key in OWN_MUST:
+            prios[key], lst = {"must": OWN_MUST[key], "list": [], "passives": False}, []
         used_tokens.update(t for t in prios[key]["must"])
         used_tokens.update(t for grp in lst for t in grp)
 
