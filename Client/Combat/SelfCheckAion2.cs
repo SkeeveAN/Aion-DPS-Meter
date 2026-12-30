@@ -540,6 +540,7 @@ public static class SelfCheckAion2
                          (0, leaves ? "218DD8F4010000" : ""),          // out of combat
                          (0, "008DD8F40102010059A0780400000000"),      // the last blow is still told after it
                          (0.05, "008DD8F40102010040E7970400000000"),   // full
+                         (0.1, "008DD8F40102010011DC970400000000"),    // a straggler takes 2,863 off the full boss (as on 2026-12-18 22:47:16)
                          (26.1, "218DD8F4010101E5A8049AA2010000"),     // the real pull
                          (26.2, "008DD8F401020100BEBE970400000000"),
                      })
@@ -553,7 +554,7 @@ public static class SelfCheckAion2
             return pulled.HitPoints.ResetsOf(31320).ToArray();
         }
 
-        bool shortPull = ResetsOfShortPull(leaves: true) is [var again] && again == t.AddSeconds(100.05).AddTicks(1) && ResetsOfShortPull(leaves: false).Length == 0;
+        bool shortPull = ResetsOfShortPull(leaves: true) is [var again] && again == t.AddSeconds(125.1) && ResetsOfShortPull(leaves: false).Length == 0;
         Console.WriteLine($"  -> Berk's readings 122,120 / 98,804 / 123,000 / 122,259: {readings}");
         Console.WriteLine($"  -> highest seen = its full health, 123,000: {maximum}");
         Console.WriteLine($"  -> exactly one reset, when it came back to full for the retry: {oneReset}");
@@ -563,7 +564,7 @@ public static class SelfCheckAion2
         foreach (var (seconds, hp) in new[] { (0, 1_000L), (10, 0L), (60, 1_000L) })
         {
             respawned.Note(1, t.AddSeconds(seconds), hp);
-            respawned.NoteCombat(1, inCombat: hp > 0);
+            respawned.NoteCombat(1, inCombat: hp > 0, t.AddSeconds(seconds));
         }
 
         shortPull &= respawned.ResetsOf(1) is [var born] && born == t.AddSeconds(60);
@@ -572,6 +573,9 @@ public static class SelfCheckAion2
         var wipe = Combat.HpCheck.Evaluate(new[] { (t, 1_000L), (t.AddSeconds(1), 900L), (t.AddSeconds(2), 700L), (t.AddSeconds(2), 1_000L) },
             new[] { new DamageEvent(t, 2, 1, 50, false, "Strike"), new DamageEvent(t.AddSeconds(1), 2, 1, 100, false, "Strike"), new DamageEvent(t.AddSeconds(2), 2, 1, 200, false, "Strike") }, 1_000);
         shortPull &= wipe is { Lost: 300, Counted: 300, Killed: false };
+        var straggler = Combat.HpCheck.Evaluate(new[] { (t, 1_000L), (t.AddSeconds(1), 900L), (t.AddSeconds(2), 700L), (t.AddSeconds(2.05), 1_000L), (t.AddSeconds(4), 990L) },
+            new[] { new DamageEvent(t.AddSeconds(1), 2, 1, 100, false, "Strike"), new DamageEvent(t.AddSeconds(2), 2, 1, 200, false, "Strike"), new DamageEvent(t.AddSeconds(4), 2, 1, 10, false, "Strike") }, 1_000);
+        shortPull &= straggler is { Lost: 200, Counted: 200, Killed: false };
         Console.WriteLine($"  -> a pull broken off at 97 % is a reset when the boss left combat, and only then: {shortPull}");
         return readings && maximum && oneReset && playerHp && shortPull;
     }

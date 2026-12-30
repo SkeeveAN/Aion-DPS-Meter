@@ -131,7 +131,7 @@ public sealed class Aion2FrameDecoder
         {
             _engaged.Remove(entity);
             _enraged.Remove(entity);
-            _entities.NoteDisengaged(entity);
+            _entities.NoteDisengaged(entity, timestamp);
         }
         else if (frame.Length >= p + 10 && frame[p] == 1 && frame[p + 1] == 1 && !_engaged.ContainsKey(entity))
         {

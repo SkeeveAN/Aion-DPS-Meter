@@ -2494,18 +2494,18 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
             }
         }
 
-        HitPoints.NoteCombat(entity, inCombat: true);
+        HitPoints.NoteCombat(entity, inCombat: true, at);
     }
 
     /// <summary>An entity left combat (the boss was reset, died or the fight ended).</summary>
-    public void NoteDisengaged(int entity)
+    public void NoteDisengaged(int entity, DateTime at = default)
     {
         lock (_gate)
         {
             _engagedSince.Remove(entity);
         }
 
-        HitPoints.NoteCombat(entity, inCombat: false);
+        HitPoints.NoteCombat(entity, inCombat: false, at);
     }
 
     /// <summary>When the entity went into combat; null when it is not in combat or the meter did not see it start.</summary>
