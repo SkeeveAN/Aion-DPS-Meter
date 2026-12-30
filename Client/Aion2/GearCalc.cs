@@ -41,7 +41,7 @@ public sealed class GearPrio
     public bool Passives { get; set; }
 }
 
-/// <summary>A guide a player can choose: who made it, where it is and from when, and what it wants per class and slot. The first one of PvE and of PvP has no lists here, it is <see cref="GearCalcData.Prios"/> or <see cref="GearCalcData.PriosPvp"/>.</summary>
+/// <summary>A guide a player can choose: who made it, where it is and from when, and what it wants per class and slot. The community guide and our own PvP list have no lists here, they are <see cref="GearCalcData.Prios"/> and <see cref="GearCalcData.PriosPvp"/>.</summary>
 public sealed class GearGuide
 {
     public string Key { get; set; } = "";
@@ -262,7 +262,7 @@ public sealed class GearCalcData
         data.PriosPvp = Get<Dictionary<string, GearPrio>>(root, "priosPvp", options) ?? new();
         data.Guides = Get<List<GearGuide>>(root, "guides", options) ?? new();
         data.Guides.Insert(0, new GearGuide { Key = "wakayashi", Name = "Wakayashi", Url = "https://wakayashi.gg/aion2", Date = data.GuideDate });
-        data.Guides.Insert(1, new GearGuide { Key = "own", Date = data.PvpDate, Pvp = true });
+        data.Guides.Add(new GearGuide { Key = "own", Date = data.PvpDate, Pvp = true }); // behind what Korea's top players wear, which is per class (2026-12-30)
         data.Best = Get<Dictionary<string, Dictionary<string, Dictionary<string, int>>>>(root, "best", options) ?? new();
 
         if (root.TryGetProperty("ids", out JsonElement ids))

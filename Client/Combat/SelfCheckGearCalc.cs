@@ -306,7 +306,7 @@ public static class SelfCheckGearCalc
     private static bool Guides(GearCalcData data, (string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)[] worn)
     {
         string List(GearCalcData d) => string.Join(";", d.Prios.OrderBy(p => p.Key).Select(p => p.Key + ":" + string.Join(" ", p.Value.List.Prepend(p.Value.Must).Select(g => string.Join("/", g)))));
-        bool first = data.GuideOf(false, "")?.Key == "wakayashi" && data.GuideOf(true, "")?.Key == "own" && data.GuideOf(false, "korea")?.Key == "wakayashi" && data.GuideOf(true, "korea")?.Key == "korea"
+        bool first = data.GuideOf(false, "")?.Key == "wakayashi" && data.GuideOf(true, "")?.Key == "korea" && data.GuideOf(false, "korea")?.Key == "wakayashi" && data.GuideOf(true, "own")?.Key == "own"
             && List(data.For("cleric", guide: "gone")) == List(data.For("cleric"));
         bool own = data.Guides.Count(g => !g.Pvp) >= 6 && data.Guides.Count(g => g.Pvp) >= 3 && data.Classes.Keys.All(c => data.Guides.Select(g => List(data.For(c, pvp: g.Pvp, guide: g.Key))).Distinct().Count() == data.Guides.Count);
         bool wishes = data.Classes.Keys.All(c => data.Guides.All(g => data.For(c, pvp: g.Pvp, guide: g.Key) is var d && d.Prios.Count == data.Prios.Count && (d.Caps.Count == 0) == g.Pvp
