@@ -23,7 +23,7 @@ Client existiert (vgl. `opcodes.json`-Kalibrierung), sollte der diese Dateien er
   `Ui/SkillIconConverter.cs` es für Aion 1 tut) fehlen noch die eigentlichen Bilddateien; die
   müssten separat aus den Client-Ressourcen (`.pak`) extrahiert werden, nicht aus dieser Quelle.
 - `dot_skill_ids.json` — Liste der Skill-IDs, die einen Damage-over-Time-Effekt auslösen.
-- `heal_skill_families.json` — Skill-IDs je Heal-Familie.
+- `heal_skill_families.json` — Skill-IDs je Heal-Familie; `monster_heal`: Monster-Skills (1.000.000–1.999.999), deren Effekte laut Skill/SkillEffect nur heilen (HpHeal, HpHealRatio, kein Damage), Stand 30.12.2026.
 - `buff_names_en.json` — Buff/Debuff-ID (hex) → englischer Name.
 - `skill_abnormal_types.json` — Skill-/Buff-ID → Abnormal-Type (Buff/DeBuff/Passiv). Laut
   Original-Quelle **"client-authoritative"** (`aion2.db SkillAbnormal.AbnormalType`, nur Lücken

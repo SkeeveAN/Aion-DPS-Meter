@@ -150,6 +150,37 @@ public static class Aion2SkillNames
         return _healBases.Contains(skillId / 10000 * 10000);
     }
 
+    private static IReadOnlySet<int>? _monsterHeals;
+
+    /// <summary>A monster's skill that only heals (the "monster_heal" list of the same file: every skill of the client's tables whose effects have HpHeal or
+    /// HpHealRatio and no damage). It arrives in the shape of a blow.</summary>
+    public static bool IsMonsterHeal(int skillId)
+    {
+        if (_monsterHeals is null)
+        {
+            var set = new HashSet<int>();
+            try
+            {
+                if (File.Exists(HealFamiliesPath))
+                {
+                    using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(HealFamiliesPath));
+                    if (doc.RootElement.TryGetProperty("monster_heal", out JsonElement heal) && heal.ValueKind == JsonValueKind.Array)
+                    {
+                        set.UnionWith(heal.EnumerateArray().Where(e => e.TryGetInt32(out _)).Select(e => e.GetInt32()));
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is IOException or JsonException)
+            {
+                // No table: the skill counts as a blow, as it did before.
+            }
+
+            _monsterHeals = set;
+        }
+
+        return _monsterHeals.Contains(skillId);
+    }
+
     private static readonly string[] ClassByPrefix =
     {
         "Gladiator", "Templar", "Assassin", "Ranger", "Sorcerer", "Spiritmaster", "Cleric", "Chanter", "Brawler",

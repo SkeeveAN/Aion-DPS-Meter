@@ -2185,6 +2185,15 @@ public sealed class Aion2FrameDecoder
             return Array.Empty<DamageEvent>();
         }
 
+        // A monster's heal in the shape of a blow (Necromancer Duanka's helper, 2026-12-21: 1,140,480, 5 % of his hit points; read as damage he had taken
+        // 110 % of what he lost): the target healing itself, like the ticks of DecodeVarintDot.
+        if (Aion2SkillNames.IsMonsterHeal(skillId))
+        {
+            return _entities.IsKnownPlayer((int)target)
+                ? Array.Empty<DamageEvent>()
+                : new[] { new DamageEvent(timestamp, (int)target, (int)target, amount, IsHeal: true, Aion2SkillNames.NameOf(skillId), SkillId: skillId) };
+        }
+
         // A summoned spirit's hits are its summoner's, as in the game's own combat analyzer. The heal
         // test below still looks at the spirit itself: its spawn "heal" targets its own id.
         int source = _entities.SummonOwnerOf((int)actor) ?? GuessSummonOwner((int)actor, skillId, (int)target, timestamp)
@@ -2321,10 +2330,12 @@ public sealed class Aion2FrameDecoder
         int skillId = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[p..]));
 
         // A monster's effect (nine digits) set off by a player's class skill: the target healing
-        // itself by the amount (see the remarks above), never the player's damage.
-        if (effectId < 1_000_000_000 && Aion2SkillNames.ClassOf(skillId) is not null)
+        // itself by the amount (see the remarks above), never the player's damage. A hit of the player's
+        // equipment, or of his spirit's, sets it off too and has no class (Thamon, 2026-12-16: 108 % of the hit points lost).
+        int effectSkill = (int)(effectId / 100);
+        if (effectId < 1_000_000_000 && (Aion2SkillNames.ClassOf(skillId) is not null
+            || effectSkill is >= 1_000_000 and < 2_000_000 && effectSkill != skillId && _entities.IsKnownPlayer(_entities.SummonOwnerOf((int)actor) ?? (int)actor) && !_entities.IsKnownPlayer((int)target)))
         {
-            int effectSkill = (int)(effectId / 100);
             return amount > 0 && amount <= MaxPlausibleAmount
                 ? new[] { new DamageEvent(timestamp, (int)target, (int)target, amount, IsHeal: true, Aion2SkillNames.NameOf(effectSkill), IsTick: true, SkillId: effectSkill) }
                 : Array.Empty<DamageEvent>();

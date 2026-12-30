@@ -468,6 +468,19 @@ public static class SelfCheckAion2
         bool mends = mended.Count == 5 && mended.All(e => e.IsHeal && e.IsTick && e.SourceObjectId == 95624 && e.Amount == 669_999);
         var back = mendEvents.Where(e => e.TargetObjectId != 95624).ToList();
         bool reflected = back.Count == 1 && !back[0].IsHeal && back[0].IsTick && back[0].Amount == 374 && back[0].SourceObjectId == 2172 && back[0].Skill == "Wave Armor";
+        // Two more heals in the shape of a blow. Necromancer Duanka's helper (2026-12-21 17:45:29): one hit frame of 1,140,480, 5 % of his hit points - the
+        // game's table says HpHealRatio. Thamon (2026-12-16 20:44): in his phase every hit heals him by four times as much, also a hit of a player's
+        // equipment (100014), which has no class; what a player's own effect does to him stays damage.
+        var healDirectory = new Aion2EntityDirectory();
+        healDirectory.NoteClass(158774, "Spiritmaster");
+        healDirectory.SetSummonOwner(158773, 158774); // the spirit strikes, its owner wears the equipment
+        var healDecoder = new Aion2FrameDecoder(Aion2Protocol.Load(), healDirectory);
+        DamageEvent[] Decoded(string hex) => healDecoder.Decode(Convert.FromHexString(hex), new DateTime(2026, 12, 21, 17, 45, 29, DateTimeKind.Local)).ToArray();
+        bool direct = Decoded("0438B6A50D0400B1E8057185180009023020940901000000904E80CE450100") is [{ IsHeal: true, Amount: 1_140_480, SourceObjectId: 217782, TargetObjectId: 217782 }];
+        bool phase = Decoded("053892E1040AB5D8092543889009A475AE860100") is [{ IsHeal: true, Amount: 15_012, SourceObjectId: 77970, TargetObjectId: 77970 }]
+            && Decoded("053892E1040AB5D80925039C9800A475AE860100") is [{ IsHeal: false, Amount: 15_012, SourceObjectId: 158774 }];
+        mends &= direct && phase;
+        Console.WriteLine($"  -> a boss's heal in one hit frame (Duanka, 1,140,480): {direct}; Thamon's heal set off by a player's equipment: {phase}");
         Console.WriteLine($"  -> a helper mending its boss is a heal of 669,999 five times, never damage: {mends}");
         Console.WriteLine($"  -> the blow Wave Armor throws back counts, 374: {reflected}");
         return all && ticksNotHits && recuperationIsHeal && hotTicks && mends && reflected;
