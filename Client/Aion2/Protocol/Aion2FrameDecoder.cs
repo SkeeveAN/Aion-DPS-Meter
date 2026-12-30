@@ -919,7 +919,7 @@ public sealed class Aion2FrameDecoder
 
         if (opcode == CharacterListOpcode || (opcode == FirstLoginListOpcode && frame.Length > 500))
         {
-            DecodeCharacterList(frame);
+            DecodeCharacterList(frame, timestamp);
             return Array.Empty<DamageEvent>();
         }
 
@@ -3135,9 +3135,9 @@ public sealed class Aion2FrameDecoder
     /// the four characters of one account, 2026-10-17: Aahz, Skeeve, Chumley and Nunzio, all "Akatsuki"). The own character record carries no
     /// legion, so this is where the meter learns its own; it is only ever looked up by the exact name of the character that logged in.
     /// </summary>
-    private void DecodeCharacterList(ReadOnlySpan<byte> frame)
+    private void DecodeCharacterList(ReadOnlySpan<byte> frame, DateTime timestamp)
     {
-        Capture.LoginCapture.LoginStarted(); // a no-op unless the legion's login switch is on
+        Capture.LoginCapture.LoginStarted(timestamp); // a no-op unless the legion's login switch is on
         if (TryReadAccountKey(frame, out string accountKey))
         {
             _entities.NoteAccountKey(accountKey);

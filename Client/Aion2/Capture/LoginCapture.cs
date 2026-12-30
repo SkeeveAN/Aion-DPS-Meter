@@ -20,6 +20,7 @@ public static class LoginCapture
     private static volatile bool _enabled;
     private static string? _name;
     private static DateTime _beganAt;
+    private static DateTime _listAt; // when the game sent the character list (the time of the frame)
     private static List<TcpSegment>? _segments;
     private static long _bytes;
     private static bool _sent;
@@ -45,7 +46,7 @@ public static class LoginCapture
     }
 
     /// <summary>The login's character list arrived (it comes at a login only, not at a map change): a capture starts, seeded with the last moments.</summary>
-    public static void LoginStarted()
+    public static void LoginStarted(DateTime at)
     {
         if (!_enabled)
         {
@@ -57,14 +58,16 @@ public static class LoginCapture
         {
             _name = null;
             _beganAt = DateTime.UtcNow;
+            _listAt = at;
             _sent = false;
             _segments = Feedback.CaptureRingBuffer.Since(DateTime.Now.AddSeconds(-SeedSeconds)).Where(s => s.FromServer).ToList();
             _bytes = _segments.Sum(s => (long)s.Payload.Length);
         }
     }
 
-    /// <summary>The game named the character that logged in: it is the name of the capture that is running and has none yet.</summary>
-    public static void NoteCharacter(string name)
+    /// <summary>The game named the character that logged in: it is the name of the capture that is running and has none yet. A record from before the character list is the previous
+    /// character's: the first lists of the next one report a change while it still stands (until 2026-12-30 18 of 23 logins went out under the name of the one before).</summary>
+    public static void NoteCharacter(string name, DateTime recordAt)
     {
         if (!_enabled || string.IsNullOrWhiteSpace(name))
         {
@@ -73,7 +76,7 @@ public static class LoginCapture
 
         lock (Gate)
         {
-            if (_segments is not null && _name is null)
+            if (_segments is not null && _name is null && recordAt >= _listAt)
             {
                 _name = name;
             }

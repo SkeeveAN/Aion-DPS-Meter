@@ -139,13 +139,30 @@ internal static class SelfCheckNextCharacter
         Console.WriteLine($"  -> a second character of the same class has only the skills his own list names: {twin}");
         Console.WriteLine($"  -> the file loaded at the start gives nothing to another character: {restart}");
         Console.WriteLine($"  -> an event's level 1 stand-in changes nothing of the character: {standIn}, one made again under the same name is taken over: {again}");
-        return standIn & again & two & zone & table & closed & presets & lists & back & twin & restart & OldFile();
+        return standIn & again & two & zone & table & closed & presets & lists & back & twin & restart & OldFile() & LoginName();
     }
 
     private static Aion2SavedCharacter Saved(Game game, Who who)
     {
         game.Login(who);
         return game.Directory.ToSaved()!;
+    }
+
+    /// <summary>The login a legion member shares carries the name of the character that logged in, not of the one before.</summary>
+    private static bool LoginName()
+    {
+        var list = new DateTime(2026, 12, 30, 22, 26, 3);
+        Aion2.Capture.LoginCapture.Enabled = true;
+        Aion2.Capture.LoginCapture.LoginStarted(list);
+        Aion2.Capture.LoginCapture.NoteCharacter("Aahz", list.AddMinutes(-10)); // his record still stands when the first lists of the next one report a change
+        Aion2.Capture.LoginCapture.Flush(force: true);
+        bool waits = Aion2.Capture.LoginCapture.Next() is null;
+        Aion2.Capture.LoginCapture.NoteCharacter("DonBruce", list.AddSeconds(4));
+        Aion2.Capture.LoginCapture.Flush(force: true);
+        bool right = Aion2.Capture.LoginCapture.Next() is { Name: "DonBruce" };
+        Aion2.Capture.LoginCapture.Enabled = false;
+        Console.WriteLine($"  -> a shared login waits for the record of its own character: {waits}, and has its name: {right}");
+        return waits && right;
     }
 
     /// <summary>Files written before this was right hold presets and boards of another class.</summary>
