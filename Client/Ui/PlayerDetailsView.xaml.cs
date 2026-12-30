@@ -240,7 +240,8 @@ public partial class PlayerDetailsView : UserControl
         if (taken)
         {
             string monster = loc["Details.Monster"];
-            events = events.Select(e => e with { Skill = $"{nameOf(e.SourceObjectId) ?? monster} : {Aion2.Protocol.Aion2SkillNames.DisplayOf(e)}", SkillId = 0 }).ToList();
+            Func<DamageEvent, string?> attacker = Deaths.AttackerNames(hitsTaken, nameOf);
+            events = events.Select(e => e with { Skill = $"{attacker(e) ?? monster} : {Aion2.Protocol.Aion2SkillNames.DisplayOf(e)}", SkillId = 0 }).ToList();
         }
 
         Language = System.Windows.Markup.XmlLanguage.GetLanguage(CultureInfo.CurrentCulture.IetfLanguageTag); // a StringFormat in the markup writes 51,503 without it, everywhere else it is 51.503

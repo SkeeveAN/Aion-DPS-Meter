@@ -83,7 +83,11 @@ internal sealed partial class FightsPage
     }
 
     /// <summary>Who struck the last blow; the boss of the fight also when the file kept no name for the id.</summary>
-    private static string KillerOf(FightModel m, FightDeath d) => d.KillerId == m.Boss?.TargetId ? m.Boss.Name : m.Stay.Names.GetValueOrDefault(d.KillerId) ?? Loc("Details.Monster");
+    private static string KillerOf(FightModel m, FightDeath d) =>
+        Combat.Deaths.KillerName(new DamageEvent(default, d.KillerId, d.PlayerId, d.Amount, false, SkillId: d.SkillId), m.Find(d.PlayerId)?.Blows ?? (IReadOnlyList<DamageEvent>)Array.Empty<DamageEvent>(), id => NameIn(m, id))
+        ?? Loc("Details.Monster");
+
+    private static string? NameIn(FightModel m, int id) => id == m.Boss?.TargetId ? m.Boss.Name : m.Stay.Names.GetValueOrDefault(id) is { Length: > 0 } name ? name : null;
 
     private static readonly Color Poison = Color.FromRgb(0x9B, 0xE1, 0x5D);
 

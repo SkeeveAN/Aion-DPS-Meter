@@ -1938,6 +1938,14 @@ public static class SelfCheckAion2
         bool trailed = now == "1:52 2:118 3:35 4:119 5:120 6:54 7:109 8:103 9:122 10:177 11:53 12:187 13:1000 14:1057 15:1023 16:1054 17:5010";
         Console.WriteLine($"  -> the login of the December client, with two more bytes behind the setup: {trailed}");
 
+        // Aahz registering painting 93 (2026-12-30 17:30:07): it joins the list at once, a second time changes nothing, without a list it is not taken for all of them
+        using var fresh = new Aion2PacketCombatSource(Aion2Protocol.Load());
+        fresh.Ingest(Segment(500, Wire("b08a5d000000")));
+        Send("b08a5d000000", "b08a5d000000");
+        bool joins = entities.LocalPantheon is { Owned.Count: 12 } grown && grown.Owned.Contains(93) && grown.Presets.ContainsKey(1)
+            && ((Aion2EntityDirectory)fresh.Entities).LocalPantheon is null;
+        Console.WriteLine($"  -> a decoration just registered joins the list without a new login: {joins}");
+
         // the window: the colossus taken out (slot 17 empty) replaces preset 1, an empty tab 2 is stored as empty
         string withoutColossus = setup.Replace("97130000", "00000000");
         Send("96e2" + withoutColossus, "96e2" + "01020000");
@@ -1963,7 +1971,7 @@ public static class SelfCheckAion2
             new[] { new AionDPS.Upload.ProfilePantheonPresetUpload(1, new[] { new AionDPS.Upload.ProfilePantheonSlotUpload(1, 43) }) }, new[] { 43, 9 }), uploadJson);
         bool upload = sent == "{\"presets\":[{\"preset\":1,\"slots\":[{\"slot\":1,\"id\":43}]}],\"owned\":[43,9]}";
         Console.WriteLine($"  -> the profile upload carries presets, slots and registered decorations: {upload}");
-        return login && trailed && changes && foreign && disk && upload;
+        return login && trailed && joins && changes && foreign && disk && upload;
     }
 
     /// <summary>The action bars of the login (0x8ce2), cut out of the real frames of 2026-11-01: Aahz (Gladiator) has three filled pages, Nunzio (Ranger) two and an unused third.

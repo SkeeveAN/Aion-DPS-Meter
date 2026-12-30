@@ -157,6 +157,14 @@ public static class SelfCheckPvp
             && Helper(907, (700, 2300154, 1605304), (701, 2300155, 1605310)) == unknown;
         Console.WriteLine($"  -> killed by a nameless helper: the boss with the same attacks is named, else nobody: {helper} ({nayatman})");
         ok &= helper;
+
+        // the damage taken lists name the helper's blows the same way, an attack of no known family stays a monster's
+        DamageEvent Blow(int from, int skill) => new(t, from, 905, 100, false, "Attack", SkillId: skill);
+        var taken = new[] { Blow(700, 1605304), Blow(58310, 1605345), Blow(58310, 1605346), Blow(58311, 1607175) };
+        Func<DamageEvent, string?> attacker = Deaths.AttackerNames(taken, id => id == 700 ? "Broodkeeper Nayatman" : null);
+        bool list = string.Join("|", taken.Select(b => attacker(b) ?? "-")) == "Broodkeeper Nayatman|Broodkeeper Nayatman|Broodkeeper Nayatman|-";
+        Console.WriteLine($"  -> damage taken: the blows of the nameless helper stand with the boss's: {list}");
+        ok &= list;
         return ok;
     }
 }

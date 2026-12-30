@@ -80,6 +80,7 @@ Dokumente: [login-und-fenster-frames.md](login-und-fenster-frames.md), [skill-fr
 | `0x8ce2` | Schnellleiste; die letzten 88 Byte (seit Dezember 2026 gefolgt von `01 00`) = Pantheon-Aufstellung | neu 23.10., Pantheon 27.10. | skill-frames, pantheon-frames |
 | `0x96e2` | Pantheon: Aufstellung eines Tabs | 27.10. | pantheon-frames |
 | `0xaf8a` | Pantheon: freigeschaltete Dekorationen | 27.10. | pantheon-frames |
+| `0xb08a` | Pantheon: eine Dekoration registriert | 30.12. | pantheon-frames |
 | `0xb18a` | Pantheon: aufgestellte Dekorationen | 27.10. | pantheon-frames |
 | `0x90e2` | Pantheon: Tab-Wechsel | 27.10. | pantheon-frames |
 | `0x0e38` | Bewegte Fläche/Geschoss eines Monsterskills | neu 23.10. | skill-frames |

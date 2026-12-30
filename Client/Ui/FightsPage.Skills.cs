@@ -27,7 +27,8 @@ internal sealed partial class FightsPage
         IReadOnlyList<DamageEvent> events = p.Events(mode);
         long all = Math.Max(1, p.Amount(mode));
         var deadly = p.Deaths.Select(d => (d.KillerId, d.SkillId)).Where(d => d.SkillId > 0).ToHashSet();
-        var groups = mode == FightMode.Taken ? events.GroupBy(e => (From: m.Stay.Names.GetValueOrDefault(e.SourceObjectId) is { Length: > 0 } from ? ShownNames.Boss(from) : Loc("Details.Monster"), Name: Aion2SkillNames.DisplayOf(e)))
+        Func<DamageEvent, string?> attacker = Combat.Deaths.AttackerNames(events, id => NameIn(m, id));
+        var groups = mode == FightMode.Taken ? events.GroupBy(e => (From: attacker(e) is { } from ? ShownNames.Boss(from) : Loc("Details.Monster"), Name: Aion2SkillNames.DisplayOf(e)))
             : events.GroupBy(e => (From: "", Name: Aion2SkillNames.DisplayOf(e)));
         List<SkillLine> lines = groups.Select(g =>
         {

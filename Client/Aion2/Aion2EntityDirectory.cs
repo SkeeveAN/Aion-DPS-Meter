@@ -1743,6 +1743,16 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         PantheonChanged?.Invoke();
     }
 
+    /// <summary>A decoration was registered: it joins the login's list. Without that list nothing is stored, one decoration would look like all of them.</summary>
+    public void AddPantheonOwned(int id)
+    {
+        IReadOnlyList<int> owned = LocalPantheon?.Owned ?? Array.Empty<int>();
+        if (owned.Count > 0 && !owned.Contains(id))
+        {
+            SetPantheonOwned(owned.Append(id).ToList());
+        }
+    }
+
     /// <summary>The own Pantheon changed (the login's list, a setup seen when a preset is shown or saved).</summary>
     public event Action? PantheonChanged;
 

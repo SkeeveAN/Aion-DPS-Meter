@@ -532,7 +532,7 @@ public sealed class Aion2FrameDecoder
     /// <summary>
     /// The own Pantheon (decorations set up in the Pantheon window, three presets). The login sends it twice: <c>0x8ce2</c> (the login state of many things) ends with the active
     /// setup (since December with two bytes behind it), <c>0xaf8a</c> lists the registered decorations (<c>n (u8) | n x (id u32 | slot u8)</c>, slot 0 = not set up in the active preset). A change or a tab switch in the window
-    /// brings <c>0x96e2</c> with the setup of that tab. A setup is <c>01 | preset (1..3) | count (17, or 0 = empty) | count x (id u32 | slot u8)</c>, slot 1-12 painting, 13-16
+    /// brings <c>0x96e2</c> with the setup of that tab, registering a decoration <c>0xb08a</c> with its id (u32). A setup is <c>01 | preset (1..3) | count (17, or 0 = empty) | count x (id u32 | slot u8)</c>, slot 1-12 painting, 13-16
     /// statue, 17 colossus, id 0 = empty. The ids are the game's own decoration numbers (painting: the last digits of the item number, statue 1000 + n - 1, colossus 5000 + n - 1).
     /// </summary>
     private void NotePantheon(int opcode, ReadOnlySpan<byte> frame)
@@ -572,6 +572,13 @@ public sealed class Aion2FrameDecoder
                 _entities.SetPantheonOwned(owned);
                 break;
             }
+            case 0xb08a when frame.Length == 6: // one more registered (id u32)
+                if (BinaryPrimitives.ReadUInt32LittleEndian(frame[2..]) is > 0 and <= 100_000 and uint registered)
+                {
+                    _entities.AddPantheonOwned((int)registered);
+                }
+
+                break;
         }
     }
 

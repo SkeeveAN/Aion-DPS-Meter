@@ -8,6 +8,7 @@ Das Pantheon (Fenster mit 17 Dekoration-Slots, drei Aufstellungen/Presets) kommt
 | `0xaf8a` | alle freigeschalteten Dekorationen | `n (u8)` dann `n` x (`id u32`, `slot u8`); Slot 0 = nicht in der aktiven Aufstellung aufgestellt |
 | `0x96e2` | Aufstellung des gezeigten Tabs (bei Änderung und Tab-Wechsel) | Block s.u. + 1 Byte `00` |
 | `0xb18a` | die aufgestellten Dekorationen als Liste | `n (u8)` dann `n` x (`id u32`, `slot u8`) |
+| `0xb08a` | eine Dekoration wurde registriert (belegt 30.12.2026: Aahz' 92-96, fünf Frames, danach genau diese fünf neu in `0xaf8a`) | `id u32` |
 | `0x90e2` | Tab-Wechsel | `00 00 07 <Tab> 00 00` |
 
 **Aufstellungs-Block:** `01 | Preset (1..3) | Anzahl (17, bei leerem Preset 0) | 17 x (id u32 LE, slot u8)`, Slots 1..17 der Reihe nach, id 0 = leer.

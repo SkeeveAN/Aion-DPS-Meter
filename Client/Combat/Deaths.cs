@@ -93,4 +93,15 @@ public static class Deaths
             .Select(nameOf).OfType<string>().Distinct().Take(2).ToList();
         return names.Count == 1 ? names[0] : null;
     }
+
+    /// <summary><see cref="KillerName"/> for a whole list of blows: each attacker's attack family is looked up once.</summary>
+    public static Func<DamageEvent, string?> AttackerNames(IReadOnlyList<DamageEvent> hits, Func<int, string?> nameOf)
+    {
+        var known = new Dictionary<(int Source, int Family), string?>();
+        return blow =>
+        {
+            var key = (blow.SourceObjectId, blow.SkillId / 100);
+            return known.TryGetValue(key, out string? name) ? name : known[key] = KillerName(blow, hits, nameOf);
+        };
+    }
 }
