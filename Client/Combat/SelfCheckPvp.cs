@@ -129,6 +129,34 @@ public static class SelfCheckPvp
         KilledByView.Build(new Aion2EntityDirectory(), Array.Empty<DamageEvent>(), t);
         Console.WriteLine($"  -> killed by: the overlay names a player as soon as the game does, and every monster: {killer}");
         ok &= killer;
+
+        // killed by a nameless helper of a boss (Broodkeeper Nayatman, 2026-12-30): the boss whose attacks are of the same family is named; without one, or with two, nobody is
+        string? Helper(int victim, params (int Entity, int Npc, int Skill)[] others)
+        {
+            var room = new Aion2EntityDirectory();
+            room.LocalPlayerId = victim;
+            room.RegisterNpc(58310, 2920407);
+            room.HitPoints.Note(victim, t, 900);
+            room.HitPoints.Note(victim, t.AddSeconds(5), 0);
+            var blows = new List<DamageEvent>();
+            foreach ((int entity, int npc, int skill) in others)
+            {
+                room.RegisterNpc(entity, npc);
+                blows.Add(new DamageEvent(t.AddSeconds(1), entity, victim, 3047, false, "Attack", SkillId: skill));
+            }
+
+            blows.Add(new DamageEvent(t.AddSeconds(4.9), 58310, victim, 22240, false, "Attack", SkillId: 1605345));
+            KilledByData? data = KilledByView.Build(room, blows, t.AddSeconds(5.1));
+            KilledByView.Build(new Aion2EntityDirectory(), Array.Empty<DamageEvent>(), t);
+            return data is { Damage: 22240 } ? data.Killer : null;
+        }
+
+        string unknown = LocalizationManager.Instance["Sessions.Boss.Unknown"];
+        string? nayatman = Helper(905, (700, 2300154, 1605304), (701, 2300155, 1607175));
+        bool helper = nayatman == ShownNames.Of("Broodkeeper Nayatman") && Helper(906, (701, 2300155, 1607175)) == unknown
+            && Helper(907, (700, 2300154, 1605304), (701, 2300155, 1605310)) == unknown;
+        Console.WriteLine($"  -> killed by a nameless helper: the boss with the same attacks is named, else nobody: {helper} ({nayatman})");
+        ok &= helper;
         return ok;
     }
 }

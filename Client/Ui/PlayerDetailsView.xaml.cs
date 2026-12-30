@@ -236,6 +236,7 @@ public partial class PlayerDetailsView : UserControl
         var loc = LocalizationManager.Instance;
         Func<int, string?> stored = nameOf;
         nameOf = id => stored(id) is { } known ? ShownNames.Of(known) : null; // the bosses come with the English name the website groups by
+        IReadOnlyList<DamageEvent> hitsTaken = events; // with their skill ids, which the rows below lose
         if (taken)
         {
             string monster = loc["Details.Monster"];
@@ -364,7 +365,7 @@ public partial class PlayerDetailsView : UserControl
             CritNoteText.Text = deaths is { Count: > 0 }
                 ? string.Format(loc["Details.DeathsTotal"], deaths.Count, Span(TimeSpan.FromTicks(deaths.Where(d => d.RevivedAt is not null).Sum(d => (d.RevivedAt!.Value - d.At).Ticks))))
                     + "\n" + string.Join("\n", deaths.Select(d => "☠ " + d.At.ToLocalTime().ToString("HH:mm:ss") + "  " + (d.KillingBlow is DamageEvent blow
-                        ? string.Format(loc["Details.KilledBy"], nameOf(blow.SourceObjectId) ?? loc["Details.Monster"], Aion2.Protocol.Aion2SkillNames.DisplayOf(blow), blow.Amount.ToString("N0"))
+                        ? string.Format(loc["Details.KilledBy"], Deaths.KillerName(blow, hitsTaken, nameOf) ?? loc["Details.Monster"], Aion2.Protocol.Aion2SkillNames.DisplayOf(blow), blow.Amount.ToString("N0"))
                         : loc["Details.Died"])
                         + "  ·  " + (d.RevivedAt is DateTime back ? string.Format(loc["Details.DeadFor"], Span(back - d.At)) : loc["Details.NotRevived"])))
                 : loc["Details.NoDeath"];
