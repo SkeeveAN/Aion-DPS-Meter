@@ -3259,6 +3259,9 @@ public sealed class Aion2FrameDecoder
     /// </summary>
     private void DecodeCharacter(ReadOnlySpan<byte> frame, DateTime timestamp)
     {
+        // behind the level: the item level of what is worn and the best one the character ever had (u32 each; 329 records of 2026-12-28 to 30)
+        static int ItemLevelAt(ReadOnlySpan<byte> frame, int at) => at + 4 <= frame.Length ? (int)Math.Min(BinaryPrimitives.ReadUInt32LittleEndian(frame[at..]), 100_000) : 0;
+
         int p = 2;
         if (!TryReadVarint(frame, ref p, out long id))
         {
@@ -3308,7 +3311,7 @@ public sealed class Aion2FrameDecoder
             }
 
             _entities.SetLocalCharacter(new Aion2CharacterInfo((int)id, name, classCode, level, equipment, timestamp,
-                ServerId: BinaryPrimitives.ReadUInt16LittleEndian(frame[after..])));
+                ServerId: BinaryPrimitives.ReadUInt16LittleEndian(frame[after..]), ItemLevel: ItemLevelAt(frame, after + 11), BestItemLevel: ItemLevelAt(frame, after + 15)));
             if (TryReadWing(frame) is { } wing)
             {
                 _entities.SetLocalWing(wing);

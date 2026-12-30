@@ -9,7 +9,7 @@ internal static class SelfCheckNextCharacter
 {
     private const int Keen = 11020000, Rage = 11390000, Tenacious = 11380000, Lunge = 11400000, Brawl = 19010000;
 
-    private sealed record Who(string Name, int ClassCode, int Preset, int[] Skills, int[] Stigmas, int Board, int Titles, Dictionary<int, int> Stats, int Wing = 0);
+    private sealed record Who(string Name, int ClassCode, int Preset, int[] Skills, int[] Stigmas, int Board, int Titles, Dictionary<int, int> Stats, int Wing = 0, int Level = 45, int ItemLevel = 3653);
 
     private static readonly Who Aahz = new("Aahz", 6, 2, new[] { Keen, Rage, Lunge }, new[] { Rage, Lunge }, 11, 3, new() { [1] = 120, [3] = 24, [102] = 550 }, 5);
     private static readonly Who DonBruce = new("DonBruce", 46, 1, new[] { Brawl }, Array.Empty<int>(), 0, 1, new() { [1] = 66 });
@@ -23,6 +23,8 @@ internal static class SelfCheckNextCharacter
         public Game() => Directory = new Aion2EntityDirectory { Clock = () => _clock, SavedOf = (name, _) => _files.GetValueOrDefault(name) };
 
         public Aion2EntityDirectory Directory { get; }
+
+        public int BestItemLevel { get; set; } = 3654;
 
         /// <summary>Returns whether nothing could be saved between the first lists and the record.</summary>
         public bool Login(Who who, int loading = 6)
@@ -44,7 +46,7 @@ internal static class SelfCheckNextCharacter
             closed &= Directory.ToSaved() is null;
             Directory.SetLocalSkills(who.Skills.Select(id => new Aion2SkillEntry(id, 10, 10)).ToList());
             Directory.SetLocalStigmas(who.Stigmas.ToHashSet(), who.Stigmas.ToHashSet());
-            Directory.SetLocalCharacter(new Aion2CharacterInfo(331, who.Name, who.ClassCode, 45, Array.Empty<Aion2EquippedItem>(), _clock));
+            Directory.SetLocalCharacter(new Aion2CharacterInfo(331, who.Name, who.ClassCode, who.Level, Array.Empty<Aion2EquippedItem>(), _clock, ItemLevel: who.ItemLevel, BestItemLevel: BestItemLevel));
             if (who.Wing > 0)
             {
                 Directory.SetLocalWing(new Aion2Wing(who.Wing, 0));
@@ -57,7 +59,15 @@ internal static class SelfCheckNextCharacter
             return closed;
         }
 
-        public void Save() => _files[Directory.LocalCharacter!.Name] = Directory.ToSaved()!;
+        public void Save()
+        {
+            if (Directory.ToSaved() is { } file)
+            {
+                _files[Directory.LocalCharacter!.Name] = file;
+            }
+        }
+
+        public Aion2SavedCharacter File(string name) => _files[name];
     }
 
     public static bool Run()
@@ -98,6 +108,27 @@ internal static class SelfCheckNextCharacter
         started.Login(DonBruce);
         bool restart = started.Directory.LocalPresets.Count == 1 && started.Directory.LocalSkills.Count == 1 && started.Directory.LocalDaevanion.Count == 0 && started.Directory.LocalStats!.Count == 1;
 
+        // An event lets the first one play as level 1 with other skills under his own name (2026-12-30): his file, his lists and his other preset stay, and afterwards he is back.
+        var party = new Game();
+        party.Login(Aahz);
+        party.Directory.SwitchPreset(1);
+        party.Directory.SetLocalSkills(new[] { new Aion2SkillEntry(Keen, 17, 10), new Aion2SkillEntry(Tenacious, 5, 5), new Aion2SkillEntry(Lunge, 20, 20) });
+        party.Directory.SwitchPreset(2);
+        party.Save();
+        Who small = Aahz with { Preset = 1, Skills = new[] { Brawl }, Stigmas = Array.Empty<int>(), Board = 0, Titles = 1, Stats = new() { [1] = 1 }, Wing = 0, Level = 1, ItemLevel = 1 };
+        now = party.Directory;
+        bool Own() => Presets() == both && now.LocalCharacter!.Level == 45 && now.LocalStats!.Count == 3 && now.LocalDaevanion.Count == 1 && now.LocalTitles.Count == 3 && now.LocalWing is not null;
+        party.Login(small);
+        bool standIn = Own() && now.ToSaved() is null && now.LocalCharacter!.Restored && now.IsLocalPlayer(331) && party.File("Aahz").Level == 45;
+        party.Login(small); // the record comes a second time when the round begins
+        standIn &= Own() && now.ToSaved() is null;
+        party.Login(Aahz);
+        standIn &= Own() && now.ToSaved() is { Level: 45 };
+        party.BestItemLevel = 1; // deleted and made again under the same name: no better item level, so it is he himself
+        party.Login(small);
+        bool again = now.LocalCharacter!.Level == 1 && now.ToSaved() is { Level: 1 };
+        now = game.Directory;
+
         Console.WriteLine($"  -> two presets of the first character are known: {two}");
         Console.WriteLine($"  -> a zone change keeps what its frames leave out: {zone}");
         Console.WriteLine($"  -> the stat table replaces the one before, a value that is gone is gone: {table}");
@@ -107,7 +138,8 @@ internal static class SelfCheckNextCharacter
         Console.WriteLine($"  -> back on the first one his other preset is there again: {back}");
         Console.WriteLine($"  -> a second character of the same class has only the skills his own list names: {twin}");
         Console.WriteLine($"  -> the file loaded at the start gives nothing to another character: {restart}");
-        return two & zone & table & closed & presets & lists & back & twin & restart & OldFile();
+        Console.WriteLine($"  -> an event's level 1 stand-in changes nothing of the character: {standIn}, one made again under the same name is taken over: {again}");
+        return standIn & again & two & zone & table & closed & presets & lists & back & twin & restart & OldFile();
     }
 
     private static Aion2SavedCharacter Saved(Game game, Who who)

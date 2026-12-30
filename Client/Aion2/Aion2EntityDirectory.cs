@@ -134,7 +134,8 @@ public sealed record Aion2SpeciesKnowledge(int SpeciesId, int Level, long Progre
 
 /// <summary>The local player's character record (opcode 0x3336), as of when the server last sent it
 /// - at login and on every zone change.</summary>
-public sealed record Aion2CharacterInfo(int CombatId, string Name, int ClassCode, int Level, IReadOnlyList<Aion2EquippedItem> Equipment, DateTime ReceivedAt, bool Restored = false, int ServerId = 0);
+public sealed record Aion2CharacterInfo(int CombatId, string Name, int ClassCode, int Level, IReadOnlyList<Aion2EquippedItem> Equipment, DateTime ReceivedAt, bool Restored = false, int ServerId = 0,
+    int ItemLevel = 0, int BestItemLevel = 0);
 
 /// <summary>Aion 2 frames carry the game's own object ids, so this maps those to names as nickname
 /// frames reveal them. The local player is whichever id the session frame names. Names that never
@@ -246,6 +247,20 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
             int previousId = _explicitLocalId;
             string? previousName = _character?.Name;
+            _standIn = IsStandIn(info, out Aion2SavedCharacter? own);
+            if (_standIn)
+            {
+                // what came with this login is the stand-in's: the character's own data from his file takes its place, and nothing is saved or uploaded until his next record (Restored)
+                _character = null;
+                if (own is not null)
+                {
+                    _owned.Clear();
+                    RestoreFrom(own);
+                }
+
+                info = (_character ?? info with { Restored = true }) with { CombatId = info.CombatId, ReceivedAt = info.ReceivedAt };
+            }
+
             _character = info;
             _characterAt = Now;
             _loginFramesAt = DateTime.MinValue;
@@ -268,6 +283,24 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         CharacterChanged?.Invoke(info);
     }
 
+    /// <summary>
+    /// The own record is of a stand-in: an event lets everybody start as level 1 with the starter weapon, under his own name and server (2026-12-30: at 12:40, 13:10, 13:40, 21:42 and 22:10, for three to
+    /// five minutes; the file of the level 45 character became one of level 1 and the stand-in's skills stayed in a preset). A level never falls, and the record still names the best item level the character ever had.
+    /// </summary>
+    private bool _standIn;
+
+    private bool IsStandIn(Aion2CharacterInfo info, out Aion2SavedCharacter? own)
+    {
+        own = null;
+        if (info.BestItemLevel <= info.ItemLevel)
+        {
+            return false; // a character that was made again under the same name has no better one
+        }
+
+        own = SavedOf?.Invoke(info.Name, info.ServerId) is { } saved && saved.Level > info.Level ? saved : null;
+        return own is not null || (_character is { } before && before.Name == info.Name && before.Level > info.Level) || (info.Level == 1 && info.BestItemLevel >= 1000);
+    }
+
     // When each list of the local player last came from the game (one that was only read from the file has no entry), and when a login last began.
     private readonly Dictionary<string, DateTime> _arrivedAt = new();
     private DateTime _loginAt = DateTime.MinValue;
@@ -283,6 +316,7 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         lock (_gate)
         {
             _loginAt = Now;
+            _standIn = false; // the record of this login says who it is
         }
 
         SwitchPreset(activePreset);
@@ -609,6 +643,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
     public void SetLocalEquipment(IReadOnlyList<Aion2EquippedItem> equipment)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             _fullEquipment = equipment;
@@ -677,6 +716,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// <summary>The game announced progress for a pet (a soul given: +1, two dropped at once: +2).</summary>
     public void NotePetProgress(int petId, int gained)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             if (_petStates is not null && _petStates.All(p => p.PetId != petId))
@@ -691,6 +735,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// <summary>A pet reached a new level (its progress starts again at 0).</summary>
     public void NotePetLevel(int petId, int level)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             if (_petStates is not null && _petStates.All(p => p.PetId != petId))
@@ -705,6 +754,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// <summary>A pet joined the collection.</summary>
     public void NotePetAdded(int petId, int level)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             if (_petStates is not null && _petStates.All(p => p.PetId != petId))
@@ -791,6 +845,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
     public void SetLocalPetStates(IReadOnlyList<Aion2PetState> pets, IReadOnlyDictionary<int, int>? started = null)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             // the log tells where the kept-up-to-date state and the list of the game differ (login, map change)
@@ -1677,6 +1736,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// <summary>The login's settings replace the stored macros (they always carry every preset that has one).</summary>
     public void SetMacros(Dictionary<int, IReadOnlyList<Aion2MacroStep>> macros)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             _macros = macros;
@@ -1703,6 +1767,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// <summary>The login's action bars replace the stored ones (the login always carries all three pages).</summary>
     public void SetActionBars(IReadOnlyDictionary<int, IReadOnlyList<Aion2ActionSlot>> pages)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             _actionBars = new Aion2ActionBars(pages);
@@ -1733,6 +1802,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// <summary>The login's registered decorations replace the stored list; the setups are kept as they were.</summary>
     public void SetPantheonOwned(IReadOnlyList<int> owned)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             _pantheon = new Aion2Pantheon(_pantheon?.Presets ?? new Dictionary<int, IReadOnlyList<Aion2PantheonSlot>>(), owned);
@@ -1759,6 +1833,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// <summary>The setup of one preset (empty = nothing set up) replaces the one seen before; the other presets stay.</summary>
     public void SetPantheonPreset(int preset, IReadOnlyList<Aion2PantheonSlot> slots)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             var presets = new Dictionary<int, IReadOnlyList<Aion2PantheonSlot>>(_pantheon?.Presets ?? new Dictionary<int, IReadOnlyList<Aion2PantheonSlot>>()) { [preset] = slots };
@@ -1784,6 +1863,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
     public void SetLocalTitles(IReadOnlyList<Aion2TitleSlot> titles)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             // A frame with all three slots is the full set (login); a shorter one is taken as a change of just those
@@ -1829,6 +1913,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// <summary>The attributes of a stat frame. It always carries the whole table and leaves out what is zero (133 to 137 values in every one of 41 frames of one character), so an id it does not name is zero.</summary>
     public void SetLocalAttributes(IReadOnlyDictionary<int, int> values)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             _attributes = Enumerable.Range(Aion2Attributes.FirstId, Aion2Attributes.LastId - Aion2Attributes.FirstId + 1).ToDictionary(id => id, id => values.GetValueOrDefault(id));
@@ -1856,6 +1945,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// <summary>The whole stat table of a stat frame; it replaces the one before (see <see cref="SetLocalAttributes"/>).</summary>
     public void SetLocalStats(IReadOnlyDictionary<int, int> values)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             _stats = new Dictionary<int, int>(values);
@@ -1879,6 +1973,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
     public void NoteOwned(string kind, int count)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             _owned[kind] = count;
@@ -1901,6 +2000,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
     public void SetLocalWing(Aion2Wing wing)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             _wing = wing;
@@ -1924,6 +2028,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
     public void SetLocalActivePet(int petSpecies)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         bool changed;
         lock (_gate)
         {
@@ -1964,6 +2073,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
     public void SetLocalSpecies(IReadOnlyList<Aion2SpeciesKnowledge> species)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             _species = species;
@@ -1976,6 +2090,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
     public void SetLocalDaevanion(IReadOnlyList<Aion2DaevanionBoard> boards)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             _daevanion = boards;
@@ -1991,6 +2110,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// does not trigger what the first full list after a preset switch does to the stigmas.</summary>
     public void UpdateLocalSkill(Aion2SkillEntry entry)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             _listsAt = DateTime.UtcNow;
@@ -2044,6 +2168,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
 
     public void SetLocalSkills(IReadOnlyList<Aion2SkillEntry> skills)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             // The game re-sends the list on a zone change, and not every zone sends every skill (a stigma
@@ -2120,6 +2249,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// <summary>The preset the game switched to (frame 0x90e2 or 0x92e2, and the login state: see <see cref="BeginLogin"/>).</summary>
     public void SwitchPreset(int number)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         if (number is < 1 or > 9)
         {
             return;
@@ -2216,6 +2350,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// five slots, an active skill three; <paramref name="stigmas"/> are the ones seen with five slots.</summary>
     public void SetLocalSpecSlots(IReadOnlyDictionary<int, int[]> slots, IReadOnlySet<int> stigmas)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             _liveLists = true;
@@ -2240,6 +2379,11 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
     /// login frames arrives first.</summary>
     public void SetLocalStigmas(IReadOnlySet<int> ids, IReadOnlySet<int> listed)
     {
+        if (_standIn)
+        {
+            return;
+        }
+
         lock (_gate)
         {
             // The login list names the stigmas of the active preset and no others: it replaces the set (a leftover from a restored file or
