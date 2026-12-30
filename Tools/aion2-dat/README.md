@@ -116,3 +116,5 @@ Names, souls and monsters above are right: VehicleList row 1025 (Name OdSpider_0
 
 ## build_pets.py keeps the spider fix (2026-12-18)
 `extra_pets.json` now holds `itemNames` (the two spiders take their name from each other's pet item), `souls` (soul 534660020 -> OdSpider_04_V01, 534660024 -> OdSpider_04, from ItemGetRoute) and the model rule OdSpider_04_V01 <- OdSpider_04. A rebuild with Item.bin and NpcLoot.bin gives pets, souls and shop identical to the live `pets.json`; only monster 2090446 (-> pet 1026 in the live file) is not produced by the script.
+## Every table of 2.0.18 is readable (2026-12-30)
+`layouts-2.0.18.json` adds the 34 tables that had no layout (the Abyss Outland, housing, combat info and damage log tables, QuestStep, SeasonSchedule, GlobalSetting and others); `decode_all_tables.py` now reads all 400 tables. They were solved from the column hashes in the file header: a field with the same name and type has the same hash in every table. CutsceneEvent and GlobalSetting use every byte, but some column borders are guesses, so they skip the column check; do not rely on their `Unknown*` / `New*` fields.
