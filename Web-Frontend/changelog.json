@@ -16,6 +16,37 @@
      "Client"
     ],
     "date": "2026-12-30"
+   },
+   {
+    "text": "Enemy alert in the Abyss Outland: everyone fights everyone there, so every other player is an enemy, the own server and party members included",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   },
+   {
+    "text": "Middle Abyss (open since December 30): map with roads and the places of its 25 pets, farm map, its four bosses recognised in fights and uploads, its scroll merchants in the checklist, its artifact siege and bosses in the timetable",
+    "areas": [
+     "Client",
+     "Website",
+     "Backend"
+    ],
+    "date": "2026-12-30"
+   },
+   {
+    "text": "Week points and World boss after the patch of December 30: the new weekly mission \"Dominator of Middle Abyss\" (150 points), and Dramos, Ducal and Marakha come on Thursday and Saturday only, no longer on Monday",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   },
+   {
+    "text": "All lists compared with the game data of December 30: 61 new item names, 10 titles, three boss artworks, corrected names of skills, items and monsters in every language; what the game no longer has keeps its name for old fights",
+    "areas": [
+     "Client",
+     "Backend"
+    ],
+    "date": "2026-12-30"
    }
   ]
  },

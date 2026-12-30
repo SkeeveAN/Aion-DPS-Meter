@@ -1872,5 +1872,21 @@
   "Timetable: Abyss Outland, the new solo battle of the patch of December 30 (every 30 minutes from 11:10 to 13:40 and from 20:10 to 23:40, European time)": {
     "en": "Timetable shows Abyss Outland",
     "de": "Timetable zeigt Abyss-Outland"
+  },
+  "Enemy alert in the Abyss Outland: everyone fights everyone there, so every other player is an enemy, the own server and party members included": {
+    "en": "Enemy alert for Abyss Outland",
+    "de": "Feindalarm für das Abyss-Outland"
+  },
+  "Middle Abyss (open since December 30): map with roads and the places of its 25 pets, farm map, its four bosses recognised in fights and uploads, its scroll merchants in the checklist, its artifact siege and bosses in the timetable": {
+    "en": "Middle Abyss: map, pets, bosses, checklist and timetable",
+    "de": "Mittleres Abyss: Karte, Pets, Bosse, Checkliste und Timetable"
+  },
+  "Week points and World boss after the patch of December 30: the new weekly mission \"Dominator of Middle Abyss\" (150 points), and Dramos, Ducal and Marakha come on Thursday and Saturday only, no longer on Monday": {
+    "en": "New weekly mission and boss days of the Middle Abyss",
+    "de": "Neue Wochenmission und Bosstage im Mittleren Abyss"
+  },
+  "All lists compared with the game data of December 30: 61 new item names, 10 titles, three boss artworks, corrected names of skills, items and monsters in every language; what the game no longer has keeps its name for old fights": {
+    "en": "Names and lists follow the patch of December 30",
+    "de": "Namen und Listen auf dem Stand des Patches vom 30. Dezember"
   }
 }
