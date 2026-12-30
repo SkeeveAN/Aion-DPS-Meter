@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-30",
+  "items": [
+   {
+    "text": "Killed by: in a fight between players the overlay names the player and his skill instead of \"Unknown enemy\"",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   }
+  ]
+ },
+ {
   "version": "2.15.1",
   "date": "2026-12-30",
   "items": [

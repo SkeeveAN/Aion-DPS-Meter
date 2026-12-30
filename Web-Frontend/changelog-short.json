@@ -1904,5 +1904,9 @@
   "Abyss Outland: the other players are nameless as in the game, shown by class and a number that only counts in that round; the zone's own blows are no damage": {
     "en": "Abyss Outland: other players shown as class and number",
     "de": "Abyss-Outland: andere Spieler erscheinen als Klasse und Nummer"
+  },
+  "Killed by: in a fight between players the overlay names the player and his skill instead of \"Unknown enemy\"": {
+    "en": "\"Killed by\" names the player who killed you",
+    "de": "„Getötet von“ nennt den Spieler, der dich getötet hat"
   }
 }
