@@ -1,5 +1,25 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-30",
+  "items": [
+   {
+    "text": "Fight analyzer: a round of the Abyss Outland carries its name and shows your own run, hits on other players included",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   },
+   {
+    "text": "Twitch drops: pictures for the Abyss rift stones of the lower, middle and outer layer",
+    "areas": [
+     "Website"
+    ],
+    "date": "2026-12-30"
+   }
+  ]
+ },
+ {
   "version": "2.15.0",
   "date": "2026-12-30",
   "items": [

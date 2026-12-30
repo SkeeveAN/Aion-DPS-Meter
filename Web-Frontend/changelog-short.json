@@ -1892,5 +1892,13 @@
   "Timetable: a round of the Abyss Outland is shown for up to 20 minutes, as the game's data have it": {
     "en": "Timetable: Abyss Outland rounds last up to 20 minutes",
     "de": "Timetable: Abyss-Outland-Runden dauern bis zu 20 Minuten"
+  },
+  "Fight analyzer: a round of the Abyss Outland carries its name and shows your own run, hits on other players included": {
+    "en": "Fight analyzer: Abyss Outland rounds show your own run",
+    "de": "Kampf-Analysator: Abyss-Outland-Runden zeigen deinen eigenen Lauf"
+  },
+  "Twitch drops: pictures for the Abyss rift stones of the lower, middle and outer layer": {
+    "en": "Twitch drops: pictures for the Abyss rift stones",
+    "de": "Twitch-Drops: Bilder für die Abyss-Risssteine"
   }
 }
