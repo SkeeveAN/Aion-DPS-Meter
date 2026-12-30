@@ -5,11 +5,15 @@ Usage:  python3 build_passes.py <BattlePassGroup.json (decoded table)> <l10n dir
 One entry per pass of the Elyos side (ids 10xxx) with its Asmodian twin (20xxx): the id of the entry in the pass frame 0x24e3 for both sides,
 the weekly experience limit, the end (on the clock the game shows: US west coast time, 16:00 UTC = 09:00 in summer and 08:00 in winter) and the names in every language from the game's own text.
 The ticket id (99000010 + position) is the id of our own ticket that holds the reading; the first two keep the ids they always had.
-Levels: only where the cost of the levels is known (see Aion2Tickets.PassLevelOf); the others show the experience in total.
+"costs" is what the levels cost, as [how many levels, experience each] one after the other, the last one repeating (after the last level every 5,000 experience bring a reward): the steps of
+the pass' achievement (BattlePass.json -> AchievementStep.json, read from the folder of BattlePassGroup.json). Checked against every level seen in the game (13 to 16 and 82 of the first
+pass, 4 to 51 of the second). "levels" is the older form, for clients up to 2.15.4: they refuse the whole list without its three fields where it is there.
 Run this after every client patch (new passes show up in BattlePassGroup) and publish the file; clients take it without a release.
 """
 import datetime
+import itertools
 import json
+import os
 import sys
 import zoneinfo
 
@@ -34,7 +38,20 @@ def names(row):
     key = "String_" + row["Title"]["Key"] + "_body"
     return {code: tables[code].get(key) or tables["en"].get(key, "") for code in LANGS}
 
-# the levels whose cost is known (checked in the game): first level, cost of the next ones, experience below which the level is known
+def table(name):
+    return json.load(open(os.path.join(os.path.dirname(table_path), name + ".json"), encoding="utf-8"))["Properties"]["Data"]
+
+# the pass (its free row) -> the achievement whose steps are the levels
+ACHIEVEMENTS = {r["GroupName"]: r["Unknown15_Int"] for r in table("BattlePass") if r["Name"].endswith("_Free")}
+STEPS = {}
+for step in table("AchievementStep"):
+    STEPS.setdefault(step["AchievementId"], []).append((step["Step"], step["Count"]))
+
+def costs(row):
+    counts = [0] + [count for _, count in sorted(STEPS.get(ACHIEVEMENTS.get(row["Name"]), []))]
+    return [[len(list(same)), cost] for cost, same in itertools.groupby(b - a for a, b in zip(counts, counts[1:]))]
+
+# for older clients: the levels whose cost was known (checked in the game): first level, cost of the next ones, experience below which the level is known
 LEVELS = {10044: {"first": 400, "step": 1600, "known": 24400}, 10045: {"first": 700, "step": 700, "known": 10500}}
 
 passes = []
@@ -51,6 +68,7 @@ for light_id in sorted(i for i in by_id if i >= first_id and i < 20000 and by_id
         "end": end_clock(light),
         "names": {"light": names(light), "dark": names(by_id[dark_id])},
     }
+    entry["costs"] = costs(light)
     if light_id in LEVELS:
         entry["levels"] = LEVELS[light_id]
     passes.append(entry)

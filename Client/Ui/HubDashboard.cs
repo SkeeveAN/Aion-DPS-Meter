@@ -413,7 +413,7 @@ public static class HubDashboard
 
         foreach (Aion2Tickets.PassDef pass in Aion2Tickets.Passes.Where(p => me.Tickets.ContainsKey(p.TicketId)))
         {
-            int week = Math.Min(me.Tickets[pass.TicketId].Bonus, pass.WeeklyLimit);
+            int week = Aion2Tickets.PassWeek(pass, me.Tickets[pass.TicketId], now);
             rows.Add(("pass:" + pass.TicketId, pass.NameFor(me.ServerId, loc.Language), $"{Digits(week)} / {Digits(pass.WeeklyLimit)}", week < pass.WeeklyLimit, pass.WeeklyLimit > 0 ? (double)week / pass.WeeklyLimit : null));
         }
 

@@ -930,7 +930,7 @@ public sealed class ChecklistWindow : Window
     }
 
     /// <summary>How soon a membership or ticket counts as "runs out soon" (red or amber with a warning triangle).</summary>
-    private static readonly TimeSpan SoonLeft = TimeSpan.FromDays(3);
+    internal static readonly TimeSpan SoonLeft = TimeSpan.FromDays(3);
 
     /// <summary>The time left as days and hours ("11 d 23 h"), as hours under a day.</summary>
     internal static string LeftText(TimeSpan left)
@@ -1130,8 +1130,8 @@ public sealed class ChecklistWindow : Window
         foreach (Aion2Tickets.PassDef pass in found)
         {
             TicketValue value = character.Tickets[pass.TicketId];
-            int week = Math.Min(value.Bonus, pass.WeeklyLimit);
-            bool full = value.Bonus >= pass.WeeklyLimit;
+            int week = Aion2Tickets.PassWeek(pass, value, DateTime.Now);
+            bool full = week >= pass.WeeklyLimit;
             var head = new Grid { Margin = new Thickness(0, found[0] == pass ? 4 : 10, 0, 0) };
             head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(32) });
             head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });

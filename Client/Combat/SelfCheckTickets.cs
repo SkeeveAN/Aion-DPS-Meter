@@ -212,7 +212,7 @@ public static class SelfCheckTickets
         bool eventPass = Aion2Tickets.TryParsePass(Convert.FromHexString("24E3023C270000CAE905009A9200002E0A42F6A1010000804556A7F00000000236870100378701000236870100653787010065023687010090DD05003787010090DD05000A010000003F270000344D0100983A0000AF48FEF0A1010000808D696D2BFFFFFF024AA607004BA60700024AA60700334BA6070033024AA60700084C01004BA60700084C010001000000"), out List<TicketReading> eventReadings)
             && Aion2Tickets.Passes.FirstOrDefault(p => p.FrameId == 10047) is { WeeklyLimit: 15000 } third
             && eventReadings.Single(r => r.Id == third.TicketId).Value is { Count: 85300, Bonus: 15000 }
-            && third.NameFor(1304, "de") == "Auftakt zum Höhenflug" && third.End.Year == 2026 && third.End.Month == 12 && Aion2Tickets.PassLevelOf(third.TicketId, 85300) is null;
+            && third.NameFor(1304, "de") == "Auftakt zum Höhenflug" && third.End.Year == 2026 && third.End.Month == 12 && Aion2Tickets.PassLevelOf(third.TicketId, 85300) == new Aion2Tickets.PassLevel(51, 300, 5000);
         passFrame = passFrame && eventPass;
         passFrame = passFrame && asmodianPass;
         // the account key of the character list: Elyos (2a 00 00 00 01 02 01) and Asmodian (2c 00 00 00 02 02 01) heads cut from real lists of 19 and 20 October 2026
@@ -224,7 +224,7 @@ public static class SelfCheckTickets
             && AionDPS.Aion2.Protocol.Aion2SkillNames.FactionOfCode(14) == "Elyos" && AionDPS.Aion2.Protocol.Aion2SkillNames.FactionOfCode(13) == "Elyos" && AionDPS.Aion2.Protocol.Aion2SkillNames.FactionOfCode(15) == "Asmodian"
             && AionDPS.Aion2.Protocol.Aion2SkillNames.FactionOfCode(16) == "Asmodian" && AionDPS.Aion2.Protocol.Aion2SkillNames.FactionOfCode(0) is null;
         passFrame = passFrame && accountKeys;
-        // the levels as the game showed them: first pass 15 (1,520 of 1,600), 16 (280), 15 (1,540); second pass 15 (460 of 700), 8 (210), 4 (0); above the known levels no answer
+        // the levels as the game showed them: first pass 15 (1,520 of 1,600), 16 (280), 15 (1,540); 82 (1,300 of 2,300); second pass 15 (460 of 700), 8 (210), 4 (0), 51 (0 of 5,000: after the last level the cost repeats)
         int first = Aion2Tickets.Passes[0].TicketId, second = Aion2Tickets.Passes[1].TicketId;
         bool passLevels = Aion2Tickets.PassLevelOf(first, 22720) == new Aion2Tickets.PassLevel(15, 1520, 1600)
             && Aion2Tickets.PassLevelOf(first, 23080) == new Aion2Tickets.PassLevel(16, 280, 1600)
@@ -233,7 +233,12 @@ public static class SelfCheckTickets
             && Aion2Tickets.PassLevelOf(second, 10260) == new Aion2Tickets.PassLevel(15, 460, 700)
             && Aion2Tickets.PassLevelOf(second, 5110) == new Aion2Tickets.PassLevel(8, 210, 700)
             && Aion2Tickets.PassLevelOf(second, 2100) == new Aion2Tickets.PassLevel(4, 0, 700)
-            && Aion2Tickets.PassLevelOf(first, 150000) is null && Aion2Tickets.PassLevelOf(second, 45000) is null && Aion2Tickets.PassLevelOf(12345, 10) is null;
+            && Aion2Tickets.PassLevelOf(first, 150000) == new Aion2Tickets.PassLevel(82, 1300, 2300) && Aion2Tickets.PassLevelOf(second, 45000) == new Aion2Tickets.PassLevel(51, 0, 5000)
+            && Aion2Tickets.PassLevelOf(first, 0) == new Aion2Tickets.PassLevel(1, 0, 1500) && Aion2Tickets.PassLevelOf(12345, 10) is null;
+        // the experience of the week belongs to the week it was gained in: a character that was not logged in since the reset has none
+        DateTime passNow = DateTime.Now, passReset = ChecklistManual.LastWeeklyReset(passNow);
+        TicketValue Gained(DateTime at) => new(20000, 6000, new DateTimeOffset(at).ToUnixTimeMilliseconds());
+        passLevels = passLevels && Aion2Tickets.PassWeek(Aion2Tickets.Passes[0], Gained(passReset.AddHours(-1)), passNow) == 0 && Aion2Tickets.PassWeek(Aion2Tickets.Passes[0], Gained(passReset), passNow) == 6000;
         // the warning of the checklist: what the next daily refill brings beyond the cap is lost (Nightmare 14, Shugo 12 / 21 with the membership)
         bool lostTomorrow = shugo is not null && nightmare is not null && dungeon is not null
             && Aion2Tickets.LostAtNextRefill(nightmare, 13, true) == 1 && Aion2Tickets.LostAtNextRefill(nightmare, 14, true) == 2 && Aion2Tickets.LostAtNextRefill(nightmare, 12, true) == 0

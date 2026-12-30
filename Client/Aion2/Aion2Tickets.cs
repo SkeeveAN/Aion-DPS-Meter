@@ -357,14 +357,14 @@ public static class Aion2Tickets
         return readings.Count > 0;
     }
 
-    /// <summary>The cost of the levels of a pass where it is known: the first level, each next one, and the experience below which the level can be worked out.</summary>
-    public sealed record PassLevels(int First, int Step, int Known);
+    /// <summary>What the levels of a pass cost: <paramref name="Count"/> levels of <paramref name="Each"/> experience, one group after the other; the last group repeats.</summary>
+    public readonly record struct PassCost(int Count, int Each);
 
     /// <summary>One Daeva pass as the game counts it: the id of its entry in the pass frame <c>0x24e3</c> (Elyos and Asmodian side), the id of the ticket of our own that holds it
     /// (count = all experience, bonus = experience of this week, time = when it was last gained), the weekly limit, the end of the pass (on the clock the game shows) and its
     /// names. The list comes from <c>aion2/tickets/passes.json</c> (see <see cref="Passes"/>), so a new pass needs no release.</summary>
     public sealed record PassDef(int TicketId, int FrameId, int AsmodianFrameId, int WeeklyLimit, DateTime End, Dictionary<string, string> LightNames, Dictionary<string, string> DarkNames,
-        PassLevels? Levels = null, string? NameKey = null, string? AsmodianNameKey = null)
+        PassCost[]? Costs = null, string? NameKey = null, string? AsmodianNameKey = null)
     {
         /// <summary>The name of the pass for a character of a faction (the server id's thousands: 2 = Asmodian) in a language: the game's own text, English where the language has none.</summary>
         public string NameFor(int serverId, string language)
@@ -423,16 +423,12 @@ public static class Aion2Tickets
                 using var doc = JsonDocument.Parse(File.ReadAllText(path));
                 foreach (JsonElement p in doc.RootElement.GetProperty("passes").EnumerateArray())
                 {
-                    PassLevels? levels = null;
-                    if (p.TryGetProperty("levels", out JsonElement l))
-                    {
-                        levels = new PassLevels(l.GetProperty("first").GetInt32(), l.GetProperty("step").GetInt32(), l.GetProperty("known").GetInt32());
-                    }
+                    PassCost[]? costs = p.TryGetProperty("costs", out JsonElement l) ? l.EnumerateArray().Select(c => new PassCost(c[0].GetInt32(), c[1].GetInt32())).ToArray() : null;
 
                     JsonElement names = p.GetProperty("names");
                     list.Add(new PassDef(p.GetProperty("ticket").GetInt32(), p.GetProperty("light").GetInt32(), p.GetProperty("dark").GetInt32(), p.GetProperty("limit").GetInt32(),
                         DateTime.SpecifyKind(DateTime.ParseExact(p.GetProperty("end").GetString()!, "yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture), DateTimeKind.Local),
-                        ReadNames(names.GetProperty("light")), ReadNames(names.GetProperty("dark")), levels));
+                        ReadNames(names.GetProperty("light")), ReadNames(names.GetProperty("dark")), costs));
                 }
             }
         }
@@ -443,8 +439,8 @@ public static class Aion2Tickets
 
         if (list.Count == 0)
         {
-            list.Add(new PassDef(99000010, 10044, 20044, 50000, new DateTime(2026, 12, 16, 9, 0, 0, DateTimeKind.Local), new(), new(), new PassLevels(400, 1600, 24400), "Checklist.PassLight1", "Checklist.PassDark1"));
-            list.Add(new PassDef(99000011, 10045, 20045, 15000, new DateTime(2026, 10, 28, 9, 0, 0, DateTimeKind.Local), new(), new(), new PassLevels(700, 700, 10500), "Checklist.PassLight2", "Checklist.PassDark2"));
+            list.Add(new PassDef(99000010, 10044, 20044, 50000, new DateTime(2026, 12, 16, 9, 0, 0, DateTimeKind.Local), new(), new(), null, "Checklist.PassLight1", "Checklist.PassDark1"));
+            list.Add(new PassDef(99000011, 10045, 20045, 15000, new DateTime(2026, 10, 28, 9, 0, 0, DateTimeKind.Local), new(), new(), null, "Checklist.PassLight2", "Checklist.PassDark2"));
         }
 
         return list.ToArray();
@@ -494,18 +490,36 @@ public static class Aion2Tickets
     /// <summary>A pass level worked out from all experience: the level, the experience in it and what it needs.</summary>
     public readonly record struct PassLevel(int Level, int Into, int Need);
 
-    /// <summary>The level of a pass for all experience, or null where the cost of the levels is not known (<see cref="PassDef.Levels"/>): the first pass costs 400 for the first level and
-    /// 1,600 for the next ones, the second 700 each (both checked up to the level 16 and 15 on 19 October 2026); higher levels cost more (level 82: 2,300, level 51: 5,000), the table between is not known.</summary>
+    /// <summary>The level of a pass for all experience (see <see cref="PassDef.Costs"/>), or null where the list says nothing about the cost of the levels. After the last level the last cost
+    /// repeats and the level stays: the game shows "level 51, 0 of 5,000" with 45,000 as with 35,000.</summary>
     public static PassLevel? PassLevelOf(int ticketId, int all)
     {
-        PassDef? pass = Passes.FirstOrDefault(p => p.TicketId == ticketId);
-        if (pass?.Levels is not { } levels || all >= levels.Known)
+        if (Passes.FirstOrDefault(p => p.TicketId == ticketId)?.Costs is not { Length: > 0 } costs || costs.Any(c => c.Each <= 0 || c.Count <= 0))
         {
             return null;
         }
 
-        return all < levels.First ? new PassLevel(1, all, levels.First) : new PassLevel(2 + (all - levels.First) / levels.Step, (all - levels.First) % levels.Step, levels.Step);
+        int level = 1, left = all;
+        foreach (PassCost cost in costs)
+        {
+            int done = Math.Min(left / cost.Each, cost.Count);
+            if (done < cost.Count)
+            {
+                return new PassLevel(level + done, left - done * cost.Each, cost.Each);
+            }
+
+            level += done;
+            left -= done * cost.Each;
+        }
+
+        PassCost last = costs[^1];
+        return new PassLevel(level - last.Count, left % last.Each, last.Each);
     }
+
+    /// <summary>The experience of this week in a pass. The reading of a character that has not been logged in since the reset (Wednesday, with the other weekly counters: the totals of the
+    /// passes are full weeks plus the week of the last gain) is that of an older week and counts as nothing.</summary>
+    public static int PassWeek(PassDef pass, TicketValue value, DateTime now) =>
+        value.TimeMs < new DateTimeOffset(ChecklistManual.LastWeeklyReset(now)).ToUnixTimeMilliseconds() ? 0 : Math.Min(value.Bonus, pass.WeeklyLimit);
 
     /// <summary>How much of what the next daily refill brings is lost because the counter is full: <c>count + refill - cap</c>, at most the refill, 0 where
     /// the ticket has no daily refill. The Odyle energy and the weekly tickets (the weekly refill sets the amount) have none.</summary>

@@ -200,6 +200,19 @@ internal static class ChecklistTable
         var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 10, 0) };
         words.Children.Add(new Fitted(HubLook.Text(Loc["Checklist.Shared"], "Brush.Text", 15, true)));
         words.Children.Add(new Fitted(HubLook.Text(Loc["Checklist.SharedSub"], "Brush.TextMuted", 12)));
+        if (oneAccount && shown.Where(c => EndOf(c, Aion2Tickets.PremiumId) is not null).MaxBy(c => c.SavedAt) is { } member)
+        {
+            // the membership belongs to the account: once, under the words of the block (with characters of two accounts it is a line of the table)
+            var premium = new DockPanel { Margin = new Thickness(0, 10, 0, 0), ToolTip = Loc["Checklist.Premium"] };
+            var crown = new Border { Child = HubLook.Icon("crown", 24, "Brush.Accent", 1.6), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
+            premium.Children.Add(crown);
+            var about = new StackPanel();
+            about.Children.Add(new Fitted(HubLook.Text(Loc["Checklist.Premium"], "Brush.Text", 13, true)));
+            about.Children.Add(RunsOut(member, Aion2Tickets.PremiumId, now).View);
+            premium.Children.Add(about);
+            words.Children.Add(premium);
+        }
+
         Grid lane = Lane(SharedPlaces);
         lane.Height = oneAccount ? 116 : 60; // with two accounts only the times of the resets are left: a low bar with one beside the other
         int at = 0;
@@ -486,6 +499,25 @@ internal static class ChecklistTable
         foreach ((int kind, _, _, _) in Aion2Limits.Arena)
         {
             Low("weekly:arena" + kind, Season("arena"));
+        }
+
+        Group(Loc["Checklist.DaevaPass"], weeklyAt);
+        foreach (Aion2Tickets.PassDef pass in Aion2Tickets.Passes.Where(p => now < p.End && shown.Any(c => c.Tickets.ContainsKey(p.TicketId))))
+        {
+            // the pass of the season has the larger limit; the passes of the events come and go beside it
+            string coin = pass.WeeklyLimit >= 50000 ? "icon_battlepass" : "icon_battlepass3";
+            Line("pass:" + pass.TicketId, Picture(AssetStore.Path("aion2", "items", "icons", coin + ".png"), 32), pass.NameFor(shown[0].ServerId, language), Say("PassEnds", When(pass.End, now)), c => Pass(c, pass, now));
+        }
+
+        Group(Loc["Checklist.Subs"], "");
+        if (!oneAccount && shown.Any(c => EndOf(c, Aion2Tickets.PremiumId) is not null))
+        {
+            Line("sub:premium", new Border { Width = 32, Child = HubLook.Icon("crown", 24, "Brush.Accent", 1.6) }, Loc["Checklist.Premium"], null, c => RunsOut(c, Aion2Tickets.PremiumId, now));
+        }
+
+        if (shown.Any(c => EndOf(c, Aion2Tickets.AutoLootId) is not null))
+        {
+            Line("sub:autoloot", Picture(AssetStore.Path("aion2", "items", "icons", "Icon_Ticket_Petpickup.png"), 32), Loc["Checklist.AutoLoot"], null, c => RunsOut(c, Aion2Tickets.AutoLootId, now));
         }
 
         if (!onlyOpen)
@@ -818,7 +850,46 @@ internal static class ChecklistTable
         return new(line, !done);
     }
 
-    private static Cell Progress(int done, int all, int extra = 0, string? warning = null)
+    /// <summary>A Daeva pass: the experience of the week against its limit, and the level.</summary>
+    private static Cell Pass(TicketCharacter c, Aion2Tickets.PassDef pass, DateTime now)
+    {
+        if (!c.Tickets.TryGetValue(pass.TicketId, out TicketValue value))
+        {
+            return new(Unknown(), false);
+        }
+
+        Aion2Tickets.PassLevel? level = Aion2Tickets.PassLevelOf(pass.TicketId, value.Count);
+        Cell cell = Progress(Aion2Tickets.PassWeek(pass, value, now), pass.WeeklyLimit, words: level is { } l ? Say("Level", l.Level) : Say("PassTotal", Digits(value.Count)));
+        cell.View.ToolTip = level is { } at ? Say("PassLevel", at.Level, Digits(at.Into), Digits(at.Need)) : null;
+        return cell;
+    }
+
+    /// <summary>When a membership or a ticket that runs for a time ends (or ended); null when the character has none, or nothing is known.</summary>
+    private static DateTime? EndOf(TicketCharacter c, int id) =>
+        c.Tickets.TryGetValue(id, out TicketValue value) && value.TimeMs > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(value.TimeMs).LocalDateTime : null;
+
+    /// <summary>What runs for a time: how long still, and until when. Red in the last days; a membership that is over stays red, a ticket that is over is only said.</summary>
+    private static Cell RunsOut(TicketCharacter c, int id, DateTime now)
+    {
+        if (EndOf(c, id) is not { } end)
+        {
+            return new(Unknown(), false);
+        }
+
+        if (end <= now)
+        {
+            bool member = id == Aion2Tickets.PremiumId;
+            return new(new Fitted(HubLook.Text(Say("PremiumEnded", end.ToString("d", CultureInfo.CurrentCulture)), member ? "Brush.Danger" : "Brush.TextDisabled", 12)), member);
+        }
+
+        bool soon = end - now < ChecklistWindow.SoonLeft;
+        var stack = new StackPanel();
+        stack.Children.Add(new Fitted(HubLook.Number(Left(end - now), 16, soon ? "Brush.Danger" : "Brush.Text")));
+        stack.Children.Add(new Fitted(HubLook.Text(Say("Until", When(end, now)), soon ? "Brush.Danger" : "Brush.TextMuted", 12)));
+        return new(stack, soon);
+    }
+
+    private static Cell Progress(int done, int all, int extra = 0, string? warning = null, string? words = null)
     {
         if (done >= all)
         {
@@ -827,16 +898,16 @@ internal static class ChecklistTable
             ring.SetResourceReference(Border.BackgroundProperty, "Brush.Heal");
             tick.Children.Add(ring);
             tick.Children.Add(HubLook.Icon("check", 16, "Brush.Heal", 2.6));
-            var words = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            words.Children.Add(new Fitted(HubLook.Text(Loc["Checklist.Finished"], "Brush.Heal", 14, true)));
-            words.Children.Add(new Fitted(HubLook.Text(extra > 0 ? Say("ExtraLeft", Digits(extra)) : Say("DoneOf", done, all), "Brush.TextMuted", 12)));
+            var said = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            said.Children.Add(new Fitted(HubLook.Text(Loc["Checklist.Finished"], "Brush.Heal", 14, true)));
+            said.Children.Add(new Fitted(HubLook.Text(words ?? (extra > 0 ? Say("ExtraLeft", Digits(extra)) : Say("DoneOf", done, all)), "Brush.TextMuted", 12)));
             var line = new DockPanel();
             line.Children.Add(tick);
-            line.Children.Add(words);
+            line.Children.Add(said);
             return new(line, false); // the extra tickets do not run out
         }
 
-        return new(Gauge(Fraction(done, all, extra, warning is not null), (double)done / Math.Max(1, all), warning ?? Say("AllOpen", all - done), warning is not null), true);
+        return new(Gauge(Fraction(done, all, extra, warning is not null), (double)done / Math.Max(1, all), warning ?? words ?? Say("AllOpen", all - done), warning is not null), true);
     }
 
     /// <summary>What the character is too low for, with what it takes; null when it is open to it.</summary>
