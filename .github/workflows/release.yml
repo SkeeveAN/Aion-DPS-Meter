@@ -19,8 +19,9 @@ permissions:
   contents: write
 
 jobs:
-  # Nothing is built or published unless the tests pass for exactly this tag: the type check and tests of the backend, and the client's own
-  # check suite (selftest: console only, no window). Same steps as ci.yml, repeated here because a tag push does not wait for the Tests workflow.
+  # Nothing is published unless the tests pass for exactly this tag: the type check and tests of the backend, and the client's own check suite
+  # (selftest: console only, no window). The "publish" job needs them; the installer is built and scanned at the same time, which saves about
+  # two minutes. Same steps as ci.yml, repeated here because a tag push does not wait for the Tests workflow.
   backend-tests:
     name: Backend type check and tests
     runs-on: ubuntu-latest
@@ -71,14 +72,17 @@ jobs:
           dotnet "Aion DPS.dll" selftest
           if ($LASTEXITCODE -ne 0) { throw "selftest failed with exit code $LASTEXITCODE" }
 
+  # Builds and scans the release files next to the tests and hands them to "publish". It cannot publish anything itself (read access only).
   build-msi:
-    needs: [backend-tests, client-tests]
     runs-on: windows-latest
-    # contents: the release and its files; id-token + attestations: the signed build provenance (attest-build-provenance below)
     permissions:
-      contents: write
-      id-token: write
-      attestations: write
+      contents: read
+    outputs:
+      tag: ${{ steps.tag.outputs.name }}
+      number: ${{ steps.version.outputs.number }}
+      pre: ${{ steps.version.outputs.pre }}
+      vt_link: ${{ steps.vt.outputs.link }}
+      vt_result: ${{ steps.vt.outputs.result }}
     steps:
       - name: Determine tag
         id: tag
@@ -286,11 +290,42 @@ jobs:
             exit 1
           fi
 
-      - name: Upload the installer as a build artifact
+      # Everything except the portable zip, which is another ~70 MB per release and duplicates
+      # what the installer already carries. Already compressed files, so they are not compressed again.
+      - name: Hand the release files to the publish job
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: AionDpsMeter-${{ steps.tag.outputs.name }}
-          path: releases/AionDpsMeter-${{ steps.version.outputs.channel }}-Setup.exe
+          path: |
+            releases/*
+            !releases/*-Portable.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
+
+  # The only job that may write: it runs when both test jobs and the build with its virus scan are green.
+  publish:
+    name: Publish the release
+    needs: [backend-tests, client-tests, build-msi]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # contents: the release and its files; id-token + attestations: the signed build provenance (attest-build-provenance below)
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.build-msi.outputs.tag }}
+
+      - name: Fetch the release files of the build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: AionDpsMeter-${{ needs.build-msi.outputs.tag }}
+          path: releases
 
       # Build provenance: GitHub signs a statement (through its own certificate authority, no key of ours) that these exact files were built by this
       # workflow from this tag's commit. It stands in for a code signature: anyone can check a download with
@@ -302,14 +337,12 @@ jobs:
             releases/*.exe
             releases/*.nupkg
 
-      # Everything except the portable zip, which is another ~70 MB per release and duplicates
-      # what the installer already carries. The index files are small but load-bearing: without
-      # releases.win.json the installed app cannot see the release at all.
+      # The index files are small but load-bearing: without releases.win.json the installed app cannot see the release at all.
       - name: Attach the release files to the GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $tag = "${{ steps.tag.outputs.name }}"
+          $tag = "${{ needs.build-msi.outputs.tag }}"
           # A pushed tag without a release used to fail here ("release not found") and leave
           # installed clients with nothing to update to. Every release of this project is a
           # prerelease, so create it as one when it does not exist yet.
@@ -323,19 +356,19 @@ jobs:
           $sums = ($sumFiles | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }) -join "`n"
           [System.IO.File]::WriteAllText((Join-Path (Resolve-Path releases).Path 'SHA256SUMS.txt'), "$sums`n")
           $files = Get-ChildItem releases -File | Where-Object { $_.Name -notlike '*-Portable.zip' }
-          gh release upload "${{ steps.tag.outputs.name }}" $files.FullName --clobber
+          gh release upload "${{ needs.build-msi.outputs.tag }}" $files.FullName --clobber
           # The release notes always have the same shape (Tools/changelog/release-notes.mjs): what changed, the link to the
           # full changelog and an installer block with the SHA-256 and the VirusTotal result. A re-run writes the same text again.
           $installer = $sumFiles | Where-Object { $_.Name -like '*-Setup.exe' } | Select-Object -First 1
           $notesIn = Join-Path $env:RUNNER_TEMP 'release-notes-in.txt'
           [System.IO.File]::WriteAllText($notesIn, (gh release view $tag --json body --jq .body))
-          $notesArgs = @('Tools/changelog/release-notes.mjs', '--version', '${{ steps.version.outputs.number }}', '--body-file', $notesIn)
+          $notesArgs = @('Tools/changelog/release-notes.mjs', '--version', '${{ needs.build-msi.outputs.number }}', '--body-file', $notesIn)
           if ($installer) {
             $notesArgs += @('--installer', $installer.Name, '--sha', (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLower())
           }
-          $vtLink = "${{ steps.vt.outputs.link }}"
+          $vtLink = "${{ needs.build-msi.outputs.vt_link }}"
           if ($vtLink) {
-            $notesArgs += @('--vt-result', '${{ steps.vt.outputs.result }}', '--vt-link', $vtLink)
+            $notesArgs += @('--vt-result', '${{ needs.build-msi.outputs.vt_result }}', '--vt-link', $vtLink)
           }
           $notes = (node @notesArgs) -join "`n"
           gh release edit $tag --notes $notes
@@ -343,7 +376,7 @@ jobs:
           # everything is attached does it become the normal "Latest" release (the fetch for
           # delta packages and the client's updater both still look at prereleases as well).
           # A test release (channel alpha) stays a prerelease for good and is never "Latest".
-          if ("${{ steps.version.outputs.pre }}" -ne "true") {
+          if ("${{ needs.build-msi.outputs.pre }}" -ne "true") {
             gh release edit $tag --prerelease=false --latest
             # Only the newest 10 stable releases are kept (deltas need the recent ones; older ones just
             # multiply the versions); older releases are deleted together with their tags. Test releases
