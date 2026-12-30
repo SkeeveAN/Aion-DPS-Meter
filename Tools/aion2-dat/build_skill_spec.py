@@ -51,6 +51,8 @@ for code, locale in locales.items():
         unresolved += missing
         slots[n - 1] = clean(filled)
     path = os.path.join(sys.argv[2], f"{code}.json")
+    if os.path.exists(path):  # a skill whose texts are gone from the client keeps them: old fights have it
+        out = json.load(open(path, encoding="utf-8")) | out
     with open(path, "w", encoding="utf-8") as f:
         json.dump(dict(sorted(out.items(), key=lambda kv: int(kv[0]))), f, ensure_ascii=False, separators=(",", ":"))
     print(code, len(out), os.path.getsize(path), f"placeholders {total}, unresolved {unresolved}")

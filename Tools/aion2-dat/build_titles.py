@@ -48,5 +48,7 @@ for i, (pos, s) in enumerate(strings):
         if names and 1_000_000 <= title_id <= 99_999_999:
             rows[str(title_id)] = {"n": names, "g": grade}
 
+if os.path.exists(out_path):  # a title the game no longer has keeps its name
+    rows = json.load(open(out_path, encoding="utf-8")) | rows
 json.dump(rows, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 print(len(rows), "titles")

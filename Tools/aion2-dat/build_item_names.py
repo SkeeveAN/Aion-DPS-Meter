@@ -52,6 +52,9 @@ def main():
         names = [t.get(key, "") for t in tables]
         if names[0]:
             out[str(item_id)] = [grade, names[0]] + ["" if name == names[0] else name for name in names[1:]]
+    if os.path.exists(out_path):  # an item the game no longer has keeps its name: old fights and characters have it
+        out = json.load(open(out_path, encoding="utf-8")) | out
+        out = {k: out[k] for k in sorted(out, key=int)}
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     labels = {}
