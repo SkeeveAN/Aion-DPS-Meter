@@ -84,13 +84,13 @@ public static class SelfCheckSessions
 
         bool duplicates = SessionAnalyzer.DuplicateRatio(twins) > SessionAnalyzer.DuplicateShare && SessionAnalyzer.DuplicateRatio(twins.Distinct().ToList()) == 0;
 
-        // The rage: the boss's damage jumps at 4:30 and stays up (not before four minutes: earlier jumps are phases or the kill burst).
+        // The rage: the boss's damage jumps at 5:00 and stays up (not before the boss's own rage time: earlier jumps are phases or the kill burst).
         DamageEvent[] Swings(int seconds, Func<int, long> amountAt) => Enumerable.Range(0, seconds).Select(i => new DamageEvent(t0.AddSeconds(i), Boss, 1, amountAt(i), false)).ToArray();
-        EnrageInfo? rage = BossEnrage.Detect(Swings(330, i => i < 270 ? 1000 : 3000), t0, t0.AddSeconds(329));
-        bool raged = rage is not null && Math.Abs(rage.At.TotalSeconds - 270) <= 10 && rage.Factor is > 2.5 and < 3.5;
+        EnrageInfo? rage = BossEnrage.Detect(Swings(360, i => i < 300 ? 1000 : 3000), t0, t0.AddSeconds(359));
+        bool raged = rage is not null && Math.Abs(rage.At.TotalSeconds - 300) <= 10 && rage.Factor is > 2.5 and < 3.5;
         // A surge of 20 s that ends again is a mechanic.
-        bool surge = BossEnrage.Detect(Swings(330, i => i is >= 250 and < 270 ? 3000 : 1000), t0, t0.AddSeconds(329)) is null;
-        bool calm = BossEnrage.Detect(Swings(330, _ => 1000), t0, t0.AddSeconds(329)) is null;
+        bool surge = BossEnrage.Detect(Swings(360, i => i is >= 300 and < 320 ? 3000 : 1000), t0, t0.AddSeconds(359)) is null;
+        bool calm = BossEnrage.Detect(Swings(360, _ => 1000), t0, t0.AddSeconds(359)) is null;
         bool shortFight = BossEnrage.Detect(Swings(40, i => i < 20 ? 1000 : 3000), t0, t0.AddSeconds(39)) is null;
         // A jump in the last seconds of a 3:50 fight - the kill burst - is no rage.
         bool earlyEnd = BossEnrage.Detect(Swings(230, i => i < 200 ? 1000 : 4000), t0, t0.AddSeconds(229)) is null;
@@ -100,7 +100,7 @@ public static class SelfCheckSessions
         Console.WriteLine($"  -> one player with all of the boss's damage while others were there is flagged: {oneOwner}");
         Console.WriteLine($"  -> without hit points it says so and does not accuse: {noHp}");
         Console.WriteLine($"  -> hits repeated at the same instant are found: {duplicates}");
-        Console.WriteLine($"  -> rage: found at about 4:30, about 3x: {raged}; a surge that ends is not one: {surge}; steady damage is not one: {calm}; a short fight has none: {shortFight}; a burst in the last seconds of a 3:50 fight is not one: {earlyEnd}");
+        Console.WriteLine($"  -> rage: found at about 5:00, about 3x: {raged}; a surge that ends is not one: {surge}; steady damage is not one: {calm}; a short fight has none: {shortFight}; a burst in the last seconds of a 3:50 fight is not one: {earlyEnd}");
         return ok && bad && oneOwner && noHp && duplicates && raged && surge && calm && shortFight && earlyEnd;
     }
 
@@ -135,8 +135,37 @@ public static class SelfCheckSessions
         BossAttempt? attempt = SessionAnalyzer.Analyze(stay).Attempts.FirstOrDefault();
         bool analysed = attempt?.Enrage is { Exact: true } rage && rage.At == TimeSpan.FromSeconds(300);
 
+        // A boss of the catalog in a fight of `seconds`, whose blows are three times as hard from `jump` on.
+        EnrageInfo? RageOf(int npc, int jump, int seconds, EnrageMark? mark = null)
+        {
+            var recorder = new SessionRecorder(_ => SessionKind.Instance);
+            recorder.Enter(new ZoneChange(t0, Krao));
+            recorder.Feed(CombatBatch.DamageOnly(Enumerable.Range(0, seconds + 1).SelectMany(i => new[]
+            {
+                new DamageEvent(t0.AddSeconds(i), 1, Boss, 5000, false, "Strike"),
+                new DamageEvent(t0.AddSeconds(i), Boss, 1, i < jump ? 1000 : 3000, false, "Strike"),
+            }).ToList()));
+            SessionInfo fight = recorder.Sessions[0];
+            fight.Bosses[Boss] = (npc, 0);
+            if (mark is { } m)
+            {
+                fight.Enrages.Add(m);
+            }
+
+            return SessionAnalyzer.Analyze(fight).Attempts.Single(a => a.TargetId == Boss).Enrage;
+        }
+
+        const int NoRage = 2300001, FiveMinutes = 2300371, TenMinutes = 2300290;
+        bool ownTime = RageOf(NoRage, 300, 360) is null && RageOf(TenMinutes, 300, 360) is null && RageOf(FiveMinutes, 250, 360) is null
+            && RageOf(FiveMinutes, 300, 360) is { Exact: false, At.TotalSeconds: >= 290 and <= 310 };
+
+        // The factor is what came after the rage: a fight that ended a second later says nothing about it (Bakarma, 2026-12-18: "x0.3" and "x4.2").
+        EnrageMark At(double seconds) => new(t0.AddSeconds(seconds), Boss, t0);
+        bool factor = RageOf(FiveMinutes, 303, 340, At(302.9)) is { Exact: true, Factor: >= 2.9 and <= 3.1 } && RageOf(FiveMinutes, 303, 304, At(302.9)) is { Exact: true, Factor: 0 };
+        Console.WriteLine($"  -> without the signal the rage is read from the damage only from the boss's own time on, never for a boss without one: {ownTime}; the factor counts the blows after it, and none for a fight over at once: {factor}");
+
         Console.WriteLine($"  -> rage signal: not before 4:50 and not on an entity out of combat: {early}; found at 5:00 after going into combat: {found}; leaving combat resets: {reset}; the session check reports it as exact: {analysed}");
-        return early && found && reset && analysed;
+        return early && found && reset && analysed && ownTime && factor;
     }
 
     /// <summary>The comparison of players: the skills sorted by how far they are from the baseline, a local player from a session, and an online fight read from the site's answers.</summary>

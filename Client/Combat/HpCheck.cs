@@ -67,6 +67,13 @@ public static class HpCheck
         DateTime start = runHits.Min(h => h.Timestamp);
         DateTime end = runHits.Max(h => h.Timestamp);
         var inside = readings.Where(r => r.At >= start && r.At <= end).ToList();
+
+        // Back at full health in the instant of the last blow: that is the reset after a wipe.
+        while (inside.Count > 1 && inside[^1].Hp >= highest && inside[^1].Hp > inside[^2].Hp)
+        {
+            inside.RemoveAt(inside.Count - 1);
+        }
+
         bool killed = inside.Count > 0 && inside[^1].Hp == 0;
 
         // From the first reading to the last one above 0: every hit between them shows up in the

@@ -527,11 +527,53 @@ public static class SelfCheckAion2
         var player = dir.HitPoints.SamplesAround(3279, t, t.AddMinutes(1));
         bool playerHp = player.Count == 1 && player[0].Hp == 9_405;
 
+        // A pull broken off at once (Afflicted Bakarma, 2026-12-21 20:07): 97 % left, out of combat, full again. The same rise without leaving combat is a heal.
+        DateTime[] ResetsOfShortPull(bool leaves)
+        {
+            var pulled = new Aion2EntityDirectory();
+            var decoder = new Aion2FrameDecoder(Aion2Protocol.Load(), pulled);
+            foreach (var (seconds, hex) in new (double, string)[]
+                     {
+                         (-14.65, "008DD8F40102010040E7970400000000"), // 77,064,000: full
+                         (-13.9, "218DD8F4010101A40C049AA2010000"),    // into combat
+                         (-0.1, "008DD8F401020100F3CE780400000000"),   // 75,026,163
+                         (0, leaves ? "218DD8F4010000" : ""),          // out of combat
+                         (0, "008DD8F40102010059A0780400000000"),      // the last blow is still told after it
+                         (0.05, "008DD8F40102010040E7970400000000"),   // full
+                         (26.1, "218DD8F4010101E5A8049AA2010000"),     // the real pull
+                         (26.2, "008DD8F401020100BEBE970400000000"),
+                     })
+            {
+                if (hex.Length > 0)
+                {
+                    decoder.Decode(Convert.FromHexString(hex), t.AddSeconds(100 + seconds));
+                }
+            }
+
+            return pulled.HitPoints.ResetsOf(31320).ToArray();
+        }
+
+        bool shortPull = ResetsOfShortPull(leaves: true) is [var again] && again == t.AddSeconds(100.05).AddTicks(1) && ResetsOfShortPull(leaves: false).Length == 0;
         Console.WriteLine($"  -> Berk's readings 122,120 / 98,804 / 123,000 / 122,259: {readings}");
         Console.WriteLine($"  -> highest seen = its full health, 123,000: {maximum}");
         Console.WriteLine($"  -> exactly one reset, when it came back to full for the retry: {oneReset}");
         Console.WriteLine($"  -> a player's hit points behind 4-byte stats (9,405), a stats-only frame adds nothing: {playerHp}");
-        return readings && maximum && oneReset && playerHp;
+        // The same id again after a kill: the first reading comes with the first blow, so the new run begins with it, not after it.
+        var respawned = new Aion2HitPoints();
+        foreach (var (seconds, hp) in new[] { (0, 1_000L), (10, 0L), (60, 1_000L) })
+        {
+            respawned.Note(1, t.AddSeconds(seconds), hp);
+            respawned.NoteCombat(1, inCombat: hp > 0);
+        }
+
+        shortPull &= respawned.ResetsOf(1) is [var born] && born == t.AddSeconds(60);
+
+        // The full reading that comes in the instant of a wipe's last blow is the reset, not hit points the boss had back in the run.
+        var wipe = Combat.HpCheck.Evaluate(new[] { (t, 1_000L), (t.AddSeconds(1), 900L), (t.AddSeconds(2), 700L), (t.AddSeconds(2), 1_000L) },
+            new[] { new DamageEvent(t, 2, 1, 50, false, "Strike"), new DamageEvent(t.AddSeconds(1), 2, 1, 100, false, "Strike"), new DamageEvent(t.AddSeconds(2), 2, 1, 200, false, "Strike") }, 1_000);
+        shortPull &= wipe is { Lost: 300, Counted: 300, Killed: false };
+        Console.WriteLine($"  -> a pull broken off at 97 % is a reset when the boss left combat, and only then: {shortPull}");
+        return readings && maximum && oneReset && playerHp && shortPull;
     }
 
     /// <summary>

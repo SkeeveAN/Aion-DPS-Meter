@@ -108,7 +108,7 @@ public static class SessionAnalyzer
                     // The server's own mark wins; without one (the meter came in mid-fight) the damage is read.
                     EnrageInfo? enrage = session.Enrages.FirstOrDefault(m => m.EntityId == targetId && m.Timestamp >= from.AddSeconds(-1) && m.Timestamp <= to.AddSeconds(5)) is { EntityId: > 0 } mark
                         ? new EnrageInfo(mark.Timestamp - mark.EngagedAt, BossEnrage.FactorAfter(bossOutput, from, to, mark.Timestamp), Exact: true)
-                        : BossEnrage.Detect(bossOutput, from, to);
+                        : BossEnrage.Detect(bossOutput, from, to, Aion2.Protocol.Aion2BossRage.SecondsFor(session.Bosses.TryGetValue(targetId, out var known) ? known.Npc : null));
                     attempts.Add(new BossAttempt(targetId, name, from, to, counted, killed, check, enrage));
                     string shown = AionDPS.Ui.ShownNames.Of(name), label = attemptNo > 1 || resets.Count > 0 ? $"{shown} #{attemptNo}" : shown;
 
@@ -233,7 +233,7 @@ public static class SessionAnalyzer
 }
 
 /// <summary>
-/// The boss's rage: after a while a boss hits much harder and keeps doing so until it dies or the group does. The time is not known, so it is
+/// The boss's rage: after a while a boss hits much harder and keeps doing so until it dies or the group does. Where the server's signal is missing it is
 /// read from the fight: the boss's damage per second in bins of <see cref="Bin"/>, compared with the first half of the fight.
 /// A surge that ends again is a mechanic, not a rage.
 /// </summary>
@@ -244,10 +244,9 @@ public static class BossEnrage
     /// <summary>The shortest fight the rage is looked for in.</summary>
     public static readonly TimeSpan MinFight = TimeSpan.FromSeconds(60);
 
-    /// <summary>The rage is not looked for before this far into the fight. It seems to come at about five minutes (the two Talisra fights of
-    /// 2026-10-07 and 10-09 that ran past it show the boss's damage at its highest in the last minute); a jump earlier than this was a phase or the
-    /// kill burst - the fights that ended at 3:15 to 3:50 all "raged" in their last seconds.</summary>
-    public static readonly TimeSpan Earliest = TimeSpan.FromMinutes(4);
+    /// <summary>The rage is looked for from this long before the boss's own rage time (see <see cref="Aion2.Protocol.Aion2BossRage"/>): an earlier jump is a
+    /// phase or the kill burst - the fights that ended at 3:15 to 3:50 all "raged" in their last seconds.</summary>
+    public static readonly TimeSpan Tolerance = TimeSpan.FromSeconds(10);
 
     /// <summary>The bin must reach this many times the normal output...</summary>
     public const double Rise = 1.8;
@@ -255,35 +254,38 @@ public static class BossEnrage
     /// <summary>...and every bin after it must keep at least this many times.</summary>
     public const double Sustain = 1.5;
 
-    /// <summary>How many times the boss's damage per second rose at <paramref name="at"/>: the mean of the 5 s bins after it against the median of the
-    /// bins with any output before it. 0 when there are too few bins to tell.</summary>
+    /// <summary>How many times the boss's damage per second rose at <paramref name="at"/>: the mean of what came after it against the median of the
+    /// 5 s bins with any output before it. 0 when there is too little of either to tell (a group that dies within seconds of the rage).</summary>
     public static double FactorAfter(IEnumerable<DamageEvent> bossOutput, DateTime start, DateTime end, DateTime at)
     {
-        int bins = (int)Math.Ceiling((end - start) / Bin);
-        if (bins < 2 || at <= start)
+        if (at <= start || end - at < 2 * Bin)
         {
             return 0;
         }
 
-        var damage = new double[bins];
-        foreach (DamageEvent e in bossOutput)
+        var before = new double[(int)((at - start) / Bin)];
+        double after = 0;
+        foreach (DamageEvent e in bossOutput.Where(e => e.Timestamp >= start && e.Timestamp <= end))
         {
-            if (e.Timestamp >= start && e.Timestamp <= end)
+            if (e.Timestamp >= at)
             {
-                damage[Math.Min(bins - 1, (int)((e.Timestamp - start) / Bin))] += e.Amount;
+                after += e.Amount;
+            }
+            else if ((int)((e.Timestamp - start) / Bin) is int bin && bin < before.Length)
+            {
+                before[bin] += e.Amount;
             }
         }
 
-        int split = Math.Min(bins - 1, (int)((at - start) / Bin));
-        var before = damage.Take(split).Where(d => d > 0).OrderBy(d => d).ToList();
-        double[] after = damage.Skip(split).ToArray();
-        return before.Count < 6 || after.Length < 2 || after.Average() <= 0 ? 0 : Math.Round(after.Average() / before[before.Count / 2], 1);
+        var normal = before.Where(d => d > 0).OrderBy(d => d).ToList();
+        return normal.Count < 6 ? 0 : Math.Round(after / ((end - at) / Bin) / normal[normal.Count / 2], 1);
     }
 
-    public static EnrageInfo? Detect(IEnumerable<DamageEvent> bossOutput, DateTime start, DateTime end)
+    /// <summary>The rage read from the boss's damage. <paramref name="rageSeconds"/>: how long this boss takes to rage, 0 for one that never does.</summary>
+    public static EnrageInfo? Detect(IEnumerable<DamageEvent> bossOutput, DateTime start, DateTime end, int rageSeconds = Aion2.Protocol.Aion2BossRage.DefaultSeconds)
     {
         TimeSpan length = end - start;
-        if (length < MinFight)
+        if (length < MinFight || rageSeconds <= 0)
         {
             return null;
         }
@@ -306,9 +308,10 @@ public static class BossEnrage
         }
 
         double normal = early[early.Count / 2];
-        for (int i = Math.Max(bins / 2 - 1, (int)(Earliest / Bin)); i < bins - 3; i++)
+        for (int i = Math.Max(bins / 2 - 1, (int)((TimeSpan.FromSeconds(rageSeconds) - Tolerance) / Bin)); i < bins - 3; i++)
         {
-            if (damage[i] < normal * Rise)
+            // The rise itself has to be here: a boss that hit this hard before is in a phase of his.
+            if (damage[i] < normal * Rise || damage[i - 1] >= normal * Rise)
             {
                 continue;
             }

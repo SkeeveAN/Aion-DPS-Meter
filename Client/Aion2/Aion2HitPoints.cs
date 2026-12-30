@@ -87,10 +87,17 @@ public sealed class Aion2HitPoints
 
             if (track.Samples.Count > 0 && IsReset(track, hp))
             {
-                track.Resets.Add(at);
+                // A boss that has just left combat is full again in the very instant of the last blows of the attempt before: the new one begins after them,
+                // not when the group is back half a minute later. Any other such reading came with the first blow of the new attempt.
+                track.Resets.Add(track.LeftCombat && hp >= track.HighestSeen && track.Samples[^1].Hp > 0 ? at.AddTicks(1) : at);
             }
 
             track.HighestSeen = Math.Max(track.HighestSeen, hp);
+            if (hp >= track.HighestSeen)
+            {
+                track.LeftCombat = false;
+            }
+
             if (track.Samples.Count >= MaxSamplesPerEntity)
             {
                 track.Samples.RemoveRange(0, MaxSamplesPerEntity / 2);
@@ -100,8 +107,21 @@ public sealed class Aion2HitPoints
         }
     }
 
+    /// <summary>The entity went out of combat or into it (0x218d): full health right after leaving is a new attempt, however little it had lost
+    /// (Afflicted Bakarma, 2026-12-21: a pull of 14 s broken off at 97 % was counted into the kill that followed).</summary>
+    public void NoteCombat(int entityId, bool inCombat)
+    {
+        lock (_gate)
+        {
+            if (_tracks.TryGetValue(entityId, out Track? track))
+            {
+                track.LeftCombat = !inCombat;
+            }
+        }
+    }
+
     /// <summary>
-    /// A new attempt: back to full health from a worn-down state, or - when the reset frame itself
+    /// A new attempt: back to full health from a worn-down state or after leaving combat, or - when the reset frame itself
     /// was never received (the player was dead or far away) and the next reading is already
     /// damaged - a single rise of at least <see cref="ResetRise"/> of the maximum. A boss's own
     /// healing stays far below that (Thamon's, 2026-10-04, was 2 %).
@@ -109,7 +129,7 @@ public sealed class Aion2HitPoints
     private static bool IsReset(Track track, long hp)
     {
         long previous = track.Samples[^1].Hp;
-        if (hp >= track.HighestSeen && previous < track.HighestSeen * ResetFromBelow)
+        if (hp >= track.HighestSeen && previous < track.HighestSeen * (track.LeftCombat ? 1 : ResetFromBelow))
         {
             return true;
         }
@@ -251,6 +271,7 @@ public sealed class Aion2HitPoints
     {
         public long HighestSeen;
         public long ReportedMax;
+        public bool LeftCombat;
         public readonly List<HpSample> Samples = new();
         public readonly List<DateTime> Resets = new();
     }

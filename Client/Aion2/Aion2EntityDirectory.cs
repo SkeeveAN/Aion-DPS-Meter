@@ -2493,6 +2493,8 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
                 _engagedSince.TryAdd(entity, at);
             }
         }
+
+        HitPoints.NoteCombat(entity, inCombat: true);
     }
 
     /// <summary>An entity left combat (the boss was reset, died or the fight ended).</summary>
@@ -2502,6 +2504,8 @@ public sealed class Aion2EntityDirectory : IEntityDirectory
         {
             _engagedSince.Remove(entity);
         }
+
+        HitPoints.NoteCombat(entity, inCombat: false);
     }
 
     /// <summary>When the entity went into combat; null when it is not in combat or the meter did not see it start.</summary>
