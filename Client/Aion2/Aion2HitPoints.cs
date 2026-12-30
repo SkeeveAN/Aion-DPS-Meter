@@ -3,8 +3,9 @@ namespace AionDPS.Aion2;
 /// <summary>One hit-point reading of an entity, as the server sent it.</summary>
 public readonly record struct HpSample(DateTime At, long Hp);
 
-/// <summary>The skill that killed an entity, as its death frame (0x048d) names it; <paramref name="At"/> is when the frame came, about 50 ms after the hit points hit 0.</summary>
-public readonly record struct KillCredit(DateTime At, int SkillId);
+/// <summary>The skill that killed an entity, as its death frame (0x048d) names it; <paramref name="At"/> is when the frame came, about 50 ms after the hit points hit 0.
+/// <paramref name="Killer"/> is who it names as the killer: a player, or the owner of a summon.</summary>
+public readonly record struct KillCredit(DateTime At, int SkillId, int? Killer = null);
 
 /// <summary>
 /// Every entity's hit points over time, from the server's HP frame (see
@@ -35,7 +36,7 @@ public sealed class Aion2HitPoints
     private const int MaxCreditsPerEntity = 200;
 
     /// <summary>The death frame named <paramref name="skillId"/> as what killed <paramref name="entityId"/>.</summary>
-    public void NoteKillCredit(int entityId, int skillId, DateTime at)
+    public void NoteKillCredit(int entityId, int skillId, DateTime at, int? killer = null)
     {
         lock (_gate)
         {
@@ -50,7 +51,7 @@ public sealed class Aion2HitPoints
                 list.RemoveRange(0, MaxCreditsPerEntity / 2);
             }
 
-            list.Add(new KillCredit(at, skillId));
+            list.Add(new KillCredit(at, skillId, killer));
         }
     }
 

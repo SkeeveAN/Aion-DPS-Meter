@@ -3165,16 +3165,17 @@ public sealed class Aion2FrameDecoder
         // in four recordings, 2026-10-21 to 23) and the u32 the skill that did it (a hit with that skill landed on the victim in the 1.5 s before, in all
         // 1,166 checked frames); 0 means nobody took the kill.
         int killingSkill = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(frame[p..]));
+        // Behind it who the notice names as the killer (a player, or a summon's owner; none when nobody took the kill).
+        int killerAt = p + 4;
+        int? killer = killingSkill != 0 && TryReadVarint(frame, ref killerAt, out long killerId) && killerId is > 0 and <= 10_000_000 ? (int)killerId : null;
         if (killingSkill != 0 && victim > 0)
         {
-            _entities.HitPoints.NoteKillCredit(unchecked((int)victim), killingSkill, timestamp);
+            _entities.HitPoints.NoteKillCredit(unchecked((int)victim), killingSkill, timestamp, killer);
         }
 
-        // The kill itself, for the log: who died, with which skill, and who the notice names as the killer (a player, or a summon's owner; none when nobody took the kill).
+        // The kill itself, for the log.
         if (victim is > 0 and <= 10_000_000)
         {
-            int killerAt = p + 4;
-            int? killer = killingSkill != 0 && TryReadVarint(frame, ref killerAt, out long killerId) && killerId is > 0 and <= 10_000_000 ? (int)killerId : null;
             _kills.Add(new KillEvent(timestamp, killer, (int)victim, _entities.IsKnownPlayer((int)victim), killingSkill));
         }
 

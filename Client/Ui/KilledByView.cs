@@ -23,6 +23,9 @@ public static class KilledByView
     /// <summary>Set by the main window: the last death of the own character, or null while there is none to show.</summary>
     public static Func<KilledByData?>? Provider { get; set; }
 
+    /// <summary>The game's death notice, which names the killer, comes a moment after the hit points hit 0: so long the killing blow is looked up again.</summary>
+    private static readonly TimeSpan NoticeWait = TimeSpan.FromSeconds(3);
+
     private static (DateTime Death, KilledByData Data)? _last;
     private static DateTime? _revivedAt;
     private static bool _wasDead;
@@ -41,9 +44,9 @@ public static class KilledByView
         if (dead)
         {
             _revivedAt = null;
-            if (!_wasDead || _last is null)
+            if (!_wasDead || _last is null || now - _last.Value.Death < NoticeWait)
             {
-                // a new death (or none read yet): the killing blow is looked up once, not at every refresh
+                // a new death (or none read yet): the killing blow is looked up now, not at every refresh
                 _last = Read(entities, events, self, now);
             }
         }
@@ -70,17 +73,18 @@ public static class KilledByView
     {
         DateTime from = now - TimeSpan.FromMinutes(10);
         var readings = entities.HitPoints.SamplesAround(self, from, now).Select(s => (s.At, s.Hp)).ToList();
+        var credits = entities.HitPoints.KillCreditsBetween(self, from, now);
+        var killers = credits.Where(c => c.Killer is not null && c.Killer != self).Select(c => c.Killer!.Value).ToHashSet();
         var hits = new List<DamageEvent>();
         for (int i = events.Count - 1; i >= 0 && events[i].Timestamp >= from - Deaths.BlowWindow; i--)
         {
             DamageEvent hit = events[i];
-            if (!hit.IsHeal && hit.TargetObjectId == self && !entities.IsKnownPlayer(hit.SourceObjectId))
+            if (!hit.IsHeal && hit.TargetObjectId == self && (!entities.IsKnownPlayer(hit.SourceObjectId) || killers.Contains(hit.SourceObjectId)))
             {
                 hits.Add(hit);
             }
         }
 
-        var credits = entities.HitPoints.KillCreditsBetween(self, from, now);
         List<Death> deaths = Deaths.Find(self, readings, hits, credits);
         if (deaths.Count == 0)
         {
@@ -89,12 +93,24 @@ public static class KilledByView
 
         Death death = deaths[^1];
         var loc = LocalizationManager.Instance;
+        string? Named(int id) => entities.NameFor(id) is { } known ? ShownNames.Of(known) : null;
+
+        // In a fight between players the notice says who it was, also when his hit was not counted.
+        KillCredit credit = credits.LastOrDefault(c => c.At >= death.At - TimeSpan.FromMilliseconds(200) && c.At <= death.At + Deaths.CreditWindow);
+        if (credit.Killer is int player && player != self && entities.IsKnownPlayer(player) && Named(player) is { } name)
+        {
+            DamageEvent? his = hits.Where(h => h.SourceObjectId == player && h.SkillId == credit.SkillId && h.Timestamp <= death.At + Deaths.CreditWindow && h.Timestamp >= death.At - Deaths.BlowWindow)
+                .OrderBy(h => h.Timestamp).Cast<DamageEvent?>().LastOrDefault();
+            string with = his is { } hit ? Aion2SkillNames.DisplayOf(hit) : Aion2SkillNames.DisplayOf(new DamageEvent(death.At, player, self, 0, false, Aion2SkillNames.NameOf(credit.SkillId), SkillId: credit.SkillId));
+            return (death.At, new KilledByData(name, with, Aion2SkillIcons.PathFor(credit.SkillId), his?.Amount ?? 0, 0, true));
+        }
+
         if (death.KillingBlow is not DamageEvent blow)
         {
             return (death.At, new KilledByData(loc["Sessions.Boss.Unknown"], "", null, 0, 0, true));
         }
 
-        string killer = entities.NameFor(blow.SourceObjectId) is { } known ? ShownNames.Of(known) : loc["Sessions.Boss.Unknown"];
+        string killer = Named(blow.SourceObjectId) ?? loc["Sessions.Boss.Unknown"];
         string skill = Aion2SkillNames.DisplayOf(blow);
         return (death.At, new KilledByData(killer, skill, Aion2SkillIcons.PathFor(blow.SkillId), blow.Amount, 0, true));
     }

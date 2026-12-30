@@ -4177,6 +4177,8 @@ internal static class Program
             string lastState = "";
             var ownIds = new HashSet<int>();
             var hitsOnMe = new Dictionary<string, int>();
+            var all = new List<Combat.DamageEvent>();
+            string lastKiller = "";
             int near = 0, targeted = 0;
             Console.WriteLine(Path.GetFileName(path));
             foreach (Aion2.Capture.TcpSegment segment in Aion2.Capture.SegmentRecording.Read(path))
@@ -4191,6 +4193,7 @@ internal static class Program
                 source.Ingest(segment with { FromServer = fromServer });
                 foreach (var ev in source.Poll(false).Damage)
                 {
+                    all.Add(ev);
                     if (Ui.PvpWatch.IsAbyss(directory.ZoneId) && !ev.IsHeal && ownIds.Contains(ev.TargetObjectId) && directory.MonsterNameFor(ev.SourceObjectId) is null)
                     {
                         string key = $"{ev.SourceObjectId} {directory.NameFor(ev.SourceObjectId) ?? "-"} faction {directory.FactionByteOf(ev.SourceObjectId)}";
@@ -4214,6 +4217,14 @@ internal static class Program
                     lastState = state;
                 }
 
+                // what the "Killed by" overlay shows
+                string killer = Ui.KilledByView.Build(directory, all, clock) is { } death ? $"{death.Killer}, {death.Skill}, {death.Damage}" : "";
+                if (killer != lastKiller && killer.Length > 0)
+                {
+                    Console.WriteLine($"  {clock:HH:mm:ss} KILLED BY {killer}");
+                }
+
+                lastKiller = killer;
                 foreach (var alert in watch.Poll(directory, zone, clock, true, true))
                 {
                     Console.WriteLine($"  {clock:HH:mm:ss} ALERT {alert.Kind} {alert.Name}");

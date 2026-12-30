@@ -88,6 +88,37 @@ public static class SelfCheckPvp
         bool friendAgain = back.Poll(entities, 20, t.AddSeconds(3), true, true).Count == 0;
         Console.WriteLine($"  -> Abyss Outland: the own faction is an enemy ({everyone}), the player himself is not ({self}); back in the Abyss a friend is a friend ({friendAgain})");
         ok &= everyone && self && friendAgain;
+
+        // killed by a player: the game's death notice names him a moment after the hit points hit 0; the overlay first knows nothing, then him, with or without his counted hit
+        KilledByData? Killed(int victim, bool counted, bool monster)
+        {
+            var there = new Aion2EntityDirectory();
+            there.LocalPlayerId = victim;
+            there.Register(victim, "Aahz");
+            there.Register(1700, "Kuro");
+            there.NoteClass(1700, "Assassin");
+            there.HitPoints.Note(victim, t, 900);
+            there.HitPoints.Note(victim, t.AddSeconds(5), 0);
+            var hits = new List<DamageEvent> { new(t.AddSeconds(4), 1700, victim, 70, false, "x", SkillId: 13030250) };
+            if (counted)
+            {
+                hits.Add(new DamageEvent(t.AddSeconds(4.9), 1700, victim, 842, false, "y", SkillId: 13010250));
+            }
+
+            bool early = KilledByView.Build(there, hits, t.AddSeconds(5.01)) is { Killer: "Kuro" };
+            if (!monster)
+            {
+                there.HitPoints.NoteKillCredit(victim, 13010250, t.AddSeconds(5.05), 1700);
+            }
+
+            return early ? null : KilledByView.Build(there, hits, t.AddSeconds(6));
+        }
+
+        bool killer = Killed(901, true, false) is { Killer: "Kuro", Damage: 842, Skill.Length: > 0 } && Killed(902, false, false) is { Killer: "Kuro", Damage: 0, Skill.Length: > 0 }
+            && Killed(903, true, true) is { Killer: var nobody } && nobody != "Kuro";
+        KilledByView.Build(new Aion2EntityDirectory(), Array.Empty<DamageEvent>(), t); // forget it again
+        Console.WriteLine($"  -> killed by a player: the overlay names him as soon as the game does: {killer}");
+        ok &= killer;
         return ok;
     }
 }
