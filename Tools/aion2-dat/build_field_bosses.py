@@ -34,7 +34,7 @@ MAPS = [
 
 CYCLE = {"kind": "cycle", "base": "01:00", "everyMinutes": 180, "openMinutes": 20}
 NAHMA = {"kind": "weekly", "days": [0, 5], "at": "21:00", "openMinutes": 20}
-NAMED = {"kind": "weekly", "days": [1, 4, 6], "at": "21:30", "openMinutes": 20}
+NAMED = {"kind": "weekly", "days": [4, 6], "at": "21:30", "openMinutes": 20}  # Thursday and Saturday; the Monday of the table went with the patch of 2026-12-30
 FIXED = {2600089: CYCLE, 2600084: NAHMA, 2600093: NAHMA, 2600094: NAHMA, 2600479: NAHMA, 2600480: NAHMA,
          2600096: NAMED, 2600097: NAMED, 2600098: NAMED, 2600520: NAMED, 2600521: NAMED, 2600522: NAMED}
 

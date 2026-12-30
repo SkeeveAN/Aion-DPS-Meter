@@ -1429,7 +1429,6 @@
      "fixed": {
       "kind": "weekly",
       "days": [
-       1,
        4,
        6
       ],
@@ -1454,7 +1453,6 @@
      "fixed": {
       "kind": "weekly",
       "days": [
-       1,
        4,
        6
       ],
@@ -1479,7 +1477,6 @@
      "fixed": {
       "kind": "weekly",
       "days": [
-       1,
        4,
        6
       ],

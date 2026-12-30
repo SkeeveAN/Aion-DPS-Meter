@@ -32,6 +32,7 @@ ZH_TITLES = {
     "Hometown of My Heart": ("我心之乡", "我心之鄉"), "Bare Minimum Morality": ("最低限度的道德", "最低限度的道德"), "Purify Reshanta": ("净化 Reshanta", "淨化 Reshanta"),
     "Watcher Kaira": ("监视者 Kaira", "監視者 Kaira"), "Argo, the Spirit King": ("灵魂之王 Argo", "靈魂之王 Argo"), "Guardian Lord Nahma": ("守护之神 Nahma", "守護之神 Nahma"),
     "Land Grabs": ("领土争夺", "領土爭奪"), "Down to the Last One": ("直到最后一人", "直到最後一人"), "Dominator of Lower Abyss": ("下层深渊的支配者", "下層深淵的支配者"),
+    "Dominator of Middle Abyss": ("中层深渊的支配者", "中層深淵的支配者"),
     "Steady Efforts": ("持之以恒", "持之以恆"), "Me, Beyond Myself": ("超越自我", "超越自我"), "Way of the Transcended": ("超越者之路", "超越者之路"),
     "Transforms Upon Death": ("死亡时变异", "死亡時變異"), "Transcendence Speed Run": ("超越速通", "超越速通"), "Time to Go Home": ("该回家了", "該回家了"),
     "Toward Greater Power": ("迈向更强大的力量", "邁向更強大的力量"), "Friends With a Story": ("有故事的朋友", "有故事的朋友"), "Collecting Dream Shards": ("收集梦之碎片", "收集夢之碎片"),
@@ -59,6 +60,7 @@ ZH_TEXTS = {
     "Participate in Artifact Siege N time by its end": ("参加神器攻城战直至结束{0}次", "參加神器攻城戰直至結束{0}次"),
     "Win Artifact Siege N time": ("赢得神器攻城战{0}次", "贏得神器攻城戰{0}次"),
     "Defeat N Dominator of Lower Abyss after Artifact Siege": ("神器攻城战后击败{0}名下层深渊的支配者", "神器攻城戰後擊敗{0}名下層深淵的支配者"),
+    "Defeat N Dominator of Middle Abyss after Artifact Siege": ("神器攻城战后击败{0}名中层深渊的支配者", "神器攻城戰後擊敗{0}名中層深淵的支配者"),
     "Participate in Arena N time": ("参加竞技场{0}次", "參加競技場{0}次"),
     "Win N time in Arena": ("在竞技场获胜{0}次", "在競技場獲勝{0}次"),
     "Clear Transcendence Dungeon N time": ("通关超越地下城{0}次", "通關超越地城{0}次"),
@@ -157,7 +159,7 @@ def main():
     groups = {g["Name"]: g for g in rows(table_dir, "AchievementGroup")}
 
     def text(key):
-        return {code: t[key] for code, t in l10n.items() if key in t}
+        return {code: re.sub(r"[ \u3000]*\n\s*", " ", t[key]) for code, t in l10n.items() if key in t}  # some Spanish names carry a line break of the game's own window
 
     def points(achievement, step):
         return rewards[achievement].get(step, {}).get("RewardPoint", 0)
