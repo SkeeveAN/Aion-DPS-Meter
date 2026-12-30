@@ -1,5 +1,60 @@
 [
  {
+  "version": "2.15.4",
+  "date": "2026-12-30",
+  "items": [
+   {
+    "text": "Killed by: a boss is named too when one of its nameless helpers strikes the killing blow",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   },
+   {
+    "text": "Pantheon: your setup is read at the login again, as the December client sends it in a new form",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   },
+   {
+    "text": "Damage: a helper mending its boss counts as a heal, and the damage thrown back by Wave Armor or a boss's thorns is counted",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   },
+   {
+    "text": "Damage taken: the blows of a boss's nameless helpers stand with the boss, and a decoration just registered in the Pantheon counts without a new login",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   },
+   {
+    "text": "Damage: when a boss heals itself, the heal no longer counts as damage of the players (mostly Spiritmasters against Thamon)",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   },
+   {
+    "text": "Fights: a pull broken off early is an attempt of its own, and the rage is shown by each boss's own time",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   },
+   {
+    "text": "Fights: after a wipe the next attempt begins when the boss is in combat again, late hits of the attempt before no longer make it longer",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   }
+  ]
+ },
+ {
   "version": "2.15.3",
   "date": "2026-12-30",
   "items": [

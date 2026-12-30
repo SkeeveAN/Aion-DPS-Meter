@@ -1916,5 +1916,33 @@
   "Gear calculator: a bracelet needs Wisdom, Illusion, Destruction and Death, with Justice as the fifth stat": {
     "en": "Gear calculator: Wisdom, Illusion, Destruction and Death for the bracelet, Justice as the fifth stat",
     "de": "Gear-Rechner: Weisheit, Illusion, Zerstörung und Tod fürs Armband, Gerechtigkeit als fünfter Wert"
+  },
+  "Killed by: a boss is named too when one of its nameless helpers strikes the killing blow": {
+    "en": "\"Killed by\" names the boss when his helper kills you",
+    "de": "„Getötet von“ nennt den Boss, wenn sein Helfer dich tötet"
+  },
+  "Pantheon: your setup is read at the login again, as the December client sends it in a new form": {
+    "en": "Pantheon: your setup is read at the login again",
+    "de": "Pantheon: Aufstellung wird beim Einloggen wieder gelesen"
+  },
+  "Damage: a helper mending its boss counts as a heal, and the damage thrown back by Wave Armor or a boss's thorns is counted": {
+    "en": "Damage thrown back by Wave Armor or a boss's thorns is counted",
+    "de": "Zurückgeworfener Schaden (Wave Armor, Dornen) zählt mit"
+  },
+  "Damage taken: the blows of a boss's nameless helpers stand with the boss, and a decoration just registered in the Pantheon counts without a new login": {
+    "en": "Damage taken: blows of a boss's helpers stand with the boss",
+    "de": "Erlittener Schaden: Treffer der Helfer stehen beim Boss"
+  },
+  "Damage: when a boss heals itself, the heal no longer counts as damage of the players (mostly Spiritmasters against Thamon)": {
+    "en": "A boss's heal no longer counts as damage (Thamon)",
+    "de": "Heilung eines Bosses zählt nicht mehr als Schaden (Thamon)"
+  },
+  "Fights: a pull broken off early is an attempt of its own, and the rage is shown by each boss's own time": {
+    "en": "Fights: early resets are attempts of their own, rage by each boss's time",
+    "de": "Kämpfe: frühe Abbrüche zählen einzeln, Wut nach Zeit des Bosses"
+  },
+  "Fights: after a wipe the next attempt begins when the boss is in combat again, late hits of the attempt before no longer make it longer": {
+    "en": "Fights: time and DPS are right after a wipe",
+    "de": "Kämpfe: Zeit und DPS stimmen auch nach einem Wipe"
   }
 }

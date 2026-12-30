@@ -385,5 +385,14 @@
   "2d8274ed": null,
   "71da2b66": null,
   "2ee70f33": null,
-  "4865a192": null
+  "4865a192": null,
+  "e813dd9e": "Killed by: a boss is named too when one of its nameless helpers strikes the killing blow",
+  "59536ad1": "Pantheon: your setup is read at the login again, as the December client sends it in a new form",
+  "40e8dd7b": "Damage: a helper mending its boss counts as a heal, and the damage thrown back by Wave Armor or a boss's thorns is counted",
+  "400c0191": "Damage taken: the blows of a boss's nameless helpers stand with the boss, and a decoration just registered in the Pantheon counts without a new login",
+  "5b0371ca": "Damage: when a boss heals itself, the heal no longer counts as damage of the players (mostly Spiritmasters against Thamon)",
+  "1a42e79a": "Fights: a pull broken off early is an attempt of its own, and the rage is shown by each boss's own time",
+  "caed4b1d": "Fights: after a wipe the next attempt begins when the boss is in combat again, late hits of the attempt before no longer make it longer",
+  "a2c0de25": null,
+  "ffe942c6": null
 }
