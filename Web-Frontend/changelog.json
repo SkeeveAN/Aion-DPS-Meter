@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-30",
+  "items": [
+   {
+    "text": "Killed by: ordinary monsters are named too, and of two blows in one moment the last one counts",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   }
+  ]
+ },
+ {
   "version": "2.15.2",
   "date": "2026-12-30",
   "items": [

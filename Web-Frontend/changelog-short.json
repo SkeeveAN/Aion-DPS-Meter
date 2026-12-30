@@ -1908,5 +1908,9 @@
   "Killed by: in a fight between players the overlay names the player and his skill instead of \"Unknown enemy\"": {
     "en": "\"Killed by\" names the player who killed you",
     "de": "„Getötet von“ nennt den Spieler, der dich getötet hat"
+  },
+  "Killed by: ordinary monsters are named too, and of two blows in one moment the last one counts": {
+    "en": "\"Killed by\" names ordinary monsters too",
+    "de": "„Getötet von“ nennt auch gewöhnliche Monster beim Namen"
   }
 }
