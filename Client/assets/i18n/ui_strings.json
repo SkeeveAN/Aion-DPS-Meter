@@ -22500,16 +22500,16 @@
     "ko": "기본 능력"
   },
   "GearCalc.Source": {
-    "en": "Priorities: community guide (wakayashi.gg), status {0} · chances and values: the game data of the client",
-    "de": "Prioritäten: Community-Guide (wakayashi.gg), Stand {0} · Chancen und Werte: Spieldaten des Clients",
-    "fr": "Priorités : guide de la communauté (wakayashi.gg), état {0} · chances et valeurs : données de jeu du client",
-    "es": "Prioridades: guía de la comunidad (wakayashi.gg), estado {0} · probabilidades y valores: datos del juego del cliente",
-    "ru": "Приоритеты: гайд сообщества (wakayashi.gg), состояние {0} · шансы и значения: игровые данные клиента",
-    "zh": "优先级：社区攻略（wakayashi.gg），截至 {0} · 概率和数值：客户端的游戏数据",
-    "zh-TW": "優先順序：社群攻略（wakayashi.gg），截至 {0} · 機率和數值：用戶端的遊戲資料",
-    "pt": "Prioridades: guia da comunidade (wakayashi.gg), estado {0} · chances e valores: dados do jogo do cliente",
-    "ja": "優先度：コミュニティガイド（wakayashi.gg）{0}時点 ・ 確率と数値：クライアントのゲームデータ",
-    "ko": "우선순위: 커뮤니티 가이드(wakayashi.gg) {0} 기준 · 확률과 수치: 클라이언트의 게임 데이터"
+    "en": "Priorities: {0}, status {1} · chances and values: the game data of the client",
+    "de": "Prioritäten: {0}, Stand {1} · Chancen und Werte: Spieldaten des Clients",
+    "fr": "Priorités : {0}, état {1} · chances et valeurs : données de jeu du client",
+    "es": "Prioridades: {0}, estado {1} · probabilidades y valores: datos del juego del cliente",
+    "ru": "Приоритеты: {0}, состояние {1} · шансы и значения: игровые данные клиента",
+    "zh": "优先级：{0}，截至 {1} · 概率和数值：客户端的游戏数据",
+    "zh-TW": "優先順序：{0}，截至 {1} · 機率和數值：用戶端的遊戲資料",
+    "pt": "Prioridades: {0}, estado {1} · chances e valores: dados do jogo do cliente",
+    "ja": "優先度：{0}（{1}時点）・ 確率と数値：クライアントのゲームデータ",
+    "ko": "우선순위: {0}, {1} 기준 · 확률과 수치: 클라이언트의 게임 데이터"
   },
   "GearCalc.Plan.Title": {
     "en": "What to change first?",
@@ -23232,16 +23232,16 @@
     "ko": "장비 {1}개 중 {0}개. 먼저 금색 장비로 교체한 뒤 줄을 바꾸세요."
   },
   "GearCalc.Also.CapsHead": {
-    "en": "Enough for Ludra per the guide",
-    "de": "Reicht laut Guide für Ludra",
-    "fr": "Suffisant pour Ludra selon le guide",
-    "es": "Suficiente para Ludra según la guía",
-    "ru": "Для Лудры по гайду достаточно",
-    "zh": "攻略认为鲁德拉所需",
-    "zh-TW": "攻略認為魯德拉所需",
-    "pt": "Suficiente para Ludra segundo o guia",
-    "ja": "ガイドによるルドラの目安",
-    "ko": "가이드 기준 루드라에 충분한 수치"
+    "en": "Enough for Ludra (wakayashi.gg)",
+    "de": "Reicht für Ludra (wakayashi.gg)",
+    "fr": "Suffisant pour Ludra (wakayashi.gg)",
+    "es": "Suficiente para Ludra (wakayashi.gg)",
+    "ru": "Достаточно для Лудры (wakayashi.gg)",
+    "zh": "鲁德拉所需数值（wakayashi.gg）",
+    "zh-TW": "魯德拉所需數值（wakayashi.gg）",
+    "pt": "Suficiente para Ludra (wakayashi.gg)",
+    "ja": "ルドラの目安（wakayashi.gg）",
+    "ko": "루드라에 충분한 수치 (wakayashi.gg)"
   },
   "GearCalc.Also.Cap": {
     "en": "{0} ~{1} (you: {2})",
@@ -23268,16 +23268,16 @@
     "ko": "한도 도달"
   },
   "GearCalc.AtCap.Text": {
-    "en": "{0}. As far as known today, that is enough for Ludra per the guide. From here on, Attack counts more. The plan never takes you below the limit.",
-    "de": "{0}. So viel reicht nach aktuellem Stand laut Guide für Ludra. Ab hier zählt Angriffskraft mehr. Der Plan bringt dich nie unter die Grenze.",
-    "fr": "{0}. D'après le guide, cela suffit pour Ludra à ce jour. À partir de là, l'ATQ compte davantage. Le plan ne vous fait jamais passer sous la limite.",
-    "es": "{0}. Según la guía, por ahora es suficiente para Ludra. A partir de aquí cuenta más el Ataque. El plan nunca te deja por debajo del límite.",
-    "ru": "{0}. По гайду этого на сегодня достаточно для Лудры. Дальше важнее АТК. План никогда не опускает вас ниже предела.",
-    "zh": "{0}。根据攻略，目前这对鲁德拉已经足够。达到后攻击力更重要。计划不会让你低于上限。",
-    "zh-TW": "{0}。根據攻略，目前這對魯德拉已經足夠。達到後攻擊力更重要。計畫不會讓你低於上限。",
-    "pt": "{0}. Segundo o guia, por enquanto isso basta para Ludra. A partir daqui, Ataque conta mais. O plano nunca deixa você abaixo do limite.",
-    "ja": "{0}。ガイドによると、現時点ではルドラに十分な数値です。ここからは攻撃力を優先します。プランで上限を下回ることはありません。",
-    "ko": "{0}. 가이드에 따르면 현재로서는 루드라에 충분한 수치입니다. 이후에는 공격력이 더 중요합니다. 계획은 한도 아래로 내려가지 않습니다."
+    "en": "{0}. As far as known today, that is enough for Ludra per wakayashi.gg. From here on, Attack counts more. The plan never takes you below the limit.",
+    "de": "{0}. So viel reicht nach aktuellem Stand laut wakayashi.gg für Ludra. Ab hier zählt Angriffskraft mehr. Der Plan bringt dich nie unter die Grenze.",
+    "fr": "{0}. D'après wakayashi.gg, cela suffit pour Ludra à ce jour. À partir de là, l'ATQ compte davantage. Le plan ne vous fait jamais passer sous la limite.",
+    "es": "{0}. Según wakayashi.gg, por ahora es suficiente para Ludra. A partir de aquí cuenta más el Ataque. El plan nunca te deja por debajo del límite.",
+    "ru": "{0}. По данным wakayashi.gg этого на сегодня достаточно для Лудры. Дальше важнее АТК. План никогда не опускает вас ниже предела.",
+    "zh": "{0}。根据 wakayashi.gg，目前这对鲁德拉已经足够。达到后攻击力更重要。计划不会让你低于上限。",
+    "zh-TW": "{0}。根據 wakayashi.gg，目前這對魯德拉已經足夠。達到後攻擊力更重要。計畫不會讓你低於上限。",
+    "pt": "{0}. Segundo wakayashi.gg, por enquanto isso basta para Ludra. A partir daqui, Ataque conta mais. O plano nunca deixa você abaixo do limite.",
+    "ja": "{0}。wakayashi.ggによると、現時点ではルドラに十分な数値です。ここからは攻撃力を優先します。プランで上限を下回ることはありません。",
+    "ko": "{0}. wakayashi.gg에 따르면 현재로서는 루드라에 충분한 수치입니다. 이후에는 공격력이 더 중요합니다. 계획은 한도 아래로 내려가지 않습니다."
   },
   "GearCalc.Purpose": {
     "en": "What are you gearing for?",
@@ -23292,16 +23292,16 @@
     "ko": "장비 용도는?"
   },
   "GearCalc.Purpose.Pve": {
-    "en": "Against bosses: the priorities of the community guide, with the limits for Ludra",
-    "de": "Gegen Bosse: die Prioritäten des Community-Guides, mit den Grenzen für Ludra",
-    "fr": "Contre les boss : priorités du guide de la communauté, avec les limites pour Ludra",
-    "es": "Contra jefes: prioridades de la guía de la comunidad, con los límites para Ludra",
-    "ru": "Против боссов: приоритеты гайда сообщества, с пределами для Лудры",
-    "zh": "对抗首领：社区攻略的优先级，并考虑鲁德拉的上限",
-    "zh-TW": "對抗首領：社群攻略的優先順序，並考慮魯德拉的上限",
-    "pt": "Contra chefes: prioridades do guia da comunidade, com os limites para Ludra",
-    "ja": "ボス向け：コミュニティガイドの優先度、ルドラの上限つき",
-    "ko": "보스 상대: 커뮤니티 가이드의 우선순위, 루드라 한계치 반영"
+    "en": "Against bosses: the priorities of the chosen guide, with the limits for Ludra",
+    "de": "Gegen Bosse: die Prioritäten des gewählten Guides, mit den Grenzen für Ludra",
+    "fr": "Contre les boss : priorités du guide choisi, avec les limites pour Ludra",
+    "es": "Contra jefes: prioridades de la guía elegida, con los límites para Ludra",
+    "ru": "Против боссов: приоритеты выбранного гайда, с пределами для Лудры",
+    "zh": "对抗首领：所选攻略的优先级，并考虑鲁德拉的上限",
+    "zh-TW": "對抗首領：所選攻略的優先順序，並考慮魯德拉的上限",
+    "pt": "Contra chefes: prioridades do guia escolhido, com os limites para Ludra",
+    "ja": "ボス向け：選んだガイドの優先度、ルドラの上限つき",
+    "ko": "보스 상대: 선택한 가이드의 우선순위, 루드라 한계치 반영"
   },
   "GearCalc.Purpose.Pvp": {
     "en": "Against players: other stats matter here, for example against status effects",
@@ -23554,18 +23554,6 @@
     "pt": "Também vale manter, mas sem número de dano: {0}",
     "ja": "ダメージの数値はないが残す価値あり：{0}",
     "ko": "피해 수치는 없지만 유지할 만함: {0}"
-  },
-  "GearCalc.SourcePvp": {
-    "en": "PvP priorities: our own list from several guides, status {0} · chances and values: the game data of the client",
-    "de": "PvP-Prioritäten: eigene Liste aus mehreren Guides, Stand {0} · Chancen und Werte: Spieldaten des Clients",
-    "fr": "Priorités PvP : notre propre liste tirée de plusieurs guides, état {0} · chances et valeurs : données de jeu du client",
-    "es": "Prioridades PvP: lista propia a partir de varias guías, estado {0} · probabilidades y valores: datos del juego del cliente",
-    "ru": "Приоритеты PvP: собственный список по нескольким гайдам, состояние {0} · шансы и значения: игровые данные клиента",
-    "zh": "PvP 优先级：综合多篇攻略的自制列表，截至 {0} · 概率和数值：客户端的游戏数据",
-    "zh-TW": "PvP 優先順序：綜合多篇攻略的自製列表，截至 {0} · 機率和數值：用戶端的遊戲資料",
-    "pt": "Prioridades PvP: lista própria a partir de vários guias, estado {0} · chances e valores: dados do jogo do cliente",
-    "ja": "PvP優先度：複数のガイドをもとにした独自リスト（{0}時点）・ 確率と数値：クライアントのゲームデータ",
-    "ko": "PvP 우선순위: 여러 가이드를 바탕으로 한 자체 목록, {0} 기준 · 확률과 수치: 클라이언트의 게임 데이터"
   },
   "Settings.Gather.CubeSoundOnlyWithKeys": {
     "en": "Sound and map only when enough keys are available",
@@ -30526,5 +30514,173 @@
     "pt": "Este arquivo foi salvo sem rotação, buffs e caminhos.",
     "ja": "このファイルはローテーション、バフ、移動の記録なしで保存されています。",
     "ko": "이 파일은 로테이션, 버프, 이동 경로 없이 저장됐어."
+  },
+  "GearCalc.Guide": {
+    "en": "Guide",
+    "de": "Guide",
+    "fr": "Guide",
+    "es": "Guía",
+    "ru": "Гайд",
+    "zh": "攻略",
+    "zh-TW": "攻略",
+    "pt": "Guia",
+    "ja": "ガイド",
+    "ko": "가이드"
+  },
+  "GearCalc.Guide.Date": {
+    "en": "as of {0}",
+    "de": "Stand {0}",
+    "fr": "au {0}",
+    "es": "al {0}",
+    "ru": "на {0}",
+    "zh": "截至 {0}",
+    "zh-TW": "截至 {0}",
+    "pt": "em {0}",
+    "ja": "{0}時点",
+    "ko": "{0} 기준"
+  },
+  "GearCalc.Guide.Open": {
+    "en": "Open the guide in the browser",
+    "de": "Guide im Browser öffnen",
+    "fr": "Ouvrir le guide dans le navigateur",
+    "es": "Abrir la guía en el navegador",
+    "ru": "Открыть гайд в браузере",
+    "zh": "在浏览器中打开攻略",
+    "zh-TW": "在瀏覽器中開啟攻略",
+    "pt": "Abrir o guia no navegador",
+    "ja": "ガイドをブラウザで開く",
+    "ko": "브라우저에서 가이드 열기"
+  },
+  "GearCalc.Guide.Name.own": {
+    "en": "Our list",
+    "de": "Unsere Liste",
+    "fr": "Notre liste",
+    "es": "Nuestra lista",
+    "ru": "Наш список",
+    "zh": "我们的列表",
+    "zh-TW": "我們的列表",
+    "pt": "Nossa lista",
+    "ja": "独自リスト",
+    "ko": "자체 목록"
+  },
+  "GearCalc.Guide.Name.korea": {
+    "en": "Korea's top players",
+    "de": "Koreas Top-Spieler",
+    "fr": "Meilleurs joueurs coréens",
+    "es": "Mejores jugadores de Corea",
+    "ru": "Топ-игроки Кореи",
+    "zh": "韩服顶尖玩家",
+    "zh-TW": "韓服頂尖玩家",
+    "pt": "Melhores jogadores da Coreia",
+    "ja": "韓国トッププレイヤー",
+    "ko": "한국 상위 플레이어"
+  },
+  "GearCalc.Guide.wakayashi": {
+    "en": "Community guide. Order of the lines for all classes, passives and ring skills per class.",
+    "de": "Community-Guide. Reihenfolge der Zeilen für alle Klassen, Passive und Ring-Skills je Klasse.",
+    "fr": "Guide de la communauté. Ordre des lignes commun à toutes les classes, passifs et compétences d'anneau par classe.",
+    "es": "Guía de la comunidad. Orden de las líneas para todas las clases; pasivas y habilidades de anillo por clase.",
+    "ru": "Гайд сообщества. Порядок строк общий для всех классов, пассивные умения и умения для колец — по классам.",
+    "zh": "社区攻略。词条顺序适用于所有职业，被动技能和戒指技能按职业区分。",
+    "zh-TW": "社群攻略。詞條順序適用於所有職業，被動技能和戒指技能依職業區分。",
+    "pt": "Guia da comunidade. Ordem das linhas para todas as classes; passivas e habilidades de anel por classe.",
+    "ja": "コミュニティガイド。オプションの順番は全クラス共通、パッシブと指輪のスキルはクラス別。",
+    "ko": "커뮤니티 가이드. 옵션 순서는 모든 직업 공통, 패시브와 반지 스킬은 직업별."
+  },
+  "GearCalc.Guide.aion2index": {
+    "en": "The site's own list for every class, based on what Korea's top players wear.",
+    "de": "Eigene Liste der Seite für jede Klasse, gestützt auf Koreas Top-Spieler.",
+    "fr": "Liste du site pour chaque classe, fondée sur les meilleurs joueurs coréens.",
+    "es": "Lista propia del sitio para cada clase, basada en los mejores jugadores de Corea.",
+    "ru": "Собственный список сайта для каждого класса на основе топ-игроков Кореи.",
+    "zh": "该网站为每个职业制作的列表，参考韩服顶尖玩家的装备。",
+    "zh-TW": "該網站為每個職業製作的列表，參考韓服頂尖玩家的裝備。",
+    "pt": "Lista própria do site para cada classe, baseada nos melhores jogadores da Coreia.",
+    "ja": "韓国トッププレイヤーの装備をもとにした、サイト独自のクラス別リスト。",
+    "ko": "한국 상위 플레이어의 장비를 바탕으로 한 사이트 자체 직업별 목록."
+  },
+  "GearCalc.Guide.raidrelay": {
+    "en": "By role: tank ({0}), healer ({1}, {2}), damage (all others).",
+    "de": "Nach Rolle: Tank ({0}), Heiler ({1}, {2}), Schaden (alle anderen).",
+    "fr": "Par rôle : tank ({0}), soigneur ({1}, {2}), dégâts (toutes les autres).",
+    "es": "Por rol: tanque ({0}), sanador ({1}, {2}), daño (todas las demás).",
+    "ru": "По ролям: танк ({0}), целитель ({1}, {2}), урон (все остальные).",
+    "zh": "按定位区分：坦克（{0}）、治疗（{1}、{2}）、输出（其他职业）。",
+    "zh-TW": "依定位區分：坦克（{0}）、治療（{1}、{2}）、輸出（其他職業）。",
+    "pt": "Por função: tanque ({0}), curandeiro ({1}, {2}), dano (todas as outras).",
+    "ja": "役割別：タンク（{0}）、ヒーラー（{1}、{2}）、火力（その他のクラス）。",
+    "ko": "역할별: 탱커({0}), 힐러({1}, {2}), 딜러(나머지 직업)."
+  },
+  "GearCalc.Guide.raidrelay.Pvp": {
+    "en": "The same list for all classes: damage lines first, then protection against players.",
+    "de": "Eine Liste für alle Klassen: erst Schaden, dann Schutz gegen Spieler.",
+    "fr": "Une liste pour toutes les classes : d'abord les dégâts, puis la protection contre les joueurs.",
+    "es": "Una lista para todas las clases: primero daño, después protección contra jugadores.",
+    "ru": "Один список для всех классов: сначала урон, затем защита от игроков.",
+    "zh": "所有职业通用：先输出词条，再对玩家的防护。",
+    "zh-TW": "所有職業通用：先輸出詞條，再對玩家的防護。",
+    "pt": "Uma lista para todas as classes: primeiro dano, depois proteção contra jogadores.",
+    "ja": "全クラス共通：まず火力、次に対プレイヤーの防御。",
+    "ko": "모든 직업 공통: 공격 옵션 먼저, 그다음 플레이어 상대 방어."
+  },
+  "GearCalc.Guide.metabot": {
+    "en": "What 7,198 level 45 characters really wear, passives and ring skills per class.",
+    "de": "Was 7198 Charaktere auf Stufe 45 wirklich tragen, Passive und Ring-Skills je Klasse.",
+    "fr": "Ce que portent vraiment 7198 personnages de niveau 45, passifs et compétences d'anneau par classe.",
+    "es": "Lo que llevan de verdad 7198 personajes de nivel 45; pasivas y habilidades de anillo por clase.",
+    "ru": "Что на деле носят 7198 персонажей 45-го уровня; пассивные умения и умения для колец — по классам.",
+    "zh": "7198 名 45 级角色的实际配置，被动技能和戒指技能按职业区分。",
+    "zh-TW": "7198 名 45 級角色的實際配置，被動技能和戒指技能依職業區分。",
+    "pt": "O que 7198 personagens de nível 45 usam de verdade; passivas e habilidades de anel por classe.",
+    "ja": "レベル45のキャラクター7198人の実際の装備。パッシブと指輪のスキルはクラス別。",
+    "ko": "45레벨 캐릭터 7198명의 실제 장비. 패시브와 반지 스킬은 직업별."
+  },
+  "GearCalc.Guide.arthars": {
+    "en": "Short list for all classes: few lines per piece, the rest is open.",
+    "de": "Kurze Liste für alle Klassen: wenige Zeilen pro Teil, der Rest ist offen.",
+    "fr": "Liste courte pour toutes les classes : peu de lignes par pièce, le reste est libre.",
+    "es": "Lista corta para todas las clases: pocas líneas por pieza, el resto queda libre.",
+    "ru": "Короткий список для всех классов: по нескольку строк на предмет, остальное свободно.",
+    "zh": "所有职业通用的简短列表：每件只要求少数词条，其余不限。",
+    "zh-TW": "所有職業通用的簡短列表：每件只要求少數詞條，其餘不限。",
+    "pt": "Lista curta para todas as classes: poucas linhas por peça, o resto é livre.",
+    "ja": "全クラス共通の短いリスト。部位ごとに必要なオプションは少なく、残りは自由。",
+    "ko": "모든 직업 공통의 짧은 목록: 부위당 몇 줄만 정해져 있고 나머지는 자유."
+  },
+  "GearCalc.Guide.nirr": {
+    "en": "Korean guide for all classes from January 2026. Older; puts passives and Accuracy far up.",
+    "de": "Koreanischer Guide für alle Klassen vom Januar 2026. Älter; Passive und Präzision stehen weit oben.",
+    "fr": "Guide coréen pour toutes les classes, de janvier 2026. Plus ancien ; passifs et précision en haut de la liste.",
+    "es": "Guía coreana para todas las clases, de enero de 2026. Más antigua; pasivas y precisión muy arriba.",
+    "ru": "Корейский гайд для всех классов за январь 2026 года. Старее; пассивные умения и меткость стоят высоко.",
+    "zh": "2026 年 1 月的韩服攻略，所有职业通用。较旧；被动技能和命中优先级较高。",
+    "zh-TW": "2026 年 1 月的韓服攻略，所有職業通用。較舊；被動技能和命中優先順序較高。",
+    "pt": "Guia coreano para todas as classes, de janeiro de 2026. Mais antigo; passivas e precisão bem no alto.",
+    "ja": "2026年1月の韓国ガイド、全クラス共通。やや古く、パッシブと命中を重視。",
+    "ko": "2026년 1월 한국 가이드, 모든 직업 공통. 오래된 편이며 패시브와 명중을 중시."
+  },
+  "GearCalc.Guide.own": {
+    "en": "Our mix of several PvP guides, the same for all classes.",
+    "de": "Unsere Mischung aus mehreren PvP-Guides, für alle Klassen gleich.",
+    "fr": "Notre synthèse de plusieurs guides PvP, commune à toutes les classes.",
+    "es": "Nuestra mezcla de varias guías PvP, igual para todas las clases.",
+    "ru": "Наша сводка нескольких PvP-гайдов, общая для всех классов.",
+    "zh": "综合多篇 PvP 攻略，所有职业通用。",
+    "zh-TW": "綜合多篇 PvP 攻略，所有職業通用。",
+    "pt": "Nossa mistura de vários guias PvP, igual para todas as classes.",
+    "ja": "複数のPvPガイドをまとめたもの、全クラス共通。",
+    "ko": "여러 PvP 가이드를 종합한 목록, 모든 직업 공통."
+  },
+  "GearCalc.Guide.korea": {
+    "en": "What Korea's best PvP players of your class really wear (cielui.com).",
+    "de": "Was Koreas beste PvP-Spieler deiner Klasse wirklich tragen (cielui.com).",
+    "fr": "Ce que portent vraiment les meilleurs joueurs PvP coréens de votre classe (cielui.com).",
+    "es": "Lo que llevan de verdad los mejores jugadores PvP de Corea de tu clase (cielui.com).",
+    "ru": "Что на деле носят лучшие PvP-игроки Кореи вашего класса (cielui.com).",
+    "zh": "韩服同职业顶尖 PvP 玩家的实际配置（cielui.com）。",
+    "zh-TW": "韓服同職業頂尖 PvP 玩家的實際配置（cielui.com）。",
+    "pt": "O que os melhores jogadores PvP da Coreia da sua classe usam de verdade (cielui.com).",
+    "ja": "同じクラスの韓国トップPvPプレイヤーの実際の装備（cielui.com）。",
+    "ko": "같은 직업 한국 상위 PvP 플레이어의 실제 장비 (cielui.com)."
   }
 }

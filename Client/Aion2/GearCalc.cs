@@ -41,6 +41,17 @@ public sealed class GearPrio
     public bool Passives { get; set; }
 }
 
+/// <summary>A guide a player can choose: who made it, where it is and from when, and what it wants per class and slot. The first one of PvE and of PvP has no lists here, it is <see cref="GearCalcData.Prios"/> or <see cref="GearCalcData.PriosPvp"/>.</summary>
+public sealed class GearGuide
+{
+    public string Key { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Url { get; set; } = "";
+    public string Date { get; set; } = "";
+    public bool Pvp { get; set; }
+    public Dictionary<string, Dictionary<string, GearPrio>> Prios { get; set; } = new();
+}
+
 public readonly record struct GearPoolEntry(string Token, int Weight, int Min, int Max);
 
 public sealed class GearItem
@@ -134,9 +145,16 @@ public sealed class GearCalcData
 
     /// <summary>The same data for a character: "skills on level 20" becomes the skills of its class and the best passives stand behind the stats of the armour. A stat that has reached its limit is
     /// worth less than attack and those passives, so it moves to the end. Below the limit, and on slots where attack is not wanted or comes first anyway, the order stays.
-    /// <paramref name="pvp"/>: the wishes for fights against players; the limits do not count there, they are Ludra's.</summary>
-    public GearCalcData For(string classKey, Func<string, double?>? own = null, Func<int, int?>? skillLevel = null, bool pvp = false)
+    /// <paramref name="pvp"/>: the wishes for fights against players; the limits do not count there, they are Ludra's. <paramref name="guide"/>: the key of the chosen guide.</summary>
+    public GearCalcData For(string classKey, Func<string, double?>? own = null, Func<int, int?>? skillLevel = null, bool pvp = false, string guide = "")
     {
+        if (GuideOf(pvp, guide)?.Prios.GetValueOrDefault(classKey) is { } wishes)
+        {
+            var chosen = (GearCalcData)MemberwiseClone();
+            (chosen.Prios, chosen.PriosPvp, chosen.Guides, chosen.Caps) = (wishes, new(), new(), pvp ? new() : Caps);
+            return chosen.For(classKey, own, skillLevel);
+        }
+
         if (pvp && PriosPvp.Count > 0)
         {
             var players = (GearCalcData)MemberwiseClone();
@@ -176,6 +194,12 @@ public sealed class GearCalcData
 
     /// <summary>The same for fights against players; empty in a data file from before 2026-12-30.</summary>
     public Dictionary<string, GearPrio> PriosPvp { get; private set; } = new();
+
+    /// <summary>The guides to choose from, those for PvE and those for PvP; the first of each is the one that counts until the player chooses.</summary>
+    public List<GearGuide> Guides { get; private set; } = new();
+
+    /// <summary>The chosen guide, or the first one when there is no such guide (any more).</summary>
+    public GearGuide? GuideOf(bool pvp, string key) => Guides.FirstOrDefault(g => g.Pvp == pvp && g.Key == key) ?? Guides.FirstOrDefault(g => g.Pvp == pvp);
     public Dictionary<int, GearItem> Items { get; private set; } = new();
     public Dictionary<string, Dictionary<string, Dictionary<string, int>>> Best { get; private set; } = new();
     public Dictionary<string, Dictionary<string, List<GearChainStep>>> Chains { get; private set; } = new();
@@ -236,6 +260,9 @@ public sealed class GearCalcData
         data.Classes = Get<Dictionary<string, GearClassDef>>(root, "classes", options) ?? new();
         data.Prios = Get<Dictionary<string, GearPrio>>(root, "prios", options) ?? new();
         data.PriosPvp = Get<Dictionary<string, GearPrio>>(root, "priosPvp", options) ?? new();
+        data.Guides = Get<List<GearGuide>>(root, "guides", options) ?? new();
+        data.Guides.Insert(0, new GearGuide { Key = "wakayashi", Name = "Wakayashi", Url = "https://wakayashi.gg/aion2", Date = data.GuideDate });
+        data.Guides.Insert(1, new GearGuide { Key = "own", Date = data.PvpDate, Pvp = true });
         data.Best = Get<Dictionary<string, Dictionary<string, Dictionary<string, int>>>>(root, "best", options) ?? new();
 
         if (root.TryGetProperty("ids", out JsonElement ids))

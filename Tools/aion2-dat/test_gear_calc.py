@@ -45,6 +45,19 @@ for slot, pr in g["priosPvp"].items():
     best = [items[str(s[slot])] for r in g["best"].values() for s in r.values() if slot in s]
     for t in pr["must"] + [t for grp in pr["list"] for t in grp]:
         check(g["stats"].get(t, {}).get("pseudo") or all(any(p[0] == t for p in e["pool"]) for e in best), f"PvP: {t} cannot come on {slot}")
+check([(x["key"], x.get("pvp", False)) for x in g["guides"]] == [("aion2index", False), ("raidrelay", False), ("metabot", False), ("arthars", False), ("nirr", False), ("korea", True), ("raidrelay", True)], "the guides to choose from")
+for x in g["guides"]:
+    check(x["url"].startswith("https://") and len(x["date"]) == 10 and x["name"], f"guide {x['key']}: name, link and date")
+    check(set(x["prios"]) == set(g["classes"]), f"guide {x['key']}: a class is missing")
+    for c, slots in x["prios"].items():
+        check(set(slots) == set(g["prios"]), f"guide {x['key']}, {c}: other slots: {sorted(set(slots) ^ set(g['prios']))}")
+        check(slots["bracelet"] == {"must": ["Wisdom", "Illusion", "Destruction", "Death"], "list": [["Justice"]]}, f"guide {x['key']}, {c}: bracelet")
+        for slot, pr in slots.items():
+            keys = pr["must"] + [t for grp in pr["list"] for t in grp]
+            skills = {str(s[0]) for s in g["classes"][c]["actives" if slot in ("ring", "weapon", "offhand") else "passives"]}
+            best = [items[str(g["best"][r][c][slot])] for r in g["best"]]
+            check(pr["must"] and all(pr["list"]) and len(set(keys)) == len(keys), f"guide {x['key']}, {c}/{slot}: an empty place or a line twice")
+            check(all(t in skills if t.isdigit() else all(any(p[0] == t for p in e["pool"]) for e in best) for t in keys), f"guide {x['key']}, {c}/{slot}: a line cannot come there: {keys}")
 heal = "AmplifyHpHealGet"  # not in the guide, wanted by the players before accuracy and critical hit; only a helmet can have it
 check(g["prios"]["helm"]["list"][:3] == [[heal], ["WeaponAccuracy"], ["Critical"]], f"helmet: incoming healing before accuracy and critical hit: {g['prios']['helm']['list']}")
 check([s for s, t in slot_tokens.items() if heal in t] == ["helm"], "incoming healing is in the pool of another slot too")
@@ -57,6 +70,7 @@ for tok, st in g["stats"].items():
     if not st.get("pseudo"):
         check(all(st["names"].values()), f"{tok}: a name is missing")
 for c, cl in g["classes"].items():
+    check(cl["offhand"] == ["guarder"] and all("offhand" in g["best"][r][c] for r in g["best"]), f"{c}: no off hand")
     check(len(cl["passives"]) == 10, f"{c}: passive pool size {len(cl['passives'])}")
     check(len(cl["best"]) == 2, f"{c}: best size")
     pool = [a[0] for a in cl["actives"]]

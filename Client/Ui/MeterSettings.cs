@@ -847,6 +847,11 @@ public sealed class MeterSettings
 
     public bool GearCalcByStone { get; set; }
 
+    /// <summary>The guides chosen for PvE and for PvP (GearGuide.Key); empty: the first one.</summary>
+    public string GearCalcGuide { get; set; } = "";
+
+    public string GearCalcGuidePvp { get; set; } = "";
+
     /// <summary>The identifier of this installation, made and saved when there is none yet.</summary>
     public static string EnsureAnonymousId()
     {

@@ -40,7 +40,7 @@ public sealed partial class GearCalcPage : Grid
     }
 
     /// <param name="Stones">The changes in the order of what a Sync Stone brings.</param>
-    internal sealed record Sheet(GearCalcData Data, GearChar Char, IReadOnlyList<SlotView> Slots, GearPlan Plan, GearStonePlan Stones, bool Pvp)
+    internal sealed record Sheet(GearCalcData Data, GearChar Char, IReadOnlyList<SlotView> Slots, GearPlan Plan, GearStonePlan Stones, bool Pvp, GearGuide Guide)
     {
         /// <summary>What has to come before the lines of all pieces can be swapped (a text key): a soul binding, or gold pieces whose lines can go on to better ones. Null: nothing, a plan without swaps is finished.</summary>
         internal string? Before => Slots.Any(IsUnbound) ? "Profile.Unbound" : Slots.Any(s => EndsHere(s)) ? "GearCalc.Plan.Low" : null;
@@ -79,6 +79,8 @@ public sealed partial class GearCalcPage : Grid
     private string _signature = "";
     private Sheet? _sheet;
     private bool _pvp, _byStone;
+    private string _guide = "", _guidePvp = "";
+    private readonly List<FrameworkElement> _asks = new();
     private double _width = 786;
 
     /// <summary>The margin of the page at the sides.</summary>
@@ -90,7 +92,7 @@ public sealed partial class GearCalcPage : Grid
         _fixture = fixture;
         _data = GearCalcData.Load();
         MeterSettings settings = MeterSettings.Load();
-        (_pvp, _byStone) = (settings.GearCalcPvp, settings.GearCalcByStone);
+        (_pvp, _byStone, _guide, _guidePvp) = (settings.GearCalcPvp, settings.GearCalcByStone, settings.GearCalcGuide, settings.GearCalcGuidePvp);
         Margin = new Thickness(Edge, 14, Edge, 14);
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         RowDefinitions.Add(new RowDefinition());
@@ -200,6 +202,25 @@ public sealed partial class GearCalcPage : Grid
         Render();
     }
 
+    /// <summary>The guide the notes and the plan follow, one for PvE and one for PvP.</summary>
+    internal void SetGuide(string key, bool save = true)
+    {
+        if (key == (_pvp ? _guidePvp : _guide))
+        {
+            return;
+        }
+
+        (_guide, _guidePvp) = _pvp ? (_guide, key) : (key, _guidePvp);
+        if (save)
+        {
+            MeterSettings s = MeterSettings.Load();
+            (s.GearCalcGuide, s.GearCalcGuidePvp) = (_guide, _guidePvp);
+            s.Save();
+        }
+
+        Render();
+    }
+
     /// <summary>Shows a character and one of its entries, for the profile and the picture mode; "ring" is the first ring.</summary>
     internal void Choose(string? character, string? key)
     {
@@ -279,7 +300,7 @@ public sealed partial class GearCalcPage : Grid
     private static GearChar MakeChar(string name, int classCode, string? className, int level, IReadOnlyList<GearPiece> pieces, IReadOnlyDictionary<int, int>? stats, IReadOnlyDictionary<int, int>? skills)
     {
         string cls = className ?? "?";
-        string key = cls.ToLowerInvariant() switch { "spiritmaster" => "elementalist", var other => other };
+        string key = cls.ToLowerInvariant() switch { "spiritmaster" => "elementalist", "brawler" => "fighter", var other => other };
         string race = Aion2SkillNames.FactionOfCode(classCode) == "Asmodian" ? "dark" : "light";
         return new GearChar(name, key, cls, level, race, pieces, stats, skills);
     }
@@ -311,6 +332,24 @@ public sealed partial class GearCalcPage : Grid
             return;
         }
 
+        // in a small window the questions before the two choices go first, then the class
+        FrameworkElement[] questions = _asks.ToArray();
+        foreach (FrameworkElement part in questions.Append(_who))
+        {
+            part.Visibility = Visibility.Visible;
+        }
+
+        foreach (FrameworkElement[] part in new[] { questions, new FrameworkElement[] { _who } })
+        {
+            if (Needs(_title) + 14 + Needs(_purpose) + Needs(_who) > head.ActualWidth)
+            {
+                foreach (FrameworkElement one in part)
+                {
+                    one.Visibility = Visibility.Collapsed;
+                }
+            }
+        }
+
         bool own = Needs(_title) + _chips.Children.OfType<FrameworkElement>().Sum(Needs) + 28 + Needs(_purpose) + Needs(_who) > head.ActualWidth;
         head.InvalidateMeasure(); // the parts were measured without a limit
         if (GetRow(_chips) == (own ? 1 : 0))
@@ -329,6 +368,7 @@ public sealed partial class GearCalcPage : Grid
         _title.Text = Loc("Hub.GearCalc");
         _chips.Children.Clear();
         _purpose.Children.Clear();
+        _asks.Clear();
         _list.Children.Clear();
         _foot.Children.Clear();
         _entries.Clear();
@@ -357,14 +397,16 @@ public sealed partial class GearCalcPage : Grid
             TextBlock ask = HubLook.Text(Loc("GearCalc.Purpose"), "Brush.TextSubtle", 13);
             ask.Margin = new Thickness(0, 0, 9, 0);
             _purpose.Children.Add(ask);
+            _asks.Add(ask);
             _purpose.Children.Add(HubLook.Switch(new (string, bool, Action, string?)[]
             {
                 ("PvE", !_pvp, () => Set(false, _byStone), Loc("GearCalc.Purpose.Pve")),
                 ("PvP", _pvp, () => Set(true, _byStone), Loc("GearCalc.Purpose.Pvp")),
             }, 13));
+            _purpose.Children.Add(GuideButton(_data.GuideOf(_pvp, _pvp ? _guidePvp : _guide)!));
         }
 
-        _sheet = Read(_data, c!, _pvp);
+        _sheet = Read(_data, c!, _pvp, _pvp ? _guidePvp : _guide);
         if (_sheet.Slots.All(s => s.Key != _selected))
         {
             _selected = PlanKey;
@@ -379,13 +421,14 @@ public sealed partial class GearCalcPage : Grid
     }
 
     /// <summary>Everything the page says about a character: each slot with its notes, and the plan over all of them.</summary>
-    private static Sheet Read(GearCalcData data, GearChar c, bool pvp)
+    private static Sheet Read(GearCalcData data, GearChar c, bool pvp, string guideKey)
     {
         GearCalcData.AttributeSuffix = Loc("GearCalc.AttributeSuffix");
         double? Own(string token, IReadOnlyDictionary<int, int>? stats) => CharacterPage.StatTotal(data.StatName(token, "en"), stats);
         pvp &= data.PriosPvp.Count > 0;
+        GearGuide guide = data.GuideOf(pvp, guideKey)!;
         GearReserve? reserve = !pvp && c.Stats is { Count: > 0 } own ? new GearReserve(data, own, Own) : null; // the limits are Ludra's
-        data = data.For(c.ClassKey, token => Own(token, c.Stats), skill => c.SkillLevels is { } levels && levels.TryGetValue(skill, out int at) ? at : null, pvp);
+        data = data.For(c.ClassKey, token => Own(token, c.Stats), skill => c.SkillLevels is { } levels && levels.TryGetValue(skill, out int at) ? at : null, pvp, guideKey);
         GearClassDef cls = data.Classes[c.ClassKey];
         var rows = data.Slots.Where(slot => slot.Key != "offhand" || cls.Offhand.Length > 0).SelectMany(slot => slot.Indexes.Select(index => (Slot: slot, Index: index, Piece: c.Pieces.FirstOrDefault(p => p.SlotIndex == index))))
             .Select(r => (r.Slot, r.Index, r.Piece, Rating: r.Piece is null ? null : GearScoring.Rate(data, r.Slot.Key, c.ClassKey, r.Piece.ItemId, r.Piece.Stats, r.Piece.Skills, UiLanguage))).ToList();
@@ -398,14 +441,15 @@ public sealed partial class GearCalcPage : Grid
             int bestId = best?.GetValueOrDefault(r.Slot.Key) ?? 0;
             int level = own?.Level ?? (r.Piece is null ? 0 : Aion2ItemCatalog.Find(r.Piece.ItemId)?.ItemLevel ?? 0);
             return new SlotView(r.Slot, r.Index, r.Piece, level, own, bestId, data.Items.GetValueOrDefault(bestId), r.Rating, plan.Pieces.FirstOrDefault(p => p.Index == r.Index), r.Piece is not null && data.DeadEnd(r.Piece.ItemId));
-        }).ToList(), plan, stones, pvp);
+        }).ToList(), plan, stones, pvp, guide);
     }
 
     /// <summary>The same for a character of the profile; null when the guide has nothing for its class.</summary>
     internal static Sheet? SheetFor(GearCalcData data, string name, int classCode, string className, int level, IEnumerable<Aion2EquippedItem> worn, IReadOnlyDictionary<int, int>? stats, IEnumerable<Aion2SkillEntry> skills)
     {
         GearChar c = MakeChar(name, classCode, className, level, worn.Select(PieceOf).ToList(), stats, Levels(skills.Select(k => (k.SkillId, k.Level))));
-        return data.Classes.ContainsKey(c.ClassKey) ? Read(data, c, MeterSettings.Load().GearCalcPvp) : null;
+        MeterSettings s = MeterSettings.Load();
+        return data.Classes.ContainsKey(c.ClassKey) ? Read(data, c, s.GearCalcPvp, s.GearCalcPvp ? s.GearCalcGuidePvp : s.GearCalcGuide) : null;
     }
 
     private static GearPiece PieceOf(Aion2EquippedItem e) => new(e.SlotIndex, e.ItemId, e.Enchant, e.Stones, e.Stats, e.SkillBonuses);

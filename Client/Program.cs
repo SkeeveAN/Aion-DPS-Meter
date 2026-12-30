@@ -2195,10 +2195,23 @@ internal static class Program
         if (saved)
         {
             page.Set(Environment.GetEnvironmentVariable("AIONDPS_GEAR_PVP") == "1", Environment.GetEnvironmentVariable("AIONDPS_GEAR_STONES") == "1", save: false); // the picture has its own choice, nothing is saved
+            page.SetGuide(Environment.GetEnvironmentVariable("AIONDPS_GEAR_GUIDE") ?? "", save: false);
         }
 
         int width = int.TryParse(Environment.GetEnvironmentVariable("AIONDPS_GEAR_WIDTH"), out int wide) ? wide : 1650, height = 990;
-        var host = new System.Windows.Controls.Border { Width = width, Height = height, Child = page, Background = (System.Windows.Media.Brush)app.Resources["Brush.Window"] ?? System.Windows.Media.Brushes.Black };
+        System.Windows.UIElement shown = page;
+        if (Environment.GetEnvironmentVariable("AIONDPS_GEAR_GUIDES") == "1") // the list of the guides open, under its button
+        {
+            page.Measure(new System.Windows.Size(width, height));
+            page.Arrange(new System.Windows.Rect(0, 0, width, height));
+            page.UpdateLayout();
+            System.Windows.Point at = page.GuidePlace();
+            System.Windows.Controls.Border sheet = page.GuideSheet(() => { });
+            (sheet.HorizontalAlignment, sheet.VerticalAlignment, sheet.Margin) = (System.Windows.HorizontalAlignment.Left, System.Windows.VerticalAlignment.Top, new System.Windows.Thickness(Math.Min(at.X, width - 470), at.Y + 4, 0, 0));
+            shown = new System.Windows.Controls.Grid { Children = { page, sheet } };
+        }
+
+        var host = new System.Windows.Controls.Border { Width = width, Height = height, Child = shown, Background = (System.Windows.Media.Brush)app.Resources["Brush.Window"] ?? System.Windows.Media.Brushes.Black };
         host.Resources[typeof(System.Windows.Controls.Button)] = System.Windows.Markup.XamlReader.Parse(
             "<Style xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" TargetType=\"Button\">" +
             "<Setter Property=\"Background\" Value=\"{DynamicResource Brush.Control}\"/><Setter Property=\"Foreground\" Value=\"{DynamicResource Brush.Text}\"/>" +

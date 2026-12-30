@@ -196,7 +196,7 @@ public static class SelfCheckGearCalc
         }
 
         Console.WriteLine($"  -> the plan of a real character: every piece reaches what the draft says: {reached}, {plan.Now:0} % now and {plan.Then:0} % after {plan.Steps.Count} changes: {total}, the changes in their order: {order}, worth and chance: {chance}");
-        return Belongs(data, plan) && Limit(data, worn) && Players(data, worn) && ByStones(data, worn) && reached && total && order && chance;
+        return Belongs(data, plan) && Limit(data, worn) && Players(data, worn) && Guides(data, worn) && ByStones(data, worn) && reached && total && order && chance;
     }
 
     /// <summary>What belongs on a piece, one line for every place: the list in the window starts with it, and when the piece has all of it, it is finished.</summary>
@@ -300,6 +300,21 @@ public static class SelfCheckGearCalc
         bool changes = plan.Steps.Count > 0 && plan.Then > plan.Now;
         Console.WriteLine($"  -> PvP has a list of its own for every slot: {own}, without Ludra's limits: {limits}, wishes for every class: {classes}, a plan of its own ({plan.Now:0} % now, {plan.Then:0} % after {plan.Steps.Count} changes): {changes}");
         return own && limits && classes && changes;
+    }
+
+    /// <summary>The guides to choose from: every one has wishes and a plan of its own for every class, an unknown key falls back to the first one, and the limits only stay in PvE.</summary>
+    private static bool Guides(GearCalcData data, (string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)[] worn)
+    {
+        string List(GearCalcData d) => string.Join(";", d.Prios.OrderBy(p => p.Key).Select(p => p.Key + ":" + string.Join(" ", p.Value.List.Prepend(p.Value.Must).Select(g => string.Join("/", g)))));
+        bool first = data.GuideOf(false, "")?.Key == "wakayashi" && data.GuideOf(true, "")?.Key == "own" && data.GuideOf(false, "korea")?.Key == "wakayashi" && data.GuideOf(true, "korea")?.Key == "korea"
+            && List(data.For("cleric", guide: "gone")) == List(data.For("cleric"));
+        bool own = data.Guides.Count(g => !g.Pvp) >= 6 && data.Guides.Count(g => g.Pvp) >= 3 && data.Classes.Keys.All(c => data.Guides.Select(g => List(data.For(c, pvp: g.Pvp, guide: g.Key))).Distinct().Count() == data.Guides.Count);
+        bool wishes = data.Classes.Keys.All(c => data.Guides.All(g => data.For(c, pvp: g.Pvp, guide: g.Key) is var d && d.Prios.Count == data.Prios.Count && (d.Caps.Count == 0) == g.Pvp
+            && new GearWeights(d, "light", c).Overall.ToList() is { Count: > 5 } all && all.All(w => w.Worth is > 0 and <= 100)));
+        bool plans = data.Guides.All(g => MakePlan(data.For("gladiator", pvp: g.Pvp, guide: g.Key), worn) is { Steps.Count: > 0 } plan && plan.Then > plan.Now);
+        bool words = data.Guides.All(g => g.Date.Length == 10 && (g.Key == "own" || g.Url.StartsWith("https://", StringComparison.Ordinal)));
+        Console.WriteLine($"  -> the guides ({data.Guides.Count}): the first one counts until another is chosen: {first}, each has a list of its own for every class: {own}, with wishes for every slot and the limits only in PvE: {wishes}, a plan: {plans}, link and date: {words}");
+        return first && own && wishes && plans && words;
     }
 
     /// <summary>The order by stones: every step is the best that is left, every target can come, the Philosopher's Stone line and the limits stay; by damage only in PvE and for a class the stat calculator knows.</summary>

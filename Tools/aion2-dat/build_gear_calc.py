@@ -14,6 +14,7 @@ What comes from where (names ONLY from the client, never from the guide):
   PcData.json / TradeRecommend.json  main weapon per class (EWeaponType / EquipCategory, they agree)
   item_names.json            item names, item_details.json + l10n   stat names, skill_names_*.json  skill names
   SoulBindCost.json          what a reset of the soul binding costs per item grade
+  soul_guides.py             the other guides a player can choose (its own snapshot in Tools/aion2-dat/guide)
   the guide snapshot         priorities per slot (option keys -> EStat tokens below), the ranked passives per class, the skills it wants on level 20 and 16, and its note
                              on how much accuracy and critical hit are enough
 Stat ids (Aion2RolledStat.StatId in the packet stream): build_species.py STATS, Client stat_sheet.json, Aion2AttributeTable
@@ -29,6 +30,8 @@ import sys
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)   # python3 -I leaves it out
+import soul_guides  # noqa: E402
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(ROOT, "Client", "assets", "aion2", "gear", "gear_calc.json")
 GUIDE_DIR = os.path.join(HERE, "guide")
@@ -51,9 +54,7 @@ CATEGORY_SLOT = {
     "Earring": "earring", "Necklace": "necklace", "Ring": "ring", "Bracelet": "bracelet",
 }
 CLASSES = ["gladiator", "templar", "assassin", "ranger", "sorcerer", "elementalist", "cleric", "chanter", "fighter"]
-# Assumption (evidence: saved characters wear a Guarder with Greatsword, Dagger and Bow; the Magicbook wearer has no off hand):
-# every class except the two caster classes with book/orb wears a Guarder.
-NO_OFFHAND = {"sorcerer", "elementalist"}
+# Every class wears a Guarder, the casters too (2026-12-30: 870 of 902 Sorcerers and 565 of 593 Spiritmasters among Korea's top players, cielui.com; before, the calculator had none for them).
 
 # ---- guide option key -> EStat token. Pseudo tokens (no client stat) are flagged "pseudo".
 OPTION_TOKEN = {
@@ -225,7 +226,7 @@ def main():
                     rings[level].append(sid)
         classes[c] = {
             "weapons": [pc[c]],
-            "offhand": [] if c in NO_OFFHAND else ["guarder"],
+            "offhand": ["guarder"],
             "passives": [[sid, prob[sid]] for sid in order],
             "best": order[:2] if len(ranked) >= 2 else [],
             "actives": [list(a) for a in actives], "rings": rings,
@@ -286,6 +287,14 @@ def main():
 
     pvp = {slot: {"must": must, "list": lst, "passives": passives} for slot, (must, lst, passives) in PVP_PRIOS.items()}
     pvp["bracelet"] = prios["bracelet"]   # the divine stats are the same for both
+
+    # ---- the other guides to choose from
+    pools = {slot: {p[0] for e in items.values() if e["slot"] == slot for p in e["pool"]} for slot, _, _ in SLOTS}
+    by_stat = {}
+    for tok, st in details["stats"].items():
+        by_stat.setdefault((st.get("names", {}).get("en") or "").lower(), []).append(tok)
+    guides, wrong = soul_guides.build(classes, pools, by_stat, skill_en, prios["bracelet"], prios)
+    problems += wrong
 
     # ---- stat ids and names
     src = open(os.path.join(HERE, "build_species.py"), encoding="utf-8").read()
@@ -387,7 +396,7 @@ def main():
     out = {
         "meta": meta, "stats": stats, "reset": reset,
         "slots": [{"key": k, "group": g, "indexes": ix} for k, g, ix in SLOTS],
-        "classes": classes, "prios": prios, "priosPvp": pvp, "items": items, "fixed": sorted(fixed), "best": best,
+        "classes": classes, "prios": prios, "priosPvp": pvp, "guides": guides, "items": items, "fixed": sorted(fixed), "best": best,
         "chains": chains, "craftCategories": categories,
         "ids": {str(k): v for k, v in sorted(ids.items()) if v in stats},
     }

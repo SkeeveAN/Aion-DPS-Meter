@@ -1,0 +1,6737 @@
+{
+ "date": "2026-12-30",
+ "index": {
+  "assassin": {
+   "cape": [
+    [
+     "Attack increase",
+     100
+    ],
+    [
+     "Double Chance",
+     99
+    ],
+    [
+     "Rear Smite",
+     81
+    ],
+    [
+     "Attack",
+     78
+    ],
+    [
+     "Assault Stance",
+     80
+    ],
+    [
+     "Exploit Weakness",
+     64
+    ]
+   ],
+   "helm": [
+    [
+     "Double Chance",
+     100
+    ],
+    [
+     "Attack increase",
+     100
+    ],
+    [
+     "Attack",
+     94
+    ],
+    [
+     "Rear Smite",
+     82
+    ],
+    [
+     "Assault Stance",
+     81
+    ],
+    [
+     "Exploit Weakness",
+     75
+    ],
+    [
+     "Impact Hit",
+     57
+    ],
+    [
+     "Incoming Heal",
+     18
+    ]
+   ],
+   "offhand": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Weapon Damage Boost",
+     100
+    ],
+    [
+     "Damage Boost",
+     100
+    ],
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Multi-hit Chance",
+     99
+    ],
+    [
+     "Attack",
+     94
+    ],
+    [
+     "Precision",
+     89
+    ],
+    [
+     "Back Attack",
+     10
+    ]
+   ],
+   "shoulder": [
+    [
+     "Critical Damage Boost",
+     100
+    ],
+    [
+     "Double Chance",
+     99
+    ],
+    [
+     "Attack",
+     97
+    ],
+    [
+     "Rear Smite",
+     82
+    ],
+    [
+     "Assault Stance",
+     81
+    ],
+    [
+     "Exploit Weakness",
+     78
+    ],
+    [
+     "Impact Hit",
+     66
+    ],
+    [
+     "Critical Hit",
+     10
+    ],
+    [
+     "Defense increase",
+     9
+    ]
+   ],
+   "torso": [
+    [
+     "Damage Boost",
+     100
+    ],
+    [
+     "Attack",
+     98
+    ],
+    [
+     "Perfect Chance",
+     94
+    ],
+    [
+     "Assault Stance",
+     81
+    ],
+    [
+     "Rear Smite",
+     81
+    ],
+    [
+     "Exploit Weakness",
+     78
+    ],
+    [
+     "Impact Hit",
+     68
+    ],
+    [
+     "Critical Hit",
+     13
+    ],
+    [
+     "Defense increase",
+     10
+    ]
+   ],
+   "weapon": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Weapon Damage Boost",
+     100
+    ],
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Damage Boost",
+     100
+    ],
+    [
+     "Multi-hit Chance",
+     98
+    ],
+    [
+     "Attack",
+     92
+    ],
+    [
+     "Back Attack",
+     10
+    ]
+   ]
+  },
+  "chanter": {
+   "boots": [
+    [
+     "Move Speed",
+     100
+    ],
+    [
+     "Perfect Chance",
+     97
+    ],
+    [
+     "Attack",
+     94
+    ],
+    [
+     "Attack Preparation",
+     81
+    ],
+    [
+     "Impact Hit",
+     80
+    ],
+    [
+     "Wind's Promise",
+     76
+    ],
+    [
+     "Inspiring Spell",
+     26
+    ]
+   ],
+   "cape": [
+    [
+     "Double Chance",
+     100
+    ],
+    [
+     "Attack increase",
+     100
+    ],
+    [
+     "Attack",
+     79
+    ],
+    [
+     "Impact Hit",
+     74
+    ],
+    [
+     "Attack Preparation",
+     74
+    ],
+    [
+     "Wind's Promise",
+     72
+    ]
+   ],
+   "earring": [
+    [
+     "Attack",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Move Speed",
+     100
+    ],
+    [
+     "Precision",
+     97
+    ],
+    [
+     "Accuracy",
+     70
+    ],
+    [
+     "Impact Hit",
+     84
+    ],
+    [
+     "Attack Preparation",
+     84
+    ],
+    [
+     "Wind's Promise",
+     82
+    ]
+   ],
+   "helm": [
+    [
+     "Attack increase",
+     100
+    ],
+    [
+     "Double Chance",
+     100
+    ],
+    [
+     "Attack",
+     91
+    ],
+    [
+     "Attack Preparation",
+     80
+    ],
+    [
+     "Impact Hit",
+     79
+    ],
+    [
+     "Wind's Promise",
+     75
+    ],
+    [
+     "Incoming Heal",
+     51
+    ],
+    [
+     "Weapon Damage Tolerance",
+     10
+    ]
+   ],
+   "necklace": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Attack",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Precision",
+     97
+    ],
+    [
+     "Impact Hit",
+     84
+    ],
+    [
+     "Attack Preparation",
+     84
+    ],
+    [
+     "Wind's Promise",
+     80
+    ],
+    [
+     "Inspiring Spell",
+     71
+    ]
+   ],
+   "offhand": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Weapon Damage Boost",
+     100
+    ],
+    [
+     "Damage Boost",
+     100
+    ],
+    [
+     "Multi-hit Chance",
+     98
+    ],
+    [
+     "Precision",
+     97
+    ],
+    [
+     "Attack",
+     90
+    ],
+    [
+     "Status Effect Chance",
+     6
+    ]
+   ],
+   "pants": [
+    [
+     "Attack increase",
+     99
+    ],
+    [
+     "Perfect Chance",
+     96
+    ],
+    [
+     "Damage Tolerance",
+     96
+    ],
+    [
+     "Attack",
+     86
+    ],
+    [
+     "Attack Preparation",
+     75
+    ],
+    [
+     "Impact Hit",
+     74
+    ],
+    [
+     "Wind's Promise",
+     72
+    ],
+    [
+     "Inspiring Spell",
+     9
+    ],
+    [
+     "Accuracy",
+     4
+    ]
+   ],
+   "ring": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Precision",
+     97
+    ],
+    [
+     "Attack",
+     98
+    ],
+    [
+     "Dark Crush",
+     83
+    ],
+    [
+     "Onslaught",
+     83
+    ],
+    [
+     "Recuperation",
+     83
+    ],
+    [
+     "Spinning Strike",
+     80
+    ],
+    [
+     "Incandescent Blow",
+     60
+    ]
+   ],
+   "torso": [
+    [
+     "Damage Boost",
+     100
+    ],
+    [
+     "Attack",
+     96
+    ],
+    [
+     "Perfect Chance",
+     95
+    ],
+    [
+     "Attack Preparation",
+     81
+    ],
+    [
+     "Impact Hit",
+     80
+    ],
+    [
+     "Wind's Promise",
+     76
+    ],
+    [
+     "Inspiring Spell",
+     40
+    ],
+    [
+     "Critical Hit",
+     13
+    ]
+   ],
+   "weapon": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Weapon Damage Boost",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Damage Boost",
+     99
+    ],
+    [
+     "Precision",
+     98
+    ],
+    [
+     "Multi-hit Chance",
+     94
+    ],
+    [
+     "Attack",
+     87
+    ]
+   ]
+  },
+  "cleric": {
+   "boots": [
+    [
+     "Move Speed",
+     100
+    ],
+    [
+     "Attack",
+     94
+    ],
+    [
+     "Perfect Chance",
+     93
+    ],
+    [
+     "Empyrean Lord's Grace",
+     75
+    ],
+    [
+     "Earth's Grace",
+     75
+    ],
+    [
+     "Defense increase",
+     43
+    ],
+    [
+     "Critical Hit",
+     31
+    ]
+   ],
+   "bracelet": [
+    [
+     "Illusion",
+     100
+    ],
+    [
+     "Destruction",
+     100
+    ],
+    [
+     "Wisdom",
+     98
+    ],
+    [
+     "Justice",
+     81
+    ],
+    [
+     "Death",
+     61
+    ]
+   ],
+   "cape": [
+    [
+     "Double Chance",
+     100
+    ],
+    [
+     "Attack increase",
+     99
+    ],
+    [
+     "Attack",
+     86
+    ],
+    [
+     "Empyrean Lord's Grace",
+     71
+    ],
+    [
+     "Critical Damage Tolerance",
+     28
+    ],
+    [
+     "Accuracy",
+     9
+    ]
+   ],
+   "earring": [
+    [
+     "Attack",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Move Speed",
+     100
+    ],
+    [
+     "Precision",
+     98
+    ],
+    [
+     "Critical Hit",
+     90
+    ],
+    [
+     "Accuracy",
+     84
+    ],
+    [
+     "Earth's Grace",
+     78
+    ],
+    [
+     "Empyrean Lord's Grace",
+     78
+    ],
+    [
+     "Radiant Benediction",
+     33
+    ]
+   ],
+   "gloves": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Attack",
+     96
+    ],
+    [
+     "Perfect Chance",
+     92
+    ],
+    [
+     "Earth's Grace",
+     76
+    ],
+    [
+     "Empyrean Lord's Grace",
+     75
+    ]
+   ],
+   "helm": [
+    [
+     "Attack increase",
+     99
+    ],
+    [
+     "Double Chance",
+     99
+    ],
+    [
+     "Attack",
+     94
+    ],
+    [
+     "Incoming Heal",
+     73
+    ],
+    [
+     "Earth's Grace",
+     75
+    ]
+   ],
+   "necklace": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Attack",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Precision",
+     98
+    ],
+    [
+     "Critical Hit",
+     87
+    ],
+    [
+     "Accuracy",
+     81
+    ],
+    [
+     "Empyrean Lord's Grace",
+     78
+    ]
+   ],
+   "offhand": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Damage Boost",
+     100
+    ],
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Weapon Damage Boost",
+     100
+    ],
+    [
+     "Multi-hit Chance",
+     99
+    ],
+    [
+     "Precision",
+     97
+    ],
+    [
+     "Attack",
+     88
+    ]
+   ],
+   "pants": [
+    [
+     "Attack increase",
+     99
+    ],
+    [
+     "Damage Tolerance",
+     98
+    ],
+    [
+     "Perfect Chance",
+     92
+    ],
+    [
+     "Attack",
+     91
+    ],
+    [
+     "Empyrean Lord's Grace",
+     73
+    ],
+    [
+     "Earth's Grace",
+     73
+    ]
+   ],
+   "ring": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Precision",
+     98
+    ],
+    [
+     "Attack",
+     85
+    ],
+    [
+     "Condemnation",
+     75
+    ],
+    [
+     "Earth's Retribution",
+     75
+    ],
+    [
+     "Radiant Recovery",
+     74
+    ],
+    [
+     "Divine Aura",
+     74
+    ],
+    [
+     "Bolt",
+     73
+    ]
+   ],
+   "shoulder": [
+    [
+     "Critical Damage Boost",
+     100
+    ],
+    [
+     "Double Chance",
+     99
+    ],
+    [
+     "Attack",
+     96
+    ],
+    [
+     "Empyrean Lord's Grace",
+     76
+    ],
+    [
+     "Critical Hit",
+     45
+    ]
+   ],
+   "torso": [
+    [
+     "Damage Boost",
+     100
+    ],
+    [
+     "Attack",
+     95
+    ],
+    [
+     "Perfect Chance",
+     90
+    ],
+    [
+     "Empyrean Lord's Grace",
+     75
+    ],
+    [
+     "Critical Hit",
+     42
+    ]
+   ]
+  },
+  "elementalist": {
+   "boots": [
+    [
+     "Move Speed",
+     100
+    ],
+    [
+     "Perfect Chance",
+     97
+    ],
+    [
+     "Attack",
+     92
+    ],
+    [
+     "Spirit Strike",
+     86
+    ],
+    [
+     "Mental Focus",
+     76
+    ]
+   ],
+   "cape": [
+    [
+     "Attack increase",
+     100
+    ],
+    [
+     "Double Chance",
+     99
+    ],
+    [
+     "Spirit Strike",
+     85
+    ],
+    [
+     "Mental Focus",
+     64
+    ],
+    [
+     "Attack",
+     72
+    ],
+    [
+     "Element Unification",
+     62
+    ],
+    [
+     "Critical Damage Tolerance",
+     8
+    ]
+   ],
+   "earring": [
+    [
+     "Attack",
+     100
+    ],
+    [
+     "Move Speed",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Precision",
+     99
+    ],
+    [
+     "Accuracy",
+     57
+    ],
+    [
+     "Critical Hit",
+     54
+    ],
+    [
+     "Spirit Strike",
+     87
+    ],
+    [
+     "Spirit Revitalization",
+     71
+    ],
+    [
+     "Spirit's Descent",
+     50
+    ],
+    [
+     "Element Unification",
+     84
+    ]
+   ],
+   "gloves": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Perfect Chance",
+     98
+    ],
+    [
+     "Attack",
+     93
+    ],
+    [
+     "Spirit Strike",
+     87
+    ],
+    [
+     "Mental Focus",
+     78
+    ]
+   ],
+   "helm": [
+    [
+     "Attack increase",
+     100
+    ],
+    [
+     "Double Chance",
+     100
+    ],
+    [
+     "Attack",
+     92
+    ],
+    [
+     "Spirit Strike",
+     86
+    ],
+    [
+     "Mental Focus",
+     76
+    ],
+    [
+     "Element Unification",
+     68
+    ]
+   ],
+   "necklace": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Attack",
+     100
+    ],
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Precision",
+     99
+    ],
+    [
+     "Accuracy",
+     54
+    ],
+    [
+     "Spirit Strike",
+     87
+    ],
+    [
+     "Mental Focus",
+     86
+    ]
+   ],
+   "pants": [
+    [
+     "Attack increase",
+     100
+    ],
+    [
+     "Perfect Chance",
+     97
+    ],
+    [
+     "Damage Tolerance",
+     95
+    ],
+    [
+     "Attack",
+     83
+    ],
+    [
+     "Spirit Strike",
+     83
+    ],
+    [
+     "Mental Focus",
+     62
+    ]
+   ],
+   "ring": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Precision",
+     99
+    ],
+    [
+     "Attack",
+     97
+    ],
+    [
+     "Elemental Fusion",
+     87
+    ],
+    [
+     "Combustion",
+     87
+    ],
+    [
+     "Summon: Fire Spirit",
+     82
+    ],
+    [
+     "Summon: Water Spirit",
+     35
+    ],
+    [
+     "Dimensional Control",
+     57
+    ]
+   ]
+  },
+  "fighter": {
+   "boots": [
+    [
+     "Move Speed",
+     100
+    ],
+    [
+     "Perfect Chance",
+     95
+    ],
+    [
+     "Attack",
+     86
+    ],
+    [
+     "Dominance",
+     60
+    ],
+    [
+     "Rampage Boost",
+     59
+    ]
+   ],
+   "bracelet": [
+    [
+     "Destruction",
+     100
+    ],
+    [
+     "Wisdom",
+     99
+    ],
+    [
+     "Illusion",
+     78
+    ],
+    [
+     "Freedom",
+     61
+    ],
+    [
+     "Justice",
+     54
+    ],
+    [
+     "Death",
+     29
+    ]
+   ],
+   "earring": [
+    [
+     "Move Speed",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Attack",
+     98
+    ],
+    [
+     "Precision",
+     92
+    ],
+    [
+     "Dominance",
+     75
+    ],
+    [
+     "Rampage Boost",
+     74
+    ],
+    [
+     "Impact Hit",
+     68
+    ],
+    [
+     "Massive Rage",
+     68
+    ]
+   ],
+   "gloves": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Perfect Chance",
+     96
+    ],
+    [
+     "Attack",
+     88
+    ],
+    [
+     "Dominance",
+     63
+    ],
+    [
+     "Rampage Boost",
+     63
+    ],
+    [
+     "Critical Hit",
+     32
+    ]
+   ],
+   "helm": [
+    [
+     "Attack increase",
+     99
+    ],
+    [
+     "Double Chance",
+     99
+    ],
+    [
+     "Attack",
+     90
+    ],
+    [
+     "Rampage Boost",
+     62
+    ],
+    [
+     "Dominance",
+     62
+    ],
+    [
+     "Impact Hit",
+     43
+    ]
+   ],
+   "necklace": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Attack",
+     97
+    ],
+    [
+     "Precision",
+     92
+    ],
+    [
+     "Dominance",
+     71
+    ],
+    [
+     "Rampage Boost",
+     71
+    ],
+    [
+     "Impact Hit",
+     64
+    ],
+    [
+     "Massive Rage",
+     57
+    ]
+   ],
+   "offhand": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Damage Boost",
+     99
+    ],
+    [
+     "Precision",
+     93
+    ],
+    [
+     "Weapon Damage Boost",
+     78
+    ],
+    [
+     "Multi-hit Chance",
+     70
+    ],
+    [
+     "Attack",
+     57
+    ],
+    [
+     "Front Attack",
+     6
+    ]
+   ],
+   "pants": [
+    [
+     "Attack increase",
+     99
+    ],
+    [
+     "Damage Tolerance",
+     99
+    ],
+    [
+     "Perfect Chance",
+     95
+    ],
+    [
+     "Attack",
+     80
+    ],
+    [
+     "Dominance",
+     59
+    ],
+    [
+     "Rampage Boost",
+     56
+    ],
+    [
+     "Impact Hit",
+     31
+    ]
+   ],
+   "ring": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Precision",
+     92
+    ],
+    [
+     "Rampage",
+     75
+    ],
+    [
+     "Roundhouse",
+     74
+    ],
+    [
+     "Flurry",
+     73
+    ],
+    [
+     "Exploding Fist",
+     71
+    ],
+    [
+     "Chain Fist",
+     71
+    ],
+    [
+     "Ascending Blow",
+     68
+    ]
+   ],
+   "shoulder": [
+    [
+     "Critical Damage Boost",
+     100
+    ],
+    [
+     "Double Chance",
+     99
+    ],
+    [
+     "Attack",
+     91
+    ],
+    [
+     "Dominance",
+     63
+    ],
+    [
+     "Rampage Boost",
+     62
+    ],
+    [
+     "Massive Rage",
+     28
+    ]
+   ],
+   "torso": [
+    [
+     "Damage Boost",
+     100
+    ],
+    [
+     "Perfect Chance",
+     95
+    ],
+    [
+     "Attack",
+     93
+    ],
+    [
+     "Dominance",
+     63
+    ],
+    [
+     "Rampage Boost",
+     62
+    ],
+    [
+     "Impact Hit",
+     45
+    ],
+    [
+     "Accuracy",
+     42
+    ],
+    [
+     "Critical Hit",
+     35
+    ],
+    [
+     "Massive Rage",
+     27
+    ]
+   ],
+   "weapon": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Damage Boost",
+     99
+    ],
+    [
+     "Precision",
+     94
+    ],
+    [
+     "Weapon Damage Boost",
+     79
+    ],
+    [
+     "Multi-hit Chance",
+     70
+    ]
+   ]
+  },
+  "gladiator": {
+   "boots": [
+    [
+     "Move Speed",
+     100
+    ],
+    [
+     "Perfect Chance",
+     96
+    ],
+    [
+     "Attack",
+     93
+    ],
+    [
+     "Experienced Counterstrike",
+     80
+    ],
+    [
+     "Murderous Burst",
+     75
+    ],
+    [
+     "Impact Hit",
+     68
+    ],
+    [
+     "Accuracy",
+     6
+    ]
+   ],
+   "bracelet": [
+    [
+     "Destruction",
+     100
+    ],
+    [
+     "Illusion",
+     99
+    ],
+    [
+     "Wisdom",
+     99
+    ],
+    [
+     "Justice",
+     89
+    ],
+    [
+     "Death",
+     33
+    ]
+   ],
+   "cape": [
+    [
+     "Double Chance",
+     100
+    ],
+    [
+     "Attack increase",
+     99
+    ],
+    [
+     "Attack",
+     71
+    ],
+    [
+     "Experienced Counterstrike",
+     79
+    ],
+    [
+     "Murderous Burst",
+     71
+    ],
+    [
+     "Impact Hit",
+     50
+    ]
+   ],
+   "earring": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Attack",
+     100
+    ],
+    [
+     "Move Speed",
+     100
+    ],
+    [
+     "Precision",
+     94
+    ],
+    [
+     "Attack Preparation",
+     80
+    ],
+    [
+     "Experienced Counterstrike",
+     81
+    ],
+    [
+     "Impact Hit",
+     81
+    ],
+    [
+     "Murderous Burst",
+     80
+    ],
+    [
+     "Accuracy",
+     51
+    ],
+    [
+     "Critical Hit",
+     35
+    ]
+   ],
+   "gloves": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Perfect Chance",
+     96
+    ],
+    [
+     "Attack",
+     93
+    ],
+    [
+     "Experienced Counterstrike",
+     80
+    ],
+    [
+     "Murderous Burst",
+     76
+    ],
+    [
+     "Attack Preparation",
+     60
+    ],
+    [
+     "Impact Hit",
+     67
+    ],
+    [
+     "Defense increase",
+     8
+    ],
+    [
+     "Accuracy",
+     6
+    ]
+   ],
+   "helm": [
+    [
+     "Attack increase",
+     100
+    ],
+    [
+     "Double Chance",
+     100
+    ],
+    [
+     "Attack",
+     93
+    ],
+    [
+     "Experienced Counterstrike",
+     80
+    ],
+    [
+     "Murderous Burst",
+     77
+    ],
+    [
+     "Impact Hit",
+     69
+    ]
+   ],
+   "necklace": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Attack",
+     100
+    ],
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Precision",
+     94
+    ],
+    [
+     "Experienced Counterstrike",
+     81
+    ],
+    [
+     "Attack Preparation",
+     79
+    ],
+    [
+     "Accuracy",
+     47
+    ]
+   ],
+   "offhand": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Weapon Damage Boost",
+     100
+    ],
+    [
+     "Damage Boost",
+     100
+    ],
+    [
+     "Multi-hit Chance",
+     99
+    ],
+    [
+     "Precision",
+     94
+    ]
+   ],
+   "pants": [
+    [
+     "Attack increase",
+     99
+    ],
+    [
+     "Perfect Chance",
+     95
+    ],
+    [
+     "Damage Tolerance",
+     88
+    ],
+    [
+     "Attack",
+     86
+    ],
+    [
+     "Experienced Counterstrike",
+     80
+    ],
+    [
+     "Murderous Burst",
+     72
+    ]
+   ],
+   "ring": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Attack",
+     99
+    ],
+    [
+     "Precision",
+     94
+    ],
+    [
+     "Overhead Slam",
+     81
+    ],
+    [
+     "Ruinous Blow",
+     80
+    ],
+    [
+     "Accuracy",
+     53
+    ]
+   ],
+   "shoulder": [
+    [
+     "Double Chance",
+     100
+    ],
+    [
+     "Critical Damage Boost",
+     100
+    ],
+    [
+     "Attack",
+     95
+    ],
+    [
+     "Experienced Counterstrike",
+     81
+    ],
+    [
+     "Murderous Burst",
+     78
+    ],
+    [
+     "Impact Hit",
+     74
+    ],
+    [
+     "Accuracy",
+     14
+    ],
+    [
+     "Critical Hit",
+     6
+    ]
+   ],
+   "torso": [
+    [
+     "Damage Boost",
+     100
+    ],
+    [
+     "Perfect Chance",
+     95
+    ],
+    [
+     "Attack",
+     95
+    ],
+    [
+     "Experienced Counterstrike",
+     80
+    ],
+    [
+     "Murderous Burst",
+     77
+    ],
+    [
+     "Impact Hit",
+     72
+    ],
+    [
+     "Attack Preparation",
+     60
+    ],
+    [
+     "Critical Hit",
+     6
+    ]
+   ],
+   "weapon": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Weapon Damage Boost",
+     100
+    ],
+    [
+     "Damage Boost",
+     99
+    ],
+    [
+     "Multi-hit Chance",
+     95
+    ],
+    [
+     "Precision",
+     92
+    ],
+    [
+     "Attack",
+     86
+    ]
+   ]
+  },
+  "ranger": {
+   "earring": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Move Speed",
+     100
+    ],
+    [
+     "Attack",
+     100
+    ],
+    [
+     "Precision",
+     99
+    ],
+    [
+     "Hunter's Resolve",
+     80
+    ],
+    [
+     "Hunter's Soul",
+     69
+    ],
+    [
+     "Focused Eye",
+     80
+    ]
+   ],
+   "gloves": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Attack",
+     97
+    ],
+    [
+     "Perfect Chance",
+     96
+    ],
+    [
+     "Focused Eye",
+     80
+    ],
+    [
+     "Hunter's Resolve",
+     78
+    ],
+    [
+     "Critical Hit",
+     72
+    ],
+    [
+     "Accuracy",
+     28
+    ]
+   ],
+   "helm": [
+    [
+     "Double Chance",
+     100
+    ],
+    [
+     "Attack increase",
+     99
+    ],
+    [
+     "Attack",
+     97
+    ],
+    [
+     "Focused Eye",
+     79
+    ],
+    [
+     "Hunter's Resolve",
+     77
+    ],
+    [
+     "Critical Hit",
+     62
+    ],
+    [
+     "Accuracy",
+     21
+    ]
+   ],
+   "necklace": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Attack",
+     100
+    ],
+    [
+     "Precision",
+     99
+    ],
+    [
+     "Hunter's Soul",
+     64
+    ],
+    [
+     "Focused Eye",
+     80
+    ],
+    [
+     "Hunter's Resolve",
+     80
+    ]
+   ],
+   "pants": [
+    [
+     "Attack increase",
+     100
+    ],
+    [
+     "Damage Tolerance",
+     97
+    ],
+    [
+     "Perfect Chance",
+     95
+    ],
+    [
+     "Attack",
+     94
+    ],
+    [
+     "Focused Eye",
+     79
+    ],
+    [
+     "Hunter's Resolve",
+     76
+    ],
+    [
+     "Critical Hit",
+     42
+    ]
+   ],
+   "ring": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Precision",
+     99
+    ],
+    [
+     "Deadshot",
+     79
+    ],
+    [
+     "Attack",
+     93
+    ],
+    [
+     "Drill Dart",
+     78
+    ],
+    [
+     "Tempest Shot",
+     71
+    ],
+    [
+     "Gale Arrow",
+     78
+    ],
+    [
+     "Arrow Scattershot",
+     33
+    ],
+    [
+     "Accuracy",
+     16
+    ]
+   ],
+   "torso": [
+    [
+     "Damage Boost",
+     100
+    ],
+    [
+     "Attack",
+     98
+    ],
+    [
+     "Perfect Chance",
+     94
+    ],
+    [
+     "Critical Hit",
+     81
+    ],
+    [
+     "Focused Eye",
+     79
+    ],
+    [
+     "Hunter's Resolve",
+     77
+    ],
+    [
+     "Accuracy",
+     54
+    ],
+    [
+     "Hunter's Soul",
+     23
+    ]
+   ]
+  },
+  "sorcerer": {
+   "boots": [
+    [
+     "Move Speed",
+     100
+    ],
+    [
+     "Attack",
+     99
+    ],
+    [
+     "Perfect Chance",
+     95
+    ],
+    [
+     "Robe of Flame",
+     80
+    ],
+    [
+     "Defense increase",
+     52
+    ],
+    [
+     "Accuracy",
+     46
+    ]
+   ],
+   "bracelet": [
+    [
+     "Destruction",
+     100
+    ],
+    [
+     "Illusion",
+     100
+    ],
+    [
+     "Wisdom",
+     99
+    ],
+    [
+     "Justice",
+     85
+    ],
+    [
+     "Death",
+     67
+    ],
+    [
+     "Freedom",
+     30
+    ]
+   ],
+   "cape": [
+    [
+     "Double Chance",
+     100
+    ],
+    [
+     "Attack increase",
+     100
+    ],
+    [
+     "Attack",
+     96
+    ],
+    [
+     "Robe of Flame",
+     81
+    ],
+    [
+     "Critical Damage Tolerance",
+     44
+    ],
+    [
+     "Critical Hit",
+     32
+    ],
+    [
+     "Weapon Damage Tolerance",
+     25
+    ]
+   ],
+   "earring": [
+    [
+     "Attack",
+     100
+    ],
+    [
+     "Move Speed",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Critical Hit",
+     98
+    ],
+    [
+     "Precision",
+     98
+    ],
+    [
+     "Accuracy",
+     96
+    ],
+    [
+     "Robe of Flame",
+     81
+    ],
+    [
+     "Defense",
+     12
+    ]
+   ],
+   "gloves": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Attack",
+     99
+    ],
+    [
+     "Perfect Chance",
+     95
+    ],
+    [
+     "Robe of Flame",
+     81
+    ],
+    [
+     "Accuracy",
+     52
+    ]
+   ],
+   "helm": [
+    [
+     "Attack increase",
+     100
+    ],
+    [
+     "Double Chance",
+     100
+    ],
+    [
+     "Attack",
+     99
+    ],
+    [
+     "Robe of Flame",
+     80
+    ],
+    [
+     "Incoming Heal",
+     74
+    ],
+    [
+     "Weapon Damage Tolerance",
+     27
+    ]
+   ],
+   "necklace": [
+    [
+     "Attack",
+     100
+    ],
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Precision",
+     98
+    ],
+    [
+     "Critical Hit",
+     98
+    ],
+    [
+     "Accuracy",
+     93
+    ],
+    [
+     "Robe of Flame",
+     81
+    ]
+   ],
+   "offhand": [
+    [
+     "Damage Boost",
+     100
+    ],
+    [
+     "Weapon Damage Boost",
+     100
+    ],
+    [
+     "Multi-hit Chance",
+     100
+    ],
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Precision",
+     94
+    ],
+    [
+     "Attack",
+     92
+    ]
+   ],
+   "pants": [
+    [
+     "Attack increase",
+     100
+    ],
+    [
+     "Damage Tolerance",
+     99
+    ],
+    [
+     "Attack",
+     97
+    ],
+    [
+     "Perfect Chance",
+     95
+    ],
+    [
+     "Robe of Flame",
+     80
+    ],
+    [
+     "Critical Hit",
+     41
+    ],
+    [
+     "Accuracy",
+     31
+    ]
+   ],
+   "ring": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Precision",
+     98
+    ],
+    [
+     "Attack",
+     89
+    ],
+    [
+     "Hellfire",
+     78
+    ],
+    [
+     "Blaze",
+     79
+    ],
+    [
+     "Bittercold Wind",
+     78
+    ],
+    [
+     "Wish of Concentration",
+     78
+    ],
+    [
+     "Firestorm",
+     75
+    ],
+    [
+     "Flame Arrow",
+     68
+    ]
+   ],
+   "shoulder": [
+    [
+     "Critical Damage Boost",
+     100
+    ],
+    [
+     "Double Chance",
+     100
+    ],
+    [
+     "Attack",
+     99
+    ],
+    [
+     "Critical Hit",
+     67
+    ],
+    [
+     "Robe of Flame",
+     80
+    ],
+    [
+     "Accuracy",
+     57
+    ],
+    [
+     "Robe of Cold",
+     9
+    ]
+   ],
+   "torso": [
+    [
+     "Damage Boost",
+     100
+    ],
+    [
+     "Attack",
+     97
+    ],
+    [
+     "Perfect Chance",
+     94
+    ],
+    [
+     "Critical Hit",
+     62
+    ],
+    [
+     "Robe of Flame",
+     79
+    ],
+    [
+     "Accuracy",
+     56
+    ],
+    [
+     "Defense increase",
+     58
+    ],
+    [
+     "Constitution",
+     38
+    ],
+    [
+     "Weapon Damage Tolerance",
+     27
+    ]
+   ],
+   "weapon": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Weapon Damage Boost",
+     100
+    ],
+    [
+     "Damage Boost",
+     100
+    ],
+    [
+     "Multi-hit Chance",
+     99
+    ],
+    [
+     "Precision",
+     98
+    ],
+    [
+     "Status Effect Chance",
+     12
+    ]
+   ]
+  },
+  "templar": {
+   "boots": [
+    [
+     "Move Speed",
+     100
+    ],
+    [
+     "Attack",
+     95
+    ],
+    [
+     "Perfect Chance",
+     95
+    ],
+    [
+     "Fury",
+     85
+    ],
+    [
+     "Impact Hit",
+     77
+    ],
+    [
+     "Insulting Roar",
+     74
+    ]
+   ],
+   "bracelet": [
+    [
+     "Destruction",
+     100
+    ],
+    [
+     "Wisdom",
+     97
+    ],
+    [
+     "Illusion",
+     96
+    ],
+    [
+     "Justice",
+     86
+    ],
+    [
+     "Freedom",
+     30
+    ],
+    [
+     "Death",
+     27
+    ]
+   ],
+   "cape": [
+    [
+     "Attack increase",
+     100
+    ],
+    [
+     "Double Chance",
+     100
+    ],
+    [
+     "Fury",
+     84
+    ],
+    [
+     "Attack",
+     79
+    ],
+    [
+     "Insulting Roar",
+     75
+    ],
+    [
+     "Impact Hit",
+     72
+    ]
+   ],
+   "earring": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Precision",
+     98
+    ],
+    [
+     "Attack",
+     100
+    ],
+    [
+     "Move Speed",
+     100
+    ],
+    [
+     "Fury",
+     85
+    ],
+    [
+     "Critical Hit",
+     77
+    ],
+    [
+     "Insulting Roar",
+     82
+    ]
+   ],
+   "gloves": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Attack",
+     95
+    ],
+    [
+     "Perfect Chance",
+     95
+    ],
+    [
+     "Fury",
+     85
+    ],
+    [
+     "Impact Hit",
+     77
+    ],
+    [
+     "Insulting Roar",
+     78
+    ]
+   ],
+   "helm": [
+    [
+     "Double Chance",
+     100
+    ],
+    [
+     "Attack increase",
+     100
+    ],
+    [
+     "Attack",
+     93
+    ],
+    [
+     "Fury",
+     84
+    ],
+    [
+     "Impact Hit",
+     75
+    ],
+    [
+     "Insulting Roar",
+     75
+    ]
+   ],
+   "necklace": [
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Attack",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Precision",
+     98
+    ],
+    [
+     "Fury",
+     85
+    ],
+    [
+     "Impact Hit",
+     84
+    ],
+    [
+     "Insulting Roar",
+     81
+    ]
+   ],
+   "offhand": [
+    [
+     "Weapon Damage Boost",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Damage Boost",
+     100
+    ],
+    [
+     "Precision",
+     99
+    ],
+    [
+     "Multi-hit Chance",
+     98
+    ],
+    [
+     "Attack",
+     88
+    ],
+    [
+     "Status Effect Chance",
+     8
+    ]
+   ],
+   "pants": [
+    [
+     "Attack increase",
+     99
+    ],
+    [
+     "Perfect Chance",
+     95
+    ],
+    [
+     "Damage Tolerance",
+     90
+    ],
+    [
+     "Attack",
+     85
+    ],
+    [
+     "Fury",
+     84
+    ],
+    [
+     "Insulting Roar",
+     72
+    ]
+   ],
+   "ring": [
+    [
+     "Might",
+     100
+    ],
+    [
+     "Precision",
+     98
+    ],
+    [
+     "Attack",
+     98
+    ],
+    [
+     "Vicious Strike",
+     80
+    ],
+    [
+     "Judgment",
+     84
+    ],
+    [
+     "Pummel",
+     83
+    ],
+    [
+     "Punishment",
+     76
+    ],
+    [
+     "Flash Rampage",
+     13
+    ]
+   ],
+   "torso": [
+    [
+     "Damage Boost",
+     100
+    ],
+    [
+     "Attack",
+     93
+    ],
+    [
+     "Perfect Chance",
+     93
+    ],
+    [
+     "Fury",
+     84
+    ],
+    [
+     "Insulting Roar",
+     76
+    ],
+    [
+     "Impact Hit",
+     76
+    ],
+    [
+     "Accuracy",
+     15
+    ]
+   ],
+   "weapon": [
+    [
+     "Weapon Damage Boost",
+     100
+    ],
+    [
+     "Might",
+     100
+    ],
+    [
+     "Combat Speed",
+     100
+    ],
+    [
+     "Damage Boost",
+     99
+    ],
+    [
+     "Precision",
+     98
+    ],
+    [
+     "Multi-hit Chance",
+     95
+    ],
+    [
+     "Attack",
+     85
+    ]
+   ]
+  }
+ },
+ "players": {
+  "assassin": {
+   "pve": 930,
+   "pvp": 1096
+  },
+  "chanter": {
+   "pve": 786,
+   "pvp": 874
+  },
+  "cleric": {
+   "pve": 1022,
+   "pvp": 1025
+  },
+  "elementalist": {
+   "pve": 593,
+   "pvp": 609
+  },
+  "fighter": {
+   "pve": 662,
+   "pvp": 205
+  },
+  "gladiator": {
+   "pve": 1004,
+   "pvp": 1533
+  },
+  "ranger": {
+   "pve": 1298,
+   "pvp": 1549
+  },
+  "sorcerer": {
+   "pve": 902,
+   "pvp": 873
+  },
+  "templar": {
+   "pve": 863,
+   "pvp": 959
+  }
+ },
+ "shares": {
+  "assassin": {
+   "pve": {
+    "boots": {
+     "13720000": 74.3,
+     "13740000": 82.2,
+     "13750000": 81.3,
+     "13760000": 54.9,
+     "13770000": 1.0,
+     "13790000": 0.2,
+     "13800000": 0.2,
+     "15780000": 0.1,
+     "AbnormalResistance": 0.3,
+     "ArmorDefense": 0.1,
+     "Critical": 3.6,
+     "DefenseRatio": 4.0,
+     "MoveSpeed": 100.0,
+     "Perfect": 95.6,
+     "WeaponAccuracy": 3.1,
+     "WeaponFixingDamage": 96.5
+    },
+    "bracelet": {
+     "Death": 61.7,
+     "Destruction": 100.0,
+     "Freedom": 36.5,
+     "Illusion": 100.0,
+     "Justice": 86.4,
+     "Space": 21.9,
+     "Time": 100.0,
+     "Wisdom": 98.6
+    },
+    "cape": {
+     "13720000": 64.1,
+     "13740000": 81.0,
+     "13750000": 79.7,
+     "13760000": 14.7,
+     "13770000": 0.5,
+     "15720000": 0.1,
+     "15740000": 0.1,
+     "Critical": 1.5,
+     "DamageRatio": 99.7,
+     "DecreaseCriticalDamage": 6.0,
+     "DecreaseWeaponDamage": 3.4,
+     "HardHit": 99.1,
+     "Perfect": 94.4,
+     "WeaponAccuracy": 1.1,
+     "WeaponFixingDamage": 77.6
+    },
+    "earring": {
+     "13710000": 3.8,
+     "13720000": 82.1,
+     "13740000": 82.1,
+     "13750000": 82.1,
+     "13760000": 82.0,
+     "13770000": 33.7,
+     "13780000": 1.7,
+     "13800000": 35.1,
+     "ArmorDefense": 0.5,
+     "Critical": 60.4,
+     "CriticalResist": 0.2,
+     "HPMax": 0.6,
+     "MPMax": 0.5,
+     "Perfect": 41.1,
+     "WeaponAccuracy": 33.9,
+     "WeaponFixingDamage": 100.0
+    },
+    "gloves": {
+     "13720000": 76.4,
+     "13740000": 81.8,
+     "13750000": 80.7,
+     "13760000": 55.0,
+     "13770000": 0.5,
+     "13800000": 0.5,
+     "15720000": 0.1,
+     "15740000": 0.1,
+     "AbnormalResistance": 0.5,
+     "CombatSpeed": 100.0,
+     "Critical": 4.4,
+     "DefenseRatio": 4.8,
+     "IgnoreIronWall": 0.8,
+     "Perfect": 95.1,
+     "WeaponAccuracy": 2.4,
+     "WeaponFixingDamage": 96.2
+    },
+    "helm": {
+     "13720000": 74.9,
+     "13740000": 82.0,
+     "13750000": 81.2,
+     "13760000": 56.8,
+     "13770000": 0.5,
+     "13800000": 0.1,
+     "15710000": 0.1,
+     "15740000": 0.1,
+     "AbnormalResistance": 1.0,
+     "AmplifyHpHealGet": 18.1,
+     "Critical": 1.7,
+     "DamageRatio": 99.9,
+     "HardHit": 99.7,
+     "IronWall": 0.6,
+     "WeaponAccuracy": 1.9,
+     "WeaponFixingDamage": 94.0
+    },
+    "necklace": {
+     "13710000": 2.7,
+     "13720000": 81.4,
+     "13740000": 82.2,
+     "13750000": 82.2,
+     "13760000": 80.9,
+     "13770000": 27.9,
+     "13780000": 2.4,
+     "13800000": 27.4,
+     "ArmorDefense": 0.5,
+     "Critical": 54.6,
+     "DamageRatio": 42.2,
+     "FPMax": 0.1,
+     "HPMax": 0.2,
+     "INT": 0.3,
+     "WeaponAccuracy": 28.7,
+     "WeaponFixingDamage": 99.9
+    },
+    "offhand": {
+     "13010000": 0.1,
+     "13060000": 0.1,
+     "13130000": 0.2,
+     "13350000": 0.2,
+     "AGI": 89.1,
+     "AdditionalHitRate": 99.2,
+     "AmplifyAllDamage": 100.0,
+     "AmplifyWeaponDamage": 100.0,
+     "BackAttackDamage": 9.7,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 93.7
+    },
+    "pants": {
+     "13720000": 60.4,
+     "13740000": 80.7,
+     "13750000": 79.5,
+     "13760000": 15.6,
+     "13770000": 0.1,
+     "13800000": 0.1,
+     "15740000": 0.1,
+     "AbnormalResistance": 1.9,
+     "CON": 1.1,
+     "Critical": 1.8,
+     "DamageRatio": 99.5,
+     "DecreaseDamage": 95.5,
+     "Perfect": 94.3,
+     "WeaponAccuracy": 2.6,
+     "WeaponFixingDamage": 89.9
+    },
+    "ring": {
+     "13010000": 79.3,
+     "13060000": 68.2,
+     "13070000": 28.1,
+     "13100000": 79.0,
+     "13130000": 81.9,
+     "13210000": 25.1,
+     "13340000": 52.4,
+     "13350000": 81.8,
+     "ArmorDefense": 0.2,
+     "ArmorEvasion": 0.1,
+     "Critical": 38.6,
+     "HPMax": 0.2,
+     "HPRegen": 0.1,
+     "WeaponAccuracy": 19.6,
+     "WeaponFixingDamage": 99.2
+    },
+    "shoulder": {
+     "13710000": 0.4,
+     "13720000": 77.8,
+     "13740000": 82.1,
+     "13750000": 81.3,
+     "13760000": 65.6,
+     "13770000": 3.7,
+     "13780000": 0.2,
+     "13800000": 4.3,
+     "AmplifyCriticalDamage": 100.0,
+     "Critical": 9.9,
+     "DamageRatio": 41.7,
+     "DefenseRatio": 8.7,
+     "IgnoreIronWall": 1.9,
+     "IronWall": 1.8,
+     "WeaponAccuracy": 6.7,
+     "WeaponFixingDamage": 96.9
+    },
+    "torso": {
+     "13720000": 77.8,
+     "13740000": 80.6,
+     "13750000": 80.6,
+     "13760000": 68.0,
+     "13770000": 3.2,
+     "13780000": 0.2,
+     "13790000": 0.6,
+     "13800000": 5.3,
+     "AbnormalResistance": 3.5,
+     "AmplifyAllDamage": 100.0,
+     "CON": 2.5,
+     "Critical": 12.5,
+     "DefenseRatio": 10.2,
+     "HardHit": 41.6,
+     "WeaponAccuracy": 10.2,
+     "WeaponFixingDamage": 97.6
+    },
+    "weapon": {
+     "13340000": 0.1,
+     "AGI": 89.0,
+     "AdditionalHitRate": 97.6,
+     "AmplifyAllDamage": 99.8,
+     "AmplifyWeaponDamage": 100.0,
+     "BackAttackDamage": 9.8,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 91.8
+    }
+   },
+   "pvp": {
+    "boots": {
+     "13710000": 3.4,
+     "13720000": 9.0,
+     "13740000": 14.9,
+     "13750000": 11.5,
+     "13760000": 11.8,
+     "13770000": 0.5,
+     "13780000": 0.5,
+     "13790000": 26.1,
+     "AbnormalResistance": 80.8,
+     "ArmorEvasion": 26.1,
+     "CON": 28.6,
+     "DEX": 26.5,
+     "MoveSpeed": 99.0,
+     "WIS": 59.3,
+     "WeaponAccuracy": 46.7,
+     "WeaponFixingDamage": 23.8
+    },
+    "bracelet": {
+     "Death": 66.9,
+     "Destruction": 100.0,
+     "Freedom": 81.6,
+     "Illusion": 99.5,
+     "Justice": 50.3,
+     "Life": 15.3,
+     "Time": 100.0,
+     "Wisdom": 93.5
+    },
+    "cape": {
+     "13710000": 0.8,
+     "13720000": 5.7,
+     "13740000": 13.1,
+     "13750000": 10.1,
+     "13760000": 6.3,
+     "13770000": 0.1,
+     "13780000": 0.2,
+     "13790000": 10.5,
+     "AbnormalResistance": 72.9,
+     "ArmorEvasion": 22.4,
+     "DamageRatio": 90.0,
+     "DecreaseCriticalDamage": 77.0,
+     "DecreaseWeaponDamage": 77.0,
+     "HardHit": 57.8,
+     "Perfect": 21.3,
+     "WIS": 29.5
+    },
+    "earring": {
+     "13710000": 38.9,
+     "13720000": 21.8,
+     "13740000": 34.7,
+     "13750000": 23.0,
+     "13760000": 55.3,
+     "13770000": 2.1,
+     "13780000": 2.3,
+     "13790000": 53.8,
+     "ArmorEvasion": 31.2,
+     "Block": 0.3,
+     "Critical": 15.2,
+     "CriticalResist": 0.9,
+     "INT": 88.2,
+     "Perfect": 3.0,
+     "WeaponAccuracy": 68.3,
+     "WeaponFixingDamage": 57.2
+    },
+    "gloves": {
+     "13710000": 1.7,
+     "13720000": 8.3,
+     "13740000": 14.5,
+     "13750000": 12.6,
+     "13760000": 10.9,
+     "13780000": 0.7,
+     "13790000": 17.3,
+     "13800000": 0.3,
+     "AbnormalResistance": 77.6,
+     "ArmorEvasion": 25.3,
+     "CombatSpeed": 99.9,
+     "DEX": 25.5,
+     "IgnoreIronWall": 59.4,
+     "Perfect": 23.7,
+     "WIS": 49.7,
+     "WeaponAccuracy": 45.0
+    },
+    "helm": {
+     "13710000": 1.3,
+     "13720000": 10.6,
+     "13740000": 18.1,
+     "13750000": 15.0,
+     "13760000": 12.0,
+     "13770000": 0.4,
+     "13780000": 0.3,
+     "13790000": 12.5,
+     "AbnormalResistance": 74.5,
+     "AmplifyHpHealGet": 54.9,
+     "ArmorEvasion": 26.0,
+     "DamageRatio": 93.8,
+     "HardHit": 63.9,
+     "WIS": 47.4,
+     "WeaponAccuracy": 36.9,
+     "WeaponFixingDamage": 25.5
+    },
+    "necklace": {
+     "13710000": 31.4,
+     "13720000": 16.7,
+     "13740000": 29.1,
+     "13750000": 18.6,
+     "13760000": 49.5,
+     "13770000": 1.0,
+     "13780000": 1.7,
+     "13790000": 51.0,
+     "ArmorEvasion": 29.1,
+     "Block": 0.2,
+     "Critical": 14.0,
+     "CriticalResist": 0.5,
+     "DamageRatio": 13.5,
+     "INT": 84.4,
+     "WeaponAccuracy": 65.6,
+     "WeaponFixingDamage": 49.2
+    },
+    "offhand": {
+     "AGI": 94.1,
+     "AbnormalAccuracy": 79.8,
+     "AdditionalHitRate": 45.5,
+     "AmplifyAllDamage": 91.8,
+     "AmplifyWeaponDamage": 99.9,
+     "CombatSpeed": 100.0,
+     "STR": 99.9,
+     "WeaponFixingDamage": 19.2
+    },
+    "pants": {
+     "13710000": 0.8,
+     "13720000": 9.9,
+     "13740000": 21.1,
+     "13750000": 15.5,
+     "13760000": 10.0,
+     "13780000": 0.2,
+     "13790000": 7.2,
+     "13800000": 0.1,
+     "AbnormalResistance": 73.4,
+     "DamageRatio": 89.9,
+     "DecreaseDamage": 98.0,
+     "HardHitResist": 33.6,
+     "Perfect": 28.5,
+     "WIS": 49.5,
+     "WeaponAccuracy": 37.3,
+     "WeaponFixingDamage": 27.2
+    },
+    "ring": {
+     "13010000": 61.9,
+     "13060000": 17.0,
+     "13070000": 29.1,
+     "13100000": 29.3,
+     "13130000": 60.2,
+     "13210000": 26.3,
+     "13260000": 44.9,
+     "13350000": 66.8,
+     "ArmorEvasion": 27.2,
+     "Block": 0.3,
+     "Critical": 6.7,
+     "CriticalResist": 0.7,
+     "HPMax": 0.3,
+     "INT": 61.7,
+     "WeaponAccuracy": 48.1,
+     "WeaponFixingDamage": 28.9
+    },
+    "shoulder": {
+     "13710000": 1.5,
+     "13720000": 11.5,
+     "13740000": 16.7,
+     "13750000": 14.5,
+     "13760000": 13.7,
+     "13770000": 0.7,
+     "13790000": 14.5,
+     "13800000": 0.4,
+     "AbnormalResistance": 76.4,
+     "AmplifyCriticalDamage": 99.8,
+     "ArmorEvasion": 26.8,
+     "DEX": 26.5,
+     "IgnoreIronWall": 56.8,
+     "WIS": 49.4,
+     "WeaponAccuracy": 43.8,
+     "WeaponFixingDamage": 27.9
+    },
+    "torso": {
+     "13710000": 1.1,
+     "13720000": 17.2,
+     "13740000": 25.8,
+     "13750000": 21.9,
+     "13760000": 17.9,
+     "13770000": 1.1,
+     "13790000": 10.9,
+     "13800000": 1.3,
+     "AbnormalResistance": 72.8,
+     "AmplifyAllDamage": 99.8,
+     "CON": 33.9,
+     "DEX": 26.0,
+     "HardHitResist": 39.6,
+     "WIS": 57.7,
+     "WeaponAccuracy": 46.7,
+     "WeaponFixingDamage": 46.2
+    },
+    "weapon": {
+     "AGI": 90.1,
+     "AbnormalAccuracy": 64.0,
+     "AdditionalHitRate": 47.6,
+     "AmplifyAllDamage": 73.2,
+     "AmplifyWeaponDamage": 99.8,
+     "CombatSpeed": 99.9,
+     "STR": 99.8,
+     "WeaponFixingDamage": 27.0
+    }
+   }
+  },
+  "chanter": {
+   "pve": {
+    "boots": {
+     "18710000": 1.1,
+     "18740000": 25.7,
+     "18750000": 80.6,
+     "18760000": 80.0,
+     "18770000": 0.1,
+     "18780000": 5.7,
+     "18790000": 0.1,
+     "18800000": 75.5,
+     "CON": 0.9,
+     "Critical": 7.0,
+     "DefenseRatio": 19.4,
+     "MoveSpeed": 100.0,
+     "Perfect": 96.7,
+     "Restoration": 1.6,
+     "WeaponAccuracy": 9.5,
+     "WeaponFixingDamage": 93.5
+    },
+    "bracelet": {
+     "Death": 48.9,
+     "Destruction": 99.9,
+     "Freedom": 42.4,
+     "Illusion": 99.3,
+     "Justice": 88.2,
+     "Space": 33.0,
+     "Time": 100.0,
+     "Wisdom": 99.2
+    },
+    "cape": {
+     "18710000": 0.3,
+     "18740000": 7.0,
+     "18750000": 74.2,
+     "18760000": 74.0,
+     "18770000": 0.1,
+     "18780000": 1.5,
+     "18800000": 71.5,
+     "Critical": 1.5,
+     "DamageRatio": 99.6,
+     "DecreaseCriticalDamage": 14.1,
+     "DecreaseWeaponDamage": 7.8,
+     "HardHit": 99.7,
+     "Perfect": 95.9,
+     "WeaponAccuracy": 3.0,
+     "WeaponFixingDamage": 79.1
+    },
+    "earring": {
+     "18710000": 16.3,
+     "18730000": 1.6,
+     "18740000": 78.6,
+     "18750000": 83.9,
+     "18760000": 83.9,
+     "18770000": 1.4,
+     "18780000": 41.6,
+     "18800000": 81.5,
+     "ArmorDefense": 0.9,
+     "Block": 0.3,
+     "Critical": 54.2,
+     "HPMax": 0.7,
+     "INT": 0.5,
+     "Perfect": 41.6,
+     "WeaponAccuracy": 69.8,
+     "WeaponFixingDamage": 99.9
+    },
+    "gloves": {
+     "18710000": 1.1,
+     "18740000": 26.7,
+     "18750000": 81.4,
+     "18760000": 80.3,
+     "18770000": 0.1,
+     "18780000": 4.1,
+     "18790000": 0.1,
+     "18800000": 75.0,
+     "CombatSpeed": 100.0,
+     "Critical": 6.3,
+     "DefenseRatio": 19.7,
+     "IgnoreIronWall": 0.9,
+     "Perfect": 96.2,
+     "Restoration": 1.3,
+     "WeaponAccuracy": 10.4,
+     "WeaponFixingDamage": 94.6
+    },
+    "helm": {
+     "18710000": 1.3,
+     "18730000": 0.3,
+     "18740000": 21.5,
+     "18750000": 80.0,
+     "18760000": 78.9,
+     "18770000": 0.1,
+     "18780000": 4.0,
+     "18800000": 75.1,
+     "AbnormalResistance": 1.1,
+     "AmplifyHpHealGet": 50.9,
+     "Critical": 4.0,
+     "DamageRatio": 99.7,
+     "HardHit": 99.9,
+     "IronWall": 4.9,
+     "WeaponAccuracy": 6.3,
+     "WeaponFixingDamage": 90.8
+    },
+    "necklace": {
+     "18710000": 13.4,
+     "18730000": 1.3,
+     "18740000": 70.6,
+     "18750000": 83.8,
+     "18760000": 83.7,
+     "18770000": 1.2,
+     "18780000": 35.2,
+     "18800000": 80.2,
+     "ArmorDefense": 0.7,
+     "Block": 0.1,
+     "Critical": 48.5,
+     "DamageRatio": 43.9,
+     "HPMax": 0.1,
+     "HPRegen": 0.1,
+     "WeaponAccuracy": 61.6,
+     "WeaponFixingDamage": 99.7
+    },
+    "offhand": {
+     "18290000": 0.1,
+     "AGI": 96.8,
+     "AbnormalAccuracy": 6.1,
+     "AdditionalHitRate": 97.7,
+     "AmplifyAllDamage": 99.7,
+     "AmplifyWeaponDamage": 100.0,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 90.3
+    },
+    "pants": {
+     "18710000": 0.4,
+     "18730000": 0.1,
+     "18740000": 8.7,
+     "18750000": 74.5,
+     "18760000": 74.4,
+     "18780000": 2.1,
+     "18800000": 72.3,
+     "AbnormalResistance": 3.4,
+     "Critical": 2.6,
+     "DamageRatio": 99.3,
+     "DecreaseDamage": 96.3,
+     "IronWall": 3.3,
+     "Perfect": 95.6,
+     "WeaponAccuracy": 4.4,
+     "WeaponFixingDamage": 86.0
+    },
+    "ring": {
+     "18010000": 82.7,
+     "18040000": 59.6,
+     "18060000": 29.2,
+     "18090000": 46.6,
+     "18100000": 82.9,
+     "18120000": 82.9,
+     "18290000": 79.6,
+     "18300000": 25.5,
+     "Block": 0.3,
+     "Critical": 33.4,
+     "CriticalResist": 0.3,
+     "FPMax": 0.3,
+     "HPRegen": 0.4,
+     "INT": 0.4,
+     "WeaponAccuracy": 35.2,
+     "WeaponFixingDamage": 97.6
+    },
+    "shoulder": {
+     "18710000": 2.2,
+     "18730000": 0.1,
+     "18740000": 39.3,
+     "18750000": 82.1,
+     "18760000": 82.6,
+     "18780000": 10.4,
+     "18790000": 0.1,
+     "18800000": 76.8,
+     "AmplifyCriticalDamage": 100.0,
+     "Critical": 12.9,
+     "DamageRatio": 43.2,
+     "DefenseRatio": 23.4,
+     "IronWall": 4.1,
+     "Restoration": 1.7,
+     "WeaponAccuracy": 17.0,
+     "WeaponFixingDamage": 93.4
+    },
+    "torso": {
+     "18710000": 1.7,
+     "18730000": 0.4,
+     "18740000": 40.4,
+     "18750000": 80.9,
+     "18760000": 80.1,
+     "18780000": 10.8,
+     "18790000": 0.3,
+     "18800000": 76.4,
+     "AbnormalResistance": 4.5,
+     "AmplifyAllDamage": 100.0,
+     "Critical": 13.4,
+     "DefenseRatio": 26.7,
+     "HardHit": 43.4,
+     "IronWall": 6.2,
+     "WeaponAccuracy": 19.6,
+     "WeaponFixingDamage": 95.8
+    },
+    "weapon": {
+     "AGI": 97.9,
+     "AbnormalAccuracy": 6.0,
+     "AdditionalHitRate": 94.4,
+     "AmplifyAllDamage": 99.2,
+     "AmplifyWeaponDamage": 100.0,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 86.6
+    }
+   },
+   "pvp": {
+    "boots": {
+     "12790000": 40.1,
+     "18710000": 9.7,
+     "18730000": 0.4,
+     "18740000": 4.2,
+     "18750000": 15.9,
+     "18760000": 24.0,
+     "18780000": 1.0,
+     "18800000": 8.7,
+     "AbnormalResistance": 80.2,
+     "CON": 18.2,
+     "DefenseRatio": 20.3,
+     "MoveSpeed": 98.8,
+     "Perfect": 24.5,
+     "Restoration": 37.8,
+     "WIS": 57.9,
+     "WeaponAccuracy": 26.7
+    },
+    "bracelet": {
+     "Death": 48.1,
+     "Destruction": 99.5,
+     "Freedom": 78.9,
+     "Illusion": 96.7,
+     "Justice": 52.0,
+     "Life": 25.8,
+     "Time": 100.0,
+     "Wisdom": 94.3
+    },
+    "cape": {
+     "12790000": 31.7,
+     "18710000": 3.0,
+     "18740000": 3.1,
+     "18750000": 13.3,
+     "18760000": 16.8,
+     "18770000": 0.1,
+     "18780000": 0.1,
+     "18800000": 5.8,
+     "AbnormalResistance": 78.5,
+     "DamageRatio": 79.5,
+     "DecreaseCriticalDamage": 82.5,
+     "DecreaseWeaponDamage": 82.9,
+     "HardHit": 51.9,
+     "Perfect": 21.4,
+     "WIS": 41.7,
+     "WeaponAccuracy": 11.0
+    },
+    "earring": {
+     "12760000": 71.8,
+     "12790000": 61.5,
+     "18710000": 48.2,
+     "18730000": 1.8,
+     "18740000": 11.1,
+     "18750000": 44.1,
+     "18780000": 7.5,
+     "18800000": 26.7,
+     "ArmorDefense": 0.6,
+     "Block": 10.5,
+     "Critical": 16.4,
+     "CriticalResist": 2.5,
+     "INT": 76.4,
+     "Perfect": 3.1,
+     "WeaponAccuracy": 77.1,
+     "WeaponFixingDamage": 39.4
+    },
+    "gloves": {
+     "12790000": 34.1,
+     "18710000": 3.8,
+     "18730000": 0.1,
+     "18740000": 4.0,
+     "18750000": 16.5,
+     "18760000": 19.5,
+     "18780000": 0.7,
+     "18800000": 7.1,
+     "AbnormalResistance": 82.1,
+     "CombatSpeed": 99.9,
+     "DefenseRatio": 16.9,
+     "IgnoreIronWall": 50.9,
+     "Perfect": 24.7,
+     "Restoration": 36.7,
+     "WIS": 56.1,
+     "WeaponAccuracy": 22.3
+    },
+    "helm": {
+     "12790000": 33.4,
+     "18710000": 4.4,
+     "18740000": 3.7,
+     "18750000": 16.4,
+     "18760000": 20.7,
+     "18770000": 0.1,
+     "18780000": 0.6,
+     "18800000": 10.5,
+     "AbnormalResistance": 78.1,
+     "AmplifyHpHealGet": 75.1,
+     "CON": 17.8,
+     "DamageRatio": 81.3,
+     "HardHit": 59.1,
+     "IronWall": 22.9,
+     "WIS": 53.5,
+     "WeaponAccuracy": 21.2
+    },
+    "necklace": {
+     "12760000": 65.8,
+     "12790000": 58.9,
+     "18710000": 41.1,
+     "18730000": 1.5,
+     "18740000": 10.1,
+     "18750000": 39.3,
+     "18780000": 4.0,
+     "18800000": 20.1,
+     "ArmorDefense": 1.2,
+     "Block": 9.2,
+     "Critical": 13.9,
+     "CriticalResist": 1.3,
+     "DamageRatio": 10.0,
+     "INT": 74.0,
+     "WeaponAccuracy": 74.8,
+     "WeaponFixingDamage": 35.6
+    },
+    "offhand": {
+     "18150000": 0.1,
+     "AGI": 95.4,
+     "AbnormalAccuracy": 75.2,
+     "AdditionalHitRate": 49.3,
+     "AmplifyAllDamage": 89.4,
+     "AmplifyWeaponDamage": 99.9,
+     "CombatSpeed": 100.0,
+     "STR": 99.9,
+     "WeaponFixingDamage": 17.1
+    },
+    "pants": {
+     "12790000": 27.4,
+     "18710000": 3.2,
+     "18740000": 3.2,
+     "18750000": 17.8,
+     "18760000": 20.1,
+     "18770000": 0.4,
+     "18780000": 0.8,
+     "18800000": 10.0,
+     "AbnormalResistance": 76.3,
+     "CON": 23.3,
+     "DamageRatio": 78.5,
+     "DecreaseDamage": 98.5,
+     "HardHitResist": 39.7,
+     "IronWall": 23.8,
+     "Perfect": 30.0,
+     "WIS": 56.3
+    },
+    "ring": {
+     "18010000": 52.3,
+     "18040000": 42.1,
+     "18060000": 36.3,
+     "18090000": 37.3,
+     "18100000": 65.6,
+     "18120000": 59.4,
+     "18200000": 42.0,
+     "18290000": 57.5,
+     "ArmorDefense": 0.6,
+     "Block": 6.4,
+     "Critical": 6.1,
+     "CriticalResist": 0.6,
+     "HPMax": 0.7,
+     "INT": 47.2,
+     "WeaponAccuracy": 40.6,
+     "WeaponFixingDamage": 21.5
+    },
+    "shoulder": {
+     "12790000": 33.4,
+     "18710000": 4.4,
+     "18730000": 0.4,
+     "18740000": 6.2,
+     "18750000": 18.8,
+     "18760000": 20.5,
+     "18780000": 2.3,
+     "18800000": 9.6,
+     "AbnormalResistance": 77.3,
+     "AmplifyCriticalDamage": 97.7,
+     "IgnoreIronWall": 47.3,
+     "IronWall": 21.0,
+     "Restoration": 34.0,
+     "WIS": 55.5,
+     "WeaponAccuracy": 26.2,
+     "WeaponFixingDamage": 19.0
+    },
+    "torso": {
+     "12790000": 25.9,
+     "18710000": 5.6,
+     "18740000": 7.5,
+     "18750000": 20.6,
+     "18760000": 23.6,
+     "18770000": 0.4,
+     "18780000": 3.3,
+     "18800000": 12.6,
+     "AbnormalResistance": 76.2,
+     "AmplifyAllDamage": 99.3,
+     "CON": 30.4,
+     "HardHitResist": 40.0,
+     "Restoration": 31.7,
+     "WIS": 57.9,
+     "WeaponAccuracy": 32.0,
+     "WeaponFixingDamage": 27.4
+    },
+    "weapon": {
+     "AGI": 92.6,
+     "AbnormalAccuracy": 57.7,
+     "AdditionalHitRate": 50.1,
+     "AmplifyAllDamage": 72.9,
+     "AmplifyWeaponDamage": 99.5,
+     "CombatSpeed": 100.0,
+     "STR": 99.8,
+     "WeaponFixingDamage": 22.5
+    }
+   }
+  },
+  "cleric": {
+   "pve": {
+    "boots": {
+     "17710000": 1.6,
+     "17730000": 75.2,
+     "17740000": 7.2,
+     "17750000": 5.5,
+     "17760000": 0.1,
+     "17770000": 0.1,
+     "17780000": 74.9,
+     "17800000": 27.4,
+     "CON": 5.3,
+     "Critical": 31.3,
+     "DefenseRatio": 42.9,
+     "MoveSpeed": 100.0,
+     "Perfect": 93.1,
+     "Restoration": 4.8,
+     "WeaponAccuracy": 22.7,
+     "WeaponFixingDamage": 94.2
+    },
+    "bracelet": {
+     "Death": 61.2,
+     "Destruction": 99.5,
+     "Freedom": 23.7,
+     "Illusion": 100.0,
+     "Justice": 81.4,
+     "Space": 44.9,
+     "Time": 99.9,
+     "Wisdom": 98.4
+    },
+    "cape": {
+     "17710000": 0.9,
+     "17730000": 70.6,
+     "17740000": 3.2,
+     "17750000": 2.8,
+     "17780000": 72.7,
+     "17800000": 25.0,
+     "Critical": 12.3,
+     "DamageRatio": 98.8,
+     "DecreaseCriticalDamage": 27.8,
+     "DecreaseWeaponDamage": 13.7,
+     "HardHit": 99.6,
+     "Perfect": 91.7,
+     "WeaponAccuracy": 9.4,
+     "WeaponFixingDamage": 86.4
+    },
+    "earring": {
+     "17710000": 31.0,
+     "17720000": 1.6,
+     "17730000": 77.7,
+     "17740000": 47.4,
+     "17750000": 42.6,
+     "17780000": 77.7,
+     "17790000": 3.1,
+     "17800000": 33.4,
+     "ArmorDefense": 3.4,
+     "Block": 2.3,
+     "Critical": 89.8,
+     "HPMax": 3.7,
+     "MPMax": 0.6,
+     "Perfect": 41.1,
+     "WeaponAccuracy": 84.0,
+     "WeaponFixingDamage": 100.0
+    },
+    "gloves": {
+     "17710000": 2.7,
+     "17730000": 75.4,
+     "17740000": 6.0,
+     "17750000": 4.9,
+     "17760000": 0.1,
+     "17780000": 75.8,
+     "17790000": 0.3,
+     "17800000": 28.3,
+     "CON": 4.6,
+     "CombatSpeed": 100.0,
+     "Critical": 34.8,
+     "DefenseRatio": 41.8,
+     "Perfect": 91.9,
+     "Restoration": 6.0,
+     "WeaponAccuracy": 24.4,
+     "WeaponFixingDamage": 95.6
+    },
+    "helm": {
+     "17710000": 2.1,
+     "17720000": 0.1,
+     "17730000": 74.4,
+     "17740000": 4.8,
+     "17750000": 5.0,
+     "17780000": 74.9,
+     "17790000": 0.1,
+     "17800000": 26.1,
+     "AmplifyHpHealGet": 73.0,
+     "CON": 4.6,
+     "Critical": 24.0,
+     "DamageRatio": 98.8,
+     "HardHit": 99.4,
+     "IronWall": 10.5,
+     "WeaponAccuracy": 16.4,
+     "WeaponFixingDamage": 93.9
+    },
+    "necklace": {
+     "17710000": 22.6,
+     "17730000": 78.2,
+     "17740000": 41.4,
+     "17750000": 34.7,
+     "17770000": 0.8,
+     "17780000": 77.8,
+     "17790000": 1.6,
+     "17800000": 30.8,
+     "ArmorDefense": 2.4,
+     "Block": 1.8,
+     "Critical": 86.7,
+     "CriticalResist": 0.6,
+     "DamageRatio": 41.1,
+     "HPMax": 2.5,
+     "WeaponAccuracy": 80.5,
+     "WeaponFixingDamage": 99.6
+    },
+    "offhand": {
+     "17060000": 0.1,
+     "17120000": 0.1,
+     "AGI": 96.7,
+     "AbnormalAccuracy": 2.8,
+     "AdditionalHitRate": 98.6,
+     "AmplifyAllDamage": 99.8,
+     "AmplifyWeaponDamage": 100.0,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 87.8
+    },
+    "pants": {
+     "17710000": 1.3,
+     "17730000": 73.2,
+     "17740000": 2.5,
+     "17750000": 3.3,
+     "17770000": 0.2,
+     "17780000": 72.6,
+     "17790000": 0.2,
+     "17800000": 23.5,
+     "CON": 4.9,
+     "Critical": 19.2,
+     "DamageRatio": 98.5,
+     "DecreaseDamage": 97.9,
+     "IronWall": 12.0,
+     "Perfect": 92.3,
+     "WeaponAccuracy": 10.8,
+     "WeaponFixingDamage": 90.8
+    },
+    "ring": {
+     "17010000": 74.7,
+     "17040000": 45.5,
+     "17060000": 73.2,
+     "17090000": 46.5,
+     "17100000": 51.1,
+     "17120000": 74.2,
+     "17150000": 73.5,
+     "17350000": 74.7,
+     "ArmorDefense": 0.2,
+     "Block": 0.7,
+     "Critical": 15.6,
+     "FPMax": 0.3,
+     "HPMax": 0.2,
+     "HPRegen": 0.3,
+     "WeaponAccuracy": 6.9,
+     "WeaponFixingDamage": 85.1
+    },
+    "shoulder": {
+     "17710000": 2.4,
+     "17730000": 76.3,
+     "17740000": 9.0,
+     "17750000": 7.4,
+     "17770000": 0.3,
+     "17780000": 75.3,
+     "17800000": 27.3,
+     "AmplifyCriticalDamage": 100.0,
+     "CON": 7.1,
+     "Critical": 44.6,
+     "DamageRatio": 41.3,
+     "DefenseRatio": 43.8,
+     "IronWall": 12.4,
+     "WeaponAccuracy": 33.0,
+     "WeaponFixingDamage": 96.0
+    },
+    "torso": {
+     "17710000": 2.6,
+     "17720000": 0.1,
+     "17730000": 74.9,
+     "17740000": 9.2,
+     "17750000": 7.8,
+     "17770000": 0.2,
+     "17780000": 75.1,
+     "17800000": 27.7,
+     "AmplifyAllDamage": 99.9,
+     "CON": 10.6,
+     "Critical": 41.5,
+     "DefenseRatio": 48.6,
+     "HardHit": 40.8,
+     "IronWall": 13.8,
+     "WeaponAccuracy": 33.3,
+     "WeaponFixingDamage": 94.8
+    },
+    "weapon": {
+     "AGI": 96.9,
+     "AbnormalAccuracy": 5.2,
+     "AdditionalHitRate": 98.3,
+     "AmplifyAllDamage": 99.6,
+     "AmplifyWeaponDamage": 100.0,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 89.2
+    }
+   },
+   "pvp": {
+    "boots": {
+     "17710000": 1.6,
+     "17720000": 0.1,
+     "17730000": 9.8,
+     "17740000": 3.8,
+     "17750000": 8.9,
+     "17780000": 11.4,
+     "17790000": 20.1,
+     "17800000": 1.0,
+     "AbnormalResistance": 78.4,
+     "Block": 32.4,
+     "CON": 22.6,
+     "DEX": 62.2,
+     "DefenseRatio": 27.5,
+     "MoveSpeed": 99.0,
+     "Restoration": 36.9,
+     "WIS": 50.2
+    },
+    "bracelet": {
+     "Death": 43.9,
+     "Destruction": 94.6,
+     "Freedom": 41.1,
+     "Illusion": 99.0,
+     "Justice": 57.1,
+     "Space": 52.4,
+     "Time": 100.0,
+     "Wisdom": 80.9
+    },
+    "cape": {
+     "17710000": 0.3,
+     "17730000": 9.0,
+     "17740000": 1.4,
+     "17750000": 6.4,
+     "17770000": 0.3,
+     "17780000": 10.2,
+     "17790000": 19.8,
+     "17800000": 0.6,
+     "AbnormalResistance": 78.7,
+     "Block": 28.0,
+     "DEX": 54.2,
+     "DamageRatio": 40.5,
+     "DecreaseCriticalDamage": 86.2,
+     "DecreaseWeaponDamage": 81.5,
+     "HardHit": 30.6,
+     "WIS": 48.3
+    },
+    "earring": {
+     "17710000": 46.0,
+     "17720000": 5.1,
+     "17730000": 27.5,
+     "17740000": 37.0,
+     "17750000": 64.4,
+     "17780000": 27.1,
+     "17790000": 62.1,
+     "17800000": 5.3,
+     "ArmorDefense": 8.2,
+     "Block": 48.6,
+     "Critical": 17.1,
+     "CriticalResist": 50.5,
+     "HPMax": 9.6,
+     "INT": 25.0,
+     "WeaponAccuracy": 40.7,
+     "WeaponFixingDamage": 36.8
+    },
+    "gloves": {
+     "17710000": 1.3,
+     "17730000": 9.8,
+     "17740000": 3.1,
+     "17750000": 7.4,
+     "17770000": 0.3,
+     "17780000": 10.3,
+     "17790000": 21.1,
+     "17800000": 0.8,
+     "AbnormalResistance": 78.8,
+     "Block": 34.8,
+     "CON": 20.1,
+     "CombatSpeed": 99.7,
+     "DEX": 62.2,
+     "DefenseRatio": 28.1,
+     "Restoration": 39.5,
+     "WIS": 55.1
+    },
+    "helm": {
+     "17710000": 1.4,
+     "17730000": 9.8,
+     "17740000": 3.1,
+     "17750000": 7.1,
+     "17770000": 0.3,
+     "17780000": 8.5,
+     "17790000": 19.5,
+     "17800000": 0.4,
+     "AbnormalResistance": 80.9,
+     "AmplifyHpHealGet": 86.2,
+     "Block": 36.4,
+     "DEX": 64.4,
+     "DamageRatio": 40.6,
+     "HardHit": 30.8,
+     "IronWall": 33.1,
+     "WIS": 54.6
+    },
+    "necklace": {
+     "17710000": 39.5,
+     "17720000": 3.0,
+     "17730000": 22.4,
+     "17740000": 30.3,
+     "17750000": 58.8,
+     "17780000": 23.4,
+     "17790000": 58.3,
+     "17800000": 3.5,
+     "ArmorDefense": 6.8,
+     "Block": 45.9,
+     "Critical": 16.5,
+     "CriticalResist": 47.6,
+     "HPMax": 7.5,
+     "INT": 22.4,
+     "WeaponAccuracy": 35.8,
+     "WeaponFixingDamage": 33.5
+    },
+    "offhand": {
+     "17040000": 0.2,
+     "17060000": 0.2,
+     "17070000": 0.1,
+     "17100000": 0.3,
+     "17120000": 0.2,
+     "17150000": 0.1,
+     "17240000": 0.3,
+     "17350000": 0.1,
+     "AGI": 93.6,
+     "AbnormalAccuracy": 22.3,
+     "AdditionalHitRate": 72.8,
+     "AmplifyAllDamage": 94.3,
+     "AmplifyWeaponDamage": 100.0,
+     "CombatSpeed": 100.0,
+     "STR": 99.7,
+     "WeaponFixingDamage": 32.7
+    },
+    "pants": {
+     "17710000": 0.9,
+     "17720000": 0.7,
+     "17730000": 10.5,
+     "17740000": 2.8,
+     "17750000": 6.1,
+     "17780000": 12.0,
+     "17790000": 12.4,
+     "17800000": 1.0,
+     "AbnormalResistance": 77.1,
+     "Block": 33.5,
+     "DEX": 62.9,
+     "DamageRatio": 44.4,
+     "DecreaseDamage": 99.1,
+     "HardHitResist": 38.0,
+     "IronWall": 31.0,
+     "WIS": 56.9
+    },
+    "ring": {
+     "17010000": 44.7,
+     "17040000": 47.1,
+     "17090000": 48.6,
+     "17100000": 54.1,
+     "17120000": 67.1,
+     "17150000": 28.0,
+     "17240000": 38.1,
+     "17350000": 57.2,
+     "ArmorDefense": 3.1,
+     "ArmorEvasion": 3.1,
+     "Block": 33.7,
+     "Critical": 3.2,
+     "CriticalResist": 27.2,
+     "INT": 7.9,
+     "WeaponAccuracy": 9.6,
+     "WeaponFixingDamage": 15.8
+    },
+    "shoulder": {
+     "17710000": 1.7,
+     "17720000": 0.4,
+     "17730000": 9.9,
+     "17740000": 4.4,
+     "17750000": 7.5,
+     "17780000": 10.8,
+     "17790000": 18.5,
+     "17800000": 0.8,
+     "AbnormalResistance": 79.7,
+     "AmplifyCriticalDamage": 78.8,
+     "Block": 36.0,
+     "DEX": 60.2,
+     "DefenseRatio": 28.7,
+     "IronWall": 30.2,
+     "Restoration": 40.4,
+     "WIS": 52.7
+    },
+    "torso": {
+     "17710000": 2.1,
+     "17720000": 0.2,
+     "17730000": 13.7,
+     "17740000": 4.8,
+     "17750000": 5.2,
+     "17780000": 13.8,
+     "17790000": 11.0,
+     "17800000": 1.0,
+     "AbnormalResistance": 77.0,
+     "AmplifyAllDamage": 88.8,
+     "Block": 32.5,
+     "DEX": 59.7,
+     "HardHitResist": 38.7,
+     "IronWall": 31.4,
+     "Restoration": 39.1,
+     "WIS": 51.6
+    },
+    "weapon": {
+     "17010000": 0.2,
+     "17040000": 0.1,
+     "17060000": 0.2,
+     "17070000": 0.1,
+     "17090000": 0.1,
+     "17100000": 0.2,
+     "17240000": 0.3,
+     "17350000": 0.3,
+     "AGI": 93.7,
+     "AbnormalAccuracy": 24.5,
+     "AdditionalHitRate": 76.6,
+     "AmplifyAllDamage": 96.0,
+     "AmplifyWeaponDamage": 99.8,
+     "CombatSpeed": 100.0,
+     "STR": 99.9,
+     "WeaponFixingDamage": 42.2
+    }
+   }
+  },
+  "elementalist": {
+   "pve": {
+    "boots": {
+     "11750000": 0.2,
+     "16710000": 86.0,
+     "16720000": 0.5,
+     "16730000": 32.3,
+     "16740000": 1.8,
+     "16750000": 10.6,
+     "16760000": 76.3,
+     "16780000": 72.6,
+     "CON": 0.7,
+     "Critical": 10.1,
+     "DefenseRatio": 10.4,
+     "MoveSpeed": 100.0,
+     "Perfect": 97.2,
+     "Restoration": 1.1,
+     "WeaponAccuracy": 11.8,
+     "WeaponFixingDamage": 92.2
+    },
+    "bracelet": {
+     "Death": 48.4,
+     "Destruction": 100.0,
+     "Freedom": 55.9,
+     "Illusion": 100.0,
+     "Justice": 92.0,
+     "Space": 22.1,
+     "Time": 100.0,
+     "Wisdom": 98.8
+    },
+    "cape": {
+     "11800000": 0.4,
+     "16710000": 85.3,
+     "16720000": 0.5,
+     "16730000": 25.7,
+     "16740000": 0.7,
+     "16750000": 4.1,
+     "16760000": 63.9,
+     "16780000": 61.9,
+     "Critical": 1.9,
+     "DamageRatio": 99.5,
+     "DecreaseCriticalDamage": 7.8,
+     "DecreaseWeaponDamage": 3.7,
+     "HardHit": 99.3,
+     "Perfect": 97.5,
+     "WeaponAccuracy": 4.1,
+     "WeaponFixingDamage": 72.2
+    },
+    "earring": {
+     "16710000": 87.1,
+     "16720000": 5.6,
+     "16730000": 50.4,
+     "16740000": 20.7,
+     "16750000": 71.0,
+     "16760000": 87.0,
+     "16780000": 84.3,
+     "16800000": 4.2,
+     "ArmorDefense": 0.2,
+     "Block": 0.2,
+     "Critical": 54.4,
+     "HPMax": 1.0,
+     "INT": 0.3,
+     "Perfect": 45.9,
+     "WeaponAccuracy": 57.0,
+     "WeaponFixingDamage": 99.5
+    },
+    "gloves": {
+     "11750000": 0.4,
+     "16710000": 86.6,
+     "16720000": 1.1,
+     "16730000": 35.4,
+     "16740000": 1.9,
+     "16750000": 11.8,
+     "16760000": 78.0,
+     "16780000": 70.7,
+     "AbnormalResistance": 0.9,
+     "CombatSpeed": 100.0,
+     "Critical": 12.0,
+     "DefenseRatio": 9.7,
+     "IgnoreIronWall": 1.1,
+     "Perfect": 98.1,
+     "WeaponAccuracy": 9.5,
+     "WeaponFixingDamage": 92.6
+    },
+    "helm": {
+     "16710000": 86.2,
+     "16720000": 0.9,
+     "16730000": 35.1,
+     "16740000": 2.7,
+     "16750000": 10.6,
+     "16760000": 76.2,
+     "16770000": 0.5,
+     "16780000": 68.1,
+     "AbnormalResistance": 2.0,
+     "AmplifyHpHealGet": 27.0,
+     "Critical": 7.4,
+     "DamageRatio": 99.8,
+     "HardHit": 99.6,
+     "IronWall": 2.5,
+     "WeaponAccuracy": 6.7,
+     "WeaponFixingDamage": 91.5
+    },
+    "necklace": {
+     "16710000": 87.3,
+     "16720000": 4.2,
+     "16730000": 48.6,
+     "16740000": 15.2,
+     "16750000": 63.1,
+     "16760000": 86.4,
+     "16780000": 81.6,
+     "16800000": 1.9,
+     "ArmorDefense": 0.5,
+     "Block": 0.4,
+     "Critical": 47.5,
+     "DamageRatio": 47.3,
+     "HPMax": 0.4,
+     "INT": 0.5,
+     "WeaponAccuracy": 53.9,
+     "WeaponFixingDamage": 99.5
+    },
+    "offhand": {
+     "AGI": 98.9,
+     "AbnormalAccuracy": 2.8,
+     "AdditionalHitRate": 97.7,
+     "AmplifyAllDamage": 100.0,
+     "AmplifyWeaponDamage": 100.0,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 90.8
+    },
+    "pants": {
+     "16710000": 82.9,
+     "16720000": 0.9,
+     "16730000": 25.3,
+     "16740000": 0.7,
+     "16750000": 4.6,
+     "16760000": 61.7,
+     "16780000": 55.1,
+     "16790000": 0.4,
+     "AbnormalResistance": 3.9,
+     "CON": 2.7,
+     "Critical": 5.7,
+     "DamageRatio": 99.5,
+     "DecreaseDamage": 95.1,
+     "Perfect": 97.0,
+     "WeaponAccuracy": 5.8,
+     "WeaponFixingDamage": 82.5
+    },
+    "ring": {
+     "16010000": 70.7,
+     "16040000": 87.1,
+     "16100000": 82.2,
+     "16110000": 34.5,
+     "16130000": 46.5,
+     "16140000": 60.4,
+     "16300000": 87.1,
+     "16330000": 57.4,
+     "ArmorDefense": 0.4,
+     "Critical": 27.9,
+     "HPMax": 0.2,
+     "HPRegen": 0.4,
+     "MPMax": 0.4,
+     "MPRegen": 0.2,
+     "WeaponAccuracy": 22.6,
+     "WeaponFixingDamage": 96.6
+    },
+    "shoulder": {
+     "16710000": 85.2,
+     "16720000": 2.1,
+     "16730000": 38.0,
+     "16740000": 4.4,
+     "16750000": 20.7,
+     "16760000": 72.8,
+     "16780000": 75.4,
+     "16800000": 0.5,
+     "AmplifyCriticalDamage": 100.0,
+     "CON": 2.5,
+     "Critical": 21.9,
+     "DamageRatio": 46.8,
+     "DefenseRatio": 11.3,
+     "IronWall": 2.5,
+     "WeaponAccuracy": 21.0,
+     "WeaponFixingDamage": 93.3
+    },
+    "torso": {
+     "16710000": 84.4,
+     "16720000": 1.6,
+     "16730000": 40.3,
+     "16740000": 2.9,
+     "16750000": 20.2,
+     "16760000": 73.3,
+     "16780000": 72.5,
+     "16800000": 0.4,
+     "AbnormalResistance": 5.0,
+     "AmplifyAllDamage": 100.0,
+     "CON": 4.3,
+     "Critical": 20.4,
+     "DefenseRatio": 13.4,
+     "HardHit": 46.9,
+     "WeaponAccuracy": 22.5,
+     "WeaponFixingDamage": 93.4
+    },
+    "weapon": {
+     "AGI": 99.5,
+     "AbnormalAccuracy": 14.0,
+     "AdditionalHitRate": 97.5,
+     "AmplifyAllDamage": 99.6,
+     "AmplifyWeaponDamage": 100.0,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 83.0
+    }
+   },
+   "pvp": {
+    "boots": {
+     "14790000": 20.3,
+     "16710000": 16.9,
+     "16720000": 2.0,
+     "16730000": 0.8,
+     "16740000": 0.8,
+     "16750000": 2.0,
+     "16760000": 12.2,
+     "16780000": 4.2,
+     "AbnormalResistance": 86.5,
+     "CON": 44.2,
+     "DefenseRatio": 22.9,
+     "MoveSpeed": 99.0,
+     "Perfect": 58.6,
+     "Restoration": 30.3,
+     "WIS": 58.0,
+     "WeaponAccuracy": 37.3
+    },
+    "bracelet": {
+     "Death": 49.3,
+     "Destruction": 99.7,
+     "Freedom": 81.0,
+     "Illusion": 98.6,
+     "Justice": 69.7,
+     "Life": 23.4,
+     "Time": 100.0,
+     "Wisdom": 85.3
+    },
+    "cape": {
+     "16710000": 16.7,
+     "16720000": 2.4,
+     "16730000": 0.4,
+     "16740000": 2.0,
+     "16750000": 1.4,
+     "16760000": 8.5,
+     "16780000": 3.2,
+     "16790000": 14.5,
+     "AbnormalResistance": 80.6,
+     "CON": 17.7,
+     "DamageRatio": 84.5,
+     "DecreaseCriticalDamage": 83.1,
+     "DecreaseWeaponDamage": 83.5,
+     "HardHit": 34.3,
+     "Perfect": 53.2,
+     "WIS": 37.9
+    },
+    "earring": {
+     "14790000": 63.4,
+     "16710000": 65.8,
+     "16720000": 19.5,
+     "16730000": 10.5,
+     "16740000": 4.8,
+     "16750000": 9.3,
+     "16760000": 60.8,
+     "16780000": 14.5,
+     "ArmorDefense": 1.8,
+     "Critical": 19.3,
+     "CriticalResist": 2.4,
+     "HPMax": 1.8,
+     "INT": 85.7,
+     "Perfect": 8.2,
+     "WeaponAccuracy": 93.8,
+     "WeaponFixingDamage": 48.1
+    },
+    "gloves": {
+     "14790000": 13.8,
+     "16710000": 17.2,
+     "16720000": 0.8,
+     "16740000": 1.8,
+     "16750000": 2.4,
+     "16760000": 11.4,
+     "16780000": 3.4,
+     "16800000": 0.6,
+     "AbnormalResistance": 80.8,
+     "CON": 39.0,
+     "CombatSpeed": 100.0,
+     "IgnoreIronWall": 61.0,
+     "Perfect": 54.8,
+     "Restoration": 26.0,
+     "WIS": 53.2,
+     "WeaponAccuracy": 30.0
+    },
+    "helm": {
+     "16710000": 19.6,
+     "16720000": 1.8,
+     "16730000": 1.2,
+     "16740000": 1.8,
+     "16750000": 1.4,
+     "16760000": 14.1,
+     "16780000": 5.5,
+     "16790000": 17.4,
+     "AbnormalResistance": 82.6,
+     "AmplifyHpHealGet": 62.8,
+     "CON": 45.1,
+     "DamageRatio": 87.1,
+     "HardHit": 41.8,
+     "IronWall": 19.2,
+     "WIS": 60.8,
+     "WeaponAccuracy": 39.2
+    },
+    "necklace": {
+     "14790000": 58.1,
+     "16710000": 62.3,
+     "16720000": 14.3,
+     "16730000": 7.1,
+     "16740000": 2.8,
+     "16750000": 7.9,
+     "16760000": 53.6,
+     "16780000": 9.3,
+     "ArmorEvasion": 1.0,
+     "Critical": 17.9,
+     "CriticalResist": 1.4,
+     "DamageRatio": 14.3,
+     "HPMax": 1.0,
+     "INT": 81.5,
+     "WeaponAccuracy": 91.1,
+     "WeaponFixingDamage": 44.4
+    },
+    "offhand": {
+     "16040000": 0.4,
+     "16140000": 0.4,
+     "16300000": 0.2,
+     "AGI": 97.6,
+     "AbnormalAccuracy": 74.9,
+     "AdditionalHitRate": 36.4,
+     "AmplifyAllDamage": 83.7,
+     "AmplifyWeaponDamage": 99.3,
+     "CombatSpeed": 100.0,
+     "STR": 99.5,
+     "WeaponFixingDamage": 13.6
+    },
+    "pants": {
+     "16710000": 20.1,
+     "16720000": 0.8,
+     "16730000": 1.0,
+     "16740000": 3.1,
+     "16750000": 1.2,
+     "16760000": 15.3,
+     "16780000": 5.4,
+     "16790000": 9.5,
+     "AbnormalResistance": 78.5,
+     "CON": 35.2,
+     "DamageRatio": 84.7,
+     "DecreaseDamage": 97.5,
+     "HardHitResist": 41.4,
+     "Perfect": 58.0,
+     "WIS": 52.8,
+     "WeaponAccuracy": 27.9
+    },
+    "ring": {
+     "16010000": 47.0,
+     "16040000": 69.9,
+     "16100000": 14.1,
+     "16130000": 24.9,
+     "16140000": 53.6,
+     "16200000": 44.4,
+     "16300000": 70.5,
+     "16330000": 43.4,
+     "ArmorDefense": 1.4,
+     "ArmorEvasion": 1.4,
+     "Critical": 6.6,
+     "CriticalResist": 0.6,
+     "HPMax": 0.8,
+     "INT": 61.6,
+     "WeaponAccuracy": 60.4,
+     "WeaponFixingDamage": 22.9
+    },
+    "shoulder": {
+     "16710000": 18.2,
+     "16720000": 1.2,
+     "16730000": 1.6,
+     "16740000": 3.0,
+     "16750000": 3.2,
+     "16760000": 10.8,
+     "16780000": 5.2,
+     "16790000": 14.4,
+     "AbnormalResistance": 82.8,
+     "AmplifyCriticalDamage": 99.0,
+     "CON": 41.4,
+     "DefenseRatio": 20.6,
+     "IgnoreIronWall": 58.8,
+     "Restoration": 25.4,
+     "WIS": 59.4,
+     "WeaponAccuracy": 36.6
+    },
+    "torso": {
+     "16710000": 25.7,
+     "16720000": 0.9,
+     "16730000": 2.5,
+     "16740000": 2.8,
+     "16750000": 4.0,
+     "16760000": 18.9,
+     "16780000": 8.5,
+     "16790000": 11.5,
+     "AbnormalResistance": 81.9,
+     "AmplifyAllDamage": 99.4,
+     "CON": 54.4,
+     "DefenseRatio": 24.6,
+     "HardHitResist": 48.4,
+     "WIS": 61.4,
+     "WeaponAccuracy": 48.0,
+     "WeaponFixingDamage": 29.1
+    },
+    "weapon": {
+     "16040000": 0.2,
+     "AGI": 97.2,
+     "AbnormalAccuracy": 69.8,
+     "AdditionalHitRate": 67.1,
+     "AmplifyAllDamage": 90.3,
+     "AmplifyWeaponDamage": 99.5,
+     "CombatSpeed": 100.0,
+     "STR": 99.7,
+     "WeaponFixingDamage": 25.3
+    }
+   }
+  },
+  "fighter": {
+   "pve": {
+    "boots": {
+     "11750000": 0.5,
+     "11760000": 44.5,
+     "19710000": 0.5,
+     "19720000": 2.9,
+     "19730000": 0.6,
+     "19740000": 60.4,
+     "19750000": 58.7,
+     "19770000": 19.1,
+     "Critical": 3.8,
+     "DEX": 2.5,
+     "DefenseRatio": 43.7,
+     "IronWall": 1.9,
+     "MoveSpeed": 100.0,
+     "Perfect": 95.1,
+     "WeaponAccuracy": 2.5,
+     "WeaponFixingDamage": 86.0
+    },
+    "bracelet": {
+     "Death": 29.2,
+     "Destruction": 99.8,
+     "Freedom": 61.0,
+     "Illusion": 77.7,
+     "Justice": 54.1,
+     "Space": 20.5,
+     "Time": 99.8,
+     "Wisdom": 99.4
+    },
+    "cape": {
+     "11750000": 0.3,
+     "11760000": 35.8,
+     "11780000": 0.5,
+     "19720000": 1.1,
+     "19740000": 61.0,
+     "19750000": 59.9,
+     "19770000": 13.8,
+     "19800000": 0.5,
+     "DEX": 2.9,
+     "DamageRatio": 99.0,
+     "DecreaseCriticalDamage": 5.7,
+     "DecreaseWeaponDamage": 4.0,
+     "HardHit": 99.5,
+     "Perfect": 60.9,
+     "WeaponAccuracy": 27.4,
+     "WeaponFixingDamage": 72.9
+    },
+    "earring": {
+     "11760000": 67.5,
+     "19710000": 3.9,
+     "19720000": 20.0,
+     "19730000": 5.0,
+     "19740000": 75.2,
+     "19750000": 74.0,
+     "19770000": 67.5,
+     "19800000": 4.6,
+     "ArmorDefense": 3.2,
+     "Block": 10.9,
+     "Critical": 65.0,
+     "HPMax": 2.8,
+     "HPRegen": 3.8,
+     "Perfect": 25.6,
+     "WeaponAccuracy": 67.4,
+     "WeaponFixingDamage": 98.3
+    },
+    "gloves": {
+     "11760000": 46.0,
+     "11780000": 0.5,
+     "19720000": 3.9,
+     "19730000": 0.9,
+     "19740000": 62.7,
+     "19750000": 62.7,
+     "19770000": 24.3,
+     "19800000": 0.5,
+     "CombatSpeed": 100.0,
+     "Critical": 31.7,
+     "DEX": 3.5,
+     "DefenseRatio": 8.5,
+     "Perfect": 95.7,
+     "Restoration": 1.7,
+     "WeaponAccuracy": 3.0,
+     "WeaponFixingDamage": 87.7
+    },
+    "helm": {
+     "11760000": 42.8,
+     "19720000": 2.8,
+     "19730000": 0.8,
+     "19740000": 61.8,
+     "19750000": 61.6,
+     "19770000": 19.2,
+     "19780000": 0.5,
+     "19800000": 0.6,
+     "AmplifyHpHealGet": 17.3,
+     "Critical": 3.3,
+     "DEX": 4.1,
+     "DamageRatio": 99.1,
+     "HardHit": 98.9,
+     "IronWall": 31.8,
+     "WeaponAccuracy": 2.5,
+     "WeaponFixingDamage": 89.9
+    },
+    "necklace": {
+     "11760000": 63.8,
+     "19710000": 2.5,
+     "19720000": 15.6,
+     "19730000": 2.9,
+     "19740000": 71.4,
+     "19750000": 70.7,
+     "19770000": 57.2,
+     "19800000": 2.5,
+     "Block": 7.6,
+     "Critical": 57.6,
+     "CriticalResist": 1.6,
+     "DamageRatio": 28.0,
+     "HPMax": 1.4,
+     "MPMax": 1.6,
+     "WeaponAccuracy": 62.8,
+     "WeaponFixingDamage": 97.1
+    },
+    "offhand": {
+     "19040000": 0.3,
+     "19070000": 0.2,
+     "19130000": 0.6,
+     "19160000": 0.6,
+     "19420000": 0.5,
+     "AGI": 93.0,
+     "AdditionalHitRate": 69.9,
+     "AmplifyAllDamage": 98.9,
+     "AmplifyWeaponDamage": 77.9,
+     "CombatSpeed": 100.0,
+     "FrontAttackDamage": 5.9,
+     "STR": 99.8,
+     "WeaponFixingDamage": 56.8
+    },
+    "pants": {
+     "11760000": 31.3,
+     "11780000": 0.5,
+     "13740000": 0.5,
+     "19720000": 1.3,
+     "19730000": 0.6,
+     "19740000": 58.5,
+     "19750000": 56.3,
+     "19770000": 7.6,
+     "AbnormalResistance": 2.7,
+     "DEX": 2.7,
+     "DamageRatio": 99.4,
+     "DecreaseDamage": 98.6,
+     "IronWall": 3.7,
+     "Perfect": 95.1,
+     "WeaponAccuracy": 1.9,
+     "WeaponFixingDamage": 80.4
+    },
+    "ring": {
+     "19010000": 72.8,
+     "19040000": 74.2,
+     "19130000": 75.0,
+     "19160000": 68.4,
+     "19170000": 23.9,
+     "19200000": 70.6,
+     "19250000": 14.7,
+     "19420000": 71.1,
+     "Block": 3.9,
+     "Critical": 16.7,
+     "CriticalResist": 2.2,
+     "HPMax": 2.2,
+     "HPRegen": 2.2,
+     "MPMax": 1.9,
+     "WeaponAccuracy": 19.3,
+     "WeaponFixingDamage": 70.3
+    },
+    "shoulder": {
+     "11750000": 0.5,
+     "11760000": 48.6,
+     "19710000": 1.0,
+     "19720000": 5.7,
+     "19730000": 0.6,
+     "19740000": 63.4,
+     "19750000": 62.1,
+     "19770000": 28.3,
+     "AmplifyCriticalDamage": 99.8,
+     "Critical": 33.3,
+     "DEX": 4.9,
+     "DamageRatio": 28.8,
+     "DefenseRatio": 9.2,
+     "IronWall": 6.2,
+     "WeaponAccuracy": 37.1,
+     "WeaponFixingDamage": 91.4
+    },
+    "torso": {
+     "11760000": 44.6,
+     "13740000": 0.5,
+     "19710000": 1.1,
+     "19720000": 3.8,
+     "19740000": 62.5,
+     "19750000": 62.0,
+     "19770000": 26.9,
+     "19790000": 1.4,
+     "AmplifyAllDamage": 100.0,
+     "Critical": 34.6,
+     "DEX": 5.7,
+     "DefenseRatio": 9.9,
+     "HardHit": 29.3,
+     "IronWall": 5.5,
+     "WeaponAccuracy": 41.6,
+     "WeaponFixingDamage": 92.6
+    },
+    "weapon": {
+     "19010000": 0.2,
+     "19040000": 0.2,
+     "19130000": 0.2,
+     "19160000": 0.2,
+     "AGI": 93.8,
+     "AbnormalAccuracy": 7.7,
+     "AdditionalHitRate": 69.7,
+     "AmplifyAllDamage": 98.6,
+     "AmplifyWeaponDamage": 78.8,
+     "CombatSpeed": 100.0,
+     "STR": 99.7,
+     "WeaponFixingDamage": 56.1
+    }
+   },
+   "pvp": {
+    "boots": {
+     "12760000": 13.3,
+     "19710000": 3.9,
+     "19720000": 0.6,
+     "19730000": 5.5,
+     "19740000": 27.1,
+     "19750000": 13.8,
+     "19770000": 6.1,
+     "19790000": 34.8,
+     "AbnormalResistance": 69.1,
+     "CON": 35.4,
+     "DefenseRatio": 32.0,
+     "MoveSpeed": 98.9,
+     "Perfect": 37.0,
+     "Restoration": 23.8,
+     "WIS": 60.2,
+     "WeaponFixingDamage": 23.2
+    },
+    "bracelet": {
+     "Death": 25.9,
+     "Destruction": 99.5,
+     "Freedom": 63.8,
+     "Illusion": 88.1,
+     "Justice": 55.7,
+     "Life": 27.0,
+     "Time": 100.0,
+     "Wisdom": 94.6
+    },
+    "cape": {
+     "12760000": 8.0,
+     "19710000": 1.1,
+     "19720000": 1.1,
+     "19730000": 2.3,
+     "19740000": 16.0,
+     "19750000": 13.7,
+     "19770000": 5.1,
+     "19790000": 19.4,
+     "AbnormalResistance": 71.4,
+     "DamageRatio": 88.6,
+     "DecreaseCriticalDamage": 71.4,
+     "DecreaseWeaponDamage": 73.1,
+     "HardHit": 60.0,
+     "Perfect": 16.0,
+     "WIS": 44.6,
+     "WeaponFixingDamage": 16.0
+    },
+    "earring": {
+     "12760000": 48.6,
+     "14790000": 70.9,
+     "19710000": 22.3,
+     "19720000": 3.9,
+     "19730000": 42.5,
+     "19740000": 81.0,
+     "19750000": 67.6,
+     "19770000": 24.0,
+     "ArmorDefense": 1.7,
+     "ArmorEvasion": 1.7,
+     "Block": 3.9,
+     "Critical": 10.6,
+     "INT": 64.8,
+     "Perfect": 8.4,
+     "WeaponAccuracy": 60.3,
+     "WeaponFixingDamage": 49.7
+    },
+    "gloves": {
+     "19710000": 2.9,
+     "19720000": 2.9,
+     "19730000": 4.1,
+     "19740000": 27.3,
+     "19750000": 19.8,
+     "19760000": 15.7,
+     "19770000": 8.1,
+     "19790000": 28.5,
+     "AbnormalResistance": 70.3,
+     "CON": 35.5,
+     "CombatSpeed": 100.0,
+     "IgnoreIronWall": 43.0,
+     "Perfect": 34.9,
+     "Restoration": 22.1,
+     "WIS": 59.9,
+     "WeaponFixingDamage": 22.7
+    },
+    "helm": {
+     "12760000": 11.3,
+     "14790000": 28.8,
+     "19710000": 2.3,
+     "19730000": 2.8,
+     "19740000": 15.8,
+     "19750000": 16.4,
+     "19770000": 4.5,
+     "19800000": 1.1,
+     "AbnormalResistance": 73.4,
+     "AmplifyHpHealGet": 51.4,
+     "CON": 29.9,
+     "DamageRatio": 91.0,
+     "HardHit": 71.8,
+     "IronWall": 16.9,
+     "WIS": 62.7,
+     "WeaponFixingDamage": 22.6
+    },
+    "necklace": {
+     "12760000": 43.1,
+     "14790000": 69.0,
+     "19710000": 13.8,
+     "19720000": 5.2,
+     "19730000": 29.9,
+     "19740000": 74.1,
+     "19750000": 50.6,
+     "19770000": 16.1,
+     "ArmorEvasion": 1.7,
+     "Block": 1.7,
+     "Critical": 9.8,
+     "DamageRatio": 29.9,
+     "HPMax": 1.7,
+     "INT": 59.2,
+     "WeaponAccuracy": 57.5,
+     "WeaponFixingDamage": 40.2
+    },
+    "offhand": {
+     "19420000": 0.5,
+     "AGI": 91.4,
+     "AbnormalAccuracy": 60.2,
+     "AdditionalHitRate": 42.5,
+     "AmplifyAllDamage": 88.7,
+     "AmplifyWeaponDamage": 93.0,
+     "CombatSpeed": 100.0,
+     "STR": 98.9,
+     "WeaponFixingDamage": 16.1
+    },
+    "pants": {
+     "12780000": 0.6,
+     "19710000": 2.2,
+     "19730000": 1.7,
+     "19740000": 15.6,
+     "19750000": 13.3,
+     "19760000": 6.1,
+     "19770000": 3.3,
+     "19790000": 22.2,
+     "AbnormalResistance": 66.1,
+     "CON": 31.7,
+     "DamageRatio": 90.6,
+     "DecreaseDamage": 98.9,
+     "HardHitResist": 39.4,
+     "Perfect": 35.0,
+     "WIS": 57.2,
+     "WeaponFixingDamage": 30.0
+    },
+    "ring": {
+     "19010000": 67.6,
+     "19040000": 54.5,
+     "19070000": 42.0,
+     "19130000": 80.7,
+     "19160000": 61.9,
+     "19200000": 65.3,
+     "19230000": 30.1,
+     "19420000": 73.9,
+     "ArmorEvasion": 2.3,
+     "Block": 1.1,
+     "Critical": 1.1,
+     "HPMax": 1.7,
+     "HPRegen": 1.7,
+     "INT": 38.6,
+     "WeaponAccuracy": 19.3,
+     "WeaponFixingDamage": 21.6
+    },
+    "shoulder": {
+     "12760000": 13.4,
+     "19710000": 1.7,
+     "19720000": 2.2,
+     "19730000": 1.7,
+     "19740000": 19.6,
+     "19750000": 15.1,
+     "19770000": 7.8,
+     "19790000": 35.2,
+     "AbnormalResistance": 70.9,
+     "AmplifyCriticalDamage": 97.8,
+     "CON": 33.0,
+     "DamageRatio": 29.6,
+     "IgnoreIronWall": 40.2,
+     "Restoration": 23.5,
+     "WIS": 57.0,
+     "WeaponFixingDamage": 24.0
+    },
+    "torso": {
+     "12780000": 0.6,
+     "19720000": 1.7,
+     "19730000": 2.3,
+     "19740000": 25.1,
+     "19750000": 21.7,
+     "19760000": 18.3,
+     "19770000": 8.6,
+     "19790000": 22.9,
+     "AbnormalResistance": 66.3,
+     "AmplifyAllDamage": 98.3,
+     "CON": 37.1,
+     "HardHit": 23.4,
+     "HardHitResist": 40.0,
+     "WIS": 54.9,
+     "WeaponAccuracy": 30.3,
+     "WeaponFixingDamage": 28.6
+    },
+    "weapon": {
+     "19200000": 0.5,
+     "AGI": 89.4,
+     "AbnormalAccuracy": 38.3,
+     "AdditionalHitRate": 63.3,
+     "AmplifyAllDamage": 84.6,
+     "AmplifyWeaponDamage": 89.9,
+     "CombatSpeed": 100.0,
+     "STR": 99.5,
+     "WeaponFixingDamage": 38.8
+    }
+   }
+  },
+  "gladiator": {
+   "pve": {
+    "boots": {
+     "11710000": 0.7,
+     "11740000": 4.5,
+     "11750000": 58.3,
+     "11760000": 68.3,
+     "11780000": 80.0,
+     "11800000": 75.0,
+     "AbnormalResistance": 0.9,
+     "Critical": 2.4,
+     "DEX": 5.8,
+     "DefenseRatio": 8.1,
+     "MoveSpeed": 100.0,
+     "Perfect": 96.4,
+     "WeaponAccuracy": 6.4,
+     "WeaponFixingDamage": 92.9
+    },
+    "bracelet": {
+     "Death": 32.9,
+     "Destruction": 99.9,
+     "Freedom": 51.6,
+     "Illusion": 99.4,
+     "Justice": 89.1,
+     "Space": 35.3,
+     "Time": 100.0,
+     "Wisdom": 98.6
+    },
+    "cape": {
+     "11710000": 0.3,
+     "11730000": 0.1,
+     "11740000": 1.6,
+     "11750000": 34.6,
+     "11760000": 50.1,
+     "11780000": 79.1,
+     "11800000": 71.2,
+     "DEX": 1.9,
+     "DamageRatio": 99.3,
+     "DecreaseCriticalDamage": 10.2,
+     "DecreaseWeaponDamage": 6.4,
+     "HardHit": 99.7,
+     "Perfect": 95.4,
+     "WeaponAccuracy": 1.7,
+     "WeaponFixingDamage": 71.4
+    },
+    "earring": {
+     "11710000": 4.7,
+     "11730000": 1.7,
+     "11740000": 57.8,
+     "11750000": 80.0,
+     "11760000": 80.7,
+     "11770000": 0.7,
+     "11780000": 80.9,
+     "11800000": 80.4,
+     "ArmorDefense": 0.2,
+     "ArmorEvasion": 0.3,
+     "Block": 17.1,
+     "Critical": 34.5,
+     "CriticalResist": 0.2,
+     "Perfect": 38.4,
+     "WeaponAccuracy": 51.0,
+     "WeaponFixingDamage": 100.0
+    },
+    "gloves": {
+     "11710000": 0.4,
+     "11740000": 5.3,
+     "11750000": 59.9,
+     "11760000": 66.6,
+     "11770000": 0.2,
+     "11780000": 80.3,
+     "11790000": 0.1,
+     "11800000": 75.7,
+     "CombatSpeed": 100.0,
+     "Critical": 3.2,
+     "DEX": 5.6,
+     "DefenseRatio": 8.1,
+     "Perfect": 96.1,
+     "Restoration": 0.8,
+     "WeaponAccuracy": 5.9,
+     "WeaponFixingDamage": 92.8
+    },
+    "helm": {
+     "11710000": 1.1,
+     "11740000": 3.5,
+     "11750000": 58.1,
+     "11760000": 69.1,
+     "11780000": 79.9,
+     "11800000": 77.1,
+     "AmplifyHpHealGet": 17.1,
+     "Critical": 1.8,
+     "DEX": 7.1,
+     "DamageRatio": 99.5,
+     "HardHit": 99.5,
+     "IronWall": 2.2,
+     "WeaponAccuracy": 3.8,
+     "WeaponFixingDamage": 93.1
+    },
+    "necklace": {
+     "11710000": 3.6,
+     "11730000": 0.7,
+     "11740000": 50.3,
+     "11750000": 79.3,
+     "11760000": 79.1,
+     "11770000": 0.4,
+     "11780000": 80.6,
+     "11800000": 79.1,
+     "ArmorDefense": 0.1,
+     "Block": 16.0,
+     "Critical": 30.8,
+     "DamageRatio": 40.3,
+     "FPMax": 0.1,
+     "INT": 0.3,
+     "WeaponAccuracy": 46.8,
+     "WeaponFixingDamage": 99.9
+    },
+    "offhand": {
+     "11280000": 0.1,
+     "AGI": 93.6,
+     "AbnormalAccuracy": 7.9,
+     "AdditionalHitRate": 99.1,
+     "AmplifyAllDamage": 99.9,
+     "AmplifyWeaponDamage": 100.0,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 88.7
+    },
+    "pants": {
+     "11710000": 0.3,
+     "11730000": 0.2,
+     "11740000": 1.4,
+     "11750000": 34.0,
+     "11760000": 49.5,
+     "11780000": 79.6,
+     "11790000": 0.1,
+     "11800000": 71.9,
+     "AbnormalResistance": 3.7,
+     "DEX": 6.3,
+     "DamageRatio": 99.0,
+     "DecreaseDamage": 87.8,
+     "IronWall": 2.5,
+     "Perfect": 94.9,
+     "WeaponAccuracy": 3.3,
+     "WeaponFixingDamage": 85.6
+    },
+    "ring": {
+     "11010000": 80.4,
+     "11020000": 38.5,
+     "11050000": 56.1,
+     "11100000": 80.4,
+     "11170000": 80.8,
+     "11190000": 30.4,
+     "11280000": 42.6,
+     "11360000": 15.0,
+     "ArmorDefense": 1.0,
+     "Block": 20.3,
+     "Critical": 44.8,
+     "HPMax": 0.7,
+     "HPRegen": 0.3,
+     "MPRegen": 0.4,
+     "WeaponAccuracy": 52.9,
+     "WeaponFixingDamage": 99.2
+    },
+    "shoulder": {
+     "11710000": 0.6,
+     "11730000": 0.2,
+     "11740000": 14.1,
+     "11750000": 60.6,
+     "11760000": 73.9,
+     "11770000": 0.1,
+     "11780000": 80.7,
+     "11800000": 77.9,
+     "AmplifyCriticalDamage": 100.0,
+     "Critical": 6.3,
+     "DEX": 11.0,
+     "DamageRatio": 40.4,
+     "DefenseRatio": 10.8,
+     "IronWall": 2.8,
+     "WeaponAccuracy": 13.9,
+     "WeaponFixingDamage": 94.8
+    },
+    "torso": {
+     "11710000": 1.4,
+     "11740000": 15.1,
+     "11750000": 59.7,
+     "11760000": 72.1,
+     "11770000": 0.1,
+     "11780000": 80.4,
+     "11790000": 0.3,
+     "11800000": 76.5,
+     "AbnormalResistance": 6.4,
+     "AmplifyAllDamage": 100.0,
+     "Critical": 5.7,
+     "DEX": 13.7,
+     "DefenseRatio": 11.2,
+     "HardHit": 40.7,
+     "WeaponAccuracy": 12.8,
+     "WeaponFixingDamage": 94.8
+    },
+    "weapon": {
+     "AGI": 92.3,
+     "AbnormalAccuracy": 8.9,
+     "AdditionalHitRate": 95.4,
+     "AmplifyAllDamage": 98.7,
+     "AmplifyWeaponDamage": 100.0,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 85.8
+    }
+   },
+   "pvp": {
+    "boots": {
+     "11710000": 49.8,
+     "11730000": 0.2,
+     "11740000": 1.9,
+     "11750000": 8.8,
+     "11760000": 40.1,
+     "11780000": 11.3,
+     "11790000": 31.0,
+     "11800000": 5.1,
+     "AbnormalResistance": 86.9,
+     "CON": 12.3,
+     "DefenseRatio": 10.8,
+     "MoveSpeed": 99.6,
+     "Perfect": 30.6,
+     "Restoration": 11.2,
+     "WIS": 62.5,
+     "WeaponAccuracy": 20.0
+    },
+    "bracelet": {
+     "Death": 32.0,
+     "Destruction": 99.7,
+     "Freedom": 85.1,
+     "Illusion": 98.5,
+     "Justice": 69.0,
+     "Life": 24.2,
+     "Time": 100.0,
+     "Wisdom": 92.1
+    },
+    "cape": {
+     "11710000": 29.2,
+     "11730000": 0.1,
+     "11740000": 0.8,
+     "11750000": 7.5,
+     "11760000": 27.3,
+     "11780000": 7.4,
+     "11790000": 10.7,
+     "11800000": 4.6,
+     "AbnormalResistance": 83.6,
+     "DamageRatio": 83.7,
+     "DecreaseCriticalDamage": 86.5,
+     "DecreaseWeaponDamage": 85.1,
+     "HardHit": 56.8,
+     "Perfect": 30.1,
+     "WIS": 18.0,
+     "WeaponAccuracy": 7.7
+    },
+    "earring": {
+     "11710000": 68.0,
+     "11730000": 0.5,
+     "11740000": 5.2,
+     "11750000": 26.4,
+     "11760000": 69.3,
+     "11780000": 29.1,
+     "11790000": 64.1,
+     "11800000": 7.7,
+     "ArmorDefense": 0.5,
+     "ArmorEvasion": 0.5,
+     "Block": 1.6,
+     "Critical": 6.1,
+     "INT": 88.2,
+     "Perfect": 2.5,
+     "WeaponAccuracy": 88.1,
+     "WeaponFixingDamage": 21.6
+    },
+    "gloves": {
+     "11710000": 42.9,
+     "11740000": 1.0,
+     "11750000": 9.7,
+     "11760000": 36.2,
+     "11770000": 0.1,
+     "11780000": 9.7,
+     "11790000": 22.9,
+     "11800000": 5.5,
+     "AbnormalResistance": 85.6,
+     "CombatSpeed": 100.0,
+     "IgnoreIronWall": 57.9,
+     "Perfect": 29.5,
+     "Restoration": 9.9,
+     "WIS": 52.6,
+     "WeaponAccuracy": 16.6,
+     "WeaponFixingDamage": 11.0
+    },
+    "helm": {
+     "11710000": 41.5,
+     "11730000": 0.2,
+     "11740000": 1.0,
+     "11750000": 10.0,
+     "11760000": 33.5,
+     "11780000": 9.9,
+     "11790000": 17.4,
+     "11800000": 6.6,
+     "AbnormalResistance": 85.5,
+     "AmplifyHpHealGet": 65.2,
+     "CON": 16.0,
+     "DamageRatio": 87.6,
+     "HardHit": 62.5,
+     "IronWall": 14.8,
+     "WIS": 47.7,
+     "WeaponAccuracy": 19.2
+    },
+    "necklace": {
+     "11710000": 65.1,
+     "11730000": 0.3,
+     "11740000": 3.5,
+     "11750000": 20.1,
+     "11760000": 64.7,
+     "11780000": 21.2,
+     "11790000": 60.1,
+     "11800000": 5.9,
+     "ArmorDefense": 0.3,
+     "ArmorEvasion": 0.6,
+     "Block": 1.5,
+     "Critical": 5.3,
+     "DamageRatio": 13.0,
+     "INT": 86.7,
+     "WeaponAccuracy": 84.4,
+     "WeaponFixingDamage": 17.9
+    },
+    "offhand": {
+     "11050000": 0.1,
+     "11100000": 0.1,
+     "11200000": 0.1,
+     "AGI": 98.9,
+     "AbnormalAccuracy": 84.6,
+     "AdditionalHitRate": 49.3,
+     "AmplifyAllDamage": 90.0,
+     "AmplifyWeaponDamage": 99.9,
+     "CombatSpeed": 100.0,
+     "STR": 99.9,
+     "WeaponFixingDamage": 12.2
+    },
+    "pants": {
+     "11710000": 25.8,
+     "11730000": 0.1,
+     "11740000": 1.0,
+     "11750000": 10.5,
+     "11760000": 30.1,
+     "11780000": 11.8,
+     "11790000": 9.0,
+     "11800000": 8.3,
+     "AbnormalResistance": 82.9,
+     "CON": 23.0,
+     "DamageRatio": 85.3,
+     "DecreaseDamage": 97.7,
+     "HardHitResist": 52.8,
+     "Perfect": 40.4,
+     "WIS": 59.6,
+     "WeaponAccuracy": 18.8
+    },
+    "ring": {
+     "11010000": 37.7,
+     "11050000": 29.9,
+     "11100000": 61.5,
+     "11170000": 67.2,
+     "11190000": 41.8,
+     "11260000": 40.8,
+     "11290000": 28.4,
+     "11360000": 57.2,
+     "ArmorDefense": 0.4,
+     "Block": 1.1,
+     "Critical": 3.4,
+     "CriticalResist": 0.3,
+     "HPMax": 0.3,
+     "INT": 58.0,
+     "WeaponAccuracy": 47.3,
+     "WeaponFixingDamage": 18.1
+    },
+    "shoulder": {
+     "11710000": 41.5,
+     "11730000": 0.2,
+     "11740000": 3.4,
+     "11750000": 10.6,
+     "11760000": 37.1,
+     "11780000": 10.2,
+     "11790000": 22.3,
+     "11800000": 6.5,
+     "AbnormalResistance": 85.4,
+     "AmplifyCriticalDamage": 99.4,
+     "CON": 17.1,
+     "IgnoreIronWall": 58.2,
+     "IronWall": 14.5,
+     "WIS": 53.5,
+     "WeaponAccuracy": 25.2,
+     "WeaponFixingDamage": 13.8
+    },
+    "torso": {
+     "11710000": 34.4,
+     "11730000": 0.3,
+     "11740000": 4.3,
+     "11750000": 14.3,
+     "11760000": 38.3,
+     "11780000": 15.4,
+     "11790000": 13.4,
+     "11800000": 9.8,
+     "AbnormalResistance": 84.0,
+     "AmplifyAllDamage": 99.6,
+     "CON": 39.1,
+     "HardHitResist": 57.3,
+     "IronWall": 17.4,
+     "WIS": 71.2,
+     "WeaponAccuracy": 35.8,
+     "WeaponFixingDamage": 21.9
+    },
+    "weapon": {
+     "AGI": 95.6,
+     "AbnormalAccuracy": 71.0,
+     "AdditionalHitRate": 50.1,
+     "AmplifyAllDamage": 63.0,
+     "AmplifyWeaponDamage": 99.6,
+     "CombatSpeed": 100.0,
+     "STR": 99.9,
+     "WeaponFixingDamage": 20.2
+    }
+   }
+  },
+  "ranger": {
+   "pve": {
+    "boots": {
+     "14710000": 0.6,
+     "14720000": 1.4,
+     "14730000": 0.1,
+     "14740000": 79.4,
+     "14750000": 78.4,
+     "14770000": 0.6,
+     "14780000": 0.7,
+     "14800000": 15.0,
+     "AbnormalResistance": 1.4,
+     "CON": 2.0,
+     "Critical": 69.2,
+     "DefenseRatio": 25.2,
+     "MoveSpeed": 100.0,
+     "Perfect": 95.3,
+     "WeaponAccuracy": 26.3,
+     "WeaponFixingDamage": 97.9
+    },
+    "bracelet": {
+     "Death": 72.9,
+     "Destruction": 100.0,
+     "Freedom": 31.9,
+     "Illusion": 99.8,
+     "Justice": 85.4,
+     "Space": 19.3,
+     "Time": 100.0,
+     "Wisdom": 97.9
+    },
+    "cape": {
+     "14710000": 0.2,
+     "14720000": 0.6,
+     "14730000": 0.2,
+     "14740000": 78.6,
+     "14750000": 75.3,
+     "14770000": 0.2,
+     "14780000": 0.2,
+     "14800000": 9.3,
+     "Critical": 30.6,
+     "DamageRatio": 99.1,
+     "DecreaseCriticalDamage": 21.4,
+     "DecreaseWeaponDamage": 9.6,
+     "HardHit": 99.9,
+     "Perfect": 95.7,
+     "WeaponAccuracy": 6.5,
+     "WeaponFixingDamage": 88.6
+    },
+    "earring": {
+     "14710000": 9.6,
+     "14720000": 36.6,
+     "14730000": 6.8,
+     "14740000": 79.5,
+     "14750000": 79.5,
+     "14770000": 18.0,
+     "14780000": 11.2,
+     "14800000": 68.9,
+     "ArmorDefense": 5.0,
+     "ArmorEvasion": 1.0,
+     "Critical": 99.0,
+     "HPMax": 3.9,
+     "INT": 1.4,
+     "Perfect": 32.3,
+     "WeaponAccuracy": 93.1,
+     "WeaponFixingDamage": 100.0
+    },
+    "gloves": {
+     "14710000": 0.2,
+     "14720000": 1.4,
+     "14730000": 0.4,
+     "14740000": 79.6,
+     "14750000": 78.1,
+     "14770000": 0.2,
+     "14780000": 0.2,
+     "14800000": 18.3,
+     "CON": 1.6,
+     "CombatSpeed": 100.0,
+     "Critical": 71.6,
+     "DefenseRatio": 24.6,
+     "IgnoreIronWall": 2.7,
+     "Perfect": 95.7,
+     "WeaponAccuracy": 28.1,
+     "WeaponFixingDamage": 97.0
+    },
+    "helm": {
+     "14710000": 0.3,
+     "14720000": 1.3,
+     "14730000": 0.2,
+     "14740000": 79.0,
+     "14750000": 77.0,
+     "14770000": 0.7,
+     "14780000": 0.5,
+     "14800000": 13.5,
+     "AmplifyHpHealGet": 56.2,
+     "CON": 2.0,
+     "Critical": 62.0,
+     "DamageRatio": 99.4,
+     "HardHit": 99.8,
+     "IronWall": 3.9,
+     "WeaponAccuracy": 21.4,
+     "WeaponFixingDamage": 96.9
+    },
+    "necklace": {
+     "14710000": 5.6,
+     "14720000": 29.4,
+     "14730000": 4.5,
+     "14740000": 79.5,
+     "14750000": 79.5,
+     "14770000": 10.1,
+     "14780000": 6.0,
+     "14800000": 64.0,
+     "ArmorDefense": 4.4,
+     "ArmorEvasion": 1.0,
+     "Critical": 97.9,
+     "DamageRatio": 33.0,
+     "HPMax": 2.9,
+     "INT": 0.5,
+     "WeaponAccuracy": 92.2,
+     "WeaponFixingDamage": 99.8
+    },
+    "offhand": {
+     "14080000": 0.2,
+     "14330000": 0.1,
+     "AGI": 96.0,
+     "AdditionalHitRate": 99.1,
+     "AmplifyAllDamage": 99.8,
+     "AmplifyWeaponDamage": 100.0,
+     "CombatSpeed": 100.0,
+     "FrontAttackDamage": 2.7,
+     "STR": 100.0,
+     "WeaponFixingDamage": 90.8
+    },
+    "pants": {
+     "14710000": 0.2,
+     "14720000": 1.1,
+     "14740000": 79.0,
+     "14750000": 76.2,
+     "14760000": 0.2,
+     "14770000": 0.2,
+     "14780000": 0.1,
+     "14800000": 7.4,
+     "AbnormalResistance": 4.1,
+     "Critical": 41.6,
+     "DamageRatio": 99.6,
+     "DecreaseDamage": 97.3,
+     "DefenseRatio": 2.8,
+     "Perfect": 94.7,
+     "WeaponAccuracy": 11.7,
+     "WeaponFixingDamage": 94.2
+    },
+    "ring": {
+     "14010000": 78.6,
+     "14020000": 69.6,
+     "14050000": 77.6,
+     "14080000": 58.5,
+     "14110000": 78.0,
+     "14130000": 26.7,
+     "14330000": 33.0,
+     "14340000": 70.8,
+     "ArmorDefense": 0.3,
+     "ArmorEvasion": 0.2,
+     "Critical": 45.8,
+     "CriticalResist": 0.2,
+     "HPMax": 0.3,
+     "HPRegen": 0.3,
+     "WeaponAccuracy": 16.1,
+     "WeaponFixingDamage": 93.3
+    },
+    "shoulder": {
+     "14710000": 0.9,
+     "14720000": 3.5,
+     "14730000": 0.5,
+     "14740000": 79.1,
+     "14750000": 77.5,
+     "14770000": 1.1,
+     "14780000": 0.8,
+     "14800000": 23.3,
+     "AmplifyCriticalDamage": 100.0,
+     "Critical": 81.5,
+     "DamageRatio": 33.2,
+     "DefenseRatio": 27.1,
+     "IgnoreIronWall": 5.0,
+     "IronWall": 4.1,
+     "WeaponAccuracy": 50.9,
+     "WeaponFixingDamage": 98.2
+    },
+    "torso": {
+     "14710000": 0.5,
+     "14720000": 3.3,
+     "14740000": 78.9,
+     "14750000": 77.1,
+     "14770000": 1.1,
+     "14780000": 0.4,
+     "14790000": 0.3,
+     "14800000": 22.8,
+     "AbnormalResistance": 9.3,
+     "AmplifyAllDamage": 100.0,
+     "CON": 6.6,
+     "Critical": 80.8,
+     "DefenseRatio": 31.2,
+     "HardHit": 33.4,
+     "WeaponAccuracy": 53.6,
+     "WeaponFixingDamage": 97.6
+    },
+    "weapon": {
+     "14110000": 0.1,
+     "AGI": 97.5,
+     "AbnormalAccuracy": 7.5,
+     "AdditionalHitRate": 98.4,
+     "AmplifyAllDamage": 99.6,
+     "AmplifyWeaponDamage": 100.0,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 89.7
+    }
+   },
+   "pvp": {
+    "boots": {
+     "14710000": 0.4,
+     "14720000": 0.2,
+     "14740000": 26.4,
+     "14750000": 15.0,
+     "14760000": 3.1,
+     "14770000": 0.2,
+     "14790000": 13.1,
+     "14800000": 3.2,
+     "AbnormalResistance": 74.5,
+     "ArmorEvasion": 35.7,
+     "DEX": 42.2,
+     "MoveSpeed": 99.5,
+     "Perfect": 38.2,
+     "WIS": 52.5,
+     "WeaponAccuracy": 28.7,
+     "WeaponFixingDamage": 25.9
+    },
+    "bracelet": {
+     "Death": 72.5,
+     "Destruction": 99.9,
+     "Freedom": 73.5,
+     "Illusion": 97.5,
+     "Justice": 57.7,
+     "Life": 16.7,
+     "Time": 99.7,
+     "Wisdom": 89.8
+    },
+    "cape": {
+     "14710000": 0.2,
+     "14730000": 0.2,
+     "14740000": 23.3,
+     "14750000": 13.0,
+     "14760000": 1.5,
+     "14780000": 0.2,
+     "14790000": 7.6,
+     "14800000": 1.9,
+     "AbnormalResistance": 68.6,
+     "ArmorEvasion": 28.7,
+     "DEX": 33.4,
+     "DamageRatio": 82.8,
+     "DecreaseCriticalDamage": 75.4,
+     "DecreaseWeaponDamage": 74.6,
+     "HardHit": 50.8,
+     "Perfect": 35.3
+    },
+    "earring": {
+     "14710000": 7.5,
+     "14720000": 2.7,
+     "14740000": 59.4,
+     "14750000": 34.2,
+     "14760000": 45.8,
+     "14770000": 1.4,
+     "14790000": 58.0,
+     "14800000": 8.1,
+     "ArmorEvasion": 48.0,
+     "Critical": 40.9,
+     "CriticalResist": 10.6,
+     "HPMax": 1.8,
+     "INT": 65.5,
+     "Perfect": 4.3,
+     "WeaponAccuracy": 54.5,
+     "WeaponFixingDamage": 59.7
+    },
+    "gloves": {
+     "14710000": 0.3,
+     "14720000": 0.3,
+     "14740000": 23.6,
+     "14750000": 14.3,
+     "14760000": 2.2,
+     "14780000": 0.2,
+     "14790000": 9.3,
+     "14800000": 3.9,
+     "AbnormalResistance": 74.5,
+     "ArmorEvasion": 34.4,
+     "CombatSpeed": 99.8,
+     "DEX": 40.7,
+     "IgnoreIronWall": 56.2,
+     "Perfect": 36.3,
+     "WIS": 44.7,
+     "WeaponAccuracy": 24.8
+    },
+    "helm": {
+     "14720000": 0.6,
+     "14740000": 25.4,
+     "14750000": 16.0,
+     "14760000": 2.1,
+     "14770000": 0.2,
+     "14780000": 0.3,
+     "14790000": 9.0,
+     "14800000": 2.3,
+     "AbnormalResistance": 73.0,
+     "AmplifyHpHealGet": 59.8,
+     "ArmorEvasion": 36.0,
+     "DEX": 40.9,
+     "DamageRatio": 89.8,
+     "HardHit": 55.6,
+     "WIS": 48.5,
+     "WeaponFixingDamage": 26.0
+    },
+    "necklace": {
+     "14710000": 5.2,
+     "14720000": 2.4,
+     "14740000": 54.1,
+     "14750000": 30.8,
+     "14760000": 38.8,
+     "14780000": 1.1,
+     "14790000": 54.2,
+     "14800000": 7.0,
+     "ArmorEvasion": 46.4,
+     "Critical": 36.8,
+     "CriticalResist": 8.7,
+     "DamageRatio": 11.8,
+     "HPMax": 1.2,
+     "INT": 62.2,
+     "WeaponAccuracy": 53.8,
+     "WeaponFixingDamage": 55.6
+    },
+    "offhand": {
+     "14010000": 0.1,
+     "14020000": 0.1,
+     "14050000": 0.1,
+     "14110000": 0.1,
+     "14340000": 0.1,
+     "AGI": 93.9,
+     "AbnormalAccuracy": 57.8,
+     "AdditionalHitRate": 58.1,
+     "AmplifyAllDamage": 93.8,
+     "AmplifyWeaponDamage": 99.9,
+     "CombatSpeed": 100.0,
+     "STR": 99.8,
+     "WeaponFixingDamage": 26.5
+    },
+    "pants": {
+     "14720000": 0.2,
+     "14740000": 28.1,
+     "14750000": 19.2,
+     "14760000": 0.8,
+     "14770000": 0.2,
+     "14780000": 0.2,
+     "14790000": 4.4,
+     "14800000": 2.8,
+     "AbnormalResistance": 70.0,
+     "ArmorEvasion": 35.0,
+     "DEX": 41.0,
+     "DamageRatio": 84.0,
+     "DecreaseDamage": 97.7,
+     "Perfect": 41.1,
+     "WIS": 47.8,
+     "WeaponFixingDamage": 30.0
+    },
+    "ring": {
+     "14010000": 66.8,
+     "14020000": 51.7,
+     "14050000": 63.9,
+     "14080000": 24.3,
+     "14090000": 36.2,
+     "14110000": 55.2,
+     "14260000": 27.6,
+     "14340000": 55.0,
+     "ArmorEvasion": 39.6,
+     "Critical": 10.7,
+     "CriticalResist": 6.5,
+     "HPMax": 0.6,
+     "INT": 30.2,
+     "MPRegen": 0.3,
+     "WeaponAccuracy": 24.9,
+     "WeaponFixingDamage": 26.9
+    },
+    "shoulder": {
+     "14710000": 0.6,
+     "14720000": 0.6,
+     "14740000": 24.8,
+     "14750000": 17.7,
+     "14760000": 2.7,
+     "14770000": 0.4,
+     "14790000": 8.0,
+     "14800000": 4.7,
+     "AbnormalResistance": 72.8,
+     "AmplifyCriticalDamage": 99.3,
+     "ArmorEvasion": 35.5,
+     "DEX": 41.2,
+     "IgnoreIronWall": 54.8,
+     "WIS": 49.5,
+     "WeaponAccuracy": 33.0,
+     "WeaponFixingDamage": 28.6
+    },
+    "torso": {
+     "14710000": 0.7,
+     "14720000": 0.8,
+     "14740000": 33.9,
+     "14750000": 24.8,
+     "14760000": 1.8,
+     "14780000": 0.5,
+     "14790000": 7.0,
+     "14800000": 7.0,
+     "AbnormalResistance": 70.9,
+     "AmplifyAllDamage": 99.8,
+     "ArmorEvasion": 37.0,
+     "CON": 35.8,
+     "DEX": 42.7,
+     "WIS": 55.5,
+     "WeaponAccuracy": 37.6,
+     "WeaponFixingDamage": 41.9
+    },
+    "weapon": {
+     "14010000": 0.1,
+     "14050000": 0.1,
+     "14110000": 0.1,
+     "14130000": 0.1,
+     "AGI": 97.6,
+     "AbnormalAccuracy": 48.6,
+     "AdditionalHitRate": 85.7,
+     "AmplifyAllDamage": 96.2,
+     "AmplifyWeaponDamage": 99.9,
+     "CombatSpeed": 99.9,
+     "STR": 99.9,
+     "WeaponFixingDamage": 42.3
+    }
+   }
+  },
+  "sorcerer": {
+   "pve": {
+    "boots": {
+     "15710000": 9.7,
+     "15720000": 3.0,
+     "15730000": 1.6,
+     "15740000": 80.4,
+     "15750000": 7.8,
+     "15770000": 0.6,
+     "15780000": 5.0,
+     "15800000": 4.0,
+     "CON": 24.3,
+     "Critical": 62.6,
+     "DefenseRatio": 52.3,
+     "IronWall": 4.8,
+     "MoveSpeed": 100.0,
+     "Perfect": 94.7,
+     "WeaponAccuracy": 46.4,
+     "WeaponFixingDamage": 98.6
+    },
+    "bracelet": {
+     "Death": 66.6,
+     "Destruction": 100.0,
+     "Freedom": 30.1,
+     "Illusion": 100.0,
+     "Justice": 85.3,
+     "Space": 26.7,
+     "Time": 100.0,
+     "Wisdom": 99.4
+    },
+    "cape": {
+     "15710000": 5.0,
+     "15720000": 2.2,
+     "15730000": 0.6,
+     "15740000": 80.5,
+     "15750000": 5.0,
+     "15780000": 3.1,
+     "15790000": 0.2,
+     "15800000": 3.7,
+     "Critical": 31.8,
+     "DamageRatio": 99.8,
+     "DecreaseCriticalDamage": 43.5,
+     "DecreaseWeaponDamage": 24.6,
+     "HardHit": 100.0,
+     "Perfect": 95.5,
+     "WeaponAccuracy": 18.5,
+     "WeaponFixingDamage": 95.5
+    },
+    "earring": {
+     "15710000": 55.8,
+     "15720000": 30.1,
+     "15730000": 23.7,
+     "15740000": 80.5,
+     "15750000": 46.2,
+     "15780000": 37.5,
+     "15790000": 4.4,
+     "15800000": 39.1,
+     "ArmorDefense": 11.6,
+     "Critical": 98.1,
+     "CriticalResist": 1.4,
+     "HPMax": 13.5,
+     "INT": 3.9,
+     "Perfect": 38.7,
+     "WeaponAccuracy": 96.1,
+     "WeaponFixingDamage": 100.0
+    },
+    "gloves": {
+     "15710000": 8.8,
+     "15720000": 2.7,
+     "15730000": 1.3,
+     "15740000": 80.9,
+     "15750000": 8.1,
+     "15760000": 0.3,
+     "15780000": 6.0,
+     "15800000": 3.0,
+     "CON": 25.8,
+     "CombatSpeed": 100.0,
+     "Critical": 66.1,
+     "DefenseRatio": 49.7,
+     "Perfect": 95.4,
+     "Restoration": 4.4,
+     "WeaponAccuracy": 52.3,
+     "WeaponFixingDamage": 99.0
+    },
+    "helm": {
+     "15710000": 6.9,
+     "15720000": 1.6,
+     "15730000": 1.2,
+     "15740000": 80.4,
+     "15750000": 6.0,
+     "15760000": 0.3,
+     "15780000": 6.2,
+     "15800000": 4.3,
+     "AmplifyHpHealGet": 74.0,
+     "CON": 26.7,
+     "Critical": 55.0,
+     "DamageRatio": 99.9,
+     "HardHit": 100.0,
+     "IronWall": 18.6,
+     "WeaponAccuracy": 37.9,
+     "WeaponFixingDamage": 98.6
+    },
+    "necklace": {
+     "15710000": 46.0,
+     "15720000": 22.8,
+     "15730000": 16.6,
+     "15740000": 80.5,
+     "15750000": 38.2,
+     "15760000": 2.8,
+     "15780000": 29.6,
+     "15800000": 27.0,
+     "ArmorDefense": 7.1,
+     "Critical": 97.7,
+     "CriticalResist": 0.5,
+     "DamageRatio": 39.5,
+     "HPMax": 10.9,
+     "INT": 2.6,
+     "WeaponAccuracy": 92.8,
+     "WeaponFixingDamage": 99.9
+    },
+    "offhand": {
+     "15010000": 0.2,
+     "15040000": 0.7,
+     "15050000": 0.5,
+     "15060000": 0.7,
+     "15110000": 0.5,
+     "15210000": 0.2,
+     "15280000": 0.1,
+     "15310000": 0.5,
+     "AGI": 94.4,
+     "AbnormalAccuracy": 2.3,
+     "AdditionalHitRate": 99.5,
+     "AmplifyAllDamage": 99.8,
+     "AmplifyWeaponDamage": 100.0,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 91.7
+    },
+    "pants": {
+     "15710000": 5.7,
+     "15720000": 2.1,
+     "15730000": 1.2,
+     "15740000": 80.3,
+     "15750000": 4.2,
+     "15780000": 3.0,
+     "15790000": 0.2,
+     "15800000": 2.8,
+     "CON": 24.8,
+     "Critical": 40.8,
+     "DamageRatio": 100.0,
+     "DecreaseDamage": 99.3,
+     "IronWall": 17.4,
+     "Perfect": 94.7,
+     "WeaponAccuracy": 30.7,
+     "WeaponFixingDamage": 96.6
+    },
+    "ring": {
+     "15040000": 75.3,
+     "15050000": 78.7,
+     "15060000": 78.4,
+     "15090000": 11.2,
+     "15110000": 59.6,
+     "15210000": 67.8,
+     "15280000": 78.1,
+     "15310000": 78.1,
+     "ArmorDefense": 0.1,
+     "Critical": 8.5,
+     "CriticalResist": 0.1,
+     "HPMax": 0.2,
+     "HPRegen": 0.1,
+     "INT": 0.1,
+     "WeaponAccuracy": 2.6,
+     "WeaponFixingDamage": 88.6
+    },
+    "shoulder": {
+     "15710000": 10.1,
+     "15720000": 3.6,
+     "15730000": 2.3,
+     "15740000": 80.2,
+     "15750000": 9.2,
+     "15780000": 6.5,
+     "15790000": 0.5,
+     "15800000": 6.2,
+     "AmplifyCriticalDamage": 100.0,
+     "CON": 28.8,
+     "Critical": 67.2,
+     "DamageRatio": 39.7,
+     "DefenseRatio": 54.8,
+     "IronWall": 18.6,
+     "WeaponAccuracy": 56.8,
+     "WeaponFixingDamage": 98.5
+    },
+    "torso": {
+     "15710000": 8.0,
+     "15720000": 2.6,
+     "15730000": 1.5,
+     "15740000": 79.3,
+     "15750000": 7.7,
+     "15780000": 7.2,
+     "15790000": 0.6,
+     "15800000": 3.7,
+     "AmplifyAllDamage": 100.0,
+     "CON": 38.1,
+     "Critical": 62.1,
+     "DefenseRatio": 58.0,
+     "HardHit": 40.1,
+     "IronWall": 23.6,
+     "WeaponAccuracy": 56.4,
+     "WeaponFixingDamage": 97.2
+    },
+    "weapon": {
+     "15050000": 0.1,
+     "AGI": 98.0,
+     "AbnormalAccuracy": 11.5,
+     "AdditionalHitRate": 98.8,
+     "AmplifyAllDamage": 99.9,
+     "AmplifyWeaponDamage": 100.0,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 87.1
+    }
+   },
+   "pvp": {
+    "boots": {
+     "15710000": 1.2,
+     "15720000": 0.3,
+     "15740000": 29.8,
+     "15750000": 3.6,
+     "15760000": 4.5,
+     "15770000": 4.4,
+     "15790000": 26.7,
+     "15800000": 0.3,
+     "AbnormalResistance": 80.0,
+     "CON": 42.2,
+     "DefenseRatio": 36.1,
+     "MoveSpeed": 98.8,
+     "Perfect": 25.7,
+     "Restoration": 22.8,
+     "WIS": 58.2,
+     "WeaponAccuracy": 37.7
+    },
+    "bracelet": {
+     "Death": 68.4,
+     "Destruction": 99.9,
+     "Freedom": 70.0,
+     "Illusion": 99.8,
+     "Justice": 51.5,
+     "Life": 20.3,
+     "Time": 99.8,
+     "Wisdom": 93.0
+    },
+    "cape": {
+     "15710000": 1.0,
+     "15740000": 26.8,
+     "15750000": 2.1,
+     "15760000": 1.6,
+     "15770000": 2.0,
+     "15780000": 0.6,
+     "15790000": 13.3,
+     "15800000": 0.6,
+     "AbnormalResistance": 76.8,
+     "CON": 19.7,
+     "DamageRatio": 89.5,
+     "DecreaseCriticalDamage": 83.6,
+     "DecreaseWeaponDamage": 81.2,
+     "HardHit": 57.6,
+     "Perfect": 22.2,
+     "WIS": 40.9
+    },
+    "earring": {
+     "15710000": 4.2,
+     "15720000": 4.1,
+     "15740000": 61.5,
+     "15750000": 23.2,
+     "15760000": 26.7,
+     "15770000": 47.8,
+     "15780000": 3.9,
+     "15790000": 65.7,
+     "ArmorEvasion": 1.5,
+     "Critical": 24.3,
+     "CriticalResist": 2.9,
+     "HPMax": 1.7,
+     "INT": 88.2,
+     "Perfect": 2.7,
+     "WeaponAccuracy": 92.6,
+     "WeaponFixingDamage": 52.5
+    },
+    "gloves": {
+     "15710000": 1.2,
+     "15740000": 26.2,
+     "15750000": 1.9,
+     "15760000": 4.1,
+     "15770000": 3.2,
+     "15780000": 0.6,
+     "15790000": 17.0,
+     "15800000": 0.7,
+     "AbnormalResistance": 80.8,
+     "CON": 36.5,
+     "CombatSpeed": 99.9,
+     "DefenseRatio": 34.1,
+     "IgnoreIronWall": 63.0,
+     "Perfect": 26.3,
+     "WIS": 54.7,
+     "WeaponAccuracy": 32.9
+    },
+    "helm": {
+     "15710000": 0.9,
+     "15740000": 28.3,
+     "15750000": 2.2,
+     "15760000": 3.2,
+     "15770000": 3.3,
+     "15780000": 0.6,
+     "15790000": 15.0,
+     "15800000": 1.0,
+     "AbnormalResistance": 79.7,
+     "AmplifyHpHealGet": 61.6,
+     "CON": 37.2,
+     "DamageRatio": 88.9,
+     "HardHit": 62.9,
+     "IronWall": 26.4,
+     "WIS": 55.7,
+     "WeaponAccuracy": 33.0
+    },
+    "necklace": {
+     "15720000": 2.6,
+     "15740000": 54.0,
+     "15750000": 19.5,
+     "15760000": 20.9,
+     "15770000": 42.1,
+     "15780000": 2.6,
+     "15790000": 59.1,
+     "15800000": 2.6,
+     "ArmorDefense": 1.2,
+     "Critical": 24.2,
+     "CriticalResist": 2.7,
+     "DamageRatio": 12.5,
+     "HPMax": 1.5,
+     "INT": 84.7,
+     "WeaponAccuracy": 88.9,
+     "WeaponFixingDamage": 47.1
+    },
+    "offhand": {
+     "15040000": 0.1,
+     "15050000": 0.3,
+     "15060000": 0.1,
+     "15210000": 0.3,
+     "15240000": 0.1,
+     "15280000": 0.1,
+     "AGI": 97.3,
+     "AbnormalAccuracy": 69.3,
+     "AdditionalHitRate": 48.5,
+     "AmplifyAllDamage": 93.0,
+     "AmplifyWeaponDamage": 99.9,
+     "CombatSpeed": 100.0,
+     "STR": 99.6,
+     "WeaponFixingDamage": 20.6
+    },
+    "pants": {
+     "15710000": 1.0,
+     "15740000": 32.4,
+     "15750000": 2.7,
+     "15760000": 2.2,
+     "15770000": 1.2,
+     "15780000": 1.0,
+     "15790000": 9.6,
+     "15800000": 1.1,
+     "AbnormalResistance": 75.1,
+     "CON": 44.3,
+     "DamageRatio": 89.5,
+     "DecreaseDamage": 98.6,
+     "HardHitResist": 42.8,
+     "Perfect": 31.6,
+     "WIS": 51.6,
+     "WeaponFixingDamage": 31.3
+    },
+    "ring": {
+     "15040000": 57.5,
+     "15050000": 59.5,
+     "15060000": 48.2,
+     "15090000": 32.8,
+     "15110000": 47.1,
+     "15210000": 54.8,
+     "15280000": 62.5,
+     "15310000": 65.7,
+     "ArmorDefense": 0.5,
+     "ArmorEvasion": 0.8,
+     "Critical": 1.8,
+     "CriticalResist": 1.1,
+     "HPMax": 0.5,
+     "INT": 38.6,
+     "WeaponAccuracy": 18.7,
+     "WeaponFixingDamage": 11.4
+    },
+    "shoulder": {
+     "15710000": 1.9,
+     "15740000": 27.4,
+     "15750000": 2.1,
+     "15760000": 2.8,
+     "15770000": 2.7,
+     "15780000": 1.4,
+     "15790000": 14.5,
+     "15800000": 1.7,
+     "AbnormalResistance": 79.3,
+     "AmplifyCriticalDamage": 99.3,
+     "CON": 34.3,
+     "DefenseRatio": 31.8,
+     "IgnoreIronWall": 59.5,
+     "WIS": 53.1,
+     "WeaponAccuracy": 35.9,
+     "WeaponFixingDamage": 24.5
+    },
+    "torso": {
+     "15710000": 1.7,
+     "15740000": 38.3,
+     "15750000": 3.1,
+     "15760000": 1.7,
+     "15770000": 2.1,
+     "15780000": 1.5,
+     "15790000": 9.0,
+     "15800000": 0.9,
+     "AbnormalResistance": 76.5,
+     "AmplifyAllDamage": 99.9,
+     "CON": 51.8,
+     "DefenseRatio": 36.4,
+     "HardHitResist": 44.6,
+     "WIS": 57.3,
+     "WeaponAccuracy": 47.9,
+     "WeaponFixingDamage": 42.0
+    },
+    "weapon": {
+     "15110000": 0.1,
+     "AGI": 98.9,
+     "AbnormalAccuracy": 60.9,
+     "AdditionalHitRate": 84.7,
+     "AmplifyAllDamage": 96.8,
+     "AmplifyWeaponDamage": 100.0,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 35.9
+    }
+   }
+  },
+  "templar": {
+   "pve": {
+    "boots": {
+     "12710000": 1.8,
+     "12730000": 1.2,
+     "12740000": 2.0,
+     "12760000": 77.0,
+     "12770000": 74.4,
+     "12780000": 84.9,
+     "12790000": 0.2,
+     "12800000": 0.2,
+     "Block": 9.3,
+     "Critical": 10.2,
+     "DEX": 37.0,
+     "DefenseRatio": 17.1,
+     "MoveSpeed": 100.0,
+     "Perfect": 95.0,
+     "WeaponAccuracy": 9.6,
+     "WeaponFixingDamage": 94.7
+    },
+    "bracelet": {
+     "Death": 26.7,
+     "Destruction": 99.9,
+     "Freedom": 30.4,
+     "Illusion": 96.0,
+     "Justice": 85.8,
+     "Space": 62.9,
+     "Time": 99.9,
+     "Wisdom": 96.9
+    },
+    "cape": {
+     "12710000": 0.2,
+     "12730000": 0.5,
+     "12740000": 1.2,
+     "12760000": 71.5,
+     "12770000": 74.7,
+     "12780000": 83.9,
+     "12800000": 0.1,
+     "Critical": 4.0,
+     "DEX": 11.0,
+     "DamageRatio": 99.9,
+     "DecreaseCriticalDamage": 10.8,
+     "DecreaseWeaponDamage": 4.6,
+     "HardHit": 99.8,
+     "Perfect": 95.5,
+     "WeaponFixingDamage": 79.1
+    },
+    "earring": {
+     "12710000": 9.5,
+     "12730000": 17.1,
+     "12740000": 13.5,
+     "12760000": 85.1,
+     "12770000": 82.4,
+     "12780000": 85.3,
+     "12790000": 1.0,
+     "12800000": 1.6,
+     "ArmorDefense": 3.0,
+     "Block": 70.9,
+     "Critical": 76.6,
+     "HPMax": 0.6,
+     "MPMax": 0.4,
+     "Perfect": 42.5,
+     "WeaponAccuracy": 78.0,
+     "WeaponFixingDamage": 99.9
+    },
+    "gloves": {
+     "12710000": 0.5,
+     "12720000": 0.1,
+     "12730000": 1.6,
+     "12740000": 1.7,
+     "12760000": 77.4,
+     "12770000": 77.7,
+     "12780000": 85.0,
+     "12800000": 0.2,
+     "Block": 8.9,
+     "CombatSpeed": 100.0,
+     "Critical": 11.0,
+     "DEX": 43.0,
+     "DefenseRatio": 15.6,
+     "Perfect": 95.4,
+     "WeaponAccuracy": 7.6,
+     "WeaponFixingDamage": 94.6
+    },
+    "helm": {
+     "12710000": 0.5,
+     "12730000": 1.7,
+     "12740000": 1.7,
+     "12760000": 75.2,
+     "12770000": 74.9,
+     "12780000": 84.2,
+     "12790000": 0.2,
+     "AmplifyHpHealGet": 24.2,
+     "Block": 10.8,
+     "Critical": 7.2,
+     "DEX": 43.4,
+     "DamageRatio": 99.5,
+     "HardHit": 99.9,
+     "IronWall": 11.7,
+     "WeaponFixingDamage": 92.8
+    },
+    "necklace": {
+     "12710000": 7.0,
+     "12730000": 12.9,
+     "12740000": 10.2,
+     "12760000": 83.5,
+     "12770000": 80.6,
+     "12780000": 85.0,
+     "12790000": 0.6,
+     "12800000": 1.1,
+     "ArmorDefense": 1.8,
+     "Block": 67.0,
+     "Critical": 71.2,
+     "DamageRatio": 43.9,
+     "FPMax": 0.1,
+     "HPMax": 0.5,
+     "WeaponAccuracy": 71.7,
+     "WeaponFixingDamage": 99.6
+    },
+    "offhand": {
+     "AGI": 98.6,
+     "AbnormalAccuracy": 8.2,
+     "AdditionalHitRate": 98.4,
+     "AmplifyAllDamage": 99.5,
+     "AmplifyWeaponDamage": 99.9,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 88.2
+    },
+    "pants": {
+     "12710000": 0.5,
+     "12730000": 0.2,
+     "12740000": 1.3,
+     "12750000": 0.1,
+     "12760000": 65.6,
+     "12770000": 72.2,
+     "12780000": 84.0,
+     "Block": 5.1,
+     "Critical": 4.4,
+     "DEX": 20.7,
+     "DamageRatio": 99.4,
+     "DecreaseDamage": 90.4,
+     "IronWall": 10.5,
+     "Perfect": 94.6,
+     "WeaponFixingDamage": 85.2
+    },
+    "ring": {
+     "12010000": 80.0,
+     "12040000": 83.3,
+     "12090000": 75.5,
+     "12100000": 7.5,
+     "12240000": 84.2,
+     "12300000": 40.2,
+     "12340000": 13.0,
+     "12350000": 36.7,
+     "ArmorDefense": 1.6,
+     "Block": 62.1,
+     "Critical": 48.0,
+     "HPMax": 0.4,
+     "WeaponAccuracy": 43.5,
+     "WeaponFixingDamage": 98.2
+    },
+    "shoulder": {
+     "12710000": 1.7,
+     "12730000": 2.5,
+     "12740000": 2.2,
+     "12760000": 77.1,
+     "12770000": 78.1,
+     "12780000": 84.1,
+     "12790000": 0.2,
+     "12800000": 0.1,
+     "AmplifyCriticalDamage": 100.0,
+     "Block": 21.9,
+     "Critical": 14.9,
+     "DEX": 53.5,
+     "DamageRatio": 43.2,
+     "DefenseRatio": 17.8,
+     "WeaponAccuracy": 15.4,
+     "WeaponFixingDamage": 92.9
+    },
+    "torso": {
+     "12710000": 1.2,
+     "12730000": 2.5,
+     "12740000": 2.7,
+     "12760000": 75.6,
+     "12770000": 76.1,
+     "12780000": 84.2,
+     "12790000": 0.2,
+     "12800000": 0.2,
+     "AmplifyAllDamage": 100.0,
+     "Block": 24.1,
+     "DEX": 59.5,
+     "DefenseRatio": 19.5,
+     "HardHit": 43.9,
+     "IronWall": 14.6,
+     "WeaponAccuracy": 14.5,
+     "WeaponFixingDamage": 93.3
+    },
+    "weapon": {
+     "AGI": 97.9,
+     "AbnormalAccuracy": 8.8,
+     "AdditionalHitRate": 94.6,
+     "AmplifyAllDamage": 99.0,
+     "AmplifyWeaponDamage": 100.0,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 84.9
+    }
+   },
+   "pvp": {
+    "boots": {
+     "12710000": 28.7,
+     "12720000": 0.1,
+     "12740000": 48.6,
+     "12760000": 19.7,
+     "12770000": 5.3,
+     "12780000": 8.2,
+     "12790000": 30.6,
+     "12800000": 0.5,
+     "AbnormalResistance": 87.6,
+     "DEX": 15.6,
+     "DefenseRatio": 15.9,
+     "IronWall": 11.2,
+     "MoveSpeed": 99.2,
+     "Perfect": 16.0,
+     "WIS": 59.5,
+     "WeaponAccuracy": 16.2
+    },
+    "bracelet": {
+     "Destiny": 60.9,
+     "Destruction": 98.7,
+     "Freedom": 71.2,
+     "Illusion": 91.4,
+     "Justice": 46.9,
+     "Space": 31.1,
+     "Time": 99.8,
+     "Wisdom": 83.2
+    },
+    "cape": {
+     "12710000": 18.8,
+     "12730000": 0.5,
+     "12740000": 37.8,
+     "12750000": 0.3,
+     "12760000": 15.2,
+     "12770000": 4.3,
+     "12780000": 7.2,
+     "12790000": 25.0,
+     "AbnormalResistance": 87.4,
+     "DEX": 9.2,
+     "DamageRatio": 53.9,
+     "DecreaseCriticalDamage": 89.2,
+     "DecreaseWeaponDamage": 84.8,
+     "HardHit": 33.5,
+     "Perfect": 16.3,
+     "WIS": 39.8
+    },
+    "earring": {
+     "12710000": 62.9,
+     "12730000": 2.0,
+     "12740000": 72.6,
+     "12760000": 62.3,
+     "12770000": 6.9,
+     "12780000": 10.1,
+     "12790000": 58.2,
+     "12800000": 4.0,
+     "ArmorDefense": 0.9,
+     "Block": 17.0,
+     "Critical": 8.0,
+     "CriticalResist": 0.5,
+     "INT": 88.4,
+     "Perfect": 3.1,
+     "WeaponAccuracy": 68.4,
+     "WeaponFixingDamage": 15.8
+    },
+    "gloves": {
+     "12710000": 23.2,
+     "12730000": 0.3,
+     "12740000": 43.9,
+     "12760000": 20.3,
+     "12770000": 4.5,
+     "12780000": 8.8,
+     "12790000": 27.9,
+     "12800000": 0.5,
+     "AbnormalResistance": 86.9,
+     "CombatSpeed": 99.9,
+     "DEX": 13.6,
+     "DefenseRatio": 15.2,
+     "IgnoreIronWall": 49.9,
+     "Perfect": 16.6,
+     "WIS": 56.6,
+     "WeaponAccuracy": 17.0
+    },
+    "helm": {
+     "12710000": 17.5,
+     "12730000": 0.1,
+     "12740000": 39.2,
+     "12760000": 16.6,
+     "12770000": 5.2,
+     "12780000": 10.1,
+     "12790000": 22.6,
+     "12800000": 0.3,
+     "AbnormalResistance": 85.3,
+     "AmplifyHpHealGet": 62.1,
+     "DEX": 13.1,
+     "DamageRatio": 56.1,
+     "HardHit": 36.6,
+     "IronWall": 86.7,
+     "WIS": 52.7,
+     "WeaponAccuracy": 12.8
+    },
+    "necklace": {
+     "12710000": 58.7,
+     "12730000": 1.1,
+     "12740000": 68.6,
+     "12760000": 53.1,
+     "12770000": 5.8,
+     "12780000": 8.4,
+     "12790000": 52.7,
+     "12800000": 2.7,
+     "ArmorDefense": 0.8,
+     "Block": 15.1,
+     "Critical": 7.1,
+     "DamageRatio": 8.3,
+     "HPMax": 0.7,
+     "INT": 86.9,
+     "WeaponAccuracy": 65.5,
+     "WeaponFixingDamage": 14.7
+    },
+    "offhand": {
+     "AGI": 95.9,
+     "AbnormalAccuracy": 83.4,
+     "AdditionalHitRate": 48.4,
+     "AmplifyAllDamage": 90.2,
+     "AmplifyWeaponDamage": 100.0,
+     "CombatSpeed": 100.0,
+     "STR": 100.0,
+     "WeaponFixingDamage": 14.2
+    },
+    "pants": {
+     "12710000": 11.6,
+     "12730000": 0.4,
+     "12740000": 29.0,
+     "12760000": 16.4,
+     "12770000": 6.9,
+     "12780000": 13.4,
+     "12790000": 12.0,
+     "12800000": 0.2,
+     "AbnormalResistance": 82.4,
+     "DamageRatio": 58.6,
+     "DecreaseDamage": 98.3,
+     "HardHitResist": 32.0,
+     "IronWall": 83.9,
+     "Perfect": 22.9,
+     "WIS": 61.6,
+     "WeaponAccuracy": 19.4
+    },
+    "ring": {
+     "12010000": 53.4,
+     "12040000": 50.6,
+     "12090000": 26.6,
+     "12130000": 39.9,
+     "12240000": 69.6,
+     "12260000": 42.9,
+     "12350000": 21.5,
+     "12430000": 51.9,
+     "ArmorDefense": 0.5,
+     "Block": 10.6,
+     "Critical": 4.4,
+     "FPMax": 0.3,
+     "HPMax": 0.4,
+     "INT": 67.2,
+     "WeaponAccuracy": 47.6,
+     "WeaponFixingDamage": 13.6
+    },
+    "shoulder": {
+     "12710000": 14.0,
+     "12730000": 1.4,
+     "12740000": 33.6,
+     "12760000": 18.0,
+     "12770000": 7.1,
+     "12780000": 10.4,
+     "12790000": 16.2,
+     "12800000": 0.3,
+     "AbnormalResistance": 83.1,
+     "AmplifyCriticalDamage": 96.6,
+     "DEX": 13.6,
+     "DefenseRatio": 14.2,
+     "IgnoreIronWall": 44.3,
+     "IronWall": 86.5,
+     "WIS": 50.9,
+     "WeaponAccuracy": 14.8
+    },
+    "torso": {
+     "12710000": 15.2,
+     "12730000": 0.7,
+     "12740000": 31.2,
+     "12760000": 20.6,
+     "12770000": 10.0,
+     "12780000": 15.8,
+     "12790000": 15.2,
+     "12800000": 0.2,
+     "AbnormalResistance": 82.1,
+     "AmplifyAllDamage": 99.3,
+     "DefenseRatio": 18.5,
+     "HardHitResist": 32.8,
+     "IronWall": 85.4,
+     "WIS": 67.7,
+     "WeaponAccuracy": 26.4,
+     "WeaponFixingDamage": 19.3
+    },
+    "weapon": {
+     "AGI": 92.8,
+     "AbnormalAccuracy": 71.7,
+     "AdditionalHitRate": 45.6,
+     "AmplifyAllDamage": 65.3,
+     "AmplifyWeaponDamage": 99.9,
+     "CombatSpeed": 100.0,
+     "STR": 98.8,
+     "WeaponFixingDamage": 20.1
+    }
+   }
+  }
+ }
+}
