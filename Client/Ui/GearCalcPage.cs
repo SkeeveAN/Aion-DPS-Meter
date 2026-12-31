@@ -392,6 +392,7 @@ public sealed partial class GearCalcPage : Grid
             return;
         }
 
+        _classKey = c!.ClassKey;
         if (_data!.PriosPvp.Count > 0)
         {
             TextBlock ask = HubLook.Text(Loc("GearCalc.Purpose"), "Brush.TextSubtle", 13);

@@ -12,17 +12,18 @@ namespace AionDPS.Ui;
 public sealed partial class GearCalcPage
 {
     /// <summary>What a guide is called: its own name, or ours for the two that have none a player would know.</summary>
-    internal static string GuideName(GearGuide guide) => guide.Key is "own" or "korea" ? Loc("GearCalc.Guide.Name." + guide.Key) : guide.Name;
+    internal static string GuideName(GearGuide guide) => guide.Key is "own" or "abyss" ? Loc("GearCalc.Guide.Name." + guide.Key) : guide.Name;
 
-    private static string GuideWords(GearGuide guide)
+    private string GuideWords(GearGuide guide)
     {
         string Class(string name) => Data.ClassCatalog.DisplayName(name, UiLanguage);
-        return string.Format(Loc("GearCalc.Guide." + guide.Key + (guide is { Key: "raidrelay", Pvp: true } ? ".Pvp" : "")), Class("Templar"), Class("Cleric"), Class("Chanter"));
+        return string.Format(Loc("GearCalc.Guide." + guide.Key + (guide is { Key: "raidrelay", Pvp: true } ? ".Pvp" : "")), Class("Templar"), Class("Cleric"), Class("Chanter"), guide.Players.GetValueOrDefault(_classKey));
     }
 
     private static string GuideDay(GearGuide guide) => DateTime.TryParseExact(guide.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime day) ? day.ToString("d", CultureInfo.CurrentCulture) : guide.Date;
 
     private PlainButton? _guideButton;
+    private string _classKey = "";
 
     /// <summary>Where the list opens on the page (picture mode).</summary>
     internal Point GuidePlace() => _guideButton!.TranslatePoint(new Point(Margin.Left, Margin.Top + _guideButton.ActualHeight), this);

@@ -45,9 +45,9 @@ for slot, pr in g["priosPvp"].items():
     best = [items[str(s[slot])] for r in g["best"].values() for s in r.values() if slot in s]
     for t in pr["must"] + [t for grp in pr["list"] for t in grp]:
         check(g["stats"].get(t, {}).get("pseudo") or all(any(p[0] == t for p in e["pool"]) for e in best), f"PvP: {t} cannot come on {slot}")
-check([(x["key"], x.get("pvp", False)) for x in g["guides"]] == [("aion2index", False), ("raidrelay", False), ("metabot", False), ("arthars", False), ("nirr", False), ("korea", True), ("raidrelay", True)], "the guides to choose from")
+check([(x["key"], x.get("pvp", False)) for x in g["guides"]] == [("aion2index", False), ("raidrelay", False), ("metabot", False), ("arthars", False), ("nirr", False), ("abyss", True), ("raidrelay", True)], "the guides to choose from")
 for x in g["guides"]:
-    check(x["url"].startswith("https://") and len(x["date"]) == 10 and x["name"], f"guide {x['key']}: name, link and date")
+    check((x["url"].startswith("https://") or x["key"] == "abyss") and len(x["date"]) == 10 and x["name"], f"guide {x['key']}: name, link and date")
     check(set(x["prios"]) == set(g["classes"]), f"guide {x['key']}: a class is missing")
     for c, slots in x["prios"].items():
         check(set(slots) == set(g["prios"]), f"guide {x['key']}, {c}: other slots: {sorted(set(slots) ^ set(g['prios']))}")

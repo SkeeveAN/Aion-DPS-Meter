@@ -49,6 +49,8 @@ public sealed class GearGuide
     public string Url { get; set; } = "";
     public string Date { get; set; } = "";
     public bool Pvp { get; set; }
+    /// <summary>How many players of each class it was counted on, where it was.</summary>
+    public Dictionary<string, int> Players { get; set; } = new();
     public Dictionary<string, Dictionary<string, GearPrio>> Prios { get; set; } = new();
 }
 
@@ -262,7 +264,7 @@ public sealed class GearCalcData
         data.PriosPvp = Get<Dictionary<string, GearPrio>>(root, "priosPvp", options) ?? new();
         data.Guides = Get<List<GearGuide>>(root, "guides", options) ?? new();
         data.Guides.Insert(0, new GearGuide { Key = "wakayashi", Name = "Wakayashi", Url = "https://wakayashi.gg/aion2", Date = data.GuideDate });
-        data.Guides.Add(new GearGuide { Key = "own", Date = data.PvpDate, Pvp = true }); // behind what Korea's top players wear, which is per class (2026-12-30)
+        data.Guides.Add(new GearGuide { Key = "own", Date = data.PvpDate, Pvp = true }); // behind what the best of the Abyss ranking wear, which is per class (2026-12-31)
         data.Best = Get<Dictionary<string, Dictionary<string, Dictionary<string, int>>>>(root, "best", options) ?? new();
 
         if (root.TryGetProperty("ids", out JsonElement ids))

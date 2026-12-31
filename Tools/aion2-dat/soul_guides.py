@@ -2,14 +2,19 @@
 """The guides a player can choose in the gear calculator beside the community guide (wakayashi.gg) and our own PvP list. build_gear_calc.py turns them into "guides" of gear_calc.json.
 
 Usage:  python3 -I Tools/aion2-dat/soul_guides.py --pages DIR [--shares DIR]     rewrites the snapshot guide/soul_guides_<date>.json
+        python3 -I Tools/aion2-dat/soul_guides.py --abyss FILE --date DATE       rewrites guide/abyss_lines_<date>.json
 
   --pages   one saved page per class (<class>.html) of aion2index.com: the English "/upgrades" page of any character of that class. robots.txt allows these pages without parameters,
             5 seconds apart; the PvP tab (?meta=) and the API are NOT allowed, so its PvP list is not read. Only the lists are kept, never a character.
-  --shares  saved answers of cielui.com (<class>_<pve|pvp>.json); without it they are fetched (its robots.txt allows everything).
+  --shares  saved answers of cielui.com (<class>_pve.json); without it they are fetched (its robots.txt allows everything).
+  --abyss   what the best of the game's own Abyss ranking wear, one line of JSON per player ({"cls", "rank", "kills", "pieces": [{"slot", "stats": [[id, value, extra]], "skills": [[id, ...]]}]}),
+            without names: the ranking list is in the client's recording (0x558d), the pieces are on the players' official pages. Only the shares go into the file.
 
 aion2index.com: its own order per class and slot, best first, with the share of Korea's top players who wear a line. A page only lists pieces that can still improve; lines the character
 already has are missing in the numbered list and stand under "Your lines". Slots a page does not list come from the shares, which are the same numbers (2026-12-30: 331 values, at most 0.5 apart).
-cielui.com: what Korea's top players wear, per class, PvE and PvP. It leaves out the same lines for all classes, each gets the share the class has of it on the slot beside it (HOLES, 2026-12-30:
+The PvP list per class is the Abyss ranking of Global (Europe, Elyos; 2026-12-31): what Korea's top players wear is no guide for Global (the user, 2026-12-31). Players with fewer than 50
+kills are not counted: they made their points without fighting players.
+cielui.com: what Korea's top players wear in PvE, only for the slots an aion2index.com page does not list. It leaves out the same lines for all classes, each gets the share the class has of it on the slot beside it (HOLES, 2026-12-30:
 checked in PvE against aion2index.com).
 The others are written guides, read by hand on 2026-12-30: facts only (which line in which place), with their name and link in the calculator.
 """
@@ -197,7 +202,7 @@ def make_snapshot(pages, shares):
     for c, name in CLASSES.items():
         with open(os.path.join(pages, c + ".html"), encoding="utf-8") as f:
             snap["index"][c] = index_lists(f.read())
-        for mode in ("pve", "pvp"):
+        for mode in ("pve",):
             if shares:
                 answer = load(os.path.join(shares, f"{c}_{mode}.json"))
             else:
@@ -210,6 +215,28 @@ def make_snapshot(pages, shares):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(snap, f, ensure_ascii=False, indent=1, sort_keys=True)
     print("snapshot", path)
+
+
+# the class numbers of the game's rankings
+RANK_CLASS = {2: "gladiator", 3: "templar", 4: "ranger", 5: "assassin", 6: "elementalist", 7: "sorcerer", 8: "cleric", 9: "chanter", 12: "fighter"}
+
+
+def make_abyss(path, date):
+    worn, players = {c: {} for c in CLASSES}, dict.fromkeys(CLASSES, 0)
+    with open(path, encoding="utf-8") as f:
+        for p in map(json.loads, f):
+            c = RANK_CLASS[p["cls"]]
+            players[c] += 1
+            for piece in p["pieces"]:
+                pieces, lines = worn[c].setdefault(piece["slot"], [0, {}])
+                worn[c][piece["slot"]][0] = pieces + 1
+                for key in {str(x[0]) for x in piece["stats"] + piece["skills"]}:
+                    lines[key] = lines.get(key, 0) + 1
+    shares = {c: {s: {k: round(100 * n / pieces, 1) for k, n in lines.items()} for s, (pieces, lines) in slots.items()} for c, slots in worn.items()}
+    out = os.path.join(GUIDE_DIR, f"abyss_lines_{date}.json")
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump({"date": date, "players": players, "shares": shares}, f, indent=1, sort_keys=True)
+    print("snapshot", out, players)
 
 
 # ------------------------------------------------------------------ for build_gear_calc.py
@@ -228,6 +255,7 @@ def build(classes, pools, stat_names, skill_names, bracelet, base):
     """-> (the guides for gear_calc.json, problems). classes: the calculator's classes; pools: slot -> tokens that can come on it; stat_names / skill_names: English name -> token / skill id -> name;
     bracelet: the list for the bracelet, the same for every guide (2026-12-30); base: the community guide's lists, for a slot a guide says nothing about."""
     snap = load(sorted(glob.glob(os.path.join(GUIDE_DIR, "soul_guides_*.json")))[-1])
+    abyss = load(sorted(glob.glob(os.path.join(GUIDE_DIR, "abyss_lines_*.json")))[-1])
     problems = []
 
     def skill_ids(c):
@@ -264,6 +292,9 @@ def build(classes, pools, stat_names, skill_names, bracelet, base):
             out[slot] = sorted(((k, v) for k, v in lines.items() if k in pools[slot] or k in skill_ids(c)), key=lambda l: -l[1])
         return out
 
+    def ranked(c):
+        return {slot: sorted(((k, v) for k, v in lines.items() if k in pools[slot] or k in skill_ids(c)), key=lambda l: (-l[1], l[0])) for slot, lines in abyss["shares"][c].items()}
+
     def index(c):
         by_name, out = {skill_names[i]: i for i in skill_ids(c)}, {}
         for slot, lines in snap["index"][c].items():
@@ -290,7 +321,7 @@ def build(classes, pools, stat_names, skill_names, bracelet, base):
         {"key": "metabot", "name": "MetaBot", "url": "https://metabot.gg/en/aion-2/guides/soul-binding-guide", "date": "2026-12-23", "prios": written(lambda c: METABOT, METABOT_SKILLS)},
         {"key": "arthars", "name": "Arthars Gaming", "url": "https://aion2vault.com/builds/soul-binding/", "date": "2026-10-20", "prios": written(lambda c: ARTHARS)},
         {"key": "nirr", "name": "Inven (Nirr)", "url": "https://www.inven.co.kr/board/aion2/6444/1205", "date": "2026-01-22", "prios": written(lambda c: NIRR)},
-        {"key": "korea", "name": "cielui.com", "url": "https://cielui.com/stats/engrave", "date": snap["date"], "pvp": True, "prios": by_share(lambda c: shares(c, "pvp"))},
+        {"key": "abyss", "name": "Abyss", "url": "", "date": abyss["date"], "pvp": True, "players": abyss["players"], "prios": by_share(ranked)},
         {"key": "raidrelay", "name": "RaidRelay", "url": "https://raidrelay.com/aion-2-pvp-soul-binding-guide", "date": "2026-12-16", "pvp": True, "prios": written(lambda c: RAIDRELAY_PVP)},
     ]
     for g in guides:
@@ -313,8 +344,15 @@ def build(classes, pools, stat_names, skill_names, bracelet, base):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--pages", required=True)
+    ap.add_argument("--pages")
     ap.add_argument("--shares")
+    ap.add_argument("--abyss")
+    ap.add_argument("--date", default=datetime.date.today().isoformat())
     a = ap.parse_args()
-    make_snapshot(a.pages, a.shares)
+    if a.abyss:
+        make_abyss(a.abyss, a.date)
+    elif a.pages:
+        make_snapshot(a.pages, a.shares)
+    else:
+        ap.error("--pages or --abyss")
     sys.exit(0)

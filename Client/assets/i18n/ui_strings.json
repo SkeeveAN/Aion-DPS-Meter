@@ -30563,17 +30563,17 @@
     "ja": "独自リスト",
     "ko": "자체 목록"
   },
-  "GearCalc.Guide.Name.korea": {
-    "en": "Korea's top players",
-    "de": "Koreas Top-Spieler",
-    "fr": "Meilleurs joueurs coréens",
-    "es": "Mejores jugadores de Corea",
-    "ru": "Топ-игроки Кореи",
-    "zh": "韩服顶尖玩家",
-    "zh-TW": "韓服頂尖玩家",
-    "pt": "Melhores jogadores da Coreia",
-    "ja": "韓国トッププレイヤー",
-    "ko": "한국 상위 플레이어"
+  "GearCalc.Guide.Name.abyss": {
+    "en": "Top players, Abyss",
+    "de": "Top-Spieler Abyss",
+    "fr": "Meilleurs joueurs, Abysse",
+    "es": "Mejores jugadores, Abismo",
+    "ru": "Топ-игроки Бездны",
+    "zh": "深渊顶尖玩家",
+    "zh-TW": "深淵頂尖玩家",
+    "pt": "Melhores jogadores, Abismo",
+    "ja": "アビス上位プレイヤー",
+    "ko": "어비스 상위 플레이어"
   },
   "GearCalc.Guide.wakayashi": {
     "en": "Community guide. Order of the lines for all classes, passives and ring skills per class.",
@@ -30671,16 +30671,16 @@
     "ja": "複数のPvPガイドをまとめたもの、全クラス共通。",
     "ko": "여러 PvP 가이드를 종합한 목록, 모든 직업 공통."
   },
-  "GearCalc.Guide.korea": {
-    "en": "What Korea's best PvP players of your class really wear (cielui.com).",
-    "de": "Was Koreas beste PvP-Spieler deiner Klasse wirklich tragen (cielui.com).",
-    "fr": "Ce que portent vraiment les meilleurs joueurs PvP coréens de votre classe (cielui.com).",
-    "es": "Lo que llevan de verdad los mejores jugadores PvP de Corea de tu clase (cielui.com).",
-    "ru": "Что на деле носят лучшие PvP-игроки Кореи вашего класса (cielui.com).",
-    "zh": "韩服同职业顶尖 PvP 玩家的实际配置（cielui.com）。",
-    "zh-TW": "韓服同職業頂尖 PvP 玩家的實際配置（cielui.com）。",
-    "pt": "O que os melhores jogadores PvP da Coreia da sua classe usam de verdade (cielui.com).",
-    "ja": "同じクラスの韓国トップPvPプレイヤーの実際の装備（cielui.com）。",
-    "ko": "같은 직업 한국 상위 PvP 플레이어의 실제 장비 (cielui.com)."
+  "GearCalc.Guide.abyss": {
+    "en": "What {3} top players of your class in the Abyss ranking really wear (Europe, Elyos).",
+    "de": "Was {3} Top-Spieler deiner Klasse aus der Abyss-Rangliste wirklich tragen (Europa, Elyos).",
+    "fr": "Ce que portent vraiment {3} des meilleurs joueurs de votre classe au classement de l'Abysse (Europe, Élyséens).",
+    "es": "Lo que llevan de verdad {3} de los mejores jugadores de tu clase en la clasificación del Abismo (Europa, Elyos).",
+    "ru": "Что на деле носят {3} лучших игроков вашего класса из рейтинга Бездны (Европа, элийцы).",
+    "zh": "深渊排行榜上你的职业 {3} 名顶尖玩家的实际配置（欧洲，天族）。",
+    "zh-TW": "深淵排行榜上你的職業 {3} 名頂尖玩家的實際配置（歐洲，天族）。",
+    "pt": "O que {3} dos melhores jogadores da sua classe na classificação do Abismo usam de verdade (Europa, Elyos).",
+    "ja": "アビス順位表の同クラス上位プレイヤー{3}人の実際の装備（ヨーロッパ、天族）。",
+    "ko": "어비스 순위표 상위권 같은 직업 플레이어 {3}명의 실제 장비 (유럽, 천족)."
   }
 }
