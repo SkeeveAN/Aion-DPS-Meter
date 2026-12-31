@@ -1,5 +1,60 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2026-12-31",
+  "items": [
+   {
+    "text": "Gear calculator: PvE or PvP, and a second order by what a Sync Stone brings",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   },
+   {
+    "text": "Character: an event's level 1 stand-in no longer replaces the own character",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   },
+   {
+    "text": "Legion login: a shared login carries the name of the character that logged in",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   },
+   {
+    "text": "Checklist: the table of all characters shows the Daeva passes (week, level, end), the Quai membership and the pet auto-loot ticket",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   },
+   {
+    "text": "Gear calculator: the player chooses the guide (6 for PvE, 3 for PvP); Sorcerers and Spiritmasters have an off hand, the Brawler gets a rating",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-30"
+   },
+   {
+    "text": "Fights: a pull broken off right before the boss reset no longer counts into the time and DPS of the kill, for uploads from older versions too",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2026-12-31"
+   },
+   {
+    "text": "Gear calculator: the PvP list shows what the top players of the Abyss ranking (Global) wear, per class",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-31"
+   }
+  ]
+ },
+ {
   "version": "2.15.4",
   "date": "2026-12-30",
   "items": [

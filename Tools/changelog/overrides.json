@@ -394,5 +394,9 @@
   "1a42e79a": "Fights: a pull broken off early is an attempt of its own, and the rage is shown by each boss's own time",
   "caed4b1d": "Fights: after a wipe the next attempt begins when the boss is in combat again, late hits of the attempt before no longer make it longer",
   "a2c0de25": null,
-  "ffe942c6": null
+  "ffe942c6": null,
+  "cd88d450": null,
+  "b099a3de": "Fights: a pull broken off right before the boss reset no longer counts into the time and DPS of the kill, for uploads from older versions too",
+  "2eca7222": "Gear calculator: the PvP list shows what the top players of the Abyss ranking (Global) wear, per class",
+  "ca82caf6": null
 }

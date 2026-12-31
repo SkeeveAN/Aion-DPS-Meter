@@ -1944,5 +1944,33 @@
   "Fights: after a wipe the next attempt begins when the boss is in combat again, late hits of the attempt before no longer make it longer": {
     "en": "Fights: time and DPS are right after a wipe",
     "de": "Kämpfe: Zeit und DPS stimmen auch nach einem Wipe"
+  },
+  "Gear calculator: PvE or PvP, and a second order by what a Sync Stone brings": {
+    "en": "Gear calculator: plans for PvE or PvP, best use of stones first",
+    "de": "Gear-Rechner: Plan für PvE oder PvP, sparsamste Steine zuerst"
+  },
+  "Character: an event's level 1 stand-in no longer replaces the own character": {
+    "en": "Your character stays yours during events with a level 1 stand-in",
+    "de": "Der Event-Ersatz auf Stufe 1 verdrängt deinen Charakter nicht mehr"
+  },
+  "Legion login: a shared login carries the name of the character that logged in": {
+    "en": "Legion login: shared logins carry the right character name",
+    "de": "Legions-Login: geteilte Logins tragen den richtigen Namen"
+  },
+  "Checklist: the table of all characters shows the Daeva passes (week, level, end), the Quai membership and the pet auto-loot ticket": {
+    "en": "Checklist: Daeva passes and Quai membership for all characters",
+    "de": "Checkliste: Daeva-Pässe und Quai-Mitgliedschaft aller Charaktere"
+  },
+  "Gear calculator: the player chooses the guide (6 for PvE, 3 for PvP); Sorcerers and Spiritmasters have an off hand, the Brawler gets a rating": {
+    "en": "Gear calculator: choose your guide (6 for PvE, 3 for PvP)",
+    "de": "Gear-Rechner: Guide selbst wählen (6 für PvE, 3 für PvP)"
+  },
+  "Fights: a pull broken off right before the boss reset no longer counts into the time and DPS of the kill, for uploads from older versions too": {
+    "en": "Fights: a pull broken off before a boss reset no longer counts",
+    "de": "Kämpfe: Abgebrochene Versuche vor dem Reset zählen nicht mehr mit"
+  },
+  "Gear calculator: the PvP list shows what the top players of the Abyss ranking (Global) wear, per class": {
+    "en": "Gear calculator: PvP list from the top players of the Abyss ranking",
+    "de": "Gear-Rechner: PvP-Liste von den Top-Spielern der Abyss-Rangliste"
   }
 }
