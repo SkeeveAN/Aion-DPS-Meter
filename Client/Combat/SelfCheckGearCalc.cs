@@ -253,7 +253,7 @@ public static class SelfCheckGearCalc
     /// <summary>At the limit of accuracy and critical hit attack comes first; the plan gives such lines away only while the character stays at the limit.</summary>
     private static bool Limit(GearCalcData data, (string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)[] worn)
     {
-        string Order(string slot, double accuracy, double critical) => string.Join(" ", data.For("gladiator", t => t == "WeaponAccuracy" ? accuracy : critical).Prios[slot].List.Select(g => string.Join("/", g)));
+        string Order(string slot, double accuracy, double critical) => string.Join(" ", data.For("gladiator", t => t == "WeaponAccuracy" ? accuracy : critical, guide: "wakayashi").Prios[slot].List.Select(g => string.Join("/", g)));
         const string helmet = "AmplifyHpHealGet WeaponAccuracy Critical WeaponFixingDamage 11780000 11750000", necklace = "WeaponAccuracy/AGI Critical/AGI WeaponFixingDamage";
         bool order = Order("helm", 1399, 1499) == helmet && Order("helm", 1400, 1500) == "AmplifyHpHealGet WeaponFixingDamage 11780000 11750000 WeaponAccuracy Critical" && Order("helm", 1400, 1499) == "AmplifyHpHealGet Critical WeaponFixingDamage 11780000 11750000 WeaponAccuracy"
             && Order("necklace", 1399, 1499) == necklace && Order("necklace", 1400, 1499) == "AGI Critical/AGI WeaponFixingDamage WeaponAccuracy" && Order("necklace", 1400, 1500) == "WeaponFixingDamage WeaponAccuracy/AGI Critical/AGI"
@@ -291,7 +291,7 @@ public static class SelfCheckGearCalc
     private static bool Players(GearCalcData data, (string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)[] worn)
     {
         double? Plenty(string token) => 9999;
-        GearCalcData pve = data.For("gladiator", Plenty), pvp = data.For("gladiator", Plenty, pvp: true);
+        GearCalcData pve = data.For("gladiator", Plenty, guide: "wakayashi"), pvp = data.For("gladiator", Plenty, pvp: true);
         string List(GearCalcData d, string slot) => string.Join(" ", d.Prios[slot].List.Select(g => string.Join("/", g)));
         bool own = data.PriosPvp.Count == data.Prios.Count && data.PriosPvp.Keys.All(data.Prios.ContainsKey) && data.Prios.Keys.Count(s => List(pve, s) != List(pvp, s)) >= 8;
         bool limits = pvp.Caps.Count == 0 && !pvp.AtCap("WeaponAccuracy", Plenty) && pve.AtCap("WeaponAccuracy", Plenty) && data.Caps.Count > 0;
@@ -306,7 +306,7 @@ public static class SelfCheckGearCalc
     private static bool Guides(GearCalcData data, (string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)[] worn)
     {
         string List(GearCalcData d) => string.Join(";", d.Prios.OrderBy(p => p.Key).Select(p => p.Key + ":" + string.Join(" ", p.Value.List.Prepend(p.Value.Must).Select(g => string.Join("/", g)))));
-        bool first = data.GuideOf(false, "")?.Key == "wakayashi" && data.GuideOf(true, "")?.Key == "abyss" && data.GuideOf(false, "abyss")?.Key == "wakayashi" && data.GuideOf(true, "own")?.Key == "own"
+        bool first = data.GuideOf(false, "")?.Key == "top" && data.GuideOf(true, "")?.Key == "abyss" && data.GuideOf(false, "abyss")?.Key == "top" && data.GuideOf(false, "wakayashi")?.Key == "wakayashi" && data.GuideOf(true, "own")?.Key == "own"
             && List(data.For("cleric", guide: "gone")) == List(data.For("cleric"));
         bool own = data.Guides.Count(g => !g.Pvp) >= 7 && data.Guides.Count(g => g.Pvp) >= 3 && data.Classes.Keys.All(c => data.Guides.Select(g => List(data.For(c, pvp: g.Pvp, guide: g.Key))).Distinct().Count() == data.Guides.Count);
         bool wishes = data.Classes.Keys.All(c => data.Guides.All(g => data.For(c, pvp: g.Pvp, guide: g.Key) is var d && d.Prios.Count == data.Prios.Count && (d.Caps.Count == 0) == g.Pvp
@@ -325,7 +325,7 @@ public static class SelfCheckGearCalc
         double? Total(string token, IReadOnlyDictionary<int, int> s) => token == "WeaponAccuracy" ? s[318] * (1 + s.GetValueOrDefault(427) / 10000.0) : s[128] * (1 + s.GetValueOrDefault(429) / 10000.0);
         double? Own(string token) => Total(token, stats);
         GearReserve Reserve() => new(data, stats, Total);
-        GearCalcData pve = data.For("gladiator", Own), pvp = data.For("gladiator", Own, pvp: true);
+        GearCalcData pve = data.For("gladiator", Own, guide: "wakayashi"), pvp = data.For("gladiator", Own, pvp: true);
         GearPlan plan = MakePlan(data, worn, reserve: Reserve(), own: Own);
         GearStonePlan Make(GearCalcData d, GearPlan p, IReadOnlyDictionary<int, int>? s, bool players) => GearStonePlan.Make(d, "gladiator", p, s, players ? null : Reserve(), t => d.AtCap(t, Own), players);
 
@@ -351,7 +351,7 @@ public static class SelfCheckGearCalc
 
     private static GearPlan MakePlan(GearCalcData data, IEnumerable<(string Slot, int Index, int Item, (int Id, int Value)[] Stats, int Skill)> worn, string classKey = "gladiator", GearReserve? reserve = null, Func<string, double?>? own = null, Func<int, int?>? skill = null)
     {
-        data = data.For(classKey, own, skill);
+        data = data.For(classKey, own, skill, guide: "wakayashi"); // the figures of the checks are those of this guide; data of a chosen guide stays as it is
         return GearPlan.Make(data, "light", classKey, worn.Select(w => (w.Slot, w.Index, w.Item, GearScoring.Rate(data, w.Slot, classKey, w.Item, w.Stats.Select(s => new Aion2RolledStat(s.Id, s.Value)).ToArray(),
             w.Skill == 0 ? null : new[] { new Aion2SkillBonus(w.Skill, 1) }, "en"))), reserve);
     }
@@ -369,7 +369,7 @@ public static class SelfCheckGearCalc
             && data.Items.Any(i => i.Value.Level < 45 && data.Carries(i.Key)) && data.DeadEnd(spiritForged) && !data.Carries(spiritForged) && data.Items.Keys.All(id => data.Carries(id) != data.DeadEnd(id));
         GearPlan none = MakePlan(data, new[] { ("gloves", 7, 1, new[] { (193, 100) }, 0), ("cape", 19, 210730053, Array.Empty<(int, int)>(), 0) });
         bool empty = none is { Now: 0, Then: 0, Pieces.Count: 0, Steps.Count: 0 };
-        bool classes = data.Classes.Keys.All(c => new GearWeights(data.For(c), "dark", c) is var w && w.Overall.Any() && w.Overall.All(o => o.Worth is > 0 and <= 100) && w.Goals("weapon").Count > 0 && w.Goals("ring") is var ring && ring.Count(g => GearWeights.IsSkill(g.Key)) >= 4 && ring.All(g => g.Key == "STR" || data.Items[310330097].SkillPool(data.Classes[c]).Any(p => p.Token == g.Key))
+        bool classes = data.Classes.Keys.All(c => new GearWeights(data.For(c, guide: "wakayashi"), "dark", c) is var w && w.Overall.Any() && w.Overall.All(o => o.Worth is > 0 and <= 100) && w.Goals("weapon").Count > 0 && w.Goals("ring") is var ring && ring.Count(g => GearWeights.IsSkill(g.Key)) >= 4 && ring.All(g => g.Key == "STR" || data.Items[310330097].SkillPool(data.Classes[c]).Any(p => p.Token == g.Key))
             && w.Goals("helm").Count(g => data.Items[210330053].SkillPool(data.Classes[c]).Any(p => p.Token == g.Key)) == 2 && (w.Goals("offhand").Count > 0) == (data.Classes[c].Offhand.Length > 0));
         // the attribute precision raises accuracy and critical hit and nothing else: it has reached the limit only when both have
         bool At(string token, double? accuracy, double? critical) => data.AtCap(token, t => t == "WeaponAccuracy" ? accuracy : t == "Critical" ? critical : null);

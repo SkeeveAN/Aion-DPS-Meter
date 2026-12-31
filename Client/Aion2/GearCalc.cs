@@ -160,7 +160,7 @@ public sealed class GearCalcData
         if (pvp && PriosPvp.Count > 0)
         {
             var players = (GearCalcData)MemberwiseClone();
-            (players.Prios, players.PriosPvp, players.Caps) = (PriosPvp, new(), new());
+            (players.Prios, players.PriosPvp, players.Guides, players.Caps) = (PriosPvp, new(), new(), new());
             return players.For(classKey, own, skillLevel);
         }
 
@@ -170,6 +170,7 @@ public sealed class GearCalcData
             ? cls.Rings.GetValueOrDefault(int.Parse(t["SkillsLevel".Length..])) is { } ids ? ids.Select(GearWeights.SkillKey) : Array.Empty<string>() : new[] { t }).ToArray();
 
         var data = (GearCalcData)MemberwiseClone();
+        data.Guides = new(); // the choice is made: asked again, the data stays with it
         data.SkillLevels = cls.Rings.SelectMany(r => r.Value.Select(id => (Id: id, Level: skillLevel?.Invoke(id), Goal: r.Key))).Where(s => s.Level is not null)
             .ToDictionary(s => GearWeights.SkillKey(s.Id), s => (s.Level!.Value, s.Goal));
         data.Prios = Prios.ToDictionary(p => p.Key, p =>
@@ -263,7 +264,8 @@ public sealed class GearCalcData
         data.Prios = Get<Dictionary<string, GearPrio>>(root, "prios", options) ?? new();
         data.PriosPvp = Get<Dictionary<string, GearPrio>>(root, "priosPvp", options) ?? new();
         data.Guides = Get<List<GearGuide>>(root, "guides", options) ?? new();
-        data.Guides.Insert(0, new GearGuide { Key = "wakayashi", Name = "Wakayashi", Url = "https://wakayashi.gg/aion2", Date = data.GuideDate });
+        // behind what the best of the PvE rankings wear, which is per class (2026-12-31)
+        data.Guides.Insert(data.Guides.FindIndex(g => g.Key == "top") + 1, new GearGuide { Key = "wakayashi", Name = "Wakayashi", Url = "https://wakayashi.gg/aion2", Date = data.GuideDate });
         data.Guides.Add(new GearGuide { Key = "own", Date = data.PvpDate, Pvp = true }); // behind what the best of the Abyss ranking wear, which is per class (2026-12-31)
         data.Best = Get<Dictionary<string, Dictionary<string, Dictionary<string, int>>>>(root, "best", options) ?? new();
 
