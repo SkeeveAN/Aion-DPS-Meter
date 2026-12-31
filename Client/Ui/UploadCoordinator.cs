@@ -363,7 +363,9 @@ internal sealed class UploadCoordinator
             ? aion2Directory.Combat.Slice(windowStart, windowEnd, id => aion2Directory.NameFor(id))
             : null;
         // the boss's health over the fight, for the website's group timeline
-        IReadOnlyList<int>? bossHp = buffExtras is not null ? TimelineBuilder.BossHp(buffExtras, targetId, windowStart, windowEnd) : null;
+        IReadOnlyList<int>? bossHp = buffExtras is not null && aion2Directory is not null
+            ? TimelineBuilder.BossHp(SessionDataService.HpSeriesOf(aion2Directory, targetId, windowStart, windowEnd, isPlayer: false), windowStart, windowEnd)
+            : null;
         // what the players put on the boss, for the website's "effects on the boss"
         IReadOnlyList<BuffUsageUpload>? bossDebuffs = buffExtras is not null && aion2Directory is not null ? BuffUpload.OnBoss(buffExtras, targetId, windowStart, windowEnd, id => aion2Directory.NameFor(id) ?? aion2Directory.MonsterNameFor(id)) : null;
 

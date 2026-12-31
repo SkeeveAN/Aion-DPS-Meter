@@ -77,9 +77,19 @@ public static class SelfCheckBuffUpload
         TimelineUpload? pressed = TimelineBuilder.For(extras with { Uses = notices }, you, start, end);
         bool realOnly = pressed is { RealUses: true } && pressed.Times.SequenceEqual(new[] { 10, 90 }) && pressed.Skills.Count == 1;
         Console.WriteLine($"  -> only real uses are on the time axis: {realOnly}");
-        IReadOnlyList<int>? curve = TimelineBuilder.BossHp(withTime, boss, start, end);
+        IReadOnlyList<int>? curve = TimelineBuilder.BossHp(hp[0], start, end);
         bool health = curve is not null && curve.Count % 2 == 0 && curve[0] == 0 && curve[1] == 1000 && curve[^1] == 300 && curve[^2] == 100;
         Console.WriteLine($"  -> the boss's health curve, at most one point per half second: {health}");
+        // from the readings of the game, as the upload takes it: 20 minutes with a reading every 300 ms, the kill as the last one; every point fits and the curve ends at 0
+        var seen = new Aion2.Aion2EntityDirectory();
+        for (int i = 0; i <= 4000; i++)
+        {
+            seen.HitPoints.Note(boss, start.AddMilliseconds(i * 300), 4000 - i);
+        }
+
+        IReadOnlyList<int>? whole = TimelineBuilder.BossHp(Ui.SessionDataService.HpSeriesOf(seen, boss, start, start.AddMinutes(20), isPlayer: false), start, start.AddMinutes(20));
+        bool toTheEnd = whole is { Count: > 600 and <= TimelineBuilder.MaxHpPoints * 2 } && whole[0] == 0 && whole[1] == 1000 && whole[^2] == 12_000 && whole[^1] == 0;
+        Console.WriteLine($"  -> the health of a long fight goes along up to the kill: {toTheEnd}");
         // the focus: boss selected 0-4 s, an add 4-7 s, nothing 7-8, the boss again 8-10 (the target at the start comes from a change before the window)
         var targets = new List<TargetChange> { new(start.AddSeconds(-5), you, boss), new(start.AddSeconds(4), you, 777), new(start.AddSeconds(7), you, 0), new(start.AddSeconds(8), you, boss), new(start.AddSeconds(5), wendy, 777) };
         FocusUpload? focus = TimelineBuilder.FocusOf(withTime with { Targets = targets }, you, boss, start, start.AddSeconds(10));
@@ -131,6 +141,6 @@ public static class SelfCheckBuffUpload
         bool carried = analysed is not null && analysed.Analysis == mine && analysed.Times.Count == 0;
         Console.WriteLine($"  -> the analysis goes along even for a player without skill uses: {carried}");
 
-        return uptime && givers && noPotion && monster && spans && joined && capped && bossEffects && endsEarly && axis && realOnly && health && focused && holds && dropped && noUses && analysisOk && carried;
+        return uptime && givers && noPotion && monster && spans && joined && capped && bossEffects && endsEarly && axis && realOnly && health && toTheEnd && focused && holds && dropped && noUses && analysisOk && carried;
     }
 }

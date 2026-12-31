@@ -120,17 +120,17 @@ public static class TimelineBuilder
         return new FocusUpload(Tenths(onBoss), Tenths(onOthers), Math.Min(switches, 10_000));
     }
 
-    /// <summary>The boss's health curve in the window as flattened (tenths of a second, thousandths) pairs, at most one point per half second and <see cref="MaxHpPoints"/> points; null when there is none.</summary>
-    public static IReadOnlyList<int>? BossHp(FightExtras extras, int bossId, DateTime start, DateTime end)
+    /// <summary>The boss's health curve in the window as flattened (tenths of a second, thousandths) pairs, at most one point per half second and <see cref="MaxHpPoints"/> points
+    /// (a long fight gets them further apart, so the curve reaches its end); null when there is none.</summary>
+    public static IReadOnlyList<int>? BossHp(HpSeries? series, DateTime start, DateTime end)
     {
-        HpSeries? series = extras.Hp?.FirstOrDefault(h => h.Entity == bossId);
         if (series is null || series.T.Length == 0)
         {
             return null;
         }
 
         var flat = new List<int>();
-        double lastAt = double.NegativeInfinity;
+        double lastAt = double.NegativeInfinity, step = Math.Max(0.5, ((end - start).TotalSeconds + 1) / (MaxHpPoints - 2));
         for (int i = 0; i < series.T.Length; i++)
         {
             double at = (series.Start.AddMilliseconds(series.T[i]) - start).TotalSeconds;
@@ -139,7 +139,7 @@ public static class TimelineBuilder
                 continue;
             }
 
-            if (at - lastAt < 0.5 && i != series.T.Length - 1)
+            if (at - lastAt < step && i != series.T.Length - 1)
             {
                 continue;
             }

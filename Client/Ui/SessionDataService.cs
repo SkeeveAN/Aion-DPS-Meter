@@ -368,6 +368,11 @@ internal sealed class SessionDataService
             }
         }
 
+        if (samples.Count > 0 && thinned[^1] != samples[^1])
+        {
+            thinned.Add(samples[^1]); // the last one always: a killed boss ends at 0
+        }
+
         if (thinned.Count < 2)
         {
             return null;
