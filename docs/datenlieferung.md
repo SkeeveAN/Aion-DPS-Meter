@@ -25,6 +25,8 @@ Der Client bringt einen vollständigen Grunddatensatz mit (`Client/assets`) und 
 
 Liest der Client-Code eine Datei in einem neuen Aufbau, bekommt sie im Backend (`DATA_FORMATS` in `Backend/src/dataPack.ts`) eine höhere Formatnummer, und `AssetStore.SupportedFormat` im Client nennt sie erst in dem Release, das den neuen Aufbau liest. Ältere Clients lassen die Datei dann liegen und bleiben bei ihrer mitgelieferten.
 
+**Oberflächentexte**: ältere Clients bekommen auch `ui_strings.json` und setzen ihre eigenen Werte ein. Ein bestehender Text darf deshalb nie mehr oder andere Platzhalter (`{0}`, `{1}` ...) bekommen, sonst scheitert `string.Format` in der alten Version. Braucht ein Text neue Werte, bekommt er einen neuen Schlüssel, und der alte bleibt stehen.
+
 ## Was Code bleibt
 
 Parser, Frame-Aufbau, Berechnungen und alles, was neues Verhalten braucht, bleiben im Client und brauchen ein Release. Daten ja, Verhalten nein.

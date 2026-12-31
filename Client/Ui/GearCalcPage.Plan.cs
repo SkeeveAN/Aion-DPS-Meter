@@ -224,7 +224,7 @@ public sealed partial class GearCalcPage
         : string.Format(Loc(plan.ByDamage ? "GearCalc.Stone.Sub" : "GearCalc.Stone.SubGoal"), plan.Steps.Count, Stones(plan.Stones), "+" + plan.Gain.ToString("0", CultureInfo.CurrentCulture) + " %");
 
     /// <summary>Where the priorities are from.</summary>
-    internal static string SourceText(Sheet v) => string.Format(Loc("GearCalc.Source"), GuideName(v.Guide), GuideDay(v.Guide));
+    internal static string SourceText(Sheet v) => string.Format(Loc("GearCalc.SourceOf"), GuideName(v.Guide), GuideDay(v.Guide));
 
     private Border OrderCard(Sheet v, List<OrderRow> steps)
     {

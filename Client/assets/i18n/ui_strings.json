@@ -22500,6 +22500,18 @@
     "ko": "기본 능력"
   },
   "GearCalc.Source": {
+    "en": "Priorities: community guide (wakayashi.gg), status {0} · chances and values: the game data of the client",
+    "de": "Prioritäten: Community-Guide (wakayashi.gg), Stand {0} · Chancen und Werte: Spieldaten des Clients",
+    "fr": "Priorités : guide de la communauté (wakayashi.gg), état {0} · chances et valeurs : données de jeu du client",
+    "es": "Prioridades: guía de la comunidad (wakayashi.gg), estado {0} · probabilidades y valores: datos del juego del cliente",
+    "ru": "Приоритеты: гайд сообщества (wakayashi.gg), состояние {0} · шансы и значения: игровые данные клиента",
+    "zh": "优先级：社区攻略（wakayashi.gg），截至 {0} · 概率和数值：客户端的游戏数据",
+    "zh-TW": "優先順序：社群攻略（wakayashi.gg），截至 {0} · 機率和數值：用戶端的遊戲資料",
+    "pt": "Prioridades: guia da comunidade (wakayashi.gg), estado {0} · chances e valores: dados do jogo do cliente",
+    "ja": "優先度：コミュニティガイド（wakayashi.gg）{0}時点 ・ 確率と数値：クライアントのゲームデータ",
+    "ko": "우선순위: 커뮤니티 가이드(wakayashi.gg) {0} 기준 · 확률과 수치: 클라이언트의 게임 데이터"
+  },
+  "GearCalc.SourceOf": {
     "en": "Priorities: {0}, status {1} · chances and values: the game data of the client",
     "de": "Prioritäten: {0}, Stand {1} · Chancen und Werte: Spieldaten des Clients",
     "fr": "Priorités : {0}, état {1} · chances et valeurs : données de jeu du client",
