@@ -32,7 +32,7 @@
     "date": "2026-12-30"
    },
    {
-    "text": "Gear calculator: the player chooses the guide (6 for PvE, 3 for PvP); Sorcerers and Spiritmasters have an off hand, the Brawler gets a rating",
+    "text": "Gear calculator: the player chooses the guide (7 for PvE, 3 for PvP); Sorcerers and Spiritmasters have an off hand, the Brawler gets a rating",
     "areas": [
      "Client"
     ],
@@ -47,6 +47,20 @@
    },
    {
     "text": "Gear calculator: the PvP list shows what the top players of the Abyss ranking (Global) wear, per class",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-31"
+   },
+   {
+    "text": "Fights: an upload carries the boss's health over the whole fight, the website shows it next to the damage",
+    "areas": [
+     "Client"
+    ],
+    "date": "2026-12-31"
+   },
+   {
+    "text": "Gear calculator: the PvE list shows what the top players of the Nightmare and Transcendence rankings (Global) wear, 40 per class, and counts until another guide is chosen",
     "areas": [
      "Client"
     ],

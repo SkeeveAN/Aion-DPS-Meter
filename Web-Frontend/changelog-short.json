@@ -1961,10 +1961,6 @@
     "en": "Checklist: Daeva passes and Quai membership for all characters",
     "de": "Checkliste: Daeva-Pässe und Quai-Mitgliedschaft aller Charaktere"
   },
-  "Gear calculator: the player chooses the guide (6 for PvE, 3 for PvP); Sorcerers and Spiritmasters have an off hand, the Brawler gets a rating": {
-    "en": "Gear calculator: choose your guide (6 for PvE, 3 for PvP)",
-    "de": "Gear-Rechner: Guide selbst wählen (6 für PvE, 3 für PvP)"
-  },
   "Fights: a pull broken off right before the boss reset no longer counts into the time and DPS of the kill, for uploads from older versions too": {
     "en": "Fights: a pull broken off before a boss reset no longer counts",
     "de": "Kämpfe: Abgebrochene Versuche vor dem Reset zählen nicht mehr mit"
@@ -1972,5 +1968,17 @@
   "Gear calculator: the PvP list shows what the top players of the Abyss ranking (Global) wear, per class": {
     "en": "Gear calculator: PvP list from the top players of the Abyss ranking",
     "de": "Gear-Rechner: PvP-Liste von den Top-Spielern der Abyss-Rangliste"
+  },
+  "Gear calculator: the player chooses the guide (7 for PvE, 3 for PvP); Sorcerers and Spiritmasters have an off hand, the Brawler gets a rating": {
+    "en": "Gear calculator: choose your guide (7 for PvE, 3 for PvP)",
+    "de": "Gear-Rechner: Guide selbst wählen (7 für PvE, 3 für PvP)"
+  },
+  "Gear calculator: the PvE list shows what the top players of the Nightmare and Transcendence rankings (Global) wear, 40 per class, and counts until another guide is chosen": {
+    "en": "Gear calculator: PvE list from the top players of Nightmare and Transcendence",
+    "de": "Gear-Rechner: PvE-Liste von den Top-Spielern aus Albtraum und Transzendenz"
+  },
+  "Fights: an upload carries the boss's health over the whole fight, the website shows it next to the damage": {
+    "en": "Fights: the website shows the boss's health over the fight",
+    "de": "Kämpfe: Die Webseite zeigt den LP-Verlauf des Bosses"
   }
 }
