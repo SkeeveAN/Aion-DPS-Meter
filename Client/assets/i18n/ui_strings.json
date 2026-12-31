@@ -30587,6 +30587,18 @@
     "ja": "アビス上位プレイヤー",
     "ko": "어비스 상위 플레이어"
   },
+  "GearCalc.Guide.Name.top": {
+    "en": "Top players, PvE",
+    "de": "Top-Spieler PvE",
+    "fr": "Meilleurs joueurs, PvE",
+    "es": "Mejores jugadores, PvE",
+    "ru": "Топ-игроки PvE",
+    "zh": "PvE 顶尖玩家",
+    "zh-TW": "PvE 頂尖玩家",
+    "pt": "Melhores jogadores, PvE",
+    "ja": "PvE上位プレイヤー",
+    "ko": "PvE 상위 플레이어"
+  },
   "GearCalc.Guide.wakayashi": {
     "en": "Community guide. Order of the lines for all classes, passives and ring skills per class.",
     "de": "Community-Guide. Reihenfolge der Zeilen für alle Klassen, Passive und Ring-Skills je Klasse.",
@@ -30694,5 +30706,17 @@
     "pt": "O que {3} dos melhores jogadores da sua classe na classificação do Abismo usam de verdade (Europa, Elyos).",
     "ja": "アビス順位表の同クラス上位プレイヤー{3}人の実際の装備（ヨーロッパ、天族）。",
     "ko": "어비스 순위표 상위권 같은 직업 플레이어 {3}명의 실제 장비 (유럽, 천족)."
+  },
+  "GearCalc.Guide.top": {
+    "en": "What {3} top players of your class in the Nightmare and Transcendence rankings really wear (Europe, Elyos).",
+    "de": "Was {3} Top-Spieler deiner Klasse aus den Ranglisten Albtraum und Transzendenz wirklich tragen (Europa, Elyos).",
+    "fr": "Ce que portent vraiment {3} des meilleurs joueurs de votre classe aux classements Cauchemar et Transcendance (Europe, Élyséens).",
+    "es": "Lo que llevan de verdad {3} de los mejores jugadores de tu clase en las clasificaciones de Pesadilla y Trascendencia (Europa, Elyos).",
+    "ru": "Что на деле носят {3} лучших игроков вашего класса из рейтингов «Кошмар» и «Трансценденция» (Европа, элийцы).",
+    "zh": "噩梦和超越排行榜上你的职业 {3} 名顶尖玩家的实际配置（欧洲，天族）。",
+    "zh-TW": "夢魘和超越排行榜上你的職業 {3} 名頂尖玩家的實際配置（歐洲，天族）。",
+    "pt": "O que {3} dos melhores jogadores da sua classe nas classificações Pesadelo e Transcendência usam de verdade (Europa, Elyos).",
+    "ja": "悪夢と超越の順位表の同クラス上位プレイヤー{3}人の実際の装備（ヨーロッパ、天族）。",
+    "ko": "악몽과 초월 순위표 상위권 같은 직업 플레이어 {3}명의 실제 장비 (유럽, 천족)."
   }
 }

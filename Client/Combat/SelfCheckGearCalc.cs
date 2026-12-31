@@ -308,11 +308,11 @@ public static class SelfCheckGearCalc
         string List(GearCalcData d) => string.Join(";", d.Prios.OrderBy(p => p.Key).Select(p => p.Key + ":" + string.Join(" ", p.Value.List.Prepend(p.Value.Must).Select(g => string.Join("/", g)))));
         bool first = data.GuideOf(false, "")?.Key == "wakayashi" && data.GuideOf(true, "")?.Key == "abyss" && data.GuideOf(false, "abyss")?.Key == "wakayashi" && data.GuideOf(true, "own")?.Key == "own"
             && List(data.For("cleric", guide: "gone")) == List(data.For("cleric"));
-        bool own = data.Guides.Count(g => !g.Pvp) >= 6 && data.Guides.Count(g => g.Pvp) >= 3 && data.Classes.Keys.All(c => data.Guides.Select(g => List(data.For(c, pvp: g.Pvp, guide: g.Key))).Distinct().Count() == data.Guides.Count);
+        bool own = data.Guides.Count(g => !g.Pvp) >= 7 && data.Guides.Count(g => g.Pvp) >= 3 && data.Classes.Keys.All(c => data.Guides.Select(g => List(data.For(c, pvp: g.Pvp, guide: g.Key))).Distinct().Count() == data.Guides.Count);
         bool wishes = data.Classes.Keys.All(c => data.Guides.All(g => data.For(c, pvp: g.Pvp, guide: g.Key) is var d && d.Prios.Count == data.Prios.Count && (d.Caps.Count == 0) == g.Pvp
             && new GearWeights(d, "light", c).Overall.ToList() is { Count: > 5 } all && all.All(w => w.Worth is > 0 and <= 100)));
         bool plans = data.Guides.All(g => MakePlan(data.For("gladiator", pvp: g.Pvp, guide: g.Key), worn) is { Steps.Count: > 0 } plan && plan.Then > plan.Now);
-        bool words = data.Guides.All(g => g.Date.Length == 10 && (g.Key == "own" || g.Key == "abyss" && data.Classes.Keys.All(c => g.Players.GetValueOrDefault(c) >= 9) || g.Url.StartsWith("https://", StringComparison.Ordinal)));
+        bool words = data.Guides.All(g => g.Date.Length == 10 && (g.Key == "own" || g.Key is "abyss" or "top" && data.Classes.Keys.All(c => g.Players.GetValueOrDefault(c) >= 9) || g.Url.StartsWith("https://", StringComparison.Ordinal)));
         Console.WriteLine($"  -> the guides ({data.Guides.Count}): the first one counts until another is chosen: {first}, each has a list of its own for every class: {own}, with wishes for every slot and the limits only in PvE: {wishes}, a plan: {plans}, link and date: {words}");
         return first && own && wishes && plans && words;
     }

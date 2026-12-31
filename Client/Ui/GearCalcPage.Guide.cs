@@ -11,8 +11,8 @@ namespace AionDPS.Ui;
 /// <summary>The choice of the guide on the page of the gear calculator: a button with its name, under it the list of all guides for PvE or for PvP, each with what it is based on and its date.</summary>
 public sealed partial class GearCalcPage
 {
-    /// <summary>What a guide is called: its own name, or ours for the two that have none a player would know.</summary>
-    internal static string GuideName(GearGuide guide) => guide.Key is "own" or "abyss" ? Loc("GearCalc.Guide.Name." + guide.Key) : guide.Name;
+    /// <summary>What a guide is called: its own name, or ours for those that have none a player would know.</summary>
+    internal static string GuideName(GearGuide guide) => guide.Key is "own" or "abyss" or "top" ? Loc("GearCalc.Guide.Name." + guide.Key) : guide.Name;
 
     private string GuideWords(GearGuide guide)
     {
