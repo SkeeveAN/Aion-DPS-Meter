@@ -842,3 +842,29 @@ test("the uploader's class is the one of his own character record, not the one h
   fourWith(14, "Tina", record({}));
   assert.deepEqual(tinaIn(seen.encounterId), [{ className: "Cleric", damage: 800_000, own: true }]);
 });
+
+test("a fight that begins with a pull that was broken off is filed from its real start, except on a boss that pauses by himself", () => {
+  // 3 % of the boss, 25 s nothing, then his whole health in 25 s
+  const damage = [30_000, 0, 0, 0, 0, 0, 200_000, 200_000, 200_000, 200_000, 200_000];
+  const upload = (bossNpcName: string) => {
+    const payload = basePayload({ bossNpcName, startedAt: "2026-06-01T20:00:00.000Z", endedAt: "2026-06-01T20:00:55.000Z" });
+    const anna = { ...payload.participants[0]!, totalDamage: 1_030_000, dps: 1_030_000 / 55, idps: 1_030_000 / 55 };
+    return processUpload({
+      ...payload,
+      bossMaxHp: 1_000_000,
+      participants: [{ ...anna, timeline: { skills: [{ id: 1, name: "Rending Blow" }], times: [5, 310, 400], index: [0, 0, 0], deaths: [], analysis: { damage, addDamage: 0, dead: [], taken: [] } } }],
+    });
+  };
+  const stored = (id: number) => ({
+    fight: db.select().from(encounters).where(eq(encounters.id, id)).get()!,
+    row: db.select().from(encounterParticipants).where(eq(encounterParticipants.encounterId, id)).get()!,
+  });
+  const cut = stored(upload("Reset Boss").encounterId);
+  assert.equal(cut.fight.startedAt, "2026-06-01T20:00:31.000Z");
+  assert.equal(cut.fight.durationSeconds, 24);
+  assert.equal(cut.row.totalDamage, 1_000_000);
+  assert.ok(Math.abs(cut.row.idps - 1_000_000 / 24) < 0.01);
+  const rotan = stored(upload("Silver Blade Rotan").encounterId);
+  assert.equal(rotan.fight.durationSeconds, 55, "Rotan leaves the fight of his own accord");
+  assert.equal(rotan.row.totalDamage, 1_030_000);
+});

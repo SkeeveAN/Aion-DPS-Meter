@@ -15,6 +15,7 @@ import {
   players,
   servers,
 } from "../db/schema.js";
+import { BOSSES_THAT_PAUSE, findFalseStart, withoutFalseStart } from "../falseStart.js";
 import { classifyFight, learnSpawnHp, referenceOf, type FightClass } from "../bossHp.js";
 import { recomputeEncounterTotals } from "./fightRows.js";
 import { normalizeName, jaccardSimilarity, withinRelativeTolerance } from "./roster.js";
@@ -1164,6 +1165,17 @@ export function processUpload(payload: UploadPayload, receivedAt?: string): Proc
   })();
 }
 
+/** The upload without the pull that was broken off before the fight (see falseStart.ts); as it came when it has none. */
+export function cutFalseStart(payload: UploadPayload, bossId: number): UploadPayload {
+  if (isWorldBossId(bossId)) {
+    return payload;
+  }
+  const fight = fightClassOf(payload, bossId);
+  const name = db.select({ name: bosses.name }).from(bosses).where(eq(bosses.id, bossId)).get()?.name ?? "";
+  const falseStart = fight.isPartial || BOSSES_THAT_PAUSE.has(name) ? null : findFalseStart(payload, fight.bossRealMaxHp ?? payload.bossMaxHp);
+  return falseStart ? withoutFalseStart(payload, falseStart) : payload;
+}
+
 function processUploadAt(payload: UploadPayload): ProcessResult {
   uploadOrigin = payload.startedAt;
   readAt = readAtOf(payload);
@@ -1180,6 +1192,8 @@ function processUploadAt(payload: UploadPayload): ProcessResult {
   if (!isWorldBossId(bossId)) {
     learnSpawnHp(payload.bossNpcId, payload.bossSpawnMaxHp);
   }
+  payload = cutFalseStart(payload, bossId);
+  uploadOrigin = payload.startedAt;
   const candidate = findCandidateEncounter(bossId, serverId, payload);
 
   if (candidate) {
