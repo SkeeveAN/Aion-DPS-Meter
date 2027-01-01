@@ -3503,6 +3503,35 @@ internal static class Program
             }
         }
 
+        // AIONDPS_TRACE_RESTART=<recording after an update>: saves and starts anew as an update does, then goes on with that recording
+        if (Environment.GetEnvironmentVariable("AIONDPS_TRACE_RESTART") is { Length: > 0 } goOn)
+        {
+            string Rows(Ui.AppCore core) => $"{core._rows.Count} rows [{string.Join(", ", core._rows.Take(4).Select(r => $"{r.Name} {r.Damage:N0}"))}], {core._aggregator.Events.Count:N0} events";
+            string kept = System.IO.Path.Combine(Ui.MeterSettings.DataDirectory, "trace-restart.aiondps");
+            Console.WriteLine("before the update: " + Rows(window));
+            var took = System.Diagnostics.Stopwatch.StartNew();
+            window.TrayUpdates.SaveRestartSnapshot(kept);
+            Console.WriteLine($"saved in {took.ElapsedMilliseconds} ms, {new FileInfo(kept).Length:N0} bytes");
+            var next = new Ui.AppCore();
+            var nextSource = new Aion2.Aion2PacketCombatSource(Aion2.Protocol.Aion2Protocol.Load());
+            next._source = nextSource;
+            next._liveSource = nextSource;
+            took.Restart();
+            next.TrayUpdates.TryRestoreRestartSnapshot(kept);
+            Console.WriteLine($"after the update ({took.ElapsedMilliseconds} ms): " + Rows(next));
+            foreach (var segment in Aion2.Capture.SegmentRecording.Read(goOn))
+            {
+                nextSource.Ingest(segment with { FromServer = segment.Source.EndsWith(":13328", StringComparison.Ordinal) });
+                if ((segment.Timestamp - lastTick).TotalMilliseconds >= 300)
+                {
+                    lastTick = segment.Timestamp;
+                    tick.Invoke(next, new object?[] { null, EventArgs.Empty });
+                }
+            }
+
+            Console.WriteLine("and after the next recording: " + Rows(next));
+        }
+
         PrintLast("at the end");
         type.GetMethod("ClearDamageData", flags)!.Invoke(window, null);
         PrintLast("after the clear");

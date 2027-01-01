@@ -147,6 +147,25 @@ internal static class ViewCheck
         next.TrayUpdates.TryRestoreRestartSnapshot(restart);
         Check("after an update with an empty list the players keep their names", ((Aion2.Aion2EntityDirectory)next._liveSource!.Entities).NameFor(7180) == "Somebody" && !File.Exists(restart));
 
+        // every button that installs an update goes through the one method that saves first (three of five had forgotten it): the meter shows the same rows after the update
+        string updated = Path.Combine(dataDir, "update.aiondps");
+        var before = new Ui.AppCore();
+        ((Aion2.Aion2EntityDirectory)before._liveSource!.Entities).Register(7180, "Somebody");
+        ((Aion2.Aion2EntityDirectory)before._liveSource!.Entities).NoteClass(7180, "Gladiator");
+        before.MeterRows.ApplyBatch(new Combat.Sources.CombatBatch(new[] { new Combat.DamageEvent(DateTime.Now, 7180, 30410, 4321, IsHeal: false, Skill: "Rending Blow") }, Array.Empty<Combat.Sources.AvoidEvent>(), Array.Empty<Combat.Sources.KillEvent>()));
+        Action? realSaving = Update.UpdateService.BeforeRestart;
+        Update.UpdateService.BeforeRestart = () => before.TrayUpdates.SaveRestartSnapshot(updated);
+        Update.UpdateService.PrepareRestart();
+        Update.UpdateService.BeforeRestart = () => throw new InvalidOperationException("a check: an error while saving");
+        Update.UpdateService.PrepareRestart(); // must not stop the update
+        Update.UpdateService.BeforeRestart = realSaving;
+        var after = new Ui.AppCore();
+        after.TrayUpdates.TryRestoreRestartSnapshot(updated);
+        Check($"after an update the meter shows the fight it had before ({after._rows.Count} row, {after._rows.FirstOrDefault()?.Name} {after._rows.FirstOrDefault()?.Damage})",
+            after._rows.Count == 1 && after._rows[0].Name == "Somebody" && after._rows[0].Damage == 4321);
+        before.Stop();
+        after.Stop();
+
         // an error in the list must not leave it standing still: with a broken row in it, the next hits still come in
         var broken = new Ui.AppCore();
         ((Aion2.Aion2EntityDirectory)broken._liveSource!.Entities).Register(7180, "Somebody");

@@ -78,9 +78,21 @@ public static class UpdateService
         _found.DownloadUpdatesAsync(update, progress);
 
     /// <summary>
-    /// Swaps in the downloaded version and relaunches. This exits the process, so callers must
-    /// treat it as the last thing they do -- anything that still needs saving has to be saved
-    /// before the call, not after it.
+    /// What has to be saved before the program restarts into the new version (the fights in the meter, the players around). Set once by the program's core and run
+    /// by <see cref="ApplyAndRestart"/>, so every button that installs an update keeps them: three of the five forgot it, and the meter came back empty.
     /// </summary>
-    public static void ApplyAndRestart(UpdateInfo update) => _found.ApplyUpdatesAndRestart(update);
+    internal static Action? BeforeRestart { get; set; }
+
+    /// <summary>Saves what the next start takes over. An error here must not stop the update.</summary>
+    internal static void PrepareRestart() => CrashLog.Guard("saving before the update", () => BeforeRestart?.Invoke());
+
+    /// <summary>
+    /// Saves (<see cref="BeforeRestart"/>), swaps in the downloaded version and relaunches. This exits the process, so callers must
+    /// treat it as the last thing they do.
+    /// </summary>
+    public static void ApplyAndRestart(UpdateInfo update)
+    {
+        PrepareRestart();
+        _found.ApplyUpdatesAndRestart(update);
+    }
 }

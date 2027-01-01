@@ -378,6 +378,7 @@ public sealed partial class AppCore
         if (!Headless)
         {
             TrayUpdates.TryRestoreRestartSnapshot(TrayAndUpdateService.RestartSnapshotPath);
+            Update.UpdateService.BeforeRestart = () => TrayUpdates.SaveRestartSnapshot();
         }
 
         // A fresh install, or a lost or broken settings file: the wizard asks for the language and the

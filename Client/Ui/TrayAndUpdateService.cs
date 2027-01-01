@@ -510,9 +510,6 @@ internal sealed class TrayAndUpdateService
         var loc = LocalizationManager.Instance;
         if (await AskAboutUpdateAsync(version, loc["Main.UpdateReady.Title"], loc["Main.UpdateReady.Message"], loc["Main.UpdateReady.Later"], loc["Main.UpdateReady.RestartNow"]))
         {
-            // Window geometry and settings are saved in OnClosing, which ApplyAndRestart never reaches
-            // because it ends the process itself -- so save first, then hand over.
-            SaveRestartSnapshot();
             UpdateService.ApplyAndRestart(update);
         }
     }
@@ -546,8 +543,6 @@ internal sealed class TrayAndUpdateService
             SetUpdateStatus(string.Format(LocalizationManager.Instance["Overlay.UpdateDownloading"], version), "↓ " + version);
             await UpdateService.DownloadAsync(update);
             _downloadedUpdate = update;
-            // Window geometry and settings are saved in OnClosing, which ApplyAndRestart never reaches: save first, then hand over (as OfferRestartAsync).
-            SaveRestartSnapshot();
             UpdateService.ApplyAndRestart(update);
         }
         catch (Exception ex)
