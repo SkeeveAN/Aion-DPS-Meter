@@ -140,8 +140,9 @@ jobs:
           dotnet publish Client/AionDPS.csproj -c Release -r win-x64 --self-contained true
           -p:PublishSingleFile=false -p:PublishReadyToRun=true -o publish
 
+      # the same version as the Velopack package in Client/AionDPS.csproj
       - name: Install the Velopack CLI
-        run: dotnet tool install --global vpk --version 1.2.0
+        run: dotnet tool install --global vpk --version 1.2.161
 
       # The bill of materials (CycloneDX) of what the program is built from: every NuGet package with its version. It goes up with the release.
       - name: Make the SBOM (CycloneDX)
