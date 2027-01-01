@@ -1984,5 +1984,9 @@
   "Server libraries: the file server's search packages (glob, minimatch) and the linter are updated to patched versions": {
     "en": "Server libraries updated to patched versions",
     "de": "Server-Bibliotheken auf gepatchte Versionen aktualisiert"
+  },
+  "Client libraries: updater, network capture and local database in their current versions": {
+    "en": "Updater, network capture and local database updated",
+    "de": "Updater, Netzwerk-Mitschnitt und lokale Datenbank aktualisiert"
   }
 }

@@ -9,6 +9,13 @@
      "Backend"
     ],
     "date": "2027-01-01"
+   },
+   {
+    "text": "Client libraries: updater, network capture and local database in their current versions",
+    "areas": [
+     "Client"
+    ],
+    "date": "2027-01-01"
    }
   ]
  },
