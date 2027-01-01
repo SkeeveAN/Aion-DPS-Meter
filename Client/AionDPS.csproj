@@ -64,16 +64,16 @@
          needs no elevation and an update can apply without a UAC prompt. That is the whole reason
          the WiX/MSI packaging was dropped: a per-machine install under Program Files can only be
          updated by an elevated process. See Update/UpdateService.cs and .github/workflows/release.yml. -->
-    <PackageReference Include="Velopack" Version="1.2.0" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <!-- Packet capture (see Aion2/): combat is read from the game's network traffic through the Npcap
          driver - passively, never touching the game process. -->
-    <PackageReference Include="SharpPcap" Version="6.3.0" />
-    <PackageReference Include="PacketDotNet" Version="1.4.7" />
+    <PackageReference Include="SharpPcap" Version="6.3.1" />
+    <PackageReference Include="PacketDotNet" Version="1.4.8" />
     <!-- Local fight history (History/FightStore.cs): one SQLite file under %AppData%, so past
          fights survive restarts and can be searched. Bundled native SQLite, no system install. -->
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
     <!-- the native SQLite that Microsoft.Data.Sqlite brings is 2.1.10, which has a known vulnerability (GHSA-2m69-gcr7-jv3q, up to 2.1.11): a newer one is named here and wins -->
-    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="3.53.3" />
   </ItemGroup>
 
   <ItemGroup>
