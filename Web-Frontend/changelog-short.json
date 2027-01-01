@@ -1992,5 +1992,9 @@
   "Live meter: an update from any button keeps the running fight and the names of the players, the list goes on where it was": {
     "en": "Live meter: an update keeps the running fight",
     "de": "Live-Meter: Ein Update behält den laufenden Kampf"
+  },
+  "Live meter: while nothing is fought it shows the last boss fight with its players, also after an update or a new start": {
+    "en": "Live meter shows the last boss fight while nothing is fought",
+    "de": "Live-Meter zeigt den letzten Bosskampf, solange kein Kampf läuft"
   }
 }
