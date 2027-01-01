@@ -1988,5 +1988,9 @@
   "Client libraries: updater, network capture and local database in their current versions": {
     "en": "Updater, network capture and local database updated",
     "de": "Updater, Netzwerk-Mitschnitt und lokale Datenbank aktualisiert"
+  },
+  "Live meter: an update from any button keeps the running fight and the names of the players, the list goes on where it was": {
+    "en": "Live meter: an update keeps the running fight",
+    "de": "Live-Meter: Ein Update behält den laufenden Kampf"
   }
 }
