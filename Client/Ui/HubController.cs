@@ -558,15 +558,7 @@ internal sealed class HubController
             var content = new StackPanel { Margin = new Thickness(11, 4, 8, 5) };
             content.Children.Add(instance);
             content.Children.Add(header);
-            var tint = new Border { CornerRadius = new CornerRadius(4), Opacity = 0.2 };
-            tint.SetResourceReference(Border.BackgroundProperty, "Brush.Accent");
-            var stripe = new Border { Width = 3, HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(4, 0, 0, 4) };
-            stripe.SetResourceReference(Border.BackgroundProperty, "Brush.Accent");
-            var band = new Grid { Margin = new Thickness(0, 0, 0, 6) };
-            band.Children.Add(tint);
-            band.Children.Add(stripe);
-            band.Children.Add(content);
-            return band;
+            return AccentBand(content);
         }
 
         var legend = new Grid { Margin = new Thickness(4, 0, 4, 1) };
@@ -635,7 +627,8 @@ internal sealed class HubController
         });
         list.AddHandler(UIElement.MouseLeftButtonDownEvent, openAnalyzer, true);
         var compact = new StackPanel();
-        compact.Children.Add(Head(true));
+        UIElement liveHead = Head(true);
+        compact.Children.Add(liveHead);
         compact.Children.Add(legend);
         compact.Children.Add(list);
         // the other look of the DPS overlay: one chip per player
@@ -647,15 +640,34 @@ internal sealed class HubController
         cardList.AddHandler(UIElement.MouseLeftButtonDownEvent, openAnalyzer, true);
         var sampleNote = new TextBlock { Text = LocalizationManager.Instance["Hub.Meter.SampleNote"], FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 8, 4, 0), Visibility = Visibility.Collapsed };
         sampleNote.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
+        // nothing fought since the last map change or the start of the program: the last boss fight stands in, under a heading of its own, until the first hit. Not over the game: there an empty list stays away
+        var lastHead = new ContentControl { Focusable = false, Visibility = Visibility.Collapsed };
+        (BossSnapshot Boss, string Scope, IReadOnlyList<PlayerRow> Rows)? last = null;
         void ChooseRows()
         {
             // with no real rows the sample stands in (only on the page of the meter, not on the widget over the game)
             bool useSample = sampleRows is not null && _h._rows.Count == 0;
-            System.Collections.IEnumerable source = useSample ? sampleRows! : realView;
+            bool empty = !useSample && !forOverlay && !_h._historyMode && _h._rows.Count == 0;
+            if (!empty || _h._lastInstance.Bosses.FirstOrDefault() is not { } boss)
+            {
+                last = null;
+            }
+            else if (last?.Boss != boss || last?.Scope != scopeNow)
+            {
+                last = (boss, scopeNow, boss.RowsOf(scopeNow));
+                lastHead.Content = LastFightHead(boss, _h._lastInstance.Title);
+            }
+
+            bool useLast = last is { Rows.Count: > 0 };
+            lastHead.Visibility = useLast ? Visibility.Visible : Visibility.Collapsed;
+            liveHead.Visibility = useLast ? Visibility.Collapsed : Visibility.Visible;
+            legend.Visibility = useLast && _h._mode != AppCore.MeterMode.Damage ? Visibility.Collapsed : Visibility.Visible; // the kept fight holds the damage, the legend names what the mode in use shows
+            System.Collections.IEnumerable source = useSample ? sampleRows! : useLast ? last!.Value.Rows : realView;
             list.ItemsSource = source;
             chipList.ItemsSource = source;
             cardList.ItemsSource = source;
-            sampleNote.Visibility = useSample ? Visibility.Visible : Visibility.Collapsed;
+            sampleNote.Text = LocalizationManager.Instance[useSample ? "Hub.Meter.SampleNote" : "Hub.Meter.Waiting"];
+            sampleNote.Visibility = useSample || (empty && !useLast) ? Visibility.Visible : Visibility.Collapsed;
         }
 
         void ApplyScope()
@@ -666,6 +678,7 @@ internal sealed class HubController
                 scopeNow = wanted;
                 scopeText.Text = ScopeName(wanted);
                 realView.Refresh();
+                ChooseRows();
             }
         }
 
@@ -725,7 +738,18 @@ internal sealed class HubController
         // paused: nothing is counted and the list stands still, which looks like a frozen program - so it says so, large, in the middle of the numbers in every look
         FrameworkElement pauseBand = PauseBand(body, out Action updatePause);
         var middle = new Grid();
-        middle.Children.Add(forOverlay ? body : new QuietScroll(body));
+        if (forOverlay)
+        {
+            middle.Children.Add(body);
+        }
+        else
+        {
+            var page = new StackPanel();
+            page.Children.Add(lastHead);
+            page.Children.Add(body);
+            middle.Children.Add(new QuietScroll(page));
+        }
+
         middle.Children.Add(pauseBand);
         var styleTimer = new SharedTimer { Interval = TimeSpan.FromSeconds(1) };
         styleTimer.Tick += (_, _) =>
@@ -751,7 +775,11 @@ internal sealed class HubController
             modeHost.Visibility = OverlayDesigner.Active ? Visibility.Visible : Visibility.Collapsed;
             chipHeader.Visibility = modeHost.Visibility;
         };
-        Action follow = ApplyStyle;
+        Action follow = () =>
+        {
+            ApplyStyle();
+            ChooseRows();
+        };
         Panel stack = forOverlay ? new StackPanel() : new DockPanel();
         stack.Loaded += (_, _) =>
         {
@@ -761,6 +789,7 @@ internal sealed class HubController
             WidgetKind.MeterModeChanged += follow;
             WidgetKind.MeterScopeChanged += ApplyScope;
             _h._rows.CollectionChanged += rowsChanged;
+            _h._lastInstance.Changed += ChooseRows;
             ChooseRows();
             showMode();
             ApplyStyle();
@@ -774,6 +803,7 @@ internal sealed class HubController
             WidgetKind.MeterModeChanged -= follow;
             WidgetKind.MeterScopeChanged -= ApplyScope;
             _h._rows.CollectionChanged -= rowsChanged;
+            _h._lastInstance.Changed -= ChooseRows;
             styleTimer.Stop();
         };
         // the part of a row that is not the damage bar is see-through: the widget's own background (the design editor's colour) shows, not the dark overlay colour that suits the game
@@ -796,6 +826,51 @@ internal sealed class HubController
         stack.Children.Add(sampleNote);
         stack.Children.Add(middle);
         return stack;
+    }
+
+    /// <summary>The band above the last boss fight while nothing is fought: what it is and when, then the boss, how it ended and how long it took. The same band as the one of the running fight.</summary>
+    private static UIElement LastFightHead(BossSnapshot boss, string place)
+    {
+        var loc = LocalizationManager.Instance;
+        static TextBlock Part(string text, double size, FontWeight weight, string brush = "Brush.Text")
+        {
+            var block = new TextBlock { Text = text, FontSize = size, FontWeight = weight, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+            block.SetResourceReference(TextBlock.ForegroundProperty, brush);
+            return block;
+        }
+
+        static DockPanel Line(TextBlock left, TextBlock right)
+        {
+            right.Margin = new Thickness(10, 0, 0, 0);
+            DockPanel.SetDock(right, Dock.Right);
+            var line = new DockPanel();
+            line.Children.Add(right);
+            line.Children.Add(left);
+            return line;
+        }
+
+        int seconds = (int)Math.Round(boss.Seconds);
+        string state = loc[boss.Killed ? "Hub.Live.Killed" : boss.Wiped ? "Hub.Live.Wipe" : "Hub.Live.NotKilled"];
+        var content = new StackPanel { Margin = new Thickness(11, 4, 8, 5) };
+        content.Children.Add(Line(Part(loc["Hub.Dash.Last"] + (place.Length > 0 ? " · " + place : ""), 11, FontWeights.SemiBold), Part(TimeText.DayAndTime(boss.End), 11, FontWeights.Normal, "Brush.TextMuted")));
+        DockPanel second = Line(Part(boss.Name, 13, FontWeights.Bold), Part($"{state} · {seconds / 60}:{seconds % 60:00}", 12, FontWeights.Normal, boss.Killed ? "Brush.Heal" : "Brush.Danger"));
+        second.Margin = new Thickness(0, 2, 0, 0);
+        content.Children.Add(second);
+        return AccentBand(content);
+    }
+
+    /// <summary>A see-through layer and a stripe in the theme's accent colour behind the lines above a list.</summary>
+    private static Grid AccentBand(UIElement content)
+    {
+        var tint = new Border { CornerRadius = new CornerRadius(4), Opacity = 0.2 };
+        tint.SetResourceReference(Border.BackgroundProperty, "Brush.Accent");
+        var stripe = new Border { Width = 3, HorizontalAlignment = HorizontalAlignment.Left, CornerRadius = new CornerRadius(4, 0, 0, 4) };
+        stripe.SetResourceReference(Border.BackgroundProperty, "Brush.Accent");
+        var band = new Grid { Margin = new Thickness(0, 0, 0, 6) };
+        band.Children.Add(tint);
+        band.Children.Add(stripe);
+        band.Children.Add(content);
+        return band;
     }
 
     /// <summary>With no target chosen: the boss that was hit last, as long as the list still holds that fight (a map change empties the list, and the boss goes with it).</summary>

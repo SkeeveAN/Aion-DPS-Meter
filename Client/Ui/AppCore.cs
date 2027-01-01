@@ -286,7 +286,11 @@ public sealed partial class AppCore
         playersView.LiveSortingProperties.Add(nameof(PlayerRow.Damage));
 
         _pollTimer.Tick += OnPollTimerTick;
-        _pollTimer.Tick += (_, _) => CaptureLastInstance();
+        _pollTimer.Tick += (_, _) =>
+        {
+            CaptureLastInstance();
+            SaveLastInstance(now: false);
+        };
 
         // Startup check is announced (per the user: should behave exactly like clicking "Check for
         // updates" in the App menu, not stay silent) -- a launch is never mid-fight, so a message
@@ -377,6 +381,7 @@ public sealed partial class AppCore
         RefreshCharacterSettings(settings);
         if (!Headless)
         {
+            _lastInstance.Load(_lastInstanceFile!, _showCombatPower);
             TrayUpdates.TryRestoreRestartSnapshot(TrayAndUpdateService.RestartSnapshotPath);
             Update.UpdateService.BeforeRestart = () => TrayUpdates.SaveRestartSnapshot();
         }
@@ -1041,6 +1046,8 @@ public sealed partial class AppCore
             TrayUpdates.SavePlayersOnExit(playersFile);
         }
 
+        CaptureLastInstance();
+        SaveLastInstance(now: true);
         Uploads.UploadKilledBossesNow();
         var networkLogUpload = Uploads.StartNetworkLogOnExit(); // in the background from now on; the windows go away at once, the last lines wait at the end
         _hubForceClose = true; // the program ends: the interface closes without asking

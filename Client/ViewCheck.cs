@@ -64,7 +64,7 @@ internal static class ViewCheck
     {
         if (args.Length < 3)
         {
-            Console.WriteLine("Usage: AionDPS aion2-livemeter-picture <recording.jsonl> <out.png> [--look Compact|Chips|Own] [--tick SECONDS]");
+            Console.WriteLine("Usage: AionDPS aion2-livemeter-picture <recording.jsonl> <out.png> [--look Compact|Chips|Own] [--tick SECONDS] [--after-restart]");
             return;
         }
 
@@ -86,7 +86,24 @@ internal static class ViewCheck
             Ui.LocalizationManager.Instance.Language = language;
         }
 
-        Ui.AppCore played = PlayToPeak(args[1], tickSeconds);
+        // --after-restart: the whole recording, then the program ends and starts anew (what the widget shows before the first hit)
+        Ui.AppCore played;
+        if (args.Contains("--after-restart"))
+        {
+            string kept = Path.Combine(dataDir, "last-instance-picture.json");
+            Ui.AppCore ended = Play(args[1], tickSeconds, int.MaxValue, _ => { }).Window;
+            Console.WriteLine($"  at the end of the recording: {ended._rows.Count} rows, {ended._lastInstance.Bosses.Count} boss fights kept");
+            ended._lastInstanceFile = kept;
+            ended.SaveLastInstance(now: true);
+            played = new Ui.AppCore();
+            played._lastInstance.Load(kept, showCombatPower: true);
+            File.Delete(kept);
+        }
+        else
+        {
+            played = PlayToPeak(args[1], tickSeconds);
+        }
+
         var type = typeof(Ui.AppCore);
         var view = played.Hub.BuildMeterView(false);
         var panel = new System.Windows.Controls.Border { Width = 440, Padding = new System.Windows.Thickness(14), Child = view };
@@ -165,6 +182,43 @@ internal static class ViewCheck
             after._rows.Count == 1 && after._rows[0].Name == "Somebody" && after._rows[0].Damage == 4321);
         before.Stop();
         after.Stop();
+
+        // the last boss fight is kept over a new start and stands in the empty widget, until the first hit; the choice "you" and "your group" still works; a broken file is no harm
+        string keptFile = Path.Combine(dataDir, "last-instance.json");
+        var fought = new Ui.AppCore { _lastInstanceFile = keptFile };
+        Ui.PlayerRow Fighter(int id, string name, long damage) => new(id) { Name = name, ClassName = "Gladiator", Damage = damage, Dps = damage / 60.0, CombatPower = 200_000, Faction = "Elyos" };
+        var start = DateTime.Now.AddMinutes(-5);
+        fought._lastInstance.Replace("Somewhere", new List<Ui.BossSnapshot>
+        {
+            new() { TargetId = 30410, Name = "Some Boss", Start = start, End = start.AddSeconds(60), Seconds = 60, Killed = true, Total = 6000, Own = new[] { 2 }, Group = new[] { 1 },
+                Rows = Ui.LastInstanceStore.Ranked(new List<Ui.PlayerRow> { Fighter(1, "Anybody", 3000), Fighter(2, "Somebody", 2000), Fighter(3, "Nobody", 1000) }) },
+        });
+        fought._lastInstance.SetEncounterId(start, 77);
+        fought.Stop();
+        var started = new Ui.AppCore();
+        started._lastInstance.Load(keptFile, showCombatPower: true);
+        Ui.BossSnapshot? kept = started._lastInstance.Bosses.FirstOrDefault();
+        Check("the last boss fight is still there after a new start, with its players, its link and its time", kept is { Name: "Some Boss", Killed: true, EncounterId: 77, Rows.Count: 3 } && kept.Start == start && started._lastInstance.Title == "Somewhere"
+            && kept.Rows[1] is { Name: "Somebody", Damage: 2000, Rank: 2, CombatPower: 200_000 } && Math.Abs(kept.Rows[1].SharePercent - 100.0 / 3) < 0.01);
+        Check("the choice of the widget holds for it: you, your group, everybody", kept is not null && kept.RowsOf("Self").Count == 1 && kept.RowsOf("Group").Count == 2 && kept.RowsOf("All").Count == 3);
+        static IEnumerable<System.Windows.DependencyObject> Inside(System.Windows.DependencyObject at) =>
+            System.Windows.LogicalTreeHelper.GetChildren(at).OfType<System.Windows.DependencyObject>().SelectMany(c => Inside(c).Prepend(c));
+        static int ShownRows(System.Windows.UIElement view) => Inside(view).OfType<System.Windows.Controls.ItemsControl>().Max(l => l.Items.Count);
+        ((Aion2.Aion2EntityDirectory)started._liveSource!.Entities).Register(7180, "Somebody");
+        ((Aion2.Aion2EntityDirectory)started._liveSource!.Entities).NoteClass(7180, "Gladiator");
+        int idle = ShownRows(started.Hub.BuildMeterView());
+        Ui.HubDashboard.MeterForOverlay = true;
+        int overGame = ShownRows(started.Hub.BuildMeterView());
+        Ui.HubDashboard.MeterForOverlay = false;
+        started.MeterRows.ApplyBatch(new Combat.Sources.CombatBatch(new[] { new Combat.DamageEvent(DateTime.Now, 7180, 30410, 4321, IsHeal: false, Skill: "Rending Blow") }, Array.Empty<Combat.Sources.AvoidEvent>(), Array.Empty<Combat.Sources.KillEvent>()));
+        int running = ShownRows(started.Hub.BuildMeterView());
+        Check($"the empty widget shows it, the overlay over the game does not, and a hit brings the running fight ({idle}, {overGame}, {running})", idle == 3 && overGame == 0 && running == 1);
+        started.Stop();
+        File.WriteAllText(keptFile, "{ broken");
+        var damaged = new Ui.LastInstanceStore();
+        damaged.Load(keptFile, showCombatPower: true);
+        Check("a broken file leaves the list empty and stops nothing", damaged.Bosses.Count == 0);
+        File.Delete(keptFile);
 
         // an error in the list must not leave it standing still: with a broken row in it, the next hits still come in
         var broken = new Ui.AppCore();

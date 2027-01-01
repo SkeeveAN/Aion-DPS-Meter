@@ -81,6 +81,8 @@ internal sealed class TrayAndUpdateService
     {
         path ??= RestartSnapshotPath;
         _restartSaved = true;
+        _h.CaptureLastInstance();
+        _h.SaveLastInstance(now: true);
         _h.Uploads.UploadKilledBossesNow();
         try
         {

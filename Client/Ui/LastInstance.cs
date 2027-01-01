@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using System.IO;
+using System.Text.Json;
 
 namespace AionDPS.Ui;
 
@@ -25,6 +27,19 @@ public sealed class BossSnapshot
     public long Total { get; init; }
 
     public IReadOnlyList<PlayerRow> Rows { get; init; } = Array.Empty<PlayerRow>();
+
+    /// <summary>The own character and the group among the rows, by object id: who is who is forgotten with the next map, the widget's choice "you / your group / all" still has to work.</summary>
+    public IReadOnlyCollection<int> Own { get; init; } = Array.Empty<int>();
+
+    public IReadOnlyCollection<int> Group { get; init; } = Array.Empty<int>();
+
+    /// <summary>The rows of the choice "Self", "Group" or everybody.</summary>
+    public IReadOnlyList<PlayerRow> RowsOf(string scope) => scope switch
+    {
+        "Self" => Rows.Where(r => Own.Contains(r.ObjectId)).ToList(),
+        "Group" => Rows.Where(r => Own.Contains(r.ObjectId) || Group.Contains(r.ObjectId)).ToList(),
+        _ => Rows,
+    };
 
     /// <summary>The number of the fight on aiondps.com, once the upload answered with it.</summary>
     public long? EncounterId { get; set; }
@@ -73,6 +88,7 @@ public sealed class LastInstanceStore
 
         _signature = signature;
         Bosses = bosses;
+        _unsaved = true;
         Changed?.Invoke();
     }
 
@@ -90,6 +106,91 @@ public sealed class LastInstanceStore
         _ids[(match.TargetId, match.Start)] = id;
         match.EncounterId = id;
         _signature += "+" + id;
+        _unsaved = true;
         Changed?.Invoke();
+    }
+
+    private sealed record RowDto(int Id, string Name, string Class, long Damage, double? Dps, int? Power, int Level, string Faction);
+
+    private sealed record BossDto(int Target, string Name, DateTime Start, DateTime End, double Seconds, bool Killed, bool Wiped, long Total, long? Encounter, List<RowDto> Rows, List<int> Own, List<int> Group);
+
+    private sealed record FileDto(string Title, List<BossDto> Bosses);
+
+    private bool _unsaved;
+
+    private DateTime _savedAt;
+
+    /// <summary>Writes the bosses to <paramref name="path"/>, so that they are still there after an update or a new start; nothing when nothing changed, and at most every ten seconds unless <paramref name="now"/>.</summary>
+    public void Save(string path, bool now)
+    {
+        if (!_unsaved || (!now && (DateTime.UtcNow - _savedAt).TotalSeconds < 10))
+        {
+            return;
+        }
+
+        _savedAt = DateTime.UtcNow;
+        var file = new FileDto(Title, Bosses.Take(30).Select(b => new BossDto(b.TargetId, b.Name, b.Start, b.End, b.Seconds, b.Killed, b.Wiped, b.Total, b.EncounterId,
+            b.Rows.Select(r => new RowDto(r.ObjectId, r.Name, r.ClassName, r.Damage, r.Dps, r.CombatPower, r.Level, r.Faction)).ToList(), b.Own.ToList(), b.Group.ToList())).ToList());
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(file));
+            File.Move(path + ".tmp", path, overwrite: true);
+            _unsaved = false;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // a virus scanner holds the file for a moment: the next second tries it again
+        }
+    }
+
+    /// <summary>Takes the bosses of the last run of the program; a missing or broken file leaves the list empty.</summary>
+    public void Load(string path, bool showCombatPower)
+    {
+        FileDto? file;
+        try
+        {
+            file = File.Exists(path) ? JsonSerializer.Deserialize<FileDto>(File.ReadAllText(path)) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            CrashLog.Write("the last instance could not be read", ex);
+            return;
+        }
+
+        if (file?.Bosses is not { Count: > 0 } stored || stored.Any(b => b?.Rows is null || b.Own is null || b.Group is null))
+        {
+            return;
+        }
+
+        foreach (BossDto boss in stored.Where(b => b.Encounter is not null))
+        {
+            _ids[(boss.Target, boss.Start)] = boss.Encounter!.Value;
+        }
+
+        Replace(file.Title ?? "", stored.Select(b => new BossSnapshot
+        {
+            TargetId = b.Target, Name = b.Name ?? "", Start = b.Start, End = b.End, Seconds = b.Seconds, Killed = b.Killed, Wiped = b.Wiped, Total = b.Total, Own = b.Own, Group = b.Group,
+            Rows = Ranked(b.Rows.Select(r => new PlayerRow(r.Id)
+            {
+                Name = r.Name ?? "", ClassName = r.Class ?? "?", Damage = r.Damage, Dps = r.Dps, CombatPower = r.Power, Level = r.Level, Faction = r.Faction ?? "", ShowCombatPower = showCombatPower,
+            }).ToList()),
+        }).ToList());
+        _unsaved = false;
+    }
+
+    /// <summary>Gives the rows (the most damage first) their rank, their share of the damage and the length of their bar.</summary>
+    public static List<PlayerRow> Ranked(List<PlayerRow> rows)
+    {
+        long total = rows.Sum(r => r.Damage), max = rows.Count > 0 ? rows.Max(r => r.Damage) : 0;
+        int rank = 0;
+        foreach (PlayerRow row in rows)
+        {
+            row.Rank = ++rank;
+            row.SharePercent = total > 0 ? 100.0 * row.Damage / total : 0;
+            row.FillPercent = max > 0 ? 100.0 * row.Damage / max : 0;
+        }
+
+        return rows;
     }
 }

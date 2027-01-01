@@ -20039,6 +20039,18 @@
     "ja": "{0}件すべて表示",
     "ko": "{0}개 모두 보기"
   },
+  "Hub.Meter.Waiting": {
+    "en": "The list appears here as soon as you fight.",
+    "de": "Die Liste erscheint hier, sobald du kämpfst.",
+    "fr": "La liste s'affiche ici dès que tu combats.",
+    "es": "La lista aparece aquí en cuanto combatas.",
+    "ru": "Список появится здесь, как только начнётся бой.",
+    "zh": "战斗开始后，列表会显示在这里。",
+    "zh-TW": "戰鬥開始後，列表會顯示在這裡。",
+    "pt": "A lista aparece aqui assim que lutares.",
+    "ja": "戦闘が始まると、ここにリストが表示されます。",
+    "ko": "전투가 시작되면 목록이 여기에 표시됩니다."
+  },
   "Hub.Meter.SampleNote": {
     "en": "Sample data. As soon as a fight is running, the real list appears here.",
     "de": "Beispieldaten. Sobald ein Kampf läuft, erscheint hier die echte Liste.",

@@ -12,6 +12,18 @@ public partial class AppCore
     internal int _lastCapturedEvents = -1;
     internal readonly Dictionary<(int Target, DateTime Start), (long Total, DateTime Since)> _bossGrowth = new();
 
+    /// <summary>Where the last instance is kept for the next start; null in a run without windows, which must not touch the player's own file.</summary>
+    internal string? _lastInstanceFile = Headless ? null : System.IO.Path.Combine(MeterSettings.DataDirectory, "last-instance.json");
+
+    /// <summary>Writes the last instance to the disk (at the end of the program and before an update at once, else now and then).</summary>
+    internal void SaveLastInstance(bool now)
+    {
+        if (_lastInstanceFile is { } file)
+        {
+            _lastInstance.Save(file, now);
+        }
+    }
+
     /// <summary>Takes the boss fights the meter holds (every run of every boss since the last Clear) into the store; called every second and just before the meter is cleared.</summary>
     internal void CaptureLastInstance()
     {
@@ -77,15 +89,7 @@ public partial class AppCore
             rows.Add(row);
         }
 
-        long total = rows.Sum(r => r.Damage), max = rows.Count > 0 ? rows.Max(r => r.Damage) : 0;
-        int rank = 0;
-        foreach (PlayerRow row in rows)
-        {
-            row.Rank = ++rank;
-            row.SharePercent = total > 0 ? 100.0 * row.Damage / total : 0;
-            row.FillPercent = max > 0 ? 100.0 * row.Damage / max : 0;
-        }
-
+        long total = LastInstanceStore.Ranked(rows).Sum(r => r.Damage);
         bool wiped = name.Contains("\U0001F480", StringComparison.Ordinal);
         bool killed = lastRun && !wiped && Uploads.BossFightFinished(targetId);
         // a fight is "running" while its damage keeps growing (a change within the last 15 seconds)
@@ -100,6 +104,7 @@ public partial class AppCore
         {
             TargetId = targetId, Name = name, Start = start, End = end, Seconds = seconds, Killed = killed, Wiped = wiped,
             Running = lastRun && !killed && !wiped && (DateTime.UtcNow - seen.Since).TotalSeconds < 15, Total = total, Rows = rows,
+            Own = rows.Where(r => directory.IsLocalPlayer(r.ObjectId)).Select(r => r.ObjectId).ToList(), Group = rows.Where(r => _groupNames.Contains(r.Name)).Select(r => r.ObjectId).ToList(),
         };
     }
 
