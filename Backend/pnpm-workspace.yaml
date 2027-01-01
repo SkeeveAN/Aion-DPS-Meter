@@ -4,3 +4,5 @@ allowBuilds:
 # drizzle-kit (dev only) pulls an old esbuild through @esbuild-kit (audit: GHSA-67mh-4wv8-2f99); the tools only run locally, a newer esbuild works for them.
 overrides:
   "@esbuild-kit/core-utils>esbuild": "^0.25.0"
+# @fastify/static still asks for glob 14, which has open advisories (glob < 15.0.14, minimatch < 11.0.25). The server never runs that code (only with "wildcard: false"), glob 15 fits it.
+  "@fastify/static>glob": "^15.0.20"
