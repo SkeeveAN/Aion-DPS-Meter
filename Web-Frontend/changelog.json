@@ -1,5 +1,18 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2027-01-01",
+  "items": [
+   {
+    "text": "Server libraries: the file server's search packages (glob, minimatch) and the linter are updated to patched versions",
+    "areas": [
+     "Backend"
+    ],
+    "date": "2027-01-01"
+   }
+  ]
+ },
+ {
   "version": "2.16.0",
   "date": "2026-12-31",
   "items": [

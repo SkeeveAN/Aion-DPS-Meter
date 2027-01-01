@@ -1980,5 +1980,9 @@
   "Fights: an upload carries the boss's health over the whole fight, the website shows it next to the damage": {
     "en": "Fights: the website shows the boss's health over the fight",
     "de": "Kämpfe: Die Webseite zeigt den LP-Verlauf des Bosses"
+  },
+  "Server libraries: the file server's search packages (glob, minimatch) and the linter are updated to patched versions": {
+    "en": "Server libraries updated to patched versions",
+    "de": "Server-Bibliotheken auf gepatchte Versionen aktualisiert"
   }
 }
