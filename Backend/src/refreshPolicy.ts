@@ -36,8 +36,8 @@ export function parseSeen(text: string | null | undefined): number | null {
   return Number.isFinite(ms) ? ms : null;
 }
 
-/** A job that came from an upload or a profile view looks at a player again only when the last look is older than this. */
-export const EVENT_STALE_AFTER = { upload: 12 * HOUR, view: 6 * HOUR } as const;
+/** A job that came from an upload or from somebody looking at the profile looks at a player again only when the last look is older than this. */
+export const EVENT_STALE_AFTER = { upload: 12 * HOUR, view: 5 * 60_000 } as const;
 
 /** Job priority in the queue: the sweep works in the background, an upload that named the player comes first, then somebody looking at the profile, and a player the website has just filed from a search at NC (somebody is waiting on his empty profile) goes before all. */
 export const PRIORITY = { background: 0, upload: 1, view: 2, first: 3 } as const;

@@ -381,23 +381,40 @@ export async function fetchPlayer(fetchFn: FetchFn, key: PlayerKey, needs: Needs
 
 /**
  * Wraps a fetch so that every request starts at least `minGapMs` after the previous one, across all players: the global rate
- * limit towards NC (the queue alone only paces the jobs, and one job makes up to four requests). Time is injectable for tests.
+ * limit towards NC (the queue alone only paces the jobs, and one job makes up to nine requests). Requests wait in line; one that is `urgent` (made for a
+ * profile somebody looks at) goes before those that are not. Time is injectable for tests.
  */
 export function pacedFetch(
   fetchFn: FetchFn,
   minGapMs: number | (() => number),
   now: () => number = Date.now,
   sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+  urgent: () => boolean = () => false,
 ): FetchFn {
   let last = -Infinity;
-  return (async (input: Parameters<FetchFn>[0], init?: Parameters<FetchFn>[1]) => {
-    // The slot is taken before sleeping: callers arriving together queue up one gap apart instead of all computing the same wait and firing at once.
-    const startAt = Math.max(now(), last + (typeof minGapMs === "function" ? minGapMs() : minGapMs));
-    last = startAt;
-    const wait = startAt - now();
-    if (wait > 0) {
-      await sleep(wait);
+  const line: { first: (() => void)[]; rest: (() => void)[] } = { first: [], rest: [] };
+  let serving = false;
+  const serve = async (): Promise<void> => {
+    serving = true;
+    while (line.first.length + line.rest.length > 0) {
+      const wait = last + (typeof minGapMs === "function" ? minGapMs() : minGapMs) - now();
+      if (wait > 0) {
+        await sleep(wait);
+      }
+      // Chosen after the wait: an urgent request that came meanwhile still goes first.
+      const go = line.first.shift() ?? line.rest.shift();
+      last = now();
+      go?.();
     }
+    serving = false;
+  };
+  return (async (input: Parameters<FetchFn>[0], init?: Parameters<FetchFn>[1]) => {
+    await new Promise<void>((go) => {
+      (urgent() ? line.first : line.rest).push(go);
+      if (!serving) {
+        void serve();
+      }
+    });
     return fetchFn(input, init);
   }) as FetchFn;
 }
@@ -434,8 +451,8 @@ export class PortraitQueue {
   /** Workers that are busy with a player match or a crowd lookup (these are not in `current`). */
   private activeMatches = 0;
   constructor(
-    private readonly work: (key: PlayerKey, job: { force: boolean }) => Promise<void>,
-    private readonly opts: { minGapMs: number; maxLength: number; now: () => number; sleep: (ms: number) => Promise<void>; allow?: (priority: Priority) => boolean; concurrency?: number; pausedUntil?: () => number } = {
+    private readonly work: (key: PlayerKey, job: { force: boolean; full: boolean }) => Promise<void>,
+    private readonly opts: { minGapMs: number; maxLength: number; now: () => number; sleep: (ms: number) => Promise<void>; allow?: (priority: Priority) => boolean; concurrency?: number; viewWorkers?: number; pausedUntil?: () => number } = {
       minGapMs: 2000,
       maxLength: 200,
       now: Date.now,
@@ -479,7 +496,9 @@ export class PortraitQueue {
       queued.force ||= how.force === true;
       return false;
     }
-    if (this.current.has(key.playerId) || this.waiting.size + this.current.size >= this.opts.maxLength) {
+    // A profile somebody looks at is never turned away because the sweep and the uploads filled the queue: those have half of the places.
+    const room = priority >= PRIORITY.view ? this.opts.maxLength * 2 : this.opts.maxLength;
+    if (this.current.has(key.playerId) || this.waiting.size + this.current.size >= room) {
       return false;
     }
     this.waiting.set(key.playerId, { key, priority, force: how.force === true });
@@ -490,6 +509,9 @@ export class PortraitQueue {
   /** Normal jobs (a profile somebody looks at, a player an upload named) served in a row while background jobs wait, before one background job gets its turn. */
   static readonly NORMAL_PER_BACKGROUND = 3;
   private normalStreak = 0;
+  /** Viewed profiles served in a row before one crowd lookup or player match gets its turn, however many profiles wait (for days none had one, 31.12.2026). */
+  static readonly VIEWS_PER_LOOKUP = 3;
+  private viewStreak = 0;
   /** Whether the last job of the two background lists was a bulk match: then a background profile has its turn, if one waits. */
   private matchHadTurn = false;
 
@@ -505,6 +527,15 @@ export class PortraitQueue {
   private hasNormalJob(): boolean {
     for (const job of this.waiting.values()) {
       if (job.priority > PRIORITY.background) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private hasBackgroundJob(): boolean {
+    for (const job of this.waiting.values()) {
+      if (job.priority === PRIORITY.background) {
         return true;
       }
     }
@@ -528,9 +559,14 @@ export class PortraitQueue {
     return order.filter((e): e is [number, Job] => e !== null);
   }
 
-  /** Starts workers up to the concurrency while there are jobs they could take. */
+  /** Workers allowed now: the concurrency, and `viewWorkers` more while a viewed profile waits (the others may all be busy for many seconds). */
+  private limit(): number {
+    return Math.max(1, this.opts.concurrency ?? 1) + (this.hasViewJob() ? (this.opts.viewWorkers ?? 0) : 0);
+  }
+
+  /** Starts workers up to that limit while there are jobs they could take. */
   private kick(): void {
-    const limit = Math.max(1, this.opts.concurrency ?? 1);
+    const limit = this.limit();
     // a worker that is still waiting for its start slot will take a waiting job itself: only more jobs than idle workers need a new one
     while (this.workers < limit && this.waiting.size + this.matchesWaiting() > this.workers - this.current.size - this.activeMatches) {
       this.workers++;
@@ -540,7 +576,7 @@ export class PortraitQueue {
 
   private async worker(): Promise<void> {
     try {
-      while (this.waiting.size > 0 || this.matchesWaiting() > 0) {
+      while ((this.waiting.size > 0 || this.matchesWaiting() > 0) && this.workers <= this.limit()) {
         // The start slot is taken before waiting: workers that come together start one gap apart.
         const startAt = Math.max(this.opts.now(), this.lastStart + this.opts.minGapMs);
         this.lastStart = startAt;
@@ -557,11 +593,14 @@ export class PortraitQueue {
           await this.opts.sleep(paused);
           continue;
         }
-        // The players of a world boss upload (the upload waits for all of them) go before the matches; a profile somebody looks at still goes first.
+        // A profile somebody looks at goes before every lookup, but after VIEWS_PER_LOOKUP of them one lookup has its turn.
+        const viewFirst = this.viewStreak < PortraitQueue.VIEWS_PER_LOOKUP && this.hasViewJob() && (!this.opts.allow || this.opts.allow(PRIORITY.view));
+        // The players of a world boss upload (the upload waits for all of them) go before the matches.
         // (it yields to a view only: the jobs of uploads are always there, and a world boss upload that waited behind them waited for hours)
-        if (this.crowd && this.crowd.size > 0 && !this.hasViewJob() && (!this.opts.allow || this.opts.allow(PRIORITY.upload))) {
+        if (this.crowd && this.crowd.size > 0 && !viewFirst && (!this.opts.allow || this.opts.allow(PRIORITY.upload))) {
           const unit = this.crowd.take();
           if (unit !== undefined) {
+            this.viewStreak = 0;
             this.activeMatches++;
             try {
               await jobContext.run({ background: false }, () => this.crowd?.run(unit));
@@ -572,13 +611,19 @@ export class PortraitQueue {
             continue;
           }
         }
-        // A player match of an upload goes first (it settles who the player is, his runs wait for it). A bulk one waits for the normal jobs and takes turns with the
-        // sweep's profiles: it always went before them, and as that list fills itself up again, 66,000 profiles ran out in six days (28.12.2026).
+        // A player match of an upload goes first (it settles who the player is, his runs wait for it). A bulk one has the background's turns (when no normal job
+        // waits, or after NORMAL_PER_BACKGROUND of them) and shares them with the sweep's profiles: it always went before them, and as that list fills itself up
+        // again, 66,000 profiles ran out in six days (28.12.2026).
         const match = this.matches?.next();
-        if (match && (match.background ? !this.hasNormalJob() && !(this.matchHadTurn && this.waiting.size > 0) : true) && (!this.opts.allow || this.opts.allow(match.background ? PRIORITY.background : PRIORITY.upload))) {
+        const bulkTurn = (!this.hasNormalJob() || this.normalStreak >= PortraitQueue.NORMAL_PER_BACKGROUND) && !(this.matchHadTurn && this.hasBackgroundJob());
+        if (match && (match.background ? bulkTurn : !viewFirst) && (!this.opts.allow || this.opts.allow(match.background ? PRIORITY.background : PRIORITY.upload))) {
           const id = this.matches?.take();
           if (id !== undefined) {
             this.matchHadTurn ||= match.background;
+            this.viewStreak = 0;
+            if (match.background) {
+              this.normalStreak = 0;
+            }
             this.activeMatches++;
             try {
               await jobContext.run({ background: match.background }, () => this.matches?.run(id));
@@ -597,13 +642,14 @@ export class PortraitQueue {
         }
         const [id, job] = chosen;
         this.normalStreak = job.priority === PRIORITY.background ? 0 : this.normalStreak + 1;
+        this.viewStreak = job.priority >= PRIORITY.view ? this.viewStreak + 1 : this.viewStreak;
         if (job.priority === PRIORITY.background) {
           this.matchHadTurn = false;
         }
         this.waiting.delete(id);
         this.current.add(id);
         try {
-          await jobContext.run({ background: job.priority === PRIORITY.background }, () => this.work(job.key, { force: job.force }));
+          await jobContext.run({ background: job.priority === PRIORITY.background, view: job.priority >= PRIORITY.view }, () => this.work(job.key, { force: job.force, full: job.priority >= PRIORITY.view }));
         } catch {
           // the worker records its own failures; one bad job must not stop the queue
         }
@@ -615,8 +661,8 @@ export class PortraitQueue {
   }
 }
 
-/** The job that is running in this async chain, so its requests are counted for the right budget even while several jobs run at once. */
-const jobContext = new AsyncLocalStorage<{ background: boolean }>();
+/** The job that is running in this async chain, so its requests are counted for the right budget, and those for a profile somebody looks at go first, even while several jobs run at once. */
+const jobContext = new AsyncLocalStorage<{ background: boolean; view?: boolean }>();
 
 /** The one rate limit towards NC, shared by everything that asks it (portraits, character data, the player match). */
 export const ncPacing = new NcPacing(
@@ -626,7 +672,7 @@ export const ncPacing = new NcPacing(
 );
 // The timeout starts only when the request really goes out: the caller's one ran during the wait in the queue, so at a wide gap the later workers
 // timed out before they were sent, which counted as network errors, kept the gap wide and failed every request.
-const paced = pacedFetch((input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) }), () => ncPacing.gapMs());
+const paced = pacedFetch((input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) }), () => ncPacing.gapMs(), undefined, undefined, () => jobContext.getStore()?.view === true);
 const requestTimes: number[] = [];
 /** The same for the requests of background jobs alone: they have a share of their own (see withinBudget). */
 const backgroundRequestTimes: number[] = [];
@@ -687,7 +733,7 @@ export const ncFetch = (async (input: Parameters<FetchFn>[0], init?: Parameters<
  * Does what is due for a player (portrait and/or character data), writes the file and records both statuses.
  * Fetch and clock are injectable for tests.
  */
-export async function processPlayer(key: PlayerKey, fetchFn: FetchFn = ncFetch, now = Date.now(), job: { force?: boolean } = {}): Promise<void> {
+export async function processPlayer(key: PlayerKey, fetchFn: FetchFn = ncFetch, now = Date.now(), job: { force?: boolean; full?: boolean } = {}): Promise<void> {
   const portraitBefore = db.select().from(playerPortraits).where(eq(playerPortraits.playerId, key.playerId)).get();
   const characterBefore = db.select().from(playerNcCharacter).where(eq(playerNcCharacter.playerId, key.playerId)).get();
   // A forced job (an upload named the player, somebody looks at his profile) looks at the character data now; the picture keeps its own times.
@@ -704,7 +750,8 @@ export async function processPlayer(key: PlayerKey, fetchFn: FetchFn = ncFetch, 
     : matched?.characterId && matched.serverId ? { characterId: matched.characterId, serverId: matched.serverId } : null;
 
   // The cheap look first: one request (the info answer). When it finds what the last complete fetch found, nothing else is fetched.
-  if (needs.character && known && characterBefore?.status === "ok" && characterBefore.probeJson && characterBefore.fullAt !== null && now - characterBefore.fullAt < FULL_FETCH_AFTER) {
+  // Not for a profile somebody looks at (`full`): changed skills or a piece of equal value do not show in that answer.
+  if (!job.full && needs.character && known && characterBefore?.status === "ok" && characterBefore.probeJson && characterBefore.fullAt !== null && now - characterBefore.fullAt < FULL_FETCH_AFTER) {
     try {
       const look = await fetchCharacterLook(fetchFn, known, key.region);
       if (look.name && look.name !== key.name) {
@@ -819,14 +866,14 @@ export const portraitQueue = new PortraitQueue((key, job) => processPlayer(key, 
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
   allow: (priority) => withinBudget(priority),
   concurrency: WORKERS,
+  viewWorkers: 1,
   pausedUntil: () => ncPacing.pausedUntil(),
 });
 
 type ViewHow = { priority?: Priority; force?: boolean };
 let viewForward: ((key: PlayerKey, how: ViewHow) => boolean) | null = null;
 /**
- * Where the looks at opened profiles go instead of this thread's own queue: a read thread cannot store what NC answers (its database is read-only), and the pace
- * towards NC is kept in the ingest thread. `forward` returns false when nobody takes the job, then the own queue does. Null = back to the own queue.
+ * Where the looks at opened profiles go instead of this thread's own queue: the pace towards NC is kept in the ingest thread. `forward` returns false when nobody takes the job, then the own queue does. Null = back to the own queue.
  */
 export function forwardViewsTo(forward: ((key: PlayerKey, how: ViewHow) => boolean) | null): void {
   viewForward = forward;
@@ -838,21 +885,50 @@ export function enqueueView(key: PlayerKey, how: ViewHow, queue: PortraitQueue =
   }
 }
 
+/** The portrait URL for a player page, or null while there is no picture. Only reads: what fetches a player again is refreshViewed. */
+export function portraitUrlFor(playerId: number): string | null {
+  const row = db.select().from(playerPortraits).where(eq(playerPortraits.playerId, playerId)).get();
+  return row?.status === "ok" ? `/api/players/${playerId}/portrait?v=${row.fetchedAt}` : null;
+}
+
 /**
- * The portrait URL for a player page, or null while there is no picture. Queues a fetch when the portrait or the character data
- * has no valid entry (never fetches in the request). A stale 'ok' keeps showing its old data while the new one is fetched.
+ * What the stored data of a player stands at: another text as soon as a look at NC is finished (also one that found nothing new or failed) or his own client
+ * uploaded something. The profile page compares it to know when to read the profile again.
  */
-export function portraitUrlFor(key: PlayerKey, now = Date.now(), queue: PortraitQueue = portraitQueue): string | null {
-  const row = db.select().from(playerPortraits).where(eq(playerPortraits.playerId, key.playerId)).get();
-  const characterRow = db.select().from(playerNcCharacter).where(eq(playerNcCharacter.playerId, key.playerId)).get();
-  if (process.env.PORTRAITS_OFF !== "1") {
-    // Somebody looks at this profile: it goes to the front, and when the last look is older than six hours the character data is looked at again now.
-    const looked = characterRow?.status === "ok" && now - characterRow.fetchedAt > EVENT_STALE_AFTER.view;
-    if (!isFresh(row, now) || !isFresh(characterRow, now) || looked) {
-      enqueueView(key, { priority: PRIORITY.view, force: looked }, queue);
+export function dataVersion(playerId: number): string {
+  const character = db.select({ fetchedAt: playerNcCharacter.fetchedAt, nextTryAt: playerNcCharacter.nextTryAt }).from(playerNcCharacter).where(eq(playerNcCharacter.playerId, playerId)).get();
+  const portrait = db.select({ nextTryAt: playerPortraits.nextTryAt }).from(playerPortraits).where(eq(playerPortraits.playerId, playerId)).get();
+  const profile = db.select({ updatedAt: playerProfiles.updatedAt }).from(playerProfiles).where(eq(playerProfiles.playerId, playerId)).get();
+  return [character?.fetchedAt, character?.nextTryAt, portrait?.nextTryAt, profile?.updatedAt].map((v) => v ?? "").join("_");
+}
+
+/** When somebody last asked for a player: a look that failed leaves no time in the data, and a reload must not ask NC about him again and again. */
+const viewedAt = new Map<number, number>();
+
+/**
+ * A person looks at this profile: NC is asked again now, before everything else in the queue, unless the last look (or the last time somebody asked) is younger than
+ * EVENT_STALE_AFTER.view. True when it was queued. Only the profile page calls this, after the visitor used the mouse, a finger or the keyboard: until 2.1.2027
+ * every read of a profile did, and crawlers (20,000 to 30,000 addresses a day) kept the queue full for everybody else.
+ */
+export function refreshViewed(key: PlayerKey, now = Date.now(), queue: PortraitQueue = portraitQueue): boolean {
+  if (process.env.PORTRAITS_OFF === "1") {
+    return false;
+  }
+  const character = db.select({ status: playerNcCharacter.status, fetchedAt: playerNcCharacter.fetchedAt }).from(playerNcCharacter).where(eq(playerNcCharacter.playerId, key.playerId)).get();
+  const last = Math.max(viewedAt.get(key.playerId) ?? 0, character?.status === "ok" ? character.fetchedAt : 0);
+  if (now - last < EVENT_STALE_AFTER.view) {
+    return false;
+  }
+  if (viewedAt.size >= 5000) {
+    for (const [id, at] of viewedAt) {
+      if (now - at >= EVENT_STALE_AFTER.view) {
+        viewedAt.delete(id);
+      }
     }
   }
-  return row?.status === "ok" ? `/api/players/${key.playerId}/portrait?v=${row.fetchedAt}` : null;
+  viewedAt.set(key.playerId, now);
+  enqueueView(key, { priority: PRIORITY.view, force: true }, queue);
+  return true;
 }
 
 /** Forgets everything NC-derived about a player: his data, his picture and a profile built from NC's page. For a name that turned out to stand for another character. */

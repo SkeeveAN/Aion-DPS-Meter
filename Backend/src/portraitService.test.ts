@@ -5,7 +5,7 @@ import { openTestDb } from "./testDb.js";
 const { db, sqlite } = await openTestDb();
 after(() => sqlite.close());
 
-const { pickCharacter, searchCharacter, downloadPortrait, fetchPortrait, isFresh, PortraitQueue, portraitUrlFor, RETRY_AFTER, CHARACTER_RETRY_AFTER, HOUR, DAY, fetchPlayer, pacedFetch, processPlayer, decodeCharacterId, isArenaEqualized, keepClientStats, searchUrlOf, fetchCharacterProfile } = await import("./portraitService.js");
+const { pickCharacter, searchCharacter, downloadPortrait, fetchPortrait, isFresh, PortraitQueue, portraitUrlFor, refreshViewed, dataVersion, RETRY_AFTER, CHARACTER_RETRY_AFTER, HOUR, DAY, fetchPlayer, pacedFetch, processPlayer, decodeCharacterId, isArenaEqualized, keepClientStats, searchUrlOf, fetchCharacterProfile } = await import("./portraitService.js");
 const { playerPortraits, playerNcCharacter, players, servers } = await import("./db/schema.js");
 const { europeServerOf } = await import("./content/aion2Servers.js");
 const { eq } = await import("drizzle-orm");
@@ -130,34 +130,45 @@ test("a failing job does not stop the queue", async () => {
   assert.deepEqual(done, [2]);
 });
 
-test("portraitUrlFor: queues without valid entry, URL only for status ok", async () => {
+test("portraitUrlFor: a URL only for status ok", () => {
   const server = db.insert(servers).values({ fingerprint: "aion2:europe-kaisinel", displayName: "Europe - Kaisinel" }).returning().get();
   const player = db.insert(players).values({ name: "Aahz", nameNormalized: "aahz", serverId: server.id }).returning().get();
-  const queued: number[] = [];
-  const fakeQueue = { enqueue: (k: { playerId: number }) => { queued.push(k.playerId); return true; } } as unknown as InstanceType<typeof PortraitQueue>;
-  const pk = { playerId: player.id, name: "Aahz", faction: "Elyos" as const, ownServerId: 1304 };
-  assert.equal(portraitUrlFor(pk, 1000, fakeQueue), null);
-  assert.deepEqual(queued, [player.id]);
-
-  // The character data is fresh in this test, so only the portrait's own times decide (the character data has its own test below).
-  db.insert(playerNcCharacter).values({ playerId: player.id, status: "ok", fetchedAt: 1000, nextTryAt: 1e12 }).run();
+  assert.equal(portraitUrlFor(player.id), null);
   db.insert(playerPortraits).values({ playerId: player.id, status: "none", fetchedAt: 1000, nextTryAt: 5000 }).run();
-  assert.equal(portraitUrlFor(pk, 2000, fakeQueue), null);
-  assert.equal(queued.length, 1, "fresh 'none' is not retried");
-  assert.equal(portraitUrlFor(pk, 6000, fakeQueue), null);
-  assert.equal(queued.length, 2, "expired 'none' is retried");
+  assert.equal(portraitUrlFor(player.id), null);
+  db.update(playerPortraits).set({ status: "ok", charKey: "1", ncServerId: 1304 }).where(eq(playerPortraits.playerId, player.id)).run();
+  assert.equal(portraitUrlFor(player.id), `/api/players/${player.id}/portrait?v=1000`);
+});
 
-  db.update(playerPortraits).set({ status: "ok", charKey: "1", ncServerId: 1304, fetchedAt: 1000, nextTryAt: 5000 }).run();
-  assert.equal(portraitUrlFor(pk, 2000, fakeQueue), `/api/players/${player.id}/portrait?v=1000`);
+test("refreshViewed: a profile somebody looks at is fetched again unless the last look is younger than five minutes", () => {
+  const MIN = 60_000;
+  const server = db.insert(servers).values({ fingerprint: "aion2:europe-viewed", displayName: "Europe - Kaisinel" }).returning().get();
+  const player = db.insert(players).values({ name: "Viewed", nameNormalized: "viewed", serverId: server.id }).returning().get();
+  const queued: unknown[] = [];
+  const fakeQueue = { enqueue: (k: { playerId: number }, how: unknown) => { queued.push([k.playerId, how]); return true; } } as unknown as InstanceType<typeof PortraitQueue>;
+  const pk = { playerId: player.id, name: "Viewed", faction: "Elyos" as const, ownServerId: 1304 };
+  const t0 = 1_000 * MIN;
+  // nothing stored yet: fetched, and a reload right after does not ask again (the first look may still run or have failed)
+  assert.equal(refreshViewed(pk, t0, fakeQueue), true);
+  assert.deepEqual(queued, [[player.id, { priority: 2, force: true }]]);
+  assert.equal(refreshViewed(pk, t0 + MIN, fakeQueue), false);
+  // the data counts from its own last look (also one of the sweep), its "not before" time does not matter
+  db.insert(playerNcCharacter).values({ playerId: player.id, status: "ok", fetchedAt: t0 + 10 * MIN, nextTryAt: 1e12 }).run();
+  assert.equal(refreshViewed(pk, t0 + 14 * MIN, fakeQueue), false);
+  assert.equal(refreshViewed(pk, t0 + 15 * MIN, fakeQueue), true);
   assert.equal(queued.length, 2);
-  assert.equal(portraitUrlFor(pk, 6000, fakeQueue), `/api/players/${player.id}/portrait?v=1000`, "stale picture stays while refreshing");
-  assert.equal(queued.length, 3);
+});
 
-  // Portrait fresh but character data due: queued as well.
-  db.update(playerPortraits).set({ nextTryAt: 1e12 }).run();
-  db.update(playerNcCharacter).set({ nextTryAt: 5000 }).run();
-  portraitUrlFor(pk, 6000, fakeQueue);
-  assert.equal(queued.length, 4, "due character data queues the player");
+test("dataVersion: another text after every finished look, also one that found nothing new", async () => {
+  const server = db.insert(servers).values({ fingerprint: "aion2:europe-version", displayName: "Europe - Kaisinel" }).returning().get();
+  const player = db.insert(players).values({ name: "Version", nameNormalized: "version", serverId: server.id }).returning().get();
+  const empty = dataVersion(player.id);
+  db.insert(playerNcCharacter).values({ playerId: player.id, status: "error", fetchedAt: 1000, nextTryAt: 2000 }).run();
+  const failed = dataVersion(player.id);
+  db.update(playerNcCharacter).set({ nextTryAt: 3000 }).where(eq(playerNcCharacter.playerId, player.id)).run();
+  const again = dataVersion(player.id);
+  assert.equal(new Set([empty, failed, again]).size, 3);
+  assert.equal(dataVersion(player.id), again);
 });
 
 test("europeServerOf maps names to NC ids", () => {
@@ -282,7 +293,7 @@ test("processPlayer: stores the data, looks cheaply at later visits, fetches ful
   assert.equal(row().nextTryAt, t0 + DAY + 1 + 6 * DAY);
   assert.equal(row().fullAt, t0, "the complete fetch is still the first one");
 
-  // A forced job (an upload or a profile view) looks now, even though the data is fresh.
+  // A forced job (an upload named the player) looks now, even though the data is fresh.
   const forced = fakeNc();
   await processPlayer(pk, forced.fn, t0 + DAY + 2, { force: true });
   assert.deepEqual(forced.urls.map((u) => u.pathname), ["/api/character/info"]);
@@ -566,4 +577,114 @@ test("applyClientStats writes a client's combat power and item level into an exi
   applyClientStats(p.id, 163500, 2900, 5000);
   const row = db.select().from(playerNcCharacter).where(eq(playerNcCharacter.playerId, p.id)).get();
   assert.deepEqual([row?.combatPower, row?.itemLevel, row?.clientStatsAt], [163500, 2900, 5000]);
+});
+
+const lookups = (order: string[], name: string, count: number, background = false) => {
+  const left = Array.from({ length: count }, (_, i) => i);
+  return {
+    host: null as { wake(): void } | null,
+    get size() { return left.length; },
+    next: () => (left.length > 0 ? { background } : null),
+    take: () => left.shift(),
+    run: async () => { order.push(name); },
+  };
+};
+
+test("queue: while viewed profiles wait without end, crowd lookups, bulk matches and the sweep keep a fixed share", async () => {
+  const order: string[] = [];
+  let id = 1;
+  const view = () => q.enqueue({ playerId: id++, name: "n", faction: null, ownServerId: null }, { priority: 2 });
+  // every viewed profile that is done is followed by another one: the queue never runs out of them
+  const q: InstanceType<typeof PortraitQueue> = new PortraitQueue(async (k) => {
+    order.push(k.playerId >= 1000 ? "b" : "v");
+    if (k.playerId < 1000 && id < 60) view();
+  }, { minGapMs: 0, maxLength: 20, now: () => 0, sleep: async () => {}, concurrency: 1 });
+  view();
+  view();
+  view();
+  q.enqueue({ playerId: 1000, name: "n", faction: null, ownServerId: null }, { priority: 0 });
+  q.enqueue({ playerId: 1001, name: "n", faction: null, ownServerId: null }, { priority: 0 });
+  q.attachCrowd(lookups(order, "c", 4));
+  q.attachMatches(lookups(order, "m", 4, true) as never);
+  await new Promise((r) => setTimeout(r, 50));
+  const text = order.join("");
+  assert.equal(text[0], "v", "the viewed profile first");
+  for (const [kind, n] of [["c", 4], ["m", 4], ["b", 2]] as const) {
+    assert.equal(order.slice(0, 40).filter((o) => o === kind).length, n, `${kind} all had their turn: ${text}`);
+  }
+  assert.ok(!/[cmb]{3}/.test(text.slice(0, 30)), `a viewed profile never waits for more than two others: ${text}`);
+});
+
+test("queue: a viewed profile goes before the matches of uploads, one of them has its turn after three", async () => {
+  const order: string[] = [];
+  const q = new PortraitQueue(async () => { order.push("v"); }, { minGapMs: 0, maxLength: 20, now: () => 0, sleep: async () => {}, concurrency: 1 });
+  for (let i = 1; i <= 7; i++) q.enqueue({ playerId: i, name: "n", faction: null, ownServerId: null }, { priority: 2 });
+  q.attachMatches(lookups(order, "m", 3) as never);
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(order.join(""), "vvvmvvvmvm");
+});
+
+test("queue: a viewed profile still finds a place when the sweep and the uploads have filled the queue", () => {
+  const q = new PortraitQueue(async () => { await new Promise(() => {}); }, { minGapMs: 0, maxLength: 3, now: () => 0, sleep: async () => {} });
+  const k = (playerId: number) => ({ playerId, name: "n", faction: null, ownServerId: null });
+  for (const id of [1, 2, 3]) q.enqueue(k(id), { priority: 1 });
+  assert.equal(q.enqueue(k(4), { priority: 1 }), false);
+  assert.equal(q.enqueue(k(5), { priority: 2 }), true);
+});
+
+test("processPlayer: a profile somebody looks at is fetched completely, not only looked at", async () => {
+  const server = db.insert(servers).values({ fingerprint: "aion2:europe-kaisinel-full", displayName: "Europe - Kaisinel" }).returning().get();
+  const player = db.insert(players).values({ name: "Aahz", nameNormalized: "aahz-full", serverId: server.id }).returning().get();
+  const pk = { playerId: player.id, name: "Aahz", faction: "Elyos" as const, ownServerId: 1304 };
+  const t0 = Date.now();
+  await processPlayer(pk, fakeNc().fn, t0);
+  const viewed = fakeNc();
+  await processPlayer(pk, viewed.fn, t0 + HOUR, { force: true, full: true });
+  assert.ok(viewed.urls.length > 1, viewed.urls.map((u) => u.pathname).join(" "));
+  assert.equal(db.select().from(playerNcCharacter).where(eq(playerNcCharacter.playerId, player.id)).get()?.fullAt, t0 + HOUR);
+});
+
+test("pacedFetch: an urgent request goes before those that wait, the pause between all of them stays", async () => {
+  let clock = 0;
+  let urgent = false;
+  const starts: [string, number][] = [];
+  const wake: (() => void)[] = [];
+  const f = pacedFetch((async (u: unknown) => { starts.push([String(u), clock]); return new Response("{}"); }) as unknown as typeof fetch, 500, () => clock, (ms) => new Promise((r) => { wake.push(() => { clock += ms; r(); }); }), () => urgent);
+  const all = [f("a"), f("b"), f("c")];
+  await new Promise((r) => setTimeout(r, 1));
+  urgent = true;
+  all.push(f("view")); // comes while "b" already waits for its turn
+  for (let i = 0; i < 10; i++) {
+    wake.shift()?.();
+    await new Promise((r) => setTimeout(r, 1));
+  }
+  await Promise.all(all);
+  assert.deepEqual(starts, [["a", 0], ["view", 500], ["b", 1000], ["c", 1500]]);
+});
+
+test("queue: a viewed profile starts at once although every worker is busy, and its extra worker ends with it", async () => {
+  const started: number[] = [];
+  const end = new Map<number, () => void>();
+  const q = new PortraitQueue((k) => { started.push(k.playerId); return new Promise<void>((r) => end.set(k.playerId, r)); }, { minGapMs: 0, maxLength: 20, now: () => 0, sleep: async () => {}, concurrency: 2, viewWorkers: 1 });
+  const tick = () => new Promise((r) => setTimeout(r, 2));
+  const add = (playerId: number, priority: 0 | 1 | 2) => q.enqueue({ playerId, name: "n", faction: null, ownServerId: null }, { priority });
+  for (const id of [1, 2, 3, 4]) add(id, 1);
+  await tick();
+  assert.deepEqual(started, [1, 2]);
+  add(9, 2);
+  await tick();
+  assert.deepEqual(started, [1, 2, 9]);
+  end.get(9)?.();
+  await tick();
+  assert.deepEqual(started, [1, 2, 9], "the extra worker takes nothing else");
+  assert.equal(q.state().workers, 2);
+  end.get(1)?.();
+  await tick();
+  assert.deepEqual(started, [1, 2, 9, 3]);
+  for (const id of [2, 3]) end.get(id)?.();
+  await tick();
+  assert.deepEqual(started, [1, 2, 9, 3, 4]);
+  end.get(4)?.();
+  await tick();
+  assert.equal(q.state().workers, 0);
 });

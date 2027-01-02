@@ -19,7 +19,8 @@ check() { # name url [resolve]
 }
 
 problems=""
-p=$(check "Backend (database query)" "http://127.0.0.1:4000/api/stats/summary") || problems+="$p"$'\n'
+# the server list: a small database read in the main thread (3 ms); the counts of /api/stats/summary read whole tables (0.3 s, every minute)
+p=$(check "Backend (database query)" "http://127.0.0.1:4000/api/servers") || problems+="$p"$'\n'
 p=$(check "Website via nginx (TLS)" "https://aiondps.com/api/servers" "aiondps.com:443:127.0.0.1") || problems+="$p"$'\n'
 [[ "${WATCHDOG_TEST:-}" == fail ]] && problems+="TEST: simulated failure"$'\n'
 

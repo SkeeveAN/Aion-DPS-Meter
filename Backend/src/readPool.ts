@@ -1,7 +1,6 @@
 import { Worker } from "node:worker_threads";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { onPageCacheClear, pageCacheVersion } from "./seo/cache.js";
-import { enqueueView } from "./portraitService.js";
 
 // The read threads (readWorker.ts). The database work behind a visit ran in the one thread that also takes every request and every upload, so one slow
 // statement (0.3 to 1 s for the statistics) stopped the whole site. A GET of the pure read routes is handed to one of a few threads with their own
@@ -37,13 +36,9 @@ export function startReadPool(app: FastifyInstance, size: number): { close: () =
   const spawn = (slot: Slot): void => {
     const worker = new Worker(new URL("./readWorker.ts", import.meta.url), { env: { ...process.env, DPS_READER: "1" } });
     slot.worker = worker;
-    worker.on("message", (msg: { ready?: boolean; view?: { key: Parameters<typeof enqueueView>[0]; how: Parameters<typeof enqueueView>[1] }; id?: number; status?: number; headers?: Answer["headers"]; body?: Uint8Array; error?: string }) => {
+    worker.on("message", (msg: { ready?: boolean; id?: number; status?: number; headers?: Answer["headers"]; body?: Uint8Array; error?: string }) => {
       if (msg.ready) {
         slot.ready = true;
-        return;
-      }
-      if (msg.view) {
-        enqueueView(msg.view.key, msg.view.how);
         return;
       }
       const job = slot.pending.get(msg.id!);

@@ -7,14 +7,8 @@ import { warmGuildList } from "./routes/guilds.js";
 import { notFoundHandler } from "./routes/pages.js";
 import { dropPageCache } from "./seo/cache.js";
 import { registerQueryGuard } from "./query.js";
-import { forwardViewsTo } from "./portraitService.js";
 
 const port = parentPort!;
-// An opened profile is looked at again at NC: the answer has to be stored, so the job goes to the main thread (readPool.ts).
-forwardViewsTo((key, how) => {
-  port.postMessage({ view: { key, how } });
-  return true;
-});
 const app = Fastify({ logger: false, trustProxy: true });
 registerQueryGuard(app);
 await registerReadRoutes(app);

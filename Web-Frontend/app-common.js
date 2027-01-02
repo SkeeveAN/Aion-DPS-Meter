@@ -71,6 +71,58 @@ export async function fetchJson(url) {
 }
 
 
+// Resolves with the visitor's first use of the mouse, a finger or the keyboard on this site (isTrusted: not one a script made up). Crawlers run the pages' scripts
+// but never do that; scrolling does not count, because a script can scroll as well.
+const USES = ["pointermove", "pointerdown", "touchstart", "wheel", "keydown"];
+const visitorIsThere = new Promise((resolve) => {
+  const used = (e) => {
+    if (e.isTrusted) {
+      USES.forEach((type) => removeEventListener(type, used, { capture: true }));
+      resolve();
+    }
+  };
+  USES.forEach((type) => addEventListener(type, used, { capture: true, passive: true }));
+});
+
+let profileVisit = 0;
+/**
+ * Has the profile of a player fetched again from NCSoft as soon as a person looks at it, and calls redraw(version) when the server holds something else than the
+ * page shows (`shown` = the version of the data on the page). The server decides whether a new fetch is due; most take a few seconds.
+ */
+export async function refreshProfile(playerId, shown, redraw) {
+  const visit = ++profileVisit;
+  const path = location.pathname;
+  const gone = () => visit !== profileVisit || location.pathname !== path;
+  await visitorIsThere;
+  if (gone()) {
+    return;
+  }
+  const url = `/api/players/${playerId}/refresh`;
+  const started = await fetch(url, { method: "POST" });
+  if (!started.ok || gone()) {
+    return;
+  }
+  const { version, queued } = await started.json();
+  if (version !== shown) {
+    await redraw(version); // the page came from an answer the server had kept
+  }
+  // Every second at first, then more rarely, for about two minutes.
+  for (let wait = 1000, waited = 0; queued && waited < 120_000; waited += wait, wait = Math.min(wait * 1.25, 10_000)) {
+    await new Promise((resolve) => setTimeout(resolve, wait));
+    if (gone()) {
+      return;
+    }
+    const now = (await fetchJson(url)).version;
+    if (now !== version) {
+      if (!gone()) {
+        await redraw(now);
+      }
+      return;
+    }
+  }
+}
+
+
 export function el(tag, props = {}, children = []) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {

@@ -62,6 +62,48 @@ try {
     }
     await context.close();
   }
+
+  // A profile is fetched again from NC only for a person: opening the page asks for nothing (crawlers run the scripts too), the first move of the mouse does, and
+  // the page then shows the new data by itself, on the tab and at the place the reader was at.
+  const { db } = await import("../src/db/client.js");
+  const { playerNcCharacter, players, servers } = await import("../src/db/schema.js");
+  const { forwardViewsTo } = await import("../src/portraitService.js");
+  const serverId = db.insert(servers).values({ fingerprint: "aion2:smoke", displayName: "Europe - Kaisinel" }).returning().get().id;
+  const player = db.insert(players).values({ name: "Smoketest", nameNormalized: "smoketest", serverId, slug: "smoketest-kaisinel", guild: "Before" }).returning().get();
+  let asked = 0;
+  forwardViewsTo((key) => {
+    asked++;
+    setTimeout(() => {
+      db.insert(playerNcCharacter).values({ playerId: key.playerId, status: "ok", fetchedAt: Date.now(), nextTryAt: Date.now() + 1e7 }).run();
+      db.update(players).set({ guild: "After" }).run();
+    }, 1500);
+    return true;
+  });
+  const page = await browser.newPage();
+  const problems: string[] = [];
+  page.on("pageerror", (e) => problems.push(`script error: ${e.message}`));
+  const posts: string[] = [];
+  page.on("request", (r) => r.method() === "POST" && posts.push(r.url()));
+  await page.goto(`${origin}/players/${player.slug}`, { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    window.scrollTo(0, 50);
+    document.body.dispatchEvent(new PointerEvent("pointermove", { bubbles: true }));
+    document.body.click();
+  });
+  await page.waitForTimeout(1000);
+  if (posts.length > 0 || asked > 0) {
+    problems.push("a profile that is only loaded is fetched from NC");
+  }
+  await page.mouse.move(200, 300);
+  await page.getByText("After").first().waitFor({ timeout: 8000 }).catch(() => problems.push("the new data did not appear by itself"));
+  await page.mouse.move(300, 200);
+  await page.waitForTimeout(500);
+  if (asked !== 1 || posts.length !== 1) {
+    problems.push(`asked NC ${asked} times with ${posts.length} signals instead of once`);
+  }
+  failures.push(...problems.map((p) => `profile refresh: ${p}`));
+  console.log(`${problems.length === 0 ? "ok  " : "FAIL"} profile refresh`);
+  forwardViewsTo(null);
 } finally {
   await browser.close();
   await app.close();

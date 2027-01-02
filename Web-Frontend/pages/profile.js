@@ -1,5 +1,5 @@
 import { formatDate, formatNumber, getLocale, intlTag, t, translateGameName } from "../i18n.js";
-import { SITE_TITLE, app, buildSiteFooter, classIcon, classLabel, diffPill, displayName, el, factionIcon, fetchJson, gp, link, parseServerTime, partialBadge, seasonBadge, serverLabel, setBreadcrumb, setTitle, showLoading } from "../app-common.js";
+import { SITE_TITLE, app, buildSiteFooter, classIcon, classLabel, diffPill, displayName, el, factionIcon, fetchJson, gp, link, parseServerTime, partialBadge, refreshProfile, seasonBadge, serverLabel, setBreadcrumb, setTitle, showLoading } from "../app-common.js";
 import { ICON_BASE, compareButton, compareLink, iconTile, participantHref } from "./shared.js";
 
 
@@ -1136,7 +1136,7 @@ export function renderCharacterTab(profile) {
     profile.characterSource
       ? el("p", {
           className: "profile-source pf-char-source",
-          textContent: t(profile.characterSource === "nc" ? "profile.charSourceNc" : "profile.charSourceClient", { date: formatDate(parseServerTime(profile.characterFetchedAt)) }),
+          textContent: characterSourceText(profile),
         })
       : null,
   ].filter((x) => x != null));
@@ -1561,7 +1561,7 @@ export function stripEmblem(profile, player) {
   if (!player.portraitUrl) {
     return badge;
   }
-  const avatar = el("div", { className: "pf-avatar" }, [el("div", { className: "pf-avatar-pic" }, [portraitImg(player.portraitUrl)]), badge]);
+  const avatar = el("div", { className: "pf-avatar" }, [el("div", { className: "pf-avatar-pic" }, [portraitImg(player.portraitUrl)]), badge].filter((x) => x != null));
   return avatar;
 }
 
@@ -1596,13 +1596,36 @@ export function renderPlayerStrip(profile, player, character) {
 }
 
 
-export async function renderPlayerProfile(playerId, attempt = 0) {
-  if (attempt === 0) {
+// Where the shown data comes from and when it was read.
+const characterSourceText = (c) => t(c.characterSource === "nc" ? "profile.charSourceNc" : "profile.charSourceClient", { date: formatDate(parseServerTime(c.characterFetchedAt)) });
+const profileSourceText = (p) => t(p.source === "self" ? "profile.sourceSelf" : p.source === "nc" ? "profile.charSourceNc" : "profile.sourceSeen", { date: formatDate(parseServerTime(p.updatedAt)) });
+
+// The data the profile on the page was drawn from. A look that found nothing new changes only its times: the page stays as it is (an open board, a chosen
+// preset) and only the lines that show a time are written again.
+let drawn = null;
+const contentOf = ({ version, character, profile, ...rest }) =>
+  JSON.stringify([rest, { ...character, characterFetchedAt: null }, profile && { ...profile, characterFetchedAt: null, updatedAt: null }]);
+
+// `version` is given when the page is open already and the server holds newer data (see refreshProfile): the page is then drawn again in place.
+export async function renderPlayerProfile(playerId, version = null) {
+  const path = location.pathname;
+  if (version === null) {
     setBreadcrumb([link(t("breadcrumb.home"), "/"), t("breadcrumb.playerProfile")]);
     showLoading(t("loading.playerProfile"));
   }
 
-  const data = await fetchJson(`/api/players/${encodeURIComponent(playerId)}`);
+  // The version in the address keeps the server from giving an answer it has kept from before.
+  const data = await fetchJson(`/api/players/${encodeURIComponent(playerId)}${version === null ? "" : `?v=${encodeURIComponent(version)}`}`);
+  if (version !== null && location.pathname !== path) {
+    return;
+  }
+  if (version !== null && contentOf(data) === contentOf(drawn)) {
+    drawn.character.characterFetchedAt = data.character.characterFetchedAt; // a tab that is opened later reads it from here
+    app.querySelector(".pf-char-source")?.replaceChildren(characterSourceText(data.character));
+    app.querySelector(".pf-own-source")?.replaceChildren(data.profile ? profileSourceText(data.profile) : "");
+    return;
+  }
+  drawn = data;
   setBreadcrumb([link(t("breadcrumb.home"), "/"), data.player.name]);
   // Reached through an old numeric link: show the name address instead (no reload, no history entry).
   if (data.player.slug && decodeURIComponent(location.pathname.split("/").pop()) !== data.player.slug) {
@@ -1674,9 +1697,9 @@ export async function renderPlayerProfile(playerId, attempt = 0) {
   const wanted = tabs.findIndex(([id]) => id === location.hash.slice(1));
 
   const source = profile
-    ? el("p", { className: "profile-source", textContent: t(profile.source === "self" ? "profile.sourceSelf" : profile.source === "nc" ? "profile.charSourceNc" : "profile.sourceSeen", { date: formatDate(parseServerTime(profile.updatedAt)) }) })
+    ? el("p", { className: "profile-source pf-own-source", textContent: profileSourceText(profile) })
     : null;
-  // a player the website has just filed from a search at NC: nothing of him is there yet, the server fetches it (first in its queue) and this page looks again
+  // a player the website has just filed from a search at NC: nothing of him is there yet, the server fetches it (first in its queue) and refreshProfile draws it
   const fetching = !profile && !character?.attributes && data.history.length === 0;
   app.replaceChildren(
     ...(fetching ? [el("p", { className: "pf-fetching", textContent: t("profile.fetching") })] : []),
@@ -1686,21 +1709,14 @@ export async function renderPlayerProfile(playerId, attempt = 0) {
     ...(source ? [source, el("p", { className: "profile-source", textContent: t("profile.note") })] : []),
   );
   show(wanted >= 0 ? wanted : 0, wanted >= 0);
-  if (attempt > 0) {
-    // A look-again pass rebuilds the page outside route(), which is what normally appends the footer;
+  if (version !== null) {
+    // Drawing again rebuilds the page outside route(), which is what normally appends the footer;
     // and the reader must stay where they were scrolled to.
     app.appendChild(buildSiteFooter());
     window.scrollTo(0, scrollY);
   }
 
-  // The server fetches the portrait and the character data from NC in the background the first time a profile is
-  // opened: look again a few times (still on this page) instead of making the reader reload.
-  if ((!data.player.portraitUrl || !character?.attributes) && attempt < (fetching ? 15 : 3)) {
-    const path = location.pathname;
-    setTimeout(() => {
-      if (location.pathname === path) {
-        renderPlayerProfile(playerId, attempt + 1).catch(() => {});
-      }
-    }, fetching ? 4000 : [6000, 10000, 15000][attempt]);
+  if (version === null) {
+    refreshProfile(data.player.id, data.version, (newer) => renderPlayerProfile(data.player.id, newer)).catch(() => {});
   }
 }

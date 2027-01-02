@@ -25,7 +25,7 @@ if [[ -z "${DPSMETER_DEPLOY_LOCKED:-}" ]]; then
   flock -n 9 || { echo "Ein anderes Deploy laeuft gerade, breche ab." >&2; exit 1; }
 fi
 
-# Health check after the restart: /api/stats/summary must answer 200 (the same query the watchdog uses). Tunable through the environment.
+# Health check after the restart: /api/stats/summary must answer 200. Tunable through the environment.
 HEALTH_URL="${DPSMETER_HEALTH_URL:-http://127.0.0.1:4000/api/stats/summary}"
 HEALTH_WAIT_S="${DPSMETER_HEALTH_WAIT_S:-180}"
 ROLLBACK="${DPSMETER_ROLLBACK:-1}"   # 0 = only check and report, never go back

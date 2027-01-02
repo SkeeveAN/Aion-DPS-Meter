@@ -29,7 +29,7 @@ const MAIN_THREAD: RegExp[] = [
   // the partner side and the admin side have their own checks and never ran in a thread
   /^\/api\/(partner\/v1.*|admin\/uploads\/(pending|rejected)|private-stats\/:secret)$/,
   // uploads and the NC side: they write, or they ask NC (the ingest thread answers them when it runs)
-  /^\/api\/(uploads\/receipt\/:receipt|replay|setups\/:id|players\/(:id\/(items\/:slot|portrait|setups|arcana)|nc-portrait|nc-search))$/,
+  /^\/api\/(uploads\/receipt\/:receipt|replay|setups\/:id|players\/(:id\/(items\/:slot|portrait|refresh|setups|arcana)|nc-portrait|nc-search))$/,
   // small database reads that have always been answered here; they may move into the read threads (add them to FORWARDED then)
   /^\/api\/(instances|instances\/:id\/(bosses|stats)|servers|server-catalog|build-stats)$/,
 ];

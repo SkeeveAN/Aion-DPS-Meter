@@ -103,7 +103,8 @@ export async function buildServer(role: "main" | "ingest" = "main", onRoute?: (m
       // thumbs (routes/setups.ts): the writes are limited, reading the thumbs is not
       !(request.method !== "GET" && request.url.startsWith("/api/setups")) &&
       // each of these goes on to NC (routes/players.ts)
-      !request.url.startsWith("/api/players/nc-"),
+      !request.url.startsWith("/api/players/nc-") &&
+      !(request.method === "POST" && request.url.startsWith("/api/players/")),
   });
 
   // Before any route, so the hook sees every request; the pure read routes are answered by the read threads.

@@ -2,6 +2,9 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { openTestDb } from "./testDb.js";
 
+// The site's own server (last test) without threads of its own: the pool under test is started below.
+process.env.READ_THREADS = "0";
+process.env.INGEST_THREAD = "0";
 const { db, sqlite } = await openTestDb();
 const { linkPlayerGuild } = await import("./guilds.js");
 const { guildRoutes } = await import("./routes/guilds.js");
@@ -68,23 +71,35 @@ test("a read thread answers like the main thread, a route outside the list stays
   assert.equal((await app.inject({ url: "/api/guilds", headers: { "accept-encoding": "identity" } })).headers["x-read-thread"], "kept");
 });
 
-test("a profile opened through a read thread is handed to the thread that may write", async () => {
-  // The read thread asked NC itself and could not store the answer: opened profiles stayed old for six days (22 to 28.12.2026).
-  const views: { playerId: number; priority?: number }[] = [];
+test("reading a profile asks nobody at NC, the visitor's own signal does, and it counts against the limit", async () => {
+  // Every read of a profile sent the player to NC: crawlers kept the queue full for days (23.12.2026 to 2.1.2027).
+  const { buildServer } = await import("./server.js");
+  const views: { playerId: number; priority?: number; force?: boolean }[] = [];
   forwardViewsTo((key, how) => {
-    views.push({ playerId: key.playerId, priority: how.priority });
+    views.push({ playerId: key.playerId, ...how });
     return true;
   });
+  const site = await buildServer();
   try {
     await ready();
-    const res = await app.inject({ url: `/api/players/${lone}`, headers: { "accept-encoding": "identity" } });
-    assert.equal(res.statusCode, 200);
-    assert.equal(res.headers["x-read-thread"], "1", "the read thread answered");
-    for (let i = 0; i < 50 && views.length === 0; i++) {
-      await new Promise((r) => setTimeout(r, 20));
-    }
-    assert.deepEqual(views, [{ playerId: lone, priority: 2 }]);
+    const read = await app.inject({ url: `/api/players/${lone}`, headers: { "accept-encoding": "identity" } });
+    assert.equal(read.headers["x-read-thread"], "1", "the read thread answered");
+    const version = JSON.parse(read.payload).version;
+    assert.equal(typeof version, "string");
+    const direct = await site.inject({ url: "/api/players/neu" });
+    assert.equal(JSON.parse(direct.payload).version, version);
+    assert.deepEqual(views, []);
+
+    const first = await site.inject({ method: "POST", url: `/api/players/${lone}/refresh` });
+    assert.deepEqual(JSON.parse(first.payload), { version, queued: true });
+    assert.deepEqual(views, [{ playerId: lone, priority: 2, force: true }]);
+    assert.equal(first.headers["x-ratelimit-limit"], "60");
+    assert.deepEqual(JSON.parse((await site.inject({ method: "POST", url: `/api/players/${lone}/refresh` })).payload), { version, queued: false });
+    assert.deepEqual(JSON.parse((await site.inject({ url: `/api/players/${lone}/refresh` })).payload), { version });
+    assert.equal((await site.inject({ method: "POST", url: "/api/players/999999/refresh" })).statusCode, 404);
+    assert.equal((await site.inject({ method: "POST", url: "/api/players/neu/refresh" })).statusCode, 404);
   } finally {
     forwardViewsTo(null);
+    await site.close();
   }
 });

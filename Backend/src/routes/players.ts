@@ -12,7 +12,7 @@ import type { Game } from "../constants.js";
 import { buildCharacterView, buildProfileView, factionFromFights } from "../profile.js";
 import { serverOfName } from "../content/aion2Servers.js";
 import { shardOf } from "../ncMatch.js";
-import { portraitFile, portraitUrlFor } from "../portraitService.js";
+import { dataVersion, portraitFile, portraitUrlFor, refreshViewed } from "../portraitService.js";
 import { arcanaOf, itemTipOf, ncLangOf } from "../ncItems.js";
 import { readFile } from "node:fs/promises";
 import { parseIdOrSlug } from "../seo/slug.js";
@@ -278,25 +278,45 @@ export async function playerRoutes(app: FastifyInstance) {
     const guildSlug = player.guild && player.serverId !== null
       ? guildSlugOf(player.serverId, player.guild)
       : null;
-    // The faction the client sent wins; the server (the uploader's, matched worlds mix factions) is only the fallback.
+    const version = dataVersion(playerId); // read before the data: a fetch that ends in between makes the page look once more, never once too little
     const profile = buildProfileView(playerId);
-    const faction = (player.faction || profile?.faction || factionFromFights(playerId) || factionOfServerName(player.serverName) || null) as "Elyos" | "Asmodian" | null;
-    // Official portrait (all players on servers of a region NC can search; fetched in the background, null until it is there). The stored server is
-    // the uploader's, so it only stands for the player's own server when it has his faction.
-    const home = serverOfName(player.serverName);
-    const portraitUrl = home
-      ? portraitUrlFor({ playerId, name: player.name, faction: faction ?? home.faction, ownServerId: !faction || faction === home.faction ? home.id : null, region: shardOf(player.serverName) ?? "eu" })
-      : null;
+    // Official portrait (all players on servers of a region NC can search; fetched in the background, null until it is there).
+    const portraitUrl = serverOfName(player.serverName) ? portraitUrlFor(playerId) : null;
     // Character window data from the player's own client and/or NC's official page (fetched in the background together with the
     // portrait). Also there for players without any profile; the profile carries the same fields when it exists.
     const character = buildCharacterView(playerId);
     return reply.send({
       player: { id: player.id, slug: player.slug, name: player.name, guild: player.guild, faction: player.faction, serverId: player.serverId, serverName: player.serverName, serverFingerprint: player.serverFingerprint, guildSlug, portraitUrl },
+      version,
       character,
       history,
       party,
       profile: profile ? { ...profile, faction: (profile.faction || factionOfServerName(player.serverName)) as typeof profile.faction, portraitUrl } : profile,
     });
+  });
+
+  // Somebody is looking at this profile (pages/profile.js sends this after the first use of the mouse, a finger or the keyboard): it is fetched from NC again now.
+  // The answer and the GET tell the version of the stored data; the page reads the profile again when it changes.
+  app.post<{ Params: { id: string } }>("/api/players/:id/refresh", { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } }, async (request, reply) => {
+    const id = Number(request.params.id);
+    const player = Number.isInteger(id)
+      ? db.select({ name: players.name, faction: players.faction, deletedAt: players.deletedAt, serverName: servers.displayName }).from(players).leftJoin(servers, eq(players.serverId, servers.id)).where(eq(players.id, id)).get()
+      : undefined;
+    if (!player || player.deletedAt !== null) {
+      return reply.status(404).send({ error: "player_not_found" });
+    }
+    // The version before the fetch: whatever the queue does from here on changes it.
+    const version = dataVersion(id);
+    const home = serverOfName(player.serverName);
+    // The faction the client sent wins; the server (the uploader's, matched worlds mix factions) is only the fallback, and it only stands for the player's own
+    // server when it has his faction.
+    const faction = (player.faction || buildProfileView(id)?.faction || factionFromFights(id) || factionOfServerName(player.serverName) || null) as "Elyos" | "Asmodian" | null;
+    const queued = home !== null && refreshViewed({ playerId: id, name: player.name, faction: faction ?? home.faction, ownServerId: !faction || faction === home.faction ? home.id : null, region: shardOf(player.serverName) ?? "eu" });
+    return reply.send({ version, queued });
+  });
+  app.get<{ Params: { id: string } }>("/api/players/:id/refresh", async (request, reply) => {
+    const id = Number(request.params.id);
+    return Number.isInteger(id) ? reply.header("cache-control", "no-store").send({ version: dataVersion(id) }) : reply.status(400).send({ error: "invalid_player_id" });
   });
 
   // The tooltip data of one worn piece from NC's own item pages (base stats with the enchant bonus, stone values, god stone text, where

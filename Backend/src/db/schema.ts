@@ -501,6 +501,8 @@ export const encounterParticipants = sqliteTable(
   (table) => ({
     encounterIdIdx: index("encounter_participants_encounter_id_idx").on(table.encounterId),
     playerIdIdx: index("encounter_participants_player_id_idx").on(table.playerId),
+    // The count of players per class in the site's statistics (every five minutes): read from the index alone instead of the whole table.
+    classPlayerIdx: index("encounter_participants_class_player_idx").on(table.className, table.playerId),
   }),
 );
 
