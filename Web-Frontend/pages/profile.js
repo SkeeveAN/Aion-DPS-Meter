@@ -1598,13 +1598,13 @@ export function renderPlayerStrip(profile, player, character) {
 
 // Where the shown data comes from and when it was read.
 const characterSourceText = (c) => t(c.characterSource === "nc" ? "profile.charSourceNc" : "profile.charSourceClient", { date: formatDate(parseServerTime(c.characterFetchedAt)) });
-const profileSourceText = (p) => t(p.source === "self" ? "profile.sourceSelf" : p.source === "nc" ? "profile.charSourceNc" : "profile.sourceSeen", { date: formatDate(parseServerTime(p.updatedAt)) });
+const profileSourceText = (p) => p.ncAt ? t("profile.charSourceNc", { date: formatDate(parseServerTime(p.ncAt)) }) : t(p.source === "self" ? "profile.sourceSelf" : p.source === "nc" ? "profile.charSourceNc" : "profile.sourceSeen", { date: formatDate(parseServerTime(p.updatedAt)) });
 
 // The data the profile on the page was drawn from. A look that found nothing new changes only its times: the page stays as it is (an open board, a chosen
 // preset) and only the lines that show a time are written again.
 let drawn = null;
 const contentOf = ({ version, character, profile, ...rest }) =>
-  JSON.stringify([rest, { ...character, characterFetchedAt: null }, profile && { ...profile, characterFetchedAt: null, updatedAt: null }]);
+  JSON.stringify([rest, { ...character, characterFetchedAt: null }, profile && { ...profile, characterFetchedAt: null, updatedAt: null, ncAt: null }]);
 
 // `version` is given when the page is open already and the server holds newer data (see refreshProfile): the page is then drawn again in place.
 export async function renderPlayerProfile(playerId, version = null) {

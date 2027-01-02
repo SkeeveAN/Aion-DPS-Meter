@@ -346,6 +346,8 @@ export const playerProfiles = sqliteTable("player_profiles", {
   updatedAt: text("updated_at")
     .notNull()
     .default(sql`(current_timestamp)`),
+  // When NC's page last brought a "self" profile up to date (see upsertNcProfile); null again with the next reading of that client.
+  ncAt: text("nc_at"),
   level: integer("level"),
   classId: integer("class_id"),
   // The low two bits of the class code the client read (4 * class id + bits). NOT a faction: Elyos characters carry 1 and 2.

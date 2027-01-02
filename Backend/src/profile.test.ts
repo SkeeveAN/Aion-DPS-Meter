@@ -412,8 +412,8 @@ const ncRow = (extra: Record<string, unknown> = {}) => ({
   wingId: 30500200, wingSkinId: 30400400, activePet: 1124, activePetLevel: 3, ...extra,
 });
 
-test("merge: the client's own data wins, NC fills what the client lacks", () => {
-  const merged = mergeCharacter(clientRow(), ncRow());
+test("merge: the client's own data wins until NC's page was read an hour after it, NC fills what the client lacks", () => {
+  const merged = mergeCharacter(clientRow(), ncRow({ fetchedAt: Date.UTC(2026, 9, 1, 10, 59) }));
   assert.equal(merged.characterSource, "client");
   assert.equal(merged.characterFetchedAt, "2026-10-01 10:00:00");
   assert.equal(merged.attributes?.main[0].value, 99, "STR from the client");
@@ -421,6 +421,14 @@ test("merge: the client's own data wins, NC fills what the client lacks", () => 
   assert.equal(merged.wingSkin?.id, 30400400, "no skin from the client: NC's");
   assert.equal(merged.activePet?.id, 1001);
   assert.equal(merged.activePet?.level, 9, "the pet's level comes with the pet");
+
+  const later = mergeCharacter(clientRow(), ncRow({ fetchedAt: Date.UTC(2026, 9, 1, 11, 1), wingId: null }));
+  assert.equal(later.characterSource, "nc");
+  assert.equal(later.characterFetchedAt, "2026-10-01T11:01:00.000Z");
+  assert.equal(later.attributes?.main[0].value, 10);
+  assert.deepEqual([later.activePet?.id, later.activePet?.level], [1124, 3]);
+  assert.equal(later.wing?.id, 30500100, "what the page lacks stays the client's");
+  assert.equal(mergeCharacter(clientRow(), ncRow({ attributesJson: "{}" })).characterSource, "client", "a page without values replaces nothing");
 });
 
 test("merge: without client attributes NC is the source; a 'seen' profile does not count; nothing gives nulls", () => {
@@ -449,7 +457,7 @@ test("a player without any profile still gets NC's character data; profile view 
   assert.equal(buildCharacterView(noProfile).attributes?.main.find((a) => a.key === "dex")?.value, 7);
 });
 
-test("a profile from NC's page extends any profile, replaces a game profile after 2 days and the player's own after 7, and the game's lists replace it", () => {
+test("a profile from NC's page extends any profile and replaces a reading from the game that is more than an hour older, and the game's lists replace it", () => {
   const ncData = (n: number) => ({
     level: 45,
     classId: 1,
@@ -472,23 +480,24 @@ test("a profile from NC's page extends any profile, replaces a game profile afte
   assert.equal((JSON.parse(selfRow().skillsJson) as unknown[]).length > 0, true, "what the profile lacked is filled in");
   const selfUpdated = selfRow().updatedAt;
 
-  // 4 days old: still the client's; 8 days old: NC's gear and skills replace them, the source and the client-only lists stay
-  setAge(self, 4 * DAY);
+  // 50 minutes old: still the client's (the page may be behind); 2 hours old: NC's gear and skills replace them, the source and the client-only lists stay
+  setAge(self, 50 * 60_000);
   upsertNcProfile(self, ncData(25));
-  assert.equal((JSON.parse(selfRow().gearJson) as unknown[]).length, selfGear.length, "4 days: the own profile holds");
-  setAge(self, 8 * DAY);
+  assert.equal((JSON.parse(selfRow().gearJson) as unknown[]).length, selfGear.length, "50 minutes: the own profile holds");
+  assert.equal(selfRow().ncAt, null);
+  setAge(self, 2 * 3_600_000);
   const before = selfRow();
   upsertNcProfile(self, ncData(25));
   assert.equal(selfRow().source, "self");
-  assert.equal((JSON.parse(selfRow().gearJson) as unknown[]).length, 25, "8 days: NC's gear replaces it");
+  assert.equal((JSON.parse(selfRow().gearJson) as unknown[]).length, 25, "2 hours: NC's gear replaces it");
   assert.equal(selfRow().updatedAt, before.updatedAt, "the age stays the age of the client's reading");
   assert.equal(selfRow().speciesJson, before.speciesJson);
-  assert.equal(selfRow().presetsJson, "[]", "new skills, no presets of the old ones");
+  assert.ok(selfRow().ncAt, "the page says that it shows NC's state");
   void selfUpdated;
 
   // an own profile the client read without gear: NC's gear fills it at once (fresh), the rest of it stays
   db.update(playerProfiles).set({ gearJson: "[]" }).where(eq(playerProfiles.playerId, self)).run();
-  setAge(self, 1 * DAY);
+  setAge(self, 10 * 60_000);
   const bare = selfRow();
   upsertNcProfile(self, ncData(25));
   assert.equal((JSON.parse(selfRow().gearJson) as unknown[]).length, 25, "empty gear is filled in even while the own profile holds");
@@ -496,7 +505,7 @@ test("a profile from NC's page extends any profile, replaces a game profile afte
   assert.equal(selfRow().updatedAt, bare.updatedAt, "filling in does not move the age");
   assert.equal(selfRow().speciesJson, bare.speciesJson);
 
-  // a game profile: fresh -> extended only; after 2 days -> replaced by NC's view
+  // a game profile: fresh -> extended only; after an hour -> replaced by NC's view
   processUpload(aion2Upload([participant("Aahz"), participant("NcSeen", { profile: { source: "seen", classId: 8, classBits: 2, gear: [{ slot: 3, itemId: 210340023, enchant: 0 }, { slot: 4, itemId: 210340024, enchant: 0 }] } })]));
   const seen = playerId("NcSeen");
   setAge(seen, 0); // a profile is as old as the fight it came with, and this one is of 1 October
@@ -506,7 +515,7 @@ test("a profile from NC's page extends any profile, replaces a game profile afte
   assert.equal(buildProfileView(seen)!.skills.length, 1, "but it gets NC's skills");
   setAge(seen, 3 * DAY);
   upsertNcProfile(seen, ncData(10));
-  assert.equal(buildProfileView(seen)!.source, "nc", "after 2 days NC's view replaces it");
+  assert.equal(buildProfileView(seen)!.source, "nc", "later NC's view replaces it");
   assert.equal(buildProfileView(seen)!.gear.length, 10);
   assert.equal(buildProfileView(seen)!.level, 45);
 
@@ -815,7 +824,7 @@ test("a reading older than the stored one of the same kind does not replace it, 
   assert.deepEqual(storedOf(id), ["self", 47, "2026-12-20 19:00:00"]);
 });
 
-test("a late reading of a better kind replaces a newer one as long as it would hold against NC's page: the own client's a week, another player's two days", () => {
+test("a late reading of a better kind replaces a newer one: the own client's for a week, another player's for an hour", () => {
   const seen = newPlayer("Lateafterseen");
   upsertProfile(seen, reading("seen", 45), at("2026-12-20 18:00:00"));
   upsertProfile(seen, reading("self", 40), at("2026-12-12 18:00:00"));
@@ -826,10 +835,10 @@ test("a late reading of a better kind replaces a newer one as long as it would h
   const nc = newPlayer("Lateafternc");
   const page = { gear: [{ slot: 1, itemId: 110150026, enchant: 0 }], skills: [], boardCounts: [], daevanion: [], level: 45, classId: 1, titleId: null };
   upsertNcProfile(nc, page as never, at("2026-12-20 18:00:00"));
-  upsertProfile(nc, reading("seen", 40), at("2026-12-17 18:00:00"));
-  assert.deepEqual(storedOf(nc)[0], "nc", "three days old: too old for a reading of another player's client");
-  upsertProfile(nc, reading("seen", 44), at("2026-12-19 18:00:00"));
-  assert.deepEqual(storedOf(nc), ["seen", 44, "2026-12-19 18:00:00"]);
+  upsertProfile(nc, reading("seen", 40), at("2026-12-20 16:30:00"));
+  assert.deepEqual(storedOf(nc)[0], "nc", "the page is the newer one");
+  upsertProfile(nc, reading("seen", 44), at("2026-12-20 17:10:00"));
+  assert.deepEqual(storedOf(nc), ["seen", 44, "2026-12-20 17:10:00"], "less than an hour: the page may have been behind");
 });
 
 test("combat power and item level of a fight uploaded late do not replace newer ones", () => {
@@ -859,4 +868,63 @@ test("a fight uploaded late: profile, legion, faction and last-seen time of newe
   fight("2126-12-21T18:00:00.000Z", "2126-12-21T18:02:00.000Z", { guild: "Nextlegion", faction: "Elyos", profile: reading("self", 46) });
   assert.equal(row().guild, "Nextlegion");
   assert.ok(at(row().lastSeenAt) <= Date.now() && at(storedOf(row().id)[2] as string) <= Date.now());
+});
+
+test("NC's page brings an own profile up to date piece by piece: what is the same keeps the details only the game knows", () => {
+  const id = newPlayer("Piecewise");
+  const t1 = at("2026-12-20 18:00:00");
+  const t2 = at("2026-12-20 20:00:00");
+  const skill = (sid: number, level: number, equipped = true) => ({ id: sid, level, baseLevel: level - 1, stigma: false, equipped });
+  const presets = [
+    { index: 1, active: true, seenAt: "2026-12-20T18:00:00.000Z", skills: [skill(11010000, 10), skill(11020000, 12), skill(11030000, 3, false)] },
+    { index: 2, active: false, seenAt: "2026-12-18T18:00:00.000Z", skills: [skill(11010000, 14), skill(11020000, 5), skill(11030000, 3, false)] },
+  ];
+  upsertProfile(id, {
+    source: "self", level: 44, classId: 1,
+    gear: [
+      { slot: 1, itemId: 110150026, enchant: 5, stones: [{ stat: 128, tier: 2 }], itemLevel: 58 },
+      { slot: 2, itemId: 115040031, enchant: 0, stones: [{ stat: 199, tier: 2 }], itemLevel: 39 },
+      { slot: 3, itemId: 110830047, enchant: 2, stones: [{ stat: 255, tier: 1 }] },
+      { slot: 4, itemId: 110830048, enchant: 2 },
+    ],
+    skills: presets[0].skills, presets,
+    daevanion: [{ board: 11, nodes: [1, 2, 3] }, { board: 12, nodes: [1, 2] }, { board: 13, nodes: [9] }, { board: 14, nodes: [1, 2] }],
+    titles: [{ slot: 1, titleId: 13010021 }, { slot: 2, titleId: 13010025 }],
+  } as never, t1);
+  const row = () => db.select().from(playerProfiles).where(eq(playerProfiles.playerId, id)).get()!;
+  const json = (text: string) => JSON.parse(text);
+  const ncSkill = (sid: number, level: number) => ({ id: sid, level, baseLevel: level, stigma: false, equipped: true });
+  const page = (skills: unknown[]) => ({
+    level: 45, classId: 1, titleId: 11020044, skills,
+    gear: [{ slot: 1, itemId: 110150026, enchant: 5 }, { slot: 2, itemId: 115040031, enchant: 3 }, { slot: 3, itemId: 110830099, enchant: 0 }],
+    boardCounts: [{ board: 11, count: 2 }, { board: 12, count: 2 }, { board: 15, count: 1 }],
+    daevanion: [{ board: 11, nodes: [3, 2, 1] }, { board: 12, nodes: [1, 2, 5] }, { board: 15, nodes: [1, 7] }],
+  }) as never;
+  const own = row();
+
+  // levels the page shows belong to the second preset: that one is active now, both keep everything
+  upsertNcProfile(id, page([ncSkill(11010000, 14), ncSkill(11020000, 5), ncSkill(11050000, 0)]), t2);
+  assert.deepEqual(json(row().gearJson), [
+    { slot: 1, itemId: 110150026, enchant: 5, stones: [{ stat: 128, tier: 2 }], itemLevel: 58 },
+    { slot: 2, itemId: 115040031, enchant: 3, stones: [{ stat: 199, tier: 2 }] },
+    { slot: 3, itemId: 110830099, enchant: 0 },
+  ], "same piece: untouched; a higher enchant keeps the stones; another piece: the page's; a piece taken off is gone");
+  assert.deepEqual(json(row().presetsJson).map((p: { active: boolean }) => p.active), [false, true]);
+  assert.deepEqual(json(row().skillsJson), presets[1].skills);
+  assert.deepEqual(json(row().daevanionJson), [
+    { board: 11, nodes: [1, 2, 3] }, { board: 12, nodes: [1, 2, 5] }, { board: 13, nodes: [9] }, { board: 15, nodes: [1, 7] },
+  ], "the same board stays as it is, a changed one is the page's, one with only its start node is not on the page, a reset one is gone");
+  assert.deepEqual([row().level, row().source, row().updatedAt, row().titlesJson, row().ncAt], [45, "self", own.updatedAt, own.titlesJson, "2026-12-20 20:00:00"]);
+
+  // levels no preset has: the active one takes them, the unused skill and the other preset stay
+  // (level 0 on the page is a stigma he does not wear)
+  upsertNcProfile(id, page([ncSkill(11010000, 15), ncSkill(11020000, 0), ncSkill(11040000, 1), ncSkill(11050000, 0)]), t2);
+  const now = json(row().presetsJson);
+  assert.deepEqual(now[1].skills.map((k: { id: number; level: number }) => [k.id, k.level]), [[11010000, 15], [11030000, 3], [11040000, 1]]);
+  assert.deepEqual(now[0].skills, presets[0].skills);
+  assert.deepEqual(json(row().skillsJson), now[1].skills);
+
+  // the next reading of the own client is the newest again
+  upsertProfile(id, { source: "self", level: 45, gear: [{ slot: 1, itemId: 110150026, enchant: 7 }] } as never, at("2026-12-20 21:00:00"));
+  assert.deepEqual([row().ncAt, json(row().gearJson).length], [null, 1]);
 });

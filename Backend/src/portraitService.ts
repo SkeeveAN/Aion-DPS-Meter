@@ -6,7 +6,7 @@ import { db } from "./db/client.js";
 import { env } from "./env.js";
 import { playerNcCharacter, playerNcMatch, playerPortraits, playerProfiles, players } from "./db/schema.js";
 import { mapDaevanionBoard, mapNcCharacter, openBoardIds, signatureOf, type NcCharacterData } from "./ncCharacter.js";
-import { upsertNcProfile } from "./profile.js";
+import { PAGE_LAG, upsertNcProfile } from "./profile.js";
 import { reconcileGuildWithNc } from "./guilds.js";
 import { EVENT_STALE_AFTER, PRIORITY, characterInterval, parseSeen, portraitInterval, type Priority } from "./refreshPolicy.js";
 import { portraitFromJpeg } from "./portrait.js";
@@ -49,19 +49,16 @@ export type PortraitStatus = keyof typeof RETRY_AFTER;
 /** The combat power the 10 against 10 arena gives everybody (the game evens the players out there; NC's page shows it while they stand in it, and skills at level 20). */
 export const ARENA_FIXED_COMBAT_POWER = 397228;
 /** NC's page of a player that stands in the evened-out arena: nothing on it is his real state, so none of it is stored; the look is repeated soon. */
-/** How long a client's combat power / item level outranks an NC page that still shows what it showed at the fetch before. */
-const CLIENT_STATS_KEEP = 7 * 24 * 3600 * 1000;
-
 /**
  * Combat power and item level for the NC row after a fetch. NC's page lags behind the game: while it shows the same value as at the fetch before (the signature
- * holds it) and a client reported its own within a week, the client's value stays; a value NC changed is fresher news and wins.
+ * holds it) and a client reported its own within PAGE_LAG, the client's value stays; a value NC changed is fresher news and wins.
  */
 export function keepClientStats(
   before: { combatPower: number | null; itemLevel: number | null; clientStatsAt: number | null; probeJson: string | null } | null | undefined,
   nc: { combatPower: number | null; itemLevel: number | null },
   now: number,
 ): { combatPower: number | null; itemLevel: number | null; clientStatsAt: number | null } {
-  if (!before?.clientStatsAt || now - before.clientStatsAt > CLIENT_STATS_KEEP || !before.probeJson) {
+  if (!before?.clientStatsAt || now - before.clientStatsAt > PAGE_LAG || !before.probeJson) {
     return { combatPower: nc.combatPower, itemLevel: nc.itemLevel, clientStatsAt: null };
   }
   const probe = JSON.parse(before.probeJson) as unknown[];

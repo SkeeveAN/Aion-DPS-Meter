@@ -389,8 +389,8 @@ export function upsertProfile(playerId: number, input: Partial<ProfileUpload> & 
   if (row?.source === "self" && profile.source === "seen") {
     return;
   }
-  // An older reading does not replace a newer one of its kind; one of a better kind does as long as it would hold against NC's page (see upsertNcProfile).
-  const holds = row?.source === profile.source ? SAME_READING : profile.source === "self" ? SELF_OVERWRITE_AFTER : SEEN_OVERWRITE_AFTER;
+  // An older reading does not replace a newer one of its kind; one of a better kind does: the own client's for LATE_SELF_AFTER, another player's for PAGE_LAG.
+  const holds = row?.source === profile.source ? SAME_READING : profile.source === "self" ? LATE_SELF_AFTER : PAGE_LAG;
   if (row && ageOf(row.updatedAt, readAt) < -holds) {
     return;
   }
@@ -403,6 +403,7 @@ export function upsertProfile(playerId: number, input: Partial<ProfileUpload> & 
 
   const values = {
     source: profile.source,
+    ncAt: null,
     level: profile.level ?? existing?.level ?? null,
     classId: profile.classId ?? existing?.classId ?? null,
     classBits: profile.classBits ?? profile.faction ?? existing?.classBits ?? null,
@@ -675,6 +676,8 @@ export function factionFromFights(playerId: number): "Elyos" | "Asmodian" | null
 export type ProfileView = {
   source: "self" | "seen" | "nc";
   updatedAt: string;
+  /** When NC's page last brought a profile of the own client up to date; null while it shows what that client read. */
+  ncAt: string | null;
   level: number | null;
   className: string | null;
   faction: "Elyos" | "Asmodian" | null;
@@ -805,8 +808,8 @@ export type CharacterView = Pick<ProfileView, "attributes" | "wing" | "wingSkin"
 type ClientCharacter = { attributesJson: string; wingId: number | null; wingSkinId: number | null; activePet: number | null; activePetLevel: number | null };
 
 /**
- * Character window data of a player from both sources. What the player's own client uploaded (profile source "self") wins
- * per field; whatever it lacks is filled from NC's official character page. Pure, for tests.
+ * Character window data of a player from both sources, the newer one first: what the player's own client uploaded (profile source "self") until NC's page was
+ * read more than PAGE_LAG after it, then the page. What the first one lacks is filled from the other. Pure, for tests.
  */
 export function mergeCharacter(
   client: (ClientCharacter & { source: "self" | "seen" | "nc"; updatedAt: string }) | null | undefined,
@@ -815,20 +818,22 @@ export function mergeCharacter(
   wingData ??= loadJson("wings.json", {});
   petInfo ??= loadJson("pets.json", {});
   const own = client?.source === "self" ? client : null;
-  const clientAttributes = own && Object.keys(JSON.parse(own.attributesJson) as object).length > 0 ? own.attributesJson : null;
-  const ncAttributes = nc && Object.keys(JSON.parse(nc.attributesJson) as object).length > 0 ? nc.attributesJson : null;
-  // The pet and its level belong together: the client's pet wins with its own level.
-  const pet = own?.activePet ? own : nc?.activePet ? nc : null;
+  const filled = (c: ClientCharacter | null | undefined): boolean => !!c && Object.keys(JSON.parse(c.attributesJson) as object).length > 0;
+  const pageIsNewer = !!own && !!nc && filled(nc) && ageOf(own.updatedAt, nc.fetchedAt) > PAGE_LAG;
+  const [first, second] = pageIsNewer ? [nc, own] : [own, nc];
+  const shown = filled(first) ? first : filled(second) ? second : null;
+  // The pet and its level belong together.
+  const pet = first?.activePet ? first : second?.activePet ? second : null;
   return {
-    attributes: attributesOf(clientAttributes ?? ncAttributes ?? "{}"),
-    wing: wingOf(own?.wingId || nc?.wingId || null),
-    wingSkin: wingOf(own?.wingSkinId || nc?.wingSkinId || null),
+    attributes: attributesOf(shown?.attributesJson ?? "{}"),
+    wing: wingOf(first?.wingId || second?.wingId || null),
+    wingSkin: wingOf(first?.wingSkinId || second?.wingSkinId || null),
     activePet: pet ? activePetOf(pet.activePet, pet.activePetLevel) : null,
-    characterSource: clientAttributes ? "client" : ncAttributes ? "nc" : null,
+    characterSource: shown === null ? null : shown === own ? "client" : "nc",
     combatPower: nc?.combatPower ?? null,
     itemLevel: nc?.itemLevel ?? null,
     ncGuild: nc?.ncGuild || null,
-    characterFetchedAt: clientAttributes ? (own as { updatedAt: string }).updatedAt : ncAttributes ? new Date((nc as { fetchedAt: number }).fetchedAt).toISOString() : null,
+    characterFetchedAt: shown === null ? null : own && shown === own ? own.updatedAt : new Date((nc as { fetchedAt: number }).fetchedAt).toISOString(),
   };
 }
 
@@ -982,6 +987,7 @@ export function buildProfileView(playerId: number, override?: { daevanionJson?: 
   return {
     source: row.source,
     updatedAt: row.updatedAt,
+    ncAt: row.ncAt,
     level: row.level,
     className: row.classId ? (AION2_CLASS_BY_ID[row.classId] ?? null) : null,
     // The faction a fight reported for him; the class bits of the profile are no faction.
@@ -1191,22 +1197,82 @@ function boardSummary(boardCountsJson: string, own: { board: number; name: strin
     .sort((a, b) => a.board - b.board);
 }
 
-/** How long a profile read in the game (somebody inspected the player) stays untouched by NC's page: after this NC's view may replace it. */
-export const SEEN_OVERWRITE_AFTER = 2 * 24 * 3_600_000;
-/** The same for a profile from the player's own client: it holds on far longer than the 4 days a profile of another player's client does. */
-export const SELF_OVERWRITE_AFTER = 7 * 24 * 3_600_000;
+/**
+ * NC's page runs behind the game by up to this long: until then a reading from the game counts as the newer one, after it the page does. Measured 2.1.2027 on the own
+ * profiles: up to an hour after the reading the page was behind in 5 of 24, one to six hours after it in none of 11 (and of 20 profiles whose page showed less
+ * than the reading days later, none ever caught up: there the reading was the old one).
+ */
+export const PAGE_LAG = 3_600_000;
+/** A reading of the player's own client that reaches the server late (a fight kept back) still replaces a newer stranger's or NC's profile for this long: it knows much more. */
+const LATE_SELF_AFTER = 7 * 24 * 3_600_000;
 
 /** `updated_at` is stored as "YYYY-MM-DD HH:MM:SS" in UTC. */
 const ageOf = (updatedAt: string, now: number): number => now - Date.parse(`${updatedAt.replace(" ", "T")}Z`);
 
+type StoredGear = { slot: number; itemId: number; enchant: number; itemLevel?: number };
+/** NC's pieces with what the game said about the same ones: the page names only the item and its enchant, not the stones, rolled values or the god stone. */
+function gearWithDetails(stored: StoredGear[], nc: StoredGear[]): StoredGear[] {
+  return nc.map((piece) => {
+    const own = stored.find((g) => g.slot === piece.slot && g.itemId === piece.itemId);
+    if (!own) {
+      return piece;
+    }
+    const { itemLevel, ...rest } = own; // the shown level belongs to the enchant it was read with
+    return own.enchant === piece.enchant ? own : { ...rest, enchant: piece.enchant };
+  });
+}
+
+/** NC's skills in the own client's list: the page lists only the equipped ones and no specialisations; the others stay as they were read. A stigma at level 0 is one the player does not wear: the game's list leaves it out. */
+function skillsWithDetails(stored: StoredSkill[], nc: StoredSkill[]): StoredSkill[] {
+  const page = new Map(nc.map((k) => [k.id, k]));
+  const known = new Set(stored.map((k) => k.id));
+  return [
+    ...stored.filter((k) => page.get(k.id)?.level !== 0).map((k) => {
+      const now = page.get(k.id);
+      return now && now.level !== k.level ? { ...k, level: now.level, baseLevel: Math.min(k.baseLevel, now.level) } : k;
+    }),
+    ...nc.filter((k) => k.level > 0 && !known.has(k.id)),
+  ];
+}
+
+type StoredPreset = { index: number; active?: boolean; seenAt?: string; skills: StoredSkill[] };
+/** The own client's skills and presets after a look at NC's page: a preset that fits the page is the active one now, else the active one takes the page's levels. */
+function buildWithDetails(skillsJson: string, presetsJson: string, nc: StoredSkill[]): { skillsJson: string; presetsJson: string } {
+  const presets = JSON.parse(presetsJson) as StoredPreset[];
+  const fits = (list: StoredSkill[]) => nc.every((k) => (list.find((o) => o.id === k.id)?.level ?? 0) === k.level);
+  const active = presets.find((p) => p.active);
+  const fitting = active && fits(active.skills) ? active : presets.find((p) => fits(p.skills));
+  const skills = fitting ? fitting.skills : skillsWithDetails(JSON.parse(skillsJson) as StoredSkill[], nc);
+  return {
+    skillsJson: JSON.stringify(skills),
+    presetsJson: fitting && fitting === active ? presetsJson : JSON.stringify(presets.map((p) => (fitting ? { ...p, active: p === fitting } : p === active ? { ...p, skills } : p))),
+  };
+}
+
+type StoredBoard = { board: number; nodes: number[] };
+/** NC's boards in the own client's list; the page leaves out a board with nothing but its start node, and one it names without its nodes stays as it was read. */
+function boardsWithDetails(stored: StoredBoard[], nc: StoredBoard[], counts: { board: number }[]): StoredBoard[] {
+  const sameNodes = (a: number[], b: number[]) => a.length === b.length && a.every((n) => b.includes(n));
+  const page = new Map(nc.map((b) => [b.board, b]));
+  return [
+    ...stored
+      .filter((b) => page.has(b.board) || b.nodes.length <= 1 || counts.some((c) => c.board === b.board))
+      .map((b) => {
+        const now = page.get(b.board);
+        return now && !sameNodes(now.nodes, b.nodes) ? { ...b, nodes: now.nodes } : b;
+      }),
+    ...nc.filter((b) => !stored.some((o) => o.board === b.board)),
+  ];
+}
+
 /**
  * Stores what NC's official character page says (gear, skills, Daevanion board counts, level, class, title) as the player's profile, so the
- * profile page shows it like any other. Its rank is the lowest, with three rules:
+ * profile page shows it like any other. The newer of the two sources wins, with three rules:
  * - NC's page always EXTENDS a profile: what the profile lacks (gear, skills, Daevanion nodes, board counts, title) is filled in, nothing present is touched.
- * - A profile from the game ("seen") older than <see SEEN_OVERWRITE_AFTER> is replaced by NC's view (source "nc"); a fresh one stays.
- * - A profile from the player's own client ("self") holds on for SELF_OVERWRITE_AFTER; after that NC's gear, skills, boards and level replace
- *   its own, but what only the client knows (species, ranks, attributes, wings, pets, account key) stays, and the source stays "self".
- * An extension or an overwrite of a self profile never moves `updated_at`: the age is the age of the client's reading, and the next
+ * - A reading from the game older than PAGE_LAG is brought up to what the page says, piece by piece: what is the same keeps the details only the game knows
+ *   (stones, rolled values, unused skills, presets, the titles of all three places). Another player's reading ("seen") becomes an "nc" profile.
+ * - The own client's profile stays "self", and what only that client knows (species, ranks, Pantheon, account key ...) stays. `nc_at` tells when the page was read.
+ * An extension or an update of a self profile never moves `updated_at`: the age is the age of the client's reading, and the next
  * upload from the game replaces NC's view as before (see upsertProfile).
  */
 export function upsertNcProfile(
@@ -1219,27 +1285,27 @@ export function upsertNcProfile(
   }
   const row = db.select().from(playerProfiles).where(eq(playerProfiles.playerId, playerId)).get();
   const titles = data.titleId ? [{ slot: 1, titleId: data.titleId }] : [];
+  const gear = gearWithDetails(row ? (JSON.parse(row.gearJson) as StoredGear[]) : [], data.gear);
   if (row && row.source !== "nc") {
     const age = ageOf(row.updatedAt, now);
-    if (row.source === "self" && age > SELF_OVERWRITE_AFTER && data.gear.length > 0) {
+    if (row.source === "self" && age > PAGE_LAG && data.gear.length > 0) {
       db.update(playerProfiles)
         .set({
           level: data.level ?? row.level,
           classId: data.classId ?? row.classId,
-          gearJson: JSON.stringify(data.gear),
-          skillsJson: data.skills.length > 0 ? JSON.stringify(data.skills) : row.skillsJson,
-          // the presets belong to the skills they were read with: new skills, no presets
-          presetsJson: data.skills.length > 0 ? "[]" : row.presetsJson,
-          daevanionJson: data.daevanion.length > 0 ? JSON.stringify(data.daevanion) : row.daevanionJson,
+          gearJson: JSON.stringify(gear),
+          ...(data.skills.length > 0 ? buildWithDetails(row.skillsJson, row.presetsJson, data.skills) : {}),
+          daevanionJson: data.daevanion.length > 0 ? JSON.stringify(boardsWithDetails(JSON.parse(row.daevanionJson) as StoredBoard[], data.daevanion, data.boardCounts)) : row.daevanionJson,
           boardCountsJson: data.boardCounts.length > 0 ? JSON.stringify(data.boardCounts) : row.boardCountsJson,
-          titlesJson: titles.length > 0 ? JSON.stringify(titles) : row.titlesJson,
+          titlesJson: row.titlesJson === "[]" ? JSON.stringify(titles) : row.titlesJson,
+          ncAt: stamp(now),
         })
         .where(eq(playerProfiles.playerId, playerId))
         .run();
       syncSetups(playerId);
       return;
     }
-    if (row.source === "seen" && age > SEEN_OVERWRITE_AFTER && data.gear.length > 0) {
+    if (row.source === "seen" && age > PAGE_LAG && data.gear.length > 0) {
       // falls through to the replacement below
     } else {
       // fresh: only what is missing
@@ -1275,7 +1341,7 @@ export function upsertNcProfile(
     // The in-game gear score and class bits stay with a replaced "seen" row: they are what the game said, NC has no such number.
     classBits: row?.classBits ?? null,
     gearScore: row?.gearScore ?? null,
-    gearJson: JSON.stringify(data.gear),
+    gearJson: JSON.stringify(gear),
     skillsJson: JSON.stringify(data.skills),
     daevanionJson: JSON.stringify(data.daevanion),
     speciesJson: "[]",
