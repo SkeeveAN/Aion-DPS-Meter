@@ -106,8 +106,9 @@ export async function refreshProfile(playerId, shown, redraw) {
   if (version !== shown) {
     await redraw(version); // the page came from an answer the server had kept
   }
-  // Every second at first, then more rarely, for about two minutes.
-  for (let wait = 1000, waited = 0; queued && waited < 120_000; waited += wait, wait = Math.min(wait * 1.25, 10_000)) {
+  // Every second for the first twenty (a fetch takes about five), then every five seconds, for two minutes.
+  for (let waited = 0, wait = 1000; queued && waited < 120_000; waited += wait) {
+    wait = waited < 20_000 ? 1000 : 5000;
     await new Promise((resolve) => setTimeout(resolve, wait));
     if (gone()) {
       return;
