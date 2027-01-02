@@ -1,5 +1,20 @@
 [
  {
+  "version": "Unreleased",
+  "date": "2027-01-02",
+  "items": [
+   {
+    "text": "Player profiles: an opened profile is fetched again from the official page at once and shows the new values by itself; player checks and world boss lookups no longer wait for days",
+    "areas": [
+     "Website",
+     "Backend",
+     "Database"
+    ],
+    "date": "2027-01-02"
+   }
+  ]
+ },
+ {
   "version": "2.16.2",
   "date": "2027-01-01",
   "items": [
