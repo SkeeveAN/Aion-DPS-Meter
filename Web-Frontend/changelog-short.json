@@ -2000,5 +2000,9 @@
   "Player profiles: an opened profile is fetched again from the official page at once and shows the new values by itself; player checks and world boss lookups no longer wait for days": {
     "en": "An opened player profile is brought up to date at once, by itself",
     "de": "Ein geöffnetes Spielerprofil wird sofort von selbst aktualisiert"
+  },
+  "Player profiles: the newer source wins, an hour after the game was read the official page updates gear, skills, boards and values piece by piece; stones, presets and species knowledge stay": {
+    "en": "Player profiles always show the newer of the two sources",
+    "de": "Spielerprofile zeigen immer den neueren Stand aus Spiel oder offizieller Seite"
   }
 }

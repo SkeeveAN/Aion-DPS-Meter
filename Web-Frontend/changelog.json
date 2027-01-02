@@ -11,6 +11,15 @@
      "Database"
     ],
     "date": "2027-01-02"
+   },
+   {
+    "text": "Player profiles: the newer source wins, an hour after the game was read the official page updates gear, skills, boards and values piece by piece; stones, presets and species knowledge stay",
+    "areas": [
+     "Website",
+     "Backend",
+     "Database"
+    ],
+    "date": "2027-01-02"
    }
   ]
  },
